@@ -1,5 +1,5 @@
 import { issueToken } from '../../platform/capability-token.ts';
-import { ConflictError, ValidationError } from '../../platform/errors.ts';
+import { appSessionScope, ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { DeliveryActor } from '../delivery/delivery-actor.ts';
@@ -68,6 +68,9 @@ export async function resendEmail(
   /** A bulk run: its id goes in the audit. */
   runId?: string,
 ): Promise<void> {
+  // An app session sends to the holder's own address only: a stolen phone cannot mail the pass elsewhere.
+  if (ctx.client === 'app' && (input.to !== undefined || input.attach !== undefined))
+    throw appSessionScope();
   const pass = await getPassForWrite(ctx.env.DB, passId, scope);
   if (pass.removedAt !== null)
     throw new ConflictError('This pass was removed from Wallet. Restore it first.', 'PASS_REMOVED');

@@ -331,5 +331,43 @@
       "nextRotationAt": 1796198399999,
       "handle": "northwind"
     }
+  },
+  "identities.postIdentitiesByIdRetire": {
+    "description": "Retires an identity of the organization for good: it stops signing new passes and cannot be reopened. Passes already issued keep updating, and the certificate keeps renewing while a pass or device uses it. Send the brand's name, or the organization's for its own ID, as confirm. Needs identities:write and a recent step-up.",
+    "request": {
+      "confirm": "northwind-climbing"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000d1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "label": "Northwind signing identity",
+      "passTypeIdentifier": "pass.mobile.passbook.northwind",
+      "teamIdentifier": "A1B2C3D4E5",
+      "source": "db",
+      "certSha256": "7e8ff4610157decfb257d5d756086d648ee31efdfc023064c64cb2c2d17ee1e5",
+      "certSubject": "CN=Pass Type ID: pass.mobile.passbook.northwind",
+      "certSerial": "2e91b094e6a40a1f",
+      "notBefore": 1767168000000,
+      "notAfter": 1798790399999,
+      "daysRemaining": 37,
+      "apnsBinding": "production",
+      "apnsAvailable": true,
+      "pushMethod": "certificate",
+      "pushKey": null,
+      "apnsHealth": "healthy",
+      "apnsCheckedAt": 1795570500000,
+      "apnsReason": "BadDeviceToken",
+      "passCount": 131,
+      "nfcEnabled": false,
+      "nfcKeys": [],
+      "isDefault": true,
+      "createdAt": 1767168000000,
+      "kind": "managed",
+      "status": "active",
+      "rotation": "auto",
+      "issuing": true,
+      "nextRotationAt": 1796198399999,
+      "handle": "northwind"
+    }
   }
 }

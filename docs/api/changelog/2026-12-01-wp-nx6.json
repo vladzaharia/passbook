@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-01",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/device/diagnostics new operation",
+      "class": "additive",
+      "operationId": "scan.postScanDeviceDiagnostics",
+      "op": "POST /api/v1/scan/device/diagnostics",
+      "change": "new operation",
+      "note": "Paired devices report app crashes as coded, non-identifying records."
+    }
+  ]
+}

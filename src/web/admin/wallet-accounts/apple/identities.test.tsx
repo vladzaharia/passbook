@@ -146,6 +146,21 @@ describe('identities list', () => {
     expect((await axe(container)).violations).toEqual([]);
   });
 
+  it('reads the brand name from the row without a per-org brand lookup', async () => {
+    const { fetchMock } = await renderApp('/admin/identities', {
+      session: 'admin',
+      handlers: {
+        '/api/v1/wallet-identities': page([
+          row({ id: 'b1', orgId: 'o1', brandId: 'br1', brandName: 'Northside Kids' }),
+          row({ id: 'b2', orgId: 'o1', brandId: null, brandName: null, label: 'Own' }),
+        ]),
+      },
+    });
+    expect(await screen.findByText('Northside Kids')).toBeInTheDocument();
+    expect(screen.getAllByText('Default').length).toBeGreaterThan(0);
+    expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/brands'))).toBe(false);
+  });
+
   it('sends the filters to the server', async () => {
     const seen: string[] = [];
     await renderApp('/admin/identities', {

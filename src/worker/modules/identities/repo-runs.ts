@@ -7,7 +7,7 @@ export interface RunRow {
   id: string;
   org_id: string | null;
   kind: RunKind;
-  target_type: 'identity' | 'org' | 'wallet_credential';
+  target_type: 'identity' | 'org' | 'wallet_credential' | 'brand';
   target_id: string;
   state: RunState;
   step: string | null;
@@ -20,10 +20,11 @@ export interface RunRow {
   created_at: number;
   updated_at: number;
   finished_at: number | null;
+  brand_id: string | null;
 }
 
 const COLUMNS = `id, org_id, kind, target_type, target_id, state, step, attempt, waiting_for,
-  csr_pubkey_sha256, external_ref, error_code, created_by, created_at, updated_at, finished_at`;
+  csr_pubkey_sha256, external_ref, error_code, created_by, created_at, updated_at, finished_at, brand_id`;
 
 export const OPEN_STATES = "('queued', 'running', 'waiting')";
 
@@ -71,6 +72,8 @@ export interface NewRun {
   /** Default `apple`. */
   provider?: 'apple' | 'google';
   orgId: string | null;
+  /** The brand a provision run is for; null is the organization itself. */
+  brandId?: string | null;
   kind: RunKind;
   targetType: RunRow['target_type'];
   targetId: string;
@@ -84,11 +87,12 @@ export async function insertRun(db: D1Database, r: NewRun): Promise<boolean> {
   const { changes } = await run(
     db,
     `INSERT OR IGNORE INTO identity_runs
-       (id, org_id, provider, kind, target_type, target_id, state, external_ref, created_by, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?)`,
+       (id, org_id, brand_id, provider, kind, target_type, target_id, state, external_ref, created_by, created_at, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?, ?)`,
     [
       r.id,
       r.orgId,
+      r.brandId ?? null,
       r.provider ?? 'apple',
       r.kind,
       r.targetType,
@@ -155,25 +159,17 @@ export async function finishRun(
   );
 }
 
-/** Which org holds a handle: undefined when free, null for a platform-reserved one. */
+/** Which (org, brand) holds a handle: undefined when free, `orgId` null for a platform-reserved one. */
 export async function handleOwner(
   db: D1Database,
   handle: string,
-): Promise<{ orgId: string | null } | undefined> {
-  const row = await first<{ org_id: string | null }>(
+): Promise<{ orgId: string | null; brandId: string | null } | undefined> {
+  const row = await first<{ org_id: string | null; brand_id: string | null }>(
     db,
-    'SELECT org_id FROM identity_handles WHERE handle = ?',
+    'SELECT org_id, brand_id FROM identity_handles WHERE handle = ?',
     [handle],
   );
-  return row ? { orgId: row.org_id } : undefined;
-}
-
-export async function reserveHandleRow(db: D1Database, handle: string, orgId: string, now: number) {
-  await run(
-    db,
-    'INSERT OR IGNORE INTO identity_handles (handle, org_id, reserved_at) VALUES (?, ?, ?)',
-    [handle, orgId, now],
-  );
+  return row ? { orgId: row.org_id, brandId: row.brand_id } : undefined;
 }
 
 /** The newest run that worked on this certificate row. */
@@ -217,13 +213,14 @@ export function pageRuns(db: D1Database, q: RunQuery): Promise<RunRow[]> {
   );
 }
 
-/** The state of the newest run per `identity:<id>` and `org:<id>` key, for the targets asked about. */
+/** The state of the newest run per `identity:<id>`, `org:<id>` and `brand:<id>` key, for the targets asked about. */
 export async function latestRunStates(
   db: D1Database,
   identityIds: readonly string[],
   orgIds: readonly string[],
+  brandIds: readonly string[] = [],
 ): Promise<Map<string, RunState>> {
-  const ids = [...new Set([...identityIds, ...orgIds])];
+  const ids = [...new Set([...identityIds, ...orgIds, ...brandIds])];
   const states = new Map<string, RunState>();
   if (ids.length === 0) return states;
   const rows = await all<{ target_type: string; target_id: string; state: RunState }>(

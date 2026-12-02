@@ -1,16 +1,12 @@
 import AVFoundation
-import Network
 import UIKit
 import WebKit
 
 @MainActor
-final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
+final class ScannerViewController: UIViewController, WKScriptMessageHandler {
     private let hardware: ScannerHardware
     private var webView: WKWebView!
-    private var trustedOrigin: String { "https://\(trustedHost)" }
-    private var trustedHost: String { NavigationPolicy.trustedHost }
     static weak var primary: ScannerViewController?
-    private var crashPolicy = CrashPolicy()
     private let state = BridgeState()
     private let emitter: WebViewEmitter
     private let kit: BridgeKit
@@ -18,17 +14,21 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
     private var scan: ScanHandler { kit.scan }
     private var customerDisplay: CustomerDisplayHandler { kit.customerDisplay }
     private var capabilities: CapabilitiesHandler { kit.capabilities }
-    private var loadErrorView: UIView?
-    private var launchCover: UIView?
-    private var coverTimeout: Task<Void, Never>?
     private let audio = ScannerAudio()
-    private nonisolated(unsafe) var pathMonitor: NWPathMonitor?
     private nonisolated(unsafe) var activeObservers: [NSObjectProtocol] = []
-    private var wasOnline: Bool?
-    private var autoReloaded = false
-    private var cameraCard: UIView?
-    private var cameraCardDismissedFor: AVAuthorizationStatus?
-    private var lastCameraStatus = AVCaptureDevice.authorizationStatus(for: .video)
+    private var signInPort: WebViewSignInPort?
+    private lazy var load = LoadStateController { [weak self] in self?.loadScanner() }
+    private lazy var camera = CameraPermissionController(
+        hardware: hardware, isPageTrusted: { [weak self] in NavigationPolicy.isBridgeURL(self?.webView.url) },
+        reload: { [weak self] in self?.loadScanner() })
+    private lazy var launch = LaunchRouter(
+        links: kit.links, currentURL: { [weak self] in self?.webView.url },
+        load: { [weak self] in self?.webView.load($0) }, evaluate: { [weak self] in self?.webView.evaluateJavaScript($0) },
+        removeCover: { [weak self] in self?.load.removeCover() })
+    private lazy var navigation = ScannerNavigationDelegate(
+        router: kit.router, load: load, camera: camera,
+        scanURL: { SignInEndpoints.active().origin.appendingPathComponent("scan") },
+        pageFinished: { [weak self] in self?.launch.pageFinished() })
 
     init() {
         let hardware = ScannerHardware()
@@ -63,14 +63,19 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
         config.mediaTypesRequiringUserActionForPlayback = []
         config.applicationNameForUserAgent = NativeUserAgent.bundleApplicationName
         webView = WKWebView(frame: .zero, configuration: config)
-        webView.navigationDelegate = self
-        webView.uiDelegate = self
+        webView.navigationDelegate = navigation
+        webView.uiDelegate = navigation
+        navigation.webView = webView
         #if DEBUG
         webView.isInspectable = true
 #endif
         view = webView
         emitter.webView = webView
         router.context.webView = webView
+        camera.attach(to: webView)
+        signInPort = WebViewSignInPort(webView: webView)
+        kit.signIn.bind(port: signInPort!)
+        kit.links.openBrowser = { url in UIApplication.shared.open(url) }
         Self.primary = self
     }
 
@@ -78,14 +83,8 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
         super.viewDidLoad()
         view.backgroundColor = .systemBackground
         customerDisplay.registerAccessory(on: self)
-        launchCover = LaunchCover.install(in: view)
-        coverTimeout = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: .seconds(LaunchCover.timeoutSeconds))
-            guard !Task.isCancelled, self?.launchCover != nil else { return }
-            Log.bridge.error("load.timeout")
-            self?.showLoadError()
-        }
-        kit.ready.onReady = { [weak self] in self?.removeLaunchCover() }
+        load.installCover(in: view)
+        kit.ready.onReady = { [weak self] in self?.load.removeCover() }
         audio.activate()
         let center = NotificationCenter.default
         let audioReactivate: (Notification) -> Void = { [weak self] note in
@@ -99,58 +98,32 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
                 Task { @MainActor in
                     self?.router.didBecomeActive()
                     self?.audio.activate()
-                    self?.recheckCamera()
+                    self?.camera.recheck()
                 }
             },
             center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in self?.router.willResignActive() }
+            },
+            center.addObserver(forName: UserDefaults.didChangeNotification, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in self?.launch.applyManagedPair() }
             },
         ]
         loadScanner()
     }
 
     deinit {
-        pathMonitor?.cancel()
         for observer in activeObservers { NotificationCenter.default.removeObserver(observer) }
     }
 
-    /// Access granted in Settings: drop the card and reload. A changed status re-arms a dismissed card.
-    private func recheckCamera() {
-        let status = AVCaptureDevice.authorizationStatus(for: .video)
-        if cameraCardDismissedFor != status { cameraCardDismissedFor = nil }
-        let reload = CameraRecheck.shouldReload(previous: lastCameraStatus, current: status)
-        lastCameraStatus = status
-        guard reload else { return }
-        hideCameraCard()
-        loadScanner()
-    }
-
-    private func hideCameraCard() {
-        cameraCard?.removeFromSuperview()
-        cameraCard = nil
-    }
-
-    private func showCameraCard() {
-        let status = AVCaptureDevice.authorizationStatus(for: .video)
-        guard cameraCard == nil, cameraCardDismissedFor != status else { return }
-        cameraCard = CameraCard.install(in: view) { [weak self] in
-            self?.cameraCardDismissedFor = AVCaptureDevice.authorizationStatus(for: .video)
-            self?.hideCameraCard()
-        }
-    }
-
-    private func removeLaunchCover() {
-        guard let cover = launchCover else { return }
-        launchCover = nil
-        coverTimeout?.cancel()
-        coverTimeout = nil
-        LaunchCover.remove(cover)
-    }
-
     private func loadScanner() {
-        let url = DebugStartURL.current.map(DebugStartURL.startURL(from:)) ?? URL(string: "\(trustedOrigin)/scan")!
-        webView.load(URLRequest(url: url, cachePolicy: .useProtocolCachePolicy, timeoutInterval: 30))
+        let fallback = DebugStartURL.current.map(DebugStartURL.startURL(from:)) ?? URL(string: "https://\(NavigationPolicy.trustedHost)/scan")!
+        webView.load(launch.launchRequest(fallback: fallback))
     }
+
+    /// A link that opened the app (see `LaunchRouter`).
+    func coldLink(_ url: URL) { launch.coldLink(url) }
+
+    func receiveLink(_ url: URL) { launch.receiveLink(url) }
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
@@ -201,152 +174,5 @@ final class ScannerViewController: UIViewController, WKNavigationDelegate, WKUID
                                               port: message.frameInfo.securityOrigin.port),
               let raw = message.body as? String, raw.utf8.count <= 8192 else { return }
         router.receive(raw: raw)
-    }
-
-    func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping @MainActor @Sendable (WKNavigationActionPolicy) -> Void) {
-        let url = navigationAction.request.url
-        let isMainFrame = navigationAction.targetFrame?.isMainFrame == true
-        let decision = (isMainFrame ? router.decideNavigation(navigationAction) : nil) ?? NavigationPolicy.decide(
-            url: url,
-            isMainFrame: isMainFrame,
-            isTargetFrameNil: navigationAction.targetFrame == nil,
-            isLinkTap: navigationAction.navigationType == .linkActivated)
-        if navigationAction.targetFrame == nil,
-           NavigationPolicy.decideNewWindow(url: url, isLinkTap: navigationAction.navigationType == .linkActivated) == .allow {
-            decisionHandler(.cancel)
-            webView.load(navigationAction.request)
-            return
-        }
-        switch decision {
-        case .allow:
-            decisionHandler(.allow)
-        case .cancel:
-            Log.bridge.info("nav.blocked")
-            decisionHandler(.cancel)
-            if isMainFrame, let secure = NavigationPolicy.httpsUpgrade(of: url) {
-                webView.load(URLRequest(url: secure))
-            } else if isMainFrame, launchCover != nil {
-                showLoadError()
-            }
-        case .openExternally:
-            decisionHandler(.cancel)
-            if let url { UIApplication.shared.open(url) }
-            // The scanner page stays up. If there is none (a redirect on first load), offer Reload.
-            if !NavigationPolicy.isBridgeURL(webView.url) { showLoadError() }
-        }
-    }
-
-    /// Cancelled and policy-interrupted loads are not failures.
-    private func isBenign(_ error: Error) -> Bool {
-        let nsError = error as NSError
-        return (nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled)
-            || (nsError.domain == "WebKitErrorDomain" && nsError.code == 102)
-    }
-
-    private func resetBridge() { router.pageStarted() }
-
-    func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
-        resetBridge()
-    }
-
-    func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
-        Log.bridge.error("web.terminated")
-        router.webContentTerminated()
-        switch crashPolicy.record(now: ProcessInfo.processInfo.systemUptime) {
-        case .reload: loadScanner()
-        case .askOperator: showLoadError(message: "The scanner stopped. Reload to continue.")
-        }
-    }
-
-    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse, decisionHandler: @escaping @MainActor @Sendable (WKNavigationResponsePolicy) -> Void) {
-        guard navigationResponse.isForMainFrame, let http = navigationResponse.response as? HTTPURLResponse,
-              ResponsePolicy.isFailure(statusCode: http.statusCode) else { decisionHandler(.allow); return }
-        Log.bridge.error("load.status")
-        decisionHandler(.cancel)
-        removeLaunchCover()
-        showLoadError()
-    }
-
-    func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration, for navigationAction: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
-        let url = navigationAction.request.url
-        switch NavigationPolicy.decideNewWindow(url: url, isLinkTap: navigationAction.navigationType == .linkActivated) {
-        case .allow: webView.load(navigationAction.request)
-        case .openExternally: if let url { UIApplication.shared.open(url) }
-        case .cancel: Log.bridge.info("nav.blocked")
-        }
-        return nil
-    }
-
-    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
-        removeLaunchCover()
-        loadErrorView?.removeFromSuperview()
-        loadErrorView = nil
-        pathMonitor?.cancel()
-        pathMonitor = nil
-        router.pageLoaded()
-    }
-
-    func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-        guard !isBenign(error) else { return }
-        removeLaunchCover()
-        Log.bridge.error("load.failed")
-        router.pageFailed(error)
-        showLoadError()
-    }
-
-    func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-        guard !isBenign(error) else { return }
-        removeLaunchCover()
-        Log.bridge.error("load.failed")
-        router.pageFailed(error)
-        showLoadError()
-    }
-
-    /// Reloads once when connectivity comes back while the overlay is up; the Reload button stays.
-    private func retryWhenOnline() {
-        pathMonitor?.cancel()
-        let monitor = NWPathMonitor()
-        wasOnline = nil
-        monitor.pathUpdateHandler = { [weak self] path in
-            let online = path.status == .satisfied
-            Task { @MainActor in
-                guard let self else { return }
-                let reload = ReloadOnReconnect.shouldReload(wasOnline: self.wasOnline, online: online,
-                                                            overlayShowing: self.loadErrorView != nil, alreadyReloaded: self.autoReloaded)
-                self.wasOnline = online
-                guard reload else { return }
-                self.autoReloaded = true
-                self.loadScanner()
-            }
-        }
-        monitor.start(queue: .main)
-        pathMonitor = monitor
-    }
-    private func showLoadError(message: String = "Could not load the scanner. Check your connection.") {
-        removeLaunchCover()
-        guard loadErrorView == nil else { return }
-        autoReloaded = false
-        loadErrorView = LoadErrorOverlay.install(in: view, message: message) { [weak self] in
-            self?.crashPolicy.reset()
-            self?.loadScanner()
-        }
-        retryWhenOnline()
-    }
-
-    func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping @MainActor @Sendable (WKPermissionDecision) -> Void) {
-        guard type == .camera, NavigationPolicy.isBridgeOrigin(scheme: origin.protocol, host: origin.host, port: origin.port), frame.isMainFrame,
-              UIApplication.shared.applicationState != .background else { decisionHandler(.deny); return }
-        // The system alert leaves the app inactive while the grant arrives, so only a background app is refused.
-        hardware.requestCameraPermission { [weak self] granted in
-            guard let self, UIApplication.shared.applicationState != .background,
-                  NavigationPolicy.isBridgeURL(self.webView.url) else {
-                decisionHandler(.deny); return
-            }
-            decisionHandler(granted ? .grant : .deny)
-            self.lastCameraStatus = AVCaptureDevice.authorizationStatus(for: .video)
-            if !granted, AVCaptureDevice.authorizationStatus(for: .video) != .notDetermined {
-                self.showCameraCard()
-            }
-        }
     }
 }

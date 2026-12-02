@@ -109,10 +109,10 @@ export async function planSource(
 ): Promise<Plan> {
   const db = ctx.env.DB;
   const identityHash = await credentialIdentityHash(secret);
-  const platform = await findActiveCredential(db, null, a.mode, a.provider);
+  const platform = await findActiveCredential(db, null, a.mode, a.provider, null);
   if (platform?.current_version_id && platform.identity_hash === identityHash)
     return { kind: 'existing', credential: platform };
-  const own = await findActiveCredential(db, a.org_id, a.mode, a.provider);
+  const own = await findActiveCredential(db, a.org_id, a.mode, a.provider, null);
   if (own)
     return own.current_version_id && own.identity_hash === identityHash
       ? { kind: 'existing', credential: own }
@@ -233,7 +233,13 @@ export async function runCredentialMigrate(
   ctx = snapshotWalletCredentialContext(ctx);
   const legacyRow = await findPending(ctx.env.DB, accountId);
   if (!legacyRow) return 'skipped';
-  const row = await findEnrolment(ctx.env.DB, legacyRow.org_id, legacyRow.mode, legacyRow.provider);
+  const row = await findEnrolment(
+    ctx.env.DB,
+    legacyRow.org_id,
+    legacyRow.mode,
+    legacyRow.provider,
+    null,
+  );
   if (!row || row.credential_source_id !== null || row.enrolment_revision !== 0) return 'skipped';
   const legacy = await openLegacy(ctx, legacyRow);
   const plan = await planSource(ctx, legacyRow, legacy.source);

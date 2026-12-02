@@ -74,6 +74,35 @@ async function rowsOf(orgId: string): Promise<Record<string, number>> {
 }
 
 describe('org purge', () => {
+  it('purges an org whose brand holds a Google issuer claim', async () => {
+    const a = await populateOrg(rk, 'branded');
+    const now = kit.clock.now();
+    await run(
+      kit.env.DB,
+      `INSERT INTO brands (id, org_id, name, branding, status, revision, created_at, updated_at)
+       VALUES ('purge-brand', ?, 'Kids', '{}', 'active', 1, ?, ?)`,
+      [a.orgId, now, now],
+    );
+    await run(
+      kit.env.DB,
+      `INSERT INTO wallet_google_issuers (issuer_id, org_id, origin, claimed_at, brand_id)
+       VALUES ('3388000000012345', ?, 'created', ?, 'purge-brand')`,
+      [a.orgId, now],
+    );
+    await close(a.orgId);
+    kit.clock.advance(31 * DAY);
+    expect((await purge(a.orgId)).state).toBe('purged');
+    expect(
+      await first(kit.env.DB, "SELECT 1 AS n FROM brands WHERE id = 'purge-brand'"),
+    ).toBeNull();
+    expect(
+      await first(
+        kit.env.DB,
+        "SELECT 1 AS n FROM wallet_google_issuers WHERE issuer_id = '3388000000012345'",
+      ),
+    ).not.toBeNull();
+  });
+
   it('leaves no row of the org but the stub, keeps every other org, and writes one receipt', async () => {
     const a = await populateOrg(rk, 'alpha');
     const b = await populateOrg(rk, 'beta');

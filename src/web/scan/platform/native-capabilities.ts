@@ -5,7 +5,9 @@ export const NATIVE_CAPABILITIES_EVENT = 'passbook:native-capabilities';
 let current: NativeScannerCapabilities | undefined;
 
 /** The schema loads on the first native report, not with the first paint (it pulls most of the contracts). */
-export async function setNativeCapabilities(value: unknown): Promise<void> {
+export async function setNativeCapabilities(
+  value: unknown,
+): Promise<NativeScannerCapabilities | undefined> {
   const { NativeScannerCapabilitiesSchema } = await import(
     '../../../shared/contracts/scanning-sessions.ts'
   );
@@ -16,9 +18,10 @@ export async function setNativeCapabilities(value: unknown): Promise<void> {
       ? { ...raw, hardware: sanitizeNativeHardware(raw.hardware) }
       : value,
   );
-  if (!parsed.success) return;
+  if (!parsed.success) return undefined;
   current = parsed.data;
   window.dispatchEvent(new CustomEvent(NATIVE_CAPABILITIES_EVENT, { detail: current }));
+  return parsed.data;
 }
 
 export function getNativeCapabilities(): NativeScannerCapabilities | undefined {

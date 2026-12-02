@@ -77,15 +77,22 @@ export function useAppleCalls() {
 /** Starts the managed identity. A retry of the same request reuses its Idempotency-Key. */
 export function useStartManagedIdentity(orgId: string) {
   const client = useQueryClient();
-  const key = useRef<{ handle: string; key: string }>(undefined);
+  const key = useRef<{ request: string; key: string }>(undefined);
   return useMutation({
-    mutationFn: (handle: string | undefined) => {
-      const h = handle ?? '';
-      if (key.current?.handle !== h) key.current = { handle: h, key: crypto.randomUUID() };
+    mutationFn: ({
+      handle,
+      brandId,
+    }: {
+      handle?: string | undefined;
+      brandId?: string | undefined;
+    }) => {
+      const body = { ...(handle ? { handle } : {}), ...(brandId ? { brandId } : {}) };
+      const request = JSON.stringify(body);
+      if (key.current?.request !== request) key.current = { request, key: crypto.randomUUID() };
       return api.post(
         `/api/v1/orgs/${encodeURIComponent(orgId)}/identities/apple`,
         IdentityRunSchema,
-        handle ? { handle } : {},
+        body,
         { headers: { 'idempotency-key': key.current.key } },
       );
     },

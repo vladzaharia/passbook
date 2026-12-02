@@ -89,7 +89,7 @@ export async function walletProviderDisabledReason(
   const releaseReason = walletProviderReleaseReason(provider, mode);
   if (releaseReason) return releaseReason;
   if (!(entitled ?? (await walletEntitled(db, provider, orgId)))) return 'not_included';
-  const row = await findEnrolmentGateRow(db, provider, orgId, mode);
+  const row = await findEnrolmentGateRow(db, provider, orgId, mode, null);
   return walletEnrolmentIssues(row) ? null : 'not_enrolled';
 }
 

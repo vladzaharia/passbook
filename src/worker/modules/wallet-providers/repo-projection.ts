@@ -26,6 +26,44 @@ export interface ProjectionReleaseScopeSql {
   credentialKeysetCommitmentSql: string;
   /** Trusted SQL timestamp expression. Omission is rejected. */
   nowSql?: string;
+  /**
+   * R9: an instance on an older account keeps its account's release, which is no longer the head. Trusted SQL
+   * naming that account; the candidate must be bound to it.
+   */
+  supersededAccountSql?: string;
+  /**
+   * R9 for an existing instance: trusted SQL naming its account, or NULL for a new one. The head stays accepted;
+   * a non-head release is accepted only on that account, while the head is on another account and no newer
+   * release of that account exists, as `getApprovedProjection` picks it.
+   */
+  instanceAccountSql?: string;
+}
+
+const HEAD_SQL = 'EXISTS (SELECT 1 FROM template_release_heads head WHERE head.release_id = pr.id)';
+
+/**
+ * R9's non-head branch, over release `pr` and candidate `pc`: the release is on `accountSql`, the head of its version
+ * moved to another account, and that account has no newer release of the version. The projection fence and the
+ * claim-time head fence (`walletOpHeadSql`) share it.
+ */
+export function ownAccountSupersededSql(accountSql: string): string {
+  return `(pc.provider_account_id = (${accountSql})
+    AND EXISTS (SELECT 1 FROM template_release_heads moved
+      JOIN template_releases mr ON mr.id = moved.release_id
+      JOIN template_candidates mc ON mc.id = mr.candidate_id
+      WHERE moved.template_id = pr.template_id AND moved.org_scope = COALESCE(pr.org_id, '')
+        AND moved.mode = pr.mode AND moved.provider = pr.provider AND mr.source = 'approved'
+        AND mr.version = pr.version AND mc.provider_account_id != pc.provider_account_id)
+    AND NOT EXISTS (SELECT 1 FROM template_releases newer
+      JOIN template_candidates nc ON nc.id = newer.candidate_id
+      WHERE newer.template_id = pr.template_id AND newer.org_id IS pr.org_id AND newer.mode = pr.mode
+        AND newer.provider = pr.provider AND newer.generation > pr.generation
+        AND newer.source = 'approved' AND newer.action IN ('release', 'rollback')
+        AND newer.version = pr.version AND nc.provider_account_id = pc.provider_account_id))`;
+}
+
+function headOrOwnSupersededSql(accountSql: string): string {
+  return `(${HEAD_SQL} OR ${ownAccountSupersededSql(accountSql)})`;
 }
 
 /**
@@ -100,7 +138,11 @@ export function projectionReleaseBindingPredicateSql(scope: ProjectionReleaseSco
       'json_valid(pc.projection_json)',
       "json_type(pc.projection_json) = 'object'",
       'length(pc.provider_identity_hash) = 64',
-      'EXISTS (SELECT 1 FROM template_release_heads head WHERE head.release_id = pr.id)',
+      scope.supersededAccountSql
+        ? `pc.provider_account_id = (${scope.supersededAccountSql})`
+        : scope.instanceAccountSql
+          ? headOrOwnSupersededSql(scope.instanceAccountSql)
+          : HEAD_SQL,
     ])}
   INTERSECT
   SELECT pb.id FROM template_releases pb
@@ -165,9 +207,12 @@ export async function projectionReleaseBindingValid(
     version: string;
     sourceReleaseId: string;
     now: number;
+    /** R9: the instance's own account, when its release is no longer the head. */
+    supersededAccountId?: string | null;
   },
 ): Promise<boolean> {
   const predicate = projectionReleaseBindingPredicateSql({
+    ...(scope.supersededAccountId ? { supersededAccountSql: 'requested.account_id' } : {}),
     releaseIdSql: 'requested.release_id',
     orgIdSql: 'requested.org_id',
     modeSql: 'requested.mode',
@@ -182,7 +227,8 @@ export async function projectionReleaseBindingValid(
     db,
     `SELECT 1 AS ok FROM
     (SELECT ? AS release_id, ? AS org_id, ? AS mode, ? AS provider, ? AS template_id, ? AS version,
-      ? AS source_id, ? AS now_ms, ${pinnedKeysetSql} AS credential_keyset_commitment) requested
+      ? AS source_id, ? AS now_ms, ? AS account_id,
+      ${pinnedKeysetSql} AS credential_keyset_commitment) requested
     WHERE ${predicate}`,
     [
       scope.releaseId,
@@ -193,6 +239,7 @@ export async function projectionReleaseBindingValid(
       scope.version,
       scope.sourceReleaseId,
       scope.now,
+      scope.supersededAccountId ?? null,
     ],
   );
   return row !== null;
