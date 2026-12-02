@@ -4,7 +4,7 @@ import { env } from 'cloudflare:workers';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { jobGrant } from '../../platform/authority.ts';
 import { systemClock } from '../../platform/clock.ts';
-import { first, run as sql } from '../../platform/db.ts';
+import { first, type SqlValue, run as sql } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { saveOrgCredential, savePlatformCredential } from './credential-service.ts';
 import { disableEnrolment, enableEnrolment, setEnrolmentSource } from './enrolment-service.ts';
@@ -24,7 +24,7 @@ beforeAll(async () => {
 }, 30_000);
 afterAll(() => undo());
 
-const one = async <T>(q: string, args: unknown[]) => (await first<T>(env.DB, q, args)) as T;
+const one = async <T>(q: string, args: SqlValue[]) => (await first<T>(env.DB, q, args)) as T;
 const enabledAt = async (id: string) =>
   (
     await one<{ e: number | null }>(

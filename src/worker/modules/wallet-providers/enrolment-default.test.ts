@@ -4,7 +4,7 @@ import { env } from 'cloudflare:workers';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import { ManualClock, systemClock } from '../../platform/clock.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { all, first, run, type SqlValue } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { savePlatformCredential } from './credential-service.ts';
@@ -52,7 +52,7 @@ const releaseGoogle = () =>
 
 const job = (clock = systemClock) => createJobContext(env as typeof k.env, 'test', { clock });
 const sweep = () => sweepDefaultEnrolments(job());
-const one = async <T>(q: string, args: unknown[]) => (await first<T>(env.DB, q, args)) as T;
+const one = async <T>(q: string, args: SqlValue[]) => (await first<T>(env.DB, q, args)) as T;
 const rowOf = (orgId: string, mode: Mode) =>
   first<{
     id: string;
