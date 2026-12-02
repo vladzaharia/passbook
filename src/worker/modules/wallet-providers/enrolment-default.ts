@@ -22,7 +22,12 @@ const PURPOSE = 'org_mode.job.wallet.enrolment_default';
 /** Providers walked in order; one that is not released, or has no checked platform credential, drops out. */
 const PROVIDERS: readonly WalletProvider[] = ['google', 'samsung'];
 const MODES: readonly Mode[] = ['test', 'live'];
-/** Candidates read per provider, mode and phase, and orgs committed per provider and mode, per tick. */
+/** Multiplicative hash of the injected clock: each tick starts its candidate reads at another point of the id space. */
+const ROTATION_STEP = 0x9e3779b97f4an;
+const rotationPoint = (now: number) =>
+  ((BigInt(Math.floor(now)) * ROTATION_STEP) % (1n << 48n)).toString(16).padStart(12, '0');
+
+/** Candidates read per provider, mode and phase, and orgs attempted per provider, mode and phase, per tick. */
 export const DEFAULT_ENROLMENT_READ_LIMIT = 50;
 export const DEFAULT_ENROLMENT_COMMIT_LIMIT = 10;
 
@@ -105,7 +110,19 @@ async function createDefault(
   });
   ctx.log.info('wallet.enrolment_default_created', { orgId, provider, mode });
   // Live has no Test save for a new row yet; the next ticks turn it On once the org's own Test save lands.
-  if (mode === 'test') await enableDefault(ctx, orgId, provider, mode, 1);
+  if (mode === 'test') {
+    try {
+      await enableDefault(ctx, orgId, provider, mode, 1);
+    } catch (error) {
+      // The create is committed; the next tick retries the enable.
+      ctx.log.error('wallet.enrolment_default_enable_failed', {
+        orgId,
+        provider,
+        mode,
+        code: error instanceof AppError ? error.code : 'WALLET_ENROLMENT_DEFAULT_ENABLE_FAILED',
+      });
+    }
+  }
   return true;
 }
 
@@ -116,10 +133,12 @@ async function sweepPair(ctx: ServiceContext, provider: WalletProvider, mode: Mo
   if (!source?.current_version_id) return;
   const now = ctx.clock.now();
   if ((await freshCheckId(db, source.id, source.current_version_id, now)) === null) return;
-  let commits = 0;
+  let attempts = 0;
+  const pivot = rotationPoint(now);
   const attempt = async (orgId: string, step: () => Promise<boolean | undefined>) => {
+    attempts++;
     try {
-      if ((await step()) !== false) commits++;
+      await step();
     } catch (error) {
       ctx.log.error('wallet.enrolment_default_failed', {
         orgId,
@@ -129,10 +148,18 @@ async function sweepPair(ctx: ServiceContext, provider: WalletProvider, mode: Mo
       });
     }
   };
-  for (const c of await defaultCreateCandidates(db, provider, mode, DEFAULT_ENROLMENT_READ_LIMIT)) {
-    if (commits >= DEFAULT_ENROLMENT_COMMIT_LIMIT) return;
+  for (const c of await defaultCreateCandidates(
+    db,
+    provider,
+    mode,
+    DEFAULT_ENROLMENT_READ_LIMIT,
+    pivot,
+  )) {
+    if (attempts >= DEFAULT_ENROLMENT_COMMIT_LIMIT) return;
     await attempt(c.org_id, () => createDefault(ctx, c.org_id, provider, mode, source));
   }
+  // Each phase has its own budget, so orgs that keep failing to create never starve the rows waiting to turn On.
+  attempts = 0;
   const waiting = await defaultEnableCandidates(
     db,
     provider,
@@ -140,9 +167,10 @@ async function sweepPair(ctx: ServiceContext, provider: WalletProvider, mode: Mo
     source.id,
     now - 86_400_000,
     DEFAULT_ENROLMENT_READ_LIMIT,
+    pivot,
   );
   for (const c of waiting) {
-    if (commits >= DEFAULT_ENROLMENT_COMMIT_LIMIT) return;
+    if (attempts >= DEFAULT_ENROLMENT_COMMIT_LIMIT) return;
     await attempt(c.org_id, () =>
       enableDefault(ctx, c.org_id, provider, mode, c.enrolment_revision),
     );

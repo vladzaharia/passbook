@@ -10,6 +10,7 @@ import { saveOrgCredential, savePlatformCredential } from './credential-service.
 import { disableEnrolment, enableEnrolment, setEnrolmentSource } from './enrolment-service.ts';
 import { newEnrolmentKeyColumns } from './enrolment-source-key.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
+import { defaultEnableCandidates } from './repo-enrolment-default.ts';
 import { commitEnrolmentStep, ENROLMENT_TABLES } from './repo-enrolments.ts';
 import { addCheck, credential, granted } from './repo-wallet-credentials-test-fixtures.ts';
 import { receiptSeeder } from './repo-wallet-enrolments-test-fixtures.ts';
@@ -264,6 +265,27 @@ describe('the default purpose', () => {
       }),
     ).rejects.toThrow();
     expect(await enabledAt(accountId)).toBeNull();
+  });
+
+  it('a system source event with no reason disqualifies the row, in the trigger and the read', async () => {
+    const credentialId = await platform('test');
+    const control = await defaultRow();
+    const org = await k.org();
+    const accountId = k.ctx.ids.id();
+    await newSource(org.id, 'test', credentialId, {
+      accountId,
+      reason: undefined,
+      purpose: 'org_mode.job.wallet.credential_migrate',
+    });
+    await expect(
+      move({ orgId: org.id, mode: 'test', accountId, kind: 'enable', from: 1, credentialId }),
+    ).rejects.toThrow();
+    expect(await enabledAt(accountId)).toBeNull();
+    const listed = (
+      await defaultEnableCandidates(env.DB, 'google', 'test', credentialId, 0, 1000, '')
+    ).map((r) => r.org_id);
+    expect(listed).toContain(control.org.id);
+    expect(listed).not.toContain(org.id);
   });
 
   it('cannot enable a row after a disable', async () => {

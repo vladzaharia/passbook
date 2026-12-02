@@ -35,7 +35,7 @@ WHEN NEW.kind IN ('source', 'enable', 'revoke') AND NOT EXISTS (
           JOIN wallet_credentials c ON c.id = a.credential_source_id AND c.scope = 'platform'
           WHERE a.id = NEW.account_id AND a.brand_id IS NULL AND a.credential_id IS NULL)
         AND NOT EXISTS (SELECT 1 FROM wallet_enrolment_events e WHERE e.account_id = NEW.account_id
-          AND NOT (e.kind = 'source' AND e.actor_type = 'system' AND e.reason = 'default')))
+          AND NOT (e.kind = 'source' AND e.actor_type = 'system' AND e.reason IS 'default')))
       OR (NEW.kind = 'revoke' AND g.purpose IN ('org_mode.wallet.enrolment_revoke',
         'org_mode.wallet.migration_resolve'))))
 BEGIN SELECT RAISE(ABORT, 'wallet enrolment event does not match its grant'); END;

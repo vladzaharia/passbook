@@ -8,7 +8,11 @@ import { all, first, run, type SqlValue } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { savePlatformCredential } from './credential-service.ts';
-import { DEFAULT_ENROLMENT_COMMIT_LIMIT, sweepDefaultEnrolments } from './enrolment-default.ts';
+import {
+  DEFAULT_ENROLMENT_COMMIT_LIMIT,
+  DEFAULT_ENROLMENT_READ_LIMIT,
+  sweepDefaultEnrolments,
+} from './enrolment-default.ts';
 import { holdEnrolment } from './enrolment-hold.ts';
 import { disableEnrolment, enableEnrolment, setEnrolmentSource } from './enrolment-service.ts';
 import { legacyOn, seedLegacyAccount } from './legacy-on-test-fixtures.ts';
@@ -278,5 +282,58 @@ describe('the default enrolment sweep', () => {
     await sweep();
     // Test and Live each commit up to the cap.
     expect((await rowCount()) - before).toBe(DEFAULT_ENROLMENT_COMMIT_LIMIT * 2);
+  });
+
+  it('counts a failed attempt toward the cap and rotates, so failing orgs cannot starve a healthy one', async () => {
+    releaseGoogle();
+    await sweep();
+    const failing: string[] = [];
+    for (let i = 0; i < DEFAULT_ENROLMENT_READ_LIMIT + 5; i++) failing.push((await k.org()).id);
+    const healthy = await k.org();
+    const quoted = failing.map((id) => `'${id}'`).join(',');
+    await run(
+      env.DB,
+      `CREATE TRIGGER wallet_default_test_fail BEFORE INSERT ON wallet_provider_accounts
+       WHEN NEW.org_id IN (${quoted}) BEGIN SELECT RAISE(ABORT, 'test failure'); END`,
+    );
+    try {
+      for (let tick = 0; tick < 100 && !(await rowOf(healthy.id, 'test'))?.enabled_at; tick++)
+        await sweep();
+      expect((await rowOf(healthy.id, 'test'))?.enabled_at).not.toBeNull();
+    } finally {
+      await run(env.DB, 'DROP TRIGGER wallet_default_test_fail');
+      for (const id of failing)
+        await run(env.DB, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [id]);
+    }
+  });
+
+  it('counts a create whose enable then fails, and logs the enable failure by its own code', async () => {
+    releaseGoogle();
+    await sweep();
+    const org = await k.org();
+    await run(
+      env.DB,
+      `CREATE TRIGGER wallet_default_test_enable_fail BEFORE INSERT ON wallet_enrolment_events
+       WHEN NEW.kind = 'enable' AND NEW.org_id = '${org.id}' BEGIN SELECT RAISE(ABORT, 'test failure'); END`,
+    );
+    const logged: { event: string; data?: Record<string, unknown> }[] = [];
+    const base = job().log;
+    const log = {
+      ...base,
+      error: (event: string, data?: Record<string, unknown>) => logged.push({ event, data }),
+      child: () => log,
+    };
+    try {
+      await sweepDefaultEnrolments(
+        createJobContext(env as typeof k.env, 'test', { clock: systemClock, log }),
+      );
+    } finally {
+      await run(env.DB, 'DROP TRIGGER wallet_default_test_enable_fail');
+    }
+    expect((await rowOf(org.id, 'test'))?.enabled_at).toBeNull();
+    expect(await rowOf(org.id, 'test')).not.toBeNull();
+    const mine = logged.filter((l) => l.data?.orgId === org.id);
+    expect(mine.map((l) => l.event)[0]).toBe('wallet.enrolment_default_enable_failed');
+    expect(mine[0]?.data?.code).toEqual(expect.any(String));
   });
 });
