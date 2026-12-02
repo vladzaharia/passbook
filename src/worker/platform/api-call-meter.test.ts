@@ -24,8 +24,10 @@ async function call(
   app.get('/api/v1/plat', requireCaller({ platform: 'platform:orgs', key: true }), (c) =>
     c.json({}),
   );
-  app.get('/api/v1/own', requireCaller({ scope: 'passes:read', platformKeys: 'own' }), (c) =>
-    c.json({}),
+  app.get(
+    '/api/v1/own',
+    requireCaller({ scope: 'passes:read', platformKeys: 'own', signIn: 'any' } as const),
+    (c) => c.json({}),
   );
   app.get('/other', requireCaller({ scope: 'passes:read' }), (c) => c.json({}));
   const res = await app.request(`https://wallet.test${path}`, { headers: pick(fake) }, {
