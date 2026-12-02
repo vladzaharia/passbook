@@ -128,7 +128,7 @@ export function OutboundTab({
   );
   if (ops.isError && rows.length === 0)
     return <QueryFailed error={ops.error} subject="the queue" onRetry={() => ops.refetch()} />;
-  const off = rules.data?.enabled === false && rows.length === 0;
+  const off = rules.data?.enabled === false;
   return (
     <div className="flex flex-col gap-4">
       {rules.data ? (
@@ -140,9 +140,8 @@ export function OutboundTab({
           paused={paused}
         />
       ) : null}
-      {off ? (
-        <StateView size="panel" art="plugs" title="Outbound is off" />
-      ) : (
+      {off ? <StateView size="panel" art="plugs" title="Outbound is off" /> : null}
+      {off && rows.length === 0 && !ops.isPending ? null : (
         <>
           <SegmentedControl
             label="Update filter"

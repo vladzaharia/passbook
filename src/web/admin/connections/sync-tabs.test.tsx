@@ -313,4 +313,62 @@ describe('connection sync tabs', () => {
     expect(await screen.findByText('Outbound is off')).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Outbound' })).not.toBeChecked();
   });
+
+  it('Links: a filter with no rows on page one keeps paging until it finds one', async () => {
+    const user = userEvent.setup();
+    const cursors: (string | null)[] = [];
+    await open('links', {
+      '/api/v1/connections/c1/links': (u) => {
+        const c = u.searchParams.get('cursor');
+        cursors.push(c);
+        return c
+          ? json({ items: [link(2, { state: 'tombstoned' })], nextCursor: null })
+          : json({ items: [link(1)], nextCursor: 'p2' });
+      },
+    });
+    await screen.findByText('EXT_1');
+    await user.click(screen.getByRole('radio', { name: 'Tombstoned' }));
+    expect(await screen.findByText('EXT_2')).toBeInTheDocument();
+    expect(screen.queryByText('No links here')).not.toBeInTheDocument();
+    expect(cursors).toEqual([null, 'p2']);
+  });
+
+  it('Links: an active primary link can be unlinked', async () => {
+    await open('links', {
+      '/api/v1/connections/c1/links': () =>
+        json({ items: [link(1, { role: 'primary' })], nextCursor: null }),
+    });
+    expect(await screen.findByRole('button', { name: 'Unlink EXT_1' })).toBeInTheDocument();
+  });
+
+  it('Links: a refused bind shows the server message in the dialog', async () => {
+    const user = userEvent.setup();
+    const pass = passSummary({ title: 'Maya Chen' });
+    await open('links', {
+      '/api/v1/connections/c1/links': (_u, init) =>
+        method(init) === 'POST'
+          ? problem(409, 'conflict', 'That record is already linked.')
+          : json({ items: [], nextCursor: null }),
+      '/api/v1/passes': () => json({ items: [pass], nextCursor: null }),
+    });
+    await user.click(await screen.findByRole('button', { name: 'Link a record' }));
+    const dialog = await screen.findByRole('dialog');
+    await user.click(within(dialog).getByRole('combobox'));
+    await user.keyboard('Maya');
+    await user.click(await screen.findByRole('option', { name: /Maya Chen/ }));
+    await user.type(within(dialog).getByLabelText(/Object type/), 'customer');
+    await user.type(within(dialog).getByLabelText(/Record id/), 'CUST_1');
+    await user.click(within(dialog).getByRole('button', { name: 'Link record' }));
+    expect(await within(dialog).findByText('That record is already linked.')).toBeInTheDocument();
+  });
+
+  it('Outbound: off still shows the history below', async () => {
+    await open('outbound', {
+      '/api/v1/connections/c1/ops': () => json({ items: [op(1)], nextCursor: null }),
+      '/api/v1/connections/c1/outbound': () =>
+        json({ enabled: false, deleteOnVoid: false, pending: 0, dead: 1 }),
+    });
+    expect(await screen.findByText('Outbound is off')).toBeInTheDocument();
+    expect(await screen.findByText('9 of 9')).toBeInTheDocument();
+  });
 });

@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { Archive, Link2 } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
 import type { LinkDto } from '@/shared/contracts/connections-links.ts';
 import { formatDateTime } from '../../lib/format.ts';
 import type { DataColumnDef } from '../../ui/data-table-meta.ts';
@@ -26,6 +27,16 @@ const FILTERS = [
   { value: 'tombstoned', label: 'Tombstoned' },
 ] as const;
 
+function LinkState({ link }: { link: LinkDto }) {
+  if (link.state !== 'active')
+    return <StatusPill status="tombstoned" tone="neutral" icon={Archive} />;
+  return link.role === 'primary' ? (
+    <StatusPill status="primary" />
+  ) : (
+    <StatusPill status="secondary" tone="neutral" icon={Link2} />
+  );
+}
+
 const pass = (l: LinkDto) => `Pass ${l.localId.slice(-8)}`;
 
 /** The upstream objects bound to passes; Unlink removes the local binding only. */
@@ -49,6 +60,12 @@ export function LinksTab({
         ? l.role === 'primary'
         : l.state === 'tombstoned',
   );
+  const { hasNextPage, isFetchingNextPage, fetchNextPage, isError } = links;
+  // The list has no server filter: keep paging until the filter finds a row or the list ends.
+  const searching = filter !== 'all' && rows.length === 0 && Boolean(hasNextPage) && !isError;
+  useEffect(() => {
+    if (searching && !isFetchingNextPage) void fetchNextPage();
+  }, [searching, isFetchingNextPage, fetchNextPage]);
   const columns = useMemo<DataColumnDef<LinkDto, never>[]>(
     () => [
       {
@@ -73,17 +90,7 @@ export function LinksTab({
       {
         header: 'State',
         id: 'state',
-        cell: ({ row }) => (
-          <StatusPill
-            status={
-              row.original.state !== 'active'
-                ? 'tombstoned'
-                : row.original.role === 'primary'
-                  ? 'primary'
-                  : 'secondary'
-            }
-          />
-        ),
+        cell: ({ row }) => <LinkState link={row.original} />,
       },
       {
         header: 'Last seen',
@@ -98,7 +105,7 @@ export function LinksTab({
               id: 'actions',
               meta: { stackNoLabel: true },
               cell: ({ row }) =>
-                row.original.role === 'primary' ? null : (
+                row.original.state !== 'active' ? null : (
                   <Button
                     size="sm"
                     variant="outline"
@@ -134,7 +141,7 @@ export function LinksTab({
       </div>
       <DataTable
         caption="Links"
-        loading={links.isPending}
+        loading={links.isPending || searching}
         fetching={links.isFetching && !links.isPending}
         data={rows}
         getRowId={(l) => l.id}
