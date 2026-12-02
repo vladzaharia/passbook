@@ -106,5 +106,5 @@ export const API_EVENT = 'api.call';
 /** The AE SQL for one org and instant range. Ids and times are bound by value into a string the API accepts. */
 export const apiCallsSql = (orgId: string, fromMs: number, toMs: number): string =>
   `SELECT SUM(_sample_interval) AS n FROM ${API_DATASET}
-   WHERE blob1 = '${API_EVENT}' AND blob2 = '${orgId.replace(/[^\w-]/g, '')}'
+   WHERE blob1 = '${API_EVENT}' AND blob6 = 'live' AND blob2 = '${orgId.replace(/[^\w-]/g, '')}'
    AND timestamp >= toDateTime(${Math.floor(fromMs / 1000)}) AND timestamp < toDateTime(${Math.floor(toMs / 1000)})`;

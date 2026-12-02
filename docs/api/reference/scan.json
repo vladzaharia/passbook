@@ -5994,6 +5994,23 @@
       "state": "interrupted"
     }
   },
+  "scan.postScanDeviceDiagnostics": {
+    "request": {
+      "reports": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-cfb2300d13ee",
+          "kind": "crash",
+          "at": 1795570500000,
+          "appVersion": "1.4.2",
+          "os": "northwind",
+          "detail": "EXC_BAD_ACCESS SIGSEGV"
+        }
+      ]
+    },
+    "response": {
+      "ids": ["0193a1b2-7c00-7000-8000-6e581695749c"]
+    }
+  },
   "scan.postScanKioskCode": {
     "request": {
       "code": "NW7K2Q"
@@ -6023,23 +6040,6 @@
         "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
         "expiresAt": 1798790399999
       }
-    }
-  },
-  "scan.postScanDeviceDiagnostics": {
-    "request": {
-      "reports": [
-        {
-          "id": "0193a1b2-7c00-7000-8000-cfb2300d13ee",
-          "kind": "crash",
-          "at": 1795570500000,
-          "appVersion": "1.4.2",
-          "os": "northwind",
-          "detail": "EXC_BAD_ACCESS SIGSEGV"
-        }
-      ]
-    },
-    "response": {
-      "ids": ["0193a1b2-7c00-7000-8000-6e581695749c"]
     }
   }
 }

@@ -8,22 +8,24 @@ enum Type2Chip: String, Sendable, CaseIterable {
     struct Row {
         let userLast: Int
         let lock: Int?
+        let dynLock: (Int, Int, Int)?
+        let format: Int?
         let cfg: (cfg0: Int, cfg1: Int, pwd: Int, pack: Int)?
     }
 
-    private static func ntag(_ userLast: Int) -> Row {
-        Row(userLast: userLast, lock: userLast + 1,
+    private static func ntag(_ userLast: Int, _ dynLock: (Int, Int, Int), _ format: Int? = nil) -> Row {
+        Row(userLast: userLast, lock: userLast + 1, dynLock: dynLock, format: format,
             cfg: (userLast + 2, userLast + 3, userLast + 4, userLast + 5))
     }
 
     var row: Row? {
         switch self {
-        case .ntag213: Self.ntag(0x27)
-        case .ntag215: Self.ntag(0x81)
-        case .ntag216: Self.ntag(0xE1)
-        case .mf0ul11: Row(userLast: 0x0F, lock: nil, cfg: (0x10, 0x11, 0x12, 0x13))
-        case .mf0ul21: Self.ntag(0x23)
-        case .mf0ulc: Row(userLast: 0x27, lock: 0x28, cfg: nil)
+        case .ntag213: Self.ntag(0x27, (0xFF, 0x0F, 0x3F))
+        case .ntag215: Self.ntag(0x81, (0xFF, 0x00, 0x0F))
+        case .ntag216: Self.ntag(0xE1, (0xFF, 0x3F, 0x7F))
+        case .mf0ul11: Row(userLast: 0x0F, lock: nil, dynLock: nil, format: 0x06, cfg: (0x10, 0x11, 0x12, 0x13))
+        case .mf0ul21: Self.ntag(0x23, (0xFF, 0x03, 0x1F), 0x10)
+        case .mf0ulc: Row(userLast: 0x27, lock: 0x28, dynLock: (0xFF, 0xFF, 0x00), format: 0x12, cfg: nil)
         case .unknown: nil
         }
     }
@@ -57,9 +59,16 @@ enum Type2Rules {
         let userLast = row?.userLast ?? (ctx.ccSize.map { 3 + $0 * 2 } ?? 3)
         if page >= 4 && page <= userLast { return true }
         guard let row, data.count == 4 else { return false }
-        if page == row.lock { return lock && data[3] == 0 }
-        if page == 2 { return lock && data[0] == 0 && data[1] == 0 }
-        if page == 3 { return lock && data == [0, 0, 0, 15] }
+        if page == row.lock {
+            guard lock, let m = row.dynLock, data[3] == 0 else { return false }
+            return Int(data[0]) & ~m.0 == 0 && Int(data[1]) & ~m.1 == 0 && Int(data[2]) & ~m.2 == 0
+        }
+        if page == 2 { return lock && data == [0, 0, 0xFF, 0xFF] }
+        if page == 3 {
+            if lock && data == [0, 0, 0, 15] { return true }
+            if let f = row.format { return data == [0xE1, 0x10, UInt8(f), 0] }
+            return false
+        }
         guard let c = row.cfg else { return false }
         if page == c.cfg0 { return data[3] >= 4 }
         if page == c.cfg1 {

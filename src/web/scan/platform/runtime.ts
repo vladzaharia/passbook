@@ -7,6 +7,7 @@ import { TAG_EXTRA_COPY } from '../assign/copy.ts';
 import { tagsPortOf } from '../assign/tags-port.ts';
 import { createCamera } from '../camera/controller.ts';
 import { createBus } from '../input/bus.ts';
+import { createInputClaims } from '../input/claim.ts';
 import type { RawRead } from '../input/types.ts';
 import { createWebNfcSource } from '../input/web-nfc-source.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
@@ -142,10 +143,24 @@ export async function createRuntime(
   });
   // The hardware panel's Test: every source's reads go nowhere while it is open.
   let held = false;
+  // A sign-in, step-up or override sheet takes every read while it is open.
+  const claims = createInputClaims({ origins: [location.origin], clock, ids: { id: scanId } });
+  const sessionKey = (s: ScanSession) =>
+    [
+      s.scanner?.id,
+      s.scanner?.settings.flow,
+      s.principal,
+      s.state,
+      s.staff?.id,
+      s.staff?.role,
+    ].join('|');
+  let key = sessionKey(session);
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
   const emit = (read: RawRead) => {
-    if (held || idle()) return null;
+    if (held) return null;
+    if (claims.route(read)) return null;
+    if (idle()) return null;
     const input = bus.emit(read);
     const loop = store.getSnapshot().state.loop;
     return 'input' in loop && loop.input.id === input.id ? input.id : null;
@@ -167,6 +182,7 @@ export async function createRuntime(
     dispatch: (read) => bus.emit(read),
     now: () => clock.now(),
     held: () => held,
+    claim: (read) => claims.route(read),
     idle: () => Boolean(idle()),
     notice,
     snapshot: store.getSnapshot,
@@ -244,7 +260,10 @@ export async function createRuntime(
     rollCallQueue: localStores.meta,
     fields,
     emit,
-    checkIn: store.checkIn,
+    /** A held claim owns the screen: a tap cannot check anyone in behind the sheet. */
+    checkIn: (card: Parameters<typeof store.checkIn>[0], actionId: string) => {
+      if (!claims.held()) store.checkIn(card, actionId);
+    },
     camera,
     tapCamera: tapOnly.tap,
     closeCamera: tapOnly.close,
@@ -259,6 +278,7 @@ export async function createRuntime(
       native?.tagCancel();
     },
     announce: notice,
+    claims,
     hold(on: boolean) {
       held = on;
     },
@@ -268,6 +288,9 @@ export async function createRuntime(
       return () => void tagEnded.delete(listener);
     },
     update(next: ScanSession) {
+      const nextKey = sessionKey(next);
+      if (nextKey !== key) claims.reset();
+      key = nextKey;
       native?.customerBranding(customerBrandingOf(next), customerSoundOf(next));
       pending = next;
       applyPending();
@@ -290,6 +313,7 @@ export async function createRuntime(
       native?.start();
     },
     dispose() {
+      claims.dispose();
       unsubscribe();
       offline?.dispose();
       stopWedge();

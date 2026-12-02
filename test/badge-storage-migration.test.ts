@@ -49,18 +49,18 @@ const dump = async () =>
 beforeAll(async () => {
   await applyD1Migrations(
     db,
-    migrations.filter((m) => number(m) < 393),
+    migrations.filter((m) => number(m) < 449),
   );
   for (const sql of SEED) await db.prepare(sql).run();
   before = await schema();
   rowsBefore = await dump();
   await applyD1Migrations(
     db,
-    migrations.filter((m) => number(m) <= 393),
+    migrations.filter((m) => number(m) <= 449),
   );
 });
 
-describe('0436 on a database with staff, passes and bindings', () => {
+describe('0449 on a database with staff, passes and bindings', () => {
   it('changes only scan_staff, and adds tables, indexes and triggers', async () => {
     const after = await schema();
     const changed = [...after.keys()].filter((k) => before.get(k) !== after.get(k));
