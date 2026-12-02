@@ -121,7 +121,7 @@ describe('Go live with a custom scan screen the plan lacks', () => {
     const problem = (await res.json()) as { feature?: string; detail?: string };
     expect(problem.feature).toBe('scanning.displayCustom');
     expect(problem.detail).toBe(
-      `Go live needs custom scan screens: remove the screen from Boulder wall pass, or ask PassBook to turn them on.`,
+      "Your plan doesn't include custom scan screens: remove the screen from Boulder wall pass, or change plan.",
     );
   });
 });
