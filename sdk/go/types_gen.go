@@ -622,6 +622,8 @@ type BillingCreateEventPassResponse struct {
 	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
 	StartsAt           *int64   `json:"startsAt"`
 	EndsAt             int64    `json:"endsAt"`
+	Attendees          int64    `json:"attendees"`
+	Emails             int64    `json:"emails"`
 }
 
 type BillingCreateEventPassResult = BillingCreateEventPassResponse
@@ -885,6 +887,8 @@ type BillingRetrieveEventPassResponse struct {
 	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
 	StartsAt           *int64   `json:"startsAt"`
 	EndsAt             int64    `json:"endsAt"`
+	Attendees          int64    `json:"attendees"`
+	Emails             int64    `json:"emails"`
 }
 
 type BillingRetrieveEventPassResult = BillingRetrieveEventPassResponse
@@ -13783,6 +13787,8 @@ type PlatformOrgsBillingStartEventPassResponse struct {
 	AcceptedTotalMinor int64    `json:"acceptedTotalMinor"`
 	StartsAt           *int64   `json:"startsAt"`
 	EndsAt             int64    `json:"endsAt"`
+	Attendees          int64    `json:"attendees"`
+	Emails             int64    `json:"emails"`
 }
 
 type PlatformOrgsBillingStartEventPassResult = PlatformOrgsBillingStartEventPassResponse

@@ -486,6 +486,8 @@ export type BillingCreateEventPassResponse = {
   acceptedTotalMinor: number;
   startsAt: number | null;
   endsAt: number;
+  attendees: number;
+  emails: number;
 };
 
 export type BillingCreatePurchaseParams = {
@@ -699,6 +701,8 @@ export type BillingRetrieveEventPassResponse = {
   acceptedTotalMinor: number;
   startsAt: number | null;
   endsAt: number;
+  attendees: number;
+  emails: number;
 };
 
 export type BillingRetrieveResponse = {
@@ -11438,6 +11442,8 @@ export type PlatformOrgsBillingStartEventPassResponse = {
   acceptedTotalMinor: number;
   startsAt: number | null;
   endsAt: number;
+  attendees: number;
+  emails: number;
 };
 
 export type PlatformOrgsCreateParams = {

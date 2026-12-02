@@ -61,6 +61,50 @@ describe('back-off and cursor of the projection', () => {
     expect(await dueIds(rk.kit.clock.now() + BACKOFF_MS)).toContain(orgId);
   });
 
+  it('retries at once after an admin save, or once a purchase or plan bought after the failure starts', async () => {
+    const failed = async () => {
+      const orgId = await orgOn('standard', 'no-such-plan');
+      await projectDueOrgs(ctx(), 1000);
+      expect(await dueIds()).not.toContain(orgId);
+      return orgId;
+    };
+    const t = rk.kit.clock.now();
+    const saved = await failed();
+    await run(
+      db(),
+      "UPDATE org_entitlements SET updated_at = ?, updated_by = 'admin-1' WHERE org_id = ?",
+      [t + 1, saved],
+    );
+    // The expiry job bumps updated_at with no person: that alone does not end the back-off.
+    const expired = await failed();
+    await run(
+      db(),
+      'UPDATE org_entitlements SET updated_at = ?, updated_by = NULL WHERE org_id = ?',
+      [t + 1, expired],
+    );
+    const bought = await failed();
+    await run(
+      db(),
+      `INSERT INTO billing_purchases (id, org_id, catalog_version, addon_id, quantity, starts_at, ends_at, status, renews, idempotency_key)
+       VALUES (?, ?, 1, 'scanners-5', 1, ?, NULL, 'active', 0, ?)`,
+      [`bpur-${++seq}`, bought, t + 1, `bidem-${seq}`],
+    );
+    const moved = await failed();
+    await run(
+      db(),
+      `INSERT INTO billing_subscriptions (id, org_id, catalog_version, plan_id, interval, status, starts_at, change_kind)
+       VALUES (?, ?, 1, 'business', 'month', 'scheduled', ?, 'admin')`,
+      [`bsub-${++seq}`, moved, t + 1],
+    );
+    const before = await dueIds(t);
+    expect(before).toContain(saved);
+    expect(before).not.toContain(bought);
+    expect(before).not.toContain(moved);
+    expect(await dueIds(t + 1)).not.toContain(expired);
+    const due = await dueIds(t + 1);
+    expect(due).toEqual(expect.arrayContaining([saved, bought, moved]));
+  });
+
   it('marks a throwing org and clears the mark when it projects', async () => {
     const orgId = await orgOn('standard');
     await buy(orgId, 'scanners-5');

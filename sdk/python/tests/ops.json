@@ -6594,7 +6594,9 @@
    "feeMinor": 0,
    "acceptedTotalMinor": 0,
    "startsAt": 0,
-   "endsAt": 0
+   "endsAt": 0,
+   "attendees": 0,
+   "emails": 0
   }
  },
  {
@@ -6639,7 +6641,9 @@
    "feeMinor": 0,
    "acceptedTotalMinor": 0,
    "startsAt": 0,
-   "endsAt": 0
+   "endsAt": 0,
+   "attendees": 0,
+   "emails": 0
   }
  },
  {
@@ -13210,7 +13214,9 @@
    "feeMinor": 0,
    "acceptedTotalMinor": 0,
    "startsAt": 0,
-   "endsAt": 0
+   "endsAt": 0,
+   "attendees": 0,
+   "emails": 0
   }
  },
  {

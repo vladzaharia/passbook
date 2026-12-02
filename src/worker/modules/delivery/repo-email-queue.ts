@@ -63,6 +63,7 @@ export const emailsThisMonthSql = (org: string, live: string): string =>
         strftime('%Y-%m', ? / 1000, 'unixepoch')))
     + (SELECT COUNT(*) FROM outbox o WHERE o.org_id = ${org} AND o.kind = 'email'
         AND o.state IN ('pending', 'enqueued', 'processing')
+        AND NOT EXISTS (SELECT 1 FROM pass_event_pass e WHERE e.pass_id = o.pass_id)
         AND (o.pass_id IS NULL OR EXISTS (SELECT 1 FROM passes p WHERE p.id = o.pass_id AND p.mode = ${live})))`;
 
 /** The org's counters are under their cap when the batch runs (a concurrent queue can still lose). */
