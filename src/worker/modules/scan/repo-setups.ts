@@ -5,6 +5,7 @@ import type { Grant } from '../../platform/authority.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { all, chunk, first, placeholders } from '../../platform/db.ts';
 import { userLabelSql } from '../orgs/repo-user-label.ts';
+import { CLEAR_BADGE_BINDING } from './staff-binding-clear.ts';
 
 export interface SetupMeta {
   scanner_id: string;
@@ -57,7 +58,9 @@ export const addDeviceRole = (
     set: {
       device_role: role,
       updated_at: maxNow(now),
-      ...(currentRole === role ? {} : { staff_id: null, staff_since: null, staff_seen_at: null }),
+      ...(currentRole === role
+        ? {}
+        : { staff_id: null, staff_since: null, staff_seen_at: null, ...CLEAR_BADGE_BINDING }),
     },
     where: { id: scannerId },
     require: 'one',

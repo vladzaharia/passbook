@@ -1,5 +1,5 @@
 import type { BadgeFactor } from '../../../shared/contracts/assurance.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { all, first } from '../../platform/db.ts';
 
 export type BadgeChallengePurpose = 'sign_in' | 'step_up' | 'override';
 
@@ -62,20 +62,21 @@ export interface CreateBadgeChallengeInput {
   ttlMs: number;
 }
 
-export async function createBadgeChallenge(
+/** The challenge insert as a statement, so it can ride the batch that consumes a SUN counter (`grantedBatchWith`'s `before`). */
+export function badgeChallengeStmt(
   db: D1Database,
   orgId: string,
   input: CreateBadgeChallengeInput,
-): Promise<{ id: string; expiresAt: number }> {
-  const expiresAt = input.now + input.ttlMs;
-  await run(
-    db,
-    `INSERT INTO scan_badge_challenges
+): D1PreparedStatement {
+  return db
+    .prepare(
+      `INSERT INTO scan_badge_challenges
        (id, org_id, scanner_id, staff_id, badge_id, purpose, factor, request_hash, summary_hash, created_at, expires_at,
         staff_auth_epoch)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
        (SELECT auth_epoch FROM scan_staff WHERE id = ? AND org_id = ?))`,
-    [
+    )
+    .bind(
       input.id,
       orgId,
       input.scannerId,
@@ -86,12 +87,19 @@ export async function createBadgeChallenge(
       input.requestHash ?? null,
       input.summaryHash ?? null,
       input.now,
-      expiresAt,
+      input.now + input.ttlMs,
       input.staffId,
       orgId,
-    ],
-  );
-  return { id: input.id, expiresAt };
+    );
+}
+
+export async function createBadgeChallenge(
+  db: D1Database,
+  orgId: string,
+  input: CreateBadgeChallengeInput,
+): Promise<{ id: string; expiresAt: number }> {
+  await badgeChallengeStmt(db, orgId, input).run();
+  return { id: input.id, expiresAt: input.now + input.ttlMs };
 }
 
 /**
@@ -164,4 +172,22 @@ export async function listOpenBadgeChallenges(
     [orgId, scannerId, now],
   );
   return rows.map(toRow);
+}
+
+/**
+ * A challenge's row for the device it was made for, without taking it: the PIN step does not know whose
+ * challenge it is, and `consumeBadgeChallenge` needs the person to match. Null for any other device.
+ */
+export async function peekBadgeChallenge(
+  db: D1Database,
+  orgId: string,
+  scannerId: string,
+  id: string,
+): Promise<BadgeChallengeRow | null> {
+  const row = await first<Raw>(
+    db,
+    `SELECT ${COLUMNS} FROM scan_badge_challenges WHERE id = ? AND org_id = ? AND scanner_id = ?`,
+    [id, orgId, scannerId],
+  );
+  return row ? toRow(row) : null;
 }

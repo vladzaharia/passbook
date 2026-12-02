@@ -1,8 +1,12 @@
+import { type AssuranceLevel, maxLevel } from '../../../shared/contracts/assurance.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
+import { BADGE_LIMITS } from '../../../shared/contracts/scan-badges.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScannerRow } from './repo-device.ts';
 import { type BindingEndReason, touchStaff, unbindStaff } from './repo-device-staff.ts';
+import { clearStepUp, touchStepUp } from './repo-device-step.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
+import { fenceOfBadge } from './staff-badge-fence.ts';
 
 import { STAFF_IDLE_MS, STAFF_MAX_MS } from './staff-limits.ts';
 
@@ -21,6 +25,8 @@ export interface BoundStaff {
   updatedAt: number;
   /** The person has not taken the new PIN the server set: nothing but the reset goes through. */
   pinResetRequired: boolean;
+  /** A badge sign-in's level, raised by a live step-up; null for a PIN sign-in (its level is the staff PIN's). */
+  level: AssuranceLevel | null;
 }
 
 /** When a binding ends: its `staffUntil`, else 12 hours after sign-in. */
@@ -30,6 +36,33 @@ export const bindingEnd = (scanner: ScannerRow): number =>
 /** True when a signed-in person's binding ran out: 15 minutes idle or its end. */
 export const bindingExpired = (scanner: ScannerRow, now: number): boolean =>
   now - (scanner.staffSeenAt ?? 0) > STAFF_IDLE_MS || now > bindingEnd(scanner);
+
+/** A step-up counts while its idle clock runs (user actions move it, polls do not) and the binding stands. */
+export const stepUpLive = (scanner: ScannerRow, now: number): boolean =>
+  scanner.staffStepLevel !== null &&
+  scanner.staffStepSeenAt !== null &&
+  now - scanner.staffStepSeenAt <= BADGE_LIMITS.stepUpIdleMs &&
+  now <= bindingEnd(scanner);
+
+/** The level of a badge binding now: its sign-in level, or the live step-up if higher. */
+export function bindingLevel(scanner: ScannerRow, now: number): AssuranceLevel | null {
+  if (scanner.staffVia !== 'badge' || !scanner.staffLevel) return null;
+  return stepUpLive(scanner, now) && scanner.staffStepLevel
+    ? maxLevel(scanner.staffLevel, scanner.staffStepLevel)
+    : scanner.staffLevel;
+}
+
+/**
+ * The badge half of the fences: the link is still active (by id, never `ended_at` as a time) and its
+ * pass still counts. A link end, a void or a reissue ends the binding on the next request; a PIN change
+ * and a disable do through the epoch. A badge binding that lost its link row reads as ended.
+ */
+async function badgeStands(ctx: ServiceContext, scanner: ScannerRow): Promise<boolean> {
+  if (scanner.staffVia !== 'badge') return true;
+  if (!scanner.staffBadgeId || !scanner.staffId) return false;
+  const fence = await fenceOfBadge(ctx, scanner, scanner.staffBadgeId, 0);
+  return fence !== null && fence.staffId === scanner.staffId;
+}
 
 /**
  * False while the binding stands, else why it ended: a reason for a change to the person, null for
@@ -71,6 +104,14 @@ export async function boundStaff(
     await unbindStaff(ctx, scanner, ended || undefined);
     return null;
   }
+  if (!(await badgeStands(ctx, scanner))) {
+    await unbindStaff(ctx, scanner, 'badge_ended');
+    return null;
+  }
+  if (scanner.staffStepLevel !== null) {
+    if (!stepUpLive(scanner, now)) await clearStepUp(ctx.env.DB, scanner, now);
+    else if (touch) await touchStepUp(ctx.env.DB, scanner, now, STAFF_TOUCH_EVERY_MS);
+  }
   if (touch && (scanner.staffSeenAt ?? 0) <= now - STAFF_TOUCH_EVERY_MS)
     await touchStaff(ctx.env.DB, scanner, now, STAFF_TOUCH_EVERY_MS);
   return {
@@ -79,5 +120,6 @@ export async function boundStaff(
     role: staff.role,
     updatedAt: staff.updatedAt,
     pinResetRequired: staff.pinResetRequired,
+    level: bindingLevel(scanner, now),
   };
 }

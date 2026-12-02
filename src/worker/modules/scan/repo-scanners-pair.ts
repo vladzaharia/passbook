@@ -6,6 +6,7 @@ import { ForbiddenError } from '../../platform/errors.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { credentialKeyOf } from './key-credentials.ts';
 import { RACE_PAIR_CODE, RACE_PAIR_CREDENTIAL } from './race-tags.ts';
+import { CLEAR_BADGE_BINDING } from './staff-binding-clear.ts';
 
 type Db = D1Database;
 
@@ -44,6 +45,7 @@ const TOKEN_CLEARED = {
   staff_id: null,
   staff_since: null,
   staff_seen_at: null,
+  ...CLEAR_BADGE_BINDING,
 } as const;
 
 /**
@@ -99,6 +101,7 @@ const installed = (c: Credential): Record<string, SetValue> => ({
   staff_id: null,
   staff_since: null,
   staff_seen_at: null,
+  ...CLEAR_BADGE_BINDING,
   pair_code_hash: null,
 });
 

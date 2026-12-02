@@ -5,6 +5,7 @@ import { coalesceTo, maxNow, type SetValue } from '../../platform/authority-expr
 import { stmt } from '../../platform/db.ts';
 import { withinLimit } from '../../platform/entitlements.ts';
 import { RACE_APPROVAL_READ, RACE_STAFF_PIN_ROTATE } from './race-tags.ts';
+import { CLEAR_BADGE_BINDING } from './staff-binding-clear.ts';
 
 type Db = D1Database;
 
@@ -226,6 +227,7 @@ export const addUnbindStaffEverywhere = (g: Grant, id: string, now: number): Gra
       staff_auth_epoch: 0,
       staff_confirmed_at: null,
       staff_until: null,
+      ...CLEAR_BADGE_BINDING,
       updated_at: maxNow(now),
     },
     where: { staff_id: id },
