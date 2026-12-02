@@ -22,7 +22,7 @@ import {
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { personLabel } from '../../lib/format.ts';
 import { useIdpConnected } from '../idp/status-queries.ts';
-import { PlatformInviteWizard } from './invite/platform-invite.tsx';
+import { NewUserWizard } from './invite/new-user-wizard.tsx';
 import { methodsLabel } from './labels.ts';
 import { useUserList } from './queries.ts';
 import type { UsersSearch } from './users-search.ts';
@@ -144,12 +144,12 @@ export function UsersPage({
         actions={
           connected ? (
             <Button iconStart={<UserPlus aria-hidden />} onClick={() => setInviting(true)}>
-              Invite
+              New user
             </Button>
           ) : null
         }
       />
-      {connected ? <PlatformInviteWizard open={inviting} onOpenChange={setInviting} /> : null}
+      {connected ? <NewUserWizard open={inviting} onOpenChange={setInviting} /> : null}
       {list.isError && rows.length === 0 ? (
         <QueryFailed error={list.error} subject="Users" onRetry={() => list.refetch()} />
       ) : (

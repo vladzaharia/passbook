@@ -32,10 +32,35 @@ export const PLATFORM_INVITE_EMAIL = {
   ...INVITE_EMAIL,
 } as const;
 
-/** Errors of sending and resending a platform invitation: what happened and what to do. */
+/** The New user wizard: labels, and the errors of sending and resending an invitation (what happened, what to do). */
 export const PROVISION_COPY = {
+  title: 'New user',
+  done: 'Invitation sent',
   rate: 'Too many invitations. Try again later.',
   slugTaken: 'That slug is taken. Choose another.',
-  orgNotFound: 'Organization not found.',
+  orgNotFound: 'Organization not found. Choose another.',
+  orgPersonal: 'That is a personal organization. Choose another.',
+  roleNotEntitled: "A role is not in that organization's plan. Change the roles.",
+  needsOrgsScope: 'Creating organizations needs the organizations permission.',
   sendFailed: 'Unable to deliver the invitation. Try again.',
+  pending: 'This address has a pending invitation.',
+  dryRun: 'Polaris ID is in dry run.',
+  unavailable: 'Polaris ID is not reachable. Try again.',
+  person: 'Sign in with Polaris ID as a person to send invitations.',
+  stepUp: 'Confirm it is you, then send again.',
+  nothing: 'Choose access or an organization.',
+  email: 'Enter a valid email address.',
+  expires: '7 days',
+  steps: { person: 'Person', access: 'Access', org: 'Organization', review: 'Review' },
+  headings: { person: 'Who', access: 'Choose access', org: 'Pick an organization' },
+  org: { none: 'None', existing: 'Existing', new: 'New' },
+  pendingTab: 'Pending',
+  states: { pending: 'Pending', accepted: 'Accepted', expired: 'Expired', revoked: 'Revoked' },
+  revoke: {
+    title: (who: string) => `Revoke the invitation for ${who}?`,
+    confirm: 'Revoke',
+    description: 'The link stops working at once.',
+  },
+  resent: 'Invitation resent',
+  revoked: 'Invitation revoked',
 } as const;
