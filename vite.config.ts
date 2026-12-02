@@ -224,6 +224,9 @@ export default defineConfig(({ command }) => ({
               new URL('./marketing/blueprints.html', import.meta.url),
             ),
             'marketing-build': fileURLToPath(new URL('./marketing/build.html', import.meta.url)),
+            'marketing-pricing': fileURLToPath(
+              new URL('./marketing/pricing.html', import.meta.url),
+            ),
             'marketing-access': fileURLToPath(new URL('./marketing/access.html', import.meta.url)),
           },
         },
