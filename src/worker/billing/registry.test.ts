@@ -21,4 +21,15 @@ describe('billing provider registry', () => {
   it('refuses an override of a generated id', () => {
     expect(() => addDefinitionOverride(providerDefinition('manual'))).toThrow(/generated/);
   });
+
+  it('refuses overlapping secret prefixes and malformed override ids', () => {
+    const def = providerDefinition('manual');
+    const remove = addDefinitionOverride({ ...def, id: 'foo' });
+    try {
+      expect(() => addDefinitionOverride({ ...def, id: 'foo-bar' })).toThrow(/secret prefix/);
+    } finally {
+      remove();
+    }
+    expect(() => addDefinitionOverride({ ...def, id: 'Foo_x' })).toThrow(/invalid/);
+  });
 });

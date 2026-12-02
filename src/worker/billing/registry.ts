@@ -4,13 +4,26 @@ import type { BillingProvider, BillingProviderDefinition, ProviderEnv } from './
 import { PROVIDER_ID } from './provider.ts';
 
 const byId = new Map<string, BillingProviderDefinition>();
-for (const def of billingProviderDefinitions) {
-  if (!PROVIDER_ID.test(def.id) || byId.has(def.id))
+const definitionOverrides = new Map<string, BillingProviderDefinition>();
+
+const prefixOf = (id: string) => `BILLING_${id.toUpperCase().replaceAll('-', '_')}_`;
+
+function admit(def: BillingProviderDefinition, ...against: Map<string, unknown>[]) {
+  if (!PROVIDER_ID.test(def.id) || against.some((m) => m.has(def.id)))
     throw new Error(`billing provider id invalid or duplicate: ${def.id}`);
-  byId.set(def.id, def);
+  const p = prefixOf(def.id);
+  for (const m of against)
+    for (const other of m.keys()) {
+      const q = prefixOf(other);
+      if (p.startsWith(q) || q.startsWith(p))
+        throw new Error(`billing provider ${def.id} shares a secret prefix with ${other}`);
+    }
 }
 
-const definitionOverrides = new Map<string, BillingProviderDefinition>();
+for (const def of billingProviderDefinitions) {
+  admit(def, byId);
+  byId.set(def.id, def);
+}
 
 /**
  * Test seam, called only by `registry.testing.ts`: adds a fixture definition. A generated provider cannot be
@@ -19,6 +32,7 @@ const definitionOverrides = new Map<string, BillingProviderDefinition>();
 export function addDefinitionOverride(def: BillingProviderDefinition): () => void {
   if (byId.has(def.id))
     throw new Error(`billing provider ${def.id} is generated and cannot be overridden`);
+  admit(def, byId, definitionOverrides);
   definitionOverrides.set(def.id, def);
   return () => {
     definitionOverrides.delete(def.id);
@@ -40,7 +54,7 @@ type Base = Omit<ProviderEnv, 'secret'>;
 /** Builds a provider whose `secret()` reads only `BILLING_<ID>_*` names of the worker env. */
 export function providerFor(env: Record<string, unknown>, base: Base, id: string): BillingProvider {
   const def = providerDefinition(id);
-  const prefix = `BILLING_${id.toUpperCase().replaceAll('-', '_')}_`;
+  const prefix = prefixOf(id);
   return def.create({
     ...base,
     secret(name) {
