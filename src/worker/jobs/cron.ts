@@ -5,6 +5,7 @@ import { minuteAudit } from '../modules/audit/jobs.ts';
 import { sweepBreakglassEpoch } from '../modules/auth/breakglass-live.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
 import { inboundRetention, sweepInbound } from '../modules/billing/jobs-inbound.ts';
+import { dailyMoneyRetention } from '../modules/billing/jobs-money-retention.ts';
 import { sweepOutbox } from '../modules/billing/jobs-outbox.ts';
 import { overageTick } from '../modules/billing/overage.ts';
 import { projectDueOrgs } from '../modules/billing/projection.ts';
@@ -152,6 +153,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
       run: async (ctx) => void (await ctx.env.JOBS.send({ kind: 'billing.linkage' })),
     },
     { name: 'billing.inbound_retention', run: inboundRetention },
+    { name: 'billing.money_retention', run: dailyMoneyRetention },
     { name: 'ai.retention', run: dailyAssistantRetention },
     { name: 'authority.sweep', run: async (ctx) => void (await sweepLeakedGrants(ctx)) },
     { name: 'cli.unclaimed_tokens', run: async (ctx) => void (await endUnclaimedCliTokens(ctx)) },

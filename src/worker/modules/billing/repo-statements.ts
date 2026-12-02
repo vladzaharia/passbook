@@ -132,6 +132,15 @@ export const statementByKey = (
     [orgId, key.kind, key.periodKey, key.reissue],
   );
 
+/** The latest final statement of a month: a close after a reopen is its next reissue. */
+export const lastFinal = (db: D1Database, orgId: string, month: string) =>
+  first<{ id: string; reissue: number }>(
+    db,
+    `SELECT id, reissue FROM billing_statements WHERE org_id = ? AND kind = 'final' AND period_key = ?
+     ORDER BY reissue DESC LIMIT 1`,
+    [orgId, month],
+  );
+
 /** The lines of one revision, in order. Earlier revisions are gone once a re-rate commits. */
 export const statementLines = async (db: D1Database, statementId: string, revision: number) =>
   (

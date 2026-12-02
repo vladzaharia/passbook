@@ -89,6 +89,8 @@ export interface PeriodClose {
   revision: number;
   statementId: string;
   now: number;
+  /** Named only on a platform grant, which supplies no `org_id` of its own. */
+  orgId?: string;
 }
 
 /**
@@ -99,7 +101,12 @@ export function closePeriod(g: Grant, c: PeriodClose): void {
   g.update('billing_periods', {
     set: { status: 'closed', statement_id: c.statementId, closed_at: c.now },
     inc: ['revision'],
-    where: { start_ms: c.startMs, status: 'open', revision: c.revision },
+    where: {
+      ...(c.orgId ? { org_id: c.orgId } : {}),
+      start_ms: c.startMs,
+      status: 'open',
+      revision: c.revision,
+    },
     require: 'one',
   });
 }
