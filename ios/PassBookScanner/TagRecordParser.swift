@@ -19,17 +19,18 @@ enum TagRecordParser {
         [4, 7, 8, 10].contains(uid.count) ? hex(uid) : nil
     }
 
-    /// An ISO 15693 UID is MSB-first on the bridge (`E0...`). Whether Core NFC's `identifier` is MSB-first or
-    /// LSB-first is not confirmed on a device, so the order is read off the data: the candidate that starts
-    /// `E0` and has the IC manufacturer code second wins, the given order first. One matching neither is
-    /// refused, so a mis-ordered ID never reaches the server.
-    static func iso15693Uid(_ identifier: Data, manufacturer: UInt8) -> Data? {
+    enum ByteOrder { case msb, lsb }
+
+    /// The order of Core NFC's `NFCISO15693Tag.identifier`: MSB-first (`E0` first) per Apple's documentation,
+    /// pending a device check. The one place to change if the device says LSB.
+    static let iso15693IdentifierOrder = ByteOrder.msb
+
+    /// The bridge carries ISO 15693 UIDs MSB-first (`canonicalTagUid`): reverse when the source is LSB-first,
+    /// then require `E0` first and the IC manufacturer code second. Anything else gets no UID, never raw bytes.
+    static func iso15693Uid(_ identifier: Data, manufacturer: UInt8, order: ByteOrder = iso15693IdentifierOrder) -> Data? {
         guard identifier.count == 8 else { return nil }
-        let given = [UInt8](identifier)
-        for candidate in [given, Array(given.reversed())] where candidate[0] == 0xE0 && candidate[1] == manufacturer {
-            return Data(candidate)
-        }
-        return nil
+        let bytes = [UInt8](order == .lsb ? Data(identifier.reversed()) : identifier)
+        return bytes[0] == 0xE0 && bytes[1] == manufacturer ? Data(bytes) : nil
     }
 
     /// ID, random flag and tech. A tag `v` ID must be in bridge order (`E0...`), else it carries none.

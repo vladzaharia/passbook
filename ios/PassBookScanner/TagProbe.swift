@@ -20,8 +20,8 @@ enum TagProbe {
         case .iso7816(let tag):
             return Basics(identifier: tag.identifier, tech: "isodep", type: "type4", ndef: tag)
         case .iso15693(let tag):
-            // An ID that cannot be put in bridge order stays as read; `identity` then gives it no UID.
-            let id = TagRecordParser.iso15693Uid(tag.identifier, manufacturer: UInt8(truncatingIfNeeded: tag.icManufacturerCode)) ?? tag.identifier
+            // An ID that cannot be put in bridge order goes out with no UID, never as raw bytes.
+            let id = TagRecordParser.iso15693Uid(tag.identifier, manufacturer: UInt8(truncatingIfNeeded: tag.icManufacturerCode)) ?? Data()
             return Basics(identifier: id, tech: "v", type: "type5", ndef: tag)
         case .feliCa(let tag):
             return Basics(identifier: tag.currentIDm, tech: "f", type: "type3", ndef: tag)

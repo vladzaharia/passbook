@@ -64,13 +64,18 @@ final class ApduAllowListTests: XCTestCase {
         for row in try XCTUnwrap(vectors()["uids"] as? [[String]]) {
             let (tech, order, uid, canonical) = (row[0], row[1], row[2], row[3])
             guard tech == "v" else { continue }
-            var bytes = try XCTUnwrap(ApduAllowList.bytes(uid))
+            let raw = Data(try XCTUnwrap(ApduAllowList.bytes(uid)))
             let manufacturer = try XCTUnwrap(ApduAllowList.bytes(canonical))[1]
-            if order == "lsb" { bytes.reverse() }
-            XCTAssertEqual(ApduAllowList.hex(bytes), canonical)
-            // The order is read off the data, whichever way Core NFC hands it over.
-            let given = TagRecordParser.iso15693Uid(Data(try XCTUnwrap(ApduAllowList.bytes(uid))), manufacturer: manufacturer)
-            XCTAssertEqual(given.map(TagRecordParser.hex), canonical, "\(order) \(uid)")
+            let declared: TagRecordParser.ByteOrder = order == "lsb" ? .lsb : .msb
+            // Converted as `canonicalTagUid(uid, 'v', order)` does: reverse only when the source is LSB-first.
+            XCTAssertEqual(TagRecordParser.iso15693Uid(raw, manufacturer: manufacturer, order: declared).map(TagRecordParser.hex),
+                           canonical, "\(order) \(uid)")
+            // Read in the other order, the same bytes never come out as this canonical id.
+            let other: TagRecordParser.ByteOrder = declared == .lsb ? .msb : .lsb
+            if Data(raw.reversed()) != raw {
+                XCTAssertNotEqual(TagRecordParser.iso15693Uid(raw, manufacturer: manufacturer, order: other).map(TagRecordParser.hex),
+                                  canonical, "\(order) \(uid)")
+            }
         }
     }
 

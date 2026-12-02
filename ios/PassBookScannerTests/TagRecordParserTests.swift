@@ -88,6 +88,8 @@ final class TagRecordParserTests: XCTestCase {
         let id = TagRecordParser.identity(Data([0x01, 0x02, 3, 4, 5, 6, 7, 0xE0]), tech: "v")
         XCTAssertNil(id.uid)
         XCTAssertNil(TagRecordParser.identity(Data([0xE0, 1, 2]), tech: "v").uid)
+        // `TagProbe` hands over an empty id when the declared order does not check out: no uid, never raw bytes.
+        XCTAssertNil(TagRecordParser.identity(Data(), tech: "v").uid)
     }
 
     func testIdLengthsFollowTheContract() {
@@ -95,10 +97,18 @@ final class TagRecordParserTests: XCTestCase {
         for count in [0, 3, 5, 6, 9, 11] { XCTAssertNil(TagRecordParser.uidHex(Data(repeating: 1, count: count))) }
     }
 
-    func testIso15693OrderIsReadOffTheData() {
+    func testIso15693IdentifierIsDeclaredMsbFirst() {
+        XCTAssertEqual(TagRecordParser.iso15693IdentifierOrder, .msb)
+    }
+
+    func testIso15693OrderIsDeclaredNeverGuessed() {
         let msb = Data([0xE0, 0x04, 0x01, 0x00, 0xA1, 0xB2, 0xC3, 0xD4])
         XCTAssertEqual(TagRecordParser.iso15693Uid(msb, manufacturer: 0x04), msb)
-        XCTAssertEqual(TagRecordParser.iso15693Uid(Data(msb.reversed()), manufacturer: 0x04), msb)
+        XCTAssertEqual(TagRecordParser.iso15693Uid(msb, manufacturer: 0x04, order: .msb), msb)
+        XCTAssertEqual(TagRecordParser.iso15693Uid(Data(msb.reversed()), manufacturer: 0x04, order: .lsb), msb)
+        // The other order is refused, not reversed to fit.
+        XCTAssertNil(TagRecordParser.iso15693Uid(Data(msb.reversed()), manufacturer: 0x04))
+        XCTAssertNil(TagRecordParser.iso15693Uid(msb, manufacturer: 0x04, order: .lsb))
         XCTAssertNil(TagRecordParser.iso15693Uid(msb, manufacturer: 0x07))
         XCTAssertNil(TagRecordParser.iso15693Uid(Data([0xE0, 0x04, 1]), manufacturer: 0x04))
     }
