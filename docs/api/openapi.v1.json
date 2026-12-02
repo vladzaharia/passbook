@@ -225192,6 +225192,9 @@
                   "required": [
                     "accepted"
                   ]
+                },
+                "example": {
+                  "accepted": true
                 }
               }
             }
@@ -225219,6 +225222,7 @@
         "x-codes": [
           "NOT_FOUND",
           "RATE_LIMITED",
+          "UNSAFE_URL",
           "VALIDATION"
         ]
       }
