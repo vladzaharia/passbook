@@ -113,6 +113,20 @@ describe('one-tap check-in from lookup results', () => {
     await waitFor(() => expect(onCheckIn).toHaveBeenCalledExactlyOnceWith(card, 'check_in'));
   });
 
+  it('a single name match on Enter at the door resolves only the typed text, then goes by pass id', async () => {
+    const onGo = vi.fn();
+    const { user, resolve, onCheckIn } = setup([row('Anna')], { onGo });
+    resolve.mockResolvedValueOnce({
+      ...fixtureOutcome('refused', 'not_found'),
+      kind: 'refused',
+      reason: 'not_found',
+    });
+    await type(user, 'Anna{Enter}');
+    await waitFor(() => expect(onGo).toHaveBeenCalledExactlyOnceWith(`${card.passId}-Anna`));
+    expect(resolve).toHaveBeenCalledOnce();
+    expect(onCheckIn).not.toHaveBeenCalled();
+  });
+
   it('assign mode has no button', async () => {
     const { user } = setup([row('Anna')], { onPass: vi.fn() });
     await type(user, 'Ann');
