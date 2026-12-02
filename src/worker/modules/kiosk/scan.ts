@@ -1,0 +1,58 @@
+import type { z } from 'zod';
+import { type KioskView, KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
+import type { KioskScanSchema } from '../../../shared/contracts/scan-kiosk-api.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { act } from '../scan/act.ts';
+import { deepFreeze } from '../scan/freeze.ts';
+import type { ScanActor } from '../scan/guard.ts';
+import { publishScan } from '../scan/live.ts';
+import { capturingContext } from '../scan/scan-capture.ts';
+import { cloneObservedScanActor } from '../scan/scanning-workspace-observation.ts';
+import { kioskSettingsOf } from './lookup-gate.ts';
+import { passRowOfScan } from './repo-lookup.ts';
+import { kioskViewOf } from './view.ts';
+
+type Body = z.infer<typeof KioskScanSchema>;
+
+/**
+ * A guest scans their own pass at the kiosk. It runs the door's act as the device, with no staff role
+ * (K-D4), and answers a `KioskView` only. The guest's `scanId` is the idempotency key, so a retry
+ * returns the first answer without a second write.
+ */
+export async function kioskScan(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  body: Body,
+): Promise<KioskView> {
+  const settings = kioskSettingsOf(actor);
+  if (!settings?.entries.pass) return { screen: 'see_desk' };
+  // The kiosk contract calls a keyboard-wedge reader `hid`; the scan pipeline calls it `wedge`.
+  const method = body.method === 'hid' ? 'wedge' : body.method;
+  const out = settings.direction === 'out';
+  const scoped = capturingContext(ctx);
+  const frozen = deepFreeze(cloneObservedScanActor(actor));
+  const { outcome, evaluatedSnapshot, credentialContext } = await act(scoped, frozen, {
+    idempotencyKey: body.scanId ?? ctx.ids.id(),
+    input: { code: body.code, method },
+    clientTs: ctx.clock.now(),
+    actionId: 'auto',
+    via: 'kiosk_scan',
+    ...(out ? { direction: 'out' as const } : {}),
+  });
+  if (!outcome.replay)
+    publishScan(
+      scoped,
+      frozen,
+      outcome,
+      evaluatedSnapshot,
+      credentialContext,
+      body.method,
+      false,
+      true,
+    );
+  const pass =
+    outcome.kind === 'ok' && outcome.scanId
+      ? await passRowOfScan(ctx.env.DB, actor.orgId, actor.mode, outcome.scanId)
+      : null;
+  return KioskViewSchema.parse(kioskViewOf(outcome, pass, out));
+}

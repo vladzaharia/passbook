@@ -5,6 +5,7 @@ import { deepFreeze } from '../scan/freeze.ts';
 import { actGroup } from '../scan/group.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { publishScan } from '../scan/live.ts';
+import type { ScanVia } from '../scan/repo-scans.ts';
 import { capturingContext } from '../scan/scan-capture.ts';
 import { cloneObservedScanActor } from '../scan/scanning-workspace-observation.ts';
 import { spendHandles } from './handles.ts';
@@ -21,12 +22,23 @@ type Body = z.infer<typeof KioskConfirmSchema>;
 const CONFIRMABLE: readonly HandlePurpose[] = ['find', 'leave', 'code', 'group', 'admit'];
 const SEE_DESK: View = { screen: 'see_desk' };
 
+/** The path a confirmed handle came by, for `scans.via`. */
+const VIA: Record<HandlePurpose, ScanVia> = {
+  find: 'kiosk_find',
+  leave: 'kiosk_leave',
+  code: 'kiosk_code',
+  group: 'kiosk_group',
+  staff: 'kiosk_staff',
+  admit: 'kiosk_scan',
+};
+
 /** The scan's own act, once per pass, as at a door: the kiosk learns whether it worked and nothing else. */
 async function actFor(
   ctx: ServiceContext,
   actor: ScanActor,
   passId: string,
   out: boolean,
+  via: ScanVia,
 ): Promise<boolean> {
   const scoped = capturingContext(ctx);
   const frozen = deepFreeze(cloneObservedScanActor(actor));
@@ -35,6 +47,7 @@ async function actFor(
     input: { passId, method: 'nfc' },
     clientTs: ctx.clock.now(),
     actionId: 'auto',
+    via,
     ...(out ? { direction: 'out' as const } : {}),
   });
   if (!outcome.replay)
@@ -71,7 +84,8 @@ export function kioskConfirm(ctx: ServiceContext, actor: ScanActor, body: Body):
       used.map((u) => u.passId),
     );
     const done: string[] = [];
-    for (const u of used) if (await actFor(ctx, actor, u.passId, leaving)) done.push(u.passId);
+    for (const u of used)
+      if (await actFor(ctx, actor, u.passId, leaving, VIA[u.purpose])) done.push(u.passId);
     const greeted = passes.find((p) => p.id === done[0]);
     if (!greeted) return SEE_DESK;
     const view: View = { screen: leaving ? 'goodbye' : 'welcome', greet: greetName(greeted) };
