@@ -139,7 +139,10 @@ export async function deliveryDetail(
   };
 }
 
-/** One delivery back to pending with the same event id and body, so receivers dedupe. */
+/**
+ * One delivery back to pending with the same event id and body, so receivers dedupe. Replay stays allowed for
+ * owned (Zapier) endpoints, a recorded exception to `assertUnowned`: n1-design.md, "After the N1-2 security review".
+ */
 export async function replayDelivery(
   ctx: ServiceContext,
   actor: Actor,

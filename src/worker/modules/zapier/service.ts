@@ -6,7 +6,13 @@ import {
 import type { ZapierSubscribeSchema } from '../../../shared/contracts/webhooks-zapier.ts';
 import { entitled } from '../../platform/authority-entitled.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
-import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import {
+  ConflictError,
+  NotFoundError,
+  RateLimitedError,
+  ValidationError,
+} from '../../platform/errors.ts';
+import { checkRateLimit } from '../../platform/rate-limit.ts';
 import { platformHostsOf } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { fenceOf } from '../webhooks/access.ts';
@@ -23,6 +29,15 @@ import type { ZapierAccess } from './access.ts';
 import { ZAPIER_HOOK_HOSTS } from './hosts.ts';
 
 type SubscribeInput = z.infer<typeof ZapierSubscribeSchema>;
+
+/**
+ * Subscribe and unsubscribe churn is bounded per connection (60 a minute), so a leaked key cannot spend KEK seals,
+ * audit rows and queue kicks without end. It runs after authorization, on the key tier's 60-a-minute binding.
+ */
+async function withinHookBudget(ctx: ServiceContext, access: ZapierAccess): Promise<void> {
+  if (!(await checkRateLimit(ctx.env, 'RL_API_KEY_T60', `zapier-hooks:${access.connectionId}`)))
+    throw new RateLimitedError();
+}
 
 /** The static URL rules, then the allowlist: only a Zapier hook host receives an owned endpoint's events. */
 function checkedHook(ctx: ServiceContext, raw: string): string {
@@ -43,6 +58,7 @@ function checkedHook(ctx: ServiceContext, raw: string): string {
  */
 export async function subscribe(ctx: ServiceContext, access: ZapierAccess, input: SubscribeInput) {
   const { orgId, mode } = access.authority;
+  await withinHookBudget(ctx, access);
   const url = checkedHook(ctx, input.hookUrl);
   const templateIds = await checkTemplates(ctx, orgId, input.templateIds);
   const id = ctx.ids.id();
@@ -99,6 +115,7 @@ export async function subscribe(ctx: ServiceContext, access: ZapierAccess, input
  * answers the same for an unknown id, another org's id and an already-deleted one: nothing to tell a caller.
  */
 export async function unsubscribe(ctx: ServiceContext, access: ZapierAccess, id: string) {
+  await withinHookBudget(ctx, access);
   const own = await getEndpoint(ctx.env.DB, fenceOf(access), id);
   if (own?.ownerConnectionId !== access.connectionId) return;
   const g = webhookGrant(ctx, access, 'owned.delete');

@@ -255,7 +255,7 @@ export function captureStmt(db: D1Database, lane: LaneKey, c: CaptureRecord): D1
 
 /**
  * An HTTP 410 from an endpoint a connection owns: the Zap is gone, so the endpoint goes with it (its
- * deliveries cascade). One batch with the audit row, host only. Nothing else deletes on a status code.
+ * deliveries cascade). One batch: the audit row (host only) is written only while the owned endpoint still exists, then the delete. Nothing else deletes on a status code.
  */
 export async function deleteGoneEndpoint(
   db: D1Database,
@@ -270,19 +270,20 @@ export async function deleteGoneEndpoint(
     }
   })();
   const key = [e.id, e.orgId, e.mode];
-  const [deleted] = await batch(db, [
+  const [, deleted] = await batch(db, [
+    stmt(
+      db,
+      `INSERT INTO audit_log (at, org_id, actor_type, action, target_type, target_id, detail)
+       SELECT ?, ?, 'system', 'webhook.endpoint_gone', 'webhook_endpoint', ?, json_object('endpointId', ?, 'host', ?)
+       WHERE EXISTS (SELECT 1 FROM webhook_endpoints
+                     WHERE id = ? AND org_id = ? AND mode = ? AND owner_connection_id IS NOT NULL)`,
+      [now, e.orgId, e.id, e.id, host, ...key],
+    ),
     stmt(
       db,
       `DELETE FROM webhook_endpoints
        WHERE id = ? AND org_id = ? AND mode = ? AND owner_connection_id IS NOT NULL`,
       key,
-    ),
-    stmt(
-      db,
-      `INSERT INTO audit_log (at, org_id, actor_type, action, target_type, target_id, detail)
-       SELECT ?, ?, 'system', 'webhook.endpoint_gone', 'webhook_endpoint', ?, json_object('endpointId', ?, 'host', ?)
-       WHERE NOT EXISTS (SELECT 1 FROM webhook_endpoints WHERE id = ?)`,
-      [now, e.orgId, e.id, e.id, host, e.id],
     ),
   ]);
   return (deleted?.meta.changes ?? 0) > 0;
