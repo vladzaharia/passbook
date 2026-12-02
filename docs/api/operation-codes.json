@@ -3563,6 +3563,12 @@
     "SESSION_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
+  "me get /approvals": [
+    "UNAUTHENTICATED"
+  ],
+  "me get /badges": [
+    "UNAUTHENTICATED"
+  ],
   "me get /emails": [
     "UNAUTHENTICATED"
   ],

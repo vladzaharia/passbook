@@ -30,6 +30,7 @@ import { recordCopy } from '../channels/gate.ts';
 import { assertPassSnapshot } from '../public/snapshot.ts';
 import { myPassesBundle } from './bundle.ts';
 import { assertOwnerPass, presentationForOwner } from './presentation.ts';
+import { registerMyBadges } from './routes-badges.ts';
 import { registerMyPassHelp } from './routes-help.ts';
 import { registerMyEmailList, registerMySessionList } from './routes-lists.ts';
 import { getMyPass, listMyPasses } from './service.ts';
@@ -214,6 +215,7 @@ register(
     ),
 );
 registerMyEmailList(meRoutes);
+registerMyBadges(meRoutes);
 register(
   meRoutes,
   'me',
