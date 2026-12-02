@@ -5,8 +5,6 @@ import { createBadgeChallenge } from './repo-badge-challenges.ts';
 import { getBadgePin } from './repo-badge-pin.ts';
 import {
   countActiveBadges,
-  endStaffBadge,
-  endStaffBadgesOfStaff,
   findActiveBadgeByPass,
   findStaffBadge,
   listStaffBadges,
@@ -17,7 +15,7 @@ beforeAll(async () => {
   t = await badgeKit();
 });
 const end = (id: string, cause: 'unlinked' | 'staff_removed' = 'unlinked') =>
-  endStaffBadge(t.db, t.kit.org.id, { id, cause, now: t.kit.clock.now() + 1 });
+  t.end(id, cause, t.kit.clock.now() + 1);
 
 describe('one active link per pass', () => {
   it('refuses a second link on the same pass, whoever asks, and keeps one row', async () => {
@@ -34,7 +32,7 @@ describe('one active link per pass', () => {
     const [a, b] = [await t.kit.staff('door'), await t.kit.staff('desk')];
     const pass = await t.pass();
     await t.link(a.id, pass.id);
-    const first = await findActiveBadgeByPass(t.db, t.kit.org.id, pass.id);
+    const first = await findActiveBadgeByPass(t.db, t.kit.org.id, pass.id, 'live');
     expect(await end(first?.id ?? '')).toBe(true);
     expect(await t.link(b.id, pass.id)).toEqual({ ok: true });
     const rows = await t.badgeRows('pass_id = ?', [pass.id]);
@@ -123,22 +121,21 @@ describe("another org's ids never resolve", () => {
       ttlMs: 60_000,
     });
     const foreign = t.foreignOrg.id;
-    const rowsBefore = await t.badgeRows();
     const marks = await t.marks(staff.id);
 
     expect(await listStaffBadges(t.db, foreign, staff.id, { includeEnded: true })).toEqual([]);
-    expect(await findActiveBadgeByPass(t.db, foreign, pass.id)).toBeNull();
+    expect(await findActiveBadgeByPass(t.db, foreign, pass.id, 'live')).toBeNull();
     expect(await findStaffBadge(t.db, foreign, badge?.id ?? '')).toBeNull();
     expect(await countActiveBadges(t.db, foreign, staff.id)).toBe(0);
     expect(await getBadgePin(t.db, foreign, staff.id)).toBeNull();
-    expect(
-      await endStaffBadge(t.db, foreign, { id: badge?.id ?? '', cause: 'unlinked', now: 5 }),
-    ).toBe(false);
-    expect(
-      await endStaffBadgesOfStaff(t.db, foreign, { staffId: staff.id, cause: 'unlinked', now: 5 }),
-    ).toBe(0);
-
-    expect(await t.badgeRows()).toEqual(rowsBefore);
+    const foreignStaff = await t.foreignStaff();
+    const foreignPass = await t.foreignPass();
+    expect(await t.link(foreignStaff.id, foreignPass.id, { orgId: foreign })).toEqual({ ok: true });
+    const foreignRows = await t.badgeRows('staff_id = ?', [foreignStaff.id]);
+    expect(await t.end(foreignRows[0]?.id ?? '', 'unlinked', 5)).toBe(false);
+    expect(await t.endAll(foreignStaff.id, 'unlinked', 5)).toBe(0);
+    expect(await t.badgeRows('staff_id = ?', [foreignStaff.id])).toEqual(foreignRows);
+    expect(await t.badgeRows('staff_id = ?', [staff.id])).toHaveLength(1);
     expect(await t.marks(staff.id)).toEqual(marks);
     expect(await t.countOf('scan_badge_challenges', 'id = ?', ['x-org-challenge'])).toBe(1);
   });

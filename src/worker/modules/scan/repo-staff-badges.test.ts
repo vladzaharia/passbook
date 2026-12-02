@@ -1,25 +1,20 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { first } from '../../platform/db.ts';
+import { type BadgeKit, badgeKit } from './badge-storage-test-fixtures.ts';
 import { consumeBadgeChallenge, createBadgeChallenge } from './repo-badge-challenges.ts';
 import { getBadgePin } from './repo-badge-pin.ts';
 import { badgePinMisses, recordBadgePinMiss } from './repo-badge-pin-counters.ts';
-import {
-  countActiveBadges,
-  endStaffBadge,
-  findActiveBadgeByPass,
-  linkStaffBadge,
-  listStaffBadges,
-} from './repo-staff-badges.ts';
+import { countActiveBadges, findActiveBadgeByPass, listStaffBadges } from './repo-staff-badges.ts';
 import { hashBadgePin, hashPin } from './staff-pin-hash.ts';
-import { type ScanKit, setupScanKit, startScanCredentialTransfer } from './test-kit.ts';
+import { type ScanKit, startScanCredentialTransfer } from './test-kit.ts';
 
+let t: BadgeKit;
 let kit: ScanKit;
 let templateId: string;
 beforeAll(async () => {
-  kit = await setupScanKit();
-  templateId = await kit.scanTemplate('Badge template', {
-    actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in' }],
-  });
+  t = await badgeKit();
+  kit = t.kit;
+  templateId = t.templateId;
 });
 
 const db = () => kit.env.DB;
@@ -29,15 +24,7 @@ const epoch = async (staffId: string) =>
       staffId,
     ])
   )?.auth_epoch ?? -1;
-const link = async (staffId: string, passId: string) =>
-  linkStaffBadge(db(), kit.org.id, {
-    id: kit.fx.ids.id(),
-    staffId,
-    passId,
-    mode: 'live',
-    createdByUserId: null,
-    now: kit.fx.clock.now(),
-  });
+const link = (staffId: string, passId: string) => t.link(staffId, passId);
 
 describe('scan_staff_badges', () => {
   it('links, lists, finds by pass, ends, and bumps the epoch each time', async () => {
@@ -46,7 +33,7 @@ describe('scan_staff_badges', () => {
     const before = await epoch(staff.id);
     expect(await link(staff.id, pass.id)).toEqual({ ok: true });
     expect(await epoch(staff.id)).toBe(before + 1);
-    const found = await findActiveBadgeByPass(db(), kit.org.id, pass.id);
+    const found = await findActiveBadgeByPass(db(), kit.org.id, pass.id, 'live');
     expect(found?.templateName).toBe('Badge template');
     expect(await countActiveBadges(db(), kit.org.id, staff.id)).toBe(1);
     expect(await link((await kit.staff('door')).id, pass.id)).toEqual({
@@ -54,8 +41,7 @@ describe('scan_staff_badges', () => {
       refusal: 'pass_linked',
     });
     if (!found) throw new Error('missing');
-    const end = (now: number) =>
-      endStaffBadge(db(), kit.org.id, { id: found.id, cause: 'unlinked', now });
+    const end = (now: number) => t.end(found.id, 'unlinked', now);
     expect(await end(5)).toBe(true);
     expect(await end(6)).toBe(false);
     expect(await epoch(staff.id)).toBe(before + 2);

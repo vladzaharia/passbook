@@ -1,5 +1,6 @@
 import type { BADGE_END_CAUSES } from '../../../shared/contracts/scan-badges.ts';
-import { all, classifyD1Error, first, run } from '../../platform/db.ts';
+import type { Grant, GrantedStatement } from '../../platform/authority.ts';
+import { all, classifyD1Error, first } from '../../platform/db.ts';
 
 export type BadgeEndCause = (typeof BADGE_END_CAUSES)[number];
 
@@ -52,7 +53,6 @@ export interface LinkBadgeInput {
   id: string;
   staffId: string;
   passId: string;
-  mode: 'live' | 'test';
   createdByUserId: string | null;
   now: number;
 }
@@ -64,60 +64,48 @@ const REFUSALS: Record<string, LinkBadgeRefusal> = {
   badge_limit: 'staff_limit',
   badge_staff_org: 'not_in_org',
   badge_pass_org: 'not_in_org',
+  badge_pass_linked: 'pass_linked',
 };
 
-/** Links a pass to a staff member. A trigger moves the person's `auth_bump`, which ends their bindings. */
-export async function linkStaffBadge(
-  db: D1Database,
-  orgId: string,
-  input: LinkBadgeInput,
-): Promise<{ ok: true } | { ok: false; refusal: LinkBadgeRefusal }> {
-  try {
-    await run(
-      db,
-      `INSERT INTO scan_staff_badges (id, org_id, staff_id, pass_id, mode, created_by_user_id, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
-      [input.id, orgId, input.staffId, input.passId, input.mode, input.createdByUserId, input.now],
-    );
-    return { ok: true };
-  } catch (error) {
-    const info = classifyD1Error(error, { triggers: true });
-    if (info?.kind === 'unique') return { ok: false, refusal: 'pass_linked' };
-    const refusal = info?.kind === 'trigger' ? REFUSALS[info.detail] : undefined;
-    if (refusal) return { ok: false, refusal };
-    throw error;
-  }
+/**
+ * Names the refusal a failed link batch carries, or null for any other error (rethrow it). A trigger
+ * moves the person's `auth_bump` with the link, which ends their bindings.
+ */
+export function classifyBadgeLinkError(error: unknown): LinkBadgeRefusal | null {
+  const info = classifyD1Error(error, { triggers: true });
+  if (info?.kind === 'unique') return 'pass_linked';
+  return info?.kind === 'trigger' ? (REFUSALS[info.detail] ?? null) : null;
 }
 
-/** Ends an active link. False when it was already ended or is not this org's. */
-export async function endStaffBadge(
-  db: D1Database,
-  orgId: string,
+/** Links a pass to a staff member in the grant's org and mode. Never REPLACE: a trigger refuses it. */
+export const addStaffBadgeLink = (g: Grant, input: LinkBadgeInput): GrantedStatement =>
+  g.insertSelect(
+    'scan_staff_badges',
+    ['id', 'staff_id', 'pass_id', 'created_by_user_id', 'created_at'],
+    [input.id, input.staffId, input.passId, input.createdByUserId, input.now],
+  );
+
+/** Ends one active link; a link already ended or not the tenant's changes nothing. */
+export const addStaffBadgeEnd = (
+  g: Grant,
   input: { id: string; cause: BadgeEndCause; now: number },
-): Promise<boolean> {
-  const row = await first<{ id: string }>(
-    db,
-    `UPDATE scan_staff_badges SET ended_at = ?, end_cause = ?
-     WHERE id = ? AND org_id = ? AND ended_at IS NULL RETURNING id`,
-    [input.now, input.cause, input.id, orgId],
-  );
-  return row !== null;
-}
+): GrantedStatement =>
+  g.update('scan_staff_badges', {
+    set: { ended_at: input.now, end_cause: input.cause },
+    where: { id: input.id, ended_at: null },
+    returning: ['id'],
+  });
 
-/** Ends every active link of one staff member; returns how many ended. */
-export async function endStaffBadgesOfStaff(
-  db: D1Database,
-  orgId: string,
+/** Ends every active link of one staff member in the grant's mode. */
+export const addStaffBadgesEndOfStaff = (
+  g: Grant,
   input: { staffId: string; cause: BadgeEndCause; now: number },
-): Promise<number> {
-  const rows = await all<{ id: string }>(
-    db,
-    `UPDATE scan_staff_badges SET ended_at = ?, end_cause = ?
-     WHERE staff_id = ? AND org_id = ? AND ended_at IS NULL RETURNING id`,
-    [input.now, input.cause, input.staffId, orgId],
-  );
-  return rows.length;
-}
+): GrantedStatement =>
+  g.update('scan_staff_badges', {
+    set: { ended_at: input.now, end_cause: input.cause },
+    where: { staff_id: input.staffId, ended_at: null },
+    returning: ['id'],
+  });
 
 /** A staff member's links, newest first; active ones only unless `includeEnded`. */
 export async function listStaffBadges(
@@ -136,16 +124,17 @@ export async function listStaffBadges(
   return rows.map(toRow);
 }
 
-/** The pass's active link, if any. */
+/** The pass's active link in this mode, if any. */
 export async function findActiveBadgeByPass(
   db: D1Database,
   orgId: string,
   passId: string,
+  mode: 'live' | 'test',
 ): Promise<StaffBadgeRow | null> {
   const row = await first<Raw>(
     db,
-    `SELECT ${COLUMNS} FROM ${FROM} WHERE b.org_id = ? AND b.pass_id = ? AND b.ended_at IS NULL`,
-    [orgId, passId],
+    `SELECT ${COLUMNS} FROM ${FROM} WHERE b.org_id = ? AND b.pass_id = ? AND b.mode = ? AND b.ended_at IS NULL`,
+    [orgId, passId, mode],
   );
   return row ? toRow(row) : null;
 }

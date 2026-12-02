@@ -81,7 +81,6 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_group_members',
   'scan_offline_reads',
   'scan_help_requests',
-  'scan_staff_badges',
   'scan_badge_challenges',
   'scan_push_subscriptions',
   'scan_offline_state',
@@ -139,7 +138,6 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'request_log',
   'scan_offline_reads',
   'scan_help_requests',
-  'scan_staff_badges',
   'scan_push_subscriptions',
   'scan_session_changes',
   'pass_bulk_runs',
@@ -182,7 +180,6 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_auth_seals',
   'scan_offline_reads',
   'scan_help_requests',
-  'scan_staff_badges',
   'pass_boundaries',
   // Acceptances follow their pass and go with it (K-D10).
   'scan_agreement_acceptances',

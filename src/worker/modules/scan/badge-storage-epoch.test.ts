@@ -3,7 +3,6 @@ import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { BADGE_END_CAUSES } from '../../../shared/contracts/scan-badges.ts';
 import { run } from '../../platform/db.ts';
 import { type BadgeKit, badgeKit } from './badge-storage-test-fixtures.ts';
-import { endStaffBadge, linkStaffBadge } from './repo-staff-badges.ts';
 import { staffSessionFixture } from './staff-session-test-fixtures.ts';
 import { startScanCredentialTransfer } from './test-kit.ts';
 
@@ -38,9 +37,7 @@ describe('link epochs', () => {
       await t.link(s, p);
       const [row] = await t.badgeRows('pass_id = ?', [p]);
       const mark = await t.epoch(s);
-      expect(await endStaffBadge(t.db, t.kit.org.id, { id: row?.id ?? '', cause, now: 5 })).toBe(
-        true,
-      );
+      expect(await t.end(row?.id ?? '', cause, 5)).toBe(true);
       expect(await t.epoch(s)).toBe(mark + 1);
     });
     expect(out).toEqual({ self: 2, same: 0, other: 0 });
@@ -50,9 +47,9 @@ describe('link epochs', () => {
     const out = await deltas(async (s, p) => {
       await t.link(s, p);
       const [row] = await t.badgeRows('pass_id = ?', [p]);
-      await endStaffBadge(t.db, t.kit.org.id, { id: row?.id ?? '', cause: 'unlinked', now: 5 });
+      await t.end(row?.id ?? '', 'unlinked', 5);
       const mark = await t.epoch(s);
-      await endStaffBadge(t.db, t.kit.org.id, { id: row?.id ?? '', cause: 'unlinked', now: 6 });
+      await t.end(row?.id ?? '', 'unlinked', 6);
       expect(await t.epoch(s)).toBe(mark);
     });
     expect(out.self).toBe(2);
@@ -135,8 +132,7 @@ describe('personal PIN epochs', () => {
         s,
       ),
     );
-    expect(out.self).toBeGreaterThanOrEqual(1);
-    expect(out).toMatchObject({ same: 0, other: 0 });
+    expect(out).toEqual({ self: 2, same: 0, other: 0 });
   });
 
   it('a role change and a link insert in one batch still move the epoch', async () => {
@@ -214,16 +210,12 @@ describe('the fence', () => {
       staff.id,
     );
     const badgePass = await kit.scanPass(fixture.deskTemplate);
-    expect(
-      await linkStaffBadge(kit.env.DB, kit.org.id, {
-        id: kit.fx.ids.id(),
-        staffId: staff.id,
-        passId: badgePass.id,
-        mode: 'live',
-        createdByUserId: null,
-        now: kit.clock.now(),
-      }),
-    ).toEqual({ ok: true });
+    await run(
+      kit.env.DB,
+      `INSERT INTO scan_staff_badges (id, org_id, staff_id, pass_id, mode, created_at)
+       VALUES (?, ?, ?, ?, 'live', ?)`,
+      [kit.fx.ids.id(), kit.org.id, staff.id, badgePass.id, kit.clock.now()],
+    );
     await problem(
       await action(scanner.headers, await kit.scanPass(fixture.deskTemplate)),
       403,

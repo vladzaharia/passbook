@@ -90,6 +90,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   // `mode` from 0074: the pass decides it (insert triggers). No holder writes, so no `pass` pin.
   scan_presence: { org: 'org_id', mode: 'mode', conflict: ['pass_id', 'scope'] },
   scan_staff: { org: 'org_id' },
+  // Its triggers move scan_staff.auth_bump (0393): a link and its end are written inside the admin grant.
+  scan_staff_badges: { org: 'org_id', mode: 'mode' },
   scan_events: { org: 'org_id', mode: 'mode' },
   scan_event_templates: { org: null, edges: [edge('event_id', 'scan_events')] },
   scanners: { org: 'org_id', mode: 'mode' },
@@ -279,7 +281,7 @@ export const APPEND_ONLY_TABLES = ['audit_log'] as const;
  * `developer_sandboxes` progress columns (0176). `cli_sessions`: ending a CLI token revokes its `api_keys` row
  * (0245). `connection_ops`: a dead op writes its `connection.op_failed` row to the guarded `event_feed` (0267).
  * `scan_help_requests`: its opened, escalated, resolved and expired triggers write help rows to the guarded
- * `event_feed` (0350). `scan_staff_badges`: its triggers move `scan_staff.auth_bump` (0393). A test derives the list from the migrated schema.
+ * `event_feed` (0350). A test derives the list from the migrated schema.
  */
 export const TRIGGER_WRITES_GUARDED: readonly string[] = [
   'cli_sessions',
@@ -287,7 +289,6 @@ export const TRIGGER_WRITES_GUARDED: readonly string[] = [
   'connection_ops',
   'request_log',
   'scan_help_requests',
-  'scan_staff_badges',
 ];
 
 export {
