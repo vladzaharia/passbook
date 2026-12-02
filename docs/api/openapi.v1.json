@@ -195977,7 +195977,7 @@
         "operationId": "scan.postScanStaffStepUp",
         "x-sdk": {
           "resource": "terminal.staff",
-          "method": "stepUp",
+          "method": "confirmLevel",
           "sdk": false,
           "reason": "Scanner device protocol; needs a paired scanner session."
         },

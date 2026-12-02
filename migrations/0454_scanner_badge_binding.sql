@@ -13,6 +13,8 @@ ALTER TABLE scanners ADD COLUMN staff_step_level TEXT;
 ALTER TABLE scanners ADD COLUMN staff_step_seen_at INTEGER;
 ALTER TABLE scanners ADD COLUMN staff_badge_credential_generation INTEGER;
 ALTER TABLE scanners ADD COLUMN staff_badge_lifecycle_generation INTEGER;
+-- The link's delete (ON DELETE SET NULL) finds the scanners bound with it.
+CREATE INDEX idx_scanners_staff_badge ON scanners (staff_badge_id) WHERE staff_badge_id IS NOT NULL;
 
 -- A challenge counts the PIN tries made on it: three, then it is dead (D16 caps still count per person).
 ALTER TABLE scan_badge_challenges ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;
