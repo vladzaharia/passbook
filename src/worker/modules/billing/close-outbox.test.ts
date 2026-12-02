@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/index.ts';
+import { createApp } from '../../app.ts';
 import { withProviderDefinitions } from '../../billing/registry.testing.ts';
 import { testProvider } from '../../billing/test-provider.testing.ts';
-import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 
