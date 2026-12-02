@@ -30,52 +30,12 @@ const selectedEventParams = (eventId: string | null, knownEvent: boolean, orgId:
   orgId,
 ];
 
-function historyStmt(
-  db: D1Database,
-  orgId: string,
-  passRef: PassRef,
-  eventId: string | null,
-  knownEvent: boolean,
-) {
-  return stmt(
-    db,
-    `WITH selected_event(id) AS (SELECT ${selectedEventSql}),
-    ${historyBodySql(passRef)}
-    SELECT MIN(at) AS first_at,MAX(at) AS last_at FROM entries`,
-    [
-      ...selectedEventParams(eventId, knownEvent, orgId),
-      orgId,
-      ...passRef.params,
-      orgId,
-      ...passRef.params,
-    ],
-  );
-}
-
 /** The presence row of the admission scope: the event's when one is selected, else the unscoped one. */
 const presenceBodySql = (passRef: PassRef, select: string) => `SELECT ${select}
       FROM scan_presence x LEFT JOIN scans s ON s.id=x.last_scan_id AND s.org_id=x.org_id
       ${VIA_JOIN}
       WHERE x.org_id=? AND x.pass_id=${passRef.sql}
         AND x.scope=COALESCE('event:'||(SELECT id FROM selected_event),'')`;
-
-function presenceStmt(
-  db: D1Database,
-  orgId: string,
-  passRef: PassRef,
-  eventId: string | null,
-  knownEvent: boolean,
-) {
-  return stmt(
-    db,
-    `WITH selected_event(id) AS (SELECT ${selectedEventSql})
-    ${presenceBodySql(
-      passRef,
-      `x.*, CASE WHEN x.state='in' THEN x.entered_at ELSE s.at END AS changed_at, ${VIA_SQL} AS via`,
-    )}`,
-    [...selectedEventParams(eventId, knownEvent, orgId), orgId, ...passRef.params],
-  );
-}
 
 const PRESENCE_COLUMNS = [
   'pass_id',
@@ -101,7 +61,7 @@ const PRESENCE_COLUMNS = [
 
 /**
  * History and presence of one pass in one statement (a speculative read keys it by `passRef`): the
- * `first_at` and `last_at` of `historyStmt`, and the row of `presenceStmt` as JSON.
+ * `first_at` and `last_at` of the entries, and the presence row as JSON.
  */
 export function admissionMergedStmt(
   db: D1Database,
@@ -171,8 +131,7 @@ export async function admissionReads(
     };
   const passRef = boundPassRef(passId);
   const results = await db.batch([
-    historyStmt(db, orgId, passRef, eventId, !!knownEvent),
-    presenceStmt(db, orgId, passRef, eventId, !!knownEvent),
+    admissionMergedStmt(db, orgId, passRef, eventId, !!knownEvent),
     ...(needsEventRead
       ? [
           stmt(
@@ -188,14 +147,15 @@ export async function admissionReads(
     ...additional,
   ]);
   const rawEvent = needsEventRead
-    ? (results[2]?.results?.[0] as
+    ? (results[1]?.results?.[0] as
         | (Omit<ScanEventRow, 'reentry'> & { reentry: number })
         | undefined)
     : undefined;
   return {
-    history: (results[0]?.results[0] ?? null) as Omit<AdmissionHistory, 'today_at'> | null,
-    presence: (results[1]?.results[0] ?? null) as PresenceRow | null,
+    ...admissionFromMergedRow(
+      (results[0]?.results?.[0] ?? null) as Parameters<typeof admissionFromMergedRow>[0],
+    ),
     event: knownEvent ?? (rawEvent ? { ...rawEvent, reentry: rawEvent.reentry === 1 } : null),
-    additional: results.slice(needsEventRead ? 3 : 2),
+    additional: results.slice(needsEventRead ? 2 : 1),
   };
 }
