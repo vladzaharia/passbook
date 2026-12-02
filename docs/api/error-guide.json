@@ -5110,5 +5110,11 @@
     "when": "A session started in the PassBook app called a route outside the scanning allowlist.",
     "fix": "Use the web console for this.",
     "retryable": false
+  },
+  "SUBSCRIPTION_NOT_FOUND": {
+    "title": "No subscription in the period",
+    "when": "The organization had no subscription during the period being closed.",
+    "fix": "Check the period's dates and the organization's plan history, then send the request again.",
+    "retryable": false
   }
 }

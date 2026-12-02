@@ -29995,7 +29995,8 @@
                     "event_pass",
                     "event_pass_extra",
                     "credit",
-                    "credit_carry"
+                    "credit_carry",
+                    "adjustment"
                   ]
                 },
                 "amountMinor": {
@@ -30261,7 +30262,8 @@
                         "event_pass",
                         "event_pass_extra",
                         "credit",
-                        "credit_carry"
+                        "credit_carry",
+                        "adjustment"
                       ]
                     },
                     "amountMinor": {
@@ -30484,7 +30486,8 @@
                         "event_pass",
                         "event_pass_extra",
                         "credit",
-                        "credit_carry"
+                        "credit_carry",
+                        "adjustment"
                       ]
                     },
                     "amountMinor": {
@@ -128457,6 +128460,7 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
+          "SUBSCRIPTION_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -135845,6 +135849,7 @@
           "ORG_PERSONAL",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
+          "SUBSCRIPTION_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -139412,6 +139417,7 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "STEP_UP_REQUIRED",
+          "SUBSCRIPTION_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -141363,6 +141369,7 @@
           "MISSING_SCOPE",
           "MONEY_SCOPE_REQUIRED",
           "NOT_FOUND",
+          "ONE_OFF_MISMATCH",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
           "PLAN_NOT_FOUND",

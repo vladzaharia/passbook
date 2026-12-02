@@ -62,7 +62,8 @@ export async function closeOrgBilling(
     : c.period;
   const input =
     period && period.start_ms !== c.period.startMs
-      ? (await loadStatementInputs(ctx.env.DB, orgId, period)).closing
+      ? // A final spends no credit, and the close grants do not cover the credits table.
+        (await loadStatementInputs(ctx.env.DB, orgId, period, { credits: false })).closing
       : c.input;
   const final = rateFinal(input);
   const finals = await finalsOf(ctx.env.DB, orgId, bounds.month);
@@ -87,8 +88,8 @@ export async function closeOrgBilling(
     scheduledPurchases(ctx.env.DB, orgId),
   ]);
   const statement = {
-    lines: final.lines,
-    totalMinor: final.total,
+    lines: finalRow.result.lines,
+    totalMinor: finalRow.result.total,
     period: bounds.month,
   };
   try {

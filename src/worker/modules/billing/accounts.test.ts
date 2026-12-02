@@ -1,10 +1,17 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fakeAuth, makeUser } from '../../../../test/helpers/index.ts';
+import { prorate } from '../../../shared/billing/rate/money.ts';
+import { planOf } from '../../../shared/catalog/offers.ts';
+import { CATALOG_V1 } from '../../../shared/catalog/v1.ts';
 import type { OrgBillingDto } from '../../../shared/contracts/billing-accounts.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
+import { periodOf } from '../usage/periods.ts';
+import { dueAfter, linesOf, seedUsage, statementsOf } from './close-test-fixtures.ts';
+import { closeOne } from './service-close.ts';
 
 const fake = fakeAuth();
 let rk: RetentionKit;
@@ -275,5 +282,105 @@ describe('every org has an account', () => {
     );
     expect(rows.length).toBeGreaterThan(0);
     for (const r of rows) expect([r.id, r.accounts, r.subs]).toEqual([r.id, 1, 1]);
+  });
+});
+
+describe('the first advance of a plan set (S1 R1)', () => {
+  const DAY = 86_400_000;
+  // 28 June 2030, noon in Los Angeles: three local days of 30 are left.
+  const DAY_28 = Date.UTC(2030, 5, 28, 19);
+  const monthly = (plan: string) => planOf(CATALOG_V1, plan as never)?.monthlyMinor ?? 0;
+  /** A platform session signed in at the clock's now: a plan set asks for a recent sign-in. */
+  const freshRoot = async () =>
+    fake.session({
+      userId: (await rk.platform()).userId,
+      roles: ['admin', 'user'],
+      authTime: rk.kit.clock.now(),
+    });
+  const month = (plan: string) => ({ plan, interval: 'month' as const });
+  const oneOffs = (orgId: string) =>
+    all<{ id: string; total_minor: number }>(
+      rk.kit.env.DB,
+      "SELECT id, total_minor FROM billing_statements WHERE org_id = ? AND kind = 'one_off' ORDER BY created_at, id",
+      [orgId],
+    );
+
+  it('bills the rest of the month from the local start day, 3 of 30 on the 28th', async () => {
+    rk.kit.clock.set(DAY_28);
+    const p = await people();
+    const root = await freshRoot();
+    expect((await call('POST', planPath(p.orgId), root, month('standard'))).status).toBe(200);
+    const rows = await oneOffs(p.orgId);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.total_minor).toBe(prorate(monthly('standard'), 3, 30));
+  });
+
+  it('writes no one-off for a move between billable plans', async () => {
+    rk.kit.clock.set(DAY_28);
+    const p = await people();
+    const root = await freshRoot();
+    await call('POST', planPath(p.orgId), root, month('standard'));
+    rk.kit.clock.set(DAY_28 + DAY);
+    const next = await freshRoot();
+    expect((await call('POST', planPath(p.orgId), next, month('business'))).status).toBe(200);
+    expect(await oneOffs(p.orgId)).toHaveLength(1);
+  });
+
+  it('bills month M once across the later close: the one-off, then only M+1 in advance', async () => {
+    const zone = 'America/Los_Angeles';
+    rk.kit.clock.set(DAY_28 - 20 * DAY);
+    const p = await people();
+    rk.kit.clock.set(DAY_28);
+    const root = await freshRoot();
+    await seedUsage(rk, p.orgId, zone, '2030-06', 2);
+    await call('POST', planPath(p.orgId), root, month('standard'));
+    rk.kit.clock.set(dueAfter(periodOf('2030-06', zone)));
+    expect(await closeOne(jobCtxOf(rk.kit), p.orgId)).toBe('closed');
+    const rows = await statementsOf(rk, p.orgId);
+    const period = rows.find((r) => r.kind === 'period');
+    expect(period).toBeDefined();
+    const planAdvance = async (id: string) =>
+      (await linesOf(rk, id))
+        .filter((l) => l.kind === 'plan' && l.timing === 'advance')
+        .reduce((n, l) => n + l.amount_minor, 0);
+    expect(await planAdvance(period?.id ?? '')).toBe(monthly('standard'));
+    const [oneOff] = await oneOffs(p.orgId);
+    expect(await planAdvance(oneOff?.id ?? '')).toBe(prorate(monthly('standard'), 3, 30));
+  });
+
+  it('writes no one-off when the same plan moves to a newer catalog, or is posted again', async () => {
+    rk.kit.clock.set(DAY_28);
+    const p = await people();
+    const root = await freshRoot();
+    await call('POST', planPath(p.orgId), root, month('standard'));
+    await call('POST', planPath(p.orgId), root, month('standard'));
+    expect(await oneOffs(p.orgId)).toHaveLength(1);
+    const { DB } = rk.kit.env;
+    await run(
+      DB,
+      "INSERT INTO catalog_versions (version, status, doc_json, created_at) SELECT 8, 'draft', doc_json, created_at FROM catalog_versions WHERE version = 1",
+      [],
+    );
+    await run(
+      DB,
+      `INSERT INTO catalog_plans (version, id, name, rank, monthly_minor, annual_minor, sellable, quoted, billable, quote_floor_minor, icon_key)
+       SELECT 8, id, name, rank, monthly_minor, annual_minor, sellable, quoted, billable, quote_floor_minor, icon_key FROM catalog_plans WHERE version = 1`,
+      [],
+    );
+    await run(
+      DB,
+      "UPDATE catalog_versions SET status = 'published', published_at = created_at WHERE version = 8",
+      [],
+    );
+    rk.kit.clock.set(DAY_28 + DAY);
+    const next = await freshRoot();
+    expect((await call('POST', planPath(p.orgId), next, month('standard'))).status).toBe(200);
+    const sub = await first<{ catalog_version: number }>(
+      DB,
+      "SELECT catalog_version FROM billing_subscriptions WHERE org_id = ? AND status = 'active'",
+      [p.orgId],
+    );
+    expect(sub?.catalog_version).toBe(8);
+    expect(await oneOffs(p.orgId)).toHaveLength(1);
   });
 });

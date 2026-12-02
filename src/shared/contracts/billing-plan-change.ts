@@ -37,7 +37,9 @@ const LINE_KINDS = [
   'event_pass_extra',
   'credit',
   'credit_carry',
-] as const satisfies readonly RateLineKind[];
+  // A second final's difference against the first (S1 R4).
+  'adjustment',
+] as const satisfies readonly (RateLineKind | 'adjustment')[];
 
 const Line = z.object({
   kind: z.enum(LINE_KINDS),

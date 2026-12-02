@@ -9,6 +9,7 @@ import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
+import { daysBetween, periodOf } from '../usage/periods.ts';
 import { addPeriod, closePeriod, periodRow } from './repo-periods.ts';
 import { insertStatement } from './repo-statement-write.ts';
 
@@ -269,6 +270,36 @@ describe('a second final in one month', () => {
     const [single] = await finalsOf(twin.orgId);
     expect((rows[0]?.total_minor ?? 0) + (rows[1]?.total_minor ?? 0)).toBe(single?.total_minor);
   });
+
+  it('answers and audits the second final, not the month rated whole (S1 R4)', async () => {
+    const o = await orgWithOpenPeriod();
+    const first1 = (await (await closeCall(o.orgId, o.headers)).json()) as {
+      finalStatement: { totalMinor: number };
+    };
+    rk.kit.clock.set(LATER);
+    await addEmails(o.orgId, '2030-06-15', 3_000_000);
+    await run(
+      db(),
+      `INSERT INTO billing_subscriptions (id, org_id, catalog_version, plan_id, interval, status, starts_at, hold_until, change_kind)
+       VALUES (?, ?, 1, 'standard', 'month', 'active', ?, NULL, 'admin')`,
+      [`fsub-${++seq}`, o.orgId, NOON],
+    );
+    const res = await closeCall(o.orgId, o.headers);
+    const body = (await res.json()) as {
+      finalStatement: { totalMinor: number; lines: { kind: string; amountMinor: number }[] };
+    };
+    const [a, b] = await finalsOf(o.orgId);
+    expect(first1.finalStatement.totalMinor).toBe(a?.total_minor);
+    expect(b?.total_minor).not.toBe(a?.total_minor);
+    expect(body.finalStatement.totalMinor).toBe(b?.total_minor);
+    expect(body.finalStatement.lines.reduce((n, l) => n + l.amountMinor, 0)).toBe(b?.total_minor);
+    const audit = await all<{ detail: string }>(
+      db(),
+      "SELECT detail FROM audit_log WHERE action = 'org.billing_close' AND org_id = ? ORDER BY rowid",
+      [o.orgId],
+    );
+    expect(JSON.parse(audit.at(-1)?.detail ?? '{}').totalMinor).toBe(b?.total_minor);
+  });
 });
 
 describe('a zone change before the close', () => {
@@ -288,5 +319,45 @@ describe('a zone change before the close', () => {
       status: 'closed',
       statement_id: row?.id,
     });
+  });
+
+  it('spends no credit: the final carries no credit line and the credit stays whole (S1 R2)', async () => {
+    const o = await orgWithOpenPeriod();
+    // The stored period's local days, so its usage is read back.
+    const june = periodOf('2030-06', 'America/Los_Angeles');
+    for (const d of daysBetween(june, 'America/Los_Angeles', june.startMs, june.endMs))
+      await run(
+        db(),
+        'INSERT INTO usage_day_bounds (org_id, local_day, start_ms, end_ms) VALUES (?, ?, ?, ?)',
+        [o.orgId, d.localDay, d.startMs, d.endMs],
+      );
+    await run(
+      db(),
+      `INSERT INTO billing_credits (id, org_id, amount_minor, remaining_minor, reason, note, idempotency_key, created_by_kind, created_by, created_at, updated_at)
+       VALUES (?, ?, 500, 500, 'goodwill', 'n', ?, 'user', 'u', 0, 0)`,
+      [`zcr-${o.orgId}`, o.orgId, `zk-${o.orgId}`],
+    );
+    await run(
+      db(),
+      "INSERT OR REPLACE INTO settings (scope, key, value, updated_by, updated_at) VALUES (?, 'org.timeZone', ?, NULL, ?)",
+      [`org:${o.orgId}`, JSON.stringify('Asia/Tokyo'), NOON],
+    );
+    clearSettingsCache(db());
+    const res = await closeCall(o.orgId, o.headers);
+    expect(res.status).toBe(200);
+    const [row] = await statementsOf(o.orgId);
+    expect(row).toMatchObject({ kind: 'final', period_key: '2030-06' });
+    const credit = await first<{ remaining_minor: number }>(
+      db(),
+      'SELECT remaining_minor FROM billing_credits WHERE org_id = ?',
+      [o.orgId],
+    );
+    expect(credit?.remaining_minor).toBe(500);
+    const lines = await all<{ kind: string }>(
+      db(),
+      "SELECT kind FROM billing_statement_lines WHERE statement_id = ? AND kind IN ('credit','credit_carry')",
+      [row?.id],
+    );
+    expect(lines).toHaveLength(0);
   });
 });

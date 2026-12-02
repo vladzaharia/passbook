@@ -121,8 +121,13 @@ export async function setOrgPlan(
     plan: input.plan,
     interval: input.interval,
   };
+  // The advance of a period the org already pays for was billed at the last close or by an earlier one-off. A move
+  // between billable plans, or onto a newer catalog, is prorated by the close from the subscription history (D3).
+  const wasBillable =
+    account.billable === 1 &&
+    (await catalogPlan(db, sub.catalog_version, sub.plan_id))?.billable === 1;
   const oneOff =
-    plan.billable === 1
+    plan.billable === 1 && !wasBillable
       ? await planStartOneOff(ctx, {
           orgId,
           subscriptionId: next.id,

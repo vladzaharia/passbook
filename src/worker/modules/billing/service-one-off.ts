@@ -1,5 +1,5 @@
 import { ratingInputHash } from '../../../shared/billing/canonical.ts';
-import { sumMinor } from '../../../shared/billing/rate/money.ts';
+import { prorate, sumMinor } from '../../../shared/billing/rate/money.ts';
 import { rateMonth, withCredits } from '../../../shared/billing/rate/rate-month.ts';
 import {
   RATER_VERSION,
@@ -177,8 +177,8 @@ function lessBilled(lines: readonly RateLine[], prior: readonly StatementLineDto
 }
 
 /**
- * The first advance of a plan the org starts now (S1 D7): the plan's advance fees for the period it starts in,
- * billed at once as a one-off. The first close then bills that month's arrears and the next month's advance only.
+ * The first advance of a plan the org starts now (S1 D7): the plan's advance fees for the rest of the period it
+ * starts in (a monthly fee from the local start day), billed at once as a one-off. The first close then bills that month's arrears and the next month's advance only.
  * Null for a plan with no advance fee. A platform admin sets the plan, so the statement names the org.
  */
 export async function planStartOneOff(
@@ -210,7 +210,17 @@ export async function planStartOneOff(
       ? { term: annualTerm({ starts_at: now, term_ends_at: null }, period, zone) }
       : {}),
   };
-  const lines = rateMonth(input).lines.filter((l) => l.timing === 'advance');
+  // A monthly fee runs from the local start day to the period end, counted as a plan change counts days. An annual
+  // term starts now and runs its own length, so its fee is not cut to the month.
+  const local = daysBetween(period, zone, period.startMs, period.endMs);
+  const left = local.length - Math.max(0, local.filter((d) => d.startMs <= now).length - 1);
+  const lines = rateMonth(input)
+    .lines.filter((l) => l.timing === 'advance')
+    .map((l) =>
+      o.interval === 'month'
+        ? { ...l, amountMinor: prorate(l.amountMinor, left, local.length) }
+        : l,
+    );
   if (sumMinor(lines) <= 0) return null;
   return prepareOneOff(ctx, {
     orgId: o.orgId,

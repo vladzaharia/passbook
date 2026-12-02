@@ -150,5 +150,6 @@ WHEN NEW.org_id IS NOT OLD.org_id OR NEW.currency IS NOT OLD.currency
   OR NEW.expires_at IS NOT OLD.expires_at
   OR NEW.idempotency_key IS NOT OLD.idempotency_key OR NEW.created_by IS NOT OLD.created_by
   OR NEW.created_by_kind IS NOT OLD.created_by_kind OR NEW.created_at IS NOT OLD.created_at
-  OR (OLD.revoked_at IS NOT NULL AND (NEW.revoked_at IS NOT OLD.revoked_at OR NEW.remaining_minor IS NOT OLD.remaining_minor))
+  OR (OLD.revoked_at IS NOT NULL AND (NEW.revoked_at IS NOT OLD.revoked_at OR NEW.revoked_by IS NOT OLD.revoked_by OR NEW.remaining_minor IS NOT OLD.remaining_minor))
+  OR ((NEW.revoked_at IS NOT OLD.revoked_at OR NEW.revoked_by IS NOT OLD.revoked_by) AND NEW.remaining_minor IS NOT OLD.remaining_minor)
 BEGIN SELECT RAISE(ABORT, 'BILLING_CREDIT_FIXED'); END;
