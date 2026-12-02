@@ -68,7 +68,8 @@ export async function insertConnectionKey(
         [connectionId, ...previous],
       ),
     ],
-    codes: { lineage: 'CONNECTION_NOT_FOUND', stale: 'CONNECTION_KEY_CHANGED' },
+    // A connection gone between read and commit is a conflict: the retry reads it and gets a plain 404.
+    codes: { lineage: 'CONNECTION_KEY_CHANGED', stale: 'CONNECTION_KEY_CHANGED' },
   });
   const { columns, values } = keyInsert(key);
   g.insertSelect('api_keys', ['id', ...columns], [key.id, ...values]);
