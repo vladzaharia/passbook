@@ -1,6 +1,6 @@
 import type { TableScope } from './authority-tables.ts';
 
-/** Provider port (0450): credits are inserted by the money route; refs, outbox and inbound events by the billing jobs. */
+/** Provider port (0463): credits are inserted by the money route; refs, outbox and inbound events by the billing jobs. */
 export const BILLING_PROVIDER_TABLES: Readonly<Record<string, TableScope>> = {
   billing_credits: { org: 'org_id', conflict: ['org_id', 'idempotency_key'] },
   billing_provider_refs: { org: 'org_id', conflict: ['provider', 'entity', 'local_id'] },
