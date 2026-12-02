@@ -59,7 +59,7 @@ export const toStaff = (r: StaffRaw): ScanStaffRow =>
     },
   ) as ScanStaffRow;
 
-const COLUMNS =
+export const COLUMNS =
   'id, org_id, name, role, pin_hash, pin_set_at, pin_reset_required, disabled_at, updated_at, auth_epoch, auth_bump';
 
 export const staffStatement = (db: Db, orgId: string, id: string, tag = ''): D1PreparedStatement =>
@@ -147,7 +147,9 @@ export interface NewStaff {
 export const staffSlot = (adding = 1): Check =>
   withinLimit(
     'scanning.staff',
-    `SELECT COUNT(*) + ${Math.max(0, Math.trunc(adding) - 1)} FROM scan_staff st WHERE st.org_id = {org} AND st.disabled_at IS NULL`,
+    `SELECT COUNT(*) FROM scan_staff st WHERE st.org_id = {org} AND st.disabled_at IS NULL`,
+    [],
+    adding,
   );
 
 /** org_id comes from the grant row. */

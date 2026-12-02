@@ -34,9 +34,11 @@ export interface ScanningDeviceRow {
   alerts: 'ring' | 'badge' | 'off' | null;
   /** A JSON array of zone ids; null: every zone. */
   coverage: string | null;
+  /** The scanner's configuration epoch at the read: an edit that commits after it must see it unchanged. */
+  scanner_epoch: number;
 }
-const SELECT = `SELECT d.*,s.name,s.kind,s.device_role,s.token_hash,s.last_seen_at,s.revoked_at,s.settings,s.updated_at,
-  s.ownership,s.personal_staff_id,s.sign_in_ceiling,s.alerts,s.coverage,
+export const SELECT = `SELECT d.*,s.name,s.kind,s.device_role,s.token_hash,s.last_seen_at,s.revoked_at,s.settings,s.updated_at,
+  s.ownership,s.personal_staff_id,s.sign_in_ceiling,s.alerts,s.coverage,s.config_epoch AS scanner_epoch,
   COALESCE(u.name,'Administrator') AS admin_name FROM scanning_devices d
   JOIN scanning_sessions p ON p.id=d.session_id AND p.org_id=d.org_id AND p.mode=d.mode
   JOIN scanners s ON s.id=d.scanner_id AND s.org_id=d.org_id AND s.mode=d.mode

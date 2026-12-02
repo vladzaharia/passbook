@@ -75,6 +75,12 @@ describe('GET /api/v1/catalog', () => {
     expect(body.addons.every((a) => a.sellable)).toBe(true);
     expect(body.rows.every((r) => r.listed)).toBe(true);
     expect(body.switches).toBeUndefined();
+    const text = JSON.stringify(body);
+    expect(text).not.toContain('quoteFloor');
+    const ent = body.plans.find((p) => p.id === 'enterprise') as unknown as Record<string, unknown>;
+    expect(JSON.stringify(ent)).not.toContain('250000');
+    expect(ent.monthlyMinor ?? null).toBeNull();
+    expect(ent.yearlyMinor ?? null).toBeNull();
   });
 
   it('hides an unsellable add-on and an unlisted row', async () => {

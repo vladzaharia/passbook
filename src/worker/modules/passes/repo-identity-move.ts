@@ -49,6 +49,12 @@ export interface MoveParams {
   org_id: string;
   from_identity_id: string;
   to_identity_id: string;
+  /** Scopes: only the passes of this brand and of this template. */
+  brand_id: string | null;
+  template_id: string | null;
+  /** 1: every replacement takes `to_brand_id` (NULL is the organization); 0: each keeps its pass's brand. */
+  to_brand_set: number;
+  to_brand_id: string | null;
 }
 
 export const COLUMNS = `id, op_id, org_id, mode, from_identity_id, to_identity_id, old_pass_id, new_pass_id, state,
@@ -73,9 +79,20 @@ export const LIVE_REGISTRATION = `FROM registrations r JOIN passes n ON n.id = r
 export async function insertParams(db: D1Database, p: MoveParams, now: number): Promise<boolean> {
   const { changes } = await run(
     db,
-    `INSERT OR IGNORE INTO identity_moves (op_id, org_id, from_identity_id, to_identity_id, created_at)
-     VALUES (?, ?, ?, ?, ?)`,
-    [p.op_id, p.org_id, p.from_identity_id, p.to_identity_id, now],
+    `INSERT OR IGNORE INTO identity_moves (op_id, org_id, from_identity_id, to_identity_id, brand_id,
+       template_id, to_brand_set, to_brand_id, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      p.op_id,
+      p.org_id,
+      p.from_identity_id,
+      p.to_identity_id,
+      p.brand_id,
+      p.template_id,
+      p.to_brand_set,
+      p.to_brand_id,
+      now,
+    ],
   );
   return changes === 1;
 }
@@ -92,7 +109,8 @@ export async function dropOrphanParams(db: D1Database, opId: string): Promise<vo
 export function getParams(db: D1Database, opId: string): Promise<MoveParams | null> {
   return first<MoveParams>(
     db,
-    `SELECT op_id, org_id, from_identity_id, to_identity_id FROM identity_moves WHERE op_id = ?`,
+    `SELECT op_id, org_id, from_identity_id, to_identity_id, brand_id, template_id, to_brand_set, to_brand_id
+       FROM identity_moves WHERE op_id = ?`,
     [opId],
   );
 }

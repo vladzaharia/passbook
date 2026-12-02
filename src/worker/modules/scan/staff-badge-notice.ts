@@ -6,6 +6,7 @@ import {
 import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
+import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { readOrgAdminEmails } from '../retention/repo.ts';
 import { orgNameOf } from './repo-pin-only.ts';
 import { badgePassNotice } from './repo-staff-badge-admin.ts';
@@ -40,6 +41,15 @@ async function sendBadgeNotice(ctx: ServiceContext, input: NoticeInput): Promise
   const db = ctx.env.DB;
   const org = await orgNameOf(db, input.orgId);
   if (!org) return;
+  // A developer org sends no real mail (PX7); the change itself stands.
+  if (await isPreviewOnlyOrg(db, input.orgId)) {
+    ctx.log.info('scan.badge_notice', {
+      orgId: input.orgId,
+      code: 'BADGE_NOTICE_PREVIEW_ONLY',
+      kind: input.kind,
+    });
+    return;
+  }
   const base = baseUrl(ctx.env);
   const messages: { to: string; subject: string; text: string; html: string }[] = [];
   const holders = new Set<string>();

@@ -99,3 +99,18 @@ export async function passesOnTemplates(
   );
   return row?.n ?? 0;
 }
+
+/** Live passes on the brand's templates. */
+export async function livePassesOfBrand(
+  db: D1Database,
+  orgId: string,
+  brandId: string,
+): Promise<number> {
+  const row = await first<{ n: number }>(
+    db,
+    `SELECT count(*) AS n FROM passes p JOIN templates t ON t.id = p.template_id
+     WHERE p.org_id = ? AND t.brand_id = ? AND p.status = 'active' AND p.deleted_at IS NULL`,
+    [orgId, brandId],
+  );
+  return row?.n ?? 0;
+}

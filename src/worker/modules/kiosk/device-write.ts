@@ -15,7 +15,7 @@ import {
   scannerEpoch,
   sessionEpoch,
 } from '../scan/repo-admin-grant.ts';
-import { addScannerPatch, getConsoleScanner } from '../scan/repo-scanners.ts';
+import { addScannerPatch } from '../scan/repo-scanners.ts';
 import { scanningDeviceRow } from '../scan/repo-scanning-devices.ts';
 import {
   deviceConfigRevision,
@@ -27,6 +27,7 @@ import { loadScanningSession } from '../scan/scanning-sessions.ts';
 import { newCapture, slotChecks } from '../scan/setup-capture.ts';
 import { issuePairing, SETUP_CODES, setupConflict } from '../scan/setup-statements.ts';
 import { kioskOf } from './control.ts';
+import { enqueueKioskLookupBackfill } from './jobs.ts';
 import { checkKioskReferences, requireKioskGates, validateKioskSettings } from './settings.ts';
 
 // The setup types list the creatable roles; a kiosk is stored as one by this module only.
@@ -108,6 +109,13 @@ export async function createKioskDevice(
     setupConflict(error);
   }
   committed();
+  // Find me needs keys for passes issued before this kiosk; the backfill is a harmless re-key if one ran.
+  await enqueueKioskLookupBackfill(ctx, parent.org_id).catch(() =>
+    ctx.log.error('kiosk.lookup.backfill_failed', {
+      orgId: parent.org_id,
+      code: 'KIOSK_BACKFILL_QUEUE',
+    }),
+  );
   const pairing = key ? made.pairing : await issuePairing(ctx, capture, plan.input, made.id);
   const row = await scanningDeviceRow(ctx.env.DB, parent.org_id, made.id);
   if (!row) throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
@@ -128,9 +136,7 @@ export async function updateKioskDevice(
   const { org_id: orgId, mode } = session;
   if (input.revision !== undefined && input.revision !== deviceConfigRevision(device))
     throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
-  const scanner = await getConsoleScanner(ctx.env.DB, id);
-  if (!scanner || scanner.mode !== mode)
-    throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
+  if (device.mode !== mode) throw new ConflictError(CHANGED, 'SCANNING_DEVICE_CHANGED');
   const storedAll = JSON.parse(device.settings) as Record<string, unknown>;
   const current = KioskDeviceSettingsSchema.safeParse(storedAll.kiosk);
   if (!current.success)
@@ -138,7 +144,14 @@ export async function updateKioskDevice(
   const next = KioskDeviceSettingsSchema.parse({ ...current.data, ...input.kiosk });
   const scope = await resolveSessionScope(ctx, session);
   validateKioskSettings(next, scope);
-  await checkKioskReferences(ctx, orgId, mode, next);
+  await checkKioskReferences(
+    ctx,
+    orgId,
+    mode,
+    next,
+    current.data.walkIn?.templateId,
+    current.data.walkIn?.agreementIds,
+  );
   await requireKioskGates(ctx, orgId, mode, next);
   const now = ctx.clock.now();
   const g = adminGrant(
@@ -148,7 +161,7 @@ export async function updateKioskDevice(
     authority,
     orgId,
     [
-      scannerEpoch(id, scanner.configEpoch),
+      scannerEpoch(id, device.scanner_epoch),
       sessionEpoch(session.id, session.config_epoch),
       exactlyOne('scanning_devices', { scanner_id: id, session_id: session.id }),
       ...(input.revision === undefined

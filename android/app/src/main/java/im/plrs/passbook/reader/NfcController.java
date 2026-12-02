@@ -7,7 +7,10 @@ import android.nfc.Tag;
 import android.nfc.tech.IsoDep;
 import android.nfc.tech.NfcA;
 import android.nfc.tech.NfcB;
+import android.nfc.tech.NfcF;
+import android.nfc.tech.NfcV;
 import android.os.Bundle;
+import im.plrs.passbook.reader.protocol.ApduAllowList;
 import im.plrs.passbook.reader.protocol.NdefReader;
 import im.plrs.passbook.reader.protocol.VasReader;
 import java.io.IOException;
@@ -15,6 +18,7 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Consumer;
 
 public final class NfcController {
     public interface Listener {
@@ -33,6 +37,12 @@ public final class NfcController {
     private List<String> lastIds = List.of();
     private boolean lastVas;
     private boolean lastTags;
+    /** A tag session owns reader mode: found tags go to it, and {@link #start} and {@link #stop} only record what scanning wants. */
+    private volatile Consumer<Tag> sink;
+    private boolean wantRun;
+    private List<String> wantIds = List.of();
+    private boolean wantVas;
+    private boolean wantTags;
 
     public NfcController(Activity activity, Listener listener) {
         this.activity = activity;
@@ -50,9 +60,33 @@ public final class NfcController {
 
     /** Wallet VAS and third-party tags share one reader mode; VAS goes first and 6A82 falls through to the tag. */
     public void start(List<String> identifiers, boolean vas, boolean tags) {
+        wantRun = true; wantIds = List.copyOf(identifiers); wantVas = vas; wantTags = tags;
+        if (sink == null) begin(identifiers, vas, tags);
+    }
+
+    /**
+     * Hands every tag found to {@code held} (on the reader thread) until {@link #release}, whatever scanning wants.
+     * False when NFC is unavailable.
+     */
+    public boolean hold(Consumer<Tag> held) {
+        if (!available()) return false;
+        sink = held;
+        if (!enabled) begin(List.of(), false, false);
+        return enabled;
+    }
+
+    /** The session ended: reader mode goes back to what scanning asked for. */
+    public void release() {
+        if (sink == null) return;
+        sink = null;
+        halt();
+        if (wantRun) begin(wantIds, wantVas, wantTags);
+    }
+
+    private void begin(List<String> identifiers, boolean vas, boolean tags) {
         // Restarting reader mode can drop a tap in progress: skip it when nothing changed.
         if (enabled && vas == lastVas && tags == lastTags && identifiers.equals(lastIds)) return;
-        stop();
+        halt();
         if (!available()) return;
         enabled = true;
         lastIds = List.copyOf(identifiers); lastVas = vas; lastTags = tags;
@@ -71,6 +105,11 @@ public final class NfcController {
     }
 
     private void discover(Tag tag, List<String> ids, boolean vas, boolean tags, int current) {
+        Consumer<Tag> held = sink;
+        if (held != null) {
+            worker.execute(() -> { if (enabled && current == generation) held.accept(tag); });
+            return;
+        }
         if (!reading.compareAndSet(false, true)) return;
         worker.execute(() -> {
             VasReader.Read result = null;
@@ -78,11 +117,13 @@ public final class NfcController {
             String failure = null;
             IsoDep connection = IsoDep.get(tag);
             NfcA nfcA = NfcA.get(tag);
+            NfcV nfcV = NfcV.get(tag);
+            NfcF nfcF = NfcF.get(tag);
             try {
                 if (!enabled || current != generation) return;
                 byte[] tagId = tag.getId();
                 String access = NdefReader.tagAccess(tags, connection != null, nfcA != null, NfcB.get(tag) != null,
-                    tagId == null ? 0 : tagId.length);
+                    nfcV != null, nfcF != null, tagId == null ? 0 : tagId.length);
                 if ("IGNORE".equals(access)) return;
                 if (access != null) throw new VasReader.ReadException(access);
                 if (vas && (!tags || (connection != null && !ids.isEmpty()))) {
@@ -97,18 +138,18 @@ public final class NfcController {
                         if (!tags || !NdefReader.fallsThroughToTag(exception.code)) throw exception;
                     }
                 }
-                if (result == null && tags) found = readTag(tag, connection, nfcA, current);
+                if (result == null && tags) found = readTag(tag, connection, nfcA, nfcV != null, nfcF != null, current);
             } catch (VasReader.ReadException exception) { failure = exception.code; }
             catch (IOException exception) { failure = "TAP_LOST"; }
             catch (RuntimeException exception) { failure = "INVALID_RESPONSE"; }
             finally {
                 if (connection != null) {
                     try { connection.close(); }
-                    catch (IOException exception) { if (failure == null) failure = "NFC_CLOSE_FAILED"; }
+                    catch (IOException | RuntimeException exception) { if (failure == null) failure = "NFC_CLOSE_FAILED"; }
                 }
                 if (nfcA != null) {
                     try { nfcA.close(); }
-                    catch (IOException exception) { if (failure == null) failure = "NFC_CLOSE_FAILED"; }
+                    catch (IOException | RuntimeException exception) { if (failure == null) failure = "NFC_CLOSE_FAILED"; }
                 }
                 active = null;
                 reading.set(false);
@@ -125,10 +166,10 @@ public final class NfcController {
         });
     }
 
-    private NdefReader.Tag readTag(Tag tag, IsoDep isoDep, NfcA nfcA, int current) throws IOException {
+    private NdefReader.Tag readTag(Tag tag, IsoDep isoDep, NfcA nfcA, boolean nfcV, boolean nfcF, int current) throws IOException {
         byte[] id = tag.getId();
         if (id == null || !enabled || current != generation) return null;
-        String tech = NdefReader.techName(isoDep != null, nfcA != null, NfcB.get(tag) != null);
+        String tech = NdefReader.techName(isoDep != null, nfcA != null, NfcB.get(tag) != null, nfcV, nfcF);
         NdefReader.Ndef ndef = null;
         try {
             if (isoDep != null) {
@@ -143,13 +184,24 @@ public final class NfcController {
         } catch (IOException | IllegalArgumentException exception) {
             ndef = null; // The tag left mid-read: report what was read, the UID.
         }
-        // The web contract cannot carry an 8-byte UID: a dual-tech tag reports its NDEF only.
-        String uid = NdefReader.uidReportable(id) ? NdefReader.hex(id) : null;
+        String uid = NdefReader.uidReportable(id) ? canonicalUid(id, tech) : null;
         if (uid == null && ndef == null) throw new VasReader.ReadException("UNSUPPORTED_TAG");
-        return new NdefReader.Tag(uid, NdefReader.isRandomUid(id), tech, ndef);
+        String type = NdefReader.tagType(isoDep != null && ndef != null, nfcA == null ? -1 : nfcA.getSak(), nfcV, nfcF);
+        return new NdefReader.Tag(uid, NdefReader.isRandomUid(id), tech, ndef, type, null, null, null, null);
     }
 
+    /** ISO 15693 IDs are MSB-first in the contract and {@code getId} is LSB-first; other techs keep the platform's order. */
+    static String canonicalUid(byte[] id, String tech) {
+        return ApduAllowList.nativeUid(NdefReader.hex(id), tech);
+    }
+
+    /** Scanning no longer wants reader mode. A session in progress keeps it. */
     public void stop() {
+        wantRun = false;
+        if (sink == null) halt();
+    }
+
+    private void halt() {
         generation++;
         boolean wasEnabled = enabled;
         enabled = false;
@@ -163,5 +215,5 @@ public final class NfcController {
             catch (IOException exception) { listener.error("NFC_CLOSE_FAILED"); }
         }
     }
-    public void destroy() { stop(); worker.shutdownNow(); }
+    public void destroy() { sink = null; wantRun = false; halt(); worker.shutdownNow(); }
 }

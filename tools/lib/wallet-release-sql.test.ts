@@ -14,32 +14,32 @@ const dir = resolve(import.meta.dirname, '../../migrations');
 const migrations = readdirSync(dir)
   .filter((name) => name.endsWith('.sql'))
   .map((name) => ({ name, sql: readFileSync(resolve(dir, name), 'utf8') }));
-const dark = (): ReleaseTable => ({
-  google: { live: 'dark', test: 'dark' },
-  samsung: { live: 'dark', test: 'dark' },
+const released = (): ReleaseTable => ({
+  google: { live: 'released', test: 'released' },
+  samsung: { live: 'released', test: 'released' },
 });
 const flip = (state: string, provider = 'google', mode = 'test') =>
   `UPDATE wallet_provider_releases SET state = '${state}', changed_at = 1764000000000 WHERE provider = '${provider}' AND mode = '${mode}';`;
 
 describe('wallet release mirror', () => {
-  it('the migrations leave the table RELEASE says, every cell dark', () => {
+  it('the migrations leave the table RELEASE says, every cell released', () => {
     expect(releaseMirrorProblems(migrations, RELEASE)).toEqual([]);
-    expect(RELEASE).toEqual(dark());
+    expect(RELEASE).toEqual(released());
     expect(foldReleases(migrations).table).toEqual({
-      'google:live': 'dark',
-      'google:test': 'dark',
-      'samsung:live': 'dark',
-      'samsung:test': 'dark',
+      'google:live': 'released',
+      'google:test': 'released',
+      'samsung:live': 'released',
+      'samsung:test': 'released',
     });
   });
 
   it('fails when a flip changes only one side', () => {
-    const flipped = [...migrations, { name: '9999_flip.sql', sql: flip('released') }];
+    const flipped = [...migrations, { name: '9999_flip.sql', sql: flip('draining') }];
     expect(releaseMirrorProblems(flipped, RELEASE)).toEqual([
-      'wallet release google test: the migrations leave it released, RELEASE (release.ts) says dark. Change both in one PR.',
+      'wallet release google test: the migrations leave it draining, RELEASE (release.ts) says released. Change both in one PR.',
     ]);
-    const code = dark();
-    code.google.test = 'released';
+    const code = released();
+    code.google.test = 'draining';
     expect(releaseMirrorProblems(migrations, code)).toHaveLength(1);
     expect(releaseMirrorProblems(flipped, code)).toEqual([]);
   });
@@ -47,11 +47,11 @@ describe('wallet release mirror', () => {
   it('applies writes in migration order', () => {
     const later = [
       ...migrations,
-      { name: '9998_on.sql', sql: flip('released', 'samsung', 'live') },
-      { name: '9999_drain.sql', sql: flip('draining', 'samsung', 'live') },
+      { name: '9998_drain.sql', sql: flip('draining', 'samsung', 'live') },
+      { name: '9999_dark.sql', sql: flip('dark', 'samsung', 'live') },
     ];
-    const code = dark();
-    code.samsung.live = 'draining';
+    const code = released();
+    code.samsung.live = 'dark';
     expect(releaseMirrorProblems(later, code)).toEqual([]);
   });
 
@@ -74,6 +74,11 @@ describe('wallet release mirror', () => {
         `-- UPDATE wallet_provider_releases SET state = 'released'\nCREATE TRIGGER t BEFORE UPDATE OF state ON wallet_provider_releases BEGIN SELECT 1; END;`,
       ),
     ).toEqual({ writes: [], problem: null });
+    // A write inside a block comment never runs, so the fold must not count it.
+    expect(releaseWrites('x.sql', `/* ${flip('released')} */ SELECT 1;`)).toEqual({
+      writes: [],
+      problem: null,
+    });
   });
 
   it('lists what pending migrations change for the deploy log, and throws on an unreadable one', () => {

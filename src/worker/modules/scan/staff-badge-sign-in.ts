@@ -23,7 +23,7 @@ import {
   takeBadgeChallengeTry,
 } from './repo-badge-challenges.ts';
 import { fenceOfBadge } from './repo-badge-fence.ts';
-import { readBadgePolicy } from './repo-badge-policy-read.ts';
+import { readBadgePolicy } from '../settings/badge-settings.ts';
 import { scannerEpochsOf } from './repo-device.ts';
 import { badgeBindGrant } from './repo-device-badge-bind.ts';
 import { getStaff } from './repo-staff.ts';

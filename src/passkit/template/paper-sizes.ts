@@ -1,4 +1,5 @@
 /** The physical sizes a ticket prints at: spec table, Code 128 rule and the home sheets for cards. */
+import { PRINT_CODE_C128_MODULES } from '../../shared/print-code-layout.ts';
 
 /** US sizes first, then cards and strips, then the A sizes. The order is the order every list shows. */
 export const PAPER_SIZES = [
@@ -23,6 +24,9 @@ export type PaperSize = (typeof PAPER_SIZES)[number];
 /** How a size lays the ticket out: full page with "before you go", half sheet, one-row strip, card with two faces. */
 export type PaperLayout = 'page' | 'half' | 'strip' | 'card';
 
+/** The narrowest module a 203 dpi thermal head prints (2 dots). */
+export const CODE128_MODULE_MM = 0.254;
+
 export type PaperStock = 'paper' | 'card';
 
 export interface PaperSpec {
@@ -38,8 +42,8 @@ export interface PaperSpec {
   barMm: number;
 }
 
-/** Code 128 needs 0.25 mm modules (2 dots at 203 dpi thermal): 332 modules, 83 mm. */
-export const CODE128_MIN_MM = 83;
+/** Smallest Code 128 width that keeps every module at 0.254 mm (2 dots at 203 dpi): 387 modules, 98.3 mm. */
+export const CODE128_MIN_MM = Math.ceil(PRINT_CODE_C128_MODULES * CODE128_MODULE_MM);
 
 /**
  * Page sizes in mm. `half` is a half sheet, landscape; `cr80` and `cr80p` are ISO/IEC 7810 ID-1
@@ -102,7 +106,7 @@ export const PAPER_SPECS: Record<PaperSize, PaperSpec> = {
     widthMm: 215.9,
     heightMm: 93.1,
     qrMm: 36,
-    barMm: 88,
+    barMm: 0,
   },
   postcard: {
     label: 'Postcard 4 x 6',
@@ -120,7 +124,7 @@ export const PAPER_SPECS: Record<PaperSize, PaperSpec> = {
     widthMm: 210,
     heightMm: 148,
     qrMm: 38,
-    barMm: 90,
+    barMm: 0,
   },
   cr80: {
     label: 'Card, landscape',
@@ -156,7 +160,7 @@ export const PAPER_SPECS: Record<PaperSize, PaperSpec> = {
     widthMm: 187.325,
     heightMm: 82.55,
     qrMm: 32,
-    barMm: 83,
+    barMm: 0,
   },
   a6: {
     label: 'A6 postcard',
@@ -174,7 +178,7 @@ export const PAPER_SPECS: Record<PaperSize, PaperSpec> = {
     widthMm: 210,
     heightMm: 99,
     qrMm: 36,
-    barMm: 88,
+    barMm: 0,
   },
   'half-letter': {
     label: 'Half letter',
@@ -183,7 +187,7 @@ export const PAPER_SPECS: Record<PaperSize, PaperSpec> = {
     widthMm: 215.9,
     heightMm: 139.7,
     qrMm: 38,
-    barMm: 90,
+    barMm: 0,
   },
 };
 

@@ -4,6 +4,7 @@ import {
   type EntitlementValue,
   entitlementDef,
 } from '@/shared/contracts/entitlements.ts';
+import { connectorName } from '@/shared/copy/connectors.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import { formatValue, isOff } from '@/web/admin/orgs/features/values.ts';
 
@@ -62,20 +63,6 @@ export const span = (days: number): string => {
   return `${days} day${days === 1 ? '' : 's'}`;
 };
 
-/** Connector ids as people read them; keep in step with `connectorDefinitions` (item.test.ts checks). */
-export const CONNECTOR_LABEL: Record<string, string> = {
-  calcom: 'Cal.com',
-  'csv-url': 'CSV sheet link',
-  demo: 'Demo',
-  'file-upload': 'File upload',
-  'http-json': 'REST API',
-  shopify: 'Shopify',
-  stripe: 'Stripe',
-  tickettailor: 'Ticket Tailor',
-  'webhook-push': 'Webhook push',
-  woocommerce: 'WooCommerce',
-};
-
 /** The value as text; day-count limits read as spans. An unknown key shows its raw value rather than throwing. */
 export const valueText = (key: string, value: EntitlementValue | undefined): string => {
   if (!isKnownKey(key)) return String(value ?? 'Off');
@@ -89,7 +76,7 @@ export const valueText = (key: string, value: EntitlementValue | undefined): str
   if (key === 'connectors' && Array.isArray(value))
     return value.length === 0 || value.includes('*')
       ? formatValue(key, value)
-      : value.map((id) => CONNECTOR_LABEL[id] ?? id).join(', ');
+      : value.map((id) => connectorName(id) ?? id).join(', ');
   return formatValue(key, value);
 };
 

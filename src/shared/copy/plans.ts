@@ -1,6 +1,6 @@
 import type { EntitlementKey } from '../contracts/entitlements.ts';
 import type { FooterLevel, NfcLevel } from '../plan-facts.ts';
-import { passbookCredit } from './passbook-credit.ts';
+import { creditWords, passbookCredit } from './passbook-credit.ts';
 import { PRINT_ANY } from './print-stock.ts';
 
 /** The plan picker's words. Facts come from the plan's values (`planFacts`); there is no prose per plan. */
@@ -34,15 +34,13 @@ export const CHANNEL_CHIP = {
   >,
 } as const;
 
-/** The footer as a holder reads it, by the smallest level a plan allows. `none` has no footer to quote. */
-const credit = (level: FooterLevel): string => {
-  const c = passbookCredit(level === 'quiet' ? 'small' : level === 'full' ? 'full' : 'none');
-  return c ? `${c.lead} ${c.name}`.trim() : 'Nothing';
-};
+/** The footer as a holder sees it, by the smallest level a plan allows. */
+const FULL = passbookCredit('full');
+const SMALL = passbookCredit('small');
 export const FOOTER_SAMPLE: Record<FooterLevel, string> = {
-  full: credit('full'),
-  quiet: credit('quiet'),
-  none: PLAN_COPY.none,
+  full: `${FULL ? creditWords(FULL) : ''}, with logo`,
+  quiet: `${SMALL?.name ?? ''} logo`,
+  none: 'Nothing',
 };
 
 /** Where PassBook shows, per footer level (the "info" popover). */
@@ -55,14 +53,14 @@ export const PLAN_PLACES: ReadonlyArray<{
   {
     place: 'Pass pages',
     hint: 'Pass, barcode, bundle, join, tag, print',
-    by: { full: `${credit('full')} and logo`, quiet: credit('quiet'), none: 'Nothing' },
+    by: FOOTER_SAMPLE,
   },
-  { place: 'Emails', by: { full: credit('full'), quiet: credit('quiet'), none: 'Nothing' } },
+  { place: 'Emails', by: FOOTER_SAMPLE },
   {
     place: 'Email sender',
     by: { full: '{Org} via PassBook', quiet: '{Org} via PassBook', none: '{Org} via PassBook' },
   },
-  { place: 'Print sheets', by: { full: credit('full'), quiet: credit('quiet'), none: 'Nothing' } },
+  { place: 'Print sheets', by: FOOTER_SAMPLE },
   { place: 'Scanner screen', by: { full: 'Never', quiet: 'Never', none: 'Never' } },
 ];
 
@@ -146,7 +144,10 @@ export const COMPARE_ROWS: ReadonlyArray<{ group: string; rows: readonly Compare
   },
   {
     group: 'Identity',
-    rows: [{ key: 'identity.managed', label: 'Managed Pass Type ID', kind: 'limit' }],
+    rows: [
+      { key: 'identity.managed', label: 'Managed Pass Type ID', kind: 'limit' },
+      { key: 'identity.own', label: 'Own Pass Type ID', kind: 'flag' },
+    ],
   },
   {
     group: 'Data',
@@ -166,7 +167,6 @@ export const NOT_COMPARED: Partial<Record<EntitlementKey, string>> = {
   'api.orgRate': 'a speed, not a count',
   'templates.stylesBlocked': 'not enforced',
   domains: 'not built',
-  'identity.own': 'not enforced',
   'scanning.rules': 'a level per rule, shown in Scanning',
   'scanning.selfCheckIn': 'not built',
   'scanning.kioskWalkIn': 'not built',

@@ -41,10 +41,10 @@ export interface ScannerRow {
   staffConfirmedAt: number | null;
   /** The binding lasts until then, or null for `staffSince` + the default. */
   staffUntil: number | null;
-  /** What the binding was made with (`0395`); null for a PIN binding. */
+  /** What the binding was made with (`0454`); null for a PIN binding. */
   staffVia: string | null;
   staffBadgeId: string | null;
-  /** The pass's generations at bind (`0395`); a move ends the binding. */
+  /** The pass's generations at bind (`0454`); a move ends the binding. */
   staffBadgeCredentialGeneration: number | null;
   staffBadgeLifecycleGeneration: number | null;
   staffLevel: AssuranceLevel | null;
@@ -59,7 +59,7 @@ export interface ScannerRow {
   [EPOCHS]?: Epochs;
 }
 
-interface Raw {
+export interface Raw {
   id: string;
   org_id: string;
   mode: Mode;
@@ -101,7 +101,7 @@ interface Raw {
   has_screens: number;
 }
 
-const COLUMNS = `id, org_id, mode, kind, device_role, name, event_id, settings, time_zone, token_prefix, token_hash,
+export const COLUMNS = `id, org_id, mode, kind, device_role, name, event_id, settings, time_zone, token_prefix, token_hash,
   csrf_secret, paired_at, expires_at, last_seen_at, contact_at, contact_prev_at, online_since, revoked_at, staff_id, staff_since, staff_auth_epoch, staff_seen_at, staff_confirmed_at, staff_until,
   staff_via, staff_badge_id, staff_badge_credential_generation, staff_badge_lifecycle_generation, staff_level, staff_step_level, staff_step_seen_at,
   ownership, personal_staff_id, sign_in_ceiling, updated_at,
@@ -114,7 +114,7 @@ const COLUMNS = `id, org_id, mode, kind, device_role, name, event_id, settings, 
  * against. They hang off the row under a symbol key, like `scan-epochs.ts`: a spread keeps them,
  * `JSON.stringify` and strict zod schemas ignore them.
  */
-const toRow = (r: Raw): ScannerRow => ({
+export const toRow = (r: Raw): ScannerRow => ({
   id: r.id,
   orgId: r.org_id,
   mode: r.mode,

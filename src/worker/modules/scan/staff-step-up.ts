@@ -17,7 +17,7 @@ import {
   peekBadgeChallenge,
   takeBadgeChallengeTry,
 } from './repo-badge-challenges.ts';
-import { readBadgePolicy } from './repo-badge-policy-read.ts';
+import { readBadgePolicy } from '../settings/badge-settings.ts';
 import { scannerEpochsOf } from './repo-device.ts';
 import { addPinRehash, type PinRehash } from './repo-device-badge-bind.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';

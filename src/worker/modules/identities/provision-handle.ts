@@ -1,19 +1,47 @@
-import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { entitlementsOf } from '../../platform/entitlements.ts';
+import {
+  ConflictError,
+  FeatureLimitError,
+  NotFoundError,
+  ValidationError,
+} from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { getBrand } from '../brands/repo.ts';
 import { getOrgRow } from '../orgs/repo.ts';
 import { HANDLE_PATTERN, handleBase, handleCandidates, RESERVED_HANDLES } from './handles.ts';
 import { beginStep, patchRef } from './provision-run.ts';
-import { handleOfOrg } from './repo-provision.ts';
-import { handleOwner, reserveHandleRow } from './repo-runs.ts';
+import {
+  appleSlotsUsed,
+  handleUsed,
+  heldHandle,
+  orgBrandHandle,
+  reserveHandle,
+} from './repo-handles.ts';
+import { handleOwner } from './repo-runs.ts';
 
-/** Reserves the handle: the requested one, or the org slug's default with `2`, `3` on a collision. */
+const ORG_PART = 12;
+const WITH_SUFFIX = 27;
+
+/** The base handle: the org's slug, or for a brand the org's handle (12) plus the brand's name, cut to 27. */
+async function baseOf(ctx: ServiceContext, orgId: string, slug: string, brandId: string | null) {
+  if (!brandId) return handleBase(slug);
+  const brand = await getBrand(ctx.env.DB, orgId, brandId);
+  if (!brand) throw new NotFoundError('Brand not found.', 'BRAND_NOT_FOUND');
+  const orgPart = (await orgBrandHandle(ctx.env.DB, orgId)) ?? handleBase(slug);
+  return (orgPart.slice(0, ORG_PART) + handleBase(brand.name)).slice(0, WITH_SUFFIX);
+}
+
+/**
+ * Reserves the handle for the run's (org, brand): the one it already holds, the requested one, or the base with
+ * `2`, `3` on a collision. A handle another brand reserved, or any an identity used, is never reused.
+ */
 export async function stepHandle(ctx: ServiceContext, runId: string): Promise<string> {
   const { run, ref } = await beginStep(ctx, runId, 'handle');
   const db = ctx.env.DB;
-  const org = await getOrgRow(db, run.target_id);
+  const org = run.org_id ? await getOrgRow(db, run.org_id) : null;
   if (!org) throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
-  // One managed pass type per org: a handle it already holds is reused, whatever the slug is now.
-  const held = await handleOfOrg(db, org.id);
+  const brandId = run.brand_id;
+  const held = await heldHandle(db, org.id, brandId);
   if (held) {
     if (ref.requestedHandle && ref.requestedHandle !== held)
       throw new ValidationError(
@@ -25,7 +53,7 @@ export async function stepHandle(ctx: ServiceContext, runId: string): Promise<st
     return held;
   }
   const explicit = ref.requestedHandle;
-  const base = explicit ?? handleBase(org.slug);
+  const base = explicit ?? (await baseOf(ctx, org.id, org.slug, brandId));
   if (!HANDLE_PATTERN.test(base))
     throw new ValidationError(
       'The handle needs 2 to 30 lowercase letters or digits.',
@@ -38,14 +66,29 @@ export async function stepHandle(ctx: ServiceContext, runId: string): Promise<st
       [],
       'IDENTITY_HANDLE_RESERVED',
     );
+  const limit = (await entitlementsOf(ctx, org.id))['identity.managed'];
+  const cap = typeof limit === 'number' ? limit : Number.MAX_SAFE_INTEGER;
   let chosen: string | undefined;
   for (const candidate of explicit ? [base] : handleCandidates(base)) {
     let owner = await handleOwner(db, candidate);
     if (!owner) {
-      await reserveHandleRow(db, candidate, org.id, ctx.clock.now());
+      await reserveHandle(db, {
+        handle: candidate,
+        orgId: org.id,
+        brandId,
+        runId,
+        limit: cap,
+        now: ctx.clock.now(),
+      });
       owner = await handleOwner(db, candidate);
+      if (!owner)
+        throw new FeatureLimitError({
+          key: 'identity.managed',
+          limit: cap,
+          used: await appleSlotsUsed(db, org.id, brandId, runId),
+        });
     }
-    if (owner?.orgId === org.id) {
+    if (owner.orgId === org.id && owner.brandId === brandId && !(await handleUsed(db, candidate))) {
       chosen = candidate;
       break;
     }
@@ -53,6 +96,6 @@ export async function stepHandle(ctx: ServiceContext, runId: string): Promise<st
   if (!chosen)
     throw new ConflictError('This handle is taken. Choose another.', 'IDENTITY_HANDLE_TAKEN');
   await patchRef(ctx, runId, { handle: chosen });
-  ctx.log.info('identity.handle_reserved', { runId, orgId: org.id, handle: chosen });
+  ctx.log.info('identity.handle_reserved', { runId, orgId: org.id, brandId, handle: chosen });
   return chosen;
 }

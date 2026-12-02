@@ -26,7 +26,9 @@ const ShaSchema = BrandingImageSchema.shape.sha;
 function valued<T extends z.ZodType>(value: T) {
   return z.object({
     value: value.nullable().describe('The value in force; null when there is none.'),
-    source: ChainLevelSchema.describe('Who set it: passbook (default), org, template or pass.'),
+    source: ChainLevelSchema.describe(
+      'Who set it: passbook (default), org, brand, template or pass.',
+    ),
   });
 }
 /** A part a template may keep its own instead of the organization's (the manifest `brand` block). */
@@ -215,7 +217,15 @@ export const PassSetupPatchSchema = z.strictObject({
 });
 export type PassSetupPatch = z.infer<typeof PassSetupPatchSchema>;
 
+/** GET /api/v1/orgs/{orgId}/pass-setup. */
+export const PassSetupQuerySchema = z.object({
+  brandId: IdSchema.optional().describe("Read this brand's setup; absent: the organization's."),
+});
+
 export const PassSetupPatchQuerySchema = z.object({
+  brandId: IdSchema.optional().describe(
+    "Change this brand's own look (name, pass colors, accent, support); absent: the organization.",
+  ),
   dryRun: z
     .enum(['true', 'false'])
     .optional()

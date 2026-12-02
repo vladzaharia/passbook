@@ -95,7 +95,7 @@ function linkRefused(error: unknown): never {
 
 /**
  * Links a pass as a badge with exactly the bound tags the admin was shown, and records those bindings:
- * only they count as the badge (0394), so a tag bound later, or a later owner's, needs a new link.
+ * only they count as the badge (0451), so a tag bound later, or a later owner's, needs a new link.
  * Sign-ins end.
  */
 export async function linkBadge(

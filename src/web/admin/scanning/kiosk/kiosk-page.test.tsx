@@ -1,0 +1,197 @@
+import { act, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { json, membershipFixture, renderApp } from '@/web/lib/test-utils.tsx';
+import { kioskDevice, kioskSession, kioskStatus } from './test-fixtures.ts';
+
+const PATH = '/admin/o/o1/scanning/sessions/session-1/devices/kiosk-1';
+const api = '/api/v1/scanning-sessions/session-1';
+
+interface Setup {
+  status?: Parameters<typeof kioskStatus>[0];
+  device?: Parameters<typeof kioskDevice>[0];
+  capabilities?: string[];
+  entitled?: boolean;
+  calls?: string[];
+  bodies?: unknown[];
+  statusFails?: () => boolean;
+  patchStatus?: number;
+}
+
+function setup(opts: Setup) {
+  const calls = opts.calls ?? [];
+  const member = membershipFixture('o1', { orgName: 'Northwind', orgSlug: 'northwind' });
+  const memberships = [
+    opts.capabilities
+      ? { ...member, capabilities: opts.capabilities as typeof member.capabilities }
+      : member,
+  ];
+  const post = (action: string, paused: boolean) => (_u: URL, init?: RequestInit) => {
+    calls.push(`${init?.method} ${action}`);
+    return json({ scannerId: 'kiosk-1', paused, at: Date.now() });
+  };
+  return renderApp(PATH, {
+    session: 'admin',
+    memberships,
+    selectedOrg: 'o1',
+    handlers: {
+      [api]: () => json({ ...kioskSession(kioskDevice(opts.device)), timeZone: 'America/Chicago' }),
+      [`${api}/devices/kiosk-1`]: (_u: URL, init?: RequestInit) => {
+        calls.push(`${init?.method} device`);
+        opts.bodies?.push(JSON.parse(String(init?.body)));
+        return opts.patchStatus === 409
+          ? json({ code: 'SCANNING_DEVICE_CHANGED', detail: 'Changed.' }, 409)
+          : json(kioskDevice(opts.device));
+      },
+      [`${api}/devices/kiosk-1/kiosk-status`]: () => {
+        calls.push('status');
+        if (opts.statusFails?.()) return json({ detail: 'down' }, 500);
+        return json(kioskStatus({ screen: 'home', ...opts.status }));
+      },
+      [`${api}/devices/kiosk-1/pause`]: post('pause', true),
+      [`${api}/devices/kiosk-1/resume`]: post('resume', false),
+      '/api/v1/orgs/o1/entitlements': () =>
+        json({
+          orgId: 'o1',
+          preset: 'stub',
+          label: 'Stub',
+          items: [
+            {
+              key: 'scanning.selfCheckIn',
+              value: opts.entitled === false ? 0 : 1,
+              source: 'preset',
+            },
+          ],
+          usage: {},
+        }),
+    },
+  });
+}
+
+afterEach(() => vi.useRealTimers());
+
+describe('kiosk page', () => {
+  it('shows the chip, battery, counts and the mirror for an online kiosk', async () => {
+    await setup({ status: { screen: 'choose' } });
+    expect(await screen.findByRole('heading', { name: 'Front kiosk' })).toBeInTheDocument();
+    expect(await screen.findByText('Choosing')).toBeInTheDocument();
+    expect(screen.getAllByText('Online').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/72%, charging/).length).toBeGreaterThan(0);
+    expect(screen.getByText('Find me')).toBeInTheDocument();
+    expect(screen.getByText(/Live · no names/)).toBeInTheDocument();
+  });
+
+  it('labels Today with the session zone', async () => {
+    await setup({});
+    expect(await screen.findByText(/^Today · /)).toHaveTextContent(/Chicago|CT/);
+  });
+
+  it('reads Paused and offers Resume', async () => {
+    await setup({ status: { screen: 'paused' } });
+    expect((await screen.findAllByText('Paused')).length).toBeGreaterThan(0);
+    expect(await screen.findByRole('button', { name: 'Resume' })).toBeEnabled();
+  });
+
+  it('shows Paused at once after Pause, before the kiosk reports it', async () => {
+    const calls: string[] = [];
+    await setup({ calls, status: { at: Date.now() - 1000 } });
+    await userEvent.click(await screen.findByRole('button', { name: 'Pause' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Pause' }));
+    await waitFor(() => expect(calls).toContain('POST pause'));
+    expect((await screen.findAllByText('Paused')).length).toBeGreaterThan(0);
+    expect(await screen.findByRole('button', { name: 'Resume' })).toBeEnabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Resume' }));
+    await waitFor(() => expect(calls).toContain('POST resume'));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Resume' })).toBeNull());
+    expect(screen.getAllByText('Online').length).toBeGreaterThan(0);
+  });
+
+  it('reads Offline over a stale Paused, with the readings as last reported', async () => {
+    await setup({
+      device: { online: false },
+      status: { screen: 'paused', at: Date.now() - 3_600_000 },
+    });
+    expect((await screen.findAllByText('Offline')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Paused')).toBeNull();
+    const stale = await screen.findAllByText(/72%, charging/);
+    expect(stale.some((el) => el.closest('[data-stale]'))).toBe(true);
+    expect(screen.queryAllByText(/minutes? ago/)).toHaveLength(0);
+    expect(screen.getAllByText(/ago/)).toHaveLength(1);
+  });
+
+  it('reads Needs pairing and disables the actions', async () => {
+    await setup({ device: { paired: false, online: false } });
+    expect((await screen.findAllByText('Needs pairing')).length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'Pause' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeDisabled();
+  });
+
+  it('is read-only without scanning:manage, and sends no write', async () => {
+    const calls: string[] = [];
+    await setup({ capabilities: ['scanning:read'], calls });
+    expect(await screen.findByRole('button', { name: 'Pause' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reload' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeDisabled();
+    expect(calls.filter((c) => c !== 'status')).toEqual([]);
+  });
+
+  it('keeps the last data and says Not updating after two failed polls', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    let fail = false;
+    await setup({ statusFails: () => fail });
+    expect(await screen.findByText('Waiting')).toBeInTheDocument();
+    fail = true;
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+    expect(screen.queryByText('Not updating')).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(30_000));
+    expect(await screen.findByText('Not updating')).toBeInTheDocument();
+    expect(screen.getByText('Waiting')).toBeInTheDocument();
+    fail = false;
+    await act(() => vi.advanceTimersByTimeAsync(60_000));
+    await waitFor(() => expect(screen.queryByText('Not updating')).toBeNull());
+  });
+});
+
+describe('kiosk settings dialog', () => {
+  it('opens on the stored values and shows walk-in read-only', async () => {
+    await setup({});
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    expect(await screen.findByRole('switch', { name: 'Pass' })).toBeChecked();
+    expect(screen.queryByRole('switch', { name: 'Walk-in' })).toBeNull();
+  });
+
+  it('sends only what changed, with the revision it opened on', async () => {
+    const bodies: unknown[] = [];
+    await setup({ bodies });
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await userEvent.click(await screen.findByRole('switch', { name: 'Code' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    const body = bodies[0] as { revision: number; kiosk: Record<string, unknown> };
+    expect(Object.keys(body.kiosk)).toEqual(['entries']);
+    expect(body.revision).toBe(kioskDevice().configRevision);
+  });
+
+  it('says so when the device changed elsewhere', async () => {
+    await setup({ patchStatus: 409 });
+    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await userEvent.click(await screen.findByRole('switch', { name: 'Code' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText(/Changed elsewhere/)).toBeInTheDocument();
+  });
+});
+
+describe('kiosk page without the plan', () => {
+  it('shows Included from, the upgrade, and Pause for the existing kiosk', async () => {
+    const calls: string[] = [];
+    await setup({ entitled: false, calls });
+    expect(await screen.findByText(/Included from/)).toBeInTheDocument();
+    expect(
+      screen.getAllByRole('link', { name: /Upgrade to|Compare plans/ })[0],
+    ).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Pause' })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
+    // One read can start before the plan answers; there is no poll.
+    expect(calls.filter((c) => c === 'status').length).toBeLessThanOrEqual(1);
+  });
+});

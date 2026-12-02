@@ -412,7 +412,9 @@
       "feeMinor": 4900,
       "acceptedTotalMinor": 4900,
       "startsAt": null,
-      "endsAt": 1797000000000
+      "endsAt": 1797000000000,
+      "attendees": 12,
+      "emails": 19
     }
   },
   "billing.getOrgsByIdBillingEventPassesByPid": {
@@ -430,7 +432,9 @@
       "feeMinor": 4900,
       "acceptedTotalMinor": 4900,
       "startsAt": null,
-      "endsAt": 1797000000000
+      "endsAt": 1797000000000,
+      "attendees": 12,
+      "emails": 19
     }
   },
   "billing.postPlatformOrgsByIdBillingEventPassesByPidStart": {
@@ -448,7 +452,263 @@
       "feeMinor": 4900,
       "acceptedTotalMinor": 4900,
       "startsAt": 1796112000000,
-      "endsAt": 1797000000000
+      "endsAt": 1797000000000,
+      "attendees": 12,
+      "emails": 19
+    }
+  },
+  "billing.getPlatformBillingLinkage": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-6a3cee26d8f2",
+          "signal": "admin",
+          "key": "tier",
+          "status": "open",
+          "orgs": [
+            {
+              "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+              "name": "Northwind Climbing",
+              "slug": "northwind-climbing"
+            }
+          ],
+          "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "firstSeenAt": 1794362400000,
+          "decidedAt": 1795570500000
+        }
+      ],
+      "nextCursor": "c1.4812"
+    },
+    "description": "Lists findings where organizations share an admin, signing identity, billing contact or non-free email domain. Filter by status; the default is open."
+  },
+  "billing.postPlatformBillingLinkageByIdCombine": {
+    "request": {
+      "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-266d9c2497df",
+      "signal": "admin",
+      "key": "tier",
+      "status": "open",
+      "orgs": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing",
+          "slug": "northwind-climbing"
+        }
+      ],
+      "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "firstSeenAt": 1794362400000,
+      "decidedAt": 1795570500000
+    },
+    "description": "Records that the finding is one customer and names the organization that pays. The payer must be one of the finding organizations. Audited."
+  },
+  "billing.postPlatformBillingLinkageByIdDismiss": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-28bb0e7ffa4e",
+      "signal": "admin",
+      "key": "tier",
+      "status": "open",
+      "orgs": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing",
+          "slug": "northwind-climbing"
+        }
+      ],
+      "payerOrgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "firstSeenAt": 1794362400000,
+      "decidedAt": 1795570500000
+    },
+    "description": "Records that the finding organizations are separate customers. A dismissed finding stays dismissed when detection runs again. Audited."
+  },
+  "billing.getPlatformOrgsByIdBillingOverlay": {
+    "description": "Returns the Enterprise custom plan in force for an organization: its price, meters, included add-ons, entitlement values and contract terms. Needs platform:catalog on a key.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "catalogVersion": 3,
+      "basePlan": "enterprise",
+      "subscriptionId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "terms": {
+        "interval": "month",
+        "priceMinor": 250000,
+        "termMonths": 12,
+        "netDays": 30,
+        "meters": {
+          "live_passes": {
+            "kind": "blocks",
+            "included": 75000,
+            "blockSize": 100,
+            "blockMinor": 100
+          },
+          "passes_issued": {
+            "kind": "blocks",
+            "included": 300000,
+            "blockSize": 100,
+            "blockMinor": 20
+          },
+          "emails": {
+            "kind": "agreed"
+          },
+          "pass_updates": {
+            "kind": "agreed"
+          },
+          "scans": {
+            "kind": "agreed"
+          },
+          "api_calls": {
+            "kind": "agreed"
+          },
+          "webhook_deliveries": {
+            "kind": "agreed"
+          }
+        },
+        "includedAddons": [
+          {
+            "addonId": "extra-scanners",
+            "quantity": 4
+          }
+        ],
+        "values": {
+          "ai.credits": 5000
+        },
+        "contract": {
+          "uptimePct": 99.9,
+          "credits": [
+            {
+              "belowPct": 99.9,
+              "creditPct": 10
+            }
+          ],
+          "namedContact": true
+        }
+      },
+      "note": null,
+      "acceptedAt": 1796112000000
+    }
+  },
+  "billing.postPlatformOrgsByIdBillingOverlay": {
+    "description": "Accepts negotiated Enterprise terms. They replace the organization's subscription from now, and their entitlement values follow. Below the plan floor a note is required. Repeating the same terms changes nothing. Needs platform:catalog and platform:billing.money on a key.",
+    "request": {
+      "terms": {
+        "interval": "month",
+        "priceMinor": 250000,
+        "termMonths": 12,
+        "netDays": 30,
+        "meters": {
+          "live_passes": {
+            "kind": "blocks",
+            "included": 75000,
+            "blockSize": 100,
+            "blockMinor": 100
+          },
+          "passes_issued": {
+            "kind": "blocks",
+            "included": 300000,
+            "blockSize": 100,
+            "blockMinor": 20
+          },
+          "emails": {
+            "kind": "agreed"
+          },
+          "pass_updates": {
+            "kind": "agreed"
+          },
+          "scans": {
+            "kind": "agreed"
+          },
+          "api_calls": {
+            "kind": "agreed"
+          },
+          "webhook_deliveries": {
+            "kind": "agreed"
+          }
+        },
+        "includedAddons": [
+          {
+            "addonId": "extra-scanners",
+            "quantity": 4
+          }
+        ],
+        "values": {
+          "ai.credits": 5000
+        },
+        "contract": {
+          "uptimePct": 99.9,
+          "credits": [
+            {
+              "belowPct": 99.9,
+              "creditPct": 10
+            }
+          ],
+          "namedContact": true
+        }
+      }
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "catalogVersion": 3,
+      "basePlan": "enterprise",
+      "subscriptionId": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "terms": {
+        "interval": "month",
+        "priceMinor": 250000,
+        "termMonths": 12,
+        "netDays": 30,
+        "meters": {
+          "live_passes": {
+            "kind": "blocks",
+            "included": 75000,
+            "blockSize": 100,
+            "blockMinor": 100
+          },
+          "passes_issued": {
+            "kind": "blocks",
+            "included": 300000,
+            "blockSize": 100,
+            "blockMinor": 20
+          },
+          "emails": {
+            "kind": "agreed"
+          },
+          "pass_updates": {
+            "kind": "agreed"
+          },
+          "scans": {
+            "kind": "agreed"
+          },
+          "api_calls": {
+            "kind": "agreed"
+          },
+          "webhook_deliveries": {
+            "kind": "agreed"
+          }
+        },
+        "includedAddons": [
+          {
+            "addonId": "extra-scanners",
+            "quantity": 4
+          }
+        ],
+        "values": {
+          "ai.credits": 5000
+        },
+        "contract": {
+          "uptimePct": 99.9,
+          "credits": [
+            {
+              "belowPct": 99.9,
+              "creditPct": 10
+            }
+          ],
+          "namedContact": true
+        }
+      },
+      "note": null,
+      "acceptedAt": 1796112000000,
+      "projection": "pending"
     }
   }
 }

@@ -118,7 +118,7 @@ export const EPOCH_TABLES: EpochTable[] = [
       'content_hash',
       'download_token_rotated_at',
     ],
-    fixed: ['id', 'created_at', 'created_by'],
+    fixed: ['id', 'created_at', 'created_by', 'brand_id'],
   },
   {
     table: 'scanners',
@@ -306,7 +306,7 @@ export const EPOCH_TABLES: EpochTable[] = [
       // The candidate backfill's stamp (0230): bookkeeping of a sweep, no authority moves.
       'projection_backfilled_at',
     ],
-    fixed: ['id', 'org_id', 'mode', 'provider', 'created_at'],
+    fixed: ['id', 'org_id', 'mode', 'provider', 'created_at', 'brand_id'],
   },
   {
     table: 'wallet_provider_instances',

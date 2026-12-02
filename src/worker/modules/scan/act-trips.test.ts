@@ -36,6 +36,8 @@ async function tripsOf(headers: Record<string, string>, run: () => Promise<unkno
   try {
     await kit.post(headers, '/actions', {});
     const guard = counted.count();
+    // G1: the guard reads in one batch; the once-a-minute touch of the scanner's last-seen time adds one.
+    expect(guard, 'guard trips').toBeLessThanOrEqual(2);
     counted.reset();
     calls.length = 0;
     clearSettingsCache(counted.db);

@@ -114,7 +114,12 @@ function setup(over: { role?: 'door' | 'desk'; roll?: boolean } = {}) {
   } as unknown as ScanApi;
   const store = createScanStore(fakeDeps().deps, states.ready());
   const fields = new WedgeFields();
-  const runtime = { emit: vi.fn(), checkIn: () => undefined, fields } as unknown as ScanRuntime;
+  const runtime = {
+    emit: vi.fn(),
+    checkIn: () => undefined,
+    closeCamera: () => undefined,
+    fields,
+  } as unknown as ScanRuntime;
   const base = sessionFixture();
   const session = {
     ...base,
@@ -152,17 +157,15 @@ function setup(over: { role?: 'door' | 'desk'; roll?: boolean } = {}) {
   return { marks, runtime };
 }
 
+const innerWidth = window.innerWidth;
 beforeEach(() => {
-  Object.defineProperty(window, 'matchMedia', {
-    value: (q: string) => ({
-      matches: q.includes('1280'),
-      addEventListener() {},
-      removeEventListener() {},
-    }),
-    configurable: true,
-  });
+  // The wide tier follows the Console's own width.
+  window.innerWidth = 1400;
 });
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  window.innerWidth = innerWidth;
+  vi.restoreAllMocks();
+});
 
 describe('the floor and its views', () => {
   it('gives a Desk scanner that counts a place Who’s in, and a Door neither', async () => {

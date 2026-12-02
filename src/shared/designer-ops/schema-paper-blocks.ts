@@ -1,0 +1,51 @@
+import { z } from 'zod';
+import { BLOCK_SIZES, Block, EMPHASIS } from '@/passkit/print/blocks/schema.ts';
+import { Id } from '@/passkit/print/schema-base.ts';
+
+/** The regions S1 stores: the card back's `details` and the paper's `info`. */
+export const BLOCK_OP_REGIONS = ['details', 'info'] as const;
+export type BlockOpRegion = (typeof BLOCK_OP_REGIONS)[number];
+const Region = z.enum(BLOCK_OP_REGIONS);
+
+type NewBlockT = DistributiveOmitId<Block> & { id?: string | undefined };
+type DistributiveOmitId<T> = T extends unknown ? Omit<T, 'id'> : never;
+
+/** A block to add: the stored shape with the id optional; the op assigns one when absent. */
+const NewBlock = z.discriminatedUnion(
+  'kind',
+  Block.options.map((o) => o.extend({ id: Id.optional() })) as never,
+) as unknown as z.ZodType<NewBlockT, NewBlockT>;
+
+/** Fields of a block an edit may change; `null` removes one. Kind and id never change. */
+const Patch = z.strictObject({
+  text: z.string().nullable().optional(),
+  title: z.string().nullable().optional(),
+  label: z.string().nullable().optional(),
+  size: z.enum(BLOCK_SIZES).nullable().optional(),
+  align: z.enum(['left', 'center', 'right']).nullable().optional(),
+  emphasis: z.enum(EMPHASIS).nullable().optional(),
+  lines: z.number().nullable().optional(),
+  weight: z
+    .union([z.literal(1), z.literal(2)])
+    .nullable()
+    .optional(),
+  keep: z.literal(true).nullable().optional(),
+});
+
+export const PaperBlockSchemas = {
+  'paper-block-add': z.strictObject({
+    op: z.literal('paper-block-add'),
+    region: Region,
+    block: NewBlock,
+    index: z.number().int().min(0).optional(),
+  }),
+  'paper-block-remove': z.strictObject({ op: z.literal('paper-block-remove'), id: Id }),
+  'paper-block-nudge': z.strictObject({
+    op: z.literal('paper-block-nudge'),
+    id: Id,
+    delta: z.union([z.literal(-1), z.literal(1)]),
+  }),
+  'paper-block-set': z.strictObject({ op: z.literal('paper-block-set'), id: Id, patch: Patch }),
+} as const;
+
+export type PaperBlockOp = z.infer<(typeof PaperBlockSchemas)[keyof typeof PaperBlockSchemas]>;

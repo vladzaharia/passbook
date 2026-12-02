@@ -250,6 +250,10 @@ Run it with [Local Mock Wallets](runbooks/local-mock-wallets.md) (`WALLET_MOCKS=
   both open against the fake (`docs/design/wallet-providers/e2e-release.md`). No other build can open them, and
   deploy refuses a Worker that carries that path.
 
+## Brand logos
+
+A brand logo URL names the image by its digest, so a replaced logo gets a new URL and the old one is cached for a year (`immutable`). For a takedown (trademark, wrong image), delete the image (allowed on an archived brand too), then purge the old URL in Cloudflare: Caching, Purge by URL, `/brand/<orgId>/<brandId>/<digest>.png`. Emails already sent lose the logo once it is replaced.
+
 ## Domains
 
 `vars.PUBLIC_BASE_URL` (`https://passbook.mobile`) is the only origin the app serves; pass
@@ -462,8 +466,8 @@ ORDER BY a.id
 
 Google and Samsung are released per mode in two places that must agree: `RELEASE` in
 `src/worker/modules/wallet-providers/release.ts` (the Worker) and the `wallet_provider_releases` row (the
-database's issuance guards, 0229). `npm run check:rules` (check-migrations) and `release-mirror.test.ts` fail when
-they differ. The owner's steps (readiness read, enable-ready, flip, rollback) are the runbook [Wallet Provider Flip](runbooks/wallet-provider-flip.md).
+database's issuance guards, 0229). `npm run check:rules` (check-migrations) and `test/schema-snapshot.test.ts` fail when
+they differ. The owner's steps (readiness read, enable-ready, flip, rollback) are the runbook [Wallet Provider Flip](runbooks/wallet-provider-flip.md). Since 2026-12-01 all four (Google and Samsung, Test and Live) are `released` (migrations 0410, 0411, 0413, 0414); the dark rows below apply to a rollback.
 
 | State | New copies, offers, Samsung references | Updates, messages | Voids, removals, transfers, retirement |
 | --- | --- | --- | --- |
@@ -677,6 +681,8 @@ Install by channel:
 - Play internal: add testers' emails to the internal list, send them the opt-in link (`PLAY_INTERNAL_URL`).
 
 Secrets and variables: `ANDROID_READER_KEYSTORE_B64`, `ANDROID_READER_SIGNING_PASSWORD` (app key); `FDROID_KEYSTORE_B64`, `FDROID_KEYSTORE_PASS`, variables `FDROID_KEY_ALIAS`, `FDROID_REPO_FINGERPRINT` (repo index key, different from the app key); `PLAY_SERVICE_ACCOUNT_JSON`, optional variables `PLAY_INTERNAL_URL`, `PLAY_RELEASE_STATUS`, `TESTFLIGHT_PUBLIC_URL`; `APPLE_TEAM_ID`. Losing the F-Droid index key means everyone re-adds the repo.
+
+Scanner app links: `GET /api/v1/scanner-apps` (any signed-in session) serves the list in `src/shared/scanner-apps.ts`, only channels with an https URL on its host allowlist. It lists the install page, the AltStore source and the F-Droid repo (with the fingerprint above). TestFlight and Play have no link in code yet; add each there by pull request once the owner has the URL. Never an admin setting.
 
 Owner setup: [Play Console Setup](runbooks/play-console-setup.md) and [TestFlight Setup](runbooks/testflight-setup.md). Releases: [Release Android Reader](runbooks/release-android-reader.md), [Release iOS AltStore](runbooks/release-ios-altstore.md), [Release iOS TestFlight](runbooks/release-ios-testflight.md) and [Refresh App Feeds](runbooks/refresh-app-feeds.md).
 

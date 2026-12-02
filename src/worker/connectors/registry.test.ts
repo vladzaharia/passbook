@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { connectorDefinitions } from '../../generated/connectors.ts';
+import { CONNECTOR_NAME } from '../../shared/copy/connectors.ts';
 import csvUrl from './csv-url/index.ts';
 import demo from './demo/index.ts';
 import fileUpload from './file-upload/index.ts';
@@ -7,6 +9,14 @@ import httpJson from './http-json/index.ts';
 import { connectors, defineRegistry } from './registry.ts';
 import { type AnyConnector, declareCapabilities } from './types.ts';
 import webhookPush from './webhook-push/index.ts';
+
+describe('connector names', () => {
+  it('names every built-in connector once, from the shared copy', () => {
+    expect(Object.fromEntries(connectorDefinitions.map((c) => [c.type, c.displayName]))).toEqual(
+      CONNECTOR_NAME,
+    );
+  });
+});
 
 describe('connector registry webhook reference metadata', () => {
   it('exposes metadata on the discovered built-ins without enabling unsupported webhooks', () => {
