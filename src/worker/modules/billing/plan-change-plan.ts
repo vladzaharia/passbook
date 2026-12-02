@@ -19,6 +19,7 @@ import {
 } from './plan-change-addons.ts';
 import { type ChangeContext, dayOf, midnightAfter, nextChangeAt } from './plan-change-input.ts';
 import { limitFacts, refuseOverLimit } from './plan-change-limits.ts';
+import { termEndOf } from './statement-input.ts';
 
 export interface Planned {
   kind: 'upgrade' | 'downgrade' | 'switch';
@@ -115,8 +116,7 @@ export async function planFor(
       keep: [],
       endAddonIds: p.ends.map((e) => e.addonId),
       holdUntil: hold ? midnightAfter(hold, 0, c.zone) : null,
-      termEndsAt:
-        want.interval === 'year' ? midnightAfter(holdEnd(c.now, c.zone, 12), 0, c.zone) : null,
+      termEndsAt: want.interval === 'year' ? upgradeTermEnd(c) : null,
       preview: dto(c, 'upgrade', want, c.now, p, [], 0),
     };
   }
@@ -149,6 +149,14 @@ export async function planFor(
     termEndsAt: null,
     preview: dto(c, 'downgrade', want, at, p, keep, 0),
   };
+}
+
+/** An annual term already paid carries on; otherwise it ends twelve months after this period's end (S1 R11). */
+function upgradeTermEnd(c: ChangeContext): number {
+  const paid = c.sub.interval === 'year' ? termEndOf(c.sub, c.zone) : 0;
+  return paid > c.period.startMs
+    ? paid
+    : midnightAfter(holdEnd(c.period.endMs, c.zone, 12), 0, c.zone);
 }
 
 function dto(
