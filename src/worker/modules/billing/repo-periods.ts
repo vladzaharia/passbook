@@ -19,22 +19,23 @@ export interface PeriodRow {
   closed_at: number | null;
 }
 
-const COLUMNS =
+export const PERIOD_COLUMNS =
   'org_id, start_ms, end_ms, month, time_zone, status, revision, due_at, attempts, last_code, statement_id, closed_at';
 
 /** Open periods whose close is due, oldest first. */
 export const duePeriods = (db: D1Database, now: number, limit: number) =>
   all<PeriodRow>(
     db,
-    `SELECT ${COLUMNS} FROM billing_periods WHERE status = 'open' AND due_at <= ? ORDER BY due_at, org_id LIMIT ?`,
+    `SELECT ${PERIOD_COLUMNS} FROM billing_periods WHERE status = 'open' AND due_at <= ? ORDER BY due_at, org_id LIMIT ?`,
     [now, limit],
   );
 
 export const periodRow = (db: D1Database, orgId: string, startMs: number) =>
-  first<PeriodRow>(db, `SELECT ${COLUMNS} FROM billing_periods WHERE org_id = ? AND start_ms = ?`, [
-    orgId,
-    startMs,
-  ]);
+  first<PeriodRow>(
+    db,
+    `SELECT ${PERIOD_COLUMNS} FROM billing_periods WHERE org_id = ? AND start_ms = ?`,
+    [orgId, startMs],
+  );
 
 /** A usage period the org has, to copy: the bounds and zone are never recomputed (S1 D1). */
 export interface UsagePeriodCopy {

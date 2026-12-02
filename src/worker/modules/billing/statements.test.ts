@@ -76,7 +76,7 @@ async function orgWithStatement(live = 3000) {
   return { orgId, s };
 }
 
-const rerate = (orgId: string, id: string, revision: number, live: number) => {
+const rerate = async (orgId: string, id: string, revision: number, live: number) => {
   const r = rated(live);
   return rerateStatementJob(
     ctx(),

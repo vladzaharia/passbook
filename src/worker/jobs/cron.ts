@@ -4,6 +4,7 @@ import { dailyAssistantRetention } from '../modules/assistant/retention.ts';
 import { minuteAudit } from '../modules/audit/jobs.ts';
 import { sweepBreakglassEpoch } from '../modules/auth/breakglass-live.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
+import { billingTick } from '../modules/billing/jobs-close.ts';
 import { inboundRetention, sweepInbound } from '../modules/billing/jobs-inbound.ts';
 import { sweepOutbox } from '../modules/billing/jobs-outbox.ts';
 import { overageTick } from '../modules/billing/overage.ts';
@@ -110,6 +111,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'entitlements.journal_sweep', run: sweepEntitlementJournal },
     { name: 'billing.project_due', run: projectDueOrgs },
     { name: 'billing.overage', run: overageTick },
+    { name: 'billing.tick', run: billingTick },
     { name: 'billing.outbox_sweep', run: sweepOutbox },
     { name: 'billing.inbound_sweep', run: sweepInbound },
     { name: 'message_rules.tick', run: tickMessageRules },

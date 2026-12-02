@@ -24,6 +24,8 @@ export const JobSchema = z.discriminatedUnion('kind', [
   }),
   /** Sends the org's due provider calls in order, a few per message. */
   z.object({ kind: z.literal('billing.outbox'), orgId: z.string().min(1) }),
+  /** Closes the org's oldest open billing period once it is due. */
+  z.object({ kind: z.literal('billing.close'), orgId: z.string().min(1) }),
   /** Applies one stored provider event to the refs. */
   z.object({ kind: z.literal('billing.inbound'), eventId: z.string().min(1) }),
   z.object({ kind: z.literal('push.deliver'), outboxId: z.string() }),
