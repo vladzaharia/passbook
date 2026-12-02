@@ -27,6 +27,8 @@ export type Req = (
   payload?: unknown,
   /** Only the SCIM sync asks for more than the default: Polaris ID answers when the push ends. */
   timeoutMs?: number,
+  /** Statuses the caller treats as a normal answer (an absent record): the ledger records them as a success. */
+  handled?: readonly number[],
 ) => Promise<PocketResponse>;
 
 async function readCapped(res: Response): Promise<string> {

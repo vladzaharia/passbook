@@ -49,10 +49,11 @@ function start(
   over: Record<string, string> = {},
   o: {
     layout?: 'v2' | 'admin';
+    names?: boolean;
     drift?: (body: Record<string, string>) => Record<string, string>;
   } = {},
 ) {
-  const h = setupCimd(o.layout ?? 'v2');
+  const h = setupCimd(o.layout ?? 'v2', { names: o.names });
   h.pocket.s.config = fullConfig(over);
   const puts: Record<string, string>[] = [];
   h.pocket.s.hook = async (method, path) => {
@@ -64,8 +65,11 @@ function start(
   h.pocket.s.override = (method, path) => (method === 'PUT' && path === PUT ? {} : undefined);
   return { ...h, puts };
 }
-const call = (accept?: 'unverified_users'[], over = {}) =>
-  ({ ...setupCtx({ ref: 'cfg-1', ...over }), ...(accept ? { accept } : {}) }) as never;
+const call = (acceptUnverified?: number, over = {}) =>
+  ({
+    ...setupCtx({ ref: 'cfg-1', ...over }),
+    ...(acceptUnverified === undefined ? {} : { acceptUnverified }),
+  }) as never;
 const ended = (r: Record<string, unknown>) =>
   r.phase === 'end' && r.method === 'ensureSignupSettings';
 const later = (h: { clock: { now: number } }) => {
@@ -143,7 +147,7 @@ describe('ensureSignupSettings', () => {
     expect((await ledger()).some((r) => r.phase === 'dry_run')).toBe(true);
   });
 
-  it('refuses unverified accounts without the accept flag, and goes ahead with it', async () => {
+  it('refuses unverified accounts beyond the count accepted, and goes ahead with it', async () => {
     const h = start();
     h.pocket.addUser('u1', { emailVerified: false });
     await expect(h.api.ensureSignupSettings(call())).rejects.toMatchObject({
@@ -152,11 +156,97 @@ describe('ensureSignupSettings', () => {
     });
     expect(h.puts).toEqual([]);
     later(h);
-    await expect(h.api.ensureSignupSettings(call(['unverified_users']))).resolves.toMatchObject({
+    await expect(h.api.ensureSignupSettings(call(1))).resolves.toMatchObject({
       changed: true,
       unverifiedUsers: 1,
     });
     expect(h.puts).toHaveLength(1);
+  });
+
+  it('ties the accept to the count: one more account since the preview refuses', async () => {
+    const h = start();
+    h.pocket.addUser('u1', { emailVerified: false });
+    h.pocket.addUser('u2', { emailVerified: false });
+    await expect(h.api.ensureSignupSettings(call(1))).rejects.toMatchObject({
+      code: 'IDP_REFUSED',
+      message: expect.stringContaining('unverified_users:2'),
+    });
+    expect(h.puts).toEqual([]);
+  });
+
+  it('counts the old accept flag as zero accepted', async () => {
+    const h = start();
+    h.pocket.addUser('u1', { emailVerified: false });
+    const old = { ...setupCtx({ ref: 'cfg-1' }), accept: ['unverified_users'] } as never;
+    await expect(h.api.ensureSignupSettings(old)).rejects.toMatchObject({ code: 'IDP_REFUSED' });
+    expect(h.puts).toEqual([]);
+  });
+
+  it.each([-1, 1.5, Number.NaN, '1'])(
+    'refuses acceptUnverified %j before any request',
+    async (n) => {
+      const h = start();
+      await expect(h.api.ensureSignupSettings(call(n as never))).rejects.toThrow(/^IDP_/);
+      expect(h.pocket.s.seen).toEqual([]);
+    },
+  );
+
+  it.each([
+    ['not a list', { data: 'x', pagination: { totalPages: 1 } }],
+    ['no pagination', { data: [] }],
+    ['a non-numeric page count', { data: [], pagination: { totalPages: '1' } }],
+    ['no data', { pagination: { totalPages: 1 } }],
+    ['more pages than the cap', { data: [], pagination: { totalPages: 99 } }],
+  ])('refuses users_unreadable on %s, and never counts it as 0', async (_n, body) => {
+    const h = start();
+    h.pocket.s.override = (method, path) => {
+      if (method === 'PUT' && path === PUT) return {};
+      return method === 'GET' && path.startsWith('/api/users?') ? body : undefined;
+    };
+    await expect(h.api.ensureSignupSettings(call(0))).rejects.toMatchObject({
+      code: 'IDP_UNSAFE_CONFIG',
+      message: expect.stringContaining('users_unreadable'),
+    });
+    expect(h.puts).toEqual([]);
+  });
+
+  it('charges each user page to setup_read, a dry run included, and caps the pages', async () => {
+    const h = start();
+    h.pocket.s.override = (method, path) =>
+      method === 'GET' && path.startsWith('/api/users?')
+        ? { data: [], pagination: { totalPages: 3 } }
+        : undefined;
+    await h.api.ensureSignupSettings(call(undefined, { dryRun: true }));
+    const starts = (await ledger()).filter((r) => r.phase === 'start');
+    expect(starts.filter((r) => r.bucket === 'setup_read')).toHaveLength(3);
+    expect(starts.filter((r) => r.bucket === 'preview')).toHaveLength(1);
+    await resetLedger();
+    h.pocket.s.override = (method, path) =>
+      method === 'GET' && path.startsWith('/api/users?')
+        ? { data: [], pagination: { totalPages: 99 } }
+        : undefined;
+    await expect(h.api.ensureSignupSettings(call(0, { dryRun: true }))).rejects.toMatchObject({
+      message: expect.stringContaining('users_unreadable'),
+    });
+    const capped = (await ledger()).filter((r) => r.phase === 'start' && r.bucket === 'setup_read');
+    expect(capped).toHaveLength(5);
+  });
+
+  it('refuses disabled to withToken while default sign-up groups are set', async () => {
+    for (const groups of ['["g1"]', 'not json', '{"a":1}']) {
+      await resetLedger();
+      const h = start({ signupDefaultUserGroupIDs: groups });
+      await expect(h.api.ensureSignupSettings(call())).rejects.toMatchObject({
+        code: 'IDP_UNSAFE_CONFIG',
+        message: expect.stringContaining('signup_default_groups'),
+      });
+      expect(h.puts).toEqual([]);
+    }
+  });
+
+  it('does not look at default groups when sign-up is already open', async () => {
+    const h = start({ allowUserSignups: 'open', signupDefaultUserGroupIDs: '["g1"]' });
+    await expect(h.api.ensureSignupSettings(call())).resolves.toMatchObject({ changed: true });
   });
 
   it.each([
@@ -237,6 +327,93 @@ describe('ensureSignupSettings', () => {
     later(h);
     await expect(h.api.ensureSignupSettings(call())).rejects.toThrow(/^IDP_FROZEN/);
     expect(h.puts).toHaveLength(1);
+  });
+
+  it('treats a PUT that threw as unconfirmed: applied is fine, unapplied freezes', async () => {
+    const h = start();
+    h.pocket.s.hook = async (method, path) => {
+      if (method !== 'PUT' || path !== PUT) return;
+      h.pocket.s.config = { ...(h.pocket.s.seen.at(-1)?.body as Record<string, string>) };
+      throw new Error(`timeout ${SMTP_SECRET}`);
+    };
+    await expect(h.api.ensureSignupSettings(call())).resolves.toMatchObject({ changed: true });
+    expect(await rows('idp_freezes')).toHaveLength(0);
+
+    await resetLedger();
+    const g = start();
+    g.pocket.s.hook = async (method, path) => {
+      if (method === 'PUT' && path === PUT) throw new Error('timeout');
+    };
+    await expect(g.api.ensureSignupSettings(call())).rejects.toMatchObject({ code: 'IDP_DRIFT' });
+    expect((await rows('idp_freezes')).map((r) => r.reason)).toEqual(['config_readback']);
+  });
+
+  it('freezes when the PUT answers 500 and the configuration is not the intended body', async () => {
+    const h = start();
+    h.pocket.s.hook = undefined;
+    h.pocket.s.override = undefined;
+    h.pocket.s.failWith = { match: /^PUT /, status: 500 };
+    await expect(h.api.ensureSignupSettings(call())).rejects.toMatchObject({ code: 'IDP_DRIFT' });
+    expect(await rows('idp_freezes')).toHaveLength(1);
+  });
+
+  it('a 4xx answer to the PUT is a plain failure, not a freeze', async () => {
+    const h = start();
+    h.pocket.s.hook = undefined;
+    h.pocket.s.override = undefined;
+    h.pocket.s.failWith = { match: /^PUT /, status: 422 };
+    await expect(h.api.ensureSignupSettings(call())).rejects.toMatchObject({
+      code: 'IDP_CONFLICT',
+    });
+    expect(await rows('idp_freezes')).toHaveLength(0);
+  });
+
+  it('freezes when the read back itself fails', async () => {
+    const h = start({}, { names: true });
+    let gets = 0;
+    h.pocket.s.hook = async (method, path) => {
+      if (method === 'PUT' && path === PUT) {
+        h.pocket.s.config = { ...(h.pocket.s.seen.at(-1)?.body as Record<string, string>) };
+        return;
+      }
+      if (method === 'GET' && path === `${PUT}/all` && ++gets === 2) throw new Error('down');
+    };
+    await expect(h.api.ensureSignupSettings(call())).rejects.toMatchObject({ code: 'IDP_DRIFT' });
+    expect(await rows('idp_freezes')).toHaveLength(1);
+  });
+
+  it('puts no configuration value in an error message or a ledger row on any error path', async () => {
+    const cases: [Record<string, string>, (h: ReturnType<typeof start>) => void][] = [
+      [{ smtpHost: ' ' }, () => {}],
+      [{ emailsVerified: 'true' }, () => {}],
+      [{ signupDefaultUserGroupIDs: '["g1"]' }, () => {}],
+      [{ smtpPassword: 'XXXXXXXXXX' }, () => {}],
+      [{}, (h) => h.pocket.addUser('u1', { emailVerified: false })],
+    ];
+    for (const [over, prep] of cases) {
+      await resetLedger();
+      const h = start(over);
+      prep(h);
+      const err = await h.api.ensureSignupSettings(call()).then(
+        () => null,
+        (e: Error) => e,
+      );
+      expect(err).toBeInstanceOf(Error);
+      const everything = `${err?.message}${await dumpAll()}`;
+      for (const v of [SMTP_SECRET, LDAP_SECRET, 'smtp.test', 'id@example.test'])
+        expect(everything).not.toContain(v);
+    }
+  });
+
+  it('reads no health probe when no group is recorded: there is nothing to compare', async () => {
+    const h = start({}, { names: true });
+    await h.api.ensureSignupSettings(call());
+    expect((await ledger()).filter((r) => r.bucket === 'health')).toEqual([]);
+    await resetLedger();
+    const g = start();
+    later(g);
+    await g.api.ensureSignupSettings(call());
+    expect((await ledger()).some((r) => r.bucket === 'health')).toBe(true);
   });
 
   it('pauses when the read back lost a key or the policy did not stick', async () => {

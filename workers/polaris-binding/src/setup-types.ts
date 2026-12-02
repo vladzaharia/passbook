@@ -3,8 +3,11 @@ import type { SignupFacts, WriteCtx } from './types.ts';
 /** A setup write says whether it is a dry run: it is never inferred from a missing flag. */
 export type SetupCtx = WriteCtx & { dryRun: boolean };
 
-/** The sign-up step may be told the owner accepts that unverified accounts must verify their email. */
-export type SignupCtx = SetupCtx & { accept?: 'unverified_users'[] };
+/**
+ * `acceptUnverified` is the count of unverified accounts the owner saw: the write refuses when more exist now.
+ * `accept` is the old flag, kept so callers still build; it counts as 0, so it never lets an unverified account through.
+ */
+export type SignupCtx = SetupCtx & { acceptUnverified?: number; accept?: 'unverified_users'[] };
 export type SignupPolicy = Pick<SignupFacts, 'allowUserSignups' | 'emailVerification'>;
 export interface SignupResult {
   changed: boolean;

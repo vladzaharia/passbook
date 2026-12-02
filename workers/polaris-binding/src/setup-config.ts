@@ -1,6 +1,7 @@
 import { writeFreeze } from './freeze.ts';
+import { defaultClaimsManaged } from './health-gate.ts';
 import { alert, logRefusal, type Meta, meta } from './ledger.ts';
-import { CONFIG_WRITE, failure, ok, type Req } from './pocket-http.ts';
+import { CONFIG_WRITE, failure, ok, type PocketResponse, type Req } from './pocket-http.ts';
 import { refuse } from './policy.ts';
 import { CONFIG_PUT } from './routes.ts';
 import { setupRunner } from './setup-shell.ts';
@@ -73,7 +74,8 @@ const TARGET: { [K in Key]: { to: SignupPolicy[K]; from: readonly string[] } } =
 const KEYS = Object.keys(TARGET) as Key[];
 /** What Polaris ID answers for a secret when its settings UI is disabled. */
 const REDACTED = 'XXXXXXXXXX';
-const USER_PAGES = 200;
+/** Pages of 100 accounts read in one run; past it the count is not trusted. */
+const USER_PAGES = 5;
 const sameKeys = (a: Record<string, string>) =>
   Object.keys(a).length === CONFIG_KEYS.length && CONFIG_KEYS.every((k) => k in a);
 
@@ -103,19 +105,37 @@ function parseConfig(body: unknown): Record<string, string> | null {
   return out;
 }
 
-/** Non-admin accounts that have not verified their email: `required` withholds every app from them. */
-async function countUnverified(req: Req, users: (s: string, p: number) => string): Promise<number> {
+/**
+ * Non-admin accounts that have not verified their email: `required` withholds every app from them. Each page is its
+ * own `setup_read` reservation. An answer that is not the expected list, or more pages than the cap, is unreadable.
+ */
+async function countUnverified(
+  page: (n: number) => Promise<PocketResponse>,
+  unreadable: () => Promise<IdpError>,
+): Promise<number> {
   let n = 0;
-  for (let page = 1; page <= USER_PAGES; page++) {
-    const res = await req('GET', users('', page));
+  for (let p = 1; p <= USER_PAGES; p++) {
+    const res = await page(p);
     if (!ok(res)) throw failure(res);
     const b = res.body as { data?: unknown; pagination?: { totalPages?: unknown } } | null;
-    for (const u of Array.isArray(b?.data) ? (b.data as Record<string, unknown>[]) : [])
-      if (u?.isAdmin !== true && u?.emailVerified !== true) n++;
     const pages = b?.pagination?.totalPages;
-    if (typeof pages !== 'number' || page >= pages) return n;
+    if (!Array.isArray(b?.data) || typeof pages !== 'number') throw await unreadable();
+    for (const u of b.data as Record<string, unknown>[])
+      if (u?.isAdmin !== true && u?.emailVerified !== true) n++;
+    if (p >= pages) return n;
   }
-  throw new IdpError('IDP_UNSAFE_CONFIG', 'users_unreadable');
+  throw await unreadable();
+}
+
+/** Default sign-up groups in the stored JSON list; null when it is not a list. */
+function defaultGroupCount(raw: string | undefined): number | null {
+  if (!raw?.trim()) return 0;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.length : null;
+  } catch {
+    return null;
+  }
 }
 
 const NFC = (v: string | undefined) => v?.normalize('NFC');
@@ -131,12 +151,19 @@ export function setupConfigApi(s: Shared): Pick<SetupRpc, 'ensureSignupSettings'
 
   return {
     async ensureSignupSettings(ctx: SignupCtx): Promise<SignupResult> {
-      const accept = await call.guard(meta('ensureSignupSettings'), () => {
-        const a = (ctx as { accept?: unknown } | null)?.accept;
-        if (a === undefined) return false;
-        if (!Array.isArray(a) || a.length > 1 || a.some((x) => x !== 'unverified_users'))
+      const accepted = await call.guard(meta('ensureSignupSettings'), () => {
+        const c = ctx as { accept?: unknown; acceptUnverified?: unknown } | null;
+        const a = c?.accept;
+        if (
+          a !== undefined &&
+          (!Array.isArray(a) || a.length > 1 || a.some((x) => x !== 'unverified_users'))
+        )
           refuse('Invalid accept.');
-        return a.length === 1;
+        const n = c?.acceptUnverified;
+        if (n === undefined) return 0;
+        if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0)
+          refuse('Invalid acceptUnverified.');
+        return n;
       });
       return run(
         {
@@ -147,7 +174,7 @@ export function setupConfigApi(s: Shared): Pick<SetupRpc, 'ensureSignupSettings'
           fresh: true,
         },
         ctx,
-        async ({ req, dry, m, note }) => {
+        async ({ req, dry, m, note, settings }) => {
           /** A refusal is ledgered with its short code, then thrown. */
           const stop = async (code: 'IDP_UNSAFE_CONFIG' | 'IDP_REFUSED', reason: string) => {
             await logRefusal(db, m, deps.now(), reason);
@@ -179,8 +206,26 @@ export function setupConfigApi(s: Shared): Pick<SetupRpc, 'ensureSignupSettings'
           if (pre.requireUserEmail !== 'true' || pre.emailsVerified !== 'false')
             throw await stop('IDP_UNSAFE_CONFIG', 'signup_needs_email_policy');
 
+          // New accounts would join these groups and claims on a sign-up token: not a call for the binding.
+          if (moves.includes('allowUserSignups') && from.allowUserSignups === 'disabled') {
+            if (defaultGroupCount(pre.signupDefaultUserGroupIDs) !== 0)
+              throw await stop('IDP_UNSAFE_CONFIG', 'signup_default_groups');
+            if (defaultClaimsManaged(pre.signupDefaultCustomClaims, settings.claimKeys))
+              throw await stop('IDP_UNSAFE_CONFIG', 'signup_default_groups');
+          }
+
           const verifying = moves.includes('emailVerification');
-          const unverifiedUsers = verifying ? await countUnverified(req, r.users) : 0;
+          const unverifiedUsers = verifying
+            ? await countUnverified(
+                (n) =>
+                  call.ledgered(
+                    'setup_read',
+                    meta('signupUsersPage', { ref: m.ref, actor: m.actor, target: 'users' }),
+                    (rq) => rq('GET', r.users('', n)),
+                  ),
+                () => stop('IDP_UNSAFE_CONFIG', 'users_unreadable'),
+              )
+            : 0;
           // Key names and policy values only: the end row of the ledger carries this reason.
           m.reason = moves.map((k) => `${k}:${from[k]}>${to[k]}`).join(',');
           const result = { changed: true, from, to, unverifiedUsers, dryRun: dry };
@@ -188,15 +233,20 @@ export function setupConfigApi(s: Shared): Pick<SetupRpc, 'ensureSignupSettings'
             await note();
             return result;
           }
-          if (unverifiedUsers > 0 && !accept)
+          if (unverifiedUsers > accepted)
             throw await stop('IDP_REFUSED', `unverified_users:${unverifiedUsers}`);
 
           const body: Record<string, string> = { ...pre };
           for (const k of moves) body[k] = to[k];
           assertConfigBody(pre, body);
           // The answer holds the saved configuration, secrets included: it is dropped unread.
-          const put = await req('PUT', CONFIG_PUT, { ...body, [CONFIG_WRITE]: true });
-          if (!ok(put)) throw failure(put);
+          // A thrown or timed-out PUT, or a 5xx, may still have been applied: only the read-back says.
+          try {
+            const put = await req('PUT', CONFIG_PUT, { ...body, [CONFIG_WRITE]: true });
+            if (!ok(put) && put.status < 500) throw failure(put);
+          } catch (error) {
+            if (!(error instanceof IdpError && error.code === 'IDP_UPSTREAM')) throw error;
+          }
 
           const bad = await readBack(req, pre, to);
           if (bad) {
@@ -216,8 +266,13 @@ export function setupConfigApi(s: Shared): Pick<SetupRpc, 'ensureSignupSettings'
     pre: Record<string, string>,
     to: SignupPolicy,
   ): Promise<string[] | null> {
-    const res = await req('GET', r.config);
-    const after = ok(res) ? parseConfig(res.body) : null;
+    let after: Record<string, string> | null = null;
+    try {
+      const res = await req('GET', r.config);
+      after = ok(res) ? parseConfig(res.body) : null;
+    } catch {
+      after = null;
+    }
     if (!after || !sameKeys(after)) return ['key_set'];
     const bad = CONFIG_KEYS.filter((k) => {
       const want = k in to ? to[k as Key] : pre[k];
