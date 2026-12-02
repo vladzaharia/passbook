@@ -218,6 +218,13 @@ describe('scanner asset lineage', () => {
       settings: { staffSignIn: true },
     });
     const fixture = await photoPass(device);
+    const read = () =>
+      kit.env.DB.prepare(
+        'SELECT d.staff_since, s.auth_epoch FROM scanners d, scan_staff s WHERE d.id = ? AND s.id = ?',
+      )
+        .bind(device.id, staff.id)
+        .first<{ staff_since: number; auth_epoch: number }>();
+    const start = await read();
     await updateStaffStmt(
       kit.env.DB,
       kit.org.id,
@@ -232,8 +239,11 @@ describe('scanner asset lineage', () => {
       { role: 'manager' },
       kit.clock.now(),
     ).run();
+    const end = await read();
+    expect(end?.staff_since).toBe(start?.staff_since);
+    expect(end?.auth_epoch).toBe((start?.auth_epoch ?? 0) + 2);
     await expectBindingEnded(() => fixture.image());
-    await rebindStaff(kit.env.DB, device.id, staff.id, kit.clock.now());
+    await rebindStaff(kit.env, kit.clock, device.id, staff.id);
     await missing(await fixture.image());
     expect(
       (await fixture.image(await photoAssetGrantFor(kit, device, fixture.pass.id))).status,

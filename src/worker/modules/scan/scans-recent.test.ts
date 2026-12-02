@@ -217,7 +217,7 @@ describe('scanner recent and summary privacy', () => {
       [staff.id],
     );
     await expectBindingEnded(() => scannerGet(scanner.headers, '/scans'));
-    await rebindStaff(env.DB, scanner.id, staff.id, clock.now());
+    await rebindStaff(env, clock, scanner.id, staff.id);
     const doorRecent = await scannerGet(scanner.headers, '/scans');
     expect(doorRecent.status).toBe(200);
     expect(await doorRecent.json()).toMatchObject({
@@ -232,7 +232,7 @@ describe('scanner recent and summary privacy', () => {
       [staff.id],
     );
     await expectBindingEnded(() => scannerGet(scanner.headers, '/scans'));
-    await rebindStaff(env.DB, scanner.id, staff.id, clock.now());
+    await rebindStaff(env, clock, scanner.id, staff.id);
     const managerRecent = await scannerGet(scanner.headers, '/scans');
     expect(managerRecent.status).toBe(200);
     expect(await managerRecent.json()).toMatchObject({
