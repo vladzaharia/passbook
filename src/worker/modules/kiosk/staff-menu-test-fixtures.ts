@@ -8,6 +8,7 @@ import { pairKiosk } from './lookup-test-fixtures.ts';
 
 export interface MenuKit {
   kit: ScanKit;
+  fake: ReturnType<typeof fakeAuth>;
   app: ReturnType<typeof createApp>;
   templateId: string;
 }
@@ -19,6 +20,7 @@ export function menuKit(): () => MenuKit {
     state.kit = await setupScanKit();
     const fake = fakeAuth(ORIGIN);
     fake.bindSessions(state.kit.env.DB, state.kit.clock);
+    state.fake = fake;
     state.app = createApp({
       stores: { ...fake.stores, scanners: createScannerStore(state.kit.env, state.kit.clock) },
       clock: state.kit.clock,

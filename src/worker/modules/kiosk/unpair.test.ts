@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { localDate, startOfDay } from '../../../shared/zoned.ts';
 import { all, run } from '../../platform/db.ts';
+import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
+import { kioskDailyCap } from '../scan/staff-pin-only.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 import { auditsOf, boundKiosk, codeFrom, menuKit, send } from './staff-menu-test-fixtures.ts';
 
@@ -56,12 +59,16 @@ describe('Unpair', () => {
 
   it('stops at the kiosk budget like any other PIN miss', async () => {
     const { k } = await boundKiosk(m(), 'desk');
-    const codes: (string | undefined)[] = [];
-    for (let i = 0; i < 8; i++)
-      codes.push(
-        await codeFrom(await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: '999999' })),
-      );
-    expect(codes.some((c) => c !== 'PIN_INVALID')).toBe(true);
+    const zone = await readOrgTimeZone(m().kit.env.DB, m().kit.org.id);
+    await run(m().kit.env.DB, 'INSERT INTO counters (key, window_start, count) VALUES (?, ?, ?)', [
+      `scan:pinonly:d:kiosk:${k.id}`,
+      startOfDay(localDate(m().kit.clock.now(), zone), zone),
+      kioskDailyCap(1) - 1,
+    ]);
+    const wrong = async () =>
+      codeFrom(await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: '999999' }));
+    expect(await wrong()).toBe('PIN_INVALID');
+    expect(await wrong()).toBe('KIOSK_PIN_LOCKED');
   });
 
   it('needs the exit role', async () => {

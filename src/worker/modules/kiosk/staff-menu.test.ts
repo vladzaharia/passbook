@@ -99,6 +99,38 @@ describe('a guest or an expired binding', () => {
   });
 });
 
+describe('not for an admin session, an API key or a terminal', () => {
+  const routes = [
+    ['/kiosk/staff/admit', { lastRefusal: true }],
+    ['/kiosk/staff/pause', {}],
+    ['/kiosk/staff/resume', {}],
+    ['/kiosk/staff/exit', { pin: '123456' }],
+  ] as const;
+
+  it('refuses every menu route with the exact code', async () => {
+    const terminal = await m().kit.scanner({ kind: 'terminal', templateIds: [m().templateId] });
+    const callers = {
+      admin: m().fake.admin(),
+      key: m().fake.apiKey({ orgId: m().kit.org.id, scopes: ['scanning:write'] }),
+      terminal: terminal.headers,
+    };
+    const expected = {
+      admin: [422, 'SCAN_SCOPE_REQUIRED'],
+      key: [403, 'MISSING_SCOPE'],
+      terminal: [403, 'KIOSK_ONLY'],
+    } as const;
+    for (const [who, headers] of Object.entries(callers))
+      for (const [path, body] of routes) {
+        const res = await send(m(), 'POST', path, headers, body);
+        expect([who, path, res.status, await codeFrom(res)]).toEqual([
+          who,
+          path,
+          ...expected[who as keyof typeof expected],
+        ]);
+      }
+  });
+});
+
 describe('Pause and resume at the device', () => {
   it('pauses, refuses a scan-type route, resumes, and audits both', async () => {
     const { k } = await boundKiosk(m(), 'desk');
