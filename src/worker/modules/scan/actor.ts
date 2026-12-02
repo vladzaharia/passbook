@@ -322,7 +322,7 @@ export function withRole(actor: ScanActor, staff: BoundStaff | null): ScanActor 
 /** A kiosk's own acts (Find me, code, confirm; K-D4): the device's role, never a signed-in person's. */
 export function kioskPrincipal(actor: ScanActor): ScanActor {
   actor.staff = null;
-  actor.role = roleOf(actor, null);
+  actor.role = actor.settings.roleWithoutSignIn;
   return actor;
 }
 

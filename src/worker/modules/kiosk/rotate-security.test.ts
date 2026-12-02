@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
+import { setLimit } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
@@ -12,6 +13,7 @@ import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
 import { guestCodeDigest, withGuestCode } from './guest-code.ts';
 import { sweepGuestCodes } from './guest-code-jobs.ts';
+import { pairKiosk } from './lookup-test-fixtures.ts';
 
 const flags = vi.hoisted(() => ({ failAfterCommit: false, failBuild: false }));
 vi.mock('../passes/builder.ts', async (importOriginal) => {
@@ -241,8 +243,10 @@ describe('hosts', () => {
       displayName: name,
       email: `${name.replace(/\W/g, '')}@example.com`,
     });
-  const find = async (q: string) => {
-    const device = await kit.scanner({ deviceRole: 'kiosk' });
+  const find = async (q: string, planned = true) => {
+    const tpl = await kit.scanTemplate('Gym', { actions: [CHECK_IN] });
+    const device = await pairKiosk(kit, tpl);
+    if (!planned) await setLimit(kit.env.DB, kit.org.id, 'scanning.selfCheckIn', 0);
     const res = await kit.get(device.headers, `/kiosk/hosts?q=${encodeURIComponent(q)}`);
     const body = (await res.json()) as { code?: string; items?: { displayName: string }[] };
     return { res, names: body.items, code: body.code };
@@ -267,7 +271,7 @@ describe('hosts', () => {
   it('is refused in Live without the plan', async () => {
     await setPreset('starter');
     try {
-      const { res, code } = await find('pat');
+      const { res, code } = await find('pat', false);
       expect(res.status).toBe(403);
       expect(code).toBe('FEATURE_NOT_INCLUDED');
     } finally {
