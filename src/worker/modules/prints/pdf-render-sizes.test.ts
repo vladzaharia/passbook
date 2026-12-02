@@ -61,12 +61,12 @@ describe('new sizes render', () => {
     expect(text.replace(/\s/g, '')).toContain(SAMPLE_CODE);
   });
 
-  it.each(['atb', 'dl'] as const)('%s draws Code 128 at least 83 mm wide', async (size) => {
+  it.each(['a4', 'letter'] as const)('%s draws Code 128 at least 99 mm wide', async (size) => {
     const read = await readPdf(
       await render(sheet('admission', size, { paper: { barcode: 'code128' } })),
     );
     const box = codeShapes(read[0] as (typeof read)[number])?.box;
-    expect((box?.w ?? 0) / PT).toBeGreaterThan(83);
+    expect((box?.w ?? 0) / PT).toBeGreaterThan(99);
   });
 
   it.each(['cr80', 'cr80p', 'stub', 'atb', 'a6'] as const)(

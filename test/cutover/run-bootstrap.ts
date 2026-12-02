@@ -6,7 +6,10 @@ import {
 
 /** Reads the snapshot the way the tool does, then applies the generated statements to `db`. */
 export async function runBootstrap(db: D1Database, owner: string, now: number) {
-  const row = await db.prepare(snapshotSql(owner)).first<{ snapshot: string }>();
+  // The cutover ran before plans existed: no org was a Stub.
+  const row = await db
+    .prepare(snapshotSql(owner, { billing: false }))
+    .first<{ snapshot: string }>();
   const raw = JSON.parse(row?.snapshot ?? '{}') as Partial<BootstrapSnapshot>;
   const result = await buildBootstrap(
     {

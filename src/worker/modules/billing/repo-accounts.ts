@@ -20,6 +20,7 @@ export interface SubscriptionRow {
   status: 'active' | 'scheduled' | 'ended';
   starts_at: number;
   ends_at: number | null;
+  term_ends_at: number | null;
   change_kind: 'new' | 'upgrade' | 'downgrade' | 'renewal' | 'admin' | 'auto_up';
 }
 
@@ -41,7 +42,7 @@ export const accountRow = (db: D1Database, orgId: string) =>
   );
 
 const SUBSCRIPTION_COLUMNS =
-  'id, catalog_version, plan_id, interval, status, starts_at, ends_at, change_kind';
+  'id, catalog_version, plan_id, interval, status, starts_at, ends_at, term_ends_at, change_kind';
 
 export const activeSubscription = (db: D1Database, orgId: string) =>
   first<SubscriptionRow>(
