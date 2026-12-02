@@ -25,6 +25,13 @@ import { NewManagedIdentityDialog } from './new-managed-dialog.tsx';
 import { PlatformSection } from './platform-section.tsx';
 import { UploadIdentityDialog } from './upload-dialog.tsx';
 
+/** The brand an identity signs for; the org's own ID reads Default. */
+const brandLabel = (r: {
+  orgId: string | null;
+  brandId: string | null;
+  brandName: string | null;
+}) => (r.orgId ? (r.brandId ? (r.brandName ?? '—') : 'Default') : '—');
+
 type Row = z.infer<typeof WalletIdentitySchema>;
 const Icon = ENTITY.identity.icon;
 const ALL = 'all';
@@ -89,6 +96,12 @@ export function IdentitiesPanel() {
         id: 'org',
         meta: { nowrap: true, hideBelow: 'md' },
         cell: ({ row }) => orgName(row.original.orgId),
+      },
+      {
+        header: 'Brand',
+        id: 'brand',
+        meta: { nowrap: true, hideBelow: 'lg' },
+        cell: ({ row }) => brandLabel(row.original),
       },
       {
         header: 'Kind',

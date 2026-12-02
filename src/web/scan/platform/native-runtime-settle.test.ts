@@ -71,6 +71,8 @@ function harness(features = ['scanAck', 'scanSettle']) {
     snapshot: () => ({ state }),
     nfcReader: () => false,
     syncCameraMode: vi.fn(),
+    refreshCamera: vi.fn(),
+    diagnostics: vi.fn(),
     tagEnded: new Set(),
     fail: vi.fn(),
   });
@@ -263,6 +265,8 @@ describe('native haptic sender through the runtime', () => {
     snapshot: () => ({ state: ready() }),
     nfcReader: () => false,
     syncCameraMode: vi.fn(),
+    refreshCamera: vi.fn(),
+    diagnostics: vi.fn(),
     tagEnded: new Set<(why: 'cancelled' | 'timeout') => void>(),
     fail: vi.fn(),
   });

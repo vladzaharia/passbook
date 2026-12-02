@@ -23,7 +23,8 @@
     "TURNSTILE_SITE_KEY": "wallet-test-turnstile",
     "SSRF_DENY_HOSTS": "",
     "SCAN_ENABLED": "1",
-    "DEVICE_PASS_ENABLED": "0"
+    "DEVICE_PASS_ENABLED": "0",
+    "DEVICE_PROGRAM_RELAY_ENABLED": "1"
   },
   "assets": {
     "binding": "ASSETS",

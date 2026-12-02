@@ -5,6 +5,7 @@ import { TEMPLATE_BRAND_COPY } from '@/shared/copy/template-brand.ts';
 import { Button, Card, CardBody, CardHeader, SkeletonRows } from '../../../ui/index.ts';
 import { usePassSetup } from '../../brand/api.ts';
 import { SourceTag } from '../../brand/source-tag.tsx';
+import { TemplateBrandSelect } from './template-brand-select.tsx';
 
 const COPY = TEMPLATE_BRAND_COPY.brand;
 
@@ -75,6 +76,7 @@ export function TemplateBrandCard({
     <Card>
       <CardHeader title={COPY.title} />
       <CardBody>
+        <TemplateBrandSelect templateId={templateId} orgId={orgId} canEdit={canEdit} />
         {setup.isPending ? (
           <SkeletonRows rows={4} label="Loading brand" />
         ) : setup.data ? (

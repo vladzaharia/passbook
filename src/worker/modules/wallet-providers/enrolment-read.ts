@@ -28,7 +28,7 @@ export async function enrolmentView(
   row: EnrolmentRow | null,
 ): Promise<WalletEnrolment> {
   const db = ctx.env.DB;
-  const platform = await findActiveCredential(db, null, mode, provider);
+  const platform = await findActiveCredential(db, null, mode, provider, null);
   const source = row?.credential_source_id
     ? await credentialById(db, row.credential_source_id)
     : null;

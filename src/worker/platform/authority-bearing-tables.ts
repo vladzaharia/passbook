@@ -17,6 +17,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'template_imports',
   'workflow_runs',
   'broadcasts',
+  'brands',
   'message_rules',
   'message_rule_fires',
   'vas_keys',

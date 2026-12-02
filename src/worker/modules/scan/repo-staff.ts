@@ -58,7 +58,7 @@ export const toStaff = (r: StaffRaw): ScanStaffRow =>
     },
   ) as ScanStaffRow;
 
-const COLUMNS =
+export const COLUMNS =
   'id, org_id, name, role, pin_hash, pin_set_at, pin_reset_required, disabled_at, updated_at, auth_epoch, auth_bump';
 
 export const staffStatement = (db: Db, orgId: string, id: string, tag = ''): D1PreparedStatement =>
