@@ -52,7 +52,8 @@ export type ArrivalReason =
   | 'unrecognized_shape'
   | 'no_ref'
   | 'ping'
-  | 'stale';
+  | 'stale'
+  | 'echo';
 
 /** One delivery attempt as PassBook saw it: never a body, never personal data. */
 export interface Arrival {

@@ -91,7 +91,9 @@ export type WebhookIgnoreKind =
   /** A signed connectivity test (WooCommerce, Cal.com): nothing to issue. */
   | 'ping'
   /** Signed correctly, but its body time is outside the recipe's window: a sample or a replay. */
-  | 'stale';
+  | 'stale'
+  /** The event is the echo of our own write-back: nothing to apply. */
+  | 'echo';
 
 /**
  * What a verified webhook hands to ingress. `eventId` is required and always derived from signed
@@ -215,7 +217,11 @@ export interface ConnectorDefinition<C = unknown, S = unknown>
 }
 
 /** A finer cause inside a code, for the probe and logs. A closed list: upstream text never reaches it. */
-export type ConnectorErrorReason = 'OFF_ORIGIN' | 'CURSOR_TOO_LONG' | 'PAGE_TOO_LARGE';
+export type ConnectorErrorReason =
+  | 'OFF_ORIGIN'
+  | 'CURSOR_TOO_LONG'
+  | 'PAGE_TOO_LARGE'
+  | 'MISSING_SCOPE';
 
 /** Why a webhook was refused, for the arrival ledger only. A closed list: the HTTP answer never carries it. */
 export type ConnectorErrorDetail = 'missing' | 'mismatch' | 'expired' | 'no_secret' | 'too_large';

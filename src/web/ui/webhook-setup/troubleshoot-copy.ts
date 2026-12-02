@@ -171,6 +171,14 @@ function rawInboundTrouble(
       title: 'Sample',
       fix: fixFor('stale', "Signed correctly. It's a sample, so nothing was issued."),
     },
+    echo: {
+      tone: 'success',
+      title: 'Our own change',
+      fix: fixFor(
+        'echo',
+        'Signed correctly. It echoes a change PassBook made, so nothing was applied.',
+      ),
+    },
   };
   const found = reason
     ? arrival.outcome === 'rejected'

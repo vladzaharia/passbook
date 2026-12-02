@@ -51,6 +51,7 @@ const TROUBLE_LABEL: Record<string, string> = {
   no_ref: 'No record id',
   ping: 'Ping',
   stale: 'Event too old',
+  echo: 'Echo of our own change',
   refused: 'Your server refused it',
   wrong_path: 'Wrong path',
   redirected: 'Redirected',

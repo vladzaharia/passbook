@@ -65,6 +65,7 @@ export const SETUP_TROUBLE_KEYS = [
   'no_ref',
   'ping',
   'stale',
+  'echo',
 ] as const;
 
 /** Keys of an outbound guide's `troubleshooting`: what a test send came back with. */
