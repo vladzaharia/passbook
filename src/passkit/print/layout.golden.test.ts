@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { layoutScene } from './layout.ts';
+import { inline } from './layout-data-fixtures.ts';
 import { ALTERNATE, EVERY, inputFor, REGIONS, SIGNATURE } from './layout-fixtures.ts';
 
 const round = (_: string, v: unknown) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v);
 const golden = (name: string, scene: unknown) =>
-  expect(`${JSON.stringify(scene, round, 2)}\n`).toMatchFileSnapshot(`__golden__/${name}.json`);
+  expect(`${inline(JSON.stringify(scene, round, 2))}\n`).toMatchFileSnapshot(
+    `__golden__/${name}.json`,
+  );
 
 describe('golden scenes', () => {
   it.each([
