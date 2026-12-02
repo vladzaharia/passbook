@@ -52,7 +52,7 @@ CREATE TABLE billing_statements (
   settled_at INTEGER,
   created_at INTEGER NOT NULL,
   FOREIGN KEY (replaces_id, org_id) REFERENCES billing_statements(id, org_id),
-  CHECK ((reissue = 0) = (replaces_id IS NULL)),
+  CHECK ((reissue = 0 AND replaces_id IS NULL) OR (reissue > 0 AND (replaces_id IS NOT NULL OR kind = 'final'))),
   UNIQUE (id, org_id),
   UNIQUE (org_id, kind, period_key, reissue)
 );
@@ -119,11 +119,12 @@ CREATE TRIGGER billing_statements_kept BEFORE DELETE ON billing_statements
 WHEN NOT EXISTS (SELECT 1 FROM orgs o WHERE o.id = OLD.org_id AND o.status = 'deleted' AND o.purge_started_at IS NOT NULL AND NOT EXISTS (SELECT 1 FROM retention_holds h WHERE h.org_id = o.id AND h.released_at IS NULL))
 BEGIN SELECT RAISE(ABORT, 'BILLING_STATEMENT_FIXED'); END;
 
--- D4: a final M and a period M are never both live. A reissue may name the statement it replaces.
+-- D4: a final M and a period M are never both live. A reissue may name the statement it replaces. Finals of one
+-- month may stack (a close, a reopen, a close): each bills from where the last ended, and the unique key keeps them apart.
 CREATE TRIGGER billing_statements_one_per_period BEFORE INSERT ON billing_statements
 WHEN NEW.kind IN ('period','final') AND NEW.status <> 'void' AND EXISTS (
   SELECT 1 FROM billing_statements o WHERE o.org_id = NEW.org_id AND o.period_key = NEW.period_key
-    AND o.kind IN ('period','final') AND o.status <> 'void' AND NOT (o.kind = NEW.kind AND o.reissue = NEW.reissue)
+    AND o.kind IN ('period','final') AND o.status <> 'void' AND NOT (o.kind = NEW.kind AND (o.reissue = NEW.reissue OR NEW.kind = 'final'))
     AND o.id IS NOT NEW.replaces_id)
 BEGIN SELECT RAISE(ABORT, 'BILLING_PERIOD_STATEMENT_TAKEN'); END;
 

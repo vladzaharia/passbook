@@ -6,6 +6,7 @@ import {
 import { classifyD1Error } from '../../platform/db.ts';
 import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { accountRow } from './repo-accounts.ts';
 import { type AutoUpWrite, writeClose } from './repo-close.ts';
 import {
   DEFER_MS,
@@ -26,13 +27,26 @@ import { activeChangeSubscription } from './repo-plan-change.ts';
 import { lateAdjustments, rateInputs } from './service-statements.ts';
 import { termEndOf } from './statement-input.ts';
 
-export type CloseOutcome = 'closed' | 'deferred' | 'seeded' | 'early' | 'skipped' | 'lost';
+export type CloseOutcome =
+  | 'closed'
+  | 'deferred'
+  | 'seeded'
+  | 'early'
+  | 'skipped'
+  | 'lost'
+  | 'blocked';
 
 const STALL_ATTEMPTS = STALL_MS / DEFER_MS;
 
 /** Adds the org's next period from a usage period when the chain has none open. True when one was added. */
 async function ensureOpen(ctx: ServiceContext, orgId: string): Promise<boolean> {
   const db = ctx.env.DB;
+  // Only a billable org with a live subscription has a next period: after C7 nothing is left to seed (S1 L2).
+  const [account, sub] = await Promise.all([
+    accountRow(db, orgId),
+    activeChangeSubscription(db, orgId),
+  ]);
+  if (account?.billable !== 1 || !sub) return false;
   const last = await lastPeriod(db, orgId);
   const from = last
     ? await usagePeriodStarting(db, orgId, last.end_ms)
@@ -143,7 +157,20 @@ export async function closeOne(ctx: ServiceContext, orgId: string): Promise<Clos
     ctx.log.info('billing.closed', { orgId, month: period.month });
     return 'closed';
   } catch (error) {
+    if (statementTaken(error)) {
+      // A statement already holds the month (D4): retrying cannot change that. Park the period and say why.
+      ctx.log.error('billing.close_blocked', { orgId, code: 'BILLING_PERIOD_STATEMENT_TAKEN' });
+      await defer(ctx, orgId, period, now + STALL_MS, 'BILLING_PERIOD_STATEMENT_TAKEN');
+      return 'blocked';
+    }
     if (lostRace(error)) {
+      // A period still open was not closed by another job: the AutoUp subscription moved under the batch. Try again soon.
+      const fresh = await periodRow(db, orgId, period.start_ms);
+      if (fresh?.status === 'open') {
+        ctx.log.info('billing.close_raced', { orgId, month: period.month });
+        await defer(ctx, orgId, fresh, now + DEFER_MS, 'CLOSE_RACED');
+        return 'deferred';
+      }
       ctx.log.info('billing.close_lost', { orgId, month: period.month });
       return 'lost';
     }
@@ -165,3 +192,7 @@ export async function closeOne(ctx: ServiceContext, orgId: string): Promise<Clos
 const lostRace = (error: unknown): boolean =>
   (error instanceof AppError && error.code === 'STATEMENT_CONFLICT') ||
   classifyD1Error(error)?.kind === 'unique';
+
+/** The D4 trigger refused the statement: the month already has a period or final statement. */
+const statementTaken = (error: unknown): boolean =>
+  error instanceof Error && error.message.includes('BILLING_PERIOD_STATEMENT_TAKEN');

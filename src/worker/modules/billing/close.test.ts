@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { all, first, run } from '../../platform/db.ts';
+import { ConflictError } from '../../platform/errors.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 import { periodHours, periodOf } from '../usage/periods.ts';
@@ -246,5 +247,69 @@ describe('auto-up', () => {
     const [statement] = await statementsOf(rk, orgId);
     const lines = await linesOf(rk, statement?.id ?? '');
     expect(lines.some((l) => l.kind === 'auto_up')).toBe(true);
+  });
+});
+
+describe('what the close job will not seed or retry', () => {
+  const zone = 'America/Los_Angeles';
+
+  it('seeds no period for an org without a live subscription or without billing (S1 L2)', async () => {
+    const p = periodOf('2026-06', zone);
+    const ended = await billableOrg(rk, p.startMs);
+    await seedUsage(rk, ended, zone, '2026-06', 2);
+    await run(db(), "UPDATE billing_subscriptions SET status = 'ended' WHERE org_id = ?", [ended]);
+    const unbilled = await billableOrg(rk, p.startMs);
+    await seedUsage(rk, unbilled, zone, '2026-06', 2);
+    await run(db(), 'UPDATE billing_accounts SET billable = 0 WHERE org_id = ?', [unbilled]);
+    rk.kit.clock.set(dueAfter(p));
+    for (const orgId of [ended, unbilled]) {
+      expect(await closeOne(ctx(), orgId)).toBe('skipped');
+      expect(
+        await countOf(rk, 'SELECT COUNT(*) AS n FROM billing_periods WHERE org_id = ?', [orgId]),
+      ).toBe(0);
+    }
+  });
+
+  it('parks a period whose month a final already holds, with a stable code and no retry (S1 M3)', async () => {
+    const p = periodOf('2026-07', zone);
+    const orgId = await billableOrg(rk, p.startMs);
+    await seedUsage(rk, orgId, zone, '2026-07', 2);
+    await run(
+      db(),
+      `INSERT INTO billing_statements (id, org_id, kind, period_key, reissue, replaces_id, status, period_start_ms,
+         period_end_ms, time_zone, catalog_version, subtotal_minor, credits_minor, total_minor, rating_input_hash,
+         rater_version, evidence_json, rated_at, created_at)
+       VALUES (?, ?, 'final', '2026-07', 0, NULL, 'rated', 0, 1, 'UTC', 1, 0, 0, 0, ?, 1, '{}', 0, 0)`,
+      [`taken-${orgId}`, orgId, 'e'.repeat(64)],
+    );
+    rk.kit.clock.set(dueAfter(p));
+    await expect(closeOne(ctx(), orgId)).resolves.toBe('blocked');
+    const parked = await periodRow(db(), orgId, p.startMs);
+    expect(parked).toMatchObject({ status: 'open', last_code: 'BILLING_PERIOD_STATEMENT_TAKEN' });
+    expect(parked?.due_at).toBeGreaterThan(rk.kit.clock.now() + DEFER_MS);
+    expect(await closeOne(ctx(), orgId)).toBe('early');
+  });
+
+  it('defers a period the AutoUp compare-and-set lost, and does not call it closed (S1 L3)', async () => {
+    const p = periodOf('2026-08', zone);
+    const orgId = await billableOrg(rk, p.startMs, 'month', 'starter');
+    await seedUsage(rk, orgId, zone, '2026-08', 3, { emails: 40_000_000 });
+    rk.kit.clock.set(p.startMs + 1);
+    expect(await closeOne(ctx(), orgId)).toBe('early');
+    rk.kit.clock.set(dueAfter(p));
+    // The subscription AutoUp would move changes under the batch: its compare-and-set loses, the period stays open.
+    const spy = vi.spyOn(db(), 'batch').mockImplementationOnce(async () => {
+      await run(db(), "UPDATE billing_subscriptions SET plan_id = 'business' WHERE org_id = ?", [
+        orgId,
+      ]);
+      throw new ConflictError('The statement changed.', 'STATEMENT_CONFLICT');
+    });
+    const outcome = await closeOne(ctx(), orgId);
+    spy.mockRestore();
+    expect(outcome).toBe('deferred');
+    expect(await periodRow(db(), orgId, p.startMs)).toMatchObject({
+      status: 'open',
+      last_code: 'CLOSE_RACED',
+    });
   });
 });

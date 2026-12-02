@@ -125,12 +125,20 @@ export const statementRow = (db: D1Database, orgId: string, id: string) =>
     [orgId, id],
   );
 
-/** The latest final statement of a month: a close after a reopen is its next reissue. */
-export const lastFinal = (db: D1Database, orgId: string, month: string) =>
-  first<{ id: string; reissue: number }>(
+/** The finals of a month, oldest first. A close after a reopen is the next one and bills from where the last ended. */
+export interface FinalRow {
+  id: string;
+  reissue: number;
+  status: StatementRow['status'];
+  revision: number;
+  period_end_ms: number;
+}
+
+export const finalsOf = (db: D1Database, orgId: string, month: string) =>
+  all<FinalRow>(
     db,
-    `SELECT id, reissue FROM billing_statements WHERE org_id = ? AND kind = 'final' AND period_key = ?
-     ORDER BY reissue DESC LIMIT 1`,
+    `SELECT id, reissue, status, revision, period_end_ms FROM billing_statements
+     WHERE org_id = ? AND kind = 'final' AND period_key = ? ORDER BY reissue`,
     [orgId, month],
   );
 

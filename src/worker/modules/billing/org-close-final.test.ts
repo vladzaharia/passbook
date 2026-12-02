@@ -8,6 +8,7 @@ import { BILLING_PERIOD_JOB_PURPOSE } from '../../platform/authority-restricted/
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
+import { clearSettingsCache } from '../settings/service.ts';
 import { addPeriod, closePeriod, periodRow } from './repo-periods.ts';
 import { insertStatement } from './repo-statement-write.ts';
 
@@ -217,5 +218,75 @@ describe('the final statement', () => {
       [o.orgId],
     );
     expect(active).not.toBeNull();
+  });
+});
+
+describe('a second final in one month', () => {
+  const LATER = NOON + 10 * 86_400_000;
+  const addEmails = (orgId: string, day: string, n: number) =>
+    run(
+      db(),
+      "INSERT INTO usage_daily (org_id, meter, local_day, quantity) VALUES (?, 'emails', ?, ?)",
+      [orgId, day, n],
+    );
+  const finalsOf = (orgId: string) =>
+    all<{
+      reissue: number;
+      status: string;
+      period_start_ms: number;
+      period_end_ms: number;
+      total_minor: number;
+    }>(
+      db(),
+      "SELECT reissue, status, period_start_ms, period_end_ms, total_minor FROM billing_statements WHERE org_id = ? AND kind = 'final' ORDER BY reissue",
+      [orgId],
+    );
+
+  it('close, reopen, close bills the month once: the second starts where the first ended', async () => {
+    const o = await orgWithOpenPeriod();
+    expect((await closeCall(o.orgId, o.headers)).status).toBe(200);
+    rk.kit.clock.set(LATER);
+    await addEmails(o.orgId, '2030-06-15', 3_000_000);
+    await run(
+      db(),
+      `INSERT INTO billing_subscriptions (id, org_id, catalog_version, plan_id, interval, status, starts_at, hold_until, change_kind)
+       VALUES (?, ?, 1, 'standard', 'month', 'active', ?, NULL, 'admin')`,
+      [`fsub-${++seq}`, o.orgId, NOON],
+    );
+    expect((await closeCall(o.orgId, o.headers)).status).toBe(200);
+    const rows = await finalsOf(o.orgId);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toMatchObject({ reissue: 0, period_start_ms: START, period_end_ms: NOON });
+    expect(rows[1]).toMatchObject({ reissue: 1, period_start_ms: NOON, period_end_ms: LATER });
+    expect(rows.every((r) => r.status !== 'void')).toBe(true);
+
+    // The same usage closed once at the later time bills the same sum.
+    rk.kit.clock.set(NOON);
+    const twin = await orgWithOpenPeriod();
+    await addEmails(twin.orgId, '2030-06-15', 3_000_000);
+    rk.kit.clock.set(LATER);
+    expect((await closeCall(twin.orgId, twin.headers)).status).toBe(200);
+    const [single] = await finalsOf(twin.orgId);
+    expect((rows[0]?.total_minor ?? 0) + (rows[1]?.total_minor ?? 0)).toBe(single?.total_minor);
+  });
+});
+
+describe('a zone change before the close', () => {
+  it('closes the stored open period, not the one the new zone computes', async () => {
+    const o = await orgWithOpenPeriod();
+    await run(
+      db(),
+      "INSERT OR REPLACE INTO settings (scope, key, value, updated_by, updated_at) VALUES (?, 'org.timeZone', ?, NULL, ?)",
+      [`org:${o.orgId}`, JSON.stringify('Asia/Tokyo'), NOON],
+    );
+    clearSettingsCache(db());
+    const res = await closeCall(o.orgId, o.headers);
+    expect(res.status).toBe(200);
+    const [row] = await statementsOf(o.orgId);
+    expect(row).toMatchObject({ kind: 'final', period_key: '2030-06' });
+    expect(await periodRow(db(), o.orgId, START)).toMatchObject({
+      status: 'closed',
+      statement_id: row?.id,
+    });
   });
 });

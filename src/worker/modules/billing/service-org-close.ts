@@ -7,11 +7,13 @@ import { auditActor } from '../audit/service.ts';
 import { loadChangeContext } from './plan-change-input.ts';
 import { accountRow } from './repo-accounts.ts';
 import { writeClose } from './repo-close-write.ts';
+import { oldestOpen } from './repo-period-due.ts';
 import { periodRow } from './repo-periods.ts';
 import { scheduledPurchases, scheduledSubscription } from './repo-plan-change.ts';
 import type { BillingBy } from './repo-plan-change-write.ts';
-import { lastFinal } from './repo-statements.ts';
-import { finalStatement } from './service-one-off.ts';
+import { finalsOf, statementLines } from './repo-statements.ts';
+import { finalStatement, type PriorFinals } from './service-one-off.ts';
+import { loadStatementInputs } from './statement-input.ts';
 
 /**
  * Close ends the subscription and its add-ons now and drops what was scheduled. The final statement is the
@@ -51,12 +53,30 @@ export async function closeOrgBilling(
     throw error;
   });
   if (!c) return null;
-  const final = rateFinal(c.input);
-  const period = await periodRow(ctx.env.DB, orgId, c.period.startMs);
-  const prior = await lastFinal(ctx.env.DB, orgId, c.period.month);
+  // The stored open period decides what is closed (D1): a zone change since it was seeded must not leave it open.
+  const open = await oldestOpen(ctx.env.DB, orgId);
+  const stored = open ? await periodRow(ctx.env.DB, orgId, open.start_ms) : null;
+  const period = stored?.status === 'open' ? stored : null;
+  const bounds = period
+    ? { startMs: period.start_ms, endMs: period.end_ms, month: period.month }
+    : c.period;
+  const input =
+    period && period.start_ms !== c.period.startMs
+      ? (await loadStatementInputs(ctx.env.DB, orgId, period)).closing
+      : c.input;
+  const final = rateFinal(input);
+  const finals = await finalsOf(ctx.env.DB, orgId, bounds.month);
+  const live = finals.filter((f) => f.status !== 'void');
+  const prior: PriorFinals = {
+    nextReissue: (finals.at(-1)?.reissue ?? -1) + 1,
+    endMs: live.length ? Math.max(...live.map((f) => f.period_end_ms)) : null,
+    lines: (
+      await Promise.all(live.map((f) => statementLines(ctx.env.DB, orgId, f.id, f.revision)))
+    ).flat(),
+  };
   const finalRow = await finalStatement(
     ctx,
-    c,
+    { ...c, period: bounds, input, zone: period?.time_zone ?? c.zone },
     final,
     c.sub.catalog_version,
     by.kind === 'platform',
@@ -69,7 +89,7 @@ export async function closeOrgBilling(
   const statement = {
     lines: final.lines,
     totalMinor: final.total,
-    period: c.period.month,
+    period: bounds.month,
   };
   try {
     await writeClose(ctx, {
@@ -82,8 +102,7 @@ export async function closeOrgBilling(
       accountRevision: c.account.revision,
       now: c.now,
       statement: finalRow,
-      period:
-        period?.status === 'open' ? { startMs: period.start_ms, revision: period.revision } : null,
+      period: period ? { startMs: period.start_ms, revision: period.revision } : null,
       audit: {
         ...auditActor(actor),
         orgId,

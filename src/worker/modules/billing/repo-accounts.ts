@@ -5,6 +5,8 @@ import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
+import { insertStatement } from './repo-statement-write.ts';
+import type { PreparedOneOff } from './service-one-off.ts';
 
 export interface AccountRow {
   payer_org_id: string;
@@ -79,11 +81,13 @@ export interface PlanWrite {
   by: string;
   now: number;
   audit: AuditEntry;
+  /** The first advance of the new plan (S1 D7), written in the same batch. */
+  oneOff: PreparedOneOff | null;
 }
 
 /**
- * `platform.billing.plan_set`: the old subscription ends, the new one starts, the account follows and the audit
- * row lands in one batch, only while the subscription and account are the ones the caller read.
+ * `platform.billing.plan_set`: the old subscription ends, the new one starts, the account follows, the first
+ * advance is billed and the audit row lands in one batch, only while the subscription and account are the ones the caller read.
  */
 export async function writePlan(ctx: ServiceContext, w: PlanWrite): Promise<void> {
   const g = grant(ctx, {
@@ -130,6 +134,7 @@ export async function writePlan(ctx: ServiceContext, w: PlanWrite): Promise<void
     where: { org_id: w.orgId, revision: w.accountRevision },
     require: 'one',
   });
+  if (w.oneOff) insertStatement(g, w.oneOff.statement, w.oneOff.newId);
   grantedAudit(g, ctx, w.audit);
   await g.commit();
 }

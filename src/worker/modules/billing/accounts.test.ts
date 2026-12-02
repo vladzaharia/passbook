@@ -178,6 +178,39 @@ describe('POST /platform/orgs/{id}/billing/plan', () => {
     });
   });
 
+  it('writes the first advance as a one-off with the plan, once (S1 M4)', async () => {
+    const p = await people();
+    expect((await call('POST', planPath(p.orgId), p.root, PLAN)).status).toBe(200);
+    const sub = await first<{ id: string }>(
+      rk.kit.env.DB,
+      "SELECT id FROM billing_subscriptions WHERE org_id = ? AND status = 'active'",
+      [p.orgId],
+    );
+    const rows = await all<{ id: string; period_key: string; total_minor: number }>(
+      rk.kit.env.DB,
+      "SELECT id, period_key, total_minor FROM billing_statements WHERE org_id = ? AND kind = 'one_off'",
+      [p.orgId],
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.period_key).toBe(`plan:${sub?.id}`);
+    expect(rows[0]?.total_minor).toBeGreaterThan(0);
+    const lines = await all<{ timing: string; kind: string }>(
+      rk.kit.env.DB,
+      'SELECT timing, kind FROM billing_statement_lines WHERE statement_id = ?',
+      [rows[0]?.id],
+    );
+    expect(lines.some((l) => l.kind === 'plan')).toBe(true);
+    expect(lines.every((l) => l.timing === 'advance')).toBe(true);
+    expect((await call('POST', planPath(p.orgId), p.root, PLAN)).status).toBe(200);
+    expect(
+      await first(
+        rk.kit.env.DB,
+        "SELECT COUNT(*) AS n FROM billing_statements WHERE org_id = ? AND kind = 'one_off' HAVING n > 1",
+        [p.orgId],
+      ),
+    ).toBeNull();
+  });
+
   it('does nothing when the plan stands', async () => {
     const p = await people();
     await call('POST', planPath(p.orgId), p.root, PLAN);

@@ -25,7 +25,7 @@ const USAGE_COLUMNS = 'org_id, start_ms, end_ms, month, time_zone, utc_fallback,
 /**
  * One read for the minute hook: orgs with an open period past its due time, and billable orgs whose chain needs a
  * period (none yet and a usage period holds the subscription's start, or the usage period after the last close is
- * there). Each org is one job; the job decides what is due, so an org listed twice is harmless.
+ * there). Closes sort before seeds, so a backlog of seeds never starves a due close. Each org is one job; the job decides what is due, so an org listed twice is harmless.
  */
 export const tickOrgs = async (
   db: D1Database,
@@ -38,9 +38,10 @@ export const tickOrgs = async (
       `SELECT org_id FROM (
          SELECT org_id, due_at AS k FROM billing_periods WHERE status = 'open' AND due_at <= ?1
          UNION ALL
-         SELECT a.org_id, 0 AS k FROM billing_accounts a JOIN orgs o ON o.id = a.org_id
+         SELECT a.org_id, ?1 + 1 AS k FROM billing_accounts a JOIN orgs o ON o.id = a.org_id
          WHERE a.billable = 1 AND o.status <> 'deleted' AND o.purged_at IS NULL
            AND NOT EXISTS (SELECT 1 FROM billing_periods b WHERE b.org_id = a.org_id AND b.status = 'open')
+           AND EXISTS (SELECT 1 FROM billing_subscriptions s WHERE s.org_id = a.org_id AND s.status = 'active')
            AND ((NOT EXISTS (SELECT 1 FROM billing_periods b WHERE b.org_id = a.org_id)
                  AND EXISTS (SELECT 1 FROM billing_subscriptions s JOIN usage_periods u
                    ON u.org_id = s.org_id AND s.starts_at >= u.start_ms AND s.starts_at < u.end_ms

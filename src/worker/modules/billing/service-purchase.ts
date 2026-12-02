@@ -81,7 +81,14 @@ export async function createPurchase(
     throw new ConflictError('The price changed. Review the new total.', 'PREVIEW_CHANGED');
   const [main, ...needs] = buys;
   const mainId = ctx.ids.id();
-  const oneOff = await purchaseOneOff(ctx, p, buys, mainId, preview.lines as readonly RateLine[]);
+  const oneOff = await purchaseOneOff(
+    ctx,
+    p,
+    buys,
+    mainId,
+    preview.lines as readonly RateLine[],
+    preview.deltaMinor,
+  );
   const rows = [main, ...needs].map((b, i) => ({
     id: i === 0 ? mainId : ctx.ids.id(),
     catalogVersion: p.sub.catalog_version,
