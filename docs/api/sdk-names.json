@@ -1033,6 +1033,12 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getScannerApps": {
+    "resource": "me.scannerApps",
+    "method": "list",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.postMeEmails": {
     "resource": "me.emails",
     "method": "create",

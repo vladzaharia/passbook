@@ -236,6 +236,7 @@
   "me.getMePassesByIdBarcode",
   "me.getMePassesPkpasses",
   "me.getMeSessions",
+  "me.getScannerApps",
   "me.postMeEmails",
   "me.postMeEmailsByEmailPrimary",
   "me.postMePassesByIdLostPhone",

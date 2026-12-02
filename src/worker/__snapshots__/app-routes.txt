@@ -81,6 +81,9 @@ GET /api/v1/me/sessions
 POST /api/v1/me/sessions/revoke-all
 DELETE /api/v1/me/sessions/:id
 DELETE /api/v1/me/sessions/:id
+ALL /api/v1/scanner-apps/*
+ALL /api/v1/scanner-apps/*
+GET /api/v1/scanner-apps
 ALL /api/v1/developer/*
 ALL /api/v1/developer/*
 ALL /api/v1/developer/*

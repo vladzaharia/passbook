@@ -114453,6 +114453,151 @@
         ]
       }
     },
+    "/api/v1/scanner-apps": {
+      "get": {
+        "summary": "Scanner app links",
+        "tags": [
+          "me"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ios": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "platform": {
+                            "type": "string",
+                            "enum": [
+                              "ios",
+                              "android"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "altstore",
+                              "fdroid",
+                              "testflight",
+                              "play"
+                            ]
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "availability": {
+                            "type": "string",
+                            "enum": [
+                              "public",
+                              "invite",
+                              "sideload"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "platform",
+                          "kind",
+                          "label",
+                          "url",
+                          "availability"
+                        ]
+                      }
+                    },
+                    "android": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "platform": {
+                            "type": "string",
+                            "enum": [
+                              "ios",
+                              "android"
+                            ]
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "altstore",
+                              "fdroid",
+                              "testflight",
+                              "play"
+                            ]
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "availability": {
+                            "type": "string",
+                            "enum": [
+                              "public",
+                              "invite",
+                              "sideload"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "platform",
+                          "kind",
+                          "label",
+                          "url",
+                          "availability"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "ios",
+                    "android"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.getScannerApps",
+        "x-sdk": {
+          "resource": "me.scannerApps",
+          "method": "list",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
     "/api/v1/developer/logs": {
       "get": {
         "summary": "The request log of your sandbox: metadata for 7 days",
