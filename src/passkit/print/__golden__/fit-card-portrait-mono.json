@@ -499,20 +499,6 @@
     },
     {
       "slot": "r-foot",
-      "block": "d3",
-      "face": "back",
-      "size": "cr80p",
-      "event": "dropped"
-    },
-    {
-      "slot": "r-foot",
-      "block": "d2",
-      "face": "back",
-      "size": "cr80p",
-      "event": "dropped"
-    },
-    {
-      "slot": "r-foot",
       "block": "i3",
       "face": "back",
       "size": "cr80p",
@@ -521,6 +507,20 @@
     {
       "slot": "r-foot",
       "block": "i2",
+      "face": "back",
+      "size": "cr80p",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "d3",
+      "face": "back",
+      "size": "cr80p",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "d2",
       "face": "back",
       "size": "cr80p",
       "event": "dropped"
