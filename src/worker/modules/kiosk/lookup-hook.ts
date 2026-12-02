@@ -1,10 +1,10 @@
-import { batch, classifyD1Error, run } from '../../platform/db.ts';
+import { batch, classifyD1Error } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { enqueueKioskLookupBackfill } from './jobs.ts';
 import { keysOfPass } from './lookup-keys.ts';
 import { inputsHaveLookupRoles, templateHasLookupRoles } from './lookup-roles.ts';
-import { replaceKeyStmts } from './repo-lookup.ts';
+import { deleteKeysOfPass, replaceKeyStmts } from './repo-lookup.ts';
 
 /**
  * Called once where a pass is written and once where it is updated or voided (`publishPass`): its Find me
@@ -57,7 +57,7 @@ export async function dropKioskLookupKeys(
   passId: string,
 ): Promise<void> {
   try {
-    await run(ctx.env.DB, 'DELETE FROM scan_kiosk_lookup_keys WHERE pass_id = ?', [passId]);
+    await deleteKeysOfPass(ctx.env.DB, passId);
   } catch (error) {
     ctx.log.error('kiosk.lookup.drop_failed', {
       orgId,
