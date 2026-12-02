@@ -25,6 +25,7 @@ import {
 import {
   executeClaimedAction,
   replayOrReopenClaim,
+  settingsMissing,
   staleScanAuthority,
 } from './act-claim-lifecycle.ts';
 import { FastClaimDenied, GRANT_DENIED } from './act-fast-denial.ts';
@@ -132,7 +133,10 @@ async function actOnce(
       const settings = initial[1];
       if (!settings || (initial[2]?.results?.[0] as { authorized?: unknown })?.authorized !== 1) {
         // After a refused grant the change landed between the guard and now: it is that refusal.
-        if (denied) throw (await staleActorRefusal(ctx, actor, false)) ?? denied;
+        if (denied) {
+          const moved = await staleActorRefusal(ctx, actor, false);
+          if (moved) throw moved;
+        }
         throw staleScanAuthority();
       }
       undoWindow = decodePlatformSettings(settings)['scan.undoWindowMinutes'];
@@ -241,13 +245,16 @@ async function actOnce(
       throw error;
     }
     const results = done.after;
+    const acquired = (done.writes[g.indexOf(claimed)]?.results ?? [])[0] as
+      | { id?: unknown; at?: unknown }
+      | undefined;
     const candidates = plan.finish(results.slice(0, plan.stmts.length));
     if (plan.capacityStmt) rememberHistoryCapacities(candidates, results[plan.stmts.length]);
     const overrideIndex = plan.stmts.length + (plan.capacityStmt ? 1 : 0);
     const collisionIndex = overrideIndex + (overrideQuery ? 1 : 0) + (req.approval ? 1 : 0);
     if (fast) {
       const settings = results[collisionIndex + 2];
-      if (!settings) throw staleScanAuthority();
+      if (!settings) return await settingsMissing(ctx, actor, req, hash, acquired);
       undoWindow = decodePlatformSettings(settings)['scan.undoWindowMinutes'];
       seedEntitlements(
         ctx,
@@ -255,9 +262,6 @@ async function actOnce(
         (results[collisionIndex + 3]?.results ?? []) as { key: string; value: string }[],
       );
     }
-    const acquired = (done.writes[g.indexOf(claimed)]?.results ?? [])[0] as
-      | { id?: unknown; at?: unknown }
-      | undefined;
     if (!acquired) {
       return await replayOrReopenClaim(ctx, actor, req, hash, captured, undoWindow, {
         row: replayScanFromResult(results[collisionIndex]),
