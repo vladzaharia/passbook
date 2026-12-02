@@ -145,6 +145,9 @@ describe('L1 to L5, I1, I2, I4', () => {
       );
     await deliverNow(rig, a.ep);
     expect((await endpointOf(rig.db, a.ep))?.status).toBe('disabled');
+    expect(
+      (await first<{ r: string }>(rig.db, 'SELECT disabled_reason AS r FROM webhook_endpoints WHERE id = ?', [a.ep]))?.r,
+    ).toBe('failures');
     expect((await endpointOf(rig.db, b))?.status).toBe('active');
     await sweepWebhooks(rig.ctx);
     expect((await endpointOf(rig.db, b))?.status).toBe('disabled');
