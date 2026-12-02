@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { IdSchema, TimestampSchema } from './common.ts';
+import { IdSchema, PageQuerySchema, pageOf, TimestampSchema } from './common.ts';
 
 export const LinkageSignalSchema = z.enum(['admin', 'contact', 'identity', 'domain']);
 export const LinkageStatusSchema = z.enum(['open', 'combined', 'dismissed']);
@@ -18,8 +18,10 @@ export const LinkageFindingSchema = z.object({
   decidedAt: TimestampSchema.nullable(),
 });
 
-export const LinkageListQuerySchema = z.object({ status: LinkageStatusSchema.optional() });
-export const LinkageListSchema = z.object({ items: z.array(LinkageFindingSchema) });
+export const LinkageListQuerySchema = PageQuerySchema.extend({
+  status: LinkageStatusSchema.optional(),
+});
+export const LinkageListSchema = pageOf(LinkageFindingSchema);
 
 export const LinkageParamsSchema = z.strictObject({ id: IdSchema });
 /** The org the others are billed through. It must be one of the finding's orgs. */

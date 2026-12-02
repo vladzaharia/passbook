@@ -624,12 +624,8 @@ func newPlatformBillingLinkageResource(c *core) *PlatformBillingLinkageResource 
 }
 
 // List List organizations that look like one customer `GET /api/v1/platform/billing/linkage`
-func (r *PlatformBillingLinkageResource) List(ctx context.Context, query *PlatformBillingLinkageListQuery, opts ...RequestOption) (*PlatformBillingLinkageListResult, error) {
-	var out PlatformBillingLinkageListResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/billing/linkage", query: queryValues(query)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
+func (r *PlatformBillingLinkageResource) List(ctx context.Context, query *PlatformBillingLinkageListQuery, opts ...RequestOption) *Pager[PlatformBillingLinkageListItem] {
+	return newPager[PlatformBillingLinkageListItem](r.c, call{method: "GET", path: "/api/v1/platform/billing/linkage", query: queryValues(query)}, "cursor", opts)
 }
 
 // ResolveCombine Combine the finding’s organizations on one bill `POST /api/v1/platform/billing/linkage/{id}/combine`

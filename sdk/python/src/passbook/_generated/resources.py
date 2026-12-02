@@ -589,11 +589,13 @@ class PlatformBillingLinkageResource:
     def list(
         self,
         *,
+        cursor: str | None = None,
+        limit: int | None = None,
         status: _Literal["open", "combined", "dismissed"] | None = None,
         **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformBillingLinkageListResult:
+    ) -> Page[m.PlatformBillingLinkageListItem]:
         """List organizations that look like one customer `GET /api/v1/platform/billing/linkage`"""
-        return self._core.request("GET", "/api/v1/platform/billing/linkage", query={"status": status}, result=m.PlatformBillingLinkageListResult, **opts)
+        return self._core.paginate("GET", "/api/v1/platform/billing/linkage", query={"cursor": cursor, "limit": limit, "status": status}, result=m.PlatformBillingLinkageListResult, cursor_param="cursor", **opts)
 
     def resolve_combine(
         self,

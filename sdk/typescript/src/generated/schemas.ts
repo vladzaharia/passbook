@@ -9366,6 +9366,7 @@ export type PlatformBillingLinkageListResponse = {
     firstSeenAt: number;
     decidedAt: number | null;
   }>;
+  nextCursor: string | null;
 };
 
 export type PlatformBillingLinkageResolveCombineParams = {

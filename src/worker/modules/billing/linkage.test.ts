@@ -90,7 +90,11 @@ async function pass(limit = 3) {
 
 async function detect() {
   await pass();
-  const res = await call('GET', '/api/v1/platform/billing/linkage', await platformHeaders());
+  const res = await call(
+    'GET',
+    '/api/v1/platform/billing/linkage?limit=200',
+    await platformHeaders(),
+  );
   expect(res.status).toBe(200);
   return ((await res.json()) as { items: LinkageFindingDto[] }).items;
 }
@@ -235,6 +239,22 @@ describe('billing.linkage detector', () => {
     );
     expect(rows.length).toBeGreaterThan(0);
     expect(findingFor(await detect(), 'admin', a)).toMatchObject({ status: 'combined' });
+  });
+
+  it('pages newest first with a cursor and repeats no finding', async () => {
+    const listed = await detect();
+    expect(listed.length).toBeGreaterThan(2);
+    const headers = await platformHeaders();
+    const seen: string[] = [];
+    let cursor: string | null = '';
+    while (cursor !== null) {
+      const q: string = cursor ? `&cursor=${encodeURIComponent(cursor)}` : '';
+      const res = await call('GET', `/api/v1/platform/billing/linkage?limit=2${q}`, headers);
+      const page = (await res.json()) as { items: LinkageFindingDto[]; nextCursor: string | null };
+      seen.push(...page.items.map((i) => i.id));
+      cursor = page.nextCursor;
+    }
+    expect(seen).toEqual(listed.map((i) => i.id));
   });
 
   it('refuses a person without platform:billing', async () => {

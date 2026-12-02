@@ -2203,9 +2203,9 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.billing.linkage.list", "GET", "/api/v1/platform/billing/linkage", false,
-		"", `{"items":[{"id":"x","signal":"admin","key":"x","status":"open","orgs":[{"id":"x","name":"x","slug":"x"}],"payerOrgId":"x","firstSeenAt":0,"decidedAt":0}]}`,
+		"", `{"items":[{"id":"x","signal":"admin","key":"x","status":"open","orgs":[{"id":"x","name":"x","slug":"x"}],"payerOrgId":"x","firstSeenAt":0,"decidedAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Billing.Linkage.List(ctx, nil)
+			return c.Platform.Billing.Linkage.List(ctx, nil).All(ctx)
 		},
 	},
 	{

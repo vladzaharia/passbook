@@ -33,11 +33,22 @@ async function dto(ctx: ServiceContext, rows: FindingRow[]): Promise<LinkageFind
   }));
 }
 
+const CURSOR = /^(\d{1,16})_([0-9a-f-]{36})$/;
+
+/** A cursor that does not parse starts from the newest finding. */
 export async function listLinkage(
   ctx: ServiceContext,
-  status: FindingRow['status'] | undefined,
-): Promise<LinkageFindingDto[]> {
-  return dto(ctx, await listFindings(ctx.env.DB, status));
+  q: { status?: FindingRow['status'] | undefined; cursor?: string | undefined; limit: number },
+): Promise<{ items: LinkageFindingDto[]; nextCursor: string | null }> {
+  const m = q.cursor ? CURSOR.exec(q.cursor) : null;
+  const after = m ? { at: Number(m[1]), id: m[2] as string } : undefined;
+  const rows = await listFindings(ctx.env.DB, { status: q.status, after, limit: q.limit });
+  const page = rows.slice(0, q.limit);
+  const last = page[page.length - 1];
+  return {
+    items: await dto(ctx, page),
+    nextCursor: rows.length > q.limit && last ? `${last.first_seen_at}_${last.id}` : null,
+  };
 }
 
 async function decide(

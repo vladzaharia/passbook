@@ -11092,12 +11092,32 @@ type PlatformAuditEntriesListResponseItemsItem struct {
 	Detail      any     `json:"detail,omitempty"`
 }
 
+type PlatformBillingLinkageListItem struct {
+	ID          string                                   `json:"id"`
+	Signal      string                                   `json:"signal"`
+	Key         string                                   `json:"key"`
+	Status      string                                   `json:"status"`
+	Orgs        []PlatformBillingLinkageListItemOrgsItem `json:"orgs"`
+	PayerOrgID  *string                                  `json:"payerOrgId"`
+	FirstSeenAt int64                                    `json:"firstSeenAt"`
+	DecidedAt   *int64                                   `json:"decidedAt"`
+}
+
+type PlatformBillingLinkageListItemOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Slug string `json:"slug"`
+}
+
 type PlatformBillingLinkageListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
 	Status *string `json:"status,omitempty"`
 }
 
 type PlatformBillingLinkageListResponse struct {
-	Items []PlatformBillingLinkageListResponseItemsItem `json:"items"`
+	Items      []PlatformBillingLinkageListResponseItemsItem `json:"items"`
+	NextCursor *string                                       `json:"nextCursor"`
 }
 
 type PlatformBillingLinkageListResponseItemsItem struct {
@@ -11116,8 +11136,6 @@ type PlatformBillingLinkageListResponseItemsItemOrgsItem struct {
 	Name string `json:"name"`
 	Slug string `json:"slug"`
 }
-
-type PlatformBillingLinkageListResult = PlatformBillingLinkageListResponse
 
 type PlatformBillingLinkageResolveCombineBody = PlatformBillingLinkageResolveCombineParams
 

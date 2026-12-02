@@ -27,13 +27,33 @@ const COLUMNS = 'id, signal, signal_key, org_ids, status, payer_org_id, first_se
 export const findingById = (db: D1Database, id: string) =>
   first<FindingRow>(db, `SELECT ${COLUMNS} FROM billing_linkage_findings WHERE id = ?`, [id]);
 
-export const listFindings = (db: D1Database, status: FindingRow['status'] | undefined) =>
-  all<FindingRow>(
+/** Newest first. `after` is the last row of the previous page; one row past `limit` says there is more. */
+export function listFindings(
+  db: D1Database,
+  q: {
+    status?: FindingRow['status'] | undefined;
+    after?: { at: number; id: string } | undefined;
+    limit: number;
+  },
+) {
+  const where: string[] = [];
+  const params: (string | number)[] = [];
+  if (q.status) {
+    where.push('status = ?');
+    params.push(q.status);
+  }
+  if (q.after) {
+    where.push('(first_seen_at < ? OR (first_seen_at = ? AND id < ?))');
+    params.push(q.after.at, q.after.at, q.after.id);
+  }
+  params.push(q.limit + 1);
+  return all<FindingRow>(
     db,
-    `SELECT ${COLUMNS} FROM billing_linkage_findings${status ? ' WHERE status = ?' : ''}
-     ORDER BY first_seen_at DESC, id`,
-    status ? [status] : [],
+    `SELECT ${COLUMNS} FROM billing_linkage_findings${where.length ? ` WHERE ${where.join(' AND ')}` : ''}
+     ORDER BY first_seen_at DESC, id DESC LIMIT ?`,
+    params,
   );
+}
 
 export const orgsByIds = (db: D1Database, ids: string[]) =>
   ids.length === 0

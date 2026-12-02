@@ -470,7 +470,8 @@
           "firstSeenAt": 1794362400000,
           "decidedAt": 1795570500000
         }
-      ]
+      ],
+      "nextCursor": "c1.4812"
     },
     "description": "Lists findings where organizations share an admin, signing identity, billing contact or non-free email domain. Filter by status; the default is open."
   },

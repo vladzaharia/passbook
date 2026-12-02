@@ -29,8 +29,7 @@ register(
     auth,
   },
   async (c) => {
-    const { status } = c.req.valid('query');
-    return c.json({ items: await listLinkage(serviceContext(c), status) });
+    return c.json(await listLinkage(serviceContext(c), c.req.valid('query')));
   },
 );
 

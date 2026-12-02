@@ -1464,6 +1464,8 @@ export type PlatformAppleIdentityMovesPreviewResult = PlatformAppleIdentityMoves
 
 /** Query of `platform.billing.linkage.list`. */
 export type PlatformBillingLinkageListQuery = {
+  cursor?: string;
+  limit?: number;
   status?: "open" | "combined" | "dismissed";
 };
 

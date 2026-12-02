@@ -37667,10 +37667,17 @@
                 "decidedAt"
               ]
             }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
-          "items"
+          "items",
+          "nextCursor"
         ]
       },
       "PlatformBillingLinkageResolveCombineParams": {
@@ -133712,6 +133719,26 @@
           {
             "schema": {
               "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
               "enum": [
                 "open",
                 "combined",
@@ -133749,7 +133776,8 @@
                       "firstSeenAt": 1794362400000,
                       "decidedAt": 1795570500000
                     }
-                  ]
+                  ],
+                  "nextCursor": "c1.4812"
                 }
               }
             }

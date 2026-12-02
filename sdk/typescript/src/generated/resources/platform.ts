@@ -249,8 +249,8 @@ export class PlatformBillingLinkageResource {
   }
 
   /** List organizations that look like one customer `GET /api/v1/platform/billing/linkage` */
-  list(query?: PlatformBillingLinkageListQuery, options?: RequestOptions): Promise<PlatformBillingLinkageListResult> {
-    return this.core.request({ method: 'GET', path: '/api/v1/platform/billing/linkage', query }, options);
+  list(query?: PlatformBillingLinkageListQuery, options?: RequestOptions): PagePromise<PlatformBillingLinkageListResult> {
+    return this.core.paginate({ method: 'GET', path: '/api/v1/platform/billing/linkage', query }, 'cursor', options);
   }
 
   /** Combine the finding’s organizations on one bill `POST /api/v1/platform/billing/linkage/{id}/combine` */

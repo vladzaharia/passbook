@@ -1497,6 +1497,8 @@ __all__ = [
     "PlatformAuditEntriesListResponse",
     "PlatformAuditEntriesListResponseItemsItem",
     "PlatformAuditEntriesListResult",
+    "PlatformBillingLinkageListItem",
+    "PlatformBillingLinkageListItemOrgsItem",
     "PlatformBillingLinkageListResponse",
     "PlatformBillingLinkageListResponseItemsItem",
     "PlatformBillingLinkageListResponseItemsItemOrgsItem",
@@ -11996,8 +11998,24 @@ class PlatformAuditEntriesListResponseItemsItem(_Model):
     requestId: str | None
     detail: _Any | None = None
 
+class PlatformBillingLinkageListItem(_Model):
+    id: str
+    signal: _Literal["admin", "contact", "identity", "domain"] | str
+    key: str
+    status: _Literal["open", "combined", "dismissed"] | str
+    orgs: _List[PlatformBillingLinkageListItemOrgsItem]
+    payerOrgId: str | None
+    firstSeenAt: int
+    decidedAt: int | None
+
+class PlatformBillingLinkageListItemOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+
 class PlatformBillingLinkageListResponse(_Model):
     items: _List[PlatformBillingLinkageListResponseItemsItem]
+    nextCursor: str | None
 
 class PlatformBillingLinkageListResponseItemsItem(_Model):
     id: str

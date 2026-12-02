@@ -11091,7 +11091,7 @@
   "binary": false,
   "idempotent": false,
   "raw": false,
-  "cursor": null,
+  "cursor": "cursor",
   "result": {
    "items": [
     {
@@ -11110,7 +11110,8 @@
      "firstSeenAt": 0,
      "decidedAt": 0
     }
-   ]
+   ],
+   "nextCursor": null
   }
  },
  {
