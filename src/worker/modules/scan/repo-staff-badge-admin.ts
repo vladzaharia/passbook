@@ -1,3 +1,5 @@
+import type { Check } from '../../platform/authority-checks.ts';
+import { tenantCheck } from '../../platform/authority-cond.ts';
 import { all, first } from '../../platform/db.ts';
 
 /** Active passes of one template in the org and mode whose member number hashes to `lookupHash`; at most 2. */
@@ -32,4 +34,59 @@ export async function badgePassNotice(
     [orgId, passId],
   );
   return row ? { holderEmail: row.holder_email, templateName: row.template_name } : null;
+}
+
+/** Active bindings on the pass itself, or on its owner (a user binding), in the pass's org and mode. */
+const BADGE_TAGS_WHERE = `tb.ended_at IS NULL
+  AND ((tb.pass_id = ? AND tb.user_id IS NULL)
+    OR tb.user_id = (SELECT p.owner_user_id FROM passes p WHERE p.id = ? AND p.org_id = {org}))`;
+
+export interface BadgeTagRow {
+  id: string;
+  tier: 'secure' | 'basic';
+  boundAt: number;
+  boundBy: { kind: 'user' | 'staff' | 'scanner'; id: string };
+}
+
+/** The tag bindings a link of this pass takes in: a tag bound before the link is part of the badge. */
+export async function badgeTags(
+  db: D1Database,
+  orgId: string,
+  mode: 'live' | 'test',
+  passId: string,
+): Promise<BadgeTagRow[]> {
+  const rows = await all<{
+    id: string;
+    secure: number;
+    bound_at: number;
+    bound_by_type: 'user' | 'staff' | 'scanner';
+    bound_by: string;
+  }>(
+    db,
+    `SELECT tb.id, sy.assurance = 'secure' AS secure, tb.bound_at, tb.bound_by_type, tb.bound_by
+     FROM tag_bindings tb JOIN nfc_tags nt ON nt.id = tb.tag_id
+       JOIN nfc_tag_systems sy ON sy.id = nt.system
+     WHERE nt.org_id = ? AND nt.mode = ? AND ${BADGE_TAGS_WHERE.replace('{org}', '?')}
+     ORDER BY tb.bound_at, tb.id LIMIT 50`,
+    [orgId, mode, passId, passId, orgId],
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    tier: r.secure ? 'secure' : 'basic',
+    boundAt: r.bound_at,
+    boundBy: { kind: r.bound_by_type, id: r.bound_by },
+  }));
+}
+
+/** Grant check: the active bindings are exactly `accepted`, read inside the link's batch. */
+export function badgeTagsAre(passId: string, accepted: readonly string[]): Check {
+  const ids = [...new Set(accepted)];
+  const from = `FROM tag_bindings tb JOIN nfc_tags nt ON nt.id = tb.tag_id
+    WHERE nt.org_id = {org} AND nt.mode = {mode} AND ${BADGE_TAGS_WHERE}`;
+  return tenantCheck(
+    'stale',
+    `(SELECT count(*) ${from}) = ?
+     AND (SELECT count(*) ${from} AND tb.id IN (SELECT value FROM json_each(?))) = ?`,
+    [passId, passId, ids.length, passId, passId, JSON.stringify(ids), ids.length],
+  );
 }

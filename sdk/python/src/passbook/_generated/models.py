@@ -2259,7 +2259,14 @@ __all__ = [
     "ScanStaff",
     "ScanStaffBadgesListResponse",
     "ScanStaffBadgesListResponseItemsItem",
+    "ScanStaffBadgesListResponseItemsItemTagsItem",
+    "ScanStaffBadgesListResponseItemsItemTagsItemBoundBy",
+    "ScanStaffBadgesPreviewResponse",
+    "ScanStaffBadgesPreviewResponseTagsItem",
+    "ScanStaffBadgesPreviewResponseTagsItemBoundBy",
     "ScanStaffBadgesRetrieveResponse",
+    "ScanStaffBadgesRetrieveResponseTagsItem",
+    "ScanStaffBadgesRetrieveResponseTagsItemBoundBy",
     "ScanStaffCreateBody",
     "ScanStaffCreateParams",
     "ScanStaffCreateResponse",
@@ -16339,6 +16346,31 @@ class ScanStaffBadgesListResponseItemsItem(_Model):
     createdAt: int
     endedAt: int | None
     endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
+    tags: _List[ScanStaffBadgesListResponseItemsItemTagsItem] | None = None
+
+class ScanStaffBadgesListResponseItemsItemTagsItem(_Model):
+    id: str
+    tier: _Literal["secure", "basic"] | str
+    boundAt: int
+    boundBy: ScanStaffBadgesListResponseItemsItemTagsItemBoundBy
+
+class ScanStaffBadgesListResponseItemsItemTagsItemBoundBy(_Model):
+    kind: _Literal["user", "staff", "scanner"] | str
+    id: str
+
+class ScanStaffBadgesPreviewResponse(_Model):
+    passId: str
+    tags: _List[ScanStaffBadgesPreviewResponseTagsItem]
+
+class ScanStaffBadgesPreviewResponseTagsItem(_Model):
+    id: str
+    tier: _Literal["secure", "basic"] | str
+    boundAt: int
+    boundBy: ScanStaffBadgesPreviewResponseTagsItemBoundBy
+
+class ScanStaffBadgesPreviewResponseTagsItemBoundBy(_Model):
+    kind: _Literal["user", "staff", "scanner"] | str
+    id: str
 
 class ScanStaffBadgesRetrieveResponse(_Model):
     id: str
@@ -16350,6 +16382,17 @@ class ScanStaffBadgesRetrieveResponse(_Model):
     createdAt: int
     endedAt: int | None
     endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
+    tags: _List[ScanStaffBadgesRetrieveResponseTagsItem] | None = None
+
+class ScanStaffBadgesRetrieveResponseTagsItem(_Model):
+    id: str
+    tier: _Literal["secure", "basic"] | str
+    boundAt: int
+    boundBy: ScanStaffBadgesRetrieveResponseTagsItemBoundBy
+
+class ScanStaffBadgesRetrieveResponseTagsItemBoundBy(_Model):
+    kind: _Literal["user", "staff", "scanner"] | str
+    id: str
 
 class ScanStaffCreateParams(_Model):
     orgId: str

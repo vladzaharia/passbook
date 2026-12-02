@@ -4949,6 +4949,12 @@
     "fix": "Unlink it from the other staff member first.",
     "retryable": false
   },
+  "BADGE_TAGS_CHANGED": {
+    "title": "Badge tags changed",
+    "when": "The tags bound to the pass or its owner differ from acceptedTags, or acceptedTags is missing while a tag is bound.",
+    "fix": "Read the preview again, review the tags and link with the new list.",
+    "retryable": false
+  },
   "BADGE_LIMIT": {
     "title": "Too many badges",
     "when": "The staff member already has 3 active badges.",

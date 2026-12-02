@@ -7,7 +7,7 @@
       "operationId": "scan-staff.deleteScanStaffByIdBadgesByBadgeId",
       "op": "DELETE /api/v1/scan-staff/{id}/badges/{badgeId}",
       "change": "new operation",
-      "note": "Unlink a staff badge; ends the staff member's scanner sign-ins. Needs org:manage and a recent sign-in."
+      "note": "Unlink a staff badge; ends the staff member's scanner sign-ins. Needs scanning:manage."
     },
     {
       "key": "GET /api/v1/scan-staff/{id}/badges new operation",
@@ -26,6 +26,14 @@
       "note": "Read one staff badge link."
     },
     {
+      "key": "GET /api/v1/scan-staff/{id}/badges/preview new operation",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaffByIdBadgesPreview",
+      "op": "GET /api/v1/scan-staff/{id}/badges/preview",
+      "change": "new operation",
+      "note": "Show the pass and the tags bound to it and its owner that a badge link would take in. Needs org:manage."
+    },
+    {
       "key": "POST /api/v1/scan-staff/{id}/badge-pin/reset new operation",
       "class": "additive",
       "operationId": "scan-staff.postScanStaffByIdBadgePinReset",
@@ -39,7 +47,7 @@
       "operationId": "scan-staff.postScanStaffByIdBadges",
       "op": "POST /api/v1/scan-staff/{id}/badges",
       "change": "new operation",
-      "note": "Link a pass, or a template and member number, to a staff member as their badge. Needs org:manage and a recent sign-in."
+      "note": "Link a pass to a staff member as their badge; acceptedTags must equal the preview's tags. Needs org:manage and a recent sign-in."
     }
   ]
 }

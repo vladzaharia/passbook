@@ -96769,6 +96769,59 @@
                     "pass_removed",
                     null
                   ]
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "tier": {
+                        "type": "string",
+                        "enum": [
+                          "secure",
+                          "basic"
+                        ]
+                      },
+                      "boundAt": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "boundBy": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "user",
+                              "staff",
+                              "scanner"
+                            ]
+                          },
+                          "id": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "tier",
+                      "boundAt",
+                      "boundBy"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "maxItems": 50
                 }
               },
               "required": [
@@ -96854,6 +96907,59 @@
               "pass_removed",
               null
             ]
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "tier": {
+                  "type": "string",
+                  "enum": [
+                    "secure",
+                    "basic"
+                  ]
+                },
+                "boundAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "boundBy": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "user",
+                        "staff",
+                        "scanner"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "tier",
+                "boundAt",
+                "boundBy"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 50
           }
         },
         "required": [
@@ -96866,6 +96972,74 @@
           "createdAt",
           "endedAt",
           "endCause"
+        ],
+        "additionalProperties": false
+      },
+      "ScanStaffBadgesPreviewResponse": {
+        "type": "object",
+        "properties": {
+          "passId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "tier": {
+                  "type": "string",
+                  "enum": [
+                    "secure",
+                    "basic"
+                  ]
+                },
+                "boundAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "boundBy": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "user",
+                        "staff",
+                        "scanner"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "id",
+                "tier",
+                "boundAt",
+                "boundBy"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "passId",
+          "tags"
         ],
         "additionalProperties": false
       },
@@ -195509,6 +195683,7 @@
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
+          "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -195817,6 +195992,7 @@
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
+          "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -204410,6 +204586,7 @@
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
+          "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -204700,6 +204877,7 @@
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
+          "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -204990,6 +205168,7 @@
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
+          "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -209432,6 +209611,7 @@
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
+          "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -209703,6 +209883,7 @@
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
+          "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -210402,6 +210583,15 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 64
+                      },
+                      "acceptedTags": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "maxItems": 50
                       }
                     },
                     "required": [
@@ -210421,6 +210611,15 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 120
+                      },
+                      "acceptedTags": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "maxItems": 50
                       }
                     },
                     "required": [
@@ -210432,7 +210631,10 @@
                 ]
               },
               "example": {
-                "passId": "0193a1b2-7c00-7000-8000-0000000000c1"
+                "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                "acceptedTags": [
+                  "acceptedTag"
+                ]
               }
             }
           }
@@ -210504,6 +210706,59 @@
                         "pass_removed",
                         null
                       ]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "tier": {
+                            "type": "string",
+                            "enum": [
+                              "secure",
+                              "basic"
+                            ]
+                          },
+                          "boundAt": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "boundBy": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "user",
+                                  "staff",
+                                  "scanner"
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "id"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "tier",
+                          "boundAt",
+                          "boundBy"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 50
                     }
                   },
                   "required": [
@@ -210528,7 +210783,18 @@
                   "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
                   "createdAt": 1794362400000,
                   "endedAt": null,
-                  "endCause": null
+                  "endCause": null,
+                  "tags": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-000000000082",
+                      "tier": "secure",
+                      "boundAt": 1795570500000,
+                      "boundBy": {
+                        "kind": "user",
+                        "id": "0193a1b2-7c00-7000-8000-c96eb3e3195b"
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -210551,7 +210817,7 @@
           "sdk": false,
           "reason": "A staff badge is a sign-in credential: an org admin with a recent sign-in links it, never a key."
         },
-        "description": "Links a pass to a staff member as their badge, by pass id or by template and member number. Needs a person with org:manage and a recent sign-in; an API key is refused. Ends the staff member's scanner sign-ins and emails the holder and org admins.",
+        "description": "Links a pass to a staff member as their badge, by pass id or by template and member number. acceptedTags must equal the tags the preview showed, or BADGE_TAGS_CHANGED. Needs a person with org:manage and a recent sign-in; an API key is refused. Ends the staff member's scanner sign-ins and emails the holder and org admins.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -210561,6 +210827,7 @@
           "BADGE_LIMIT",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
+          "BADGE_TAGS_CHANGED",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -210637,7 +210904,18 @@
                       "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
                       "createdAt": 1794362400000,
                       "endedAt": null,
-                      "endCause": null
+                      "endCause": null,
+                      "tags": [
+                        {
+                          "id": "0193a1b2-7c00-7000-8000-000000000082",
+                          "tier": "secure",
+                          "boundAt": 1795570500000,
+                          "boundBy": {
+                            "kind": "user",
+                            "id": "0193a1b2-7c00-7000-8000-c173bf9985cf"
+                          }
+                        }
+                      ]
                     }
                   ]
                 }
@@ -210794,6 +211072,59 @@
                         "pass_removed",
                         null
                       ]
+                    },
+                    "tags": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "tier": {
+                            "type": "string",
+                            "enum": [
+                              "secure",
+                              "basic"
+                            ]
+                          },
+                          "boundAt": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "boundBy": {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "user",
+                                  "staff",
+                                  "scanner"
+                                ]
+                              },
+                              "id": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "kind",
+                              "id"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "tier",
+                          "boundAt",
+                          "boundBy"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 50
                     }
                   },
                   "required": [
@@ -210818,7 +211149,18 @@
                   "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
                   "createdAt": 1794362400000,
                   "endedAt": null,
-                  "endCause": null
+                  "endCause": null,
+                  "tags": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-000000000082",
+                      "tier": "secure",
+                      "boundAt": 1795570500000,
+                      "boundBy": {
+                        "kind": "user",
+                        "id": "0193a1b2-7c00-7000-8000-24b708a794ce"
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -210841,12 +211183,8 @@
           "sdk": false,
           "reason": "A staff badge is a sign-in credential: an org admin with a recent sign-in unlinks it, never a key."
         },
-        "description": "Unlinks a staff badge. Needs a person with org:manage and a recent sign-in. Ends the staff member's scanner sign-ins and emails the holder and org admins.",
+        "description": "Unlinks a staff badge. Needs a person with scanning:manage; no step-up, so a lost badge ends fast. Ends the staff member's scanner sign-ins and emails the holder and org admins.",
         "x-sign-in": "idp",
-        "x-step-up": {
-          "maxAgeSec": 600,
-          "conditional": false
-        },
         "x-codes": [
           "BADGE_NOT_FOUND",
           "CONSOLE_ACCESS_REQUIRED",
@@ -210918,7 +211256,18 @@
                   "createdByUserId": "0193a1b2-7c00-7000-8000-000000000011",
                   "createdAt": 1794362400000,
                   "endedAt": null,
-                  "endCause": null
+                  "endCause": null,
+                  "tags": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-000000000082",
+                      "tier": "secure",
+                      "boundAt": 1795570500000,
+                      "boundBy": {
+                        "kind": "user",
+                        "id": "0193a1b2-7c00-7000-8000-1658e083da9d"
+                      }
+                    }
+                  ]
                 }
               }
             }
@@ -211053,6 +211402,130 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_NOT_FOUND",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/{id}/badges/preview": {
+      "get": {
+        "summary": "Show the pass and tags a badge link would take in",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "passId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "templateId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "required": false,
+            "name": "memberId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanStaffBadgesPreviewResponse"
+                },
+                "example": {
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "tags": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-000000000082",
+                      "tier": "secure",
+                      "boundAt": 1795570500000,
+                      "boundBy": {
+                        "kind": "user",
+                        "id": "0193a1b2-7c00-7000-8000-aeb9bf7df3c2"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.getScanStaffByIdBadgesPreview",
+        "x-sdk": {
+          "resource": "scanStaff.badges",
+          "method": "preview"
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "BADGE_PASS_AMBIGUOUS",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PASS_NOT_FOUND",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "SCAN_STAFF_NOT_FOUND",
@@ -212064,6 +212537,7 @@
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
+          "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",
@@ -212335,6 +212809,7 @@
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
+          "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
           "CSRF_ORIGIN",

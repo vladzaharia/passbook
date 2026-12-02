@@ -309,7 +309,6 @@ describe('step-up route inventory', () => {
         "DELETE /api/v1/platform/idp/groups/:key/members/:id",
         "DELETE /api/v1/platform/idp/groups/:key/rules/:id",
         "DELETE /api/v1/platform/invitations/:id",
-        "DELETE /api/v1/scan-staff/:id/badges/:badgeId",
         "DELETE /api/v1/users/:id/emails/:email",
         "DELETE /api/v1/users/:id/holds/:role",
         "DELETE /api/v1/users/:id/sessions/:sessionId",

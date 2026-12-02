@@ -4,6 +4,8 @@ import {
   CreateStaffBadgeSchema,
   ResetBadgePinResponseSchema,
   StaffBadgeListSchema,
+  StaffBadgePreviewQuerySchema,
+  StaffBadgePreviewSchema,
   StaffBadgeSchema,
 } from '../../../shared/contracts/scan-badges.ts';
 import { currentUserId } from '../../platform/auth.ts';
@@ -17,6 +19,7 @@ import {
   getBadge,
   linkBadge,
   listBadges,
+  previewBadge,
   resetBadgePin,
   unlinkBadge,
 } from './staff-admin-badges.ts';
@@ -26,6 +29,8 @@ type Router = ReturnType<typeof createRouter>;
 const TAG = 'scan-staff';
 /** A person who signed in again within ten minutes, never a key; the service proves `org:manage`. */
 const LINK = { human: true, requestMode: true, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
+/** Ending a badge only tightens: a person with `scanning:manage`, no step-up, so a lost badge ends fast. */
+const UNLINK = { human: true, requestMode: true } as const;
 const BadgeParams = z.object({ id: IdSchema, badgeId: IdSchema });
 const BadgeListQuery = OrgQuery.extend({
   includeEnded: z
@@ -57,7 +62,13 @@ export function registerStaffBadgeWrites(router: Router): void {
       body: CreateStaffBadgeSchema,
       response: StaffBadgeSchema,
       status: 201,
-      codes: ['BADGE_PASS_AMBIGUOUS', 'BADGE_PASS_LINKED', 'BADGE_LIMIT', 'PASS_NOT_FOUND'],
+      codes: [
+        'BADGE_PASS_AMBIGUOUS',
+        'BADGE_PASS_LINKED',
+        'BADGE_LIMIT',
+        'BADGE_TAGS_CHANGED',
+        'PASS_NOT_FOUND',
+      ],
     },
     async (c) => {
       const { ctx, auth } = await writer(c);
@@ -78,7 +89,7 @@ export function registerStaffBadgeWrites(router: Router): void {
       method: 'delete',
       path: '/{id}/badges/{badgeId}',
       summary: 'Unlink a staff badge and sign the person out of every scanner',
-      auth: LINK,
+      auth: UNLINK,
       params: BadgeParams,
       query: OrgQuery,
       response: StaffBadgeSchema,
@@ -134,6 +145,25 @@ export function registerStaffBadgeReads(router: Router): void {
         includeEnded === true,
       );
       return c.json({ items });
+    },
+  );
+  register(
+    router,
+    TAG,
+    {
+      method: 'get',
+      path: '/{id}/badges/preview',
+      summary: 'Show the pass and tags a badge link would take in',
+      params: IdParamSchema,
+      query: OrgQuery.extend(StaffBadgePreviewQuerySchema.shape),
+      response: StaffBadgePreviewSchema,
+      codes: ['BADGE_PASS_AMBIGUOUS', 'PASS_NOT_FOUND'],
+    },
+    async (c) => {
+      const { orgId, ...query } = c.req.valid('query');
+      return c.json(
+        await previewBadge(serviceContext(c), authOf(c), orgId, c.req.valid('param').id, query),
+      );
     },
   );
   register(

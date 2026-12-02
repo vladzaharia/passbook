@@ -898,6 +898,15 @@
       ]
     },
     {
+      "code": "BADGE_TAGS_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BAD_REQUEST",
       "statuses": [
         400

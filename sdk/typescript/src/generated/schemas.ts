@@ -14389,6 +14389,28 @@ export type ScanStaffBadgesListResponse = {
     createdAt: number;
     endedAt: number | null;
     endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+    tags?: Array<{
+      id: string;
+      tier: "secure" | "basic";
+      boundAt: number;
+      boundBy: {
+        kind: "user" | "staff" | "scanner";
+        id: string;
+      };
+    }>;
+  }>;
+};
+
+export type ScanStaffBadgesPreviewResponse = {
+  passId: string;
+  tags: Array<{
+    id: string;
+    tier: "secure" | "basic";
+    boundAt: number;
+    boundBy: {
+      kind: "user" | "staff" | "scanner";
+      id: string;
+    };
   }>;
 };
 
@@ -14402,6 +14424,15 @@ export type ScanStaffBadgesRetrieveResponse = {
   createdAt: number;
   endedAt: number | null;
   endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+  tags?: Array<{
+    id: string;
+    tier: "secure" | "basic";
+    boundAt: number;
+    boundBy: {
+      kind: "user" | "staff" | "scanner";
+      id: string;
+    };
+  }>;
 };
 
 export type ScanStaffCreateParams = {

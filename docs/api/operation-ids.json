@@ -498,6 +498,7 @@
   "scan-staff.getScanStaff",
   "scan-staff.getScanStaffByIdBadges",
   "scan-staff.getScanStaffByIdBadgesByBadgeId",
+  "scan-staff.getScanStaffByIdBadgesPreview",
   "scan-staff.patchScanStaffById",
   "scan-staff.postScanStaff",
   "scan-staff.postScanStaffByIdBadgePinReset",

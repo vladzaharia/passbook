@@ -58,6 +58,29 @@ const call = (
     b.kit.env,
   );
 const code = async (res: Response) => ((await res.json()) as { code?: string }).code;
+let tagSeq = 0;
+/** Binds a Basic tag to the pass, as an admin would; returns the binding id. */
+async function bindTag(passId: string): Promise<string> {
+  tagSeq += 1;
+  const ref = `${tagSeq.toString(16).padStart(8, '0')}${b.kit.org.id.replace(/[^0-9a-f]/g, '')}`
+    .padEnd(64, 'a')
+    .slice(0, 64);
+  const tagId = `tg-${ref.slice(0, 20)}`;
+  await run(
+    b.db,
+    `INSERT INTO nfc_tags (id, org_id, mode, tag_ref, system, hint, created_at)
+     VALUES (?, ?, 'live', ?, 'uid', ?, ?)`,
+    [tagId, b.kit.org.id, ref, ref.slice(0, 4).toUpperCase(), now()],
+  );
+  const id = `tb-${ref.slice(0, 20)}`;
+  await run(
+    b.db,
+    `INSERT INTO tag_bindings (id, tag_id, scope, pass_id, source, bound_at, bound_by_type, bound_by, holder_generation)
+     VALUES (?, ?, 'pass', ?, 'admin', ?, 'user', ?, 0)`,
+    [id, tagId, passId, now(), adminId],
+  );
+  return id;
+}
 const auditRows = (action: string) =>
   b.countOf('audit_log', 'action = ? AND target_id = ?', [action, staffId]);
 
@@ -162,6 +185,51 @@ describe('link, unlink and reset need org:manage and a fresh step-up', () => {
     const one = await call('POST', `${other}/badges`, session(), body);
     expect(one.status).toBe(201);
     expect(await one.json()).toMatchObject({ passId: p3 });
+  });
+
+  it('links only with the exact tag set the preview showed', async () => {
+    const passId = (await b.pass()).id;
+    const t1 = await bindTag(passId);
+    const preview = await call('GET', `${staffId}/badges/preview?passId=${passId}`, session());
+    expect(preview.status).toBe(200);
+    const shown = (await preview.json()) as { passId: string; tags: { id: string }[] };
+    expect(shown).toMatchObject({ passId, tags: [{ id: t1, tier: 'basic' }] });
+
+    const missing = await call('POST', `${staffId}/badges`, session(), { passId });
+    expect(missing.status).toBe(409);
+    expect(await code(missing)).toBe('BADGE_TAGS_CHANGED');
+
+    const later = await bindTag(passId);
+    const stale = await call('POST', `${staffId}/badges`, session(), {
+      passId,
+      acceptedTags: [t1],
+    });
+    expect(stale.status).toBe(409);
+    expect(await code(stale)).toBe('BADGE_TAGS_CHANGED');
+    expect(await b.countOf('scan_staff_badges', 'staff_id = ?', [staffId])).toBe(0);
+
+    const ok = await call('POST', `${staffId}/badges`, session(), {
+      passId,
+      acceptedTags: [later, t1],
+    });
+    expect(ok.status).toBe(201);
+    const badge = (await ok.json()) as { id: string; tags: { id: string }[] };
+    expect(badge.tags.map((t) => t.id).sort()).toEqual([t1, later].sort());
+    const read = await call('GET', `${staffId}/badges/${badge.id}`, session());
+    expect(((await read.json()) as { tags: unknown[] }).tags).toHaveLength(2);
+  });
+
+  it('unlinks with scanning:manage and no step-up; a pass operator is refused', async () => {
+    const passId = (await b.pass()).id;
+    const linked = await call('POST', `${staffId}/badges`, session(), { passId });
+    const { id } = (await linked.json()) as { id: string };
+    const operator = (await makeUser(b.kit.fx)).id;
+    await grantScanMembership(b.kit.fx, b.kit.org.id, operator, ['pass_operator']);
+    expect((await call('DELETE', `${staffId}/badges/${id}`, session(operator))).status).toBe(403);
+    const stale = session(adminId, now() - (STEP_UP_SECONDS + 60) * 1000);
+    const ended = await call('DELETE', `${staffId}/badges/${id}`, stale);
+    expect(ended.status).toBe(200);
+    expect(await ended.json()).toMatchObject({ endCause: 'unlinked' });
   });
 
   it('resets the personal badge PIN once, audited, ending sign-ins and showing no PIN material', async () => {

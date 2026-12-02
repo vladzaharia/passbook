@@ -2159,6 +2159,10 @@
     "resource": "scanStaff.badges",
     "method": "retrieve"
   },
+  "scan-staff.getScanStaffByIdBadgesPreview": {
+    "resource": "scanStaff.badges",
+    "method": "preview"
+  },
   "scan-staff.postScanStaffByIdBadges": {
     "resource": "scanStaff.badges",
     "method": "create",
