@@ -147,7 +147,9 @@ export async function commitPause(
     if ((now2 !== null) !== paused) throw error;
     return { scannerId: target.id, paused, at: now2 ?? now };
   }
-  emitStatusChanged(ctx, { orgId: actor.orgId, scannerId: target.id, sessionId, status });
+  // A device paired outside a scanning session has no room to tell.
+  if (sessionId)
+    emitStatusChanged(ctx, { orgId: actor.orgId, scannerId: target.id, sessionId, status });
   try {
     await scanHub(ctx, actor.orgId, actor.mode).toDevice(
       { orgId: actor.orgId, mode: actor.mode, scannerId: target.id, now },

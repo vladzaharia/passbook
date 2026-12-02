@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import { makeOrg } from '../../../../test/helpers/index.ts';
+import { KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
+import { run } from '../../platform/db.ts';
+import { pairKiosk } from './lookup-test-fixtures.ts';
+import {
+  auditsOf,
+  boundKiosk,
+  codeFrom,
+  giveRefusal,
+  menuKit,
+  send,
+} from './staff-menu-test-kit.ts';
+
+const m = menuKit();
+
+describe('Admit anyway', () => {
+  it('lets the last refused guest in, audited with the staff member and the scanner', async () => {
+    const { staff, k } = await boundKiosk(m(), 'desk');
+    const refusal = await giveRefusal(m(), k);
+    expect(refusal.kind).toBe('heads_up');
+    const res = await send(m(), 'POST', '/kiosk/staff/admit', k.headers, { lastRefusal: true });
+    expect([res.status, await res.clone().json()]).toEqual([200, expect.anything()]);
+    const view = KioskViewSchema.parse(await res.json());
+    expect(view.screen).toBe('welcome');
+    const [audit] = await auditsOf(m(), 'scan.kiosk.admit');
+    expect(audit?.actor_id).toBe(k.id);
+    expect(JSON.parse(audit?.detail ?? '{}')).toMatchObject({ scannerId: k.id, staffId: staff.id });
+  });
+
+  it('needs a last refusal', async () => {
+    const { k } = await boundKiosk(m(), 'desk');
+    const res = await send(m(), 'POST', '/kiosk/staff/admit', k.headers, { lastRefusal: true });
+    expect([res.status, await codeFrom(res)]).toEqual([409, 'KIOSK_NO_REFUSAL']);
+  });
+
+  it('refuses a stale refusal', async () => {
+    const { k } = await boundKiosk(m(), 'desk');
+    await giveRefusal(m(), k);
+    m().kit.clock.advance(300_000);
+    await run(
+      m().kit.env.DB,
+      'UPDATE scanners SET staff_since = ?, staff_seen_at = ? WHERE id = ?',
+      [m().kit.clock.now(), m().kit.clock.now(), k.id],
+    );
+    const res = await send(m(), 'POST', '/kiosk/staff/admit', k.headers, { lastRefusal: true });
+    expect([res.status, await codeFrom(res)]).toEqual([409, 'KIOSK_NO_REFUSAL']);
+  });
+
+  it('refuses a person below the override role', async () => {
+    const { k } = await boundKiosk(m(), 'door', { kioskOverrideRole: 'manager' });
+    await giveRefusal(m(), k);
+    const res = await send(m(), 'POST', '/kiosk/staff/admit', k.headers, { lastRefusal: true });
+    expect([res.status, await codeFrom(res)]).toEqual([403, 'KIOSK_NOT_ALLOWED']);
+  });
+
+  it('refuses a stale handle', async () => {
+    const { k } = await boundKiosk(m(), 'desk');
+    const res = await send(m(), 'POST', '/kiosk/staff/admit', k.headers, { handles: ['nope'] });
+    expect([res.status, await codeFrom(res)]).toEqual([409, 'KIOSK_HANDLE_STALE']);
+  });
+
+  it('does not reach another org', async () => {
+    const { k } = await boundKiosk(m(), 'desk');
+    const other = await makeOrg(m().kit.fx);
+    await giveRefusal(m(), k);
+    await run(m().kit.env.DB, 'UPDATE scans SET org_id = ? WHERE actor_key = ?', [
+      other.id,
+      `s:${k.id}`,
+    ]);
+    const res = await send(m(), 'POST', '/kiosk/staff/admit', k.headers, { lastRefusal: true });
+    expect(await codeFrom(res)).toBe('KIOSK_NO_REFUSAL');
+  });
+});
+
+describe('a guest or an expired binding', () => {
+  const routes = [
+    ['/kiosk/staff/admit', { lastRefusal: true }],
+    ['/kiosk/staff/pause', {}],
+    ['/kiosk/staff/resume', {}],
+    ['/kiosk/staff/exit', { pin: '123456' }],
+  ] as const;
+
+  it('is refused on every menu route without a binding', async () => {
+    const k = await pairKiosk(m().kit, m().templateId, {}, { settings: { staffSignIn: true } });
+    for (const [path, body] of routes) {
+      const res = await send(m(), 'POST', path, k.headers, body);
+      expect([path, res.status, await codeFrom(res)]).toEqual([path, 403, 'STAFF_REQUIRED']);
+    }
+  });
+
+  it('is refused on every menu route once the binding is past 60 s idle', async () => {
+    const { k } = await boundKiosk(m(), 'manager');
+    m().kit.clock.advance(61_000);
+    for (const [path, body] of routes) {
+      const res = await send(m(), 'POST', path, k.headers, body);
+      expect([path, res.status, await codeFrom(res)]).toEqual([path, 403, 'STAFF_REQUIRED']);
+    }
+  });
+});
+
+describe('Pause and resume at the device', () => {
+  it('pauses, refuses a scan-type route, resumes, and audits both', async () => {
+    const { k } = await boundKiosk(m(), 'desk');
+    const paused = await send(m(), 'POST', '/kiosk/staff/pause', k.headers);
+    expect([paused.status, await paused.json()]).toEqual([200, { paused: true }]);
+    const blocked = await send(m(), 'POST', '/kiosk/lookup', k.headers, {
+      kind: 'email',
+      value: 'a@b.co',
+    });
+    expect(await codeFrom(blocked)).toBe('KIOSK_PAUSED');
+    const resumed = await send(m(), 'POST', '/kiosk/staff/resume', k.headers);
+    expect([resumed.status, await resumed.json()]).toEqual([200, { paused: false }]);
+    const again = await send(m(), 'POST', '/kiosk/lookup', k.headers, {
+      kind: 'email',
+      value: 'a@b.co',
+    });
+    expect(await codeFrom(again)).not.toBe('KIOSK_PAUSED');
+    expect((await auditsOf(m(), 'scan.device.pause')).length).toBeGreaterThan(0);
+  });
+
+  it('needs the exit role', async () => {
+    const { k } = await boundKiosk(m(), 'door', { kioskExitRole: 'manager' });
+    const res = await send(m(), 'POST', '/kiosk/staff/pause', k.headers);
+    expect([res.status, await codeFrom(res)]).toEqual([403, 'KIOSK_NOT_ALLOWED']);
+  });
+});

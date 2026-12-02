@@ -1,0 +1,107 @@
+import { beforeEach } from 'vitest';
+import { fakeAuth } from '../../../../test/helpers/index.ts';
+import { createApp } from '../../app.ts';
+import { all, run } from '../../platform/db.ts';
+import { createScannerStore } from '../scan/auth-store.ts';
+import { codeOf, key, ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+import { pairKiosk } from './lookup-test-fixtures.ts';
+
+export interface MenuKit {
+  kit: ScanKit;
+  app: ReturnType<typeof createApp>;
+  templateId: string;
+}
+
+/** A kit, an app with the real scanner store, and a template that checks people in. */
+export function menuKit(): () => MenuKit {
+  const state = {} as MenuKit;
+  beforeEach(async () => {
+    state.kit = await setupScanKit();
+    const fake = fakeAuth(ORIGIN);
+    fake.bindSessions(state.kit.env.DB, state.kit.clock);
+    state.app = createApp({
+      stores: { ...fake.stores, scanners: createScannerStore(state.kit.env, state.kit.clock) },
+      clock: state.kit.clock,
+    });
+    state.templateId = await state.kit.scanTemplate('Gym', {
+      actions: [{ id: 'enter', label: 'Check in', kind: 'check_in' }],
+    });
+  });
+  return () => state;
+}
+
+export const send = (
+  m: MenuKit,
+  method: string,
+  path: string,
+  headers: Record<string, string>,
+  body?: unknown,
+) =>
+  Promise.resolve(
+    m.app.request(
+      `${ORIGIN}/api/v1/scan${path}`,
+      {
+        method,
+        headers: { ...headers, 'content-type': 'application/json' },
+        ...(method === 'GET' || method === 'DELETE' ? {} : { body: JSON.stringify(body ?? {}) }),
+      },
+      m.kit.env,
+    ),
+  );
+
+export const codeFrom = async (res: Response) =>
+  ((await res.json().catch(() => ({}))) as { code?: string; reason?: string }).code;
+
+/** A kiosk with a staff member signed in at the given role, seen a second ago. */
+export async function boundKiosk(
+  m: MenuKit,
+  role: 'door' | 'desk' | 'manager',
+  kiosk: Parameters<typeof pairKiosk>[2] = {},
+  settings: Record<string, unknown> = {},
+) {
+  const staff = await m.kit.staff(role);
+  const k = await pairKiosk(m.kit, m.templateId, kiosk, {
+    staffId: staff.id,
+    staffSeenAt: m.kit.clock.now() - 1_000,
+    settings: { staffSignIn: true, letInAgain: 'anyone', ...settings },
+  });
+  return { staff, k };
+}
+
+/**
+ * A kiosk's own refusal, signed by the kiosk: until the kiosk scan route lands (K2c) the guest's two
+ * scans go through the scanner route with the device briefly a scanner, then it is a kiosk again.
+ */
+export async function giveRefusal(
+  m: MenuKit,
+  kiosk: { id: string; headers: Record<string, string> },
+) {
+  const pass = await m.kit.scanPass(m.templateId);
+  const role = (to: string) =>
+    run(m.kit.env.DB, 'UPDATE scanners SET device_role = ? WHERE id = ?', [to, kiosk.id]);
+  await role('scan');
+  try {
+    const post = () =>
+      m.kit.post(kiosk.headers, '/actions', {
+        input: codeOf(pass),
+        clientTs: m.kit.clock.now(),
+        idempotencyKey: key(),
+        actionId: 'enter',
+      });
+    const first = await post();
+    if (first.status !== 200) throw new Error(`first scan ${first.status} ${await first.text()}`);
+    const res = await post();
+    if (res.status !== 200) throw new Error(`second scan ${res.status} ${await res.text()}`);
+    const heads = (await res.json()) as { kind: string; scanId?: string };
+    return { scanId: heads.scanId ?? '', pass, kind: heads.kind };
+  } finally {
+    await role('kiosk');
+  }
+}
+
+export const auditsOf = (m: MenuKit, action: string) =>
+  all<{ actor_id: string; detail: string }>(
+    m.kit.env.DB,
+    'SELECT actor_id, detail FROM audit_log WHERE action = ?',
+    [action],
+  );
