@@ -120,9 +120,9 @@ describe('Agreements card', () => {
       list([row()]),
     );
     await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-    expect(
-      fetchMock.mock.calls.some(([u]) => String(u).includes('/passes/p1/agreements')),
-    ).toBe(false);
+    expect(fetchMock.mock.calls.some(([u]) => String(u).includes('/passes/p1/agreements'))).toBe(
+      false,
+    );
     expect(container.querySelector('[data-loading]')).toBeNull();
     expect(screen.queryByText('Agreements')).not.toBeInTheDocument();
   });
