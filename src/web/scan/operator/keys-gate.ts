@@ -57,14 +57,14 @@ export class QuietGate {
     return ends;
   }
 
-  /** Run `action` once the gap has passed with no second key. */
-  defer(action: () => void): void {
+  /** Run `action` once `ms` (the gap by default) has passed with no second key. */
+  defer(action: () => void, ms: number = this.gapMs): void {
     this.cancel();
     this.pending = this.clock.setTimeout(() => {
       this.pending = null;
       this.dropHeld();
       action();
-    }, this.gapMs);
+    }, ms);
   }
 
   /** Keep a key that may turn out to be a person's: `replay` gets the run if no scan claims it. */

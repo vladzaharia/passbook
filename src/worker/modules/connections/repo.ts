@@ -1,6 +1,7 @@
 import type { Json } from '../../../shared/contracts/common.ts';
 import type { VoidRule } from '../../../shared/contracts/connections.ts';
 import type { Check } from '../../platform/authority-checks.ts';
+import { writePart } from '../../platform/authority-include.ts';
 import { first, type SqlValue } from '../../platform/db.ts';
 import { entitled, withinLimit } from '../../platform/entitlements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -186,11 +187,19 @@ function insertValues(row: ConnectionRow): SqlValue[] {
   ];
 }
 
+/** The outbound rules a connection is created with; `cursor` is the org's newest event. */
+export interface NewOutbound {
+  enabled: boolean;
+  deleteOnVoid: boolean;
+  cursor: number;
+}
+
 export async function insertConnection(
   ctx: ServiceContext,
   row: ConnectionRow,
   actor: ConnectionActor,
   bind?: Bind,
+  outbound?: NewOutbound,
 ): Promise<void> {
   const g = connectionGrant(
     ctx,
@@ -205,6 +214,21 @@ export async function insertConnection(
   );
   g.insertSelect('connections', INSERT_COLUMNS, insertValues(row));
   if (bind) addBind(g, row.id, bind);
+  // A part of the same batch: a failed write leaves no connection without its rules.
+  if (outbound)
+    g.include(
+      writePart(
+        `INSERT INTO connection_outbound (connection_id, org_id, enabled, cursor, known_next, updated_at, delete_on_void)
+         SELECT ?, {org}, ?, ?, NULL, ?, ? WHERE {grant}`,
+        [
+          row.id,
+          outbound.enabled ? 1 : 0,
+          outbound.cursor,
+          row.updatedAt,
+          outbound.deleteOnVoid ? 1 : 0,
+        ],
+      ),
+    );
   await g.commit();
 }
 

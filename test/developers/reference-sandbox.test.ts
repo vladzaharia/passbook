@@ -75,6 +75,8 @@ examples.sort(
  * the test fails when one starts to work, so the entry is removed rather than forgotten.
  */
 const KNOWN_R13: Record<string, string> = {
+  'billing.postOrgsByIdBillingEventPasses':
+    'sandbox keys leave out billing:write (key-scopes.test.ts): it answers MISSING_SCOPE (403)',
   'message-rules.postMessageRules': 'the rule anchors on the Day pass input `validUntil`',
   'message-rules.postMessageRulesPreview': 'the rule anchors on the Day pass input `validUntil`',
   'passes.postPassesBulkRuns':
@@ -169,6 +171,7 @@ const call = (method: string, path: string, body: string) =>
 
 /** The examples this test selects: a new one must be added here (and made to work, or listed in KNOWN_R13). */
 const PINNED = [
+  'billing.postOrgsByIdBillingEventPasses',
   'broadcasts.patchBroadcastsById',
   'broadcasts.postBroadcasts',
   'broadcasts.postBroadcastsPreview',

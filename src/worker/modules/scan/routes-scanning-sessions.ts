@@ -10,6 +10,7 @@ import { currentUserId, modeOf } from '../../platform/auth.ts';
 import { UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { registerKioskAdmin } from '../kiosk/routes-admin.ts';
 import { authOf, requireTenantSession, tenantAuthorityOf } from '../passes/http.ts';
 import { registerScanSetup } from './routes-scan-setup.ts';
 import { registerSessionDevices } from './routes-sessions-devices.ts';
@@ -27,6 +28,7 @@ registerScanSetup(scanningSessionsRoutes);
 registerSessionReads(scanningSessionsRoutes);
 registerSessionWrites(scanningSessionsRoutes);
 registerSessionDevices(scanningSessionsRoutes);
+registerKioskAdmin(scanningSessionsRoutes);
 guard(scanningSessionsRoutes, requireTenantSession);
 register(
   scanningSessionsRoutes,

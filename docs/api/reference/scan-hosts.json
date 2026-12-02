@@ -1,0 +1,53 @@
+{
+  "scan-hosts.getScanHosts": {
+    "description": "Lists the people a kiosk guest can say they are visiting.",
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-c83bb05fa631",
+          "mode": "live",
+          "displayName": "Priya Nair",
+          "email": "ada@example.com",
+          "notify": false,
+          "active": true,
+          "createdAt": 1794362400000
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "scan-hosts.postScanHosts": {
+    "description": "Adds a host.",
+    "request": {
+      "displayName": "Sam Rivera",
+      "email": "ada@example.com",
+      "notify": false
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-30a5c884ddd8",
+      "mode": "live",
+      "displayName": "Sam Rivera",
+      "email": "ada@example.com",
+      "notify": false,
+      "active": true,
+      "createdAt": 1794362400000
+    }
+  },
+  "scan-hosts.patchScanHostsById": {
+    "description": "Edits or deactivates a host.",
+    "request": {
+      "displayName": "Sam Rivera",
+      "email": "ada@example.com",
+      "notify": false
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-b54706cdd84b",
+      "mode": "live",
+      "displayName": "Sam Rivera",
+      "email": "ada@example.com",
+      "notify": false,
+      "active": true,
+      "createdAt": 1794362400000
+    }
+  }
+}

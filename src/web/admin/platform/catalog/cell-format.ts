@@ -3,11 +3,16 @@ import { formatValue } from '@/web/admin/orgs/features/values.ts';
 
 /** Built-in connector types as the Connections picker names them (a test holds these to the registry). */
 export const CONNECTOR_LABEL: Readonly<Record<string, string>> = {
+  calcom: 'Cal.com',
   'csv-url': 'CSV sheet link',
   demo: 'Demo',
   'file-upload': 'File upload',
   'http-json': 'REST API',
+  shopify: 'Shopify',
+  stripe: 'Stripe',
+  tickettailor: 'Ticket Tailor',
   'webhook-push': 'Webhook push',
+  woocommerce: 'WooCommerce',
 };
 
 const words = (id: string): string =>

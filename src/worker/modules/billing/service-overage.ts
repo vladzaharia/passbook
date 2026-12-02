@@ -6,17 +6,46 @@ import type {
 } from '../../../shared/contracts/billing-overage.ts';
 import type { Actor } from '../../platform/context.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditActor, recordAudit } from '../audit/service.ts';
-import { computeOverage } from './overage.ts';
+import { auditActor } from '../audit/service.ts';
+import type { TenantPassWrite } from '../passes/http.ts';
+import { rateOverage } from './overage.ts';
 import { percentOf } from './overage-percent.ts';
 import { rateCurrentMonth } from './overage-rate.ts';
 import { activeSubscription } from './repo-accounts.ts';
-import { overageRow, reachedThreshold, writeSettings } from './repo-overage.ts';
+import {
+  type OverageFigures,
+  type OverageRow,
+  overageRow,
+  reachedThreshold,
+  writeSettings,
+} from './repo-overage.ts';
 
-/** The stored figures, recomputed first when the hourly hook has not reached the org yet. */
-export async function readOverageCap(ctx: ServiceContext, orgId: string): Promise<OverageCap> {
-  let row = await overageRow(ctx.env.DB, orgId);
-  if (!row || row.computed_at === 0) row = (await computeOverage(ctx, orgId)) ?? row;
+/** The stored row with freshly rated figures laid over it; the org's own cap and alert preference stay. */
+function withFigures(
+  row: OverageRow | null,
+  orgId: string,
+  f: OverageFigures,
+  now: number,
+): OverageRow {
+  return {
+    org_id: orgId,
+    cap_minor: row?.cap_minor ?? null,
+    alerts: row?.alerts ?? 1,
+    period_start: f.periodStart,
+    period_end: f.periodEnd,
+    extras_minor: f.extrasMinor,
+    effective_cap_minor: f.effectiveCapMinor,
+    paused: f.paused ? 1 : 0,
+    computed_at: row?.computed_at ?? 0,
+    updated_at: row?.updated_at ?? now,
+  };
+}
+
+async function capView(
+  ctx: ServiceContext,
+  orgId: string,
+  row: OverageRow | null,
+): Promise<OverageCap> {
   const sub = await activeSubscription(ctx.env.DB, orgId);
   const rated = row !== null && row.period_end > 0;
   return {
@@ -33,16 +62,31 @@ export async function readOverageCap(ctx: ServiceContext, orgId: string): Promis
   };
 }
 
-/** Sets the custom cap and the alert preference, then recomputes so a raise lifts the pause at once. */
+/** The stored figures; rated in memory, never written, when the hourly job has not reached the org yet. */
+export async function readOverageCap(ctx: ServiceContext, orgId: string): Promise<OverageCap> {
+  let row = await overageRow(ctx.env.DB, orgId);
+  if (!row || row.computed_at === 0) {
+    const rated = await rateOverage(ctx, orgId);
+    if (rated) row = withFigures(row, orgId, rated.figures, ctx.clock.now());
+  }
+  return capView(ctx, orgId, row);
+}
+
+/**
+ * Sets the custom cap and the alert preference with the month rated on the new cap, in one batch, so the answer
+ * shows a raise or a lower at once. Alerts and the pause projection stay with the hourly job, which runs next.
+ */
 export async function setOverageCap(
   ctx: ServiceContext,
   actor: Actor,
-  orgId: string,
+  authority: TenantPassWrite,
   input: z.infer<typeof SetOverageCapSchema>,
 ): Promise<OverageCap> {
+  const orgId = authority.orgId;
   const before = await overageRow(ctx.env.DB, orgId);
-  await writeSettings(ctx.env.DB, orgId, input, ctx.clock.now());
-  await recordAudit(ctx, {
+  const now = ctx.clock.now();
+  const rated = await rateOverage(ctx, orgId, { capMinor: input.capMinor });
+  await writeSettings(ctx, authority, input, rated?.figures ?? null, now, {
     ...auditActor(actor),
     orgId,
     action: 'org.billing_cap_set',
@@ -53,8 +97,9 @@ export async function setOverageCap(
       alerts: { from: before ? before.alerts === 1 : true, to: input.alerts },
     },
   });
-  await computeOverage(ctx, orgId);
-  return readOverageCap(ctx, orgId);
+  const stored = await overageRow(ctx.env.DB, orgId);
+  const row = stored && rated ? withFigures(stored, orgId, rated.figures, now) : stored;
+  return capView(ctx, orgId, row);
 }
 
 /** The month so far, rated on the org's plan. */

@@ -10,6 +10,7 @@ import { OP_RUN_QUERIES } from './ops-run.ts';
 import {
   addEvent,
   advance,
+  createdByConnection,
   installWriter,
   outboundConnection,
   resetOps,
@@ -176,6 +177,7 @@ describe('settle mark', () => {
 describe('query reserve with credentials', () => {
   it('holds for a first dispatch that reads a connector and two webhook credentials', async () => {
     const { id, passIds } = await outboundConnection(kit, 1);
+    await createdByConnection(kit, id);
     await addEvent(kit, passIds[0] as string, 'pass.voided', 1);
     await runFeeds(kit.sctx);
     const store = (kind: 'connector' | 'webhook', value: string) =>

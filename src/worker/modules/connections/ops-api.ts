@@ -6,7 +6,8 @@ import type { Actor } from '../../platform/context.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
-import { getOutbound, setOutbound } from './repo-ops.ts';
+import type { NewOutbound } from './repo.ts';
+import { getOutbound, newestSeq, setOutbound } from './repo-ops.ts';
 import { getOp, listOps, type OpListRow, opTotals, reviveOp } from './repo-ops-queue.ts';
 import { auditActor, requireConnection } from './service-shared.ts';
 
@@ -29,23 +30,18 @@ export function assertOutboundRules(
     ]);
 }
 
-/** connection_outbound is not a guarded table, so it cannot ride the create grant; the rules were validated first. */
-export async function saveCreateOutbound(
+/** The outbound rules a create carries, or none; a turned-on one starts at the org's newest event. */
+export async function createOutbound(
   ctx: ServiceContext,
-  row: { id: string; orgId: string; updatedAt: number },
+  orgId: string,
   input: { outbound?: boolean | undefined; deleteOnVoid?: boolean | undefined },
-): Promise<{ enabled: boolean; deleteOnVoid: boolean }> {
-  const rules = { enabled: input.outbound === true, deleteOnVoid: input.deleteOnVoid === true };
-  if (rules.enabled || rules.deleteOnVoid)
-    await setOutbound(
-      ctx.env.DB,
-      row.orgId,
-      row.id,
-      rules.enabled,
-      row.updatedAt,
-      rules.deleteOnVoid,
-    );
-  return rules;
+): Promise<NewOutbound | undefined> {
+  if (!input.outbound && !input.deleteOnVoid) return undefined;
+  return {
+    enabled: input.outbound === true,
+    deleteOnVoid: input.deleteOnVoid === true,
+    cursor: input.outbound ? await newestSeq(ctx.env.DB, orgId) : 0,
+  };
 }
 
 const opNotFound = () => new NotFoundError('Operation not found.', 'CONNECTION_OP_NOT_FOUND');

@@ -246,6 +246,7 @@ export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {})
           properties: {
             memberName: { type: 'string', minLength: 1 },
             memberNo: { type: 'string' },
+            email: { type: 'string' },
             startsAt: { type: 'string', format: 'date-time' },
             endsAt: { type: 'string', format: 'date-time' },
             tier: { type: 'string' },
@@ -320,7 +321,6 @@ export function key(): string {
     Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
   return `${hex(8)}-${hex(4)}-7${hex(3)}-a${hex(3)}-${hex(12)}`;
 }
-
 export const codeOf = (pass: Pass) => ({ code: pass.scanCode ?? '', method: 'camera' as const });
 
 /** Sets a column the service would not let a test reach, for staging a state. */

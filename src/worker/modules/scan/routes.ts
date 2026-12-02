@@ -25,6 +25,7 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { markGuardDone } from '../../platform/request-timing.ts';
 import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { registerKioskLookupRoutes } from '../kiosk/routes-lookup.ts';
 import { approvalOf } from './approval.ts';
 import { deepFreeze } from './freeze.ts';
 import { actGroup, undoGroup, withBundle } from './group.ts';
@@ -63,7 +64,6 @@ import { sessionDevicesFor } from './session-devices.ts';
 import { statsFor } from './stats.ts';
 
 /** Device API: /api/v1/scan. */
-
 /** A tag read is never a presented credential: customer screens skip it and hub rows carry no tag. */
 const liveMethod = (input: ScanInput) => ('tag' in input ? 'manual' : input.method);
 
@@ -114,6 +114,7 @@ registerScanBrandingRoute(scanRoutes);
 registerScanPhotoRoute(scanRoutes);
 registerScanHistoryRoutes(scanRoutes);
 registerScanHelpRoutes(scanRoutes);
+registerKioskLookupRoutes(scanRoutes);
 registerScanDeviceRoutes(scanRoutes);
 registerScanApproverRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
