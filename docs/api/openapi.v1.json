@@ -4703,6 +4703,9 @@
           "used": {
             "type": "integer"
           },
+          "need": {
+            "type": "integer"
+          },
           "signInUrl": {
             "type": "string"
           },
