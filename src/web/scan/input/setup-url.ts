@@ -1,7 +1,7 @@
 /**
- * The badge setup card URL (`/account/badges/setup?badge=<id>#<code>`). Defined here until BO10 puts
- * one pattern in `src/shared`; swap it then. It reads letters and digits only, so a wedge layout that
- * remaps `/` or `#`, control characters or percent-encoding do not hide it.
+ * The badge setup card URL (`/account/badges/setup?badge=<id>#<code>`). BO10 shares only the `setupCode` key
+ * pattern (`capability-patterns.ts`, `next.ts`), not the path, so the path is matched here. It reads letters
+ * and digits only, so a wedge layout that remaps `/` or `#`, control characters or percent-encoding do not hide it.
  */
 const probe = (text: string): boolean =>
   text
