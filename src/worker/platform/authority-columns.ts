@@ -165,6 +165,8 @@ export const EPOCH_TABLES: EpochTable[] = [
       'staff_until',
       'staff_via',
       'staff_badge_id',
+      'staff_badge_credential_generation',
+      'staff_badge_lifecycle_generation',
       'staff_level',
       'staff_step_level',
       'staff_step_seen_at',

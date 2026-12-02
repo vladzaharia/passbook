@@ -2,6 +2,8 @@
 export const CLEAR_BADGE_BINDING = {
   staff_via: null,
   staff_badge_id: null,
+  staff_badge_credential_generation: null,
+  staff_badge_lifecycle_generation: null,
   staff_level: null,
   staff_step_level: null,
   staff_step_seen_at: null,

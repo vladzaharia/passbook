@@ -79,6 +79,8 @@ export function badgeBindGrant(
       staff_ended_at: null,
       staff_via: 'badge',
       staff_badge_id: commit.linkId,
+      staff_badge_credential_generation: commit.credentialGeneration,
+      staff_badge_lifecycle_generation: commit.lifecycleGeneration,
       staff_level: input.level,
       staff_step_level: null,
       staff_step_seen_at: null,

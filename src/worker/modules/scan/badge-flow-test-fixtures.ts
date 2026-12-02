@@ -23,6 +23,8 @@ export interface FlowBound {
   staff_step_level: string | null;
   staff_step_seen_at: number | null;
   staff_until: number | null;
+  staff_badge_credential_generation: number | null;
+  staff_badge_lifecycle_generation: number | null;
 }
 
 /** The resolve kit plus a paired Staff device, the three badge routes and the helpers the flow tests share. */
@@ -91,7 +93,8 @@ export async function flowKit() {
     const row = await first<FlowBound>(
       db,
       `SELECT staff_id, staff_since, staff_via, staff_badge_id, staff_level, staff_step_level,
-              staff_step_seen_at, staff_until FROM scanners WHERE id = ?`,
+              staff_step_seen_at, staff_until, staff_badge_credential_generation,
+              staff_badge_lifecycle_generation FROM scanners WHERE id = ?`,
       [d.id],
     );
     if (!row) throw new Error('No scanner.');

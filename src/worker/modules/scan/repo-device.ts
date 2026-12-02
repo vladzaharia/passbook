@@ -44,6 +44,9 @@ export interface ScannerRow {
   /** What the binding was made with (`0395`); null for a PIN binding. */
   staffVia: string | null;
   staffBadgeId: string | null;
+  /** The pass's generations at bind (`0395`); a move ends the binding. */
+  staffBadgeCredentialGeneration: number | null;
+  staffBadgeLifecycleGeneration: number | null;
   staffLevel: AssuranceLevel | null;
   /** A step-up held on this binding, and the last user action that kept it. */
   staffStepLevel: AssuranceLevel | null;
@@ -84,6 +87,8 @@ interface Raw {
   staff_until: number | null;
   staff_via: string | null;
   staff_badge_id: string | null;
+  staff_badge_credential_generation: number | null;
+  staff_badge_lifecycle_generation: number | null;
   staff_level: AssuranceLevel | null;
   staff_step_level: AssuranceLevel | null;
   staff_step_seen_at: number | null;
@@ -98,7 +103,7 @@ interface Raw {
 
 const COLUMNS = `id, org_id, mode, kind, device_role, name, event_id, settings, time_zone, token_prefix, token_hash,
   csrf_secret, paired_at, expires_at, last_seen_at, contact_at, contact_prev_at, online_since, revoked_at, staff_id, staff_since, staff_auth_epoch, staff_seen_at, staff_confirmed_at, staff_until,
-  staff_via, staff_badge_id, staff_level, staff_step_level, staff_step_seen_at,
+  staff_via, staff_badge_id, staff_badge_credential_generation, staff_badge_lifecycle_generation, staff_level, staff_step_level, staff_step_seen_at,
   ownership, personal_staff_id, sign_in_ceiling, updated_at,
   credential_epoch, config_epoch,
   EXISTS(SELECT 1 FROM scanners screen WHERE screen.org_id=scanners.org_id AND screen.mode=scanners.mode
@@ -137,6 +142,8 @@ const toRow = (r: Raw): ScannerRow => ({
   staffUntil: r.staff_until,
   staffVia: r.staff_via,
   staffBadgeId: r.staff_badge_id,
+  staffBadgeCredentialGeneration: r.staff_badge_credential_generation,
+  staffBadgeLifecycleGeneration: r.staff_badge_lifecycle_generation,
   staffLevel: r.staff_level,
   staffStepLevel: r.staff_step_level,
   staffStepSeenAt: r.staff_step_seen_at,

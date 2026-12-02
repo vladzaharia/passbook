@@ -17,6 +17,8 @@ const sources = import.meta.glob('./*.ts', {
 const COLUMNS = [
   'staff_via',
   'staff_badge_id',
+  'staff_badge_credential_generation',
+  'staff_badge_lifecycle_generation',
   'staff_level',
   'staff_step_level',
   'staff_step_seen_at',
@@ -25,8 +27,8 @@ const COLUMNS = [
 const unbindSites = (text: string) => text.match(/(?<![\w])staff_id: null/g)?.length ?? 0;
 const clears = (text: string) => text.match(/CLEAR_BADGE_BINDING/g)?.length ?? 0;
 
-describe('unbind writers clear the five badge columns', () => {
-  it('names exactly the five columns', () => {
+describe('unbind writers clear the seven badge columns', () => {
+  it('names exactly the seven columns', () => {
     expect(Object.keys(CLEAR_BADGE_BINDING).sort()).toEqual([...COLUMNS].sort());
   });
 
@@ -61,7 +63,7 @@ describe('a binding that ends by itself leaves no badge state', () => {
     return d;
   }
 
-  it('clears all five columns when the binding passes its absolute limit', async () => {
+  it('clears all seven columns when the binding passes its absolute limit', async () => {
     const d = await signedInRaised();
     await run(f.db, 'UPDATE scanners SET staff_until = ? WHERE id = ?', [
       f.kit.clock.now() - 1,
@@ -79,7 +81,7 @@ describe('a binding that ends by itself leaves no badge state', () => {
     });
   });
 
-  it('clears all five columns on sign-out', async () => {
+  it('clears all seven columns on sign-out', async () => {
     const d = await signedInRaised();
     await f.signOut(d);
     expect(await f.bound(d)).toMatchObject({

@@ -1,8 +1,10 @@
 import { type AssuranceLevel, maxLevel } from '../../../shared/contracts/assurance.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { BADGE_LIMITS } from '../../../shared/contracts/scan-badges.ts';
+import { type Check, rowIs } from '../../platform/authority-checks.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { fenceOfBadge } from './repo-badge-fence.ts';
+import { badgePassVisibleCheck } from './repo-badge-reads.ts';
 import type { ScannerRow } from './repo-device.ts';
 import { type BindingEndReason, touchStaff, unbindStaff } from './repo-device-staff.ts';
 import { clearStepUp, touchStepUp } from './repo-device-step.ts';
@@ -61,7 +63,33 @@ async function badgeStands(ctx: ServiceContext, scanner: ScannerRow): Promise<bo
   if (scanner.staffVia !== 'badge') return true;
   if (!scanner.staffBadgeId || !scanner.staffId) return false;
   const fence = await fenceOfBadge(ctx, scanner, scanner.staffBadgeId, 0);
-  return fence !== null && fence.staffId === scanner.staffId;
+  return (
+    fence !== null &&
+    fence.staffId === scanner.staffId &&
+    fence.credentialGeneration === scanner.staffBadgeCredentialGeneration &&
+    fence.lifecycleGeneration === scanner.staffBadgeLifecycleGeneration
+  );
+}
+
+/**
+ * The checks a write made on a badge binding adds to its grant (BL6): the link still active on its
+ * pass, and the pass still at the generations the binding was made at. `passId` is the link's pass.
+ */
+export function badgeBindingChecks(scanner: ScannerRow, passId: string): Check[] {
+  if (
+    !scanner.staffBadgeId ||
+    scanner.staffBadgeCredentialGeneration === null ||
+    scanner.staffBadgeLifecycleGeneration === null
+  )
+    throw new Error('Not a badge binding.');
+  return [
+    rowIs('scan_staff_badges', scanner.staffBadgeId, { ended_at: null, pass_id: passId }, 'stale'),
+    badgePassVisibleCheck(
+      passId,
+      scanner.staffBadgeCredentialGeneration,
+      scanner.staffBadgeLifecycleGeneration,
+    ),
+  ];
 }
 
 /**

@@ -189,6 +189,8 @@ export async function unbindStaff(
     scanner.staffUntil = null;
     scanner.staffVia = null;
     scanner.staffBadgeId = null;
+    scanner.staffBadgeCredentialGeneration = null;
+    scanner.staffBadgeLifecycleGeneration = null;
     scanner.staffLevel = null;
     scanner.staffStepLevel = null;
     scanner.staffStepSeenAt = null;
