@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { type FlowKit, flowKit } from './badge-flow-test-fixtures.ts';
-import { isGesture } from './step-gestures.ts';
+import { GESTURES, isGesture, wasPersonAct as nextMarked, personAct } from './step-gestures.ts';
 
 let f: FlowKit;
 beforeAll(async () => {
@@ -147,9 +147,58 @@ describe('step-up lifetime', () => {
     expect(isGesture('PUT', '/api/v1/scan/draft')).toBe(false);
     expect(isGesture('POST', '/api/v1/scan/device')).toBe(false);
     expect(isGesture('POST', '/api/v1/scan/batch')).toBe(false);
-    expect(isGesture('POST', '/api/v1/scan/kiosk/heartbeat')).toBe(false);
-    expect(isGesture('POST', '/api/v1/scan/actions')).toBe(true);
-    expect(isGesture('GET', '/api/v1/scan/actions')).toBe(false);
+    expect(isGesture('POST', '/api/v1/scan/resolve')).toBe(false);
+    expect(isGesture('POST', '/api/v1/scan/kiosk/lookup')).toBe(false);
+    expect(isGesture('POST', '/api/v1/scan/kiosk/staff/lookup')).toBe(false);
+    expect(isGesture('POST', '/api/v1/scan/lookup/more')).toBe(false);
+    expect(isGesture('POST', '/api/v1/scan/lookup')).toBe(true);
+    expect(isGesture('GET', '/api/v1/scan/lookup')).toBe(false);
+  });
+
+  it('lists only routes that exist', () => {
+    const routes = new Set(f.app.routes.map((r) => `${r.method} ${r.path}`));
+    for (const [method, template] of GESTURES)
+      expect(routes.has(`${method} /api/v1/scan${template}`), `${method} ${template}`).toBe(true);
+  });
+
+  /** Backdates the idle clock so any stamp shows as a move. */
+  const aged = async (d: { id: string }) => {
+    const seen = f.kit.clock.now() - 5 * MIN;
+    await run(f.db, 'UPDATE scanners SET staff_step_seen_at = ? WHERE id = ?', [seen, d.id]);
+    return seen;
+  };
+
+  it('a kiosk lookup does not extend a staff step-up', async () => {
+    const { d } = await raised();
+    const seen = await aged(d);
+    await f.post(d, '/kiosk/lookup', { q: 'example' });
+    expect((await f.bound(d)).staff_step_seen_at).toBe(seen);
+  });
+
+  it('a first-time manual act extends; an auto act and a resent key do not', async () => {
+    const { d } = await raised();
+    const seen = await aged(d);
+    expect((await f.scanAct(d, { actionId: 'auto' })).status).toBe(200);
+    expect((await f.bound(d)).staff_step_seen_at).toBe(seen);
+    const pass = await f.kit.scanPass(f.templateId);
+    const key = f.kit.fx.ids.id();
+    expect((await f.scanAct(d, { pass, key })).status).toBe(200);
+    expect((await f.bound(d)).staff_step_seen_at).toBeGreaterThan(seen);
+    const again = await aged(d);
+    expect((await f.scanAct(d, { pass, key })).status).toBe(200);
+    expect((await f.bound(d)).staff_step_seen_at).toBe(again);
+  });
+
+  it('personAct marks a manual first-time act and never an auto act, an approval or a replay', () => {
+    const mark = (req: { actionId: string; approval?: unknown }, replay = false) => {
+      const c = {};
+      personAct(c, req, { replay });
+      return nextMarked(c);
+    };
+    expect(mark({ actionId: 'check_in' })).toBe(true);
+    expect(mark({ actionId: 'auto' })).toBe(false);
+    expect(mark({ actionId: 'check_in', approval: { pin: '1' } })).toBe(false);
+    expect(mark({ actionId: 'check_in' }, true)).toBe(false);
   });
 
   it('drops after 15 minutes without a user action while the binding stays', async () => {

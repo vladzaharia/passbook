@@ -7,7 +7,7 @@ import { createScannerStore } from './auth-store.ts';
 import { resolveKit } from './badge-resolve-test-fixtures.ts';
 import { getScanner } from './repo-device.ts';
 import { hashBadgePin } from './staff-pin-hash.ts';
-import { ORIGIN } from './test-kit.ts';
+import { codeOf, key, ORIGIN } from './test-kit.ts';
 
 const executionCtx = {
   waitUntil: () => undefined,
@@ -88,6 +88,25 @@ export async function flowKit() {
   const poll = (d: Device) => send(d, 'GET', '/help');
   /** A write by the person that succeeds: the one thing that extends a step-up. */
   const act = (d: Device) => post(d, '/lookup', { q: 'example' });
+  /** A scan act on a fresh pass; `key` repeats a request, `actionId` 'auto' is a camera read. */
+  const scanAct = async (
+    d: Device,
+    over: {
+      actionId?: string;
+      key?: string;
+      approval?: unknown;
+      pass?: Awaited<ReturnType<typeof kit.scanPass>>;
+    } = {},
+  ) => {
+    const pass = over.pass ?? (await kit.scanPass(rk.templateId));
+    return post(d, '/actions', {
+      idempotencyKey: over.key ?? key(),
+      input: codeOf(pass),
+      clientTs: kit.clock.now(),
+      actionId: over.actionId ?? 'check_in',
+      ...(over.approval === undefined ? {} : { approval: over.approval }),
+    });
+  };
   /** A gesture the handler refuses (400): it extends nothing. */
   const badAct = (d: Device) => post(d, '/actions', {});
   /** The scanner's own 15 s resend of a draft: no gesture, whatever the answer. */
@@ -166,6 +185,8 @@ export async function flowKit() {
     poll,
     act,
     badAct,
+    scanAct,
+    app,
     draft,
     signOut,
     bound,

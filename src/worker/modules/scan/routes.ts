@@ -62,6 +62,7 @@ import { buildSession } from './session.ts';
 import { sessionActivityFor } from './session-activity.ts';
 import { sessionDevicesFor } from './session-devices.ts';
 import { statsFor } from './stats.ts';
+import { personAct } from './step-gestures.ts';
 
 /** Device API: /api/v1/scan. */
 /** A tag read is never a presented credential: customer screens skip it and hub rows carry no tag. */
@@ -219,11 +220,10 @@ register(
       req = deepFreeze({ ...body, ...approvalOf(body.approval, { approveAs: true }) });
     const input = req.input;
     assertPickAllowed(actor, input);
-    const evaluation =
+    const { outcome, evaluatedSnapshot, credentialContext } =
       'tag' in input
         ? await actTag(ctx, actor, { ...req, input })
         : await actGroup(ctx, actor, { ...req, input });
-    const { outcome, evaluatedSnapshot, credentialContext } = evaluation;
     if (!outcome.replay)
       publishScan(
         ctx,
@@ -237,7 +237,7 @@ register(
       );
     // The door asks which bundle only for a pass that is in one (read with the pass, no extra trip).
     const shown = evaluatedSnapshot?.inBundle ? { ...outcome, inBundle: true } : outcome;
-    return c.json(await withParentHint(ctx.env.DB, actor.orgId, shown));
+    return c.json(await withParentHint(ctx.env.DB, actor.orgId, personAct(c, req, shown)));
   },
 );
 
