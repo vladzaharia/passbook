@@ -27,30 +27,15 @@ import {
   emptyAddDraft,
 } from './add-device-draft.ts';
 import { KindTiles } from './add-device-kind.tsx';
+import { freeName, gateErrors } from './add-device-name.ts';
 import { useAddSessionDevice } from './api.ts';
 import { InputPinField } from './input-pin-field.tsx';
+import { KioskWizard } from './kiosk-wizard.tsx';
 import { useSessionStaff } from './session-live.ts';
 import { AlertFields, SignInFields } from './staff-device-fields.tsx';
 import { SurfacePicker } from './surface-picker.tsx';
 
-/** `base`, else `base 2`, `base 3`... cut to the 40 characters a device name takes. */
-export function freeName(base: string, taken: readonly string[]): string {
-  const used = new Set(taken.map((n) => n.toLowerCase()));
-  for (let n = 1; ; n++) {
-    const suffix = n === 1 ? '' : ` ${n}`;
-    const name = `${base.slice(0, 40 - suffix.length).trimEnd()}${suffix}`;
-    if (!used.has(name.toLowerCase())) return name;
-  }
-}
-
-/** Holds Next on the step whose gate shows; `wait` never turns another step invalid. */
-function gateErrors(base: ReturnType<typeof addErrors>, at: AddStepId | undefined) {
-  if (!at) return base;
-  return {
-    ...base,
-    [at]: { ...(base as Record<string, object | undefined>)[at], wait: 'Not in your plan.' },
-  };
-}
+export { freeName };
 
 const yes = (d: AddDeviceDraft) => d.kind === 'staff';
 
@@ -79,6 +64,7 @@ export function AddDeviceDialog({
   const [auto, setAuto] = useState(setup || initial?.name !== undefined);
   const [made, setMade] = useState<{ id: string; name: string; pairing: Pairing | null }>();
   const [gated, setGated] = useState<unknown>();
+  const [kiosk, setKiosk] = useState(false);
   // The step whose plan-gated option was picked: its gate shows and holds Next until Back.
   const [upfront, setUpfront] = useState<AddStepId>();
   const entitled = useEntitled(session.orgId, APPROVALS_KEY);
@@ -154,7 +140,13 @@ export function AddDeviceDialog({
       );
     switch (w.id) {
       case 'kind':
-        return <KindTiles value={draft.kind} onChange={(kind) => set({ kind })} />;
+        return (
+          <KindTiles
+            value={draft.kind}
+            onChange={(kind) => set({ kind })}
+            onKiosk={() => setKiosk(true)}
+          />
+        );
       case 'device':
         return (
           <div className="grid gap-6">
@@ -206,6 +198,7 @@ export function AddDeviceDialog({
         return <AddReview draft={draft} people={people} zones={zones} onEdit={w.go} />;
     }
   };
+  if (kiosk) return <KioskWizard session={session} onClose={onClose} deviceNames={deviceNames} />;
   return (
     <WizardDialog
       open
