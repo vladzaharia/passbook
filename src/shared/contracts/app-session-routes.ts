@@ -173,9 +173,13 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'GET /api/v1/scan-setups/:id',
   'PATCH /api/v1/scan-setups/:id',
   'POST /api/v1/scan-setups/admin-session',
-  // scan-staff (6)
+  // scan-staff (12)
   'GET /api/v1/scan-staff',
   'POST /api/v1/scan-staff/:id/unlock-pin',
+  'GET /api/v1/scan-staff/:id/badges',
+  'GET /api/v1/scan-staff/:id/badges/preview',
+  'GET /api/v1/scan-staff/:id/badges/:badgeId',
+  'DELETE /api/v1/scan-staff/:id/badges/:badgeId',
   // scan-zones (8)
   'GET /api/v1/scan-zones',
   'POST /api/v1/scan-zones',
@@ -232,6 +236,8 @@ export const APP_STEP_UP_ROUTES: readonly string[] = [
   'POST /api/v1/scan-staff',
   'PATCH /api/v1/scan-staff/:id',
   'POST /api/v1/scan-staff/:id/reset-pin',
+  'POST /api/v1/scan-staff/:id/badges',
+  'POST /api/v1/scan-staff/:id/badge-pin/reset',
   'POST /api/v1/scan-staff/reset-untagged',
   'POST /api/v1/scanners',
   'POST /api/v1/scanning-sessions/:id/devices',

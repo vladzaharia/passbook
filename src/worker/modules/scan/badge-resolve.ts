@@ -21,6 +21,7 @@ import {
   badgePassById,
   badgePassByPrintRef,
   badgePassByScanCode,
+  badgeTagAccepted,
   bindingBoundAt,
   staffFacts,
 } from './repo-badge-reads.ts';
@@ -175,6 +176,9 @@ async function classify(
     const boundAt = await bindingBoundAt(db, scope.orgId, scope.mode, target.bindingId);
     if (boundAt === null) return notAccepted('tag_inactive');
     if (boundAt >= link.createdAt) return notAccepted('tag_after_link');
+    // Only the bindings the admin accepted at link time count: not a later owner's, not another pass's.
+    if (!(await badgeTagAccepted(db, link.id, target.bindingId)))
+      return notAccepted('tag_not_accepted');
   }
   const facts = target.facts ?? (await badgePassById(db, scope.orgId, scope.mode, target.passId));
   if (!facts) return notAccepted('not_found');

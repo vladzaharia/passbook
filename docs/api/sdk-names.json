@@ -2211,6 +2211,36 @@
     "resource": "scanStaff",
     "method": "create"
   },
+  "scan-staff.getScanStaffByIdBadges": {
+    "resource": "scanStaff.badges",
+    "method": "list"
+  },
+  "scan-staff.getScanStaffByIdBadgesByBadgeId": {
+    "resource": "scanStaff.badges",
+    "method": "retrieve"
+  },
+  "scan-staff.getScanStaffByIdBadgesPreview": {
+    "resource": "scanStaff.badges",
+    "method": "preview"
+  },
+  "scan-staff.postScanStaffByIdBadges": {
+    "resource": "scanStaff.badges",
+    "method": "create",
+    "sdk": false,
+    "reason": "A staff badge is a sign-in credential: an org admin with a recent sign-in links it, never a key."
+  },
+  "scan-staff.deleteScanStaffByIdBadgesByBadgeId": {
+    "resource": "scanStaff.badges",
+    "method": "delete",
+    "sdk": false,
+    "reason": "A staff badge is a sign-in credential: an org admin with a recent sign-in unlinks it, never a key."
+  },
+  "scan-staff.postScanStaffByIdBadgePinReset": {
+    "resource": "scanStaff",
+    "method": "resetBadgePin",
+    "sdk": false,
+    "reason": "A badge PIN is a sign-in credential: an org admin with a recent sign-in resets it, never a key."
+  },
   "scan-staff.postScanStaffByIdResetPin": {
     "resource": "scanStaff",
     "method": "resetPin"

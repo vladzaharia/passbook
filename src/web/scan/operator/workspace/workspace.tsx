@@ -109,8 +109,8 @@ export function OperatorWorkspace(props: WorkspaceProps) {
   const isSearching = searching(ui);
   const timeZone = session.workspace?.session.timeZone ?? session.scanner?.timeZone;
   const chip = sessionChip(session);
-  const { readiness, hideCard, refocus } = useWedgeReadiness(state, runtime);
   const camera = useCamera(op, props.videoRef, !state.focused || state.loop.s === 'paused');
+  const { readiness, hideCard, refocus } = useWedgeReadiness(state, runtime);
   const scanCard = hideCard ? null : props.scanCard;
   // A boot or blocked card is a record too: on one column it must show over the list.
   const recordOpen = op.recordOpen || Boolean(scanCard);
