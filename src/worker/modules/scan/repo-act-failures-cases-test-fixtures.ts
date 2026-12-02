@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import { first } from '../../platform/db.ts';
+import { specStats } from './act-spec-reads.ts';
 import { act, CHECK_IN, kit, mask, out, tpl } from './act-test-fixtures.ts';
 import { safeDisplay } from './outcome.ts';
 import { codeOf, key } from './test-kit.ts';
@@ -35,36 +36,66 @@ export function registerFailures() {
   });
 
   // The door fast path skips the pre-claim read, so the claim commits with its grant in batch 2 and a
-  // failure there leaves no row; a failure after it (the evaluation read, batch 3, or the commit, batch 4)
-  // leaves a released, failed row. Either way the same key runs again.
+  // failure there leaves no row. A scan whose claim batch pre-read the preflight (a hit) commits in
+  // batch 3; one that did not (a miss: a visit-history row is not carried) reads the preflight in
+  // batch 3 and commits in batch 4. A failure after the claim leaves a released, failed row. Either
+  // way the same key runs again.
   it.each([
-    [2, null],
-    [3, 'failed'],
-    [4, 'failed'],
+    ['a hit', 2, null],
+    ['a hit', 3, 'failed'],
+    ['a miss', 3, 'failed'],
+    ['a miss', 4, 'failed'],
   ] as const)(
-    'an unexpected error in batch %i leaves row %s and the same key runs again',
-    async (failAt, expectedState) => {
-      const s = await kit.scanner({ templateIds: [tpl] });
-      const pass = await kit.scanPass(tpl);
+    'on %s an unexpected error in batch %i leaves row %s and the same key runs again',
+    async (path, failAt, expectedState) => {
+      const template =
+        path === 'a hit'
+          ? tpl
+          : await kit.scanTemplate('Failure miss', {
+              actions: [{ ...CHECK_IN, repeat: 'always' }],
+              display: {
+                v: 1,
+                header: { title: 'Visit' },
+                panels: [
+                  {
+                    id: 'p',
+                    rows: [{ id: 'r', type: 'history', source: 'scans', show: ['action'] }],
+                  },
+                ],
+              },
+            });
+      const s = await kit.scanner({ templateIds: [template] });
+      const pass = await kit.scanPass(template);
       const idempotencyKey = key();
       const realBatch = kit.env.DB.batch.bind(kit.env.DB);
       let calls = 0;
+      let fired = false;
       const db = new Proxy(kit.env.DB, {
         get(target, prop) {
           if (prop === 'batch')
-            return (...args: Parameters<typeof realBatch>) =>
-              ++calls === failAt ? Promise.reject(new Error('D1 down')) : realBatch(...args);
+            return (...args: Parameters<typeof realBatch>) => {
+              if (++calls !== failAt) return realBatch(...args);
+              fired = true;
+              return Promise.reject(new Error('D1 down'));
+            };
           const v = Reflect.get(target, prop, target);
           return typeof v === 'function' ? v.bind(target) : v;
         },
       });
       const original = kit.env.DB;
+      const before = { ...specStats };
       Object.assign(kit.env, { DB: db });
       try {
         expect((await act(s.headers, codeOf(pass), { idempotencyKey })).status).toBe(500);
       } finally {
         Object.assign(kit.env, { DB: original });
       }
+      expect(fired).toBe(true);
+      // The claim batch is where the speculation is decided; a failed claim never reads it.
+      if (failAt > 2)
+        expect([specStats.hit - before.hit, specStats.miss - before.miss]).toEqual(
+          path === 'a hit' ? [1, 0] : [0, 1],
+        );
       const failed = await first<{ state: string }>(
         kit.env.DB,
         'SELECT state FROM scans WHERE idempotency_key = ?',
