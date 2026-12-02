@@ -159,7 +159,9 @@ export interface BindPlan {
 export const tagSlot = (adding = 1): Check =>
   withinLimit(
     'nfc.tags',
-    `SELECT COUNT(*) + ${Math.max(0, Math.trunc(adding) - 1)} FROM nfc_tags nt WHERE nt.org_id = {org} AND nt.status = 'active'`,
+    `SELECT COUNT(*) FROM nfc_tags nt WHERE nt.org_id = {org} AND nt.status = 'active'`,
+    [],
+    adding,
   );
 
 /**
