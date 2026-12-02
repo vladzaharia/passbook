@@ -8,6 +8,7 @@ import { closeDays } from './gauge.ts';
 import { dailyCloseSpans } from './jobs-spans.ts';
 import { usageTick } from './jobs-tick.ts';
 import { SETTLE_MS, TICK_BUDGET, TICK_SLICE } from './repo-gauge.ts';
+import { apiCallsSql } from './repo-gauge-soft.ts';
 import { spansOfPass } from './repo-spans.ts';
 import { syncOrgUsage } from './usage-daily.ts';
 
@@ -435,5 +436,13 @@ describe('API calls from Analytics Engine', () => {
     } finally {
       globalThis.fetch = real;
     }
+  });
+});
+
+describe('apiCallsSql', () => {
+  it('counts Live points only and sanitises the org id', () => {
+    const sql = apiCallsSql("o'rg-1; DROP", 0, 1000);
+    expect(sql).toContain("blob6 = 'live'");
+    expect(sql).toContain("blob2 = 'org-1DROP'");
   });
 });
