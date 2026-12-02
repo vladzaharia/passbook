@@ -15,6 +15,7 @@ export function DesignerLayout({
   below,
   readOnly = false,
   previewOnPhone = true,
+  wideStage = false,
 }: {
   templateId: string;
   structure: ReactNode;
@@ -25,6 +26,8 @@ export function DesignerLayout({
   readOnly?: boolean;
   /** A preview that cannot be read at phone width leaves only the notice and the way back. */
   previewOnPhone?: boolean;
+  /** The card takes the width left beside the inspector, sticky while it scrolls (print blocks). */
+  wideStage?: boolean;
 }) {
   const phone = useMediaQuery(PHONE);
   const { Link, extras } = useDesignerHost();
@@ -43,7 +46,7 @@ export function DesignerLayout({
     );
   }
   return (
-    <div className="dz-layout" data-testid="designer-layout">
+    <div className="dz-layout" data-testid="designer-layout" data-wide={wideStage || undefined}>
       <div className="dz-structure min-w-0" inert={readOnly} data-readonly={readOnly || undefined}>
         {structure}
       </div>

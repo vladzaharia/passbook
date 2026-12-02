@@ -1,0 +1,220 @@
+/* Pricing: feature table. */
+.tbl-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border-radius: var(--r-card);
+}
+.cmp-t,
+.tbl {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.cmp-t {
+  table-layout: fixed;
+  min-width: 760px;
+}
+.cmp-t th,
+.cmp-t td {
+  font-weight: inherit;
+  text-align: center;
+  padding: 0 6px;
+}
+.cmp-t thead th {
+  padding: 20px 6px 14px;
+  vertical-align: bottom;
+  border-top: 3px solid var(--pa);
+}
+.pt {
+  display: block;
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 6px;
+}
+.pn {
+  display: block;
+  font-weight: 700;
+  color: var(--strong);
+  font-size: 15px;
+}
+.c-lab,
+.cmp-t tr.r th {
+  width: 30%;
+  text-align: left;
+}
+.ah th {
+  padding: 0;
+  text-align: left;
+}
+.ah button {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px;
+  border-top: 1px solid var(--border-strong);
+  cursor: pointer;
+}
+.ah button:hover {
+  background: color-mix(in srgb, var(--strong) 4%, transparent);
+}
+.ah button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.ai {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  transform: rotate(-4deg);
+  transition: transform 0.35s var(--spring);
+}
+.ah button:hover .ai {
+  transform: rotate(-10deg) scale(1.06);
+}
+.an {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--strong);
+}
+.cnt {
+  color: var(--muted);
+  font-size: 14px;
+}
+.tg {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+  transition: transform 0.25s var(--spring);
+}
+.chev {
+  width: 18px;
+  height: 18px;
+}
+.ar[data-open="true"] .tg {
+  transform: rotate(180deg);
+}
+.ar[data-open="false"] tr.r {
+  display: none;
+}
+.cmp-t tr.r > * {
+  height: 52px;
+  border-top: 1px solid var(--border);
+  transition: background-color 0.15s;
+}
+.cmp-t tr.r:hover > * {
+  background: color-mix(in srgb, var(--strong) 4%, transparent);
+}
+.lab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px 12px;
+}
+.ri,
+.ri-w {
+  display: block;
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.lt {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--strong);
+}
+.v {
+  font-size: 14px;
+  color: var(--strong);
+}
+.ck {
+  width: 22px;
+  height: 22px;
+  color: var(--strong);
+  vertical-align: middle;
+}
+.no {
+  display: inline-block;
+  width: 12px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--border-strong);
+  vertical-align: middle;
+}
+.cmp-t .c2 {
+  background: color-mix(in srgb, var(--strong) 3%, transparent);
+}
+.cmp-rail {
+  display: none;
+}
+.rb {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 64px;
+  padding: 0 6px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1.5px var(--border);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  transition: transform 0.2s var(--spring);
+}
+.rb .pi {
+  width: 26px;
+  height: 26px;
+}
+.rb[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--pa);
+  color: var(--strong);
+}
+.rb:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .cmp-rail {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .cmp-t {
+    min-width: 0;
+  }
+  .cmp-t td.c0,
+  .cmp-t td.c1,
+  .cmp-t td.c2,
+  .cmp-t td.c3,
+  .cmp-t td.c4,
+  .cmp-t td.c5,
+  .cmp-t thead th {
+    display: none;
+  }
+  .cmp[data-sel="0"] .c0,
+  .cmp[data-sel="1"] .c1,
+  .cmp[data-sel="2"] .c2,
+  .cmp[data-sel="3"] .c3,
+  .cmp[data-sel="4"] .c4,
+  .cmp[data-sel="5"] .c5 {
+    display: table-cell !important;
+  }
+  .c-lab,
+  .cmp-t tr.r th {
+    width: 50%;
+  }
+}

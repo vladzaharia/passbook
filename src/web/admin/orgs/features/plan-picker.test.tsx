@@ -79,11 +79,11 @@ describe('PlanPicker', () => {
       'NFC tags',
     ]);
     expect(standard.getByText('Footer')).toBeVisible();
-    expect(standard.getByText('Powered by PassBook')).toBeVisible();
+    expect(standard.getByText('PassBook logo')).toBeVisible();
     // What a plan lacks is left out, not shown dashed.
     expect(tile('Stub').queryByText('Samsung')).toBeNull();
-    expect(tile('Stub').getByText('Issued with PassBook')).toBeVisible();
-    expect(tile('All Access').getByText('Footer').nextElementSibling).toHaveTextContent('None');
+    expect(tile('Stub').getByText('Powered by PassBook, with logo')).toBeVisible();
+    expect(tile('All Access').getByText('Footer').nextElementSibling).toHaveTextContent('Nothing');
     expect(tile('Unlimited').getAllByText('No limit').length).toBe(5);
     expect(
       tile('Unlimited')

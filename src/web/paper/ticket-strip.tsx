@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { PAPER_SPECS } from '../../passkit/template/paper.ts';
 import { paperBoxes } from '../../passkit/template/paper-geometry.ts';
+import { STRIP_TYPED_H } from '../../passkit/template/paper-geometry-sizes.ts';
 import {
   CodeMark,
   Credit,
@@ -69,7 +70,7 @@ export function TicketStrip({ p }: { p: TicketProps }) {
               {t.rows.length ? (
                 <div className="pp-st-line">{t.rows.map((r) => r.text).join(' · ')}</div>
               ) : null}
-              <Typed p={p} />
+              <Typed p={p} fit={{ size: ty.typed, height: STRIP_TYPED_H, tracking: 0.04 }} />
             </>
           ) : t.rows.length ? (
             <div className={t.stacked ? 'pp-st-rows pp-stk' : 'pp-st-rows'}>

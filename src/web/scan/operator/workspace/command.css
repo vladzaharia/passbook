@@ -4,7 +4,7 @@
   grid-template-columns: 352px minmax(0, 1fr);
   min-height: 0;
 }
-@media (min-width: 1280px) {
+@container op-app (min-width: 1280px) {
   .op-body {
     grid-template-columns: 360px minmax(0, 1fr);
   }
