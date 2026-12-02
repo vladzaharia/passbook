@@ -74,7 +74,7 @@ function brandRows(f: SetupFacts): Row[] {
       area: 'brand',
       fix: { action: 'fix_contrast' },
     });
-  const accent = b.accent.source === 'org' ? b.accent.value : null;
+  const accent = b.accent.source === 'org' || b.accent.source === 'brand' ? b.accent.value : null;
   if (accent) {
     const faint = (['light', 'dark'] as const).find(
       (t) => ratio(accent, THEME_COLOR[t]) < ACCENT_MIN,

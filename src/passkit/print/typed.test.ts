@@ -38,8 +38,15 @@ function typed(
   const texts = (slot?.drawn.items ?? []).filter(
     (i): i is Extract<SceneItem, { type: 'text' }> => i.type === 'text',
   );
-  const words = texts.map((t) => t.runs.map((r) => r.text).join(''));
-  return { label: words[0], rows: words.slice(1), texts };
+  const rowsAt: { y: number; words: string[] }[] = [];
+  for (const t of texts) {
+    const word = t.runs.map((r) => r.text).join('');
+    const line = rowsAt.find((l) => Math.abs(l.y - t.baseline) < 1e-6);
+    if (line) line.words.push(word);
+    else rowsAt.push({ y: t.baseline, words: [word] });
+  }
+  const words = rowsAt.map((l) => l.words.join(' '));
+  return { label: words[0], rows: words.slice(1), texts: texts.slice(1), lines: rowsAt.slice(1) };
 }
 
 describe('typed print code', () => {
@@ -58,14 +65,21 @@ describe('typed print code', () => {
     expect(typed('strip', 'atb', 120, 1).rows).toEqual(TWO);
   });
 
-  it('prints one row on half and page only when it fits at the slot size', () => {
+  it('prints one row of eight only when the box cannot take two rows', () => {
     const one = ['H6K3 4V5J W3T8 34MM 494V M3W5 9W3W WK9J'];
-    expect(typed('half', 'half', 100, 1).rows).toEqual(one);
-    expect(typed('page', 'a4', 120, 1).rows).toEqual(one);
-    // Eight groups at 10 pt need about 88 mm: a 72 mm column takes two rows at 10 pt.
-    const { rows, texts } = typed('page', 'a4', 72, 1);
-    expect(rows).toEqual(TWO);
-    for (const t of texts.slice(1)) expect(t.size).toBeCloseTo(10 * PT, 6);
+    expect(typed('half', 'half', 100, 1).rows).toEqual(TWO);
+    expect(typed('page', 'a4', 120, 1).rows).toEqual(TWO);
+    // Label, a gap and one row fit; a second row does not.
+    expect(typed('page', 'a4', 120, 1, 10, 9).rows).toEqual(one);
+  });
+
+  it('gaps the groups by one and a quarter characters, never justified', () => {
+    const { lines } = typed('card-landscape', 'cr80', 40, 2);
+    for (const l of lines.slice(0, 1)) expect(l.words).toHaveLength(4);
+    const { texts } = typed('card-landscape', 'cr80', 40, 2);
+    const [a, b] = texts;
+    const char = (a?.width ?? 0) / 4;
+    expect(((b?.x ?? 0) - ((a?.x ?? 0) + (a?.width ?? 0))) / char).toBeCloseTo(1.25, 1);
   });
 
   it('breaks after four groups on paper below 72 mm or when the slot asks for two lines', () => {
@@ -73,25 +87,28 @@ describe('typed print code', () => {
     expect(typed('page', 'a4', 100, 2).rows).toEqual(TWO);
   });
 
-  it('steps down to the typed floor, then breaks between groups, never mid-group or with an ellipsis', () => {
-    const { rows, texts } = typed('card-landscape', 'cr80', 16, 2, 10, 30);
-    expect(rows.join(' ')).toBe('H6K3 4V5J W3T8 34MM 494V M3W5 9W3W WK9J');
-    expect(rows.length).toBeGreaterThan(2);
+  it('steps down to the typed floor, then four rows of two groups, never ragged or with an ellipsis', () => {
+    const { rows, texts } = typed('card-landscape', 'cr80', 20, 2, 10, 30);
+    expect(rows).toEqual(['H6K3 4V5J', 'W3T8 34MM', '494V M3W5', '9W3W WK9J']);
     for (const r of rows) expect(r).not.toContain('…');
-    for (const t of texts.slice(1)) expect(t.size).toBeCloseTo(8 * PT, 6);
+    for (const t of texts) expect(t.size).toBeCloseTo(8 * PT, 6);
+  });
+
+  it('keeps the 4 x 2 block at the floor when nothing fits, for the design check to report', () => {
+    expect(typed('card-landscape', 'cr80', 12, 2, 10, 30).rows).toEqual(TWO);
   });
 
   it('never sets under the stock size, whatever the slot asks', () => {
     const { texts } = typed('card-landscape', 'cr80', 40, 2, 7);
-    for (const t of texts.slice(1)) expect(t.size).toBeCloseTo(8 * PT, 6);
+    for (const t of texts) expect(t.size).toBeCloseTo(8 * PT, 6);
   });
 
   it('is set in exact ink and centred in the slot', () => {
     const { texts } = typed('card-landscape', 'cr80', 40, 2);
-    for (const t of texts) {
-      expect(t.color).toBe(INK);
-      expect(t.x - 2).toBeCloseTo(2 + 40 - (t.x + t.width), 6);
-    }
+    for (const t of texts) expect(t.color).toBe(INK);
+    const row = texts.slice(0, 4);
+    const [first, last] = [row[0], row[3]];
+    expect((first?.x ?? 0) - 2).toBeCloseTo(2 + 40 - ((last?.x ?? 0) + (last?.width ?? 0)), 6);
   });
 
   it('prints the whole code, whatever its length', () => {
@@ -104,7 +121,7 @@ describe('typed print code', () => {
     const rows = items.flatMap((i) =>
       i.type === 'text' ? [i.runs.map((r) => r.text).join('')] : [],
     );
-    expect(rows.slice(1)).toEqual(['AB12 CD']);
+    expect(rows.slice(1)).toEqual(['AB12', 'CD']);
     expect(CODE).toHaveLength(32);
   });
 });

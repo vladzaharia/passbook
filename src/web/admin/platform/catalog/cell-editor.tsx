@@ -42,11 +42,7 @@ export function CellEditor({
   handle: MutableRefObject<EditorHandle | null>;
   onDirty: (dirty: boolean) => void;
 }) {
-  // The draft cannot write "No limit", so a cell that has it starts with an empty number to replace.
-  const [initial] = useState(() => ({
-    ...draftOf(row.key, seed(row, cell.value)),
-    unlimited: false,
-  }));
+  const [initial] = useState(() => draftOf(row.key, seed(row, cell.value)));
   const [draft, setDraft] = useState(initial);
   const [error, setError] = useState<string | undefined>();
   const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
@@ -58,7 +54,6 @@ export function CellEditor({
   const commit = (): boolean => {
     const result = valueFromDraft(row.key, draft);
     if ('error' in result) setError(result.error);
-    else if (result.value === null) setError('Enter a whole number, 0 or more.');
     else {
       onCommit(result.value);
       return true;
@@ -85,7 +80,6 @@ export function CellEditor({
         featureKey={row.key}
         draft={draft}
         error={error}
-        allowUnlimited={false}
         onChange={(next) => {
           setError(undefined);
           setDraft(next);

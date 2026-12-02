@@ -6,12 +6,8 @@ import { readGoogleSecret } from './credential-system-save.ts';
 import { setManagedDeps } from './google-managed-deps.ts';
 import { type ManagedKit, managedKit } from './google-managed-kit-fixtures.ts';
 import { requestManagedIssuer } from './google-managed-service.ts';
-import {
-  completeManualIssuer,
-  latestManagedRun,
-  runManagedIssuer,
-  startManagedIssuer,
-} from './issuer-provision.ts';
+import { completeManualIssuer } from './issuer-complete.ts';
+import { latestManagedRun, runManagedIssuer, startManagedIssuer } from './issuer-provision.ts';
 import { activeOrgGoogle } from './repo-google-managed.ts';
 
 let m: ManagedKit;

@@ -13,7 +13,6 @@ vi.mock('@/generated/print-designs.ts', async (original) => ({
 
 import { ALTERNATE, SIGNATURE } from '@/passkit/print/layout-fixtures.ts';
 import { addSwitchShows, designById } from './print-add-rule.ts';
-import { PrintBack } from './print-back.tsx';
 import { PrintColours } from './print-colours.tsx';
 import { PrintDesignPicker } from './print-designs.tsx';
 import { printLook } from './print-look.ts';
@@ -93,7 +92,7 @@ describe('slot editor', () => {
   });
 });
 
-describe('colours and back', () => {
+describe('colours', () => {
   it('disables brand without brand colours and starts custom from the pass', async () => {
     const onPick = vi.fn();
     render(<PrintColours palette="pass" look={look} hasBrand={false} onPick={onPick} />);
@@ -102,22 +101,6 @@ describe('colours and back', () => {
     expect(onPick).toHaveBeenCalledWith(
       expect.objectContaining({ bg: look.colours.pass.bg, fg: look.colours.pass.fg }),
     );
-  });
-
-  it('adds a block and stops at six', async () => {
-    const onChange = vi.fn();
-    const six = Array.from({ length: 6 }, () => ({ text: 'x' }));
-    const { rerender } = render(<PrintBack blocks={[]} onChange={onChange} />);
-    await userEvent
-      .setup()
-      .click(screen.getAllByRole('button', { name: /Add block/ })[0] as HTMLElement);
-    expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByLabelText(/Text/)).toHaveValue('');
-    await userEvent.setup().type(screen.getByLabelText(/Text/), 'Hello');
-    await userEvent.setup().tab();
-    expect(onChange).toHaveBeenLastCalledWith([{ text: 'Hello' }]);
-    rerender(<PrintBack blocks={six} onChange={onChange} />);
-    for (const b of screen.getAllByRole('button', { name: /Add block/ })) expect(b).toBeDisabled();
   });
 });
 

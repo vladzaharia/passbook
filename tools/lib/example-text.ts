@@ -69,6 +69,8 @@ export function familyOf(op: string): Family {
  */
 export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
   scan: {
+    // contracts/native-shell.ts: a crash's code, never prose.
+    'report.detail': ['EXC_BAD_ACCESS SIGSEGV'],
     'event.note': [
       'Doors open 30 minutes early for members.',
       'Youth league night: no outside shoes past the mat line.',
@@ -156,6 +158,15 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
       'Insurance claim after a fall on 12 November.',
     ],
     note: ['Pilot pricing through March.', 'Two extra scanners for the league season.'],
+    // print-designs: the baseline blocks a design ships in each region.
+    text: [
+      'Northwind Climbing',
+      'Show this code at the desk.',
+      'Keep this stub for re-entry.',
+      'Valid for one visit.',
+      'Cut along the line.',
+      'Questions? Ask at the front desk.',
+    ],
     // Pausing Polaris ID changes, and the ledger's reason for a call.
     reason: ['Unexpected role changes in Polaris ID.'],
     // shared/copy/pass-setup.ts: the setup checks.

@@ -58,9 +58,9 @@ export async function readConfiguredWalletProviderCredentials(
   )
     throw new ValidationError();
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
-  const row = await findAccountWithCredentialKeyset(ctx.env.DB, parsed.data);
+  const row = await findAccountWithCredentialKeyset(ctx.env.DB, parsed.data, pinned.accountId);
   if (!row) {
-    const existing = await findAccount(ctx.env.DB, parsed.data);
+    const existing = await findAccount(ctx.env.DB, parsed.data, pinned.accountId);
     if (existing) throw corrupt();
     return null;
   }
@@ -74,8 +74,15 @@ export async function readConfiguredWalletProviderCredentials(
   ) {
     return null;
   }
-  // The one enrolment gate (provider-policy.ts): a new-model row issues only while On and not held.
-  if (!walletEnrolmentIssues(row)) {
+  // The one enrolment gate (provider-policy.ts): a new-model row issues only while On and not held. A brand
+  // enrolment also needs the org's, so a disabled org enrolment is never masked by an enabled brand one.
+  if (
+    !walletEnrolmentIssues(row) ||
+    (row.brand_id &&
+      !walletEnrolmentIssues(
+        await findEnrolmentGateRow(ctx.env.DB, row.provider, row.org_id, row.mode, null),
+      ))
+  ) {
     return null;
   }
   // A probe is a provider call: an org whose plan lacks the wallet gets none.
@@ -110,10 +117,10 @@ export async function readGoogleCallbackVerification(
   )
     throw new ValidationError();
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
-  const row = await findAccountWithCredentialKeyset(ctx.env.DB, scope);
+  const row = await findAccountWithCredentialKeyset(ctx.env.DB, scope, pinned.accountId);
   if (!row) {
     // An account whose retained identities do not match this keyset is unavailable, not unknown.
-    const existing = await findAccount(ctx.env.DB, scope);
+    const existing = await findAccount(ctx.env.DB, scope, pinned.accountId);
     if (existing) throw corrupt();
     return null;
   }
@@ -205,7 +212,7 @@ export async function readSamsungPromotedRefreshCredentials(
   if (
     row &&
     (!walletEnrolmentIssues(
-      await findEnrolmentGateRow(ctx.env.DB, 'samsung', pinned.orgId, pinned.mode),
+      await findEnrolmentGateRow(ctx.env.DB, 'samsung', pinned.orgId, pinned.mode, null),
     ) ||
       !(await walletEntitled(ctx.env.DB, 'samsung', pinned.orgId)))
   ) {

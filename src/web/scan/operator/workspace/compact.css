@@ -1,0 +1,183 @@
+/*
+ * The compact tier: 640 to 1023 px of the Console's own width. One pane at a time, the list or the
+ * record laid over its tabs and panel. The field and its ready line are row 1 of the body and the
+ * record never covers them. Loaded after record-pane.css and workspace.css.
+ */
+.op-chip-short {
+  display: none;
+}
+@container op-app (max-width: 1023px) {
+  .op-close {
+    display: none;
+  }
+  /* Rows: field zone, tabs (or the roll-call head), the list. The list pane is a subgrid over them. */
+  .op-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .op-list-pane {
+    display: grid;
+    grid-area: 1 / 1 / -1 / 2;
+    grid-template-rows: subgrid;
+    border-inline-end: 0;
+  }
+  .op-list-pane > .op-command {
+    grid-row: 1;
+  }
+  .op-list-pane > :is(.op-tabs, .op-tabs-row) {
+    grid-row: 2;
+  }
+  .op-list-pane > .op-panel {
+    grid-row: 3;
+  }
+  /* In front is the record's turn: rows 2 and 3 only, so row 1 stays live. */
+  .op-record-pane {
+    grid-area: 2 / 1 / -1 / 2;
+    z-index: 5;
+    padding: 12px 16px 24px;
+    background: var(--op-page);
+    transform: translateX(100%);
+    visibility: hidden;
+  }
+  .op-app[data-record="open"] .op-record-pane {
+    transform: none;
+    visibility: visible;
+  }
+  /* Keyboard short: less than 300 px above the keyboard. A record whose text form has focus takes row 1 too. */
+  .op-app[data-kb="short"][data-record="open"] .op-record-pane:has(:is(input, textarea):focus) {
+    grid-row-start: 1;
+  }
+  .op-app:not([data-record="open"]) .op-idle {
+    display: none;
+  }
+  .op-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    margin-bottom: 8px;
+    padding: 0 12px 0 8px;
+    border: 1px solid var(--pk-border-strong);
+    border-radius: 8px;
+    background: var(--op-raised);
+    color: var(--pk-text-strong);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .op-app[data-input="touch"] .op-back {
+    height: var(--op-hit);
+  }
+  .op-back svg {
+    width: 18px;
+    height: 18px;
+  }
+  /* The buddy takes the Back row's far end; the status bar clips its left side, not the Shortcuts key. */
+  .op-app[data-input="keys"] .op-buddy[data-at="start"] {
+    left: auto;
+    right: var(--wl-buddy-inset, 12px);
+  }
+  .op-status-left {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .op-status-keys {
+    flex: none;
+  }
+  .op-org-sub,
+  .op-chip-sub {
+    display: none;
+  }
+  /* The state chip says Open; the full words stay for a screen reader. */
+  .op-chip-short {
+    display: inline;
+  }
+  .op-chip-full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* Without subgrid (Chrome and Edge 111 to 116): row 1 is the field zone's measured height, so the record starts under it. */
+@supports not (grid-template-rows: subgrid) {
+  @container op-app (max-width: 1023px) {
+    .op-body {
+      grid-template-rows: var(--op-cmd-h, auto) auto minmax(0, 1fr);
+    }
+    .op-list-pane {
+      grid-template-rows: auto auto minmax(0, 1fr);
+    }
+  }
+}
+
+/* Keys, a card under 620 px: the actions are icons and keycaps, as on the card itself under 560. */
+@container op-app (max-width: 651px) {
+  .op-app[data-input="keys"] .op-actions > button:not([data-primary]) .op-act-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .op-app[data-input="keys"] .op-actions > button:not([data-primary]) {
+    padding-inline: 10px;
+  }
+}
+
+/* Touch: two columns from a 600 px card (608 px at 640 wide); keys has this on the card itself. */
+@container op-app (min-width: 632px) and (max-width: 1023px) {
+  .op-app[data-input="touch"] .op-rec-body[data-cols="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .op-app[data-input="touch"] .op-rec-body[data-cols="2"] .op-col + .op-col {
+    border-inline-start: 1px solid var(--op-line);
+    border-top: 0;
+  }
+}
+
+/* Motion: the record slides in 200 ms and out 160 ms; reduced motion fades it. The list never moves. */
+@media (prefers-reduced-motion: no-preference) {
+  @container op-app (max-width: 1023px) {
+    .op-record-pane {
+      transition:
+        transform 160ms var(--pk-ease-exit, ease-in),
+        visibility 0s linear 160ms;
+    }
+    .op-app[data-record="open"] .op-record-pane {
+      transition:
+        transform 200ms var(--pk-ease-enter, ease-out),
+        visibility 0s;
+    }
+  }
+  .op-record,
+  .op-idle {
+    animation: op-swap 160ms var(--pk-ease-enter, ease-out) backwards;
+  }
+  @keyframes op-swap {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @container op-app (max-width: 1023px) {
+    .op-record-pane {
+      opacity: 0;
+      transform: none;
+      transition:
+        opacity 120ms linear,
+        visibility 0s linear 120ms;
+    }
+    .op-app[data-record="open"] .op-record-pane {
+      opacity: 1;
+      transition:
+        opacity 120ms linear,
+        visibility 0s;
+    }
+  }
+}

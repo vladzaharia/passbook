@@ -1,4 +1,4 @@
-import type { Amr, Role, SessionAuth, SessionStore } from '../../platform/auth.ts';
+import type { Amr, Role, SessionAuth, SessionClient, SessionStore } from '../../platform/auth.ts';
 import { type Clock, systemClock } from '../../platform/clock.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { sha256Hex } from '../../platform/ids.ts';
@@ -19,8 +19,7 @@ export interface SessionLifetime {
   touchEveryMs: number;
 }
 
-/** Where a session was made: the browser, or the native staff app (shared devices, short limits). */
-export type SessionClient = 'web' | 'app';
+export type { SessionClient };
 
 const APP_IDLE_MS = 30 * MINUTE;
 const APP_ABSOLUTE_MS = 12 * HOUR;
@@ -164,6 +163,7 @@ export async function resolveSessionByHash(
     roles,
     csrfSecret: row.csrf_secret,
     amr: row.amr,
+    client: row.client,
     consoleUntil: row.console_until,
     authTime: row.auth_time,
     mode: 'live',

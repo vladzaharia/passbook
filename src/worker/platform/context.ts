@@ -1,4 +1,5 @@
 import { createMiddleware } from 'hono/factory';
+import { scopeAppSessions } from './app-session-scope.ts';
 import type { AuthContext, AuthStores } from './auth.ts';
 import { type Clock, systemClock } from './clock.ts';
 import type { AppEnv } from './env.ts';
@@ -66,7 +67,8 @@ export function requestContext(options: ContextOptions) {
       c.env = timing.wrapEnv(c.env);
       c.set('timing', timing);
     }
-    c.set('stores', typeof options.stores === 'function' ? options.stores(c.env) : options.stores);
+    const stores = typeof options.stores === 'function' ? options.stores(c.env) : options.stores;
+    c.set('stores', scopeAppSessions(c, stores));
     const base = { requestId, build: c.env.CF_VERSION?.id };
     c.set('log', options.logger ? options.logger(base) : createLogger(base));
     c.header('x-request-id', requestId);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { layoutScene } from '../layout.ts';
+import { golden } from '../layout-data-fixtures.ts';
 import { EXTRAS, inputFor } from '../layout-fixtures.ts';
 import type { SceneItem } from '../scene.ts';
 import { Block } from './schema.ts';
@@ -64,9 +65,10 @@ describe('golden', () => {
   it('draws logo on the regions fixture, on card and half, in both pens', async () => {
     for (const size of ['cr80', 'half'] as const)
       for (const ink of ['colour', 'mono'] as const)
-        await expect(
-          JSON.stringify(draw([logo('lg', 's')], { ink }, size).scene, null, 1),
-        ).toMatchFileSnapshot(`../__golden__/blocks-kinds-3-${size}-${ink}.json`);
+        await golden(
+          `../../__golden__/blocks-kinds-3-${size}-${ink}`,
+          draw([logo('lg', 's')], { ink }, size),
+        );
   });
 });
 
@@ -115,12 +117,9 @@ describe('image', () => {
   it('draws on the regions fixture, on card and half, in both pens', async () => {
     for (const size of ['cr80', 'half'] as const)
       for (const ink of ['colour', 'mono'] as const)
-        await expect(
-          JSON.stringify(
-            draw([img('m', { height: 's' })], { images: art, ink }, size).scene,
-            null,
-            1,
-          ),
-        ).toMatchFileSnapshot(`../__golden__/blocks-kinds-4-${size}-${ink}.json`);
+        await golden(
+          `../../__golden__/blocks-kinds-4-${size}-${ink}`,
+          draw([img('m', { height: 's' })], { images: art, ink }, size),
+        );
   });
 });

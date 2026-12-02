@@ -184,7 +184,7 @@ export async function publishPass(
       await onChannelsMaybeChanged(ctx, result.pass, snapshotState.original?.templateVersion);
       await indexKioskLookup(ctx, result.pass, {
         inputs: prepared.artifact.template.manifest.inputs,
-        before: snapshotState.original,
+        stored: snapshot.reads.lookupKeys,
       });
       // Every path that moves a guest window (update, import, bulk change, sync) ends here. A window input may
       // not show on the pass file, so this does not wait for that file to change.

@@ -281,7 +281,7 @@ const handleCases = [
     scope: a[3],
     subjectId: a[4],
     handle,
-    subjectKey: sha(Buffer.of(1), Buffer.from(handle, 'hex')).subarray(0, 16).toString('hex'),
+    subjectLookup: sha(Buffer.of(1), Buffer.from(handle, 'hex')).subarray(0, 16).toString('hex'),
   };
 });
 
