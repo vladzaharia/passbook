@@ -108,7 +108,7 @@ async function settleDoor(page: Page, features: string[]) {
     template.versions[0].version,
   );
   const codes: string[] = [];
-  for (const n of [1, 2, 3, 4, 5, 6]) {
+  for (const n of [1, 2, 3, 4, 5, 6, 7]) {
     const memberId = uid(`SETTLE${n}`).toUpperCase();
     codes.push(memberId);
     await createPass(api, orgId, {
@@ -145,7 +145,7 @@ test('an app listing scanSettle: duplicate is dropped, parked reads are answered
     await expect
       .poll(async () => (await sentOps(page)).find((m) => m.id === 'dup' && m.op !== 'scanAck'))
       .toMatchObject({ op: 'dropped', reason: 'duplicate' });
-    // Hold the server check, so reads sent meanwhile park behind it whatever the page's speed.
+    // Hold the server checks, so reads sent meanwhile stay behind them whatever the page's speed.
     let release = () => {};
     let held = new Promise<void>((resolve) => {
       release = resolve;
@@ -167,15 +167,18 @@ test('an app listing scanSettle: duplicate is dropped, parked reads are answered
     await expect
       .poll(async () => (await sentOps(page)).some((m) => m.id === 'c' && m.op === 'scanAck'))
       .toBe(true);
+    // a goes out as the second request, b parks, x replaces b in the parked slot.
     await nativeScan(page, [
       ['a', codes[2] as string],
       ['b', codes[3] as string],
+      ['x', codes[6] as string],
     ]);
-    await terminal('a').toMatchObject({ op: 'dropped', reason: 'replaced' });
+    await terminal('b').toMatchObject({ op: 'dropped', reason: 'replaced' });
     release();
     await terminal('c').toMatchObject({ op: 'result', outcome: 'accepted' });
-    await terminal('b').toMatchObject({ op: 'result', outcome: 'accepted' });
-    // One parked read behind a held check: both are answered with their own result.
+    await terminal('a').toMatchObject({ op: 'result', outcome: 'accepted' });
+    await terminal('x').toMatchObject({ op: 'result', outcome: 'accepted' });
+    // One read behind a held check: both are answered with their own result.
     held = new Promise<void>((resolve) => {
       release = resolve;
     });
@@ -193,7 +196,7 @@ test('an app listing scanSettle: duplicate is dropped, parked reads are answered
     await terminal('e').toMatchObject({ op: 'result', outcome: 'accepted' });
     const sent = await sentOps(page);
     expect(sent.some((m) => m.op === 'haptic' && m.version === 2)).toBe(true);
-    for (const id of ['first', 'dup', 'c', 'a', 'b', 'd', 'e']) {
+    for (const id of ['first', 'dup', 'c', 'a', 'b', 'x', 'd', 'e']) {
       const terminals = sent.filter(
         (m) => m.id === id && (m.op === 'result' || m.op === 'dropped'),
       );

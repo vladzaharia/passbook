@@ -146,6 +146,19 @@ describe('native settle through the runtime', () => {
     ]);
   });
 
+  it('a read sent as the second request is tracked and answered when it shows', () => {
+    const h = harness();
+    h.publish(checking(1));
+    const piped = (s: ScanState) => ({ ...s, pipe: { input: inp(2), key: 'i-n2' } }) as ScanState;
+    h.onRead(() => piped(checking(1)));
+    h.scan('n2');
+    expect(ops()).toEqual([]);
+    h.publish(piped(verdict(1)));
+    expect(ops()).toEqual([]);
+    h.publish(verdict(2));
+    expect(ops()).toEqual([{ version: 2, op: 'result', id: 'n2', outcome: 'accepted' }]);
+  });
+
   it('a read that left the next slot unpromoted is dropped as replaced', () => {
     const h = harness();
     h.onRead(() => checking(1, 2));

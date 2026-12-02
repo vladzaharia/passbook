@@ -938,7 +938,7 @@ describe('developer sandboxes in admin lists', () => {
 describe('scope switcher with a personal organization', () => {
   const personal = () => membershipFixture('p1', { orgName: 'Personal', personal: true });
 
-  it('lists Platform, Personal, a separator, then Organizations', async () => {
+  it('lists Platform, Personal, a rule, then Organizations', async () => {
     const user = userEvent.setup();
     await renderApp('/admin/platform/users', {
       session: 'admin',
@@ -948,12 +948,14 @@ describe('scope switcher with a personal organization', () => {
     await user.click(await screen.findByRole('combobox', { name: 'Scope: Platform' }));
     const list = await screen.findByRole('listbox');
     const parts = [
-      ...list.querySelectorAll('[role=option], [role=separator], [cmdk-group-heading]'),
+      ...list.querySelectorAll('[role=option], [data-picker-rule], [cmdk-group-heading]'),
     ];
-    expect(parts.map((el) => el.getAttribute('role') ?? el.textContent)).toEqual([
+    const partOf = (el: Element) =>
+      el.hasAttribute('data-picker-rule') ? 'rule' : (el.getAttribute('role') ?? el.textContent);
+    expect(parts.map(partOf)).toEqual([
       'option',
       'option',
-      'separator',
+      'rule',
       'Organizations',
       'option',
       'option',
