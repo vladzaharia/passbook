@@ -3,6 +3,7 @@ import { CATALOG_V1 } from '../../catalog/v1.ts';
 import {
   COST_MODEL_DEFAULT as C,
   QUOTE_GUIDE_DEFAULT as G,
+  QuoteGuideSchema,
   type QuoteInput,
   QuoteInputSchema,
 } from '../../contracts/quotes.ts';
@@ -150,15 +151,16 @@ describe('list equivalent and suggested', () => {
     }
   });
 
-  it('rates an annual quote at the annual price ÷ 12, with no discount class', () => {
-    const month = run({ customer: { ...input.customer, discountClass: true } });
-    const year = run({
-      customer: { ...input.customer, discountClass: true },
-      terms: { ...input.terms, billing: 'annual' },
-    });
-    expect(month.listEquivalent?.totalMinor).toBeLessThan(60_800);
-    // $3,490 ÷ 12 + $290 ÷ 12 + $2,000 + $300.
-    expect(year.listEquivalent?.totalMinor).toBeGreaterThan(month.listEquivalent?.totalMinor ?? 0);
+  it('rates an annual quote at the annual price ÷ 12, with or without the discount class', () => {
+    const rate = (discountClass: boolean, billing: 'annual' | 'monthly') =>
+      run({
+        customer: { ...input.customer, discountClass },
+        terms: { ...input.terms, billing },
+      }).listEquivalent?.totalMinor;
+    // $3,490 ÷ 12 + $290 ÷ 12, rounded, + $200 live + $30 emails; the class never applies to annual.
+    expect(rate(true, 'annual')).toBe(54_500);
+    expect(rate(false, 'annual')).toBe(54_500);
+    expect(rate(true, 'monthly')).toBe(51_350);
   });
 
   it('takes the cheapest feature add-on whose requirements are met', () => {
@@ -245,19 +247,34 @@ describe('rates and allowances', () => {
   });
 });
 
-describe('the §5a.4 mockup', () => {
-  it('costs live at the full peak and reproduces its rates and allowances', () => {
-    const f = run({
+describe('the §5a.4 mockup input', () => {
+  const mock = (billing: 'annual' | 'monthly') =>
+    run({
       volumes: {
-        ...input.volumes,
         livePeak: 180_000,
-        peakMonths: 3,
+        peakMonths: 4,
         issuedPerMonth: 900_000,
         emailsPerMonth: 1_500_000,
+        scanners: 300,
+        doorStaff: 400,
+        teamMembers: 120,
+        developerSeats: 12,
+        orgs: 6,
+        webAddresses: 3,
+        managedIds: 6,
+        apiPeakPerMinute: 2_400,
       },
+      features: { ...input.features, uptimePct: '99.9', teamSync: true, namedContact: true },
+      terms: { termMonths: 12, billing, netDays: 30 },
     });
-    expect(f.cost.lines[0]).toEqual({ line: 'live_passes', minor: 3132 });
-    expect(f.cost.lines.at(-1)).toEqual({ line: 'payment', minor: 500 });
+
+  it('prices the catalog, not the mockup placeholders', () => {
+    const f = mock('annual');
+    expect(f.listEquivalent?.plan).toBe('premium');
+    expect(f.listEquivalent?.totalMinor).toBe(636_750);
+    expect(f.suggestedMinor).toBe(648_075);
+    expect(f.cost.lines.map((l) => l.minor)).toEqual([3132, 52_500, 1200, 16_000, 42]);
+    expect(f.marginPct.quoted).toBe(88.8);
     expect(f.allowances).toEqual({
       live_passes: 220_000,
       passes_issued: 1_080_000,
@@ -268,6 +285,57 @@ describe('the §5a.4 mockup', () => {
       passes_issued: { per: 100, minor: 20 },
       emails: { per: 1000, minor: 117 },
     });
+    expect(mock('monthly').suggestedMinor).toBe(665_850);
+  });
+});
+
+describe('band monotonicity on any guide', () => {
+  it('never falls even when a factor drops steeply', () => {
+    const g = {
+      ...G,
+      bands: [
+        { belowMinor: 1_000_000, factor: 1 },
+        { belowMinor: 1_100_000, factor: 0.5 },
+        { belowMinor: null, factor: 0.5 },
+      ],
+    };
+    expect(bandedValue(g, 1_099_999)).toBe(1_000_000);
+    expect(bandedValue(g, 1_150_000)).toBe(1_000_000);
+    let last = 0;
+    for (let list = 0; list <= 3_000_000; list += 991) {
+      const v = bandedValue(g, list);
+      expect(v, `list ${list}`).toBeGreaterThanOrEqual(last);
+      last = v;
+    }
+  });
+});
+
+describe('quote guide schema', () => {
+  it('refuses a 100% floor margin, bands that do not ascend, and a refusal margin above the floor', () => {
+    const ok = (g: unknown) => QuoteGuideSchema.safeParse(g).success;
+    expect(ok(G)).toBe(true);
+    expect(ok({ ...G, floorMarginPct: 100 })).toBe(false);
+    expect(
+      ok({
+        ...G,
+        bands: [
+          { belowMinor: 2000, factor: 1 },
+          { belowMinor: 1000, factor: 1 },
+          { belowMinor: null, factor: 1 },
+        ],
+      }),
+    ).toBe(false);
+    expect(ok({ ...G, bands: [{ belowMinor: 1000, factor: 1 }] })).toBe(false);
+    expect(
+      ok({
+        ...G,
+        bands: [
+          { belowMinor: null, factor: 1 },
+          { belowMinor: null, factor: 1 },
+        ],
+      }),
+    ).toBe(false);
+    expect(ok({ ...G, minMarginPct: 71 })).toBe(false);
   });
 });
 

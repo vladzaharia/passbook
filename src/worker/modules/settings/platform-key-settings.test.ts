@@ -189,6 +189,16 @@ describe('relocated routes refuse the wrong session', () => {
     }
   });
 
+  it('ask the legacy settings route for a step-up on the quote guide, and pass a fresh session', async () => {
+    const old = await session({ roles: ['admin', 'user'], stale: true });
+    const fresh = await session({ roles: ['admin', 'user'] });
+    const values = { 'billing.quoteGuide': { floorMarginPct: 70 } };
+    const stale = await call('/settings', old, 'PUT', { scope: 'platform', values });
+    expect([stale.status, await code(stale)]).toEqual([403, 'STEP_UP_REQUIRED']);
+    const ok = await call('/settings', fresh, 'PUT', { scope: 'platform', values });
+    expect(ok.status).not.toBe(403);
+  });
+
   it('refuse break-glass on revoke-certificate: Polaris ID only', async () => {
     const glass = await session({ roles: ['admin', 'user'], amr: 'breakglass' });
     const res = await call('/identities/wi-1/revoke-certificate', glass, 'POST', {

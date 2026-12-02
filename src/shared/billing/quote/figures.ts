@@ -23,17 +23,19 @@ const perMeter = <T>(f: (m: QuoteMeter) => T) =>
   Object.fromEntries(METERS.map((m) => [m, f(m)])) as Record<QuoteMeter, T>;
 
 /**
- * The value of a monthly list equivalent: its band's factor, but never under the band's lower boundary at the
- * factor below, so the value does not fall as the list rises past a boundary.
+ * The value of a monthly list equivalent: its band's factor, but never under any lower boundary at the factor of
+ * the band below it, so the value does not fall as the list rises, whatever the factors.
  */
 export function bandedValue(g: QuoteGuide, listMinor: number): number {
   const i = g.bands.findIndex((b) => b.belowMinor === null || listMinor < b.belowMinor);
-  const at = i < 0 ? g.bands.length - 1 : i;
-  const own = Math.round(listMinor * (g.bands[at]?.factor ?? 1));
-  const below = g.bands[at - 1];
-  return below?.belowMinor == null
-    ? own
-    : Math.max(own, Math.round(below.belowMinor * below.factor));
+  const own = Math.round(listMinor * (g.bands[i < 0 ? g.bands.length - 1 : i]?.factor ?? 1));
+  return g.bands.reduce(
+    (best, b) =>
+      b.belowMinor !== null && b.belowMinor <= listMinor
+        ? Math.max(best, Math.round(b.belowMinor * b.factor))
+        : best,
+    own,
+  );
 }
 
 export function quoteFigures(

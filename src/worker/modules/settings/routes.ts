@@ -27,7 +27,7 @@ import { requireTenantSession, tenantAuthorityOf } from '../passes/http.ts';
 import { walletProviderEnabled } from '../wallet-providers/provider-policy.ts';
 import { orgIdOfScope } from './registry.ts';
 import { listSettings, settingsImpact, settingsRevision, updateSettings } from './service.ts';
-import { changesSignIn } from './sign-in-settings.ts';
+import { changesQuoteGuide, changesSignIn } from './sign-in-settings.ts';
 
 export const ScopedSettingsListSchema = SettingsListSchema.extend({
   oidc: SettingsListSchema.shape.oidc.optional(),
@@ -56,7 +56,9 @@ settingsRoutes.put(
   '/',
   requireStepUp(STEP_UP_SECONDS, async (c) => {
     const { scope, values } = await peekBody(c);
-    return scope === 'platform' ? changesSignIn(values) : changesApprovalPin(values);
+    return scope === 'platform'
+      ? changesSignIn(values) || changesQuoteGuide(values)
+      : changesApprovalPin(values);
   }),
   // A key never sets the approval PIN mode: the person who owns the org does, with a fresh sign-in (D29).
   async (c, next) => {
