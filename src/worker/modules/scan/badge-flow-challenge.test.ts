@@ -65,14 +65,26 @@ describe('sign-in challenge', () => {
     expect((await f.bound(d)).staff_id).toBeNull();
   });
 
-  // DEFECT: the PIN is checked and counted before the challenge is found dead (staff-badge-sign-in.ts signInWithBadgePin).
-  it.fails('answers a wrong PIN on an expired challenge as an invalid challenge and counts no miss', async () => {
+  it('answers a wrong PIN on an expired challenge as an invalid challenge and counts no miss', async () => {
     const { d, challenge, staffId } = await asked();
     f.kit.clock.advance(BADGE_LIMITS.challengeMs + 1);
     const res = await f.badgePin(d, challenge, '000000');
     const misses = await f.countOf('counters', 'key LIKE ?', [`scan:bpin%${staffId}`]);
     expect(await res.json()).toMatchObject({ code: 'BADGE_CHALLENGE_INVALID' });
     expect(misses).toBe(0);
+  });
+
+  it('is dead after three PIN tries, a right one included', async () => {
+    const { d, challenge } = await asked();
+    for (let i = 0; i < 3; i++) expect((await f.badgePin(d, challenge, '000000')).status).toBe(400);
+    await invalid(await f.badgePin(d, challenge, PIN));
+    expect((await f.bound(d)).staff_id).toBeNull();
+  });
+
+  it('still takes a right PIN on the third try', async () => {
+    const { d, challenge } = await asked();
+    for (let i = 0; i < 2; i++) await f.badgePin(d, challenge, '000000');
+    expect((await f.badgePin(d, challenge, PIN)).status).toBe(200);
   });
 
   it('is refused on another device and still works on its own', async () => {

@@ -12,7 +12,11 @@ import type { ScanActor } from './actor.ts';
 import { type BadgeCommit, badgeCommitGrant } from './badge-commit.ts';
 import { credentialLevel } from './badge-level.ts';
 import { resolveBadgeRead } from './badge-resolve.ts';
-import { consumeBadgeChallenge, peekBadgeChallenge } from './repo-badge-challenges.ts';
+import {
+  consumeBadgeChallenge,
+  peekBadgeChallenge,
+  takeBadgeChallengeTry,
+} from './repo-badge-challenges.ts';
 import { fenceOfBadge } from './repo-badge-fence.ts';
 import { readBadgePolicy } from './repo-badge-policy-read.ts';
 import { scannerEpochsOf } from './repo-device.ts';
@@ -119,8 +123,11 @@ export async function stepUp(
   const high: AssuranceLevel = 'high';
 
   if ('challenge' in input) {
-    const row = await peekBadgeChallenge(ctx.env.DB, actor.orgId, scanner.id, input.challenge);
+    const now = ctx.clock.now();
+    const row = await peekBadgeChallenge(ctx.env.DB, actor.orgId, scanner.id, input.challenge, now);
     if (row?.purpose !== 'step_up' || row.staffId !== staffId || !row.badgeId)
+      throw challengeInvalid();
+    if (!(await takeBadgeChallengeTry(ctx.env.DB, actor.orgId, scanner.id, row.id, now)))
       throw challengeInvalid();
     await verifyBadgePin(ctx, subject, input.pin);
     const taken = await consumeBadgeChallenge(ctx.env.DB, actor.orgId, {

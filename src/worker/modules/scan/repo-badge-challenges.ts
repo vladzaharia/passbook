@@ -175,19 +175,47 @@ export async function listOpenBadgeChallenges(
 }
 
 /**
- * A challenge's row for the device it was made for, without taking it: the PIN step does not know whose
- * challenge it is, and `consumeBadgeChallenge` needs the person to match. Null for any other device.
+ * A live challenge's row for the device it was made for, without taking it: the PIN step does not know
+ * whose challenge it is, and `consumeBadgeChallenge` needs the person to match. Null for any other
+ * device and for one that is used or expired, so a dead challenge never reaches the PIN.
  */
 export async function peekBadgeChallenge(
   db: D1Database,
   orgId: string,
   scannerId: string,
   id: string,
+  now: number,
 ): Promise<BadgeChallengeRow | null> {
   const row = await first<Raw>(
     db,
-    `SELECT ${COLUMNS} FROM scan_badge_challenges WHERE id = ? AND org_id = ? AND scanner_id = ?`,
-    [id, orgId, scannerId],
+    `SELECT ${COLUMNS} FROM scan_badge_challenges
+     WHERE id = ? AND org_id = ? AND scanner_id = ? AND consumed_at IS NULL AND expires_at > ?`,
+    [id, orgId, scannerId, now],
   );
   return row ? toRow(row) : null;
+}
+
+/** PIN tries one challenge allows, a right one included; the next is a dead challenge. */
+export const CHALLENGE_PIN_TRIES = 3;
+
+/**
+ * Counts one PIN try on a live challenge, before the PIN is looked at. False once the tries are
+ * spent, the challenge is used or expired, or it is not this device's.
+ */
+export async function takeBadgeChallengeTry(
+  db: D1Database,
+  orgId: string,
+  scannerId: string,
+  id: string,
+  now: number,
+): Promise<boolean> {
+  const row = await first<{ id: string }>(
+    db,
+    `UPDATE scan_badge_challenges SET attempts = attempts + 1
+     WHERE id = ? AND org_id = ? AND scanner_id = ? AND consumed_at IS NULL AND expires_at > ?
+       AND attempts < ?
+     RETURNING id`,
+    [id, orgId, scannerId, now, CHALLENGE_PIN_TRIES],
+  );
+  return row !== null;
 }

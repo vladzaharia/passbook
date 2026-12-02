@@ -24,6 +24,21 @@ async function asked(
   return { ...p, d, challenge };
 }
 
+/** A fresh challenge per try: one challenge allows only three. */
+async function guess(
+  d: Parameters<FlowKit['badge']>[0],
+  read: Parameters<FlowKit['badge']>[1],
+  n: number,
+  pin = WRONG,
+) {
+  const out: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const { challenge } = await f.body<{ challenge: string }>(await f.badge(d, read));
+    out.push((await f.badgePin(d, challenge, pin)).status);
+  }
+  return out;
+}
+
 const misses = (d: { id: string }, staffId: string) =>
   badgePinMisses(f.db, { orgId: f.kit.org.id, scannerId: d.id, staffId }, f.kit.clock.now());
 
@@ -43,8 +58,8 @@ describe('PIN attempts', () => {
   });
 
   it('locks a device after 5 misses and refuses even the right PIN', async () => {
-    const { d, challenge, staffId } = await asked();
-    for (let i = 0; i < 5; i++) expect((await f.badgePin(d, challenge, WRONG)).status).toBe(400);
+    const { d, challenge, staffId, read } = await asked();
+    expect(await guess(d, read, 5)).toEqual([400, 400, 400, 400, 400]);
     const res = await f.badgePin(d, challenge, PIN);
     expect(res.status).toBe(429);
     expect(await res.json()).toMatchObject({ code: 'PIN_LOCKED' });
@@ -53,10 +68,11 @@ describe('PIN attempts', () => {
   });
 
   it('holds the device cap under parallel guesses', async () => {
-    const { d, challenge, staffId } = await asked();
-    const all = await Promise.all(
-      Array.from({ length: 12 }, () => f.badgePin(d, challenge, WRONG)),
-    );
+    const { d, staffId, read } = await asked();
+    const challenges: string[] = [];
+    for (let i = 0; i < 12; i++)
+      challenges.push((await f.body<{ challenge: string }>(await f.badge(d, read))).challenge);
+    const all = await Promise.all(challenges.map((c) => f.badgePin(d, c, WRONG)));
     const codes = all.map((r) => r.status).sort();
     expect(codes.filter((c) => c === 400)).toHaveLength(5);
     expect(codes.filter((c) => c === 429)).toHaveLength(7);
@@ -64,8 +80,8 @@ describe('PIN attempts', () => {
   });
 
   it('reopens the device after its window', async () => {
-    const { d, challenge, read } = await asked();
-    for (let i = 0; i < 5; i++) await f.badgePin(d, challenge, WRONG);
+    const { d, read } = await asked();
+    await guess(d, read, 5);
     f.kit.clock.advance(5 * 60_000 + 1);
     const fresh = await f.body<{ challenge: string }>(await f.badge(d, read));
     expect((await f.badgePin(d, fresh.challenge, PIN)).status).toBe(200);
@@ -73,17 +89,17 @@ describe('PIN attempts', () => {
 
   it('keeps the device cap per device: another device still tries', async () => {
     const a = await asked();
-    for (let i = 0; i < 5; i++) await f.badgePin(a.d, a.challenge, WRONG);
+    await guess(a.d, a.read, 5);
     const b = await asked(undefined, a);
     expect((await f.badgePin(b.d, b.challenge, PIN)).status).toBe(200);
   });
 
   it('locks a person on every device after 20 misses', async () => {
     const first = await asked();
-    for (let i = 0; i < 5; i++) await f.badgePin(first.d, first.challenge, WRONG);
+    await guess(first.d, first.read, 5);
     for (let n = 0; n < 3; n++) {
       const x = await asked(undefined, first);
-      for (let i = 0; i < 5; i++) await f.badgePin(x.d, x.challenge, WRONG);
+      await guess(x.d, x.read, 5);
     }
     const last = await asked(undefined, first);
     const res = await f.badgePin(last.d, last.challenge, PIN);

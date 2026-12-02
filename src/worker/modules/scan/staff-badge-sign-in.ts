@@ -19,6 +19,7 @@ import {
   badgeChallengeStmt,
   consumeBadgeChallenge,
   peekBadgeChallenge,
+  takeBadgeChallengeTry,
 } from './repo-badge-challenges.ts';
 import { fenceOfBadge } from './repo-badge-fence.ts';
 import { readBadgePolicy } from './repo-badge-policy-read.ts';
@@ -211,8 +212,11 @@ export async function signInWithBadgePin(
   input: { challenge: string; pin: string },
 ): Promise<ScanSession> {
   const scanner = requireSignIn(actor);
-  const row = await peekBadgeChallenge(ctx.env.DB, actor.orgId, scanner.id, input.challenge);
+  const now = ctx.clock.now();
+  const row = await peekBadgeChallenge(ctx.env.DB, actor.orgId, scanner.id, input.challenge, now);
   if (row?.purpose !== 'sign_in' || !row.staffId || !row.badgeId || !row.factor)
+    throw challengeInvalid();
+  if (!(await takeBadgeChallengeTry(ctx.env.DB, actor.orgId, scanner.id, row.id, now)))
     throw challengeInvalid();
   const verified = await verifyBadgePin(
     ctx,
