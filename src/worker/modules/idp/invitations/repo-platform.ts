@@ -4,46 +4,13 @@ import type { ServiceContext } from '../../../platform/service-context.ts';
 import { auditStmt, auditStmtWhere } from '../../audit/repo.ts';
 import type { AuditEntry } from '../../audit/types.ts';
 import { madeByLiveKey } from '../repo-key-creator.ts';
+import { columns, type NewOrgSpec, type PlatformRow } from './repo-platform-row.ts';
+
+export type { PlatformRow } from './repo-platform-row.ts';
 
 // A platform invitation has no org and its person holds no membership, so no grant principal exists: like
 // repo-writes.ts, every statement is fenced in SQL by the invitation being open, and the accept is one batch keyed on
 // a single gate update. None of these tables is in the guarded set.
-
-export interface PlatformRow {
-  id: string;
-  email: string;
-  token_hash: string;
-  /** A JSON array of group keys. */
-  groups: string;
-  developer: number;
-  personal: number;
-  created_by_user: string | null;
-  created_by_key: string | null;
-  created_at: number;
-  expires_at: number;
-  claim_until: number;
-  revoked_at: number | null;
-  accepted_at: number | null;
-  accepted_subject: string | null;
-  /** 1 when the creating key is no longer live: the invitation ended with it. */
-  creator_dead: number;
-  /** The person's name, or the key's. */
-  creator_name: string | null;
-}
-
-/** The columns, and whether the creating key still lives at `now` (a key's invitations die with it). */
-function columns(now: number) {
-  const live = keyLive('k', now);
-  return {
-    sql: `id, email, token_hash, groups, developer, personal, created_by_user, created_by_key, created_at, expires_at,
-  claim_until, revoked_at, accepted_at, accepted_subject,
-  CASE WHEN created_by_key IS NOT NULL AND NOT EXISTS (SELECT 1 FROM api_keys k
-    WHERE k.id = platform_invitations.created_by_key AND ${live.sql}) THEN 1 ELSE 0 END AS creator_dead,
-  COALESCE((SELECT name FROM api_keys WHERE id = platform_invitations.created_by_key),
-    (SELECT name FROM users WHERE id = platform_invitations.created_by_user)) AS creator_name`,
-    params: live.params,
-  };
-}
 
 export const platformByHash = (db: D1Database, hash: string, now: number) => {
   const c = columns(now);
@@ -116,6 +83,11 @@ export interface NewPlatform {
   groups: readonly string[];
   developer: boolean;
   personal: boolean;
+  name?: string | null;
+  support?: boolean;
+  /** Existing org: the paired org invitation, inserted before this row. */
+  orgInvitationId?: string | null;
+  newOrg?: NewOrgSpec | null;
   createdByUser: string | null;
   createdByKey: string | null;
   now: number;
@@ -134,8 +106,9 @@ export async function insertPlatform(
   await batch(db, [
     stmt(
       db,
-      `INSERT INTO platform_invitations (id, email, token_hash, groups, developer, personal, created_by_user,
-         created_by_key, created_at, expires_at, claim_until) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO platform_invitations (id, email, token_hash, groups, developer, personal, name, support,
+         org_invitation_id, new_org, created_by_user, created_by_key, created_at, expires_at, claim_until)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         n.id,
         n.email,
@@ -143,6 +116,10 @@ export async function insertPlatform(
         JSON.stringify(n.groups),
         n.developer ? 1 : 0,
         n.personal ? 1 : 0,
+        n.name ?? null,
+        n.support ? 1 : 0,
+        n.orgInvitationId ?? null,
+        n.newOrg ? JSON.stringify(n.newOrg) : null,
         n.createdByUser,
         n.createdByKey,
         n.now,

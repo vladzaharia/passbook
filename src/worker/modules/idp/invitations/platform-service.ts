@@ -31,6 +31,7 @@ import {
   platformById,
   revokePlatform,
 } from './repo-platform.ts';
+import { platformOrg } from './repo-platform-row.ts';
 import { withdrawSetups } from './withdraw.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -43,9 +44,12 @@ function dto(row: PlatformRow, now: number): PlatformInvitation {
   return {
     id: row.id,
     email: row.email,
+    name: row.name,
     groups: invite?.groups ?? [],
     developer: row.developer === 1,
+    support: row.support === 1,
     personal: row.personal === 1,
+    org: platformOrg(row),
     state: invite?.state ?? 'revoked',
     createdAt: row.created_at,
     expiresAt: row.expires_at,

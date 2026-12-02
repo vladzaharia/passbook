@@ -1,0 +1,82 @@
+import type { OrgRole } from '../../../../shared/contracts/org-membership.ts';
+import { keyLive } from '../../../platform/repo-api-key-sql.ts';
+
+// The platform invitation row as the reads select it, and its mappers; the statements are in repo-platform.ts.
+
+export interface PlatformRow {
+  id: string;
+  email: string;
+  token_hash: string;
+  /** A JSON array of group keys. */
+  groups: string;
+  developer: number;
+  personal: number;
+  name: string | null;
+  support: number;
+  /** Existing org: the paired org invitation, its org and roles (a JSON array), and the org's name. */
+  org_invitation_id: string | null;
+  org_invitation_org: string | null;
+  org_invitation_roles: string | null;
+  /** New org: a JSON `{name, slug, preset}`, made at accept. */
+  new_org: string | null;
+  /** The org the accept joined or made. */
+  accepted_org_id: string | null;
+  org_name: string | null;
+  created_by_user: string | null;
+  created_by_key: string | null;
+  created_at: number;
+  expires_at: number;
+  claim_until: number;
+  revoked_at: number | null;
+  accepted_at: number | null;
+  accepted_subject: string | null;
+  /** 1 when the creating key is no longer live: the invitation ended with it. */
+  creator_dead: number;
+  /** The person's name, or the key's. */
+  creator_name: string | null;
+}
+
+/** The columns, and whether the creating key still lives at `now` (a key's invitations die with it). */
+export function columns(now: number) {
+  const live = keyLive('k', now);
+  return {
+    sql: `id, email, token_hash, groups, developer, personal, name, support, org_invitation_id, new_org, accepted_org_id,
+  created_by_user, created_by_key, created_at, expires_at, claim_until, revoked_at, accepted_at, accepted_subject,
+  (SELECT org_id FROM org_invitations WHERE id = platform_invitations.org_invitation_id) AS org_invitation_org,
+  (SELECT roles FROM org_invitations WHERE id = platform_invitations.org_invitation_id) AS org_invitation_roles,
+  (SELECT o.name FROM orgs o WHERE o.id = COALESCE(platform_invitations.accepted_org_id,
+    (SELECT org_id FROM org_invitations WHERE id = platform_invitations.org_invitation_id))) AS org_name,
+  CASE WHEN created_by_key IS NOT NULL AND NOT EXISTS (SELECT 1 FROM api_keys k
+    WHERE k.id = platform_invitations.created_by_key AND ${live.sql}) THEN 1 ELSE 0 END AS creator_dead,
+  COALESCE((SELECT name FROM api_keys WHERE id = platform_invitations.created_by_key),
+    (SELECT name FROM users WHERE id = platform_invitations.created_by_user)) AS creator_name`,
+    params: live.params,
+  };
+}
+
+export interface NewOrgSpec {
+  name: string;
+  slug: string;
+  preset: string;
+}
+
+/** The org a row brings, for the API: null without one; a new org's id is null until accepted. */
+export function platformOrg(
+  row: PlatformRow,
+): { mode: 'existing' | 'new'; id: string | null; name: string; roles: OrgRole[] } | null {
+  if (row.org_invitation_id !== null)
+    return {
+      mode: 'existing',
+      id: row.org_invitation_org,
+      name: row.org_name ?? '',
+      roles: JSON.parse(row.org_invitation_roles ?? '[]') as OrgRole[],
+    };
+  if (row.new_org === null) return null;
+  const spec = JSON.parse(row.new_org) as NewOrgSpec;
+  return {
+    mode: 'new',
+    id: row.accepted_org_id,
+    name: row.org_name ?? spec.name,
+    roles: ['org_admin'],
+  };
+}

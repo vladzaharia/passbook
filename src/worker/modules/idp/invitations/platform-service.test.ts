@@ -99,7 +99,7 @@ describe('POST /platform/invitations', () => {
     );
     expect(audit).toMatchObject({
       actor_id: who.id,
-      detail: '{"op":"create","groups":1,"developer":true}',
+      detail: '{"op":"create","groups":1,"developer":true,"personal":true}',
     });
     // The link works on the page.
     expect(await (await post(r, '/preview', { token: secret })).json()).toMatchObject({
