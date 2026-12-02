@@ -10,9 +10,10 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { scopeSessionId } from './actor.ts';
 import { type PinDecision, requireDecisionPin } from './approval-pin.ts';
-import { policyActor } from './dto.ts';
 import { scanActorChecks } from './authority-checks.ts';
+import { policyActor } from './dto.ts';
 import type { ScanActor } from './guard.ts';
+import { responderOf } from './help-claim.ts';
 import { scanHub } from './live.ts';
 import { inActorSession } from './remote-undo.ts';
 import { adminGrant, audited } from './repo-admin-grant.ts';
@@ -55,6 +56,7 @@ export async function setDevicePaused(
 ): Promise<DevicePauseResult> {
   const device = actor.scanner;
   if (!device) throw new AppError('STAFF_NOT_BOUND', 403, 'Sign in first.');
+  responderOf(actor);
   const target = await getScanner(ctx.env.DB, targetId);
   if (!target || target.orgId !== actor.orgId || target.mode !== actor.mode || target.revokedAt)
     throw new NotFoundError('Device not found.', 'SCANNER_NOT_FOUND');
