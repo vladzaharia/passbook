@@ -1,4 +1,4 @@
-import { bump, read } from '../../platform/counters.ts';
+import { bump, bumpIfStmt, read } from '../../platform/counters.ts';
 
 /**
  * Wrong personal badge PINs (design D16). Their own `scan:bpin:*` keys: a flood of name+PIN misses
@@ -72,4 +72,79 @@ export async function recordBadgePinMiss(
     windowOf(now, BADGE_PIN_PERSON_WINDOW_MS),
   );
   return verdict(device, person, now);
+}
+
+export interface BadgePinReservation extends BadgePinMisses {
+  /** False when either cap was already reached: nothing was counted and the PIN must not be checked. */
+  reserved: boolean;
+}
+
+/**
+ * Takes one attempt on both counters, or on neither, in one batch, before the PIN is checked: parallel
+ * guesses cannot pass the caps because each one is counted under the cap predicate. A right PIN gives
+ * its attempt back with `releaseBadgePinAttempt`.
+ */
+export async function reserveBadgePinAttempt(
+  db: D1Database,
+  subject: BadgePinSubject,
+  now: number,
+): Promise<BadgePinReservation> {
+  const deviceKey = badgePinDeviceKey(subject);
+  const personKey = badgePinPersonKey(subject);
+  const deviceWindow = windowOf(now, BADGE_PIN_DEVICE_WINDOW_MS);
+  const personWindow = windowOf(now, BADGE_PIN_PERSON_WINDOW_MS);
+  const under = (key: string, window: number, cap: number) => ({
+    sql: 'COALESCE((SELECT count FROM counters WHERE key = ? AND window_start = ?), 0) < ?',
+    params: [key, window, cap],
+  });
+  const deviceUnder = under(deviceKey, deviceWindow, BADGE_PIN_MISSES_PER_DEVICE);
+  const personUnder = under(personKey, personWindow, BADGE_PIN_MISSES_PER_PERSON);
+  const bothUnder = {
+    sql: `${deviceUnder.sql} AND ${personUnder.sql}`,
+    params: [...deviceUnder.params, ...personUnder.params],
+  };
+  const personMoves = {
+    sql: `${personUnder.sql} AND changes() = 1`,
+    params: personUnder.params,
+  };
+  // The person counter moves only when the device counter just moved (changes() = 1).
+  const [first, second] = await db.batch<{ count: number }>([
+    bumpIfStmt(db, deviceKey, deviceWindow, bothUnder),
+    bumpIfStmt(db, personKey, personWindow, personMoves),
+  ]);
+  const device = first?.results[0]?.count;
+  const person = second?.results[0]?.count;
+  if (device !== undefined && person !== undefined)
+    return { reserved: true, ...verdict(device, person, now) };
+  return { reserved: false, ...(await badgePinMisses(db, subject, now)) };
+}
+
+/** Gives back an attempt taken by `reserveBadgePinAttempt` (the PIN was right). Never goes below zero. */
+export async function releaseBadgePinAttempt(
+  db: D1Database,
+  subject: BadgePinSubject,
+  now: number,
+): Promise<void> {
+  const held = (key: string, window: number) => ({
+    sql: 'EXISTS (SELECT 1 FROM counters WHERE key = ? AND window_start = ? AND count > 0)',
+    params: [key, window],
+  });
+  const deviceWindow = windowOf(now, BADGE_PIN_DEVICE_WINDOW_MS);
+  const personWindow = windowOf(now, BADGE_PIN_PERSON_WINDOW_MS);
+  await db.batch([
+    bumpIfStmt(
+      db,
+      badgePinDeviceKey(subject),
+      deviceWindow,
+      held(badgePinDeviceKey(subject), deviceWindow),
+      -1,
+    ),
+    bumpIfStmt(
+      db,
+      badgePinPersonKey(subject),
+      personWindow,
+      held(badgePinPersonKey(subject), personWindow),
+      -1,
+    ),
+  ]);
 }
