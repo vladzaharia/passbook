@@ -101,6 +101,18 @@ describe('a change after the claim batch is caught at the commit', () => {
     expect([seen.hit, seen.miss]).toEqual([1, 0]);
   });
 
+  it('check-in rules edited after the batch: 409 SCAN_PASS_CHANGED, nothing admitted', async () => {
+    const s = await kit.scanner({ templateIds: [template] });
+    const p = await rulesPass({ mode: 'single' });
+    const seen = await raced(s.headers, p, (db) =>
+      run(db, 'UPDATE pass_check_in SET rules=? WHERE pass_id=?', ['{"mode":"in_out"}', p.id]),
+    );
+    expect(await problem(seen.res)).toEqual({ status: 409, code: 'SCAN_PASS_CHANGED' });
+    expect([seen.hit, seen.miss]).toEqual([1, 0]);
+    expect(await okScans(p)).toEqual([]);
+    expect(await gates(p)).toEqual([]);
+  });
+
   it('an org suspended after the batch admits nothing', async () => {
     const s = await kit.scanner({ templateIds: [template] });
     const p = await kit.scanPass(template);

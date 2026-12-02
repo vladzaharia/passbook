@@ -301,6 +301,7 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
     stopAuthority,
     originalCandidate,
     facts,
+    specRules: preflight.specRules,
     approver: approverOf(input, scanId),
     onFailureCommitted,
   });

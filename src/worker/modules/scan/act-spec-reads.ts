@@ -113,6 +113,7 @@ export function planSpecReads(
         passFence,
         observed: effect.observed,
         held: heldGate,
+        ...(checkIn ? { specRules: { raw: passFence.rules } } : {}),
       };
       return {
         ...plan,

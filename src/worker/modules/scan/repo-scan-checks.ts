@@ -188,6 +188,8 @@ export const dailyAmountCheck = (
 export function effectiveReleaseCheck(
   passId: string,
   snapshotRaw: string | null | undefined,
+  /** The check-in rules a speculative read took (raw text, null for none): they hold at the commit. */
+  rules?: { raw: string | null },
 ): Check {
   const used = usedRelease(snapshotRaw);
   if (used === false) return rawCheck('lineage', '0');
@@ -209,7 +211,10 @@ export function effectiveReleaseCheck(
                 AND ev.adapter_capabilities = cur.adapter_capabilities
                 AND ev.audience_policy_revision = cur.audience_policy_revision
                 AND ev.org_id IS cur.org_id))`;
-      const text = `EXISTS (SELECT 1 FROM passes p ${head} WHERE ${pinned} AND ${same})`;
+      const held = rules
+        ? ` AND (SELECT c.rules FROM pass_check_in c WHERE c.org_id = p.org_id AND c.pass_id = p.id) IS ${b.bind(rules.raw)}`
+        : '';
+      const text = `EXISTS (SELECT 1 FROM passes p ${head} WHERE ${pinned} AND ${same}${held})`;
       assertReleaseCheckText(text, b.params.length - before, scope);
       return text;
     },

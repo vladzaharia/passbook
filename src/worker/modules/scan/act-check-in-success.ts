@@ -53,6 +53,7 @@ interface CheckInSuccessInput {
   stopAuthority: StopAuthority;
   originalCandidate: Candidate | null;
   facts: Omit<LedgerFacts, 'outcome' | 'reason'>;
+  specRules: { raw: string | null } | undefined;
   approver: ScanApprover | null;
   onFailureCommitted(): void;
 }
@@ -185,7 +186,11 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     approver,
     // The release the answer was evaluated under still stands (the pre-commit read cannot hold it).
     checks: [
-      effectiveReleaseCheck(found.pass.id, found.liveCandidate?.templateSnapshot?.raw),
+      effectiveReleaseCheck(
+        found.pass.id,
+        found.liveCandidate?.templateSnapshot?.raw,
+        input.specRules,
+      ),
       // The zone that let the pass in is still live and still the session's (C6).
       ...(access
         ? [

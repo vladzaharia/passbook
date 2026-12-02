@@ -28,6 +28,8 @@ export interface ActionPreflight {
   observed: snapshots.ObservedScanEffect;
   /** Holder and capacity, read with the pass and effect: the commit's compare-and-swap proves them current. */
   held: HeldGateSnapshot;
+  /** A check-in read in the claim batch: the commit holds the rules that read saw (no earlier read proves them). */
+  specRules?: { raw: string | null };
 }
 
 export interface ActionHistoryPreflight {
