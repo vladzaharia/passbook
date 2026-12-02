@@ -11260,9 +11260,10 @@ type PlatformBillingQuotesPreviewResponseCostLinesItem struct {
 }
 
 type PlatformBillingQuotesPreviewResponseFlags struct {
-	BelowFloor   bool `json:"belowFloor"`
-	BelowBudget  bool `json:"belowBudget"`
-	MarginTooLow bool `json:"marginTooLow"`
+	BelowFloor    bool `json:"belowFloor"`
+	BelowBudget   bool `json:"belowBudget"`
+	MarginTooLow  bool `json:"marginTooLow"`
+	APIAboveTiers bool `json:"apiAboveTiers"`
 }
 
 type PlatformBillingQuotesPreviewResponseMarginPct struct {

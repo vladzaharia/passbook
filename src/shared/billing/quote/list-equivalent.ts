@@ -7,9 +7,9 @@ import {
   type EntitlementValue,
   presetValues,
 } from '../../contracts/entitlements.ts';
-import type { QuoteFeatures, QuoteVolumes } from '../../contracts/quotes.ts';
+import type { QuoteFeatures, QuoteTerms, QuoteVolumes } from '../../contracts/quotes.ts';
 import { rateMonth } from '../rate/rate-month.ts';
-import type { HeldAddonLine } from '../rate/types.ts';
+import type { HeldAddonLine, RateUsage } from '../rate/types.ts';
 
 /** Counts a self-serve plan covers with its preset, then with packs. */
 const COUNTS: readonly (readonly [keyof QuoteVolumes, string])[] = [
@@ -59,17 +59,29 @@ function countAddons(catalog: Catalog, plan: CatalogPlan, key: string, short: nu
   return best?.line ?? null;
 }
 
-const featureAddon = (
+/** The cheapest add-on on `plan` that sets `key`, whose `requires` the preset or the lines already chosen meet. */
+function featureAddon(
   catalog: Catalog,
   plan: CatalogPlan,
   key: string,
   meets: (v: EntitlementValue) => boolean,
-): Addon | undefined =>
-  catalog.addons.find(
-    (a) =>
-      a.plans[plan.id] !== undefined &&
-      a.grants.some((g) => g.key === key && 'set' in g && meets(g.set)),
+  lines: readonly HeldAddonLine[],
+): Addon | undefined {
+  const preset = presetValues(plan.id);
+  const granted = new Set(
+    lines.flatMap((l) => catalog.addons.find((a) => a.id === l.id)?.grants.map((g) => g.key) ?? []),
   );
+  const on = (k: string) =>
+    granted.has(k) || (registered(k) && ![undefined, 0, false].includes(preset[k] as never));
+  let best: Addon | undefined;
+  for (const a of catalog.addons) {
+    const price = a.plans[plan.id]?.priceMinor;
+    if (price === undefined || !a.requires.every(on)) continue;
+    if (!a.grants.some((g) => g.key === key && 'set' in g && meets(g.set))) continue;
+    if (!best || price < (best.plans[plan.id]?.priceMinor ?? Number.POSITIVE_INFINITY)) best = a;
+  }
+  return best;
+}
 
 /** The add-ons `plan` needs to cover everything, or null when it cannot. Unsold add-ons count at their list price. */
 export function coverage(
@@ -77,6 +89,7 @@ export function coverage(
   plan: CatalogPlan,
   v: QuoteVolumes,
   f: QuoteFeatures,
+  checkApi = true,
 ): HeldAddonLine[] | null {
   const preset = presetValues(plan.id);
   const lines: HeldAddonLine[] = [];
@@ -88,7 +101,7 @@ export function coverage(
     if (!line) return null;
     lines.push(line);
   }
-  if (tier(preset['api.rateTier']) < v.apiPeakPerMinute) return null;
+  if (checkApi && tier(preset['api.rateTier']) < v.apiPeakPerMinute) return null;
   for (const [field, key, meets] of FEATURES) {
     if (!f[field]) continue;
     if (registered(key) && meets(preset[key])) continue;
@@ -97,7 +110,7 @@ export function coverage(
         a.grants.some((g) => g.key === key) && rankOf(catalog, a.includedFrom) <= (plan.rank ?? 0),
     );
     if (included) continue;
-    const a = featureAddon(catalog, plan, key, meets);
+    const a = featureAddon(catalog, plan, key, meets, lines);
     if (!a) return null;
     lines.push({ id: a.id, quantity: 1 });
   }
@@ -108,43 +121,86 @@ export interface ListEquivalent {
   plan: PlanId;
   totalMinor: number;
   addons: HeldAddonLine[];
+  /** No self-serve plan reaches the API peak: this is the top plan that covers the rest. */
+  apiAboveTiers: boolean;
 }
 
-/** The cheapest peak month among the self-serve plans that cover the volumes, uncapped; null when none does. */
+/** A month's price: annual plan and add-on fees are the year's price ÷ 12, usage is a peak month. */
+function monthlyTotal(
+  catalog: Catalog,
+  plan: PlanId,
+  addons: HeldAddonLine[],
+  usage: RateUsage,
+  discount: boolean,
+  billing: QuoteTerms['billing'],
+): number {
+  // No overage cap: self-serve would pause new passes at it, so a capped month understates the volume.
+  const input = {
+    catalog,
+    plan,
+    days: 30,
+    usage,
+    addons,
+    discount,
+    capMinor: Number.MAX_SAFE_INTEGER,
+  };
+  if (billing === 'monthly') return rateMonth({ ...input, interval: 'month' }).total;
+  const { lines } = rateMonth({
+    ...input,
+    interval: 'year',
+    term: { starts: true, days: 365, daysLeft: 365 },
+  });
+  const advance = lines
+    .filter((l) => l.timing === 'advance')
+    .reduce((n, l) => n + l.amountMinor, 0);
+  const arrears = lines
+    .filter((l) => l.timing === 'arrears')
+    .reduce((n, l) => n + l.amountMinor, 0);
+  return Math.round(advance / 12) + arrears;
+}
+
+/**
+ * The cheapest peak month among the self-serve plans that cover the volumes; null when none does. When only the
+ * API peak is out of reach (above every rate tier), the highest-ranked plan that covers the rest stands in.
+ */
 export function listEquivalent(
   catalog: Catalog,
   v: QuoteVolumes,
   f: QuoteFeatures,
   discount: boolean,
+  billing: QuoteTerms['billing'],
 ): ListEquivalent | null {
   const usage = {
     live_passes: v.livePeak,
     passes_issued: v.issuedPerMonth,
     emails: v.emailsPerMonth,
   };
-  let best: ListEquivalent | null = null;
-  for (const plan of catalog.plans) {
+  const plans = catalog.plans.filter((plan) => {
     if (!plan.sellable || plan.quoted || !plan.billable || plan.rank === null || !plan.meters)
-      continue;
-    const hard = Object.entries(usage).some(([m, n]) => {
+      return false;
+    return !Object.entries(usage).some(([m, n]) => {
       const t = plan.meters?.[m as keyof typeof usage];
       return t?.kind === 'hard' && n > t.included;
     });
-    if (hard) continue;
+  });
+  const rate = (plan: CatalogPlan, addons: HeldAddonLine[], apiAboveTiers: boolean) => ({
+    plan: plan.id,
+    totalMinor: monthlyTotal(catalog, plan.id, addons, usage, discount, billing),
+    addons,
+    apiAboveTiers,
+  });
+  let best: ListEquivalent | null = null;
+  for (const plan of plans) {
     const addons = coverage(catalog, plan, v, f);
     if (!addons) continue;
-    // No overage cap: self-serve would pause new passes at it, so a capped month understates the volume.
-    const totalMinor = rateMonth({
-      catalog,
-      plan: plan.id,
-      interval: 'month',
-      days: 30,
-      usage,
-      addons,
-      discount,
-      capMinor: Number.MAX_SAFE_INTEGER,
-    }).total;
-    if (!best || totalMinor < best.totalMinor) best = { plan: plan.id, totalMinor, addons };
+    const r = rate(plan, addons, false);
+    if (!best || r.totalMinor < best.totalMinor) best = r;
   }
-  return best;
+  if (best) return best;
+  let top: { plan: CatalogPlan; addons: HeldAddonLine[] } | null = null;
+  for (const plan of plans) {
+    const addons = coverage(catalog, plan, v, f, false);
+    if (addons && (!top || (plan.rank ?? 0) > (top.plan.rank ?? 0))) top = { plan, addons };
+  }
+  return top && rate(top.plan, top.addons, true);
 }

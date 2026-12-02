@@ -15,10 +15,10 @@ export interface BaseCost {
   total: number;
 }
 
-/** Live passes cost per pass-month, averaged over the year: the peak holds for `peakMonths`. */
+/** Live passes are costed at the full peak, as the guide's mockup does. */
 export function baseCost(v: QuoteVolumes, f: QuoteFeatures, m: CostModel): BaseCost {
   const lines = {
-    live_passes: ((v.livePeak * v.peakMonths) / 12) * m.livePassMonthMinor,
+    live_passes: v.livePeak * m.livePassMonthMinor,
     emails: v.emailsPerMonth * m.emailMinor,
     scanners: v.scanners * m.scannerMonthMinor,
     support: (f.namedContact ? m.namedContactHours : m.supportHours) * m.supportHourMinor,
@@ -34,22 +34,28 @@ const monthlyCap = (t: QuoteTerms, m: CostModel) =>
 export const paymentFee = (priceMinor: number, t: QuoteTerms, m: CostModel): number =>
   Math.min((priceMinor * m.paymentFeePct) / 100, monthlyCap(t, m));
 
-/** Gross margin at a monthly price, in percent; 0 at a zero price. */
+/** Gross margin at a monthly price, in percent, unrounded; 0 at a zero price. */
 export function marginPct(priceMinor: number, base: BaseCost, t: QuoteTerms, m: CostModel): number {
   if (priceMinor <= 0) return 0;
   const cost = base.total + paymentFee(priceMinor, t, m);
-  return Math.round(((priceMinor - cost) / priceMinor) * 1000) / 10;
+  return ((priceMinor - cost) / priceMinor) * 100;
 }
 
 /**
- * Floor = max(minimum, cost ÷ (1 − margin)), where the cost includes the fee at the floor itself. The fee is
+ * Floor = max(the catalog's Enterprise minimum, cost ÷ (1 − margin)), where the cost includes the fee at the floor itself. The fee is
  * linear up to its cap and flat after, so the fixed point is one of two closed forms.
  */
-export function floorOf(base: BaseCost, t: QuoteTerms, g: QuoteGuide, m: CostModel): number {
+export function floorOf(
+  base: BaseCost,
+  t: QuoteTerms,
+  g: QuoteGuide,
+  m: CostModel,
+  minMinor: number,
+): number {
   const share = 1 - g.floorMarginPct / 100;
   const pct = m.paymentFeePct / 100;
   const cap = monthlyCap(t, m);
   const linear = share > pct ? base.total / (share - pct) : Number.POSITIVE_INFINITY;
   const price = linear * pct <= cap ? linear : (base.total + cap) / share;
-  return Math.max(g.floorMinMinor, Math.ceil(price - 1e-9));
+  return Math.max(minMinor, Math.ceil(price - 1e-9));
 }

@@ -3,7 +3,7 @@ import { fakeAuth } from '../../../../test/helpers/index.ts';
 import type { QuoteFigures, QuoteInput } from '../../../shared/contracts/quotes.ts';
 import { QUOTE_GUIDE_DEFAULT } from '../../../shared/contracts/quotes.ts';
 import { createApp } from '../../app.ts';
-import { run } from '../../platform/db.ts';
+import { all, run } from '../../platform/db.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 
@@ -67,8 +67,31 @@ describe('POST /platform/billing/quotes/estimate', () => {
     expect(f).toMatchObject({ floorMinor: 250_000, suggestedMinor: 250_000, quotedMinor: 250_000 });
   });
 
+  it('leaves the billing tables unchanged', async () => {
+    const count = async () =>
+      (
+        await Promise.all(
+          ['billing_subscriptions', 'catalog_overlays', 'catalog_versions'].map((t) =>
+            all<{ n: number }>(rk.kit.env.DB, `SELECT COUNT(*) AS n FROM ${t}`),
+          ),
+        )
+      ).map((r) => r[0]?.n);
+    const before = await count();
+    expect((await post(await key(), INPUT)).status).toBe(200);
+    expect(await count()).toEqual(before);
+  });
+
+  it('refuses a platform key without platform:billing.money', async () => {
+    const nomoney = await fake.platformKey({ scopes: ['platform:catalog'] });
+    const res = await post(nomoney, INPUT);
+    expect([res.status, ((await res.json()) as { code?: string }).code]).toEqual([
+      403,
+      'MONEY_SCOPE_REQUIRED',
+    ]);
+  });
+
   it('reads the platform guide', async () => {
-    const guide = { ...QUOTE_GUIDE_DEFAULT, floorMinMinor: 400_000 };
+    const guide = { ...QUOTE_GUIDE_DEFAULT, allowanceHeadroom: 2 };
     await run(
       rk.kit.env.DB,
       `INSERT INTO settings (scope, key, value, updated_by, updated_at) VALUES ('platform', 'billing.quoteGuide', ?, NULL, 1)
@@ -78,7 +101,7 @@ describe('POST /platform/billing/quotes/estimate', () => {
     clearSettingsCache(rk.kit.env.DB);
     try {
       const f = (await (await post(await key(), INPUT)).json()) as QuoteFigures;
-      expect(f.floorMinor).toBe(400_000);
+      expect(f.allowances.live_passes).toBe(80_000);
     } finally {
       await run(
         rk.kit.env.DB,

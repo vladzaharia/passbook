@@ -64,6 +64,8 @@ describe('platform settings by key', () => {
       { 'oidc.trustEmail': true },
       { 'retention.auditDays': 400 },
       { 'sandbox.purgeDays': 1 },
+      { 'billing.quoteGuide': { floorMarginPct: 10 } },
+      { 'billing.costModel': {} },
       { 'auth.magicLinkEnabled': false },
       { 'scan.undoWindowMinutes': 17, 'auth.magicLinkEnabled': false },
       'oidc.trustEmail',
@@ -174,6 +176,8 @@ describe('relocated routes refuse the wrong session', () => {
       routes[0],
       routes[5],
       ['PUT', '/platform/settings', { values: { 'auth.magicLinkEnabled': false } }],
+      ['PUT', '/platform/settings', { values: { 'billing.quoteGuide': {} } }],
+      ['PUT', '/platform/settings', { values: { 'billing.costModel': {} } }],
     ] as [string, string, unknown][]) {
       const res = await call(path, old, method, body);
       expect([res.status, await code(res)], `${method} ${path}`).toEqual([403, 'STEP_UP_REQUIRED']);

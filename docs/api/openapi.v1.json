@@ -40773,12 +40773,16 @@
               },
               "marginTooLow": {
                 "type": "boolean"
+              },
+              "apiAboveTiers": {
+                "type": "boolean"
               }
             },
             "required": [
               "belowFloor",
               "belowBudget",
-              "marginTooLow"
+              "marginTooLow",
+              "apiAboveTiers"
             ]
           }
         },
@@ -132695,7 +132699,7 @@
         ],
         "x-human-only": "apply",
         "x-platform-scope": "platform:settings",
-        "summary": "Update the platform settings: a platform admin session (a sign-in setting, auth.* or oidc.*, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.* or oidc.*",
+        "summary": "Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide or billing.costModel",
         "tags": [
           "settings"
         ],
@@ -135102,7 +135106,8 @@
                   "flags": {
                     "belowFloor": false,
                     "belowBudget": false,
-                    "marginTooLow": false
+                    "marginTooLow": false,
+                    "apiAboveTiers": false
                   }
                 }
               }

@@ -7,31 +7,46 @@ const Count = z.number().int().nonnegative().max(100_000_000);
 const Pct = z.number().min(0).max(100);
 
 /** The Enterprise guide's editable defaults (`billing.quoteGuide`, 10-plan.md §5a.4). */
-export const QuoteGuideSchema = z.strictObject({
-  /** The lowest monthly floor, whatever the cost. */
-  floorMinMinor: Minor,
-  /** Floor = cost ÷ (1 − this). */
-  floorMarginPct: Pct,
-  /** List-equivalent bands, lowest first; the last has no upper bound. */
-  bands: z
-    .array(z.strictObject({ belowMinor: Minor.nullable(), factor: z.number().min(0).max(2) }))
-    .min(1)
-    .max(10),
-  uplifts: z.strictObject({ uptime999Minor: Minor, namedContactMinor: Minor }),
-  /** Off the value, by term length. */
-  termDiscountPct: z.strictObject({ 12: Pct, 24: Pct, 36: Pct }),
-  /** A rate's floor = unit cost ÷ this share. */
-  rateCostSharePct: z.number().min(1).max(100),
-  /** Allowances = volume × this, rounded up to the step. */
-  allowanceHeadroom: z.number().min(1).max(5),
-  allowanceStep: z.strictObject({ live_passes: Count, passes_issued: Count, emails: Count }),
-  /** A quote below this gross margin is refused. */
-  minMarginPct: Pct,
-});
+export const QuoteGuideSchema = z
+  .strictObject({
+    /** Floor = cost ÷ (1 − this); the minimum is the catalog's Enterprise `quoteFloorMinor`. */
+    floorMarginPct: Pct,
+    /** List-equivalent bands, lowest first; the last has no upper bound. */
+    bands: z
+      .array(z.strictObject({ belowMinor: Minor.nullable(), factor: z.number().min(0).max(2) }))
+      .min(1)
+      .max(10),
+    uplifts: z.strictObject({ uptime999Minor: Minor, namedContactMinor: Minor }),
+    /** Off the value, by term length. */
+    termDiscountPct: z.strictObject({ 12: Pct, 24: Pct, 36: Pct }),
+    /** A rate's floor = unit cost ÷ this share. */
+    rateCostSharePct: z.number().min(1).max(100),
+    /** Allowances = volume × this, rounded up to the step. */
+    allowanceHeadroom: z.number().min(1).max(5),
+    allowanceStep: z.strictObject({ live_passes: Count, passes_issued: Count, emails: Count }),
+    /** A quote below this gross margin is refused. */
+    minMarginPct: Pct,
+  })
+  .refine((g) => g.floorMarginPct < 100, {
+    message: 'The floor margin must be under 100%.',
+    path: ['floorMarginPct'],
+  })
+  .refine(
+    (g) =>
+      g.bands.every((b, i) =>
+        i === g.bands.length - 1
+          ? b.belowMinor === null
+          : b.belowMinor !== null && (i === 0 || b.belowMinor > (g.bands[i - 1]?.belowMinor ?? 0)),
+      ),
+    { message: 'Bands go up by limit, and only the last has none.', path: ['bands'] },
+  )
+  .refine((g) => g.minMarginPct <= g.floorMarginPct, {
+    message: 'The refusal margin is above the floor margin.',
+    path: ['minMarginPct'],
+  });
 export type QuoteGuide = z.infer<typeof QuoteGuideSchema>;
 
 export const QUOTE_GUIDE_DEFAULT: QuoteGuide = {
-  floorMinMinor: 250_000,
   floorMarginPct: 70,
   bands: [
     { belowMinor: 300_000, factor: 1 },
@@ -174,6 +189,8 @@ export const QuoteFiguresSchema = z.object({
     belowBudget: z.boolean(),
     /** Refused. */
     marginTooLow: z.boolean(),
+    /** The API peak is above every self-serve rate tier; the list equivalent is the top plan that covers the rest. */
+    apiAboveTiers: z.boolean(),
   }),
 });
 export type QuoteFigures = z.infer<typeof QuoteFiguresSchema>;

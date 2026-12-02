@@ -7,7 +7,7 @@ import {
   QuoteInputSchema,
 } from '../../contracts/quotes.ts';
 import { baseCost, floorOf, marginPct } from './cost.ts';
-import { quoteFigures } from './figures.ts';
+import { bandedValue, quoteFigures } from './figures.ts';
 
 const input: QuoteInput = {
   customer: { orgId: null, prospect: 'Harbor Fest', budget: null, discountClass: false },
@@ -36,6 +36,7 @@ const input: QuoteInput = {
   },
   terms: { termMonths: 12, billing: 'monthly', netDays: 30 },
 };
+const FLOOR_MIN = 250_000;
 const run = (over: Partial<QuoteInput> = {}) =>
   quoteFigures(CATALOG_V1, { ...input, ...over }, G, C);
 const big: Partial<QuoteInput> = {
@@ -52,30 +53,30 @@ const big: Partial<QuoteInput> = {
 };
 
 describe('quote cost and floor', () => {
-  it('costs live passes averaged over the year, emails, scanners and support hours', () => {
+  it('costs live passes at the full peak, emails, scanners and support hours', () => {
     const f = run();
-    // 40,000 × 6/12 × 0.0174¢; 60,000 × 0.035¢; 40 × 4¢; 2 h × $40; fee capped at $5.
+    // 40,000 × 0.0174¢; 60,000 × 0.035¢; 40 × 4¢; 2 h × $40; fee capped at $5.
     expect(f.cost.lines).toEqual([
-      { line: 'live_passes', minor: 348 },
+      { line: 'live_passes', minor: 696 },
       { line: 'emails', minor: 2100 },
       { line: 'scanners', minor: 160 },
       { line: 'support', minor: 8000 },
       { line: 'payment', minor: 500 },
     ]);
-    expect(f.cost.totalMinor).toBe(11_108);
-    expect(f.floorMinor).toBe(G.floorMinMinor);
+    expect(f.cost.totalMinor).toBe(11_456);
+    expect(f.floorMinor).toBe(FLOOR_MIN);
   });
 
   it('sets the floor at a 70% margin including the fee at the floor, on both fee branches', () => {
     const base = { lines: { live_passes: 0, emails: 0, scanners: 0, support: 0 }, total: 1_000 };
-    const open = { ...G, floorMinMinor: 0 };
+    const open = G;
     // Fee below its cap: F = 1000 ÷ (0.30 − 0.008).
-    expect(floorOf(base, input.terms, open, C)).toBe(3_425);
+    expect(floorOf(base, input.terms, open, C, 0)).toBe(3_425);
     const large = { ...base, total: 1_000_000 };
     // Fee at its cap: monthly $5, annual $5 ÷ 12.
-    expect(floorOf(large, input.terms, open, C)).toBe(3_335_000);
-    expect(floorOf(large, { ...input.terms, billing: 'annual' }, open, C)).toBe(3_333_473);
-    expect(marginPct(3_335_000, large, input.terms, C)).toBe(70);
+    expect(floorOf(large, input.terms, open, C, 0)).toBe(3_335_000);
+    expect(floorOf(large, { ...input.terms, billing: 'annual' }, open, C, 0)).toBe(3_333_473);
+    expect(marginPct(3_335_000, large, input.terms, C)).toBeCloseTo(70, 3);
   });
 
   it('counts named-contact support hours', () => {
@@ -95,7 +96,7 @@ describe('list equivalent and suggested', () => {
       addons: [{ id: 'managed-pass-type-id', quantity: 1 }],
     });
     expect(f.valueMinor).toBe(60_800);
-    expect(f.suggestedMinor).toBe(G.floorMinMinor);
+    expect(f.suggestedMinor).toBe(FLOOR_MIN);
   });
 
   it('adds the add-ons the features need', () => {
@@ -115,18 +116,78 @@ describe('list equivalent and suggested', () => {
       totalMinor: 2_617_900,
       addons: [{ id: 'scanners-50', quantity: 6 }],
     });
-    // (2,617,900 × 0.70 + $500 + $250) × 0.90.
-    expect(f.valueMinor).toBe(1_716_777);
-    expect(f.suggestedMinor).toBe(1_716_777);
+    // 2,617,900 × 0.70 is under the $25,000 boundary at its factor below (2,500,000 × 0.80), so (2,000,000 + $500 + $250) × 0.90.
+    expect(f.valueMinor).toBe(1_867_500);
+    expect(f.suggestedMinor).toBe(1_867_500);
     expect(f.floorMinor).toBe(526_334);
     expect(f.marginPct.quoted).toBeGreaterThan(90);
   });
 
-  it('has no list equivalent when no self-serve plan reaches the API peak', () => {
-    const f = run({ volumes: { ...input.volumes, apiPeakPerMinute: 20_000 } });
-    expect(f.listEquivalent).toBeNull();
-    expect(f.valueMinor).toBeNull();
-    expect(f.suggestedMinor).toBe(f.floorMinor);
+  it('does not drop Suggested when the API peak goes past the top tier', () => {
+    const at = (apiPeakPerMinute: number) =>
+      run({ ...big, volumes: { ...big.volumes, apiPeakPerMinute } as QuoteInput['volumes'] });
+    const top = at(6_000);
+    const past = at(6_001);
+    expect(top.flags.apiAboveTiers).toBe(false);
+    expect(past.flags.apiAboveTiers).toBe(true);
+    expect(past.listEquivalent?.plan).toBe('premium');
+    expect(past.valueMinor).not.toBeNull();
+    expect(past.suggestedMinor).toBeGreaterThanOrEqual(top.suggestedMinor);
+    expect(past.rates).toEqual(top.rates);
+  });
+
+  it('keeps the value from falling across a band boundary', () => {
+    const edges = G.bands.flatMap((b) => (b.belowMinor === null ? [] : [b.belowMinor]));
+    let last = 0;
+    for (let list = 0; list <= 3_000_000; list += 997) {
+      const v = bandedValue(G, list);
+      expect(v, `list ${list}`).toBeGreaterThanOrEqual(last);
+      last = v;
+    }
+    for (const e of edges) {
+      expect(bandedValue(G, e)).toBeGreaterThanOrEqual(bandedValue(G, e - 1));
+      expect(bandedValue(G, e + 1)).toBeGreaterThanOrEqual(bandedValue(G, e));
+    }
+  });
+
+  it('rates an annual quote at the annual price ÷ 12, with no discount class', () => {
+    const month = run({ customer: { ...input.customer, discountClass: true } });
+    const year = run({
+      customer: { ...input.customer, discountClass: true },
+      terms: { ...input.terms, billing: 'annual' },
+    });
+    expect(month.listEquivalent?.totalMinor).toBeLessThan(60_800);
+    // $3,490 ÷ 12 + $290 ÷ 12 + $2,000 + $300.
+    expect(year.listEquivalent?.totalMinor).toBeGreaterThan(month.listEquivalent?.totalMinor ?? 0);
+  });
+
+  it('takes the cheapest feature add-on whose requirements are met', () => {
+    const sync = CATALOG_V1.addons.find((a) => a.id === 'team-sync');
+    if (!sync) throw new Error('team-sync missing');
+    const copy = (id: string, priceMinor: number, requires: string[]) => ({
+      ...sync,
+      id,
+      requires,
+      plans: { business: { priceMinor } },
+    });
+    const withAddons = (...extra: ReturnType<typeof copy>[]) => ({
+      ...CATALOG_V1,
+      addons: [...CATALOG_V1.addons, ...extra],
+    });
+    const features = { ...input.features, teamSync: true };
+    const ids = (c: typeof CATALOG_V1) =>
+      quoteFigures(c, { ...input, features }, G, C).listEquivalent?.addons.map((a) => a.id);
+    // Cheaper but its requirement is off on every plan: skipped. Cheaper and met by the preset: taken.
+    expect(ids(withAddons(copy('sync-x', 100, ['no.such.key'])))).toContain('team-sync');
+    expect(
+      ids(
+        withAddons(
+          copy('sync-x', 100, ['no.such.key']),
+          copy('sync-y', 200, ['scanning.selfCheckIn']),
+        ),
+      ),
+    ).toContain('sync-y');
+    expect(ids(withAddons(copy('sync-x', 100, ['no.such.key'])))).not.toContain('sync-x');
   });
 
   it('lifts Suggested to the stated budget and flags a quote below floor and budget', () => {
@@ -136,8 +197,22 @@ describe('list equivalent and suggested', () => {
     });
     expect(f.suggestedMinor).toBe(300_000);
     expect(f.quotedMinor).toBe(100_000);
-    expect(f.flags).toEqual({ belowFloor: true, belowBudget: true, marginTooLow: false });
-    expect(f.marginPct.quoted).toBe(88.9);
+    expect(f.flags).toEqual({
+      belowFloor: true,
+      belowBudget: true,
+      marginTooLow: false,
+      apiAboveTiers: false,
+    });
+    expect(f.marginPct.quoted).toBe(88.5);
+  });
+
+  it('compares the unrounded margin: 49.99% is under 50%', () => {
+    const base = baseCost(input.volumes, input.features, C);
+    // A price whose margin rounds to 50.0 but is under it.
+    const price = Math.floor(base.total / (1 - 0.008 - 0.4996));
+    const f = run({ quotedMinor: price });
+    expect(f.marginPct.quoted).toBe(50);
+    expect(f.flags.marginTooLow).toBe(true);
   });
 
   it('refuses a margin under 50%', () => {
@@ -146,7 +221,7 @@ describe('list equivalent and suggested', () => {
 });
 
 describe('rates and allowances', () => {
-  it('prices blocks from the list plan, never under the cost floor', () => {
+  it('takes rates from the Enterprise meters, never under the cost floor', () => {
     const f = run();
     expect(f.rateFloors).toEqual({
       live_passes: { per: 100, minor: 6 },
@@ -155,9 +230,10 @@ describe('rates and allowances', () => {
     });
     expect(f.rates).toEqual({
       live_passes: { per: 100, minor: 100 },
-      passes_issued: { per: 100, minor: 60 },
+      passes_issued: { per: 100, minor: 20 },
       emails: { per: 1000, minor: 117 },
     });
+    expect(run(big).rates).toEqual(f.rates);
   });
 
   it('includes volume × 1.2 rounded up: live to 5,000, issued and emails to 10,000', () => {
@@ -165,6 +241,32 @@ describe('rates and allowances', () => {
       live_passes: 50_000,
       passes_issued: 40_000,
       emails: 80_000,
+    });
+  });
+});
+
+describe('the §5a.4 mockup', () => {
+  it('costs live at the full peak and reproduces its rates and allowances', () => {
+    const f = run({
+      volumes: {
+        ...input.volumes,
+        livePeak: 180_000,
+        peakMonths: 3,
+        issuedPerMonth: 900_000,
+        emailsPerMonth: 1_500_000,
+      },
+    });
+    expect(f.cost.lines[0]).toEqual({ line: 'live_passes', minor: 3132 });
+    expect(f.cost.lines.at(-1)).toEqual({ line: 'payment', minor: 500 });
+    expect(f.allowances).toEqual({
+      live_passes: 220_000,
+      passes_issued: 1_080_000,
+      emails: 1_800_000,
+    });
+    expect(f.rates).toEqual({
+      live_passes: { per: 100, minor: 100 },
+      passes_issued: { per: 100, minor: 20 },
+      emails: { per: 1000, minor: 117 },
     });
   });
 });

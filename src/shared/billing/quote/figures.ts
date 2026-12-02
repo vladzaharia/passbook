@@ -22,10 +22,18 @@ const unitCost = (m: QuoteMeter, c: CostModel): number =>
 const perMeter = <T>(f: (m: QuoteMeter) => T) =>
   Object.fromEntries(METERS.map((m) => [m, f(m)])) as Record<QuoteMeter, T>;
 
-/** The band factor for a monthly list equivalent. */
-function bandOf(g: QuoteGuide, listMinor: number): number {
-  for (const b of g.bands) if (b.belowMinor === null || listMinor < b.belowMinor) return b.factor;
-  return g.bands[g.bands.length - 1]?.factor ?? 1;
+/**
+ * The value of a monthly list equivalent: its band's factor, but never under the band's lower boundary at the
+ * factor below, so the value does not fall as the list rises past a boundary.
+ */
+export function bandedValue(g: QuoteGuide, listMinor: number): number {
+  const i = g.bands.findIndex((b) => b.belowMinor === null || listMinor < b.belowMinor);
+  const at = i < 0 ? g.bands.length - 1 : i;
+  const own = Math.round(listMinor * (g.bands[at]?.factor ?? 1));
+  const below = g.bands[at - 1];
+  return below?.belowMinor == null
+    ? own
+    : Math.max(own, Math.round(below.belowMinor * below.factor));
 }
 
 export function quoteFigures(
@@ -36,12 +44,12 @@ export function quoteFigures(
 ): QuoteFigures {
   const { volumes: v, features: f, terms: t } = input;
   const base = baseCost(v, f, c);
-  const floorMinor = floorOf(base, t, g, c);
-  const list = listEquivalent(catalog, v, f, input.customer.discountClass);
-  const band = list ? bandOf(g, list.totalMinor) : 1;
+  const enterprise = catalog.plans.find((p) => p.id === 'enterprise');
+  const floorMinor = floorOf(base, t, g, c, enterprise?.quoteFloorMinor ?? 0);
+  const list = listEquivalent(catalog, v, f, input.customer.discountClass, t.billing);
   const valueMinor = list
     ? Math.round(
-        (Math.round(list.totalMinor * band) +
+        (bandedValue(g, list.totalMinor) +
           (f.uptimePct === '99.9' ? g.uplifts.uptime999Minor : 0) +
           (f.namedContact ? g.uplifts.namedContactMinor : 0)) *
           (1 - g.termDiscountPct[t.termMonths] / 100),
@@ -59,13 +67,10 @@ export function quoteFigures(
     per: PER[m],
     minor: up((unitCost(m, c) * PER[m]) / share),
   }));
-  const plan = list ? catalog.plans.find((p) => p.id === list.plan) : undefined;
   const rates = perMeter((m) => {
-    const terms = plan?.meters?.[m];
+    const terms = enterprise?.meters?.[m];
     const listed =
-      terms?.kind === 'blocks'
-        ? Math.ceil(((terms.blockMinor * PER[m]) / terms.blockSize) * band)
-        : 0;
+      terms?.kind === 'blocks' ? Math.ceil((terms.blockMinor * PER[m]) / terms.blockSize) : 0;
     return { per: PER[m], minor: Math.max(rateFloors[m].minor, listed) };
   });
   const volumeOf: Record<QuoteMeter, number> = {
@@ -87,21 +92,26 @@ export function quoteFigures(
     { line: 'payment' as const, minor: up(fee) },
   ];
   const quotedMargin = marginPct(quotedMinor, base, t, c);
+  const tenth = (x: number) => Math.round(x * 10) / 10;
   return {
-    cost: { totalMinor: up(base.total + fee), lines },
+    cost: { totalMinor: lines.reduce((n, l) => n + l.minor, 0), lines },
     floorMinor,
-    listEquivalent: list,
+    listEquivalent: list && { plan: list.plan, totalMinor: list.totalMinor, addons: list.addons },
     valueMinor,
     suggestedMinor,
     quotedMinor,
     rates,
     rateFloors,
     allowances,
-    marginPct: { suggested: marginPct(suggestedMinor, base, t, c), quoted: quotedMargin },
+    marginPct: {
+      suggested: tenth(marginPct(suggestedMinor, base, t, c)),
+      quoted: tenth(quotedMargin),
+    },
     flags: {
       belowFloor: quotedMinor < floorMinor,
       belowBudget: input.customer.budget !== null && quotedMinor < input.customer.budget.lowMinor,
       marginTooLow: quotedMargin < g.minMarginPct,
+      apiAboveTiers: list?.apiAboveTiers ?? false,
     },
   };
 }

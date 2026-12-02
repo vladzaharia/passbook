@@ -9505,6 +9505,7 @@ export type PlatformBillingQuotesPreviewResponse = {
     belowFloor: boolean;
     belowBudget: boolean;
     marginTooLow: boolean;
+    apiAboveTiers: boolean;
   };
 };
 

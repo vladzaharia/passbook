@@ -12157,6 +12157,7 @@ class PlatformBillingQuotesPreviewResponseFlags(_Model):
     belowFloor: bool
     belowBudget: bool
     marginTooLow: bool
+    apiAboveTiers: bool
 
 class PlatformBillingQuotesPreviewResponseMarginPct(_Model):
     suggested: float
