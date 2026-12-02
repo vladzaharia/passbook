@@ -14,8 +14,23 @@ export const ledgerOfPlatform = (invite: PlatformInvite, reason: string): WriteC
  */
 export const platformSignupSpec = (): SignupSpec => ({ kind: 'platform' });
 
+/** An existing org through its paired org invitation, or a new org made at accept. */
+export const platformHasOrg = (invite: PlatformInvite) =>
+  invite.row.org_invitation_id !== null || invite.row.new_org !== null;
+
+/**
+ * The roles that let the person into PassBook, claimed once the address is proven: developer, support, and console
+ * for an org (the membership that explains it is written at the signed-in accept). Empty for a groups-only
+ * invitation, which is accepted without a PassBook sign-in.
+ */
+export const platformSignInRoles = (invite: PlatformInvite): Target[] => [
+  ...(invite.developer ? (['developer'] as const) : []),
+  ...(invite.row.support === 1 ? (['support'] as const) : []),
+  ...(platformHasOrg(invite) ? (['console'] as const) : []),
+];
+
 /** What an existing account is given at once when it claims the invitation. */
 export const platformTargets = (invite: PlatformInvite): Target[] => [
-  ...(invite.developer ? (['developer'] as const) : []),
+  ...platformSignInRoles(invite),
   ...invite.groups.map((key): Target => `g:${key}`),
 ];

@@ -1,16 +1,15 @@
-import { all, batch, first, run, stmt } from '../../../platform/db.ts';
-import { keyLive } from '../../../platform/repo-api-key-sql.ts';
+import { all, batch, first, run, type SqlValue, stmt } from '../../../platform/db.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
-import { auditStmt, auditStmtWhere } from '../../audit/repo.ts';
+import { auditStmt } from '../../audit/repo.ts';
 import type { AuditEntry } from '../../audit/types.ts';
 import { madeByLiveKey } from '../repo-key-creator.ts';
 import { columns, type NewOrgSpec, type PlatformRow } from './repo-platform-row.ts';
 
 export type { PlatformRow } from './repo-platform-row.ts';
 
-// A platform invitation has no org and its person holds no membership, so no grant principal exists: like
-// repo-writes.ts, every statement is fenced in SQL by the invitation being open, and the accept is one batch keyed on
-// a single gate update. None of these tables is in the guarded set.
+// A platform invitation's person holds no membership, so no grant principal exists: like repo-writes.ts, every
+// statement is fenced in SQL by the invitation being open. None of these tables is in the guarded set; the accept,
+// which writes org tables, is in repo-provision-accept.ts.
 
 export const platformByHash = (db: D1Database, hash: string, now: number) => {
   const c = columns(now);
@@ -50,7 +49,7 @@ export const listPlatform = (
 ) => {
   const c = columns(q.now);
   const where = ['created_at >= ?'];
-  const params: (string | number)[] = [...c.params, q.since];
+  const params: SqlValue[] = [...c.params, q.since];
   if (q.after) {
     where.push('(created_at < ? OR (created_at = ? AND id > ?))');
     params.push(q.after.createdAt, q.after.createdAt, q.after.id);
@@ -204,100 +203,6 @@ export async function insertPlatformSetup(
   ]);
 }
 
-export interface PlatformAccept {
-  id: string;
-  subject: string;
-  /** The PassBook user, when the person signed in (developer access); null otherwise. */
-  userId: string | null;
-  groups: readonly string[];
-  developer: boolean;
-  personal: boolean;
-  /** Who the developer grant is by: the inviter, or the acceptor when no user invited. */
-  grantedBy: string;
-  memberIds: readonly string[];
-  grantId: string;
-  personalGrantId: string;
-  now: number;
-}
-
-/**
- * Accepts: one gate update, and every other statement keys on it, so a lost race or a closed window writes nothing.
- * The groups become `invitation` rows of the person's Polaris ID account (the reason the drain keeps), and a developer
- * invitation also writes the platform developer grant. A group that is gone or already held is skipped.
- */
-export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Promise<boolean> {
-  const db = ctx.env.DB;
-  const gate = `EXISTS (SELECT 1 FROM platform_invitations WHERE id = ? AND accepted_subject = ? AND accepted_at = ?)`;
-  const gateParams = [a.id, a.subject, a.now];
-  const live = keyLive('k', a.now);
-  const statements = [
-    stmt(
-      db,
-      `UPDATE platform_invitations SET accepted_at = ?, accepted_subject = ?
-       WHERE id = ? AND accepted_at IS NULL AND revoked_at IS NULL AND claim_until > ?
-         AND (created_by_key IS NULL OR EXISTS (SELECT 1 FROM api_keys k
-           WHERE k.id = platform_invitations.created_by_key AND ${live.sql}))`,
-      [a.now, a.subject, a.id, a.now, ...live.params],
-    ),
-    ...a.groups.map((key, i) =>
-      stmt(
-        db,
-        `INSERT INTO idp_group_members (id, group_key, subject, user_id, source, platform_invitation_id, created_at)
-         SELECT ?, ?, ?, ?, 'invitation', ?, ? WHERE ${gate}
-           AND EXISTS (SELECT 1 FROM idp_groups g WHERE g.key = ? AND g.deleted_at IS NULL)
-           AND NOT EXISTS (SELECT 1 FROM idp_group_members m
-                           WHERE m.group_key = ? AND m.subject = ? AND m.removed_at IS NULL)`,
-        [a.memberIds[i], key, a.subject, a.userId, a.id, a.now, ...gateParams, key, key, a.subject],
-      ),
-    ),
-    ...(a.developer && a.userId
-      ? [
-          stmt(
-            db,
-            `INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at)
-             SELECT ?, ?, 'developer', ?, ? WHERE ${gate}
-               AND NOT EXISTS (SELECT 1 FROM platform_role_grants
-                               WHERE user_id = ? AND role = 'developer' AND revoked_at IS NULL)`,
-            [a.grantId, a.userId, a.grantedBy, a.now, ...gateParams, a.userId],
-          ),
-        ]
-      : []),
-    ...(a.personal && a.developer && a.userId
-      ? [
-          stmt(
-            db,
-            `INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at)
-             SELECT ?, ?, 'personal', ?, ? WHERE ${gate}
-               AND NOT EXISTS (SELECT 1 FROM platform_role_grants
-                               WHERE user_id = ? AND role = 'personal' AND revoked_at IS NULL)`,
-            [a.personalGrantId, a.userId, a.grantedBy, a.now, ...gateParams, a.userId],
-          ),
-        ]
-      : []),
-    auditStmtWhere(
-      db,
-      ctx,
-      {
-        actorType: 'system',
-        action: 'idp.invite_platform',
-        targetType: 'platform_invitation',
-        targetId: a.id,
-        detail: {
-          op: 'accept',
-          groups: a.groups.length,
-          developer: a.developer,
-          ...(a.personal && { personal: true }),
-        },
-      },
-      gate,
-      gateParams,
-    ),
-  ];
-  await batch(db, statements);
-  const row = await platformById(db, a.id, a.now);
-  return row?.accepted_subject === a.subject && row.accepted_at === a.now;
-}
-
 /** The user who made an API key, for a grant that must name a user. */
 export async function keyOwner(db: D1Database, keyId: string): Promise<string | null> {
   const row = await first<{ created_by: string | null }>(
@@ -322,4 +227,27 @@ export async function orgSlugTaken(
     [slug, slug, replacing],
   );
   return row !== null;
+}
+
+const SUFFIX_MAX = 20;
+
+/** The first suffix from `from` whose slug no org holds: 0 for the slug itself, else N in `slug-N` (N from 2). */
+export async function freeSlugSuffix(
+  db: D1Database,
+  slug: string,
+  from: number,
+): Promise<number | null> {
+  const taken = new Set(
+    (
+      await all<{ slug: string }>(db, 'SELECT slug FROM orgs WHERE slug = ? OR slug GLOB ?', [
+        slug,
+        `${slug}-[1-9]*`,
+      ])
+    ).map((o) => o.slug),
+  );
+  for (let n = Math.max(from, 0); n <= SUFFIX_MAX; n++) {
+    if (n === 1) continue;
+    if (!taken.has(n === 0 ? slug : `${slug}-${n}`)) return n;
+  }
+  return null;
 }

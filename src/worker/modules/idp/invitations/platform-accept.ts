@@ -1,13 +1,18 @@
+import { PROVISION_COPY } from '../../../../shared/copy/platform-invite.ts';
+import { INVITE_PREFIX } from '../../../../shared/invitation-link.ts';
 import { AppError, ConflictError } from '../../../platform/errors.ts';
+import { sha256Hex } from '../../../platform/ids.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { idpClient } from '../client.ts';
 import { markDirty } from '../repo-dirty.ts';
 import { claimsOfInvitation, insertClaim } from '../repo-invite-claims.ts';
 import type { Target } from '../types.ts';
-import { ledgerOfPlatform, platformTargets } from './platform-groups.ts';
+import { ledgerOfPlatform, platformSignInRoles, platformTargets } from './platform-groups.ts';
 import type { PlatformInvite } from './platform-resolve.ts';
 import { INVITE_REASON } from './reasons.ts';
-import { acceptPlatform, keyOwner, widenPlatformWindow } from './repo-platform.ts';
+import { freeSlugSuffix, keyOwner, widenPlatformWindow } from './repo-platform.ts';
+import type { NewOrgSpec } from './repo-platform-row.ts';
+import { type AcceptOrg, acceptPlatform, slugRaced } from './repo-provision-accept.ts';
 import { withdrawSetups } from './withdraw.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -16,7 +21,7 @@ const CLAIM_CAP = 3;
 export const platformChanged = () =>
   new ConflictError('The request could not be completed.', 'INVITATION_CONFLICT');
 
-/** Who a developer grant is by: the inviter, a key's owner, or the person accepting when neither is a user. */
+/** Who the platform grants are by: the inviter, a key's owner, or the person accepting when neither is a user. */
 async function grantedByOf(
   ctx: ServiceContext,
   invite: PlatformInvite,
@@ -28,11 +33,43 @@ async function grantedByOf(
   return fallback;
 }
 
+const SLUG_TRIES = 3;
+
+/** The org the accept joins or makes; a new org takes its slug, or the first free `slug-N` (N from 2). */
+async function orgOf(
+  ctx: ServiceContext,
+  invite: PlatformInvite,
+  from: number,
+): Promise<AcceptOrg | null> {
+  const { row } = invite;
+  if (row.org_invitation_id !== null) {
+    if (!row.org_invitation_org) throw platformChanged();
+    return { mode: 'existing', orgId: row.org_invitation_org, invitationId: row.org_invitation_id };
+  }
+  if (row.new_org === null) return null;
+  const spec = JSON.parse(row.new_org) as NewOrgSpec;
+  const suffix = await freeSlugSuffix(ctx.env.DB, spec.slug, from);
+  if (suffix === null)
+    throw new ConflictError(PROVISION_COPY.slugTaken, 'PROVISION_SLUG_TAKEN');
+  return {
+    mode: 'new',
+    orgId: ctx.ids.id(),
+    slug: suffix === 0 ? spec.slug : `${spec.slug}-${suffix}`,
+    name: spec.name,
+    preset: spec.preset,
+    invitationId: ctx.ids.id(),
+    tokenHash: await sha256Hex(`${INVITE_PREFIX.member}${ctx.ids.token(32)}`),
+    subscriptionId: ctx.ids.id(),
+    suffix,
+  };
+}
+
 /**
  * Records the acceptance for a proven Polaris ID account, then takes back what nobody keeps: the invitation's unused
  * signup tokens are withdrawn, and the accounts its tokens made or that claimed it are marked dirty, so the drain
- * keeps the acceptor (a group row is the reason now) and removes the rest. `userId` is the signed-in person, for
- * developer access; null for the mailbox-only paths.
+ * keeps the acceptor (a group row, grant or membership is the reason now) and removes the rest. `userId` is the
+ * signed-in person, needed for developer, support and an org; null for the mailbox-only paths. A new org's slug taken
+ * since the choice moves to the next suffix.
  */
 export async function acceptPlatformSubject(
   ctx: ServiceContext,
@@ -43,20 +80,36 @@ export async function acceptPlatformSubject(
 ): Promise<void> {
   const { row } = invite;
   const grantedBy = await grantedByOf(ctx, invite, userId);
-  if (invite.developer && !userId) throw platformChanged();
-  const landed = await acceptPlatform(ctx, {
-    id: row.id,
-    subject,
-    userId,
-    groups: invite.groups,
-    developer: invite.developer,
-    personal: invite.personal,
-    grantedBy: grantedBy ?? '',
-    memberIds: invite.groups.map(() => ctx.ids.id()),
-    grantId: ctx.ids.id(),
-    personalGrantId: ctx.ids.id(),
-    now: ctx.clock.now(),
-  });
+  if (platformSignInRoles(invite).length > 0 && !userId) throw platformChanged();
+  let landed = false;
+  for (let attempt = 0, from = 0; attempt < SLUG_TRIES && !landed; attempt++) {
+    const org = await orgOf(ctx, invite, from);
+    try {
+      landed = await acceptPlatform(ctx, {
+        id: row.id,
+        subject,
+        userId,
+        email: row.email,
+        groups: invite.groups,
+        developer: invite.developer,
+        support: row.support === 1,
+        personal: invite.personal,
+        org,
+        grantedBy: grantedBy ?? '',
+        memberIds: invite.groups.map(() => ctx.ids.id()),
+        grantId: ctx.ids.id(),
+        supportGrantId: ctx.ids.id(),
+        personalGrantId: ctx.ids.id(),
+        membershipId: ctx.ids.id(),
+        now: ctx.clock.now(),
+      });
+      break;
+    } catch (error) {
+      if (!(org?.mode === 'new' && slugRaced(error))) throw error;
+      ctx.log.warn('platform_invitation.slug_raced', { code: 'PROVISION_SLUG_TAKEN' });
+      from = org.suffix + 1;
+    }
+  }
   if (!landed) throw platformChanged();
   await withdrawSetups(ctx, 'platform', row.id, INVITE_REASON.accepted);
   const claimed = (await claimsOfInvitation(ctx.env.DB, { platform: row.id })).map(

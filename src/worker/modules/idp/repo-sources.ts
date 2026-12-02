@@ -133,6 +133,9 @@ export interface ClaimSource {
   /** Platform invitations: the chosen group keys and whether developer is chosen. */
   groups: string | null;
   developer: number | null;
+  /** Platform invitations: support chosen, and 1 when it brings an org (console until the membership explains it). */
+  support: number | null;
+  org: number | null;
 }
 
 /**
@@ -147,7 +150,8 @@ export const claimSources = (db: D1Database, subject: string, now: number) => {
        CASE WHEN c.org_invitation_id IS NOT NULL THEN 'member'
             WHEN c.developer_invitation_id IS NOT NULL THEN 'developer' ELSE 'platform' END AS invitation,
        COALESCE(oi.org_id, po.org_id) AS org_id, COALESCE(oi.roles, po.roles) AS org_roles,
-       pi.groups, pi.developer
+       pi.groups, pi.developer, pi.support,
+       CASE WHEN pi.org_invitation_id IS NOT NULL OR pi.new_org IS NOT NULL THEN 1 ELSE 0 END AS org
      FROM idp_invite_claims c
      LEFT JOIN org_invitations oi ON oi.id = c.org_invitation_id
        AND oi.revoked_at IS NULL AND oi.accepted_at IS NULL AND oi.expires_at > ?

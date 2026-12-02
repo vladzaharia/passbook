@@ -148,7 +148,7 @@ const UPDATED_AT_PREDICATE = /\bWHERE\b[^;`]*?\bupdated_at\s*=\s*\?/is;
 // share the invitation secret as their authority): one file out, one in, so the limit stays.
 // 34: keys.reseal (D19b-03) adds repo-reseal.ts, the compromise reseal of every envelope under a fresh DEK.
 // 35: the print claim (design print-cards 4.3) marks a print claimed from its code alone; the holder link is never sent, so no holder grant exists.
-export const RAW_WRITE_ALLOWLIST_LIMIT = 35;
+export const RAW_WRITE_ALLOWLIST_LIMIT = 36;
 const REPLACE = /\bOR\s+REPLACE\b|\bREPLACE\s+INTO\b/i;
 
 const TENANT_TABLES = new Set([

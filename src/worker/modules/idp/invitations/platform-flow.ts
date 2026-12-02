@@ -17,7 +17,7 @@ import {
 } from '../../../platform/errors.ts';
 import { enforceRateLimit } from '../../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
-import { assertIdpReady, idpReady } from '../../dev-access/availability.ts';
+import { assertIdpReady, type IdpNeed, idpReady } from '../../dev-access/availability.ts';
 import { idpClient } from '../client.ts';
 import { markDirty } from '../repo-dirty.ts';
 import { claimsOfInvitation } from '../repo-invite-claims.ts';
@@ -28,10 +28,16 @@ import {
   claimPlatformAccount,
   grantPlatformGroups,
 } from './platform-accept.ts';
-import { ledgerOfPlatform, platformSignupSpec } from './platform-groups.ts';
+import {
+  ledgerOfPlatform,
+  platformHasOrg,
+  platformSignInRoles,
+  platformSignupSpec,
+} from './platform-groups.ts';
 import { type PlatformInvite, resolvePlatform } from './platform-resolve.ts';
 import { INVITE_REASON } from './reasons.ts';
-import { groupNames, insertPlatformSetup } from './repo-platform.ts';
+import { groupNames, insertPlatformSetup, platformById } from './repo-platform.ts';
+import { platformOrg } from './repo-platform-row.ts';
 import { hasEmail, setupsOf } from './repo-resolve.ts';
 import { maskEmail } from './resolve.ts';
 
@@ -41,7 +47,10 @@ const NONE_MEMORY_MIN = 10;
 const SEARCHES_PER_DAY = 5;
 const SETUP_CAP = 3;
 const minuteOf = (t: number) => t - (t % MINUTE);
-const needsOf = (invite: PlatformInvite) => (invite.developer ? (['developer'] as const) : []);
+const needsOf = (invite: PlatformInvite): IdpNeed[] => [
+  ...(invite.developer ? (['developer'] as const) : []),
+  ...(platformHasOrg(invite) ? (['console'] as const) : []),
+];
 
 const mismatch = () =>
   new ForbiddenError("This account doesn't use the invited address.", 'INVITATION_EMAIL_MISMATCH');
@@ -52,11 +61,12 @@ export async function previewPlatform(
   invite: PlatformInvite,
 ): Promise<InvitationPreview> {
   const names = await groupNames(ctx.env.DB, invite.groups);
+  const org = platformOrg(invite.row);
   return {
     kind: 'platform',
-    orgName: null,
+    orgName: org?.name ?? null,
     groups: invite.groups.map((key) => names.get(key) ?? key),
-    roles: [],
+    roles: org?.roles ?? [],
     developer: invite.developer,
     email: maskEmail(invite.row.email),
     expiresAt: invite.row.expires_at,
@@ -179,7 +189,8 @@ export async function claimExistingPlatform(
     subject = found.subject;
   }
   await claimPlatformAccount(ctx, invite, subject);
-  if (!invite.developer) await acceptPlatformSubject(ctx, invite, subject, null);
+  if (platformSignInRoles(invite).length === 0)
+    await acceptPlatformSubject(ctx, invite, subject, null);
 }
 
 /**
@@ -228,10 +239,11 @@ export async function confirmPlatform(
       );
     throw new ConflictError('Finish creating your Polaris ID first.', 'INVITATION_NOT_STARTED');
   }
-  if (invite.developer) {
-    // The PassBook client lets in only accounts in a PassBook group: `developer` first, so the person can sign in and
-    // accept, which adds the rest.
-    await claimPlatformAccount(ctx, invite, matched, ['developer']);
+  const signIn = platformSignInRoles(invite);
+  if (signIn.length > 0) {
+    // The PassBook client lets in only accounts in a PassBook group: developer, support and console (for an org) first,
+    // so the person can sign in and accept, which writes the grants and the membership and adds the groups.
+    await claimPlatformAccount(ctx, invite, matched, signIn);
     for (const subject of [...others, ...wrong]) await markDirty(db, subject);
     throw new IdpSignInRequiredError('/auth/oidc/start?next=/invite');
   }
@@ -251,22 +263,28 @@ export async function acceptPlatformInvite(
   token: string,
 ): Promise<InvitationAccept> {
   const invite = await resolvePlatform(ctx, token);
-  if (!invite?.developer) throw invalidInvitation();
+  if (!invite || platformSignInRoles(invite).length === 0) throw invalidInvitation();
   const db = ctx.env.DB;
   const subjects = await subjectsOfUser(db, session.userId);
-  const outcome = (): InvitationAccept => ({
-    outcome:
-      hasDeveloperAccess(session.roles) && (!invite.personal || session.roles.includes('personal'))
-        ? 'joined'
-        : 'refresh',
-    kind: 'platform',
-    orgName: null,
-    membership: null,
-  });
+  const outcome = async (): Promise<InvitationAccept> => {
+    const has = (role: SessionAuth['roles'][number]) => session.roles.includes(role);
+    const fresh = (await platformById(db, invite.row.id, ctx.clock.now())) ?? invite.row;
+    return {
+      outcome:
+        (!invite.developer || hasDeveloperAccess(session.roles)) &&
+        (!platformHasOrg(invite) || has('console')) &&
+        (!invite.personal || has('personal'))
+          ? 'joined'
+          : 'refresh',
+      kind: 'platform',
+      orgName: platformOrg(fresh)?.name ?? null,
+      membership: null,
+    };
+  };
   if (invite.state === 'accepted') {
     if (!invite.row.accepted_subject || !subjects.includes(invite.row.accepted_subject))
       throw invalidInvitation();
-    return outcome();
+    return await outcome();
   }
   if (invite.state !== 'pending') throw invalidInvitation();
   if (!(await hasEmail(db, session.userId, invite.row.email))) throw mismatch();
@@ -282,5 +300,5 @@ export async function acceptPlatformInvite(
   if (made.includes(subject)) await grantPlatformGroups(ctx, invite, subject);
   else await claimPlatformAccount(ctx, invite, subject);
   await acceptPlatformSubject(ctx, invite, subject, session.userId, made);
-  return outcome();
+  return await outcome();
 }
