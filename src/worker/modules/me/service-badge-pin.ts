@@ -5,21 +5,24 @@ import { STEP_UP_SECONDS } from '../../../shared/sign-in.ts';
 import { grant } from '../../platform/authority.ts';
 import { HOLDER_BADGE_PIN_PURPOSE } from '../../platform/authority-pin.ts';
 import { macKeyVersion } from '../../platform/crypto.ts';
-import { AppError, BadRequestError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
+import {
+  AppError,
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+} from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { addBadgePinSet } from '../scan/repo-badge-pin.ts';
-import {
-  type BadgePinSubject,
-  releaseBadgePinAttempt,
-  reserveBadgePinAttempt,
-} from '../scan/repo-badge-pin-counters.ts';
 import { mailBadgeNotice } from '../scan/staff-badge-notice.ts';
 import { badgePinMatches, hashBadgePin, pinMatches } from '../scan/staff-pin-hash.ts';
-import { ownedBadge } from './repo-badge-pin.ts';
-
-/** Portal attempts share one pseudo device so they cannot dodge the per-device cap by session. */
-const PORTAL_DEVICE = 'portal';
+import { badgePinWrite, ownedBadge } from './repo-badge-pin.ts';
+import {
+  type PortalPinSubject,
+  releasePortalPinAttempt,
+  reservePortalPinAttempt,
+} from './repo-portal-pin-counters.ts';
 
 /**
  * Sets or changes the caller's personal badge PIN. The caller proves the current one (the staff PIN
@@ -41,8 +44,13 @@ export async function setMyBadgePin(
   const signedAt = session.authTime ?? badge.sessionAt;
   if (first && (signedAt == null || now - signedAt > STEP_UP_SECONDS * 1000))
     throw new ForbiddenError('Sign in again to set a PIN.', 'STEP_UP_REQUIRED');
-  const subject: BadgePinSubject = { orgId: badge.orgId, scannerId: PORTAL_DEVICE, staffId };
-  const reserved = await reserveBadgePinAttempt(env.DB, subject, now);
+  const subject: PortalPinSubject = {
+    orgId: badge.orgId,
+    staffId,
+    userId: session.userId,
+    first,
+  };
+  const reserved = await reservePortalPinAttempt(env.DB, subject, now);
   if (!reserved.reserved)
     throw new AppError('PIN_LOCKED', 429, 'Too many wrong PINs. Try again later.', {
       headers: { 'retry-after': String(Math.max(1, Math.ceil(reserved.retryAfterMs / 1000))) },
@@ -51,9 +59,11 @@ export async function setMyBadgePin(
     ? await pinMatches(env, staffId, input.current, badge.staffPinHash)
     : await badgePinMatches(env, staffId, input.current, badge.badgePinHash as string);
   if (!right) throw new ForbiddenError('That PIN is not right.', 'PIN_INVALID');
-  await releaseBadgePinAttempt(env.DB, subject, now);
+  await releasePortalPinAttempt(env.DB, subject, now);
   if (await pinMatches(env, staffId, input.pin, badge.staffPinHash))
     throw new BadRequestError(SCAN_BADGE_COPY.pinWeak, 'PIN_WEAK');
+  // One PIN serves both modes, so only a Live badge saves it. A Test badge answers the same, saves and mails nothing.
+  if (badge.mode === 'test') return { ok: true };
   const hash = await hashBadgePin(env, staffId, input.pin);
   const g = grant(ctx, {
     purpose: HOLDER_BADGE_PIN_PURPOSE,
@@ -64,17 +74,32 @@ export async function setMyBadgePin(
     },
     tables: ['scan_staff'],
   });
-  addBadgePinSet(g, { staffId, hash, macVersion: macKeyVersion(env), now });
-  grantedAudit(g, ctx, {
-    orgId: badge.orgId,
-    actorType: 'user',
-    actorId: session.userId,
-    action: 'scan_staff.badge_pin_set',
-    targetType: 'scan_staff',
-    targetId: staffId,
-    detail: { first },
+  const when = badgePinWrite(badge.passId, staffId, badge.badgePinHash);
+  grantedAudit(
+    g,
+    ctx,
+    {
+      orgId: badge.orgId,
+      actorType: 'user',
+      actorId: session.userId,
+      action: 'scan_staff.badge_pin_set',
+      targetType: 'scan_staff',
+      targetId: staffId,
+      detail: { first },
+    },
+    when,
+  );
+  const write = addBadgePinSet(g, {
+    staffId,
+    hash,
+    macVersion: macKeyVersion(env),
+    now,
+    when,
   });
-  await g.commit();
+  const results = await g.commit();
+  // The conditions held at read time; if one failed at write time nothing was written or audited.
+  if (!results[g.indexOf(write)]?.results?.length)
+    throw new ConflictError('The badge changed. Try again.', 'BADGE_CHANGED');
   await mailBadgeNotice(ctx, {
     orgId: badge.orgId,
     mode: badge.mode,

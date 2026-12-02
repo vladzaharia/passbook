@@ -1,5 +1,7 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
+import { type GrantCond, tenantSql } from '../../platform/authority-cond.ts';
 import { first } from '../../platform/db.ts';
+import { passVisibleSql } from '../scan/repo-pass-visible.ts';
 
 export interface OwnedBadge {
   orgId: string;
@@ -38,6 +40,10 @@ export async function ownedBadge(
      JOIN scan_staff s ON s.id = b.staff_id AND s.org_id = b.org_id
      JOIN orgs o ON o.id = b.org_id
      WHERE b.staff_id = ? AND p.owner_user_id = ? AND b.ended_at IS NULL AND b.mode = p.mode
+       AND ${passVisibleSql('p', {
+         credential: 'p.credential_generation',
+         lifecycle: 'p.lifecycle_generation',
+       })}
        AND s.disabled_at IS NULL AND o.status = 'active'
      ORDER BY b.created_at DESC, b.id DESC LIMIT 1`,
     [sessionId, userId, staffId, userId],
@@ -54,3 +60,21 @@ export async function ownedBadge(
     sessionAt: row.session_at,
   };
 }
+
+/**
+ * What must still hold when the write runs, not only when it was read: the pass is active, the person
+ * is not disabled, and the PIN hash is the one that was verified (null on a first set).
+ */
+export const badgePinWrite = (
+  passId: string,
+  staffId: string,
+  verified: string | null,
+): GrantCond[] => [
+  tenantSql(
+    `EXISTS (SELECT 1 FROM passes q WHERE q.id = ? AND q.org_id = {org} AND q.mode = {mode}
+       AND q.deleted_at IS NULL AND q.removed_at IS NULL AND q.status = 'active' AND q.test_data_quarantined = 0)
+     AND EXISTS (SELECT 1 FROM scan_staff s WHERE s.id = ? AND s.org_id = {org}
+       AND s.disabled_at IS NULL AND s.badge_pin_hash IS ?)`,
+    [passId, staffId, verified],
+  ),
+];
