@@ -46,7 +46,7 @@ export async function softDeletePassGranted(
   });
   g.include(
     writePart(
-      'DELETE FROM scan_kiosk_lookup_keys WHERE pass_id = ? AND org_id = {org} AND mode = {mode} AND {grant}',
+      'DELETE FROM scan_kiosk_lookup_keys WHERE pass_id IN (SELECT p.id FROM passes p WHERE p.id = ? AND p.org_id = {org} AND p.mode = {mode}) AND org_id = {org} AND mode = {mode} AND {grant}',
       [pass.id],
     ),
   );
