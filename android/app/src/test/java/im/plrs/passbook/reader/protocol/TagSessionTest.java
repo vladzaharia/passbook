@@ -163,6 +163,25 @@ public class TagSessionTest {
         assertFalse(events.stream().anyMatch(e -> e.startsWith("lost")));
     }
 
+    @Test public void aRelayThatOutlivesItsSessionSendsNoResponses() {
+        hold("write", 60_000);
+        during = () -> { if (!sent.isEmpty()) session.cancel(); };
+        session.apdus("a1", "minted-1", List.of(PAGE_4, PAGE_4));
+        assertEquals(2, sent.size());
+        assertEquals(List.of(List.of()), responses);
+        assertTrue(refusals.get(0));
+    }
+
+    @Test public void aTagOpenedForAnEndedSessionIsRefusedByTheNext() {
+        arm("read", 0);
+        long openedIn = session.generation();
+        session.cancel();
+        arm("read", 0);
+        assertFalse(session.found(tag, link, "unknown", null, openedIn));
+        assertEquals(TagSession.State.WAITING, session.state());
+        assertTrue(session.found(tag, link, "unknown", null, session.generation()));
+    }
+
     @Test public void earlyTimerSetsTheTimerAgain() {
         arm("program", 30_000);
         assertEquals(5_000 + 20_000, deadline);

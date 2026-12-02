@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -30,7 +31,8 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
     /** One at a time: a relay never overlaps another, and the main thread never waits on a tag. */
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final Handler handler;
-    private boolean readNdef;
+    /** Written on main, read on the reader thread. */
+    private volatile boolean readNdef;
     private TagSessionIo.Held held;
     private final Runnable expiry = session::expire;
 
@@ -73,19 +75,21 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
         if (!validId(id)) return;
         // Every apdu op gets exactly one reply, a stale or unknown session included.
         if (!validId(forSession) || apdus.isEmpty() || apdus.size() > 32) { apdu(id, validId(forSession) ? forSession : id, List.of(), true); return; }
-        io.execute(() -> session.apdus(id, forSession, apdus));
+        try { io.execute(() -> session.apdus(id, forSession, apdus)); }
+        catch (RejectedExecutionException destroyed) { apdu(id, forSession, List.of(), true); }
     }
 
     private static boolean validId(String id) { return !id.isEmpty() && id.length() <= ID_MAX; }
 
     /** Reader thread: connect and read, then hand the result to the main thread. */
     private void onTag(Tag tag) {
+        long openedIn = session.generation();
         boolean ndef = readNdef;
         TagSessionIo.Held opened = TagSessionIo.open(tag, ndef);
         if (opened == null) return;
         handler.post(() -> {
             // A second tag, or one that arrives after the session ended, is closed and never replaces the held one.
-            if (session.found(opened.info, opened.link, opened.chip, opened.ccSize)) held = opened;
+            if (session.found(opened.info, opened.link, opened.chip, opened.ccSize, openedIn)) held = opened;
             else opened.close();
         });
     }

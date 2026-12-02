@@ -17,7 +17,7 @@ import java.util.function.Supplier;
  * <p>
  * Threads: state changes are synchronized and {@link #apdus} may run on an IO thread. The tag exchange runs outside
  * the lock, so {@link #cancel}, {@link #end} and {@link #expire} never wait on a slow tag; each ends the session and
- * the relay in flight notices after its current exchange, checks before every APDU, and stops without a reply.
+ * the relay in flight notices after its current exchange, checks before every APDU, and stops with one refused reply carrying no responses.
  * {@link Out} is called from whichever thread ended the session; the caller marshals it.
  */
 public final class TagSession {
@@ -87,9 +87,17 @@ public final class TagSession {
         return true;
     }
 
+    /** The session generation; a tag opened under one is refused by {@link #found} once it has changed. */
+    public synchronized long generation() { return generation; }
+
     /** The first tag arrived. {@code link} may be null for a tag APDUs cannot reach. False when it was not taken. */
     public synchronized boolean found(NdefReader.Tag tag, Link held, String tagChip, Integer cc) {
-        if (state != State.WAITING) return false;
+        return found(tag, held, tagChip, cc, generation);
+    }
+
+    /** As {@link #found(NdefReader.Tag, Link, String, Integer)}, refused when {@code openedIn} is not the current generation. */
+    public synchronized boolean found(NdefReader.Tag tag, Link held, String tagChip, Integer cc, long openedIn) {
+        if (state != State.WAITING || openedIn != generation) return false;
         if (expired()) { finish(true); return false; }
         state = State.HELD; link = held; chip = tagChip == null ? "unknown" : tagChip; ccSize = cc;
         // A read holds for its timeout; a write or program holds until the window the page armed.
@@ -114,7 +122,7 @@ public final class TagSession {
             Link use;
             Options options;
             synchronized (this) {
-                if (generation != mine || state != State.HELD) { out.apdu(id, forSession, responses, true); return; }
+                if (generation != mine || state != State.HELD) { out.apdu(id, forSession, List.of(), true); return; }
                 if (expired()) { String ended = session; finish(false); out.apdu(id, forSession, responses, true); out.lost(ended); return; }
                 options = new Options(false, chip, ccSize, false, gate);
                 if (!ApduAllowList.isApduAllowed(apdu, intent, options)) { out.apdu(id, forSession, responses, true); return; }
@@ -124,7 +132,7 @@ public final class TagSession {
             try { response = ApduAllowList.hex(use.exchange(frame)); }
             catch (IOException | RuntimeException failure) {
                 synchronized (this) {
-                    if (generation != mine || state != State.HELD) { out.apdu(id, forSession, responses, true); return; }
+                    if (generation != mine || state != State.HELD) { out.apdu(id, forSession, List.of(), true); return; }
                     String ended = session;
                     finish(false);
                     out.apdu(id, forSession, responses, false);
@@ -133,14 +141,14 @@ public final class TagSession {
                 }
             }
             synchronized (this) {
-                if (generation != mine || state != State.HELD) { out.apdu(id, forSession, responses, true); return; }
+                if (generation != mine || state != State.HELD) { out.apdu(id, forSession, List.of(), true); return; }
                 responses.add(response);
                 gate = ApduAllowList.observe(gate, apdu, response);
             }
             if (!response.endsWith("9000") && !response.endsWith("9100")) break;
         }
         synchronized (this) {
-            if (generation != mine || state != State.HELD) { out.apdu(id, forSession, responses, true); return; }
+            if (generation != mine || state != State.HELD) { out.apdu(id, forSession, List.of(), true); return; }
             out.apdu(id, forSession, responses, false);
         }
     }

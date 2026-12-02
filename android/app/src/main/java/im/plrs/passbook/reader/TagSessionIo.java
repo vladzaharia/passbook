@@ -26,8 +26,8 @@ final class TagSessionIo {
             this.info = info; this.link = link; this.chip = chip; this.ccSize = ccSize; this.isoDep = isoDep; this.nfcA = nfcA;
         }
         void close() {
-            try { if (isoDep != null) isoDep.close(); if (nfcA != null) nfcA.close(); }
-            catch (IOException exception) { Log.w("PassBook", "tag_session.close_failed"); }
+            closeQuietly(isoDep == null ? null : isoDep::close);
+            closeQuietly(nfcA == null ? null : nfcA::close);
         }
     }
 
