@@ -138,7 +138,8 @@ public class NdefReaderTest {
         assertTrue(NdefReader.uidReportable(new byte[4]));
         assertTrue(NdefReader.uidReportable(new byte[7]));
         assertTrue(NdefReader.uidReportable(new byte[10]));
-        assertFalse(NdefReader.uidReportable(new byte[8])); // FeliCa IDm, ISO 15693 UID
+        assertTrue(NdefReader.uidReportable(new byte[8])); // FeliCa IDm, ISO 15693 UID
+        assertFalse(NdefReader.uidReportable(new byte[5]));
         assertFalse(NdefReader.uidReportable(new byte[0]));
         assertFalse(NdefReader.uidReportable(null));
     }
