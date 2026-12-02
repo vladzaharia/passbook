@@ -7,7 +7,7 @@ import {
   PROVIDER,
   seedOutbox,
   stateOf,
-} from './billing-hooks-fixtures.ts';
+} from './billing-hooks-test-fixtures.ts';
 import { handleBillingOutbox, sweepOutbox } from './jobs-outbox.ts';
 import { claimRow, finishDone, nextCandidate, OUTBOX_LEASE_MS } from './repo-outbox.ts';
 

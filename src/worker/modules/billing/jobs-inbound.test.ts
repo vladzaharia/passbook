@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { BillingInboundEvent } from '../../../shared/contracts/billing-provider.ts';
 import { all, first, run } from '../../platform/db.ts';
-import { type HooksKit, hooksKit, PROVIDER } from './billing-hooks-fixtures.ts';
+import { type HooksKit, hooksKit, PROVIDER } from './billing-hooks-test-fixtures.ts';
 import { receiveBillingWebhook } from './inbound.ts';
 import { applyInboundEvent, inboundRetention, sweepInbound } from './jobs-inbound.ts';
 
