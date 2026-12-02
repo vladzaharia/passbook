@@ -72,7 +72,8 @@ export function consoleCamera<
       tapped = false;
       raw.stop();
       settle();
-      if (turn === 'start') {
+      // A fold reported in the background waits for the visible resume to open the camera.
+      if (turn === 'start' && !document.hidden) {
         request();
         raw.start();
       }

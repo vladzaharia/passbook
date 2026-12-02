@@ -183,4 +183,56 @@ describe('the Console camera opens on its tap only', () => {
     runtime.camera.choose('front');
     expect(ports.camera.choose).toHaveBeenCalledOnce();
   });
+
+  const report = async (posture: 'folded' | 'unfolded') => {
+    ports.native.capabilities?.(JSON.parse(JSON.stringify(layout(posture))));
+    await setNativeCapabilities(layout(posture)); // queued behind the report's own parse
+    await Promise.resolve();
+  };
+
+  it('does nothing on a repeat report with the same posture', async () => {
+    const request = vi.fn(() => new Promise<never>(() => undefined));
+    Object.defineProperty(navigator, 'wakeLock', { value: { request }, configurable: true });
+    await setNativeCapabilities(layout('unfolded'));
+    const { runtime } = await start('phone');
+    runtime.store.dispatch({ type: 'camera', status: 'live' });
+    const [starts, stops, wakes] = [
+      ports.camera.start.mock.calls.length,
+      ports.camera.stop.mock.calls.length,
+      request.mock.calls.length,
+    ];
+    await report('unfolded');
+    await report('unfolded');
+    expect(ports.camera.start).toHaveBeenCalledTimes(starts);
+    expect(ports.camera.stop).toHaveBeenCalledTimes(stops);
+    expect(request).toHaveBeenCalledTimes(wakes);
+    Reflect.deleteProperty(navigator, 'wakeLock');
+  });
+
+  it('turns a tapped dock camera over once when the Duo unfolds', async () => {
+    await setNativeCapabilities(layout('folded'));
+    const { runtime } = await start('operator');
+    runtime.tapCamera();
+    runtime.store.dispatch({ type: 'camera', status: 'live' });
+    const stops = ports.camera.stop.mock.calls.length;
+    await report('unfolded');
+    await vi.waitFor(() => expect(ports.camera.start).toHaveBeenCalledTimes(2));
+    expect(ports.camera.stop).toHaveBeenCalledTimes(stops + 1);
+    runtime.closeCamera(); // the dock unmounting
+    expect(ports.camera.stop).toHaveBeenCalledTimes(stops + 1);
+    expect(ports.camera.start).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaves a fold reported in the background to the visible resume', async () => {
+    await setNativeCapabilities(layout('folded'));
+    const { runtime } = await start('operator');
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    await report('unfolded');
+    expect(ports.camera.start).not.toHaveBeenCalled();
+    document.dispatchEvent(new Event('visibilitychange')); // the hide lands after the report
+    hidden.mockReturnValue(false);
+    document.dispatchEvent(new Event('visibilitychange'));
+    runtime.resume();
+    expect(ports.camera.start).toHaveBeenCalledOnce();
+  });
 });
