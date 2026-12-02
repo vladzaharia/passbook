@@ -1297,6 +1297,9 @@ __all__ = [
     "PassesActivityListResponse",
     "PassesActivityListResponseItemsItem",
     "PassesActivityListResult",
+    "PassesAgreementsListResponse",
+    "PassesAgreementsListResponseItemsItem",
+    "PassesAgreementsListResult",
     "PassesAssetsDeleteResponse",
     "PassesAssetsDeleteResult",
     "PassesAssetsListItem",
@@ -10914,6 +10917,23 @@ class PassesActivityListResponseItemsItem(_Model):
     data: _Dict[str, _Any]
     at: int
 
+class PassesAgreementsListResponse(_Model):
+    items: _List[PassesAgreementsListResponseItemsItem]
+
+class PassesAgreementsListResponseItemsItem(_Model):
+    id: str
+    agreementId: str
+    versionId: str
+    version: int
+    kind: _Literal["agreement", "waiver"] | str
+    title: str
+    acceptedAt: int
+    signerRole: _Literal["self", "guardian"] | str
+    typedName: str
+    minorName: str | None
+    hasSignature: bool
+    current: bool
+
 class PassesAssetsDeleteResponse(_Model):
     ok: _Literal[True]
 
@@ -20474,6 +20494,8 @@ PassViewsReplaceBody = PassViewsReplaceParams
 PassViewsReplaceResult = PassViews
 
 PassesActivityListResult = PassesActivityListResponse
+
+PassesAgreementsListResult = PassesAgreementsListResponse
 
 PassesAssetsDeleteResult = PassesAssetsDeleteResponse
 

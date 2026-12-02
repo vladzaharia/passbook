@@ -9797,6 +9797,27 @@ type PassesActivityListResponseItemsItem struct {
 	At        int64          `json:"at"`
 }
 
+type PassesAgreementsListResponse struct {
+	Items []PassesAgreementsListResponseItemsItem `json:"items"`
+}
+
+type PassesAgreementsListResponseItemsItem struct {
+	ID           string  `json:"id"`
+	AgreementID  string  `json:"agreementId"`
+	VersionID    string  `json:"versionId"`
+	Version      int64   `json:"version"`
+	Kind         string  `json:"kind"`
+	Title        string  `json:"title"`
+	AcceptedAt   int64   `json:"acceptedAt"`
+	SignerRole   string  `json:"signerRole"`
+	TypedName    string  `json:"typedName"`
+	MinorName    *string `json:"minorName"`
+	HasSignature bool    `json:"hasSignature"`
+	Current      bool    `json:"current"`
+}
+
+type PassesAgreementsListResult = PassesAgreementsListResponse
+
 type PassesAssetsDeleteResponse struct {
 	Ok bool `json:"ok"`
 }

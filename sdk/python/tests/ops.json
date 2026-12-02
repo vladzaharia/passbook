@@ -9565,6 +9565,43 @@
   }
  },
  {
+  "id": "passes.getPassesByIdAgreements",
+  "call": "passes.agreements.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/passes/{id}/agreements",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "agreementId": "x",
+     "versionId": "x",
+     "version": 0,
+     "kind": "agreement",
+     "title": "x",
+     "acceptedAt": 0,
+     "signerRole": "self",
+     "typedName": "x",
+     "minorName": "x",
+     "hasSignature": false,
+     "current": false
+    }
+   ]
+  }
+ },
+ {
   "id": "passes.getPassesByIdAssets",
   "call": "passes.assets.list",
   "published": true,

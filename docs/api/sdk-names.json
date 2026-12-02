@@ -1481,6 +1481,10 @@
     "resource": "passes",
     "method": "retrieve"
   },
+  "passes.getPassesByIdAgreements": {
+    "resource": "passes.agreements",
+    "method": "list"
+  },
   "passes.getPassesByIdAssets": {
     "resource": "passes.assets",
     "method": "list"

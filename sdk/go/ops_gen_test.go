@@ -1875,6 +1875,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"passes.agreements.list", "GET", "/api/v1/passes/id1/agreements", false,
+		"", `{"items":[{"id":"x","agreementId":"x","versionId":"x","version":0,"kind":"agreement","title":"x","acceptedAt":0,"signerRole":"self","typedName":"x","minorName":"x","hasSignature":false,"current":false}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Passes.Agreements.List(ctx, "id1")
+		},
+	},
+	{
 		"passes.assets.list", "GET", "/api/v1/passes/id1/assets", false,
 		"", `{"items":[{"name":"x","sha1":"x","size":0,"width":0,"height":0,"createdAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
