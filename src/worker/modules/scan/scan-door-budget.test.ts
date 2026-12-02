@@ -23,8 +23,8 @@ interface Ceiling {
 }
 const CEILING = {
   // A1 took the act's first read into the claim batch (one trip); A2 lowers these.
-  'session check-in miss': { trips: 5, stmts: 50 },
-  'session check-in hit': { trips: 4, stmts: 42 },
+  'session check-in miss': { trips: 4, stmts: 49 },
+  'session check-in hit': { trips: 3, stmts: 41 },
   // A1, A2 lower these. G1 raised statements 38 to 42: the guard's one batch carries the session
   // reads whether or not the device has a session, for 3 fewer trips.
   'no-session check-in miss': { trips: 4, stmts: 39 },
@@ -34,8 +34,8 @@ const CEILING = {
   'session lookup hit': { trips: 6, stmts: 12 },
   // L1 lowers this; cold lookup (6 trips) then the check-in on the entry it warmed (3).
   'no-session lookup then check-in': { trips: 9, stmts: null },
-  'session resolve miss': { trips: 6, stmts: 26 },
-  'session resolve hit': { trips: 6, stmts: 19 },
+  'session resolve miss': { trips: 5, stmts: 25 },
+  'session resolve hit': { trips: 5, stmts: 18 },
 } satisfies Record<string, Ceiling>;
 
 const seen = new Map<string, Measure>();
