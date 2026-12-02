@@ -1,6 +1,6 @@
 // The pass pin of a holder grant: it writes rows of its own pass and nothing else (builder-ext design 8.2).
 import { AuthorityError } from './authority-error.ts';
-import type { WhereValue } from './authority-expr.ts';
+import { SetExpr, type WhereValue } from './authority-expr.ts';
 import type { Principal } from './authority-principal.ts';
 import type { TableScope } from './authority-tables.ts';
 import type { SqlValue } from './db.ts';
@@ -42,11 +42,33 @@ export function holderStaffUpdate(
     (o.returning ?? []).some((c) => c !== 'id')
   )
     throw override('A holder sets only the badge PIN columns of one person, by id.');
+  const set = o.set ?? {};
+  const hash = set.badge_pin_hash;
+  const at = set.badge_pin_set_at;
+  const version = set.badge_pin_mac_version;
+  const stamp = set.updated_at;
+  // The hash always comes with its stamp and root version (the epoch trigger needs the stamp), and is never cleared.
+  if (
+    typeof o.where.id !== 'string' ||
+    typeof hash !== 'string' ||
+    hash === '' ||
+    typeof at !== 'number' ||
+    !Number.isInteger(version) ||
+    (stamp !== undefined &&
+      typeof stamp !== 'number' &&
+      !(stamp instanceof SetExpr && stamp.kind === 'max_now'))
+  )
+    throw override('A holder sets a badge PIN hash with its time and version, never clears it.');
 }
 
 /** Under a holder grant a table must declare its pass column. */
-export function holderTable(t: TableScope, table: string, pin: string | undefined): void {
-  if (pin !== undefined && !t.pass && table !== 'scan_staff')
+export function holderTable(
+  t: TableScope,
+  table: string,
+  pin: string | undefined,
+  staffUpdate = false,
+): void {
+  if (pin !== undefined && !t.pass && !(staffUpdate && table === 'scan_staff'))
     throw override(`${table} is not written under a pinned (holder or join) grant.`);
 }
 
@@ -61,9 +83,10 @@ export function pinPredicate(
   pin: string | undefined,
 ): string {
   if (pin === undefined) return '';
-  // The person's active link on the grant's pass, in the grant's org and mode.
+  // The person's active link on the grant's pass, in the grant's org. Live only: the person's PIN is one
+  // for both modes (`scan_staff` has no mode), so a Test badge never sets it.
   if (table === 'scan_staff')
-    return ` AND EXISTS (SELECT 1 FROM scan_staff_badges b WHERE b.staff_id = ${alias}.id AND b.pass_id = g.target_id AND b.org_id = g.org_id AND b.mode = g.mode AND b.ended_at IS NULL)`;
+    return ` AND EXISTS (SELECT 1 FROM scan_staff_badges b WHERE b.staff_id = ${alias}.id AND b.pass_id = g.target_id AND b.org_id = g.org_id AND b.mode = g.mode AND b.mode = 'live' AND b.ended_at IS NULL)`;
   if (!t.pass) return '';
   if (table === 'outbox')
     return ` AND (${alias}.pass_id = g.target_id OR EXISTS (SELECT 1 FROM pass_issuance_deliveries d WHERE d.outbox_id = ${alias}.id AND d.pass_id = g.target_id))`;

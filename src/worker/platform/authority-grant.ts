@@ -25,7 +25,13 @@ import {
   type JoinedOptions,
 } from './authority-joined.ts';
 import { personalOrgInsert, personalOrgOnlyInserts } from './authority-personal.ts';
-import { holderStaffUpdate, joinLedgerRow, joinOnlyInserts, pinOf } from './authority-pin.ts';
+import {
+  HOLDER_BADGE_PIN_PURPOSE,
+  holderStaffUpdate,
+  joinLedgerRow,
+  joinOnlyInserts,
+  pinOf,
+} from './authority-pin.ts';
 import type { GrantScope, Principal } from './authority-principal.ts';
 import { assertReceipt, type ReceiptStatement } from './authority-receipt.ts';
 import { keyMayJoin, keyMayRow, keyMayWrite } from './authority-restrict.ts';
@@ -126,6 +132,11 @@ export class Grant {
       throw new AuthorityError(
         'GRANT_SCOPE_OVERRIDE',
         'scan_staff is not written under a pinned grant except by update().',
+      );
+    if (this.purpose === HOLDER_BADGE_PIN_PURPOSE && table !== 'scan_staff')
+      throw new AuthorityError(
+        'GRANT_SCOPE_OVERRIDE',
+        'The badge PIN purpose writes scan_staff only.',
       );
     if (verb) joinOnlyInserts(this.principal, verb);
     if (verb) personalOrgOnlyInserts(this.purpose, verb);
