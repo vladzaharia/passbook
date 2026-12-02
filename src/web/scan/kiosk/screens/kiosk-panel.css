@@ -22,9 +22,9 @@
 }
 @media (min-aspect-ratio: 1 / 1) {
   .kpanel {
-    inset: 3vmin 3vmin 3vmin auto;
+    inset: 3vmin 3vmin auto auto;
     width: min(52%, 46em);
-    max-height: none;
+    max-height: calc(100% - 6vmin);
     margin: 0;
     border-bottom: 1px solid var(--pk-border-strong);
     border-radius: 32px;
