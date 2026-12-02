@@ -1,17 +1,20 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { QrCode, ShieldCheck } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { admitsOf, admitsWire } from '@/shared/contracts/scanners.ts';
 import type { ScanningSession } from '@/shared/contracts/scanning-sessions.ts';
+import { errorMessage, isApiError, UserMessageError } from '@/web/lib/errors.ts';
 import { IncludedGate } from '@/web/ui/included-gate.tsx';
-import { QueryFailed, useWizard, WizardDialog } from '@/web/ui/index.ts';
+import { Callout, QueryFailed, useWizard, WizardDialog } from '@/web/ui/index.ts';
 import { gatedFeature } from '@/web/ui/query-failure.ts';
 import { type Pairing, PairingFace } from '../pairing-face.tsx';
 import { useEntitled } from '../plan-gate.ts';
-import { useEligibleTemplates } from '../scanner-api.ts';
-import { useUpdateSession } from './api.ts';
+import { useEligibleTemplates, useScanEvents } from '../scanner-api.ts';
+import { sessionKeys, useUpdateSession } from './api.ts';
 import { useAddKiosk, useKioskAgreements, useKioskPresets } from './kiosk-api.ts';
 import {
   applyPreset,
+  defaultKioskName,
   emptyKioskDraft,
   KIOSK_STEPS,
   type KioskDraft,
@@ -26,6 +29,26 @@ import { CheckinStep, DoorStep, PresetStep } from './kiosk-steps-a.tsx';
 import { ScreenStep, StaffStep, WalkinStep } from './kiosk-steps-b.tsx';
 import { hoursSummary } from './session-hours.ts';
 
+/** The server's issue paths (a kiosk settings error is relative to `kiosk`), by the step that fixes them. */
+const SERVER_FIELD_STEP: Record<string, KioskStepId> = {
+  name: 'door',
+  hours: 'door',
+  entries: 'checkin',
+  findMeKinds: 'checkin',
+  walkIn: 'walkin',
+  'walkIn.templateId': 'walkin',
+  'walkIn.fields': 'walkin',
+  'walkIn.agreementIds': 'walkin',
+  'walkIn.emailHost': 'walkin',
+  'walkIn.handoff': 'walkin',
+  'help.unstaffedText': 'screen',
+  staffedHours: 'screen',
+  'idle.resetS': 'screen',
+};
+for (const key of Object.keys(SERVER_FIELD_STEP)) {
+  if (key !== 'name' && !key.startsWith('kiosk.'))
+    SERVER_FIELD_STEP[`kiosk.${key}`] = SERVER_FIELD_STEP[key] as KioskStepId;
+}
 const KIOSK = 'scanning.selfCheckIn';
 const WALKIN = 'scanning.kioskWalkIn';
 
@@ -40,7 +63,7 @@ export function KioskWizard({
   deviceNames: string[];
 }) {
   const [draft, setDraft] = useState<KioskDraft>(() =>
-    emptyKioskDraft(`${session.name} kiosk`.slice(0, 80)),
+    emptyKioskDraft(defaultKioskName(session.name, deviceNames)),
   );
   const [made, setMade] = useState<{ id: string; name: string; pairing: Pairing | null }>();
   const [gated, setGated] = useState<unknown>();
@@ -52,6 +75,11 @@ export function KioskWizard({
   const waivers = useKioskAgreements('waiver', true);
   const add = useAddKiosk(session.id);
   const update = useUpdateSession(session.id);
+  const events = useScanEvents(session.orgId);
+  const client = useQueryClient();
+  const added = useRef(false);
+  const [addedNote, setAddedNote] = useState(false);
+  const addsPass = walkInPassToAdd(session, draft, events.data?.items);
   const set = (patch: Partial<KioskDraft>) => setDraft((d) => ({ ...d, ...patch }));
   const pick = (choice: PresetChoice) =>
     setDraft((d) =>
@@ -64,13 +92,18 @@ export function KioskWizard({
     );
 
   async function submit() {
-    // The walk-in pass must be one the session accepts (K-D17): add it first.
-    if (draft.entries.walkIn && session.accepts) {
-      const have = admitsOf(session.accepts);
-      if (!have.templateIds.includes(draft.templateId))
-        await update.mutateAsync({
-          accepts: admitsWire({ ...have, templateIds: [...have.templateIds, draft.templateId] }),
-        });
+    // The walk-in pass must be one the session accepts (K-D17): add it first, against the revision read.
+    if (addsPass && !added.current) {
+      try {
+        await update.mutateAsync({ accepts: addsPass, revision: session.updatedAt });
+        added.current = true;
+      } catch (cause) {
+        if (isApiError(cause) && cause.code === 'SCANNING_SESSION_CHANGED') {
+          await client.invalidateQueries({ queryKey: sessionKeys.all });
+          throw new UserMessageError('The session changed. Try again.');
+        }
+        throw cause;
+      }
     }
     try {
       setMade(
@@ -85,7 +118,14 @@ export function KioskWizard({
         setGated(cause);
         return;
       }
-      throw cause;
+      if (!added.current) throw cause;
+      if (isApiError(cause) && Object.keys(cause.fields).length > 0) {
+        setAddedNote(true);
+        throw cause;
+      }
+      throw new UserMessageError(
+        `The pass was added to the session and the kiosk was not created. ${errorMessage(cause)}`,
+      );
     }
   }
 
@@ -102,16 +142,7 @@ export function KioskWizard({
       ...(walkOn && !walkInOk ? { walkin: { wait: 'Not in your plan.' } } : {}),
     } as ReturnType<typeof kioskErrors>),
     hints: { preset: 'Choose a preset.' },
-    fieldStep: {
-      name: 'door',
-      hours: 'door',
-      entries: 'checkin',
-      findMeKinds: 'checkin',
-      templateId: 'walkin',
-      fields: 'walkin',
-      unstaffedText: 'screen',
-      staffedHours: 'screen',
-    },
+    fieldStep: SERVER_FIELD_STEP,
     onFinish: submit,
   });
 
@@ -185,13 +216,13 @@ export function KioskWizard({
               .filter((a) => draft.agreementIds.includes(a.id))
               .map((a) => a.title)}
             timeZone={session.timeZone}
+            addsToSession={addsPass !== null}
             onEdit={w.go}
           />
         );
       }
     }
   };
-  void deviceNames;
   return (
     <WizardDialog
       open
@@ -201,6 +232,13 @@ export function KioskWizard({
       dirty={!made}
       finishLabel="Create pairing code"
       busy={add.isPending || update.isPending}
+      notice={
+        addedNote ? (
+          <Callout tone="warning">
+            The pass was added to the session and the kiosk was not created.
+          </Callout>
+        ) : undefined
+      }
       result={
         made?.pairing
           ? {
@@ -226,4 +264,21 @@ export function KioskWizard({
       {body()}
     </WizardDialog>
   );
+}
+
+/**
+ * The accepts to send when the walk-in pass is not yet admitted, else null: a session that accepts
+ * all, lists the template, or has an accepted event that admits it needs no change.
+ */
+function walkInPassToAdd(
+  session: ScanningSession,
+  draft: KioskDraft,
+  events: readonly { id: string; templateIds: string[] }[] | undefined,
+) {
+  if (!draft.entries.walkIn || !draft.templateId || !session.accepts) return null;
+  const have = admitsOf(session.accepts);
+  if (have.templateIds.includes(draft.templateId)) return null;
+  if (events?.some((e) => have.eventIds.includes(e.id) && e.templateIds.includes(draft.templateId)))
+    return null;
+  return admitsWire({ ...have, templateIds: [...have.templateIds, draft.templateId] });
 }

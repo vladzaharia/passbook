@@ -11,6 +11,7 @@ export function KioskReview({
   templateName,
   agreementNames,
   timeZone,
+  addsToSession,
   onEdit,
 }: {
   draft: KioskDraft;
@@ -18,6 +19,7 @@ export function KioskReview({
   templateName: string | undefined;
   agreementNames: string[];
   timeZone: string;
+  addsToSession: boolean;
   onEdit: (id: KioskStepId) => void;
 }) {
   const ways = (Object.keys(ENTRY_LABEL) as (keyof typeof ENTRY_LABEL)[])
@@ -25,9 +27,7 @@ export function KioskReview({
     .map((k) => ENTRY_LABEL[k])
     .join(', ');
   const own = (on: boolean, hours: KioskDraft['hours'], fallback: string) =>
-    on && hours
-      ? `${hoursSentence({ ...hours, dates: [] } as never)} (${zoneLabel(timeZone)})`
-      : fallback;
+    on && hours ? `${hoursSentence({ ...hours, dates: [] })} (${zoneLabel(timeZone)})` : fallback;
   return (
     <WizardReview<KioskStepId>
       onEdit={onEdit}
@@ -64,6 +64,9 @@ export function KioskReview({
                 title: 'Walk-in',
                 items: [
                   { label: 'Pass', value: templateName ?? '' },
+                  ...(addsToSession
+                    ? [{ label: 'Session', value: 'Adds this pass to the session' }]
+                    : []),
                   {
                     label: 'Asks for',
                     value: WALKIN_KEYS.filter((k) => draft.fields[k] !== 'off')
@@ -71,6 +74,7 @@ export function KioskReview({
                       .join(', '),
                   },
                   { label: 'Handoff', value: HANDOFF_LABEL[draft.handoff] },
+                  { label: 'Email the host', value: draft.emailHost ? 'On' : 'Off' },
                   { label: 'Agreements', value: agreementNames.join(', ') || 'None' },
                 ],
               },
@@ -92,8 +96,8 @@ export function KioskReview({
           id: 'staff',
           title: 'Staff',
           items: [
-            { label: 'Leave kiosk mode', value: ROLE_LABEL[draft.exitRole as 'door'] },
-            { label: 'Override a refusal', value: ROLE_LABEL[draft.overrideRole as 'door'] },
+            { label: 'Leave kiosk mode', value: ROLE_LABEL[draft.exitRole] },
+            { label: 'Override a refusal', value: ROLE_LABEL[draft.overrideRole] },
           ],
         },
       ]}

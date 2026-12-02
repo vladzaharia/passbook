@@ -3,7 +3,19 @@ import { defaultNfcReaderSettings } from '@/shared/contracts/nfc-reader.ts';
 import type { ScanRole } from '@/shared/contracts/scan.ts';
 import type { KioskDeviceSettings } from '@/shared/contracts/scan-kiosk.ts';
 import type { KioskPreset } from '@/shared/contracts/scan-kiosk-admin.ts';
+import { CreateScanningDeviceSchema } from '@/shared/contracts/scanning-sessions.ts';
+import { freeName } from './add-device-name.ts';
 import { DEFAULT_HOURS, hoursBody, hoursProblem } from './session-hours.ts';
+
+/** The longest device name the server takes, read from its schema. */
+export const KIOSK_NAME_MAX = CreateScanningDeviceSchema.shape.name.unwrap().maxLength ?? 40;
+const KIOSK_SUFFIX = ' kiosk';
+
+/** `<session> kiosk`, the session part cut so the suffix and the server's limit both hold. */
+export function defaultKioskName(sessionName: string, taken: readonly string[]): string {
+  const base = `${sessionName.slice(0, KIOSK_NAME_MAX - KIOSK_SUFFIX.length).trimEnd()}${KIOSK_SUFFIX}`;
+  return freeName(base, taken).slice(0, KIOSK_NAME_MAX);
+}
 
 type Entries = KioskDeviceSettings['entries'];
 export type FindMeKind = KioskDeviceSettings['findMeKinds'][number];
@@ -163,6 +175,9 @@ export function kioskErrors(d: KioskDraft, ready: boolean) {
     preset: d.preset && ready ? undefined : { wait: 'Choose a preset.' },
     door: {
       ...(d.name.trim() ? {} : { name: 'Name the kiosk.' }),
+      ...(d.name.trim().length > KIOSK_NAME_MAX
+        ? { name: `Use ${KIOSK_NAME_MAX} characters or fewer.` }
+        : {}),
       ...(d.ownHours && hoursProblem(true, d.hours) ? { hours: hoursProblem(true, d.hours) } : {}),
     },
     checkin: {

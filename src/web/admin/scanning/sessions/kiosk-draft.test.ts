@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { defaultNfcReaderSettings } from '@/shared/contracts/nfc-reader.ts';
 import type { KioskPreset } from '@/shared/contracts/scan-kiosk-admin.ts';
+import { CreateScanningDeviceSchema } from '@/shared/contracts/scanning-sessions.ts';
 import {
   applyPreset,
+  defaultKioskName,
   emptyKioskDraft,
+  KIOSK_NAME_MAX,
   kioskErrors,
   kioskSettings,
   nonEmpty,
@@ -95,5 +98,28 @@ describe('kioskErrors', () => {
     expect(e.door).toEqual({ name: 'Name the kiosk.' });
     expect(e.walkin).toEqual({ templateId: 'Choose a pass.' });
     expect(nonEmpty(kioskErrors({ ...d, name: 'A', templateId: 't' }, true)).door).toBeUndefined();
+  });
+});
+
+describe('kiosk name', () => {
+  it('takes the limit from the server schema', () => {
+    const body = { name: 'x'.repeat(KIOSK_NAME_MAX + 1) };
+    expect(CreateScanningDeviceSchema.safeParse(body).success).toBe(false);
+    expect(
+      CreateScanningDeviceSchema.safeParse({ ...body, name: 'x'.repeat(KIOSK_NAME_MAX) }).success,
+    ).toBe(true);
+  });
+
+  it('keeps the kiosk suffix and fits for a long session name', () => {
+    const name = defaultKioskName('Spring membership drive at the harbour pavilion', []);
+    expect(name.length).toBeLessThanOrEqual(KIOSK_NAME_MAX);
+    expect(name.endsWith(' kiosk')).toBe(true);
+    expect(CreateScanningDeviceSchema.safeParse({ name }).success).toBe(true);
+  });
+
+  it('refuses a typed name over the limit on the Door step', () => {
+    const d = emptyKioskDraft('x'.repeat(KIOSK_NAME_MAX + 1));
+    expect(kioskErrors(d, true).door).toHaveProperty('name');
+    expect(kioskErrors(emptyKioskDraft('Front'), true).door).not.toHaveProperty('name');
   });
 });

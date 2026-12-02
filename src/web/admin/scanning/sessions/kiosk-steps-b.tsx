@@ -8,6 +8,7 @@ import {
   QueryFailed,
   SegmentedControl,
   Select,
+  SwitchRow,
   WeekGrid,
 } from '@/web/ui/index.ts';
 import { useEligibleTemplates } from '../scanner-api.ts';
@@ -108,6 +109,11 @@ export function WalkinStep({
           }))}
         />
       </Titled>
+      <SwitchRow
+        label="Email the host"
+        checked={draft.emailHost}
+        onCheckedChange={(emailHost) => set({ emailHost })}
+      />
       {forms.length ? (
         <fieldset className="m-0 grid gap-2 border-0 p-0">
           <legend className="mb-1 text-sm font-medium text-fg-strong">Agreements</legend>

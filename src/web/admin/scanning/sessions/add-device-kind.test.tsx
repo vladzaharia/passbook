@@ -17,25 +17,24 @@ describe('KindTiles', () => {
     expect(screen.getByRole('radiogroup', { name: 'Kind' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Staff device' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Screen' })).not.toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Kiosk' })).not.toHaveAttribute('aria-disabled');
+    expect(screen.queryByRole('radio', { name: 'Kiosk' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Kiosk' })).toBeInTheDocument();
   });
-  it('moves the choice with the arrow keys and only focuses Kiosk', async () => {
+  it('moves the choice with the arrow keys', async () => {
     const user = userEvent.setup();
     onKiosk.mockClear();
     render(<Harness />);
     screen.getByRole('radio', { name: 'Staff device' }).focus();
     await user.keyboard('{ArrowRight}');
     expect(screen.getByRole('radio', { name: 'Screen' })).toBeChecked();
-    await user.keyboard('{ArrowRight}');
-    expect(screen.getByRole('radio', { name: 'Kiosk' })).toHaveFocus();
-    expect(screen.getByRole('radio', { name: 'Screen' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Screen' })).toHaveFocus();
     expect(onKiosk).not.toHaveBeenCalled();
   });
   it('opens the kiosk wizard on click without choosing it', async () => {
     const user = userEvent.setup();
     onKiosk.mockClear();
     render(<Harness />);
-    await user.click(screen.getByRole('radio', { name: 'Kiosk' }));
+    await user.click(screen.getByRole('button', { name: 'Kiosk' }));
     expect(onKiosk).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('radio', { name: 'Staff device' })).toBeChecked();
   });

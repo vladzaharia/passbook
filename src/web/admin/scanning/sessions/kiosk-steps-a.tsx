@@ -1,4 +1,16 @@
-import { SlidersHorizontal, Store } from 'lucide-react';
+import {
+  Building2,
+  Clapperboard,
+  Dumbbell,
+  GraduationCap,
+  Landmark,
+  Laptop,
+  type LucideIcon,
+  SlidersHorizontal,
+  Star,
+  Stethoscope,
+  Ticket,
+} from 'lucide-react';
 import type { KioskPreset } from '@/shared/contracts/scan-kiosk-admin.ts';
 import { zoneLabel } from '@/web/lib/timezones.ts';
 import {
@@ -14,6 +26,7 @@ import {
 } from '@/web/ui/index.ts';
 import {
   type FindMeKind,
+  KIOSK_NAME_MAX,
   type KioskDraft,
   type PresetChoice,
   withOwnHours,
@@ -38,11 +51,38 @@ export const KIND_LABEL: Record<FindMeKind, string> = {
 };
 export const DIRECTION_LABEL = { in: 'In', both: 'In and out', out: 'Out' } as const;
 
-const flows = (p: KioskPreset) =>
-  Object.entries(ENTRY_LABEL)
-    .filter(([k]) => p.settings.entries[k as keyof typeof ENTRY_LABEL])
-    .map(([, label]) => label)
-    .join(', ');
+const PRESET_ICON: Record<KioskPreset['id'], LucideIcon> = {
+  gym_front_door: Dumbbell,
+  office_lobby: Building2,
+  event_entry: Ticket,
+  museum: Landmark,
+  coworking: Laptop,
+  clinic: Stethoscope,
+  club: Star,
+  campus: GraduationCap,
+  box_office: Clapperboard,
+};
+
+const flows = (entries: Partial<Record<keyof typeof ENTRY_LABEL, boolean>>) =>
+  (Object.keys(ENTRY_LABEL) as (keyof typeof ENTRY_LABEL)[])
+    .filter((k) => entries[k])
+    .map((k) => ENTRY_LABEL[k]);
+
+/** The ways in as small chips. */
+function Ways({ labels }: { labels: readonly string[] }) {
+  return (
+    <span className="flex flex-wrap gap-1 pt-1">
+      {labels.map((label) => (
+        <span
+          key={label}
+          className="rounded-full border border-border bg-surface-sunken px-2 py-0.5 text-xs text-fg-muted"
+        >
+          {label}
+        </span>
+      ))}
+    </span>
+  );
+}
 
 export function PresetStep({
   draft,
@@ -64,8 +104,9 @@ export function PresetStep({
           name="kiosk-preset"
           value={p.id}
           label={p.label}
-          description={flows(p)}
-          icon={Store}
+          description={<Ways labels={flows(p.settings.entries)} />}
+          icon={PRESET_ICON[p.id]}
+          className={draft.preset === p.id ? 'bg-accent-subtle' : undefined}
           checked={draft.preset === p.id}
           onSelect={() => onPick(p.id)}
         />
@@ -75,8 +116,9 @@ export function PresetStep({
           name="kiosk-preset"
           value="custom"
           label="Custom"
-          description="Pass"
+          description={<Ways labels={['Pass']} />}
           icon={SlidersHorizontal}
+          className={draft.preset === 'custom' ? 'bg-accent-subtle' : undefined}
           checked={draft.preset === 'custom'}
           onSelect={() => onPick('custom')}
         />
@@ -107,7 +149,7 @@ export function DoorStep({
             {...p}
             data-autofocus
             value={draft.name}
-            maxLength={80}
+            maxLength={KIOSK_NAME_MAX}
             autoComplete="off"
             placeholder="Front door kiosk"
             onChange={(e) => set({ name: e.target.value })}
