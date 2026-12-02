@@ -70,10 +70,11 @@ const asDraft = (d: Draft | 'auto'): Draft =>
 const failOf = (key: string, error: FailCode): Fail => ({ type: 'fail', key, error });
 
 /** A single-read Code 128 the server does not know waits for a confirming read before red. */
-const holdsUnknown = (l: MachineState['loop'], o: ScanOutcome): boolean =>
+const holdsUnknown = (s: MachineState, l: MachineState['loop'], o: ScanOutcome): boolean =>
   CODE128_SINGLE_READ &&
   l.s === 'checking' &&
   !l.next &&
+  !s.pipe &&
   l.input.method === 'camera' &&
   l.input.format === 'code128' &&
   o.kind === 'refused' &&
@@ -90,7 +91,7 @@ export function answer(s: MachineState, ev: Answer, env: Env, sent?: Draft | 'au
     const m = enterMember(base, ev, env);
     return out(m.state, [...drop, ...m.cmds]);
   }
-  if (holdsUnknown(l, ev.outcome))
+  if (holdsUnknown(s, l, ev.outcome))
     return out(
       {
         ...base,
