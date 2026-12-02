@@ -1,6 +1,6 @@
 /** Slot primitives (01 2.6): the base set, the new types and their extensions. */
 import { z } from 'zod';
-import { Block, BlockRegionName, MAX_BLOCKS_PER_REGION } from './blocks/schema.ts';
+import { BlockKindName, BlockRegionName } from './blocks/schema.ts';
 import {
   Binding,
   Box,
@@ -15,15 +15,15 @@ import {
   When,
 } from './schema-base.ts';
 
-const base = {
+const head = {
   id: Id,
   /** Earlier ids of a renamed slot (`check-print-ids.ts`). */
   aliases: z.array(Id).optional(),
-  box: Box,
   /** Draw order: higher draws later; ties keep list order. */
   z: z.number().int().min(-10).max(10).optional(),
   when: When.optional(),
 };
+const base = { ...head, box: Box };
 
 const Mm = z.number().positive().max(300);
 const Unit = z.number().min(0).max(1);
@@ -204,13 +204,40 @@ const Back = z.strictObject({
   size: Step.optional(),
 });
 
-/** The area the org's blocks flow into; `baseline` is the design's own list until the org saves one (03 3.7). */
-const Region = z.strictObject({
-  ...base,
-  type: z.literal('region'),
-  region: BlockRegionName,
-  baseline: z.array(Block).max(MAX_BLOCKS_PER_REGION).optional(),
-});
+const unique = (a: readonly unknown[] | undefined) => !a || new Set(a).size === a.length;
+const Align = z.enum(['left', 'center', 'right']);
+
+/**
+ * The areas the org's blocks flow into (03 3.5): one or more boxes, filled in order. Sizes are scale
+ * steps; the block list of the design lives in the frame's `baseline`. No `box`: `boxes` replace it.
+ */
+const Region = z
+  .strictObject({
+    ...head,
+    type: z.literal('region'),
+    region: BlockRegionName,
+    boxes: z.array(Box).min(1).max(8),
+    /** Body size in pt (a scale step); blocks step up to `max`, down to the stock floor. */
+    base: Step,
+    max: Step,
+    /** The alignments blocks may choose. */
+    align: z.array(Align).min(1).max(3).default(['left']),
+    /** Text columns inside each box. */
+    columns: z.number().int().min(1).max(2).optional(),
+    /** Kinds this region takes; absent means every kind the stock permits (`allowedKinds`). */
+    allow: z.array(BlockKindName).min(1).optional(),
+    /** Capacity; absent means the cap (`blockCap`). */
+    blocks: z.number().int().min(1).max(8).optional(),
+    /** Space between blocks, mm. */
+    gap: z.number().positive().max(12).optional(),
+    /** Where blocks that do not fit go; absent means the next step of the chain. */
+    overflow: z.union([BlockRegionName, z.literal('drop')]).optional(),
+    /** Room each box must have, mm. */
+    minW: z.number().positive().max(300).optional(),
+    minH: z.number().positive().max(300).optional(),
+  })
+  .refine((r) => r.max >= r.base, 'max below base')
+  .refine((r) => unique(r.align) && unique(r.allow), 'duplicate align or allow');
 
 const Dir = z.enum(['h', 'v']);
 const Rule = z.strictObject({

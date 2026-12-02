@@ -31,10 +31,14 @@ function mergeFrame(
   ];
   const parts = child.parts ?? base?.parts;
   const punch = child.punch ?? base?.punch;
+  const regions = { ...base?.regions, ...child.regions };
+  const baseline = { ...base?.baseline, ...child.baseline };
   return {
     slots,
     ...(parts ? { parts } : {}),
     ...(punch === undefined ? {} : { punch }),
+    ...(Object.keys(regions).length > 0 ? { regions } : {}),
+    ...(Object.keys(baseline).length > 0 ? { baseline } : {}),
   };
 }
 
