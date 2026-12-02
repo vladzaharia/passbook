@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fakeAuth, makeScanStaff, makeUser } from '../../../../test/helpers/index.ts';
+import { fakeAuth, makeOrg, makeScanStaff, makeUser } from '../../../../test/helpers/index.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { createApp } from '../../app.ts';
 import { run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { type BadgeKit, badgeKit } from './badge-storage-test-fixtures.ts';
+import { mailBadgeNotice } from './staff-badge-notice.ts';
 import { grantScanMembership, ORIGIN } from './test-kit.ts';
 
 let b: BadgeKit;
@@ -106,5 +107,22 @@ describe('BL7 re-check: what a link reads back and who a PIN reset tells', () =>
     expect((await call('POST', 'badge-pin/reset', 'test')).status).toBe(200);
     expect(mail).toContain('live@org.test');
     expect(mail).not.toContain('test@org.test');
+  });
+
+  it('a developer org gets no badge mail, and the notice never throws (PX7)', async () => {
+    const dev = (await makeOrg(b.kit.fx, { kind: 'developer' })).id;
+    await grantScanMembership(b.kit.fx, dev, adminId);
+    const notice = (orgId: string) =>
+      mailBadgeNotice(b.kit.ctx, {
+        orgId,
+        mode: 'test',
+        kind: 'linked',
+        staffName: 'S',
+        passIds: [],
+      });
+    await expect(notice(dev)).resolves.toBeUndefined();
+    expect(mail).toEqual([]);
+    await notice(b.kit.org.id);
+    expect(mail).toContain(`boss-${b.kit.org.id}@org.test`);
   });
 });
