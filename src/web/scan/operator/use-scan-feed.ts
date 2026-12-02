@@ -37,6 +37,7 @@ export function useScanFeed({
         else if (compactRef.current) focusOutOfCovered('record');
       });
     }
+    if (!live && wasLive.current) send({ t: 'ended' });
     wasLive.current = live;
   }, [live, latest, send, compactRef]);
   // An operator console holds a result until it is closed or the next scan replaces it: no 1.2 s timeout.

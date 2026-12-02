@@ -187,4 +187,13 @@ describe('which pane is in front (compact)', () => {
   it('opening a record clears the landed flag', () => {
     expect(play({ t: 'landed' }, { t: 'open', ref }).landed).toBe(false);
   });
+
+  it('a live result that ends without a close gives the list back for good', () => {
+    const ended = play({ t: 'landed' }, { t: 'ended' });
+    expect(ended).toMatchObject({ front: 'list', landed: false });
+    const typed = reduceOperator(ended, { t: 'query', q: 'a' });
+    expect(reduceOperator(typed, { t: 'query', q: '' }).front).toBe('list');
+    const opened = play({ t: 'open', ref });
+    expect(reduceOperator(opened, { t: 'ended' })).toBe(opened);
+  });
 });

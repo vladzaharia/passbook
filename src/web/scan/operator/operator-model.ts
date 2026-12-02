@@ -46,6 +46,8 @@ export type OperatorEvent =
   | { t: 'open'; ref: RecordRef }
   /** A live scan's result: the person comes to the front, and the query and highlight stay. */
   | { t: 'landed' }
+  /** A live scan's result is gone without a close (undo, the next idle): the list comes back. */
+  | { t: 'ended' }
   /** Keys keep the highlight, so the list holds its place; touch has no highlight to keep. */
   | { t: 'close'; resetHighlight?: boolean }
   | { t: 'clear' }
@@ -55,7 +57,7 @@ export type OperatorEvent =
 function withHighlight(s: OperatorState, index: number): OperatorState {
   const fromSearch = s.record?.kind === 'pass' && s.record.from === 'search';
   if (!fromSearch || index === s.highlight) return { ...s, highlight: index };
-  return { ...s, highlight: index, record: null, front: s.landed ? s.front : 'list' };
+  return { ...s, highlight: index, record: null, front: 'list' };
 }
 
 /** A person is open, or a scan's result is on show. */
@@ -85,6 +87,8 @@ export function reduceOperator(s: OperatorState, e: OperatorEvent): OperatorStat
       return { ...s, record: e.ref, landed: false, front: 'record' };
     case 'landed':
       return { ...s, record: null, landed: true, front: 'record' };
+    case 'ended':
+      return s.landed ? { ...s, landed: false, front: 'list' } : s;
     case 'close':
       return {
         ...s,
