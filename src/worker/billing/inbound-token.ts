@@ -1,5 +1,3 @@
-import type { BillingInboundEvent } from '../../shared/contracts/billing-provider.ts';
-
 declare const verified: unique symbol;
 /** A webhook whose signature a provider verified. Only `mintVerifiedInbound` makes one. */
 export interface VerifiedInbound {
@@ -25,5 +23,3 @@ export function mintVerifiedInbound(input: {
 export function isVerifiedInbound(value: unknown): value is VerifiedInbound {
   return typeof value === 'object' && value !== null && minted.has(value);
 }
-
-export type { BillingInboundEvent };

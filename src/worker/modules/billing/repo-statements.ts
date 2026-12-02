@@ -2,7 +2,6 @@ import type {
   OrgStatementDto,
   OrgStatementWithLinesDto,
   StatementDto,
-  StatementKind,
   StatementLineDto,
   StatementWithLinesDto,
 } from '../../../shared/contracts/billing-statements.ts';
@@ -126,19 +125,6 @@ export const statementRow = (db: D1Database, orgId: string, id: string) =>
     [orgId, id],
   );
 
-/** The statement a close or purchase wrote for this key: a retry finds it and writes nothing. */
-export const statementByKey = (
-  db: D1Database,
-  orgId: string,
-  key: { kind: StatementKind; periodKey: string; reissue: number },
-) =>
-  first<StatementRow>(
-    db,
-    `SELECT ${STATEMENT_COLUMNS} FROM billing_statements
-     WHERE org_id = ? AND kind = ? AND period_key = ? AND reissue = ?`,
-    [orgId, key.kind, key.periodKey, key.reissue],
-  );
-
 /** The latest final statement of a month: a close after a reopen is its next reissue. */
 export const lastFinal = (db: D1Database, orgId: string, month: string) =>
   first<{ id: string; reissue: number }>(
@@ -187,22 +173,3 @@ export async function orgStatementWithLines(
     lines: await statementLines(db, orgId, row.id, row.revision),
   };
 }
-
-/** One page after `after` (a `periodStartMs_id` cursor), newest period first; asks for one row more than `limit`. */
-export const listStatements = async (
-  db: D1Database,
-  orgId: string,
-  limit: number,
-  after: { periodStartMs: number; id: string } | null,
-) =>
-  (
-    await all<StatementRow>(
-      db,
-      `SELECT ${STATEMENT_COLUMNS} FROM billing_statements WHERE org_id = ?${
-        after ? ' AND (period_start_ms < ? OR (period_start_ms = ? AND id < ?))' : ''
-      } ORDER BY period_start_ms DESC, id DESC LIMIT ?`,
-      after
-        ? [orgId, after.periodStartMs, after.periodStartMs, after.id, limit + 1]
-        : [orgId, limit + 1],
-    )
-  ).map(statementDto);
