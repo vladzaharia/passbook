@@ -4,17 +4,17 @@
       "connected": false,
       "state": "ok",
       "transport": "service_binding",
-      "layout": "layout",
-      "origin": "uploaded",
+      "layout": "v2",
+      "origin": "https://id.northwind.example",
       "mode": "live",
       "frozen": false,
       "keyExpiresAt": 1795570500000,
       "problems": ["problem"],
-      "setupBlock": ["setupBlock"],
+      "setupBlock": ["client_missing"],
       "issues": [
         {
-          "code": "NW7K2Q",
-          "role": "role",
+          "code": "role_unplaced",
+          "role": "support",
           "severity": "blocks_setup",
           "fix": "setup"
         }
@@ -31,7 +31,7 @@
         "name": "PassBook",
         "id": "0193a1b2-7c00-7000-8000-d95f9265c21b",
         "restricted": false,
-        "allowedRoles": ["allowedRole"],
+        "allowedRoles": ["support"],
         "logo": false,
         "callbacks": 19
       },
