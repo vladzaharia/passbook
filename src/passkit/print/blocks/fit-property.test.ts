@@ -70,7 +70,7 @@ function raw(seed: number, flip: boolean): Record<string, Block[]> {
 
 const page = REGIONS.formats.page?.front;
 const boxes = (slot: string) => {
-  const s = page?.slots.find((q) => q.id === slot);
+  const s = page?.slots?.find((q) => q.id === slot);
   return s?.type === 'region' ? s.boxes : [];
 };
 
@@ -87,7 +87,10 @@ describe('the fitter over random block lists', () => {
     const puts = fit?.puts ?? [];
     for (const { slot, put } of puts) {
       if (over.has(put.block.id)) continue;
-      const box = boxes(slot)[put.cell];
+      // The fixture's boxes are all four numbers.
+      const box = boxes(slot)[put.cell] as
+        | { l: number; t: number; w: number; h: number }
+        | undefined;
       expect(box, `${slot} cell ${put.cell}`).toBeDefined();
       if (!box) continue;
       const w = put.rect.w;

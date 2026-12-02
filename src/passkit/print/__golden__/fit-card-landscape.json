@@ -1,0 +1,422 @@
+{
+  "pages": [
+    {
+      "wMm": 85.6,
+      "hMm": 54,
+      "face": "front",
+      "items": [
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 85.6,
+          "h": 54,
+          "fill": "#1d3557"
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 6.822,
+          "width": 38.054,
+          "size": 3.528,
+          "color": "#ffffff",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Harbour Lights: Night",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 11.056,
+          "width": 7.334,
+          "size": 3.528,
+          "color": "#ffffff",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Two",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 12,
+          "h": 54,
+          "fill": "#db3643"
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 17.976,
+          "width": 16.375,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Lead note one",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 21.945,
+          "width": 16.442,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Lead note two",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 47.837,
+          "y": 16.256,
+          "w": 33.528,
+          "h": 33.528,
+          "fill": "#ffffff"
+        },
+        {
+          "type": "code",
+          "x": 51.901,
+          "y": 20.32,
+          "w": 25.4,
+          "h": 25.4,
+          "drawing": "qr",
+          "module": 1.016,
+          "role": "door"
+        }
+      ]
+    },
+    {
+      "wMm": 85.6,
+      "hMm": 54,
+      "face": "back",
+      "items": [
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 6.258,
+          "width": 75.438,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Valid for one entry. No re-entry after 9 pm. Keep this card",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 9.644,
+          "width": 5.021,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "dry.",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 4,
+          "y": 35,
+          "w": 28,
+          "h": 3.717,
+          "fill": "#db3643",
+          "radius": 0.8
+        },
+        {
+          "type": "text",
+          "x": 4.8,
+          "baseline": 37.493,
+          "width": 5.436,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Band",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 41.91,
+          "width": 7.62,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Accent",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 34,
+          "y": 35.741,
+          "w": 1.27,
+          "h": 1.27,
+          "fill": "#000000",
+          "radius": 0.635
+        },
+        {
+          "type": "text",
+          "x": 36.328,
+          "baseline": 36.693,
+          "width": 11.995,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Row 0 value",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 34,
+          "y": 38.458,
+          "w": 1.27,
+          "h": 1.27,
+          "fill": "#000000",
+          "radius": 0.635
+        },
+        {
+          "type": "text",
+          "x": 36.328,
+          "baseline": 39.41,
+          "width": 11.557,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Row 1 value",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 36.328,
+          "baseline": 42.127,
+          "width": 9.172,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "+10 more",
+              "face": "Rubik-Regular"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lossy": false,
+  "fit": [
+    {
+      "slot": "r-details",
+      "block": "d0",
+      "event": "shrunk",
+      "face": "back",
+      "size": "cr80",
+      "pt": 6
+    },
+    {
+      "slot": "r-details",
+      "block": "da",
+      "event": "shrunk",
+      "face": "back",
+      "size": "cr80",
+      "pt": 6
+    },
+    {
+      "slot": "r-details",
+      "block": "d4",
+      "face": "back",
+      "size": "cr80",
+      "event": "moved",
+      "to": "r-info"
+    },
+    {
+      "slot": "r-details",
+      "block": "d3",
+      "face": "back",
+      "size": "cr80",
+      "event": "moved",
+      "to": "r-info"
+    },
+    {
+      "slot": "r-details",
+      "block": "d2",
+      "face": "back",
+      "size": "cr80",
+      "event": "moved",
+      "to": "r-info"
+    },
+    {
+      "slot": "r-details",
+      "block": "d1",
+      "face": "back",
+      "size": "cr80",
+      "event": "moved",
+      "to": "r-info"
+    },
+    {
+      "slot": "r-info",
+      "block": "i1",
+      "event": "shrunk",
+      "face": "back",
+      "size": "cr80",
+      "pt": 6
+    },
+    {
+      "slot": "r-info",
+      "block": "i1",
+      "event": "cut",
+      "face": "back",
+      "size": "cr80",
+      "rows": 2
+    },
+    {
+      "slot": "r-info",
+      "block": "d4",
+      "face": "back",
+      "size": "cr80",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-info",
+      "block": "d3",
+      "face": "back",
+      "size": "cr80",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-info",
+      "block": "d2",
+      "face": "back",
+      "size": "cr80",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-info",
+      "block": "d1",
+      "face": "back",
+      "size": "cr80",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-info",
+      "block": "i3",
+      "face": "back",
+      "size": "cr80",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-info",
+      "block": "i2",
+      "face": "back",
+      "size": "cr80",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-foot",
+      "block": "d4",
+      "face": "back",
+      "size": "cr80",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "f2",
+      "face": "back",
+      "size": "cr80",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "d3",
+      "face": "back",
+      "size": "cr80",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "d2",
+      "face": "back",
+      "size": "cr80",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "d1",
+      "face": "back",
+      "size": "cr80",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "i3",
+      "face": "back",
+      "size": "cr80",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "i2",
+      "face": "back",
+      "size": "cr80",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "f3",
+      "face": "back",
+      "size": "cr80",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "f1",
+      "face": "back",
+      "size": "cr80",
+      "event": "dropped"
+    }
+  ]
+}
