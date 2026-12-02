@@ -6,7 +6,6 @@ import { onEntitlementsChanged } from '../channels/entitlement-apply.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { auditOf, BASE, GOOD } from '../webhooks/api-test-fixtures.ts';
 import { deliverNow, deliveryOf } from '../webhooks/deliver-test-fixtures.ts';
-import { handleZapierPlan } from './jobs.ts';
 import {
   connection,
   HOOKS,
@@ -15,7 +14,8 @@ import {
   setupWorld,
   subscribe,
   type World,
-} from './test-fixtures.ts';
+} from './hooks-test-fixtures.ts';
+import { handleZapierPlan } from './jobs.ts';
 
 let w: World;
 let admin: Record<string, string>;

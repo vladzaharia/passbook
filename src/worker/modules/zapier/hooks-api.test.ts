@@ -13,7 +13,7 @@ import {
   setupWorld,
   subscribe,
   type World,
-} from './test-fixtures.ts';
+} from './hooks-test-fixtures.ts';
 
 let w: World;
 let admin: Record<string, string>;
