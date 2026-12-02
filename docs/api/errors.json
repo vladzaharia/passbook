@@ -4190,6 +4190,24 @@
       ]
     },
     {
+      "code": "KIOSK_NETWORK",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "KIOSK_NOT_ALLOWED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "KIOSK_NOT_FOUND",
       "statuses": [
         404
@@ -4205,6 +4223,15 @@
       ],
       "modules": [
         "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_PAUSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {

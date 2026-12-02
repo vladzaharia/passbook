@@ -49,6 +49,7 @@ import { captureScanEpochs } from './authority-checks.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import { admit } from './guard-admit.ts';
 import { API_KEY_TOKEN, type KeyTerminal, keyActor, keyTerminalOf } from './guard-api-key.ts';
+import { kioskGate } from './guard-kiosk.ts';
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
 import { assertSessionAdmits } from './guard-session-admits.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
@@ -87,8 +88,7 @@ type Credential = { scanner: ScannerAuth; key?: KeyTerminal } | { admin: Session
 /** Terminal bearer or a till's API key, else the device cookie, else a user session. */
 async function credentialOf(c: Context<AppBindings>): Promise<Credential> {
   const { scanners, sessions } = c.var.stores;
-  // An upload is not a contact: it never moves the floor the server holds queued reads to (batch.ts). The
-  // device socket and `POST /device` are contacts: the reconnect grace (repo-device.ts) covers their order.
+  // An upload is no contact: it never moves the floor queued reads are held to (batch.ts, repo-device.ts).
   const upload = c.req.method === 'POST' && /\/batch$/.test(c.req.path);
   const meta = { ipPrefix: ipPrefix(c.req.header('cf-connecting-ip')), contact: !upload };
   const header = c.req.header('authorization');
@@ -112,8 +112,7 @@ async function credentialOf(c: Context<AppBindings>): Promise<Credential> {
   const sid = getCookie(c, SESSION_COOKIE);
   const session = sid ? await sessions.resolve(sid) : null;
   if (!session) throw unauthenticated();
-  // The console opens the scanner's admin views: an email link does not. Without that choice an email
-  // session is a holder's, not a scanner's, so it counts as no session and pairing still works.
+  // An email session is a holder's, not a scanner's, unless it chose the admin views: pairing still works.
   if (!adminChosen && !canUseConsole(session, serviceContext(c).clock.now()))
     throw unauthenticated();
   assertSignIn(c, session, 'idp');
@@ -126,7 +125,7 @@ export interface GuardOptions {
   staffOptional?: boolean;
   /** `GET /scan/session` and `POST /scan/unpair`: a customer or monitor screen may call them. */
   screens?: boolean;
-  /** `/scan/help`: a kiosk, customer or monitor device may raise, cancel and read its own request. */
+  /** `/scan/help`: a customer or monitor device may raise, cancel and read its own request. */
   help?: boolean;
   /** Reads that poll (`GET /scan/help`): the staff binding is checked but its idle timer is not touched. */
   keepIdle?: boolean;
@@ -162,6 +161,7 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         ? await scannerGuardReads(ctx.env.DB, original.scanner)
         : undefined;
     let pendingStaff: ScanStaffRow | null = null;
+    let guestOnly = false;
     let scannerEpochs: { credential: number; config: number } | undefined;
     const rawScope = await rawScopeOf(c);
     if ('scanner' in credential) {
@@ -190,10 +190,8 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
       );
       const screensMayPass =
         !!(options.screens || options.help) &&
-        (isMonitorRole(auth.deviceRole) ||
-          isCustomerRole(auth.deviceRole) ||
-          (!!options.help && isKioskRole(auth.deviceRole)));
-      if (!isStaffDeviceRole(auth.deviceRole) && !screensMayPass) {
+        (isMonitorRole(auth.deviceRole) || isCustomerRole(auth.deviceRole));
+      if (!isStaffDeviceRole(auth.deviceRole) && !isKioskRole(auth.deviceRole) && !screensMayPass) {
         reportDenied(c, 'FORBIDDEN', auth);
         throw new ForbiddenError('This device is a screen.', 'SCREEN_ONLY');
       }
@@ -208,6 +206,8 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         (auth.transport === 'bearer') !== (row.kind === 'terminal')
       )
         throw unauthenticated();
+      if (isKioskRole(auth.deviceRole))
+        guestOnly = !(await kioskGate(c, ctx, auth, row)).staffRoute;
       const epochRow = storeRow ?? row;
       scannerEpochs = scannerEpochsOf(epochRow);
       const terminal = auth.transport === 'bearer';
@@ -315,7 +315,7 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
             throw unauthenticated();
         }
       }
-      withRole(actor, actor.settings.staffSignIn ? actor.staff : null);
+      withRole(actor, actor.settings.staffSignIn && !guestOnly ? actor.staff : null);
       // A person who has not taken the new PIN the server set may only fetch it, sign out or look at the session.
       if (actor.staff?.pinResetRequired && !pinResetExempt(c.req.method, c.req.path))
         throw pinResetRequired();

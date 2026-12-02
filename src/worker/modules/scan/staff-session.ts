@@ -1,6 +1,6 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
-import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import {
   AppError,
   ConflictError,
@@ -76,7 +76,7 @@ export async function staffSession(
       throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
     if (scanner.mode !== actor.mode)
       throw new ConflictError('Configuration changed. Reload and retry.', 'SCAN_CONFIG_CHANGED');
-    if (!isStaffDeviceRole(scanner.deviceRole))
+    if (!isStaffDeviceRole(scanner.deviceRole) && !isKioskRole(scanner.deviceRole))
       throw new ForbiddenError('This device is a screen.', 'SCREEN_ONLY');
     if (!scanner.csrfSecret || !actor.scannerCsrfProof)
       throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
