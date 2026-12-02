@@ -12412,6 +12412,87 @@
   }
  },
  {
+  "id": "billing.getPlatformOrgsByIdBillingCredits",
+  "call": "platform.orgs.billing.credits.list",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/orgs/{id}/billing/credits",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "orgId": "x",
+     "amountMinor": 0,
+     "remainingMinor": 0,
+     "currency": "usd",
+     "reason": "goodwill",
+     "note": "x",
+     "expiresAt": 0,
+     "createdAt": 0,
+     "createdBy": {
+      "kind": "user",
+      "id": "x"
+     },
+     "revokedAt": 0
+    }
+   ]
+  }
+ },
+ {
+  "id": "billing.postPlatformOrgsByIdBillingCredits",
+  "call": "platform.orgs.billing.credits.create",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/orgs/{id}/billing/credits",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "amountMinor": 0,
+   "currency": "usd",
+   "reason": "goodwill",
+   "note": "x",
+   "expiresAt": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "amountMinor": 0,
+   "remainingMinor": 0,
+   "currency": "usd",
+   "reason": "goodwill",
+   "note": "x",
+   "expiresAt": 0,
+   "createdAt": 0,
+   "createdBy": {
+    "kind": "user",
+    "id": "x"
+   },
+   "revokedAt": 0
+  }
+ },
+ {
   "id": "billing.postPlatformOrgsByIdBillingEventPassesByPidStart",
   "call": "platform.orgs.billing.start_event_pass",
   "published": false,

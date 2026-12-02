@@ -419,6 +419,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/idp/groups/:key/rules',
   'GET /api/v1/platform/idp/setup',
   'GET /api/v1/platform/invitations',
+  'GET /api/v1/platform/orgs/:id/billing/credits',
   'GET /api/v1/platform/orgs/:id/billing/overlay',
   'GET /api/v1/platform/orgs/:id/entitlements',
   'GET /api/v1/platform/orgs/:id/plan',
@@ -466,6 +467,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   // AS-4: setup only tightens PassBook's own app and connection; the freeze still stops it.
   'POST /api/v1/platform/idp/scim-token/rotate',
   'POST /api/v1/platform/idp/setup',
+  'POST /api/v1/platform/orgs/:id/billing/credits',
   'POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start',
   'POST /api/v1/platform/orgs/:id/billing/overlay',
   'POST /api/v1/platform/orgs/:id/billing/plan',

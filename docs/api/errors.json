@@ -867,6 +867,15 @@
       ]
     },
     {
+      "code": "BILLING_ACCOUNT_CLOSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "BILLING_CHANGED",
       "statuses": [
         409
@@ -1759,6 +1768,24 @@
         "connections",
         "passes",
         "scan"
+      ]
+    },
+    {
+      "code": "CREDIT_CURRENCY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CREDIT_EXPIRY_RANGE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -2737,6 +2764,7 @@
         409
       ],
       "modules": [
+        "billing",
         "delivery",
         "passes",
         "platform"

@@ -306,13 +306,43 @@ func (r *PlatformMetricsResource) RetrieveOverview(ctx context.Context, query *P
 	return &out, nil
 }
 
-type PlatformOrgsBillingResource struct {
+type PlatformOrgsBillingCreditsResource struct {
 	c *core
+}
+
+func newPlatformOrgsBillingCreditsResource(c *core) *PlatformOrgsBillingCreditsResource {
+	return &PlatformOrgsBillingCreditsResource{
+		c: c,
+	}
+}
+
+// Create Record a USD credit on an organization (Idempotency-Key) `POST /api/v1/platform/orgs/{id}/billing/credits`
+func (r *PlatformOrgsBillingCreditsResource) Create(ctx context.Context, id string, body *PlatformOrgsBillingCreditsCreateBody, opts ...RequestOption) (*PlatformOrgsBillingCreditsCreateResult, error) {
+	var out PlatformOrgsBillingCreditsCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/credits", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List an organization's credits, newest first `GET /api/v1/platform/orgs/{id}/billing/credits`
+func (r *PlatformOrgsBillingCreditsResource) List(ctx context.Context, id string, opts ...RequestOption) (*PlatformOrgsBillingCreditsListResult, error) {
+	var out PlatformOrgsBillingCreditsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/credits"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type PlatformOrgsBillingResource struct {
+	c       *core
+	Credits *PlatformOrgsBillingCreditsResource
 }
 
 func newPlatformOrgsBillingResource(c *core) *PlatformOrgsBillingResource {
 	return &PlatformOrgsBillingResource{
-		c: c,
+		c:       c,
+		Credits: newPlatformOrgsBillingCreditsResource(c),
 	}
 }
 

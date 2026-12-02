@@ -633,6 +633,9 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "billing get /billing/linkage": [],
+  "billing get /orgs/{id}/billing/credits": [
+    "ORG_NOT_FOUND"
+  ],
   "billing get /orgs/{id}/billing/overlay": [
     "OVERLAY_NOT_FOUND"
   ],
@@ -742,6 +745,20 @@
     "LINKAGE_NOT_FOUND",
     "LINKAGE_PAYER_NOT_IN_FINDING",
     "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
+  "billing post /orgs/{id}/billing/credits": [
+    "BILLING_ACCOUNT_CLOSED",
+    "CREDIT_CURRENCY",
+    "CREDIT_EXPIRY_RANGE",
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "IDEMPOTENCY_KEY_REUSED",
+    "MISSING_SCOPE",
+    "ORG_NOT_FOUND",
+    "ORG_PERSONAL",
     "UNAUTHENTICATED"
   ],
   "billing post /orgs/{id}/billing/event-passes/{pid}/start": [

@@ -3436,5 +3436,13 @@
   "scanners.getKioskPresets": {
     "resource": "scanningSessions",
     "method": "kioskPresets"
+  },
+  "billing.postPlatformOrgsByIdBillingCredits": {
+    "resource": "platform.orgs.billing.credits",
+    "method": "create"
+  },
+  "billing.getPlatformOrgsByIdBillingCredits": {
+    "resource": "platform.orgs.billing.credits",
+    "method": "list"
   }
 }

@@ -306,9 +306,32 @@ class PlatformMetricsResource:
         return self._core.request("GET", "/api/v1/metrics/platform/overview", query={"templateId": template_id, "range": range}, result=m.PlatformMetricsRetrieveOverviewResult, **opts)
 
 
+class PlatformOrgsBillingCreditsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        id: str,
+        body: m.PlatformOrgsBillingCreditsCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformOrgsBillingCreditsCreateResult:
+        """Record a USD credit on an organization (Idempotency-Key) `POST /api/v1/platform/orgs/{id}/billing/credits`"""
+        return self._core.request("POST", f"/api/v1/platform/orgs/{_p(id)}/billing/credits", body=body, result=m.PlatformOrgsBillingCreditsCreateResult, **opts)
+
+    def list(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformOrgsBillingCreditsListResult:
+        """List an organization's credits, newest first `GET /api/v1/platform/orgs/{id}/billing/credits`"""
+        return self._core.request("GET", f"/api/v1/platform/orgs/{_p(id)}/billing/credits", result=m.PlatformOrgsBillingCreditsListResult, **opts)
+
+
 class PlatformOrgsBillingResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+        self.credits = PlatformOrgsBillingCreditsResource(core)
 
     def accept_overlay(
         self,

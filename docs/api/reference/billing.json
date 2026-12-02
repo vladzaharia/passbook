@@ -704,5 +704,52 @@
       "acceptedAt": 1796112000000,
       "projection": "pending"
     }
+  },
+  "billing.postPlatformOrgsByIdBillingCredits": {
+    "request": {
+      "amountMinor": 2500,
+      "currency": "usd",
+      "reason": "goodwill",
+      "note": "Pilot pricing through March.",
+      "expiresAt": 1798790399999
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "amountMinor": 2500,
+      "remainingMinor": 1800,
+      "currency": "usd",
+      "reason": "goodwill",
+      "note": "Pilot pricing through March.",
+      "expiresAt": 1798790399999,
+      "createdAt": 1796112000000,
+      "createdBy": {
+        "kind": "user",
+        "id": "0193a1b2-7c00-7000-8000-000000000011"
+      },
+      "revokedAt": null
+    }
+  },
+  "billing.getPlatformOrgsByIdBillingCredits": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "amountMinor": 2500,
+          "remainingMinor": 1800,
+          "currency": "usd",
+          "reason": "goodwill",
+          "note": "Pilot pricing through March.",
+          "expiresAt": 1798790399999,
+          "createdAt": 1796112000000,
+          "createdBy": {
+            "kind": "user",
+            "id": "0193a1b2-7c00-7000-8000-000000000011"
+          },
+          "revokedAt": null
+        }
+      ]
+    }
   }
 }

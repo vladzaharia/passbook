@@ -12,8 +12,6 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   api_key_terminals: 'links an API key to a scanner; keys are never exported',
   api_keys: 'key hashes: mint a new key after a restore',
   authority_grants: BOOKKEEPING,
-  billing_credits:
-    'exported by the credits route package (S2a-2) with a column list; until then left out',
   billing_inbound_events: BOOKKEEPING,
   billing_outbox: BOOKKEEPING,
   billing_overage_alerts: BOOKKEEPING,

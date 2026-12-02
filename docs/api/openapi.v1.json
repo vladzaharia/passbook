@@ -37496,6 +37496,241 @@
           "purchases"
         ]
       },
+      "PlatformOrgsBillingCreditsCreateParams": {
+        "type": "object",
+        "properties": {
+          "amountMinor": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000000,
+            "description": "Amount in cents, at most $100,000."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "usd"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "goodwill",
+              "service",
+              "migration",
+              "promotion",
+              "correction",
+              "other"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "description": "Platform-internal. Never shown to the org."
+          },
+          "expiresAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "When the credit lapses: 24 hours to 5 years from now, or null for never."
+          }
+        },
+        "required": [
+          "amountMinor",
+          "currency",
+          "reason",
+          "note",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "PlatformOrgsBillingCreditsCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "amountMinor": {
+            "type": "integer"
+          },
+          "remainingMinor": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "usd"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "goodwill",
+              "service",
+              "migration",
+              "promotion",
+              "correction",
+              "other"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "createdBy": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "api_key"
+                ]
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ]
+          },
+          "revokedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "orgId",
+          "amountMinor",
+          "remainingMinor",
+          "currency",
+          "reason",
+          "note",
+          "expiresAt",
+          "createdAt",
+          "createdBy",
+          "revokedAt"
+        ]
+      },
+      "PlatformOrgsBillingCreditsListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "orgId": {
+                  "type": "string"
+                },
+                "amountMinor": {
+                  "type": "integer"
+                },
+                "remainingMinor": {
+                  "type": "integer"
+                },
+                "currency": {
+                  "type": "string",
+                  "enum": [
+                    "usd"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "enum": [
+                    "goodwill",
+                    "service",
+                    "migration",
+                    "promotion",
+                    "correction",
+                    "other"
+                  ]
+                },
+                "note": {
+                  "type": "string"
+                },
+                "expiresAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "createdAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "createdBy": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "user",
+                        "api_key"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id"
+                  ]
+                },
+                "revokedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "orgId",
+                "amountMinor",
+                "remainingMinor",
+                "currency",
+                "reason",
+                "note",
+                "expiresAt",
+                "createdAt",
+                "createdBy",
+                "revokedAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "PlatformOrgsBillingStartEventPassResponse": {
         "type": "object",
         "properties": {
@@ -133571,6 +133806,221 @@
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "STUB_ONE_PER_ADMIN",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/orgs/{id}/billing/credits": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:billing"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:billing",
+        "summary": "Record a USD credit on an organization (Idempotency-Key)",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformOrgsBillingCreditsCreateParams"
+              },
+              "example": {
+                "amountMinor": 2500,
+                "currency": "usd",
+                "reason": "goodwill",
+                "note": "Pilot pricing through March.",
+                "expiresAt": 1798790399999
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOrgsBillingCreditsCreateResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "amountMinor": 2500,
+                  "remainingMinor": 1800,
+                  "currency": "usd",
+                  "reason": "goodwill",
+                  "note": "Pilot pricing through March.",
+                  "expiresAt": 1798790399999,
+                  "createdAt": 1796112000000,
+                  "createdBy": {
+                    "kind": "user",
+                    "id": "0193a1b2-7c00-7000-8000-000000000011"
+                  },
+                  "revokedAt": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.postPlatformOrgsByIdBillingCredits",
+        "x-sdk": {
+          "resource": "platform.orgs.billing.credits",
+          "method": "create"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "BILLING_ACCOUNT_CLOSED",
+          "CREDIT_CURRENCY",
+          "CREDIT_EXPIRY_RANGE",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REQUIRED",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "ORG_NOT_FOUND",
+          "ORG_PERSONAL",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      },
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:billing"
+            ]
+          },
+          {
+            "apiKey": [
+              "platform:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:billing",
+        "summary": "List an organization's credits, newest first",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOrgsBillingCreditsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "amountMinor": 2500,
+                      "remainingMinor": 1800,
+                      "currency": "usd",
+                      "reason": "goodwill",
+                      "note": "Pilot pricing through March.",
+                      "expiresAt": 1798790399999,
+                      "createdAt": 1796112000000,
+                      "createdBy": {
+                        "kind": "user",
+                        "id": "0193a1b2-7c00-7000-8000-000000000011"
+                      },
+                      "revokedAt": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.getPlatformOrgsByIdBillingCredits",
+        "x-sdk": {
+          "resource": "platform.orgs.billing.credits",
+          "method": "list"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]

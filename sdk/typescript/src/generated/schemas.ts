@@ -10726,6 +10726,50 @@ export type PlatformOrgsBillingAcceptOverlayResponse = {
   projection: "pending";
 };
 
+export type PlatformOrgsBillingCreditsCreateParams = {
+  amountMinor: number;
+  currency: "usd";
+  reason: "goodwill" | "service" | "migration" | "promotion" | "correction" | "other";
+  note: string;
+  expiresAt: number | null;
+};
+
+export type PlatformOrgsBillingCreditsCreateResponse = {
+  id: string;
+  orgId: string;
+  amountMinor: number;
+  remainingMinor: number;
+  currency: "usd";
+  reason: "goodwill" | "service" | "migration" | "promotion" | "correction" | "other";
+  note: string;
+  expiresAt: number | null;
+  createdAt: number;
+  createdBy: {
+    kind: "user" | "api_key";
+    id: string;
+  };
+  revokedAt: number | null;
+};
+
+export type PlatformOrgsBillingCreditsListResponse = {
+  items: Array<{
+    id: string;
+    orgId: string;
+    amountMinor: number;
+    remainingMinor: number;
+    currency: "usd";
+    reason: "goodwill" | "service" | "migration" | "promotion" | "correction" | "other";
+    note: string;
+    expiresAt: number | null;
+    createdAt: number;
+    createdBy: {
+      kind: "user" | "api_key";
+      id: string;
+    };
+    revokedAt: number | null;
+  }>;
+};
+
 export type PlatformOrgsBillingRetrieveOverlayResponse = {
   id: string;
   orgId: string;

@@ -1782,6 +1782,15 @@ __all__ = [
     "PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries3",
     "PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries4",
     "PlatformOrgsBillingAcceptOverlayResult",
+    "PlatformOrgsBillingCreditsCreateBody",
+    "PlatformOrgsBillingCreditsCreateParams",
+    "PlatformOrgsBillingCreditsCreateResponse",
+    "PlatformOrgsBillingCreditsCreateResponseCreatedBy",
+    "PlatformOrgsBillingCreditsCreateResult",
+    "PlatformOrgsBillingCreditsListResponse",
+    "PlatformOrgsBillingCreditsListResponseItemsItem",
+    "PlatformOrgsBillingCreditsListResponseItemsItemCreatedBy",
+    "PlatformOrgsBillingCreditsListResult",
     "PlatformOrgsBillingRetrieveOverlayResponse",
     "PlatformOrgsBillingRetrieveOverlayResponseTerms",
     "PlatformOrgsBillingRetrieveOverlayResponseTermsContract",
@@ -13499,6 +13508,50 @@ class PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries3(_Mod
 class PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries4(_Model):
     kind: _Literal["agreed"] | str
 
+class PlatformOrgsBillingCreditsCreateParams(_Model):
+    amountMinor: int
+    currency: _Literal["usd"] | str
+    reason: _Literal["goodwill", "service", "migration", "promotion", "correction", "other"] | str
+    note: str
+    expiresAt: int | None
+
+class PlatformOrgsBillingCreditsCreateResponse(_Model):
+    id: str
+    orgId: str
+    amountMinor: int
+    remainingMinor: int
+    currency: _Literal["usd"] | str
+    reason: _Literal["goodwill", "service", "migration", "promotion", "correction", "other"] | str
+    note: str
+    expiresAt: int | None
+    createdAt: int
+    createdBy: PlatformOrgsBillingCreditsCreateResponseCreatedBy
+    revokedAt: int | None
+
+class PlatformOrgsBillingCreditsCreateResponseCreatedBy(_Model):
+    kind: _Literal["user", "api_key"] | str
+    id: str
+
+class PlatformOrgsBillingCreditsListResponse(_Model):
+    items: _List[PlatformOrgsBillingCreditsListResponseItemsItem]
+
+class PlatformOrgsBillingCreditsListResponseItemsItem(_Model):
+    id: str
+    orgId: str
+    amountMinor: int
+    remainingMinor: int
+    currency: _Literal["usd"] | str
+    reason: _Literal["goodwill", "service", "migration", "promotion", "correction", "other"] | str
+    note: str
+    expiresAt: int | None
+    createdAt: int
+    createdBy: PlatformOrgsBillingCreditsListResponseItemsItemCreatedBy
+    revokedAt: int | None
+
+class PlatformOrgsBillingCreditsListResponseItemsItemCreatedBy(_Model):
+    kind: _Literal["user", "api_key"] | str
+    id: str
+
 class PlatformOrgsBillingRetrieveOverlayResponse(_Model):
     id: str
     orgId: str
@@ -21362,6 +21415,12 @@ PlatformMetricsRetrieveOverviewResult = PlatformMetricsRetrieveOverviewResponse
 PlatformOrgsBillingAcceptOverlayBody = PlatformOrgsBillingAcceptOverlayParams
 
 PlatformOrgsBillingAcceptOverlayResult = PlatformOrgsBillingAcceptOverlayResponse
+
+PlatformOrgsBillingCreditsCreateBody = PlatformOrgsBillingCreditsCreateParams
+
+PlatformOrgsBillingCreditsCreateResult = PlatformOrgsBillingCreditsCreateResponse
+
+PlatformOrgsBillingCreditsListResult = PlatformOrgsBillingCreditsListResponse
 
 PlatformOrgsBillingRetrieveOverlayResult = PlatformOrgsBillingRetrieveOverlayResponse
 
