@@ -62,8 +62,9 @@ export async function setMyBadgePin(
   await releasePortalPinAttempt(env.DB, subject, now);
   if (await pinMatches(env, staffId, input.pin, badge.staffPinHash))
     throw new BadRequestError(SCAN_BADGE_COPY.pinWeak, 'PIN_WEAK');
-  // One PIN serves both modes, so only a Live badge saves it. A Test badge answers the same, saves and mails nothing.
-  if (badge.mode === 'test') return { ok: true };
+  // One PIN serves both modes, so only a Live badge saves it; a Test badge has run every check by now.
+  if (badge.mode === 'test')
+    throw new ConflictError('Set your PIN from a Live badge.', 'BADGE_TEST_MODE');
   const hash = await hashBadgePin(env, staffId, input.pin);
   const g = grant(ctx, {
     purpose: HOLDER_BADGE_PIN_PURPOSE,

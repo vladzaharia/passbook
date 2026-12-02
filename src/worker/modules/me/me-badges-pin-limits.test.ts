@@ -165,7 +165,7 @@ describe('portal badge PIN: attempt budgets', () => {
 });
 
 describe('portal badge PIN: Test-mode badges', () => {
-  it('answers ok after every check, and saves, bumps and mails nothing', async () => {
+  it('answers 409 BADGE_TEST_MODE after every check, and saves, bumps and mails nothing', async () => {
     const { f, user, session, org, staff } = await setup();
     const testPass = await makePass(f, {
       orgId: org.id,
@@ -189,11 +189,35 @@ describe('portal badge PIN: Test-mode badges', () => {
     const wrong = await put(staff.id, session.headers, { current: '000999', pin: NEW_PIN });
     expect(await code(wrong)).toBe('PIN_INVALID');
     const res = await put(staff.id, session.headers);
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true });
+    expect(res.status).toBe(409);
+    expect(await code(res)).toBe('BADGE_TEST_MODE');
     expect(await row(staff.id)).toEqual(before);
     expect(await auditCount(staff.id)).toBe(0);
     expect(mail).toHaveLength(0);
+  });
+});
+
+describe('portal badge PIN: a newer Test link beside a Live one', () => {
+  it('still uses the Live badge, and the Live PIN stays set', async () => {
+    const { f, user, session, org, staff } = await setup();
+    expect((await put(staff.id, session.headers)).status).toBe(200);
+    const testPass = await makePass(f, {
+      orgId: org.id,
+      template: makeTemplate({ id: 'tpl-newer-test' }).resolved,
+      ownerUserId: user.id,
+      mode: 'test',
+    });
+    await run(
+      h.env.DB,
+      `INSERT INTO scan_staff_badges (id, org_id, staff_id, pass_id, mode, created_by_user_id, created_at)
+       VALUES (?, ?, ?, ?, 'test', NULL, ?)`,
+      [f.ids.id(), org.id, staff.id, testPass.id, h.clock.now() + 5000],
+    );
+    const set = (await row(staff.id))?.h;
+    expect(set).not.toBeNull();
+    const res = await put(staff.id, session.headers, { current: NEW_PIN, pin: '715204' });
+    expect(res.status).toBe(200);
+    expect((await row(staff.id))?.h).not.toBe(set);
   });
 });
 

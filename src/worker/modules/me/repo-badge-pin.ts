@@ -45,7 +45,7 @@ export async function ownedBadge(
          lifecycle: 'p.lifecycle_generation',
        })}
        AND s.disabled_at IS NULL AND o.status = 'active'
-     ORDER BY b.created_at DESC, b.id DESC LIMIT 1`,
+     ORDER BY (b.mode = 'live') DESC, b.created_at DESC, b.id DESC LIMIT 1`,
     [sessionId, userId, staffId, userId],
   );
   if (!row) return null;
