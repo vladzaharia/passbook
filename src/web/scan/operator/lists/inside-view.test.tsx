@@ -49,6 +49,8 @@ describe('InsideView zone chips', () => {
     expect(pool).toHaveTextContent('Pool24/24Full');
     expect(pool).toHaveAttribute('data-full');
     expect(screen.getByRole('group')).toHaveAttribute('data-counts');
+    expect(screen.getByRole('button', { name: 'Gym floor, 3 of 10' })).toBe(gym);
+    expect(screen.getByRole('button', { name: 'Pool, 24 of 24, full' })).toBe(pool);
   });
 
   it('keep the plain names beside the floor column', () => {

@@ -117,6 +117,16 @@ function Row({
   );
 }
 
+/** The chip's accessible name: its parts read as one phrase, not run together. */
+function zoneLabel(z: Zone) {
+  const F = OPERATOR_COPY.floor;
+  const count =
+    z.capacity !== null
+      ? fill(OPERATOR_COPY.top.rollOf, { n: z.inNow, total: z.capacity })
+      : z.inNow;
+  return fill(z.full ? F.zoneFull : F.zone, { name: z.name, count });
+}
+
 function ZoneCount({ zone }: { zone: Zone }) {
   return (
     <>
@@ -185,6 +195,7 @@ export function InsideView({
               data-testid="op-zone"
               data-full={(counts && z.full) || undefined}
               aria-pressed={place === z.place}
+              aria-label={counts ? zoneLabel(z) : undefined}
               onClick={() => inside.setPlace(z.place)}
             >
               {z.name}
