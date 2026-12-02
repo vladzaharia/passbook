@@ -163,19 +163,14 @@ export function createScanApi(deps: ScanApiDeps) {
     let attempt = await once(method, path, body, call);
     if (attempt.res.status === 409) {
       const code = problemOf(attempt.data)?.code;
-      // A read or PIN is never sent twice; its 409 only runs the side effects below.
-      if (
-        !call.sensitive &&
-        call.retry !== false &&
-        (code === 'SCAN_IN_PROGRESS' || code === 'PASS_CONFLICT')
-      ) {
+      // A read, PIN or guess is never sent twice. A moved config reloads and resends the same key.
+      const replay = !call.sensitive && call.retry !== false;
+      if (replay && (code === 'SCAN_IN_PROGRESS' || code === 'PASS_CONFLICT')) {
         await sleep(retryAfterMs(attempt.res) ?? 1000);
         attempt = await once(method, path, body, call);
-      }
-      // Config moved: reload and resend with the same key. Never an unpair; only a 401 means that.
-      else if (!call.sensitive && code === 'SCAN_CONFIG_CHANGED' && canReload(deps, path, call)) {
+      } else if (!call.sensitive && code === 'SCAN_CONFIG_CHANGED' && canReload(deps, path, call)) {
         await deps.refreshConfig?.();
-        if (call.retry !== false) attempt = await once(method, path, body, call);
+        if (replay) attempt = await once(method, path, body, call);
       }
       // Staff changed (role, PIN or access): drop the sign-in so the PIN prompt shows.
       else if (code === 'SCAN_STAFF_CHANGED') await dropStaffSignIn();
