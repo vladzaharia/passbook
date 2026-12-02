@@ -81,8 +81,11 @@ export async function keyedPassIds(
 ): Promise<string[]> {
   const rows = await all<{ pass_id: string }>(
     db,
-    `SELECT pass_id FROM scan_kiosk_lookup_keys
-     WHERE org_id = ? AND mode = ? AND kind = ? AND key = ? ORDER BY pass_id LIMIT ${CANDIDATE_LIMIT}`,
+    `SELECT k.pass_id FROM scan_kiosk_lookup_keys k
+     JOIN passes p ON p.id = k.pass_id AND p.status = 'active'
+       AND p.removed_at IS NULL AND p.deleted_at IS NULL
+     WHERE k.org_id = ? AND k.mode = ? AND k.kind = ? AND k.key = ?
+     ORDER BY k.pass_id DESC LIMIT ${CANDIDATE_LIMIT}`,
     [orgId, mode, kind, key],
   );
   return rows.map((r) => r.pass_id);

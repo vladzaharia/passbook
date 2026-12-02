@@ -14,33 +14,29 @@ import { replaceKeyStmts } from './repo-lookup.ts';
 export async function indexKioskLookup(
   ctx: ServiceContext,
   pass: Pass,
-  /** A publish that has the manifest and the pass as it was in hand: no template read, and no write when its keys did not move. */
-  known?: { inputs: Parameters<typeof inputsHaveLookupRoles>[0]; before: Pass | null },
+  /**
+   * A publish that has the manifest and the pass's stored key rows (read in the attempt that committed) in
+   * hand: no template read, and no write when the rows already equal the new set.
+   */
+  known?: { inputs: Parameters<typeof inputsHaveLookupRoles>[0]; stored: readonly string[] },
 ): Promise<void> {
   try {
     const indexed = known
       ? inputsHaveLookupRoles(known.inputs)
       : await templateHasLookupRoles(ctx.env.DB, pass.templateId, pass.templateVersion);
-    const keysOf = (p: Pass) =>
-      indexed
-        ? keysOfPass(ctx.env, {
-            id: p.id,
-            orgId: p.orgId,
-            mode: p.mode,
-            status: p.status,
-            removedAt: p.removedAt,
-            holderEmail: p.holderEmail,
-            personalization: p.personalization,
-          })
-        : Promise.resolve([]);
-    const keys = await keysOf(pass);
-    const before = known?.before;
-    if (
-      before &&
-      before.templateVersion === pass.templateVersion &&
-      JSON.stringify(await keysOf(before)) === JSON.stringify(keys)
-    )
-      return;
+    const keys = indexed
+      ? await keysOfPass(ctx.env, {
+          id: pass.id,
+          orgId: pass.orgId,
+          mode: pass.mode,
+          status: pass.status,
+          removedAt: pass.removedAt,
+          holderEmail: pass.holderEmail,
+          personalization: pass.personalization,
+        })
+      : [];
+    const wanted = keys.map((k) => `${k.kind}:${k.key}`).sort();
+    if (known && JSON.stringify([...known.stored].sort()) === JSON.stringify(wanted)) return;
     await batch(ctx.env.DB, replaceKeyStmts(ctx.env.DB, pass, keys));
   } catch (error) {
     const code = classifyD1Error(error, { triggers: true })?.kind ?? 'KIOSK_INDEX_ERROR';
