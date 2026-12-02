@@ -15,14 +15,8 @@ import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { authOf, type C } from '../passes/http.ts';
 import { OrgQuery } from './routes-staff-admin.ts';
 import { staffRateLimit } from './staff-admin.ts';
-import {
-  getBadge,
-  linkBadge,
-  listBadges,
-  previewBadge,
-  resetBadgePin,
-  unlinkBadge,
-} from './staff-admin-badges.ts';
+import { getBadge, listBadges, resetBadgePin, unlinkBadge } from './staff-admin-badges.ts';
+import { linkBadge, previewBadge } from './staff-admin-badges-link.ts';
 
 type Router = ReturnType<typeof createRouter>;
 
@@ -68,6 +62,7 @@ export function registerStaffBadgeWrites(router: Router): void {
         'BADGE_LIMIT',
         'BADGE_TAGS_CHANGED',
         'PASS_NOT_FOUND',
+        'SCAN_STAFF_CHANGED',
       ],
     },
     async (c) => {
@@ -93,7 +88,7 @@ export function registerStaffBadgeWrites(router: Router): void {
       params: BadgeParams,
       query: OrgQuery,
       response: StaffBadgeSchema,
-      codes: ['BADGE_NOT_FOUND'],
+      codes: ['BADGE_NOT_FOUND', 'SCAN_STAFF_CHANGED'],
     },
     async (c) => {
       const { ctx, auth } = await writer(c);

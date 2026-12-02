@@ -28,7 +28,7 @@ scanStaffRoutes.use('*', async (c, next) => {
 scanStaffRoutes.use('*', limitBody(16 * 1024));
 /** List, create, edit and reset take a session or a `scanning:admin` key: they register before the session guard. */
 registerStaffAdmin(scanStaffRoutes);
-/** Badge link, unlink and personal-PIN reset: a key reaches them and is refused (403), never 401. */
+/** Badge link, unlink and personal-PIN reset: human only, so a key gets 401 before the service runs. */
 registerStaffBadgeWrites(scanStaffRoutes);
 // Dedicated prefix: the session guard covers every path (an anonymous unknown path is a 401), and the rate limit below needs the session.
 wholeMountUse(scanStaffRoutes, requireTenantSession);

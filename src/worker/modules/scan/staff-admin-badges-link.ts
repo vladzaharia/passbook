@@ -1,0 +1,156 @@
+import type { z } from 'zod';
+import type {
+  CreateStaffBadgeSchema,
+  StaffBadgePreviewQuerySchema,
+  StaffBadgePreviewSchema,
+} from '../../../shared/contracts/scan-badges.ts';
+import type { AuthContext } from '../../platform/auth.ts';
+import { AppError, ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { lookupHashOf } from '../passes/scan-code.ts';
+import { audited } from './repo-admin-grant.ts';
+import { type BadgePassFacts, badgePassById, badgePassVisibleCheck } from './repo-badge-reads.ts';
+import { badgeTags, badgeTagsAre, passesByMember } from './repo-staff-badge-admin.ts';
+import {
+  addStaffBadgeLink,
+  addStaffBadgeTag,
+  classifyBadgeLinkError,
+  findStaffBadge,
+} from './repo-staff-badges.ts';
+import {
+  actor,
+  authorized,
+  badgeDto,
+  badgeGrant,
+  type Session,
+  type StaffBadge,
+} from './staff-admin-badges.ts';
+import { mailBadgeNotice } from './staff-badge-notice.ts';
+
+type CreateStaffBadge = z.infer<typeof CreateStaffBadgeSchema>;
+
+const passNotFound = () => new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
+const tagsChanged = () =>
+  new ConflictError(
+    'The tags on this pass changed. Review them and link again.',
+    'BADGE_TAGS_CHANGED',
+  );
+const sameIds = (a: readonly string[], b: readonly string[]) => {
+  const set = new Set(a);
+  return set.size === new Set(b).size && b.every((id) => set.has(id));
+};
+
+/** What a link would take in: the pass and the tags bound on it and its owner. No write. */
+export async function previewBadge(
+  ctx: ServiceContext,
+  auth: AuthContext,
+  orgId: string,
+  staffId: string,
+  query: z.infer<typeof StaffBadgePreviewQuerySchema>,
+): Promise<z.infer<typeof StaffBadgePreviewSchema>> {
+  const { authority } = await authorized(ctx, auth, orgId, staffId, 'org:manage');
+  const { passId, templateId, memberId } = query;
+  const input = passId ? { passId } : templateId && memberId ? { templateId, memberId } : null;
+  if (!input) throw new ValidationError('Name a pass, or a template and a member number.');
+  const { id } = await passOf(ctx, authority, input);
+  return { passId: id, tags: await badgeTags(ctx.env.DB, orgId, authority.mode, id) };
+}
+
+/**
+ * The one visible pass a body names in the caller's org and mode: by id, or by template and member
+ * number (two or more is ambiguous). A voided, removed or other-mode pass is not found.
+ */
+async function passOf(
+  ctx: ServiceContext,
+  authority: Session,
+  input: { passId: string } | { templateId: string; memberId: string },
+): Promise<BadgePassFacts> {
+  const { orgId, mode } = authority;
+  let id: string | undefined;
+  if ('passId' in input) id = input.passId;
+  else {
+    const hash = await lookupHashOf(input.memberId);
+    const ids = await passesByMember(ctx.env.DB, orgId, mode, input.templateId, hash);
+    if (ids.length > 1)
+      throw new ConflictError(
+        'More than one pass has that member number. Link by pass.',
+        'BADGE_PASS_AMBIGUOUS',
+      );
+    [id] = ids;
+  }
+  const facts = id ? await badgePassById(ctx.env.DB, orgId, mode, id) : null;
+  if (!facts?.visible) throw passNotFound();
+  return facts;
+}
+
+function linkRefused(error: unknown): never {
+  const refusal = classifyBadgeLinkError(error);
+  if (refusal === 'pass_linked')
+    throw new ConflictError('That pass is already a staff badge.', 'BADGE_PASS_LINKED');
+  if (refusal === 'staff_limit')
+    throw new ConflictError('This person has 3 badges. Unlink one first.', 'BADGE_LIMIT');
+  if (refusal === 'not_in_org') throw passNotFound();
+  throw error;
+}
+
+/**
+ * Links a pass as a badge with exactly the bound tags the admin was shown, and records those bindings:
+ * only they count as the badge (0394), so a tag bound later, or a later owner's, needs a new link.
+ * Sign-ins end.
+ */
+export async function linkBadge(
+  ctx: ServiceContext,
+  auth: AuthContext,
+  orgId: string,
+  staffId: string,
+  input: CreateStaffBadge,
+): Promise<StaffBadge> {
+  const { authority, staff } = await authorized(ctx, auth, orgId, staffId, 'org:manage');
+  const pass = await passOf(ctx, authority, input);
+  const passId = pass.id;
+  const tags = await badgeTags(ctx.env.DB, orgId, authority.mode, passId);
+  const tagIds = tags.map((t) => t.id);
+  const accepted = [...new Set(input.acceptedTags ?? [])];
+  if ((input.acceptedTags === undefined && tags.length > 0) || !sameIds(accepted, tagIds))
+    throw tagsChanged();
+  const id = ctx.ids.id();
+  const now = ctx.clock.now();
+  const g = badgeGrant(
+    ctx,
+    'org_mode.scan.badge.link',
+    authority,
+    staffId,
+    ['scan_staff_badges', 'scan_staff_badge_tags'],
+    [
+      badgeTagsAre(passId, accepted),
+      badgePassVisibleCheck(passId, pass.credentialGeneration, pass.lifecycleGeneration),
+    ],
+  );
+  addStaffBadgeLink(g, { id, staffId, passId, createdByUserId: authority.userId, now });
+  for (const bindingId of accepted) addStaffBadgeTag(g, { badgeId: id, bindingId, now });
+  g.add(
+    audited(g, ctx, {
+      orgId,
+      ...actor(authority),
+      action: 'scan_staff.badge_link',
+      targetType: 'scan_staff',
+      targetId: staffId,
+      detail: { badgeId: id, passId, tagIds, old: null, new: 'active' },
+    }),
+  );
+  try {
+    await g.commit();
+  } catch (error) {
+    linkRefused(error);
+  }
+  const row = await findStaffBadge(ctx.env.DB, orgId, id);
+  if (!row) throw new AppError('BADGE_LINK_LOST', 500, 'The badge was not saved. Try again.');
+  await mailBadgeNotice(ctx, {
+    orgId,
+    mode: authority.mode,
+    kind: 'linked',
+    staffName: staff.name,
+    passIds: [passId],
+  });
+  return { ...badgeDto(row), tags };
+}

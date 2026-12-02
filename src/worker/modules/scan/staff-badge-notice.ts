@@ -10,21 +10,40 @@ import { readOrgAdminEmails } from '../retention/repo.ts';
 import { orgNameOf } from './repo-pin-only.ts';
 import { badgePassNotice } from './repo-staff-badge-admin.ts';
 
+type NoticeInput = {
+  orgId: string;
+  mode: 'live' | 'test';
+  kind: BadgeNoticeKind;
+  staffName: string;
+  passIds: readonly string[];
+};
+
 /**
- * Tells the holders of the passes and every org admin that a staff badge changed. Runs after the commit:
- * a failed send is counted and logged with a code, never raised, and no address or content is logged.
+ * Tells the holders of the passes and every org admin that a staff badge changed. Runs after the commit,
+ * so nothing here fails or hides the change: every error is logged with a code, never raised, and no
+ * address or content is logged. In test mode holders get nothing, like other sandbox pass mail.
  */
-export async function mailBadgeNotice(
-  ctx: ServiceContext,
-  input: { orgId: string; kind: BadgeNoticeKind; staffName: string; passIds: readonly string[] },
-): Promise<void> {
+export async function mailBadgeNotice(ctx: ServiceContext, input: NoticeInput): Promise<void> {
+  try {
+    await sendBadgeNotice(ctx, input);
+  } catch {
+    // Setup errors (org, admins, mailer) can carry addresses, so none is logged.
+    ctx.log.error('scan.badge_notice', {
+      orgId: input.orgId,
+      code: 'BADGE_NOTICE_FAILED',
+      kind: input.kind,
+    });
+  }
+}
+
+async function sendBadgeNotice(ctx: ServiceContext, input: NoticeInput): Promise<void> {
   const db = ctx.env.DB;
   const org = await orgNameOf(db, input.orgId);
   if (!org) return;
   const base = baseUrl(ctx.env);
   const messages: { to: string; subject: string; text: string; html: string }[] = [];
   const holders = new Set<string>();
-  for (const passId of input.passIds) {
+  for (const passId of input.mode === 'live' ? input.passIds : []) {
     const pass = await badgePassNotice(db, input.orgId, passId);
     if (!pass?.holderEmail || holders.has(pass.holderEmail)) continue;
     holders.add(pass.holderEmail);
