@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { all, run } from '../../platform/db.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
@@ -87,13 +88,59 @@ describe('POST /scan as a kiosk', () => {
     expect(res.status).toBe(422);
   });
 
-  it('is refused for a scan device and a signed-in admin', async () => {
+  it('is refused with KIOSK_ONLY for a scan device and an admin, each with no scans row', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' });
     const door = await kit.scanner({ deviceRole: 'scan', templateIds: [tpl] });
-    expect((await scan(pass, {}, door.headers)).status).toBe(403);
-    const res = await kit.post(kit.admin(), '', codeOf(pass));
-    expect([400, 401, 403, 422]).toContain(res.status);
-    expect(await vias(door.id)).toHaveLength(0);
+    await expectProblem(await scan(pass, {}, door.headers), 403, 'KIOSK_ONLY');
+    const scope = { orgId: kit.org.id, timeZone: 'UTC' };
+    const asAdmin = (extra: object) =>
+      kit.post(kit.admin(), '', { ...codeOf(pass), scope: { ...scope, ...extra } });
+    await expectProblem(await asAdmin({}), 403, 'KIOSK_ONLY');
+    await expectProblem(await asAdmin({ setupId: kiosk.id }), 403, 'SCAN_ADMIN_SETUP_REQUIRED');
+    const rows = await all<{ n: number }>(
+      kit.env.DB,
+      'SELECT COUNT(*) AS n FROM scans WHERE scanner_id IN (?, ?)',
+      [door.id, kiosk.id],
+    );
+    expect(rows[0]?.n).toBe(0);
+  });
+
+  it('leaves staff_seen_at alone on a kiosk with a live binding', async () => {
+    const other = await pairKiosk(kit, tpl, withCode);
+    const boss = await kit.staff('manager');
+    const now = kit.clock.now();
+    await run(
+      kit.env.DB,
+      `UPDATE scanners SET staff_id = ?1, staff_since = ?2, staff_seen_at = ?2, staff_confirmed_at = ?2, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?1),
+         settings = json_set(settings, '$.staffSignIn', json('true')) WHERE id = ?3`,
+      [boss.id, now, other.id],
+    );
+    const before = await all<{ staff_id: string | null; staff_seen_at: number | null }>(
+      kit.env.DB,
+      'SELECT staff_id, staff_seen_at FROM scanners WHERE id = ?',
+      [other.id],
+    );
+    expect(before[0]).toEqual({ staff_id: boss.id, staff_seen_at: now });
+    kit.clock.advance(15_000);
+    const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' });
+    await scan(pass, {}, other.headers);
+    const after = await all<{ staff_id: string | null; staff_seen_at: number | null }>(
+      kit.env.DB,
+      'SELECT staff_id, staff_seen_at FROM scanners WHERE id = ?',
+      [other.id],
+    );
+    expect(after[0]).toEqual({ staff_id: boss.id, staff_seen_at: now });
+  });
+
+  it('gives a second kiosk with the same scanId a fresh scan', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' });
+    const other = await pairKiosk(kit, tpl, withCode);
+    const scanId = kit.fx.ids.id();
+    await scan(pass, { scanId });
+    const second = await (await scan(pass, { scanId }, other.headers)).json();
+    expect(second).toMatchObject({ screen: 'welcome' });
+    expect(await vias(other.id)).toHaveLength(1);
+    expect(await vias(kiosk.id)).toHaveLength(1);
   });
 
   it('is refused while the kiosk is paused', async () => {

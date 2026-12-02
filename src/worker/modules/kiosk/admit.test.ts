@@ -39,32 +39,43 @@ const admitHandles = (id: string) =>
 /** A paired kiosk (outside any session) that joins the session once its guest is held. */
 async function pairedKiosk(sessionOf: { first: { id: string } }) {
   const k = await pairKiosk(kit, tpl);
+  const sessionId = async () =>
+    (
+      await first<{ session_id: string }>(
+        kit.env.DB,
+        'SELECT session_id FROM scanning_devices WHERE scanner_id = ?',
+        [sessionOf.first.id],
+      )
+    )?.session_id ?? '';
   const join = async () => {
-    const sid = await first<{ session_id: string }>(
-      kit.env.DB,
-      'SELECT session_id FROM scanning_devices WHERE scanner_id = ?',
-      [sessionOf.first.id],
-    );
+    const sid = await sessionId();
     await run(
       kit.env.DB,
-      "UPDATE scanning_sessions SET settings = json_set(settings, '$.letInAgain', 'manager'), accepts = NULL WHERE id = ?",
-      [sid?.session_id ?? ''],
+      "UPDATE scanning_sessions SET settings = json_set(settings, '$.letInAgain', 'manager') WHERE id = ?",
+      [sid],
     );
     await run(
       kit.env.DB,
       `INSERT INTO scanning_devices (scanner_id,session_id,org_id,mode,surface,effective_surface,overrides)
        SELECT id,?,org_id,mode,'phone','phone','{}' FROM scanners WHERE id=?`,
-      [sid?.session_id ?? '', k.id],
+      [sid, k.id],
     );
   };
-  return { k, join };
+  // A kiosk acts with no one signed in: the session stops asking for sign-in once the approver has answered.
+  const open = async () =>
+    run(
+      kit.env.DB,
+      "UPDATE scanning_sessions SET settings = json_set(settings, '$.staffSignIn', json('false')) WHERE id = ?",
+      [await sessionId()],
+    );
+  return { k, join, open };
 }
 
 /** A kiosk whose guest was held (a second scan of a pass already in), and a manager's device in its session. */
 async function held() {
   const pass = await kit.scanPass(tpl, { firstName: 'Anna' });
   const s = await makeHelpSession({ staffRole: 'door', templateIds: [tpl] });
-  const { k, join } = await pairedKiosk(s);
+  const { k, join, open } = await pairedKiosk(s);
   const answerer = await s.device('scan');
   await s.bind(answerer, 'manager');
   await scanAs(k.headers, pass);
@@ -81,8 +92,10 @@ async function held() {
   };
   const poll = async () =>
     (await (await kit.get(k.headers, `/help/${id}`)).json()) as { state: string; handle?: string };
-  const confirm = (handle: string, requestId = id) =>
-    kit.post(k.headers, '/kiosk/confirm', { handles: [handle], approval: { requestId } });
+  const confirm = async (handle: string, requestId = id) => {
+    await open();
+    return kit.post(k.headers, '/kiosk/confirm', { handles: [handle], approval: { requestId } });
+  };
   return { pass, s, k, answerer, scanId, id, approve, poll, confirm };
 }
 
@@ -176,7 +189,9 @@ describe('another act of the kiosk', () => {
     const handle = (await h.poll()).handle ?? '';
     await scanAs(h.k.headers, await kit.scanPass(tpl, { firstName: 'Cy' }));
     expect(await helpRow(h.id)).toMatchObject({ state: 'cancelled' });
-    expect(await (await h.confirm(handle)).json()).toEqual({ screen: 'see_desk' });
+    const res = await h.confirm(handle);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: 'APPROVAL_GRANT_INVALID' });
   });
 
   it('is not triggered by the redeem itself', async () => {

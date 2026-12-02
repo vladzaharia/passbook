@@ -152,9 +152,11 @@ describe('GET /scan/kiosk/config', () => {
   });
 
   it('is refused for a signed-in admin', async () => {
-    const res = await send('GET', '/kiosk/config', kit.admin());
-    expect(res.status).toBeGreaterThanOrEqual(400);
-    expect(res.status).toBeLessThan(500);
+    await expectProblem(
+      await send('GET', '/kiosk/config', kit.admin()),
+      401,
+      'SCANNER_UNAUTHENTICATED',
+    );
   });
 });
 

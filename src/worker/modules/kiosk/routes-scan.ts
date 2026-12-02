@@ -16,6 +16,11 @@ export function registerKioskScanRoute(scanRoutes: OpenAPIHono<AppBindings>): vo
     '/',
     requireScanActor({ capability: 'passes:operate', staffOptional: true, help: true }),
   );
+  // Before the body is read: a person or a staff device is refused as such, never as a bad body.
+  scanRoutes.post('/', async (c, next) => {
+    kioskActor(c);
+    await next();
+  });
   register(
     scanRoutes,
     'scan',
