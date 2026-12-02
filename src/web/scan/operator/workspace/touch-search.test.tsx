@@ -122,6 +122,38 @@ describe('touch command field', () => {
   });
 });
 
+/** Runs `act` the moment the first row is in the DOM, before its effects have run. */
+function onFirstRow(act: () => void) {
+  const seen = new MutationObserver(() => {
+    if (!document.querySelector('[data-testid="op-result"]')) return;
+    seen.disconnect();
+    act();
+  });
+  seen.observe(document.body, { childList: true, subtree: true });
+}
+
+describe('an early open', () => {
+  // No effect flush: the rows are in the DOM before the first one is highlighted.
+  it('a tap on the first result opens it', async () => {
+    touch();
+    const { resolve } = setup();
+    onFirstRow(() => fireEvent.click(document.querySelector('.op-row-main') as HTMLElement));
+    fireEvent.change(box(), { target: { value: 'okafor' } });
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Close/ })).toBeInTheDocument());
+  });
+
+  it('Enter on the one result opens it', async () => {
+    touch();
+    const { resolve } = setup();
+    box().focus();
+    onFirstRow(() => fireEvent.keyDown(box(), { key: 'Enter' }));
+    fireEvent.change(box(), { target: { value: 'okafor' } });
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+    await waitFor(() => expect(screen.getByRole('button', { name: /^Close/ })).toBeInTheDocument());
+  });
+});
+
 describe('touch Enter', () => {
   it('opens the one result', async () => {
     touch();
