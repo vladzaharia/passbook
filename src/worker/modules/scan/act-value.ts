@@ -35,7 +35,12 @@ import type { LedgerFacts } from './ledger.ts';
 import type * as gates from './repo-gates.ts';
 import type { Candidate } from './repo-lookup.ts';
 import { filledSinceRedeem } from './repo-scan-amount.ts';
-import { dailyAmountCheck, doneOkPredicate, effectiveReleaseCheck } from './repo-scan-checks.ts';
+import {
+  dailyAmountCheck,
+  doneOkPredicate,
+  effectiveReleaseCheck,
+  type SpecHold,
+} from './repo-scan-checks.ts';
 import type { Found } from './resolve.ts';
 import { afterReads } from './scan-capture.ts';
 import { displayRequiresHistory } from './scan-display-history.ts';
@@ -58,6 +63,7 @@ export interface ValueInput {
   originalCandidate: Candidate | null;
   facts: Omit<LedgerFacts, 'outcome' | 'reason'>;
   approver: ScanApprover | null;
+  specHold?: SpecHold;
   onFailureCommitted(): void;
 }
 
@@ -139,7 +145,11 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
       credentialRefs: claim.credentialTombstoneRefs,
       checks: [
         ...passChecks,
-        effectiveReleaseCheck(found.pass.id, found.liveCandidate?.templateSnapshot?.raw),
+        effectiveReleaseCheck(
+          found.pass.id,
+          found.liveCandidate?.templateSnapshot?.raw,
+          i.specHold,
+        ),
         ...dailyLimit(),
       ],
       tables: VALUE_TABLES,

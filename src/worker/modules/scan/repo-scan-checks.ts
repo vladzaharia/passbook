@@ -185,12 +185,18 @@ export const dailyAmountCheck = (
  * alias is not so pinned, that compares a tenant column to a bound value, that uses the reserved `g`
  * alias or an `a` other than `a.org_id` / `a.mode`, or that binds a different number of values.
  */
+/** A speculative hit's holds: the connection always, the check-in rules (raw text, null for none) for a check-in. */
+export interface SpecHold {
+  rules?: { raw: string | null };
+}
+
 export function effectiveReleaseCheck(
   passId: string,
   snapshotRaw: string | null | undefined,
-  /** The check-in rules a speculative read took (raw text, null for none): they hold at the commit. */
-  rules?: { raw: string | null },
+  /** What a speculative read took in the claim batch: it holds at the commit (rules only for a check-in). */
+  hold?: SpecHold,
 ): Check {
+  const rules = hold?.rules;
   const used = usedRelease(snapshotRaw);
   if (used === false) return rawCheck('lineage', '0');
   return {
@@ -215,7 +221,7 @@ export function effectiveReleaseCheck(
         ? ` AND (SELECT c.rules FROM pass_check_in c WHERE c.org_id = p.org_id AND c.pass_id = p.id) IS ${b.bind(rules.raw)}`
         : '';
       // A speculative read took the standing in the claim batch, where main reads it in the preflight.
-      const connection = rules
+      const connection = hold
         ? ` AND (p.connection_id IS NULL OR EXISTS (SELECT 1 FROM connections pc
             WHERE pc.id = p.connection_id AND pc.org_id = p.org_id AND pc.enabled = 1))`
         : '';

@@ -17,6 +17,7 @@ import {
   prepareActionPassFence,
 } from './repo-act-pass-fence.ts';
 import type * as gates from './repo-gates.ts';
+import type { SpecHold } from './repo-scan-checks.ts';
 import * as snapshots from './repo-scan-effect.ts';
 import type { Found } from './resolve.ts';
 
@@ -28,8 +29,8 @@ export interface ActionPreflight {
   observed: snapshots.ObservedScanEffect;
   /** Holder and capacity, read with the pass and effect: the commit's compare-and-swap proves them current. */
   held: HeldGateSnapshot;
-  /** A check-in read in the claim batch: the commit holds the rules that read saw (no earlier read proves them). */
-  specRules?: { raw: string | null };
+  /** A read in the claim batch: the commit holds what that read saw (connection; check-in rules). */
+  specHold?: SpecHold;
 }
 
 export interface ActionHistoryPreflight {
