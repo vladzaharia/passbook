@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { resetGuardCache } from './guard-cache.ts';
 import {
   checkIn,
+  checkInById,
   kit,
   lookup,
   type Measure,
@@ -29,11 +30,13 @@ const CEILING = {
   // reads whether or not the device has a session, for 3 fewer trips.
   'no-session check-in miss': { trips: 4, stmts: 39 },
   'no-session check-in hit': { trips: 3, stmts: 31 },
-  // L1 lowers these.
-  'session lookup miss': { trips: 6, stmts: 19 },
-  'session lookup hit': { trips: 6, stmts: 12 },
-  // L1 lowers this; cold lookup (6 trips) then the check-in on the entry it warmed (3).
-  'no-session lookup then check-in': { trips: 9, stmts: null },
+  // L1: the lookup is the guard, one read batch (limits, search, candidates, proofs), one final batch
+  // with its audit row.
+  'session lookup miss': { trips: 3, stmts: 20 },
+  'session lookup hit': { trips: 3, stmts: 13 },
+  // L1: cold lookup (3 trips), then the check-in by the pass id of its row (3; A2 lowers it).
+  'no-session lookup then check-in': { trips: 6, stmts: null },
+  'session lookup then check-in': { trips: 7, stmts: null },
   'session resolve miss': { trips: 6, stmts: 26 },
   'session resolve hit': { trips: 6, stmts: 19 },
 } satisfies Record<string, Ceiling>;
@@ -101,8 +104,20 @@ describe('scan door budget', () => {
     const pass = await kit.scanPass(f.templateId);
     resetGuardCache();
     const a = await measure(lookup(f.freeHeaders, pass.scanCode ?? ''));
-    const b = await measure(checkIn(f.freeHeaders, pass));
+    const b = await measure(checkInById(f.freeHeaders, pass.id));
     within('no-session lookup then check-in', {
+      trips: a.trips + b.trips,
+      stmts: a.stmts + b.stmts,
+      waitTrips: a.waitTrips + b.waitTrips,
+    });
+  });
+
+  it('keeps a session lookup then check-in by pass id within its combined trips', async () => {
+    const pass = await kit.scanPass(f.templateId);
+    resetGuardCache();
+    const a = await measure(lookup(f.sessionHeaders, pass.scanCode ?? ''));
+    const b = await measure(checkInById(f.sessionHeaders, pass.id));
+    within('session lookup then check-in', {
       trips: a.trips + b.trips,
       stmts: a.stmts + b.stmts,
       waitTrips: a.waitTrips + b.waitTrips,
