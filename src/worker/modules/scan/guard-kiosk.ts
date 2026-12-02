@@ -65,7 +65,11 @@ export async function kioskGate(
   }
   const { cidrs } = kiosk.data.network;
   if (cidrs.length > 0 && !ipAllowed(c.req.header('cf-connecting-ip'), cidrs)) {
-    ctx.log.warn('scan.kiosk.network_denied', { orgId: row.orgId, scannerId: row.id });
+    ctx.log.warn('scan.kiosk.network_denied', {
+      code: 'KIOSK_NETWORK',
+      orgId: row.orgId,
+      scannerId: row.id,
+    });
     report(c, auth);
     throw new ForbiddenError('This kiosk cannot be used from this network.', 'KIOSK_NETWORK');
   }

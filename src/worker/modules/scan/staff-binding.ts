@@ -1,4 +1,5 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScannerRow } from './repo-device.ts';
 import { type BindingEndReason, touchStaff, unbindStaff } from './repo-device-staff.ts';
@@ -26,7 +27,7 @@ export interface BoundStaff {
 export const bindingEnd = (scanner: ScannerRow): number => {
   const cap = (scanner.staffSince ?? 0) + staffLimitsOf(scanner.deviceRole).maxMs;
   // A kiosk's binding never outlasts its cap, extended or not.
-  return scanner.deviceRole === 'kiosk' ? cap : (scanner.staffUntil ?? cap);
+  return isKioskRole(scanner.deviceRole) ? cap : (scanner.staffUntil ?? cap);
 };
 
 /** True when a signed-in person's binding ran out: 15 minutes idle or its end. */
