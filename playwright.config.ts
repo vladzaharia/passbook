@@ -13,6 +13,9 @@ export default defineConfig({
   // A sign-in may wait out RL_LOGIN's 60 s window (helpers/auth.ts polls up to 70 s), so the test
   // must outlive that wait; the 30 s default failed whenever a run's sign-ins bunched up.
   timeout: 90_000,
+  // The preview server sometimes stalls a page's chunks for 1 to 3 s or longer (#697), and the 5 s default
+  // then fails the first assertion after a navigation in whichever spec it hits. Assertions wait 15 s.
+  expect: { timeout: 15_000 },
   // Playwright empties its outputDir when a run starts. A shared one let a second run in this checkout
   // delete a live run's traces and artifacts (ENOENT); the slot's port is unique per live run.
   outputDir: `test-results/pw-${port}`,

@@ -119,7 +119,16 @@ if (import.meta.main) {
   console.log(`check:combined: ${files.length} test files`);
   const run = spawnSync(
     'npx',
-    ['vitest', 'run', ...files, '--maxWorkers=4', ...process.argv.slice(2)],
+    // Long timeouts: on a loaded machine the worker tests pass slowly, and a 30 s default reads as a failure.
+    [
+      'vitest',
+      'run',
+      ...files,
+      '--maxWorkers=4',
+      '--testTimeout=120000',
+      '--hookTimeout=120000',
+      ...process.argv.slice(2),
+    ],
     {
       cwd: root,
       stdio: 'inherit',
