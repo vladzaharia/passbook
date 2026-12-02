@@ -111,22 +111,22 @@ describe('paper.blocks merge: the save-time checks gate the result', () => {
 
   it('T2: a design change that stops drawing a region ours fills is one design conflict', () => {
     const fill = (d: Any) => {
-      put({ stub: { blocks: [note('s', 's')] }, details: { blocks: [note('a', 'a')] } })(d);
+      put({ cutout: { blocks: [note('s', 's')] }, details: { blocks: [note('a', 'a')] } })(d);
     };
     const ours = put({
-      stub: { blocks: [note('s', 'mine')] },
+      cutout: { blocks: [note('s', 'mine')] },
       details: { blocks: [note('a', 'a')] },
     });
     const theirs = (d: Any) => {
       d.manifest.paper.design = SIGNATURE.id;
-      put({ stub: { blocks: [note('s', 's')] }, details: { blocks: [note('a', 'a-t')] } })(d);
+      put({ cutout: { blocks: [note('s', 's')] }, details: { blocks: [note('a', 'a-t')] } })(d);
     };
     const run = (picks: Record<string, Resolution> = {}) =>
       merge(fill, ours, theirs, picks, [REGIONS, SIGNATURE]);
     const r = run();
     expect(r.conflicts.map((c) => c.code)).toEqual(['PAPER_BLOCK_MERGE_DESIGN']);
     expect(man(r).paper.design).toBe(REGIONS.id);
-    expect(regionOf(r, 'stub').blocks[0].text).toBe('mine');
+    expect(regionOf(r, 'cutout').blocks[0].text).toBe('mine');
     expect(regionOf(r, 'details').blocks[0].text).toBe('a-t');
     const id = r.conflicts[0]?.id as string;
     const o = run({ [id]: 'ours' });
@@ -135,7 +135,7 @@ describe('paper.blocks merge: the save-time checks gate the result', () => {
     const t = run({ [id]: 'theirs' });
     expect(t.conflicts).toEqual([]);
     expect(man(t).paper.design).toBe(SIGNATURE.id);
-    expect(regionOf(t, 'stub').blocks[0].text).toBe('mine');
+    expect(regionOf(t, 'cutout').blocks[0].text).toBe('mine');
   });
 
   it('F4: a theirs size change that puts two codes on one face is one design conflict', () => {
