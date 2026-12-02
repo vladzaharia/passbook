@@ -1,4 +1,4 @@
-// 0443: the CHECKs and triggers of the rebuilt platform_invitations, at the database. The older guards (groups,
+// The provisioning rebuild: the CHECKs and triggers of the rebuilt platform_invitations, at the database. The older guards (groups,
 // history, personal fixed) stay covered in ../schema.test.ts; this file covers what 0443 adds and recreates.
 import { describe, expect, it } from 'vitest';
 import { makeApiKey, makeOrg } from '../../../../../test/helpers/index.ts';
@@ -62,7 +62,7 @@ const accept = (id: string, orgId: string | null, subject = p.subject) =>
     [now, subject, orgId, id],
   );
 
-describe('0443 platform_invitations CHECKs', () => {
+describe('platform_invitations CHECKs (provisioning rebuild)', () => {
   it('takes support with developer, an org alone, refuses support alone, and still refuses nothing to grant', async () => {
     const org = await makeOrg(f);
     expect(await make({ support: 1, developer: 1 }).result).toBeNull();
