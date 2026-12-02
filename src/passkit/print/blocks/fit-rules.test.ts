@@ -123,3 +123,14 @@ describe('order of moved blocks', () => {
     expect(order).toEqual(['FIRST', 'Row 0', 'THIRD', 'FOURTH']);
   });
 });
+
+describe('a keep divider with nothing to separate', () => {
+  it('is dropped and named', () => {
+    const blocks = { ...EMPTY, details: [B({ id: 'dv', kind: 'divider', keep: true })] };
+    expect(run('cr80p', blocks).events).toEqual(['r-details:dv:dropped']);
+  });
+  it('is quiet for a divider that is not kept', () => {
+    const blocks = { ...EMPTY, details: [B({ id: 'dv', kind: 'divider' })] };
+    expect(run('cr80p', blocks).events).toEqual([]);
+  });
+});

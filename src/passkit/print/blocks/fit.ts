@@ -36,6 +36,8 @@ interface Placement {
   clamped: Block[];
   cuts: Map<string, NonNullable<Laid['cuts']>>;
   lossy: boolean;
+  /** Kept dividers and spacers left out because they separate nothing. */
+  silent: Block[];
 }
 
 export interface RegionFit {
@@ -70,6 +72,7 @@ function place(
   const puts: Put[] = [];
   const unplaced: Block[] = [];
   const clamped: Block[] = [];
+  const silent: Block[] = [];
   const cuts = new Map<string, NonNullable<Laid['cuts']>>();
   let lossy = false;
   let ci = 0;
@@ -110,7 +113,9 @@ function place(
       }
       if (!l.dropped && y + l.h <= cell.rect.y + cell.rect.h + REGION_TOL_MM) {
         // Spacing at the top of a later cell separates nothing.
-        if (!(ci > 0 && y === cell.rect.y && quiet(l, b))) {
+        if (ci > 0 && y === cell.rect.y && quiet(l, b)) {
+          if (b.keep) silent.push(b);
+        } else {
           puts.push({
             block: b,
             cell: ci,
@@ -132,9 +137,12 @@ function place(
   // A rule or space with nothing under it in its cell draws nothing.
   for (let i = puts.length - 1; i >= 0; i--) {
     const p = puts[i];
-    if (p && quiet(p.laid, p.block) && puts[i + 1]?.cell !== p.cell) puts.splice(i, 1);
+    if (p && quiet(p.laid, p.block) && puts[i + 1]?.cell !== p.cell) {
+      puts.splice(i, 1);
+      if (p.block.keep) silent.push(p.block);
+    }
   }
-  return { puts, unplaced, clamped, cuts, lossy };
+  return { puts, unplaced, clamped, cuts, lossy, silent };
 }
 
 const NONE: ReadonlyMap<string, number> = new Map();
@@ -253,6 +261,7 @@ export function fitRegion(
     const c = q.laid.cuts;
     if (c && c.shown < c.total) events.push(ev(ctx, plan, q.block, 'cut', { rows: c.shown }));
   }
+  for (const b of p.silent) events.push(ev(ctx, plan, b, 'dropped'));
   // Moved or dropped: the caller knows which; it reads `out` in original order.
   const evicted = [...out];
   out.sort((a, b) => index(a) - index(b));
