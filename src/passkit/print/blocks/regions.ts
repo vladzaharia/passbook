@@ -103,7 +103,7 @@ export function allowedKinds(region: BlockRegion, stock: RegionStock): BlockKind
   });
 }
 
-/** Room a kind needs, in mm, as the region's `minW` and `minH` (03 3.5). Image room is a guess: 03 names none. */
+/** Room a kind needs, in mm, as the region's `minW` and `minH` (03 3.5). Provisional: 03 names none; confirm against the wave 6 mockups. */
 export const KIND_ROOM: Readonly<
   Record<string, { card: [number, number]; paper: [number, number] }>
 > = {
@@ -111,9 +111,14 @@ export const KIND_ROOM: Readonly<
   image: { card: [20, 14], paper: [20, 14] },
 };
 
-/** Smallest region box, in mm. 03 sets none; this is one line of the floor size plus the gap. */
+/** Smallest region box, in mm. Provisional: 03 sets none; confirm against the wave 6 mockups (wristband tear tabs may need a lower `stub` floor). */
 export const REGION_FLOOR_MM = { card: { w: 12, h: 5 }, paper: { w: 20, h: 8 } } as const;
-/** 02 1.3: unrelated blocks sit at least 1.5 mm apart. */
+/** 02 1.3: unrelated blocks sit at least 1.5 mm apart; 03 3.5 caps the gap at 12 mm. */
 export const MIN_REGION_GAP_MM = 1.5;
+export const MAX_REGION_GAP_MM = 12;
+/** Blocks one print stores across all faces and regions (03 6.4). */
+export const MAX_PRINT_BLOCKS = 24;
+/** Every region geometry comparison (overlap, keep-out, clearance, margin) is exact to this, in mm. */
+export const REGION_TOL_MM = 0.01;
 
 export const REGION_ORDER: readonly BlockRegion[] = BLOCK_REGIONS;

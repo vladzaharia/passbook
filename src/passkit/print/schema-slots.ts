@@ -1,5 +1,6 @@
 /** Slot primitives (01 2.6): the base set, the new types and their extensions. */
 import { z } from 'zod';
+import { MAX_REGION_GAP_MM, MIN_REGION_GAP_MM } from './blocks/regions.ts';
 import { BlockKindName, BlockRegionName } from './blocks/schema.ts';
 import {
   Binding,
@@ -210,6 +211,7 @@ const Align = z.enum(['left', 'center', 'right']);
 /**
  * The areas the org's blocks flow into (03 3.5): one or more boxes, filled in order. Sizes are scale
  * steps; the block list of the design lives in the frame's `baseline`. No `box`: `boxes` replace it.
+ * No `when`: whether a region exists never depends on data. `align` and `columns` are per box.
  */
 const Region = z
   .strictObject({
@@ -220,23 +222,21 @@ const Region = z
     /** Body size in pt (a scale step); blocks step up to `max`, down to the stock floor. */
     base: Step,
     max: Step,
-    /** The alignments blocks may choose. */
     align: z.array(Align).min(1).max(3).default(['left']),
-    /** Text columns inside each box. */
     columns: z.number().int().min(1).max(2).optional(),
     /** Kinds this region takes; absent means every kind the stock permits (`allowedKinds`). */
     allow: z.array(BlockKindName).min(1).optional(),
     /** Capacity; absent means the cap (`blockCap`). */
     blocks: z.number().int().min(1).max(8).optional(),
-    /** Space between blocks, mm. */
-    gap: z.number().positive().max(12).optional(),
+    /** Space between blocks, mm (1.5 to 12). */
+    gap: z.number().min(MIN_REGION_GAP_MM).max(MAX_REGION_GAP_MM).optional(),
     /** Where blocks that do not fit go; absent means the next step of the chain. */
     overflow: z.union([BlockRegionName, z.literal('drop')]).optional(),
-    /** Room each box must have, mm. */
     minW: z.number().positive().max(300).optional(),
     minH: z.number().positive().max(300).optional(),
   })
   .refine((r) => r.max >= r.base, 'max below base')
+  .refine((r) => r.when === undefined, 'PRINT_REGION_WHEN: a region slot cannot have `when`')
   .refine((r) => unique(r.align) && unique(r.allow), 'duplicate align or allow');
 
 const Dir = z.enum(['h', 'v']);
