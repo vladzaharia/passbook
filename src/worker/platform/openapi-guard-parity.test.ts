@@ -39,8 +39,9 @@ const HANDLER_LEVEL_SESSION_ONLY = new Set([
 
 /** Operations whose handler asks a key for a second scope the document does not list (the router guard is the listed one). */
 const HANDLER_LEVEL_EXTRA_SCOPE = new Set([
-  // The connection key route also needs api-keys:write on a key: it mints a credential (routes-connection-key.ts).
+  // The connection key routes also need api-keys:write on a key: one mints a credential, the other reads it (routes-connection-key.ts).
   'post /api/v1/connections/{id}/zapier-key',
+  'get /api/v1/connections/{id}/zapier-key',
 ]);
 
 /** A request a key may make on a conditional route: its refusal rule needs the safe shape, not an empty body. */
