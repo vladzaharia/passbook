@@ -5,7 +5,9 @@ import { fieldKeysOf, textProblem } from '../print/blocks/scope.ts';
 import { facesOf } from '../print/frames.ts';
 import { printContext } from '../print/registry.ts';
 import type { PrintDesign } from '../print/schema.ts';
+import { kindIssues } from './paper-block-kinds-issues.ts';
 import type { PaperExtras } from './paper-extras.ts';
+import type { PaperSize } from './paper-sizes.ts';
 
 type Report = (
   code: string,
@@ -16,7 +18,10 @@ type Report = (
 
 interface BlockCheck {
   extras: PaperExtras;
+  size: PaperSize;
+  images?: readonly string[];
   error: Report;
+  warn: Report;
   fieldCarries: (key: string) => 'scan' | 'lookup' | 'barcode' | undefined;
 }
 
@@ -56,6 +61,7 @@ export function blockIssues(c: BlockCheck, design: PrintDesign | undefined): voi
       c.error('PAPER_BLOCK', 'The design has no such region.', `paper.blocks.regions.${region}`, {
         name: region,
       });
+    kindIssues(c, design, region, list.blocks, `paper.blocks.regions.${region}.blocks`);
     for (const [i, b] of list.blocks.entries()) {
       const path = `paper.blocks.regions.${region}.blocks.${i}`;
       for (const { path: at, text } of blockTexts(b)) {
