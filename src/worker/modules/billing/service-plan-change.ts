@@ -78,7 +78,7 @@ export async function applyPlanChange(
           .map((k) => ({
             id: ctx.ids.id(),
             addonId: k.addonId,
-            quantity: 1,
+            quantity: k.quantity,
             key: `chg:${id}:${k.addonId}`,
           })),
         replace: old ? { subId: old.id, purchaseIds: oldPurchases.map((x) => x.id) } : null,
@@ -97,6 +97,7 @@ export async function applyPlanChange(
             effectiveOn: p.preview.effectiveOn,
             ended: p.endAddonIds,
             kept: p.keep.filter((k) => k.ticked).map((k) => k.addonId),
+            keptQuantity: p.keep.filter((k) => k.ticked).map((k) => k.quantity),
             deltaMinor: p.preview.deltaMinor,
             annualCreditMinor: p.preview.annualCreditMinor,
           },

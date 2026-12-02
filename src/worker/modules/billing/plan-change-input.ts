@@ -20,6 +20,7 @@ import {
   type ChangeSubscription,
   ratedUsage,
 } from './repo-plan-change.ts';
+import { managedHold } from './repo-plan-change-managed.ts';
 
 export interface ChangeContext {
   orgId: string;
@@ -60,13 +61,16 @@ export async function loadChangeContext(
 ): Promise<ChangeContext> {
   const db = ctx.env.DB;
   const now = ctx.clock.now();
-  const [account, sub, purchases, settings, counts] = await Promise.all([
+  const [account, sub, purchases, settings, usageCounts, managed] = await Promise.all([
     accountRow(db, orgId),
     activeChangeSubscription(db, orgId),
     standingPurchases(db, orgId),
     getOrgSettings(ctx, orgId),
     orgUsage(db, orgId, now),
+    managedHold(db, orgId),
   ]);
+  // A downgrade counts what the org still needs of managed IDs, not every row ever made.
+  const counts: OrgUsage = { ...usageCounts, 'identity.managed': managed.need };
   if (!account || !sub) throw notFound();
   const row = await getVersionRow(db, sub.catalog_version);
   if (!row) throw new NotFoundError('The catalog is gone.', 'CATALOG_NOT_FOUND');

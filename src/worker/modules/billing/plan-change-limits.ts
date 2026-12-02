@@ -1,8 +1,10 @@
 import type { ChangePreview } from '../../../shared/billing/preview/change.ts';
+import type { PlanId } from '../../../shared/catalog/types.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { KeepLine } from './plan-change-addons.ts';
 import type { ChangeContext } from './plan-change-input.ts';
 import { objectsOf } from './repo-plan-change.ts';
+import { managedObjects } from './repo-plan-change-managed.ts';
 
 /** Most objects named in a refusal. */
 const LISTED = 25;
@@ -25,7 +27,15 @@ export function limitFacts(
     const a = addons.find((x) => x.id === k.addonId);
     for (const g of a?.grants ?? [])
       if ('add' in g && typeof limits[g.key] === 'number')
-        limits[g.key] = (limits[g.key] as number) + g.add;
+        limits[g.key] = (limits[g.key] as number) + g.add * k.quantity;
+  }
+  // A held add-on the target still sells carries over with its quantity.
+  for (const p of c.held) {
+    const a = addons.find((x) => x.id === p.addon_id);
+    if (a?.plans[to as PlanId] === undefined) continue;
+    for (const g of a.grants)
+      if ('add' in g && typeof limits[g.key] === 'number')
+        limits[g.key] = (limits[g.key] as number) + g.add * p.quantity;
   }
   return { counts, limits };
 }
@@ -61,13 +71,21 @@ export async function refuseOverLimit(
   const issues = (
     await Promise.all(
       over.map(async (o) =>
-        (
-          await objectsOf(db, c.orgId, o.key, LISTED)
-        ).map((x) => ({
-          path: `${o.key}/${x.id}`,
-          message: x.name,
-          code: o.key,
-        })),
+        o.key === 'identity.managed'
+          ? (
+              await managedObjects(db, c.orgId, LISTED)
+            ).map((x) => ({
+              path: `${o.key}/${x.id}`,
+              message: x.ref ? `${x.brand}: ${x.ref}` : x.brand,
+              code: x.kind,
+            }))
+          : (
+              await objectsOf(db, c.orgId, o.key, LISTED)
+            ).map((x) => ({
+              path: `${o.key}/${x.id}`,
+              message: x.name,
+              code: o.key,
+            })),
       ),
     )
   ).flat();
@@ -77,6 +95,6 @@ export async function refuseOverLimit(
       ? 'Stub holds fewer live passes. Remove passes first.'
       : 'The new plan holds fewer than you have. Remove or archive the ones listed.',
     stub ? 'STUB_TOO_MANY_LIVE' : 'OVER_NEW_LIMIT',
-    { limit: first.limit, used: first.count, issues },
+    { limit: first.limit, used: first.count, need: first.count, feature: first.key, issues },
   );
 }
