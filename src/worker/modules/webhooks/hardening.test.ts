@@ -3,7 +3,8 @@ import { fakeRateLimiter } from '../../../../test/helpers/fakes.ts';
 import { handleQueue } from '../../jobs/queue.ts';
 import { all, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
-import { finalizeDisabled, runLane } from './deliver.ts';
+import { runLane } from './deliver.ts';
+import { finalizeDisabled } from './deliver-disable.ts';
 import {
   addEvents,
   deliverNow,

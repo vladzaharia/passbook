@@ -20,14 +20,14 @@ import { auditEndpoint, commitEndpoint, webhookGrant } from '../webhooks/service
 import { checkTemplates } from '../webhooks/service-checks.ts';
 import { hostOf, normalizeEndpointUrl } from '../webhooks/url.ts';
 import type { ZapierAccess } from './access.ts';
-import { hookHostsOf } from './hosts.ts';
+import { ZAPIER_HOOK_HOSTS } from './hosts.ts';
 
 type SubscribeInput = z.infer<typeof ZapierSubscribeSchema>;
 
 /** The static URL rules, then the allowlist: only a Zapier hook host receives an owned endpoint's events. */
 function checkedHook(ctx: ServiceContext, raw: string): string {
   const url = normalizeEndpointUrl(raw, platformHostsOf(ctx.env));
-  if (!hookHostsOf(ctx.env).includes(hostOf(url)))
+  if (!ZAPIER_HOOK_HOSTS.includes(hostOf(url)))
     throw new ValidationError(
       'The hook URL must be a Zapier hook.',
       [{ path: 'hookUrl', message: 'Not a Zapier hook host', code: 'custom' }],

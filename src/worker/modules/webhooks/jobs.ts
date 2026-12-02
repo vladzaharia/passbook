@@ -1,7 +1,8 @@
 import type { JobOf } from '../../jobs/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { retentionTargets } from '../retention/targets.ts';
-import { finalizeDisabled, runLane } from './deliver.ts';
+import { runLane } from './deliver.ts';
+import { finalizeDisabled } from './deliver-disable.ts';
 import { dispatchDue } from './dispatch.ts';
 import { daysOf, PURGE_LIMITS, purgeScope } from './purge-run.ts';
 import { overdueEndpoints } from './repo-delivery-read.ts';

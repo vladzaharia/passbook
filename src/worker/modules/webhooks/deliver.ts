@@ -4,24 +4,18 @@ import { batch } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import { createSafeFetch, platformHostsOf, type SafeFetch } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { finalizeDisabled, hostOf } from './deliver-disable.ts';
 import { ownerPlanAllows, sendAllowed } from './deliver-gate.ts';
 import { openSecrets } from './deliver-secrets.ts';
 import { dispatchLane, LANE_HOLD_MS } from './dispatch.ts';
 import { linksFor } from './links.ts';
 import { bodyOf, buildEnvelope } from './payload.ts';
-import {
-  type DisabledEndpoint,
-  type DueDelivery,
-  type LaneKey,
-  nextDue,
-  overdueEndpoints,
-} from './repo-delivery-read.ts';
+import { type DueDelivery, type LaneKey, nextDue, overdueEndpoints } from './repo-delivery-read.ts';
 import {
   attemptStmt,
   captureStmt,
   claimAttempt,
   deleteGoneEndpoint,
-  disableEndpoint,
   endpointFailureStmt,
   endpointSuccessStmt,
   extendLane,
@@ -60,34 +54,6 @@ export type AttemptOutcome =
 interface Sender {
   send: SafeFetch;
   ring: () => Promise<KekRing>;
-}
-
-const hostOf = (url: string): string => {
-  try {
-    return new URL(url).host;
-  } catch {
-    return 'invalid';
-  }
-};
-
-/** Disables the given endpoints, each in one batch with its cancel and audit row. */
-export async function finalizeDisabled(
-  ctx: ServiceContext,
-  overdue: readonly DisabledEndpoint[],
-): Promise<string[]> {
-  const done: string[] = [];
-  for (const e of overdue) {
-    const host = hostOf(e.url);
-    if (!(await disableEndpoint(ctx.env.DB, e, ctx.clock.now(), host))) continue;
-    done.push(e.endpointId);
-    ctx.log.warn('webhooks.endpoint_disabled', {
-      orgId: e.orgId,
-      endpointId: e.endpointId,
-      host,
-      code: 'WEBHOOK_ENDPOINT_DISABLED',
-    });
-  }
-  return done;
 }
 
 /**
