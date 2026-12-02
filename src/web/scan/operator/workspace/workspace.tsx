@@ -78,7 +78,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
   const hub = useHub(props.live ?? true);
   const appRef = useRef<HTMLDivElement>(null);
   const input = useWorkspaceInput(session, appRef);
-  const tier = useConsoleTier(appRef);
+  const { tier, measured } = useConsoleTier(appRef);
   const wide = tier === 'wide';
   const compact = tier === 'compact';
   const op = useOperator({
@@ -120,7 +120,8 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     ? (ui.front === 'record' && recordOpen) || camera.open || Boolean(scanCard)
     : recordOpen;
   const covered = compact && front;
-  useTierFocus(tier, front ? 'record' : 'list');
+  op.frontRef.current = front ? 'record' : 'list';
+  useTierFocus(measured ? tier : null, front ? 'record' : 'list', input.mode === 'touch');
   // One polite region (design 12): a refusal must not interrupt a busy desk. The verdict word comes first.
   const polite = useMemo(
     () => (props.announcement ? { ...props.announcement, polite: true } : null),

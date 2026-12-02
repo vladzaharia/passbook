@@ -1,13 +1,17 @@
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fixtureInput } from '../../machine/fixture-data.test-support.ts';
-import { field, key, setup } from './workspace.test-support.tsx';
+import { field, ID, key, NOW, PASS, setup } from './workspace.test-support.tsx';
 
 const originals = {
   matchMedia: Object.getOwnPropertyDescriptor(window, 'matchMedia'),
   innerWidth: window.innerWidth,
 };
+/** The Console's measured width: the observer reports it, the viewport is never read. */
+let size = 820;
 let watchers: Array<(entries: unknown[]) => void> = [];
+const pending = new Map<number, FrameRequestCallback>();
+let frameId = 0;
 
 function pointer(coarse: boolean) {
   Object.defineProperty(window, 'matchMedia', {
@@ -19,34 +23,73 @@ function pointer(coarse: boolean) {
     configurable: true,
   });
 }
+const entry = () => ({ contentRect: { width: size, height: 800 } });
 const resize = (width: number) =>
   act(() => {
-    for (const w of watchers) w([{ contentRect: { width, height: 800 } }]);
+    size = width;
+    for (const w of watchers) w([entry()]);
   });
-const frames = () =>
-  act(async () => {
-    for (let i = 0; i < 4; i += 1) await new Promise((r) => requestAnimationFrame(r));
+/** Runs the queued animation frames, `n` rounds: frames a frame asks for run in the next round. */
+const frames = (n = 4) =>
+  act(() => {
+    for (let i = 0; i < n; i += 1) {
+      for (const id of [...pending.keys()]) {
+        const cb = pending.get(id);
+        pending.delete(id);
+        cb?.(0);
+      }
+    }
   });
 const app = () => screen.getByTestId('operator-workspace');
 const rowButton = () => screen.findByTestId('op-activity-row');
+const twoRows = () => {
+  const one = {
+    id: ID,
+    at: NOW - 60_000,
+    deviceId: ID,
+    deviceName: 'Front desk',
+    passId: PASS,
+    title: 'Maya Okafor',
+    outcome: 'ok',
+    direction: 'in',
+    scanId: ID,
+    reason: null,
+    staff: null,
+    method: 'wedge',
+    undoable: false,
+    groupSize: null,
+  };
+  return [one, { ...one, id: `${ID}2`, scanId: `${ID}2`, passId: `${PASS}1`, title: 'Mara Lopez' }];
+};
 
 beforeEach(() => {
-  window.innerWidth = 820;
+  size = 820;
+  window.innerWidth = 1400;
   pointer(false);
   watchers = [];
+  pending.clear();
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => {
+    frameId += 1;
+    pending.set(frameId, cb);
+    return frameId;
+  });
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation((id) => void pending.delete(id));
   vi.stubGlobal(
     'ResizeObserver',
     class {
+      cb: (entries: unknown[]) => void;
       constructor(cb: (entries: unknown[]) => void) {
+        this.cb = cb;
         watchers.push(cb);
       }
-      observe() {}
+      observe() {
+        this.cb([entry()]);
+      }
       disconnect() {}
     },
   );
 });
 afterEach(async () => {
-  // A record's heading focus waits a frame: let it land before the next test's field exists.
   await frames();
   cleanup();
   vi.unstubAllGlobals();
@@ -68,7 +111,6 @@ describe('compact: Back and focus', () => {
     await frames();
     expect(app()).toHaveAttribute('data-record', 'closed');
     expect(document.activeElement).toBe(await rowButton());
-    expect(document.activeElement).not.toBe(document.body);
   });
 
   it('Esc in the record does the same as Back', async () => {
@@ -102,6 +144,66 @@ describe('compact: Back and focus', () => {
     fireEvent.change(field(), { target: { value: 'mar' } });
     expect(app()).toHaveAttribute('data-record', 'closed');
   });
+
+  it('a list key from the record puts focus in the field, not on the body', async () => {
+    setup();
+    fireEvent.click(await rowButton());
+    await screen.findByRole('button', { name: 'Back' });
+    await frames();
+    key(document.activeElement as HTMLElement, { key: '1', code: 'Digit1', altKey: true });
+    await frames();
+    expect(app()).toHaveAttribute('data-record', 'closed');
+    expect(document.activeElement).toBe(field());
+  });
+
+  it('Esc in a card over an open record closes the record', async () => {
+    setup({ scanCard: <h2 tabIndex={-1}>Paused</h2> });
+    fireEvent.click(await rowButton());
+    await frames();
+    key(field(), { key: '1', code: 'Digit1', altKey: true });
+    const card = screen.getByRole('heading', { name: 'Paused' });
+    card.focus();
+    expect(await rowButton()).toHaveAttribute('aria-current');
+    key(card, { key: 'Escape', code: 'Escape' });
+    await frames();
+    expect(await rowButton()).not.toHaveAttribute('aria-current');
+  });
+
+  it('arrowing through results reads no preview', async () => {
+    const { resolve } = setup();
+    field().focus();
+    fireEvent.change(field(), { target: { value: 'mar' } });
+    await screen.findAllByRole('option');
+    key(field(), { key: 'ArrowDown', code: 'ArrowDown' });
+    key(field(), { key: 'ArrowDown', code: 'ArrowDown' });
+    await act(() => new Promise((r) => setTimeout(r, 0)));
+    expect(document.querySelector('[data-source="preview"]')).toBeNull();
+    expect(resolve).not.toHaveBeenCalled();
+  });
+});
+
+describe('compact: touch Back', () => {
+  it('returns to the tapped row, which a tap does not focus', async () => {
+    pointer(true);
+    setup({ items: twoRows() });
+    const [, second] = await screen.findAllByTestId('op-activity-row');
+    fireEvent.click(second as HTMLElement);
+    fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
+    await frames();
+    expect(document.activeElement).toBe(screen.getAllByTestId('op-activity-row')[1]);
+  });
+
+  it('returns to the tapped search result', async () => {
+    pointer(true);
+    setup();
+    fireEvent.change(field(), { target: { value: 'mar' } });
+    const [, second] = await screen.findAllByTestId('op-result');
+    fireEvent.click(second?.querySelector('.op-row-main') as HTMLElement);
+    fireEvent.click(await screen.findByRole('button', { name: 'Back' }));
+    await frames();
+    const rows = screen.getAllByTestId('op-result');
+    expect(document.activeElement).toBe(rows[1]?.querySelector('.op-row-main'));
+  });
 });
 
 describe('compact: a live scan', () => {
@@ -127,9 +229,21 @@ describe('compact: a live scan', () => {
     const { store } = setup();
     (await rowButton()).focus();
     act(() => store.dispatch({ type: 'read', input: fixtureInput() }));
+    const heading = await screen.findByRole('heading', { name: 'Anna Popescu' });
     await frames();
-    expect(document.activeElement).not.toBe(document.body);
-    expect(document.activeElement?.closest('[inert]')).toBeNull();
+    expect(document.activeElement).toBe(heading);
+  });
+
+  it('ending without a close puts focus from its heading in the field', async () => {
+    const { store } = setup();
+    act(() => store.dispatch({ type: 'read', input: fixtureInput() }));
+    const heading = await screen.findByRole('heading', { name: 'Anna Popescu' });
+    await frames();
+    expect(document.activeElement).toBe(heading);
+    act(() => store.dispatch({ type: 'dismiss' }));
+    await frames();
+    expect(app()).toHaveAttribute('data-record', 'closed');
+    expect(document.activeElement).toBe(field());
   });
 });
 
@@ -172,7 +286,7 @@ describe('crossing 1024 with a record open', () => {
 describe('touch', () => {
   it('shows no keys-mode preview card for the highlighted result', async () => {
     pointer(true);
-    window.innerWidth = 1180;
+    size = 1180;
     setup();
     fireEvent.change(field(), { target: { value: 'mar' } });
     await screen.findAllByTestId('op-result');
@@ -181,7 +295,7 @@ describe('touch', () => {
   });
 
   it('keys mode shows it at the same width', async () => {
-    window.innerWidth = 1180;
+    size = 1180;
     setup();
     fireEvent.change(field(), { target: { value: 'mar' } });
     await screen.findAllByRole('option');

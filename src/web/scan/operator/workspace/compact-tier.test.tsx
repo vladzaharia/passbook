@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setup } from './workspace.test-support.tsx';
 
 const originals = {
@@ -18,13 +18,32 @@ function touch() {
     configurable: true,
   });
 }
+/** The Console's own width, as the observer reports it; the viewport says something else. */
+let size = 800;
 const at = (width: number) => {
-  window.innerWidth = width;
+  size = width;
+  window.innerWidth = 1400;
 };
 const app = () => screen.getByTestId('operator-workspace');
 
+beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      cb: (entries: unknown[]) => void;
+      constructor(cb: (entries: unknown[]) => void) {
+        this.cb = cb;
+      }
+      observe() {
+        this.cb([{ contentRect: { width: size, height: 800 } }]);
+      }
+      disconnect() {}
+    },
+  );
+});
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
   window.innerWidth = originals.innerWidth;
   for (const [target, key, saved] of [
@@ -44,6 +63,20 @@ describe('compact tier', () => {
     expect(app()).toHaveAttribute('data-record', 'closed');
     expect(document.querySelector('.op-record-pane')).toHaveAttribute('inert');
     expect(document.querySelector('.op-panel')).not.toHaveAttribute('inert');
+  });
+
+  it('mounts at the measured tier in a region narrower than the viewport, moving no focus', () => {
+    const queued: FrameRequestCallback[] = [];
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((cb) => queued.push(cb));
+    at(800);
+    window.innerWidth = 1100;
+    touch();
+    setup();
+    expect(app()).toHaveAttribute('data-tier', 'compact');
+    act(() => {
+      for (let i = 0; i < 4; i += 1) for (const cb of queued.splice(0)) cb(0);
+    });
+    expect(document.activeElement).toBe(document.body);
   });
 
   it('puts the record in front, inert behind, with a Back that returns', async () => {

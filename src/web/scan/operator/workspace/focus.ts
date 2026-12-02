@@ -168,12 +168,14 @@ export function leaveField(): void {
 
 /**
  * Focus sits in a pane that is now covered (inert), or was lost with it: it goes to the record
- * heading when the record is in front, else the field. Focus that is fine is left alone.
+ * heading when the record is in front, else the field (on touch the first row, so no keyboard
+ * rises). Focus that is fine is left alone.
  */
-export function focusOutOfCovered(front: 'list' | 'record'): void {
+export function focusOutOfCovered(front: 'list' | 'record', touch = false): void {
   if (!focusLost() && !document.activeElement?.closest('[inert]')) return;
   if (front === 'record' && focusHeading()) return;
-  settleFocus(searchField());
+  if (touch) leaveField();
+  else settleFocus(searchField());
 }
 
 /** The key of the list row that holds focus, if one does. */

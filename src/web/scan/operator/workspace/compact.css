@@ -101,6 +101,17 @@
     white-space: nowrap;
   }
 }
+/* Without subgrid (Chrome and Edge 111 to 116): row 1 is the field zone's measured height, so the record starts under it. */
+@supports not (grid-template-rows: subgrid) {
+  @container op-app (max-width: 1023px) {
+    .op-body {
+      grid-template-rows: var(--op-cmd-h, auto) auto minmax(0, 1fr);
+    }
+    .op-list-pane {
+      grid-template-rows: auto auto minmax(0, 1fr);
+    }
+  }
+}
 
 /* Keys, a card under 620 px: the actions are icons and keycaps, as on the card itself under 560. */
 @container op-app (max-width: 651px) {

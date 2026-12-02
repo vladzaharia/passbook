@@ -174,15 +174,34 @@ describe('compact focus', () => {
     expect(document.activeElement).toBe(getByText('Row A'));
   });
 
-  it('focus inside a covered pane moves to the heading, or to the field when the list is in front', () => {
-    const { getByText, getByLabelText, getByRole } = render(<div inert>{list}</div>);
-    const row = getByText('Row A');
-    row.focus();
+  it('focus inside a covered pane moves to the heading, else the field, else the first row on touch', () => {
+    const page = (front: 'list' | 'record') => (
+      <>
+        <input aria-label="Field" data-operator-search />
+        <div className="op-panel" inert={front === 'record'}>
+          <div data-row-key="a">
+            <button type="button" data-roving>
+              Row A
+            </button>
+          </div>
+        </div>
+        <section data-operator-record inert={front === 'list'}>
+          <h2 data-operator-heading tabIndex={-1}>
+            Mara
+          </h2>
+        </section>
+      </>
+    );
+    const { getByText, getByLabelText, getByRole, rerender } = render(page('record'));
+    getByText('Row A').focus();
     focusOutOfCovered('record');
-    expect(document.activeElement).not.toBe(row);
-    expect(document.activeElement).not.toBe(document.body);
-    expect(getByRole('heading')).toBeTruthy();
-    expect(getByLabelText('Field')).toBeTruthy();
+    expect(document.activeElement).toBe(getByRole('heading'));
+    rerender(page('list'));
+    focusOutOfCovered('list');
+    expect(document.activeElement).toBe(getByLabelText('Field'));
+    getByRole('heading').focus();
+    focusOutOfCovered('list', true);
+    expect(document.activeElement).toBe(getByText('Row A'));
   });
 
   it('focus that is fine is left alone', () => {
