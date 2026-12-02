@@ -7,6 +7,7 @@ import type { AuthContext } from '../../platform/auth.ts';
 import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { guardMembershipGrant, withStubSlot } from '../billing/linkage-guard.ts';
 import { assertNotPreviewOnly } from '../developer/fence.ts';
 import { memberDto, parseRoles } from './access.ts';
 import { auditOf, keyRoleGuard, orgActorOf } from './actor.ts';
@@ -115,19 +116,23 @@ export async function changeOrgMemberRoles(
     now,
     joinedAt: current.joined_at,
   };
+  if (!before.includes('org_admin') && roles.includes('org_admin'))
+    await guardMembershipGrant(ctx, orgId, current.user_id, roles);
   const losesAdmin = before.includes('org_admin') && !roles.includes('org_admin');
   try {
-    await replaceMembership(
-      ctx,
-      actor.principal,
-      losesAdmin ? [...actor.checks, notLastOrgAdmin(current.id)] : actor.checks,
-      next,
-      auditOf(actor, orgId, 'org_membership.roles', 'org_membership', next.membershipId, {
-        replaces: current.id,
-        from: before,
-        to: roles,
-      }),
-      { config: 'LAST_ORG_ADMIN' },
+    await withStubSlot(() =>
+      replaceMembership(
+        ctx,
+        actor.principal,
+        losesAdmin ? [...actor.checks, notLastOrgAdmin(current.id)] : actor.checks,
+        next,
+        auditOf(actor, orgId, 'org_membership.roles', 'org_membership', next.membershipId, {
+          replaces: current.id,
+          from: before,
+          to: roles,
+        }),
+        { config: 'LAST_ORG_ADMIN' },
+      ),
     );
   } catch (error) {
     if (error instanceof AppError && error.code === 'LAST_ORG_ADMIN')

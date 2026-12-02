@@ -9867,6 +9867,58 @@ export type PlatformAuditEntriesListResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformBillingLinkageListResponse = {
+  items: Array<{
+    id: string;
+    signal: "admin" | "contact" | "identity" | "domain";
+    key: string;
+    status: "open" | "combined" | "dismissed";
+    orgs: Array<{
+      id: string;
+      name: string;
+      slug: string;
+    }>;
+    payerOrgId: string | null;
+    firstSeenAt: number;
+    decidedAt: number | null;
+  }>;
+  nextCursor: string | null;
+};
+
+export type PlatformBillingLinkageResolveCombineParams = {
+  payerOrgId: string;
+};
+
+export type PlatformBillingLinkageResolveCombineResponse = {
+  id: string;
+  signal: "admin" | "contact" | "identity" | "domain";
+  key: string;
+  status: "open" | "combined" | "dismissed";
+  orgs: Array<{
+    id: string;
+    name: string;
+    slug: string;
+  }>;
+  payerOrgId: string | null;
+  firstSeenAt: number;
+  decidedAt: number | null;
+};
+
+export type PlatformBillingLinkageResolveDismissResponse = {
+  id: string;
+  signal: "admin" | "contact" | "identity" | "domain";
+  key: string;
+  status: "open" | "combined" | "dismissed";
+  orgs: Array<{
+    id: string;
+    name: string;
+    slug: string;
+  }>;
+  payerOrgId: string | null;
+  firstSeenAt: number;
+  decidedAt: number | null;
+};
+
 export type PlatformCatalogCheckVersionResponse = {
   version: number;
   valid: boolean;
@@ -10935,6 +10987,388 @@ export type PlatformMetricsRetrieveOverviewResponse = {
     orgId: string | null;
     targetId: string | null;
   }>;
+};
+
+export type PlatformOrgsBillingAcceptOverlayParams = {
+  terms: {
+    interval: "month" | "year";
+    priceMinor: number;
+    termMonths: number;
+    netDays: number;
+    meters: {
+      live_passes: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      passes_issued: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      emails: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      pass_updates: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      scans: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      api_calls: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      webhook_deliveries: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+    };
+    includedAddons: Array<{
+      addonId: string;
+      quantity: number;
+    }>;
+    values: Record<string, number | string>;
+    contract: {
+      uptimePct: number | null;
+      credits: Array<{
+        belowPct: number;
+        creditPct: number;
+      }>;
+      namedContact: boolean;
+    };
+  };
+  note?: string;
+};
+
+export type PlatformOrgsBillingAcceptOverlayResponse = {
+  id: string;
+  orgId: string;
+  catalogVersion: number;
+  basePlan: "enterprise";
+  subscriptionId: string;
+  terms: {
+    interval: "month" | "year";
+    priceMinor: number;
+    termMonths: number;
+    netDays: number;
+    meters: {
+      live_passes: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      passes_issued: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      emails: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      pass_updates: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      scans: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      api_calls: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      webhook_deliveries: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+    };
+    includedAddons: Array<{
+      addonId: string;
+      quantity: number;
+    }>;
+    values: Record<string, number | string>;
+    contract: {
+      uptimePct: number | null;
+      credits: Array<{
+        belowPct: number;
+        creditPct: number;
+      }>;
+      namedContact: boolean;
+    };
+  };
+  note: string | null;
+  acceptedAt: number;
+  projection: "pending";
+};
+
+export type PlatformOrgsBillingRetrieveOverlayResponse = {
+  id: string;
+  orgId: string;
+  catalogVersion: number;
+  basePlan: "enterprise";
+  subscriptionId: string;
+  terms: {
+    interval: "month" | "year";
+    priceMinor: number;
+    termMonths: number;
+    netDays: number;
+    meters: {
+      live_passes: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      passes_issued: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      emails: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      pass_updates: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      scans: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      api_calls: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+      webhook_deliveries: {
+        kind: "hard";
+        included: number;
+      } | {
+        kind: "blocks";
+        included: number;
+        blockSize: number;
+        blockMinor: number;
+      } | {
+        kind: "review";
+        upTo: number;
+      } | {
+        kind: "agreed";
+      };
+    };
+    includedAddons: Array<{
+      addonId: string;
+      quantity: number;
+    }>;
+    values: Record<string, number | string>;
+    contract: {
+      uptimePct: number | null;
+      credits: Array<{
+        belowPct: number;
+        creditPct: number;
+      }>;
+      namedContact: boolean;
+    };
+  };
+  note: string | null;
+  acceptedAt: number;
 };
 
 export type PlatformOrgsBillingSetPlanParams = {

@@ -1576,6 +1576,20 @@ __all__ = [
     "PlatformAuditEntriesListResponse",
     "PlatformAuditEntriesListResponseItemsItem",
     "PlatformAuditEntriesListResult",
+    "PlatformBillingLinkageListItem",
+    "PlatformBillingLinkageListItemOrgsItem",
+    "PlatformBillingLinkageListResponse",
+    "PlatformBillingLinkageListResponseItemsItem",
+    "PlatformBillingLinkageListResponseItemsItemOrgsItem",
+    "PlatformBillingLinkageListResult",
+    "PlatformBillingLinkageResolveCombineBody",
+    "PlatformBillingLinkageResolveCombineParams",
+    "PlatformBillingLinkageResolveCombineResponse",
+    "PlatformBillingLinkageResolveCombineResponseOrgsItem",
+    "PlatformBillingLinkageResolveCombineResult",
+    "PlatformBillingLinkageResolveDismissResponse",
+    "PlatformBillingLinkageResolveDismissResponseOrgsItem",
+    "PlatformBillingLinkageResolveDismissResult",
     "PlatformCatalogCheckVersionResponse",
     "PlatformCatalogCheckVersionResponseViolationsItem",
     "PlatformCatalogCheckVersionResult",
@@ -1777,6 +1791,111 @@ __all__ = [
     "PlatformMetricsRetrieveOverviewResponseSetup",
     "PlatformMetricsRetrieveOverviewResponseTotals",
     "PlatformMetricsRetrieveOverviewResult",
+    "PlatformOrgsBillingAcceptOverlayBody",
+    "PlatformOrgsBillingAcceptOverlayParams",
+    "PlatformOrgsBillingAcceptOverlayParamsTerms",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsContract",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsContractCreditsItem",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsIncludedAddonsItem",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMeters",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls1",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls2",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls3",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls4",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails1",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails2",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails3",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails4",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses1",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses2",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses3",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses4",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates1",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates2",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates3",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates4",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued1",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued2",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued3",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued4",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans1",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans2",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans3",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans4",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries1",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries2",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries3",
+    "PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries4",
+    "PlatformOrgsBillingAcceptOverlayResponse",
+    "PlatformOrgsBillingAcceptOverlayResponseTerms",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsContract",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsContractCreditsItem",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsIncludedAddonsItem",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMeters",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls1",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls2",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls3",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls4",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails1",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails2",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails3",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails4",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses1",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses2",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses3",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses4",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates1",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates2",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates3",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates4",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued1",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued2",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued3",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued4",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans1",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans2",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans3",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans4",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries1",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries2",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries3",
+    "PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries4",
+    "PlatformOrgsBillingAcceptOverlayResult",
+    "PlatformOrgsBillingRetrieveOverlayResponse",
+    "PlatformOrgsBillingRetrieveOverlayResponseTerms",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsContract",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsContractCreditsItem",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsIncludedAddonsItem",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMeters",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls1",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls2",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls3",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls4",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails1",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails2",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails3",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails4",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses1",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses2",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses3",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses4",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates1",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates2",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates3",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates4",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued1",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued2",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued3",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued4",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans1",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans2",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans3",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans4",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries1",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries2",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries3",
+    "PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries4",
+    "PlatformOrgsBillingRetrieveOverlayResult",
     "PlatformOrgsBillingSetPlanBody",
     "PlatformOrgsBillingSetPlanParams",
     "PlatformOrgsBillingSetPlanResponse",
@@ -12461,6 +12580,73 @@ class PlatformAuditEntriesListResponseItemsItem(_Model):
     requestId: str | None
     detail: _Any | None = None
 
+class PlatformBillingLinkageListItem(_Model):
+    id: str
+    signal: _Literal["admin", "contact", "identity", "domain"] | str
+    key: str
+    status: _Literal["open", "combined", "dismissed"] | str
+    orgs: _List[PlatformBillingLinkageListItemOrgsItem]
+    payerOrgId: str | None
+    firstSeenAt: int
+    decidedAt: int | None
+
+class PlatformBillingLinkageListItemOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+
+class PlatformBillingLinkageListResponse(_Model):
+    items: _List[PlatformBillingLinkageListResponseItemsItem]
+    nextCursor: str | None
+
+class PlatformBillingLinkageListResponseItemsItem(_Model):
+    id: str
+    signal: _Literal["admin", "contact", "identity", "domain"] | str
+    key: str
+    status: _Literal["open", "combined", "dismissed"] | str
+    orgs: _List[PlatformBillingLinkageListResponseItemsItemOrgsItem]
+    payerOrgId: str | None
+    firstSeenAt: int
+    decidedAt: int | None
+
+class PlatformBillingLinkageListResponseItemsItemOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+
+class PlatformBillingLinkageResolveCombineParams(_Model):
+    payerOrgId: str
+
+class PlatformBillingLinkageResolveCombineResponse(_Model):
+    id: str
+    signal: _Literal["admin", "contact", "identity", "domain"] | str
+    key: str
+    status: _Literal["open", "combined", "dismissed"] | str
+    orgs: _List[PlatformBillingLinkageResolveCombineResponseOrgsItem]
+    payerOrgId: str | None
+    firstSeenAt: int
+    decidedAt: int | None
+
+class PlatformBillingLinkageResolveCombineResponseOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+
+class PlatformBillingLinkageResolveDismissResponse(_Model):
+    id: str
+    signal: _Literal["admin", "contact", "identity", "domain"] | str
+    key: str
+    status: _Literal["open", "combined", "dismissed"] | str
+    orgs: _List[PlatformBillingLinkageResolveDismissResponseOrgsItem]
+    payerOrgId: str | None
+    firstSeenAt: int
+    decidedAt: int | None
+
+class PlatformBillingLinkageResolveDismissResponseOrgsItem(_Model):
+    id: str
+    name: str
+    slug: str
+
 class PlatformCatalogCheckVersionResponse(_Model):
     version: int
     valid: bool
@@ -13577,6 +13763,484 @@ class PlatformMetricsRetrieveOverviewResponseTotals(_Model):
     signIns: int
     scans: int
     scanRefused: int
+
+class PlatformOrgsBillingAcceptOverlayParams(_Model):
+    terms: PlatformOrgsBillingAcceptOverlayParamsTerms
+    note: str | None = None
+
+class PlatformOrgsBillingAcceptOverlayParamsTerms(_Model):
+    interval: _Literal["month", "year"] | str
+    priceMinor: int
+    termMonths: int
+    netDays: int
+    meters: PlatformOrgsBillingAcceptOverlayParamsTermsMeters
+    includedAddons: _List[PlatformOrgsBillingAcceptOverlayParamsTermsIncludedAddonsItem]
+    values: _Dict[str, float | str]
+    contract: PlatformOrgsBillingAcceptOverlayParamsTermsContract
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsContract(_Model):
+    uptimePct: float | None
+    credits: _List[PlatformOrgsBillingAcceptOverlayParamsTermsContractCreditsItem]
+    namedContact: bool
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsContractCreditsItem(_Model):
+    belowPct: float
+    creditPct: float
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsIncludedAddonsItem(_Model):
+    addonId: str
+    quantity: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMeters(_Model):
+    live_passes: PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses1 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses2 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses3 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses4
+    passes_issued: PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued1 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued2 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued3 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued4
+    emails: PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails1 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails2 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails3 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails4
+    pass_updates: PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates1 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates2 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates3 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates4
+    scans: PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans1 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans2 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans3 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans4
+    api_calls: PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls1 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls2 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls3 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls4
+    webhook_deliveries: PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries1 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries2 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries3 | PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries4
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersApiCalls4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersEmails4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersLivePasses4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassUpdates4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersPassesIssued4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersScans4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayParamsTermsMetersWebhookDeliveries4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponse(_Model):
+    id: str
+    orgId: str
+    catalogVersion: int
+    basePlan: _Literal["enterprise"] | str
+    subscriptionId: str
+    terms: PlatformOrgsBillingAcceptOverlayResponseTerms
+    note: str | None
+    acceptedAt: int
+    projection: _Literal["pending"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponseTerms(_Model):
+    interval: _Literal["month", "year"] | str
+    priceMinor: int
+    termMonths: int
+    netDays: int
+    meters: PlatformOrgsBillingAcceptOverlayResponseTermsMeters
+    includedAddons: _List[PlatformOrgsBillingAcceptOverlayResponseTermsIncludedAddonsItem]
+    values: _Dict[str, float | str]
+    contract: PlatformOrgsBillingAcceptOverlayResponseTermsContract
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsContract(_Model):
+    uptimePct: float | None
+    credits: _List[PlatformOrgsBillingAcceptOverlayResponseTermsContractCreditsItem]
+    namedContact: bool
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsContractCreditsItem(_Model):
+    belowPct: float
+    creditPct: float
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsIncludedAddonsItem(_Model):
+    addonId: str
+    quantity: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMeters(_Model):
+    live_passes: PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses1 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses2 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses3 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses4
+    passes_issued: PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued1 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued2 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued3 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued4
+    emails: PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails1 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails2 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails3 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails4
+    pass_updates: PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates1 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates2 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates3 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates4
+    scans: PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans1 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans2 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans3 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans4
+    api_calls: PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls1 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls2 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls3 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls4
+    webhook_deliveries: PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries1 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries2 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries3 | PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries4
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersApiCalls4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersEmails4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersLivePasses4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassUpdates4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersPassesIssued4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersScans4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingRetrieveOverlayResponse(_Model):
+    id: str
+    orgId: str
+    catalogVersion: int
+    basePlan: _Literal["enterprise"] | str
+    subscriptionId: str
+    terms: PlatformOrgsBillingRetrieveOverlayResponseTerms
+    note: str | None
+    acceptedAt: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTerms(_Model):
+    interval: _Literal["month", "year"] | str
+    priceMinor: int
+    termMonths: int
+    netDays: int
+    meters: PlatformOrgsBillingRetrieveOverlayResponseTermsMeters
+    includedAddons: _List[PlatformOrgsBillingRetrieveOverlayResponseTermsIncludedAddonsItem]
+    values: _Dict[str, float | str]
+    contract: PlatformOrgsBillingRetrieveOverlayResponseTermsContract
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsContract(_Model):
+    uptimePct: float | None
+    credits: _List[PlatformOrgsBillingRetrieveOverlayResponseTermsContractCreditsItem]
+    namedContact: bool
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsContractCreditsItem(_Model):
+    belowPct: float
+    creditPct: float
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsIncludedAddonsItem(_Model):
+    addonId: str
+    quantity: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMeters(_Model):
+    live_passes: PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses1 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses2 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses3 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses4
+    passes_issued: PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued1 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued2 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued3 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued4
+    emails: PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails1 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails2 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails3 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails4
+    pass_updates: PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates1 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates2 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates3 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates4
+    scans: PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans1 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans2 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans3 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans4
+    api_calls: PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls1 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls2 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls3 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls4
+    webhook_deliveries: PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries1 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries2 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries3 | PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries4
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersApiCalls4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersEmails4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersLivePasses4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassUpdates4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersPassesIssued4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersScans4(_Model):
+    kind: _Literal["agreed"] | str
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries1(_Model):
+    kind: _Literal["hard"] | str
+    included: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries2(_Model):
+    kind: _Literal["blocks"] | str
+    included: int
+    blockSize: int
+    blockMinor: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries3(_Model):
+    kind: _Literal["review"] | str
+    upTo: int
+
+class PlatformOrgsBillingRetrieveOverlayResponseTermsMetersWebhookDeliveries4(_Model):
+    kind: _Literal["agreed"] | str
 
 class PlatformOrgsBillingSetPlanParams(_Model):
     plan: str
@@ -21627,6 +22291,14 @@ PlatformAppleIdentityMovesPreviewResult = PlatformAppleIdentityMovesPreviewRespo
 
 PlatformAuditEntriesListResult = PlatformAuditEntriesListResponse
 
+PlatformBillingLinkageListResult = PlatformBillingLinkageListResponse
+
+PlatformBillingLinkageResolveCombineBody = PlatformBillingLinkageResolveCombineParams
+
+PlatformBillingLinkageResolveCombineResult = PlatformBillingLinkageResolveCombineResponse
+
+PlatformBillingLinkageResolveDismissResult = PlatformBillingLinkageResolveDismissResponse
+
 PlatformCatalogCheckVersionResult = PlatformCatalogCheckVersionResponse
 
 PlatformCatalogCreateVersionResult = PlatformCatalogCreateVersionResponse
@@ -21708,6 +22380,12 @@ PlatformInvitationsListResult = PlatformInvitationsListResponse
 PlatformMetricsRetrieveDeveloperResult = PlatformMetricsRetrieveDeveloperResponse
 
 PlatformMetricsRetrieveOverviewResult = PlatformMetricsRetrieveOverviewResponse
+
+PlatformOrgsBillingAcceptOverlayBody = PlatformOrgsBillingAcceptOverlayParams
+
+PlatformOrgsBillingAcceptOverlayResult = PlatformOrgsBillingAcceptOverlayResponse
+
+PlatformOrgsBillingRetrieveOverlayResult = PlatformOrgsBillingRetrieveOverlayResponse
 
 PlatformOrgsBillingSetPlanBody = PlatformOrgsBillingSetPlanParams
 

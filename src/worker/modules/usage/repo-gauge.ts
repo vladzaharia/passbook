@@ -85,7 +85,7 @@ export async function earliestOpenDay(
 
 /**
  * Counts the passes whose span touches each local day from `since` on and stores them. A span covers
- * `[live_from, effective_to)`; one that ends where it began still touches its day. A final row is never rewritten.
+ * `[live_from, effective_to)`; one that ends where it began still touches its day. Event attendees count on the event, not here. A final row is never rewritten.
  */
 export const writeGauge = (db: D1Database, orgId: string, since: number, now: number) =>
   run(
@@ -93,7 +93,8 @@ export const writeGauge = (db: D1Database, orgId: string, since: number, now: nu
     `INSERT INTO usage_gauge_daily (org_id, meter, local_day, value, final, computed_at)
      SELECT d.org_id, 'live_passes', d.local_day,
        (SELECT COUNT(DISTINCT s.pass_id) FROM pass_live_spans_effective s
-        WHERE s.org_id = d.org_id AND s.live_from < d.end_ms AND MAX(s.effective_to, s.live_from + 1) > d.start_ms),
+        WHERE s.org_id = d.org_id AND s.live_from < d.end_ms AND MAX(s.effective_to, s.live_from + 1) > d.start_ms
+          AND NOT EXISTS (SELECT 1 FROM pass_event_pass x WHERE x.pass_id = s.pass_id)),
        CASE WHEN d.end_ms + ?4 <= ?3 THEN 1 ELSE 0 END, ?3
      FROM usage_day_bounds d WHERE d.org_id = ?1 AND d.start_ms >= ?2 AND d.start_ms <= ?3
      ON CONFLICT (org_id, meter, local_day) DO UPDATE

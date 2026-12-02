@@ -154,6 +154,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_live_spans: BOOKKEEPING,
   pass_usage: BOOKKEEPING,
   pass_moves: BOOKKEEPING,
+  pass_event_pass: BOOKKEEPING,
   usage_periods: BOOKKEEPING,
   usage_day_bounds: BOOKKEEPING,
   usage_daily: BOOKKEEPING,

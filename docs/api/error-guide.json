@@ -839,6 +839,24 @@
     "fix": "Send a new externalId, or PATCH the existing pass.",
     "retryable": false
   },
+  "LINKAGE_ALREADY_DECIDED": {
+    "title": "Finding already decided",
+    "when": "The linkage finding was already combined or dismissed.",
+    "fix": "Fetch the list again with GET /api/v1/platform/billing/linkage.",
+    "retryable": false
+  },
+  "LINKAGE_NOT_FOUND": {
+    "title": "Finding not found",
+    "when": "No linkage finding has this id.",
+    "fix": "Fetch the list with GET /api/v1/platform/billing/linkage and use an id from it.",
+    "retryable": false
+  },
+  "LINKAGE_PAYER_NOT_IN_FINDING": {
+    "title": "Payer not in finding",
+    "when": "The chosen paying organization is not one of the finding's organizations.",
+    "fix": "Send a payerOrgId taken from the finding's orgs.",
+    "retryable": false
+  },
   "OAUTH_HOST_REFUSED": {
     "title": "OAuth host refused",
     "when": "The connector's authorize, token or revoke URL points at a host the connector does not list.",
@@ -2945,6 +2963,12 @@
     "fix": "Open signInUrl to sign in with Polaris ID again, then repeat the action.",
     "retryable": true
   },
+  "STUB_ONE_PER_ADMIN": {
+    "title": "One Stub per admin",
+    "when": "The person already administers a Stub organization, so a second one cannot be created, joined as admin or moved to Stub.",
+    "fix": "Move one of the organizations to a paid plan, then send the request again.",
+    "retryable": false
+  },
   "TAGS_OFF": {
     "title": "Tags off",
     "when": "NFC tags are not turned on for the organization.",
@@ -4863,6 +4887,24 @@
     "title": "Event pass started",
     "when": "The event pass has already started and cannot change.",
     "fix": "Buy another pass for the new dates.",
+    "retryable": false
+  },
+  "OVERLAY_NOT_FOUND": {
+    "title": "No custom plan",
+    "when": "The organization has no accepted custom plan.",
+    "fix": "Accept the terms first.",
+    "retryable": false
+  },
+  "OVERLAY_BELOW_FLOOR": {
+    "title": "Below the plan floor",
+    "when": "The price is under the Enterprise floor and no note was given.",
+    "fix": "Add a note that explains the exception, or raise the price.",
+    "retryable": false
+  },
+  "OVERLAY_VALUE_INVALID": {
+    "title": "Value not allowed",
+    "when": "An entitlement value in the terms is not one the plan can hold.",
+    "fix": "Use a listed value for each key.",
     "retryable": false
   },
   "GUEST_CODE_EXHAUSTED": {
