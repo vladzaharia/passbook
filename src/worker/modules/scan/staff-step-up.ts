@@ -17,7 +17,6 @@ import {
   peekBadgeChallenge,
   takeBadgeChallengeTry,
 } from './repo-badge-challenges.ts';
-import { fenceOfBadge } from './repo-badge-fence.ts';
 import { readBadgePolicy } from './repo-badge-policy-read.ts';
 import { scannerEpochsOf } from './repo-device.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
@@ -25,6 +24,7 @@ import { verifyBadgePin } from './staff-badge-pin.ts';
 import {
   auditBadgeRefusal,
   type BadgePinRequired,
+  commitOfChallenge,
   issueBadgeChallenge,
   limitBadgeReads,
   notAccepted,
@@ -139,10 +139,9 @@ export async function stepUp(
       requestHash: null,
     });
     if (!taken) throw challengeInvalid();
-    const { configRevision } = await readBadgePolicy(ctx, actor.orgId);
-    const fence = await fenceOfBadge(ctx, actor, row.badgeId, configRevision);
-    if (!fence || fence.staffId !== staffId) throw notAccepted();
-    return { kind: 'session', session: await writeStep(ctx, actor, high, null) };
+    const commit = await commitOfChallenge(ctx, actor, taken);
+    if (!commit || commit.staffId !== staffId) throw notAccepted();
+    return { kind: 'session', session: await writeStep(ctx, actor, high, commit) };
   }
 
   if ('read' in input) {

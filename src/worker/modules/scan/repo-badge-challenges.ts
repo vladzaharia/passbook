@@ -16,6 +16,16 @@ export interface BadgeChallengeRow {
   summaryHash: string | null;
   createdAt: number;
   expiresAt: number;
+  /** What the first read fenced on, committed again at the PIN step (`0395`); null on an override. */
+  fence: ChallengeFence | null;
+}
+
+/** The parts of a `BadgeFence` a challenge keeps: the rest is read again at the PIN step. */
+export interface ChallengeFence {
+  bindingId: string | null;
+  credentialGeneration: number;
+  lifecycleGeneration: number;
+  configRevision: number;
 }
 
 interface Raw {
@@ -30,10 +40,14 @@ interface Raw {
   summary_hash: string | null;
   created_at: number;
   expires_at: number;
+  binding_id: string | null;
+  credential_generation: number | null;
+  lifecycle_generation: number | null;
+  config_revision: number | null;
 }
 
-const COLUMNS =
-  'id, org_id, scanner_id, staff_id, badge_id, purpose, factor, request_hash, summary_hash, created_at, expires_at';
+const COLUMNS = `id, org_id, scanner_id, staff_id, badge_id, purpose, factor, request_hash, summary_hash, created_at, expires_at,
+  binding_id, credential_generation, lifecycle_generation, config_revision`;
 
 const toRow = (r: Raw): BadgeChallengeRow => ({
   id: r.id,
@@ -47,6 +61,17 @@ const toRow = (r: Raw): BadgeChallengeRow => ({
   summaryHash: r.summary_hash,
   createdAt: r.created_at,
   expiresAt: r.expires_at,
+  fence:
+    r.credential_generation === null ||
+    r.lifecycle_generation === null ||
+    r.config_revision === null
+      ? null
+      : {
+          bindingId: r.binding_id,
+          credentialGeneration: r.credential_generation,
+          lifecycleGeneration: r.lifecycle_generation,
+          configRevision: r.config_revision,
+        },
 });
 
 export interface CreateBadgeChallengeInput {
@@ -58,6 +83,7 @@ export interface CreateBadgeChallengeInput {
   factor: BadgeFactor | null;
   requestHash?: string | null;
   summaryHash?: string | null;
+  fence?: ChallengeFence;
   now: number;
   ttlMs: number;
 }
@@ -72,9 +98,9 @@ export function badgeChallengeStmt(
     .prepare(
       `INSERT INTO scan_badge_challenges
        (id, org_id, scanner_id, staff_id, badge_id, purpose, factor, request_hash, summary_hash, created_at, expires_at,
-        staff_auth_epoch)
+        staff_auth_epoch, binding_id, credential_generation, lifecycle_generation, config_revision)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-       (SELECT auth_epoch FROM scan_staff WHERE id = ? AND org_id = ?))`,
+       (SELECT auth_epoch FROM scan_staff WHERE id = ? AND org_id = ?), ?, ?, ?, ?)`,
     )
     .bind(
       input.id,
@@ -90,6 +116,10 @@ export function badgeChallengeStmt(
       input.now + input.ttlMs,
       input.staffId,
       orgId,
+      input.fence?.bindingId ?? null,
+      input.fence?.credentialGeneration ?? null,
+      input.fence?.lifecycleGeneration ?? null,
+      input.fence?.configRevision ?? null,
     );
 }
 

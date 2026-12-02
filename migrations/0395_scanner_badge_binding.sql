@@ -16,3 +16,10 @@ ALTER TABLE scanners ADD COLUMN staff_badge_lifecycle_generation INTEGER;
 
 -- A challenge counts the PIN tries made on it: three, then it is dead (D16 caps still count per person).
 ALTER TABLE scan_badge_challenges ADD COLUMN attempts INTEGER NOT NULL DEFAULT 0;
+
+-- What the first read fenced on, so the PIN step commits against it, not against a fresh read: the tag
+-- binding, the pass's generations and the policy revision.
+ALTER TABLE scan_badge_challenges ADD COLUMN binding_id TEXT;
+ALTER TABLE scan_badge_challenges ADD COLUMN credential_generation INTEGER;
+ALTER TABLE scan_badge_challenges ADD COLUMN lifecycle_generation INTEGER;
+ALTER TABLE scan_badge_challenges ADD COLUMN config_revision INTEGER;

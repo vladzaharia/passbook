@@ -87,6 +87,27 @@ describe('sign-in challenge', () => {
     expect((await f.badgePin(d, challenge, PIN)).status).toBe(200);
   });
 
+  it('refuses the PIN step when the pass moved a generation after the read', async () => {
+    const { d, challenge, staffId } = await asked();
+    await run(
+      f.db,
+      `UPDATE passes SET lifecycle_generation = lifecycle_generation + 1
+       WHERE id = (SELECT pass_id FROM scan_staff_badges WHERE staff_id = ?)`,
+      [staffId],
+    );
+    expect((await f.badgePin(d, challenge, PIN)).status).toBe(403);
+    expect((await f.bound(d)).staff_id).toBeNull();
+  });
+
+  it('refuses the PIN step when the policy moved after the read', async () => {
+    const { d, challenge } = await asked();
+    await run(f.db, 'UPDATE orgs SET config_revision = config_revision + 1 WHERE id = ?', [
+      f.kit.org.id,
+    ]);
+    expect((await f.badgePin(d, challenge, PIN)).status).not.toBe(200);
+    expect((await f.bound(d)).staff_id).toBeNull();
+  });
+
   it('is refused on another device and still works on its own', async () => {
     const { d, challenge } = await asked();
     const other = await f.device();
@@ -239,8 +260,7 @@ describe('Secure tag challenge', () => {
     expect(await f.bound(d)).toMatchObject({ staff_id: staffId, staff_level: 'high' });
   });
 
-  // DEFECT (known limit): the PIN step rebuilds the fence with no tag binding or SUN (signInWithBadgePin).
-  it.fails('refuses the PIN step when the tag was unbound after the read', async () => {
+  it('refuses the PIN step when the tag was unbound after the read', async () => {
     const { d, tap, bindingId } = await secure();
     const { challenge } = await f.body<{ challenge: string }>(
       await f.badge(d, { tag: tap, method: 'nfc' }),

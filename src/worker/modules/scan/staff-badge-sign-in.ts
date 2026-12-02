@@ -16,6 +16,7 @@ import { type BadgeCommit, badgeCommit, badgeCommitGrant } from './badge-commit.
 import { checkLevel, pinNeeded } from './badge-level.ts';
 import { type ResolvedBadge, resolveBadgeRead } from './badge-resolve.ts';
 import {
+  type BadgeChallengeRow,
   badgeChallengeStmt,
   consumeBadgeChallenge,
   peekBadgeChallenge,
@@ -131,6 +132,12 @@ export async function issueBadgeChallenge(
     badgeId: resolved.badgeId,
     purpose,
     factor: resolved.factor,
+    fence: {
+      bindingId: resolved.commit.bindingId,
+      credentialGeneration: resolved.commit.credentialGeneration,
+      lifecycleGeneration: resolved.commit.lifecycleGeneration,
+      configRevision: resolved.commit.configRevision,
+    },
     now,
     ttlMs: BADGE_LIMITS.challengeMs,
   });
@@ -202,6 +209,21 @@ export async function signInWithBadge(
 }
 
 /**
+ * The commit of a consumed challenge: the live rows for the person, the pass and the link, with what
+ * the first read fenced on (tag binding, generations, policy revision) in place of a fresh read, so a
+ * change since the read refuses the commit. Null when the link ended or the pass no longer counts.
+ */
+export async function commitOfChallenge(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  row: BadgeChallengeRow,
+): Promise<BadgeCommit | null> {
+  if (!row.badgeId || !row.fence) throw challengeInvalid();
+  const live = await fenceOfBadge(ctx, actor, row.badgeId, row.fence.configRevision);
+  return live ? badgeCommit({ ...live, ...row.fence }, null) : null;
+}
+
+/**
  * `POST /scan/staff/badge/pin`: the challenge and the personal PIN. The challenge is single use and
  * belongs to this device, person and purpose; the PIN is counted on the D16 caps, a miss included.
  * The commit is rebuilt from the rows: the counter of a Secure read was spent at the first read.
@@ -234,11 +256,11 @@ export async function signInWithBadgePin(
   if (!taken) throw challengeInvalid();
   const policyRead = await readBadgePolicy(ctx, actor.orgId);
   const staff = await getStaff(ctx.env.DB, actor.orgId, row.staffId);
-  const fence = await fenceOfBadge(ctx, actor, row.badgeId, policyRead.configRevision);
-  if (!staff || !fence || fence.staffId !== row.staffId) throw notAccepted();
+  const commit = await commitOfChallenge(ctx, actor, taken);
+  if (!staff || !commit || commit.staffId !== row.staffId) throw notAccepted();
   await checkSignInFence(ctx, scanner, staff);
   const factor: BadgeFactor = row.factor;
   const level = checkLevel({ factor, pin: 'personal' }, 'signIn', policyRead.policy);
   if (!level.ok) throw notAccepted();
-  return bind(ctx, actor, badgeCommit(fence, null), level.level, verified.rehash);
+  return bind(ctx, actor, commit, level.level, verified.rehash);
 }
