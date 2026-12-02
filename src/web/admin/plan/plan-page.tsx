@@ -10,12 +10,13 @@ import { Sleeve } from '@/web/billing/sleeve/sleeve.tsx';
 import { PageHeader, SkeletonRows } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
+import { PlansCard } from './plans-card.tsx';
 import { useOrgOwnEntitlements, useOrgPlan, useOrgUsage, useOrgUsageDaily } from './queries.ts';
 import { UsageSection } from './usage-section.tsx';
 
 const NO_PLAN = 'No plan on this organization.';
 
-/** The organization's plan: the ticket, this period's use, and what it includes. Read only; PassBook changes it. */
+/** The organization's plan: the ticket, this period's use, and what it includes. Switching down is checked against what the org holds. */
 export function PlanPage({ orgId, membership }: { orgId: string; membership: OrgMembership }) {
   const query = useOrgPlan(orgId);
   const plan = query.data;
@@ -24,6 +25,7 @@ export function PlanPage({ orgId, membership }: { orgId: string; membership: Org
   const daily = useOrgUsageDaily(orgId, 'live_passes', loaded);
   const own = useOrgOwnEntitlements(orgId, loaded);
   const timeZone = useOrgTimeZone(orgId);
+  const canSwitch = membership.capabilities.includes('billing:manage');
   const crumbs = [{ label: membership.orgName }, { label: PLAN_COPY.title }];
   const usageOf = usage.isError ? null : usage.data;
   const dailyOf = daily.isError ? null : daily.data;
@@ -61,6 +63,11 @@ export function PlanPage({ orgId, membership }: { orgId: string; membership: Org
               {COPY.plan}
             </h2>
             <Sleeve labelledBy="plan-sleeve" ticket={<PlanTicket plan={plan} usage={usageOf} />} />
+            {canSwitch ? (
+              <div className="mt-8">
+                <PlansCard orgId={orgId} preset={plan?.preset ?? null} />
+              </div>
+            ) : null}
           </div>
           <div className="min-w-0 @min-[70rem]:col-start-2 @min-[70rem]:row-span-2 @min-[70rem]:row-start-1">
             {plan ? (
