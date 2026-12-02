@@ -1,4 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { toast as sonner } from 'sonner';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
 import { ThemeProvider } from '../../lib/theme.tsx';
@@ -72,7 +73,12 @@ const submitPin = async () => {
 const needsManager = () =>
   fixtureOutcome('heads_up', 'zone_not_included', { overridable: true, approvals: true });
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  act(() => {
+    sonner.dismiss();
+  });
+  vi.restoreAllMocks();
+});
 
 describe('useLetIn', () => {
   it('lets in once, through the override route', async () => {
@@ -81,6 +87,7 @@ describe('useLetIn', () => {
     await waitFor(() => expect(onDone).toHaveBeenCalledWith(refused, SCAN));
     expect(api.override).toHaveBeenCalledTimes(1);
     expect(api.override).toHaveBeenCalledWith(expect.objectContaining({ overrideOf: SCAN }));
+    await screen.findByRole('button', { name: 'Undo' });
   });
 
   it('asks a Manager PIN and says how many tries are left after a wrong one', async () => {

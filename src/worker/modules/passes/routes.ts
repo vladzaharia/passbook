@@ -17,6 +17,7 @@ import { registerPassChannelRoutes } from '../channels/routes.ts';
 import { registerEventRoutes } from '../events/routes.ts';
 import { registerGuestCodeRoutes } from '../kiosk/routes-guest-code.ts';
 import { registerPassPrintRoutes } from '../prints/routes.ts';
+import { registerAcceptanceRoutes } from '../scan-agreements/routes-acceptances.ts';
 import { bindPassConnection } from './connection-bind.ts';
 import { diffVersions, getPassDetail, getVersionDetail } from './detail.ts';
 import {
@@ -52,13 +53,14 @@ passesRoutes.use('*', defaultBodyLimit(/\/(?:assets\/[^/]+|member-photo)$/));
 const keyGuard = requireTenantSessionOrApiKey(
   methodScope({ read: 'passes:read', write: 'passes:write' }),
 );
-const BULK_JOB = /\/bulk-print\//;
+/** Routes owned by another scope: a key needs that scope alone (bulk-print jobs, a pass's agreements). */
+const OTHER_SCOPE = /\/bulk-print\/|\/passes\/[0-9a-f-]{36}\/agreements$/;
 guard(
   passesRoutes,
-  declareKeyAccess((c, next) => (BULK_JOB.test(c.req.path) ? next() : keyGuard(c, next)), {
+  declareKeyAccess((c, next) => (OTHER_SCOPE.test(c.req.path) ? next() : keyGuard(c, next)), {
     read: ['passes:read'],
     write: ['passes:write'],
-    only: /^(?!.*\/bulk-print\/)/,
+    only: /^(?!.*\/bulk-print\/)(?!.*\/agreements$)/,
   }),
 );
 
@@ -259,6 +261,7 @@ registerMemberPhotoRoutes(passesRoutes);
 registerPhotoImportRoutes(passesRoutes);
 registerCheckInRoutes(passesRoutes);
 registerGuestCodeRoutes(passesRoutes);
+registerAcceptanceRoutes(passesRoutes);
 registerStampsRoutes(passesRoutes);
 registerTermRoutes(passesRoutes);
 registerBulkRoutes(passesRoutes);

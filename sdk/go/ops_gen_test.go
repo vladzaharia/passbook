@@ -1348,7 +1348,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"billing.createEventPass", "POST", "/api/v1/orgs/id1/billing/event-passes", false,
-		`{"size":"S","templateIds":["x"],"onSaleFrom":"x","doorDays":["x"]}`, `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0}`,
+		`{"size":"S","templateIds":["x"],"onSaleFrom":"x","doorDays":["x"]}`, `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0,"attendees":0,"emails":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b BillingCreateEventPassBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -1359,7 +1359,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"billing.retrieveEventPass", "GET", "/api/v1/orgs/id1/billing/event-passes/id2", false,
-		"", `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0}`,
+		"", `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0,"attendees":0,"emails":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Billing.RetrieveEventPass(ctx, "id1", "id2")
 		},
@@ -2049,6 +2049,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"passes.agreements.list", "GET", "/api/v1/passes/id1/agreements", false,
+		"", `{"items":[{"id":"x","agreementId":"x","versionId":"x","version":0,"kind":"agreement","title":"x","acceptedAt":0,"signerRole":"self","typedName":"x","minorName":"x","hasSignature":false,"current":false}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Passes.Agreements.List(ctx, "id1")
+		},
+	},
+	{
 		"passes.assets.list", "GET", "/api/v1/passes/id1/assets", false,
 		"", `{"items":[{"name":"x","sha1":"x","size":0,"width":0,"height":0,"createdAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -2645,7 +2652,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.orgs.billing.startEventPass", "POST", "/api/v1/platform/orgs/id1/billing/event-passes/id2/start", false,
-		"", `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0}`,
+		"", `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0,"attendees":0,"emails":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Orgs.Billing.StartEventPass(ctx, "id1", "id2")
 		},
