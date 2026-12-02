@@ -706,6 +706,7 @@
     }
   },
   "billing.postPlatformOrgsByIdBillingCredits": {
+    "description": "Records a USD credit that is applied to the organization's invoices. Needs platform:billing and the money scope; send an Idempotency-Key.",
     "request": {
       "amountMinor": 2500,
       "currency": "usd",
@@ -731,6 +732,7 @@
     }
   },
   "billing.getPlatformOrgsByIdBillingCredits": {
+    "description": "Lists the organization's credits, newest first, with what remains of each.",
     "response": {
       "items": [
         {
@@ -749,7 +751,8 @@
           },
           "revokedAt": null
         }
-      ]
+      ],
+      "nextCursor": "c1.4812"
     }
   }
 }

@@ -290,6 +290,34 @@ describe('GET /platform/orgs/{id}/billing/credits', () => {
     expect(body.items.map((c) => c.amountMinor)).toEqual([200, 100]);
   });
 
+  it('pages with a cursor, no row repeated or skipped, and refuses a malformed cursor', async () => {
+    const w = await world();
+    for (const amountMinor of [100, 200, 300]) {
+      await call('POST', path(w.orgId), w.root, input({ amountMinor }), idem());
+    }
+    const key = fake.platformKey({ scopes: ['platform:billing'] });
+    const first = (await (
+      await call('GET', `${path(w.orgId)}?limit=2`, key)
+    ).json()) as BillingCreditListDto & {
+      nextCursor: string | null;
+    };
+    expect(first.items).toHaveLength(2);
+    expect(first.nextCursor).toBeTruthy();
+    const second = (await (
+      await call('GET', `${path(w.orgId)}?limit=2&cursor=${first.nextCursor}`, key)
+    ).json()) as BillingCreditListDto & { nextCursor: string | null };
+    expect(second.items).toHaveLength(1);
+    expect(second.nextCursor).toBeNull();
+    const ids = [...first.items, ...second.items].map((c) => c.id);
+    expect(new Set(ids).size).toBe(3);
+    expect(ids).toEqual(
+      ((await (await call('GET', path(w.orgId), key)).json()) as BillingCreditListDto).items.map(
+        (c) => c.id,
+      ),
+    );
+    expect((await call('GET', `${path(w.orgId)}?cursor=nope`, key)).status).toBe(422);
+  });
+
   it('refuses an org admin and a key without the billing scope', async () => {
     const w = await world();
     expect((await call('GET', path(w.orgId), w.orgAdmin)).status).toBe(403);

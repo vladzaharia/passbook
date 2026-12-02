@@ -80,7 +80,7 @@ export async function createCredit(
     throw error;
   }
   ctx.log.info('billing.credit_create', { orgId, code: input.reason });
-  const created = (await listCredits(ctx.env.DB, orgId)).find((c) => c.id === id);
+  const created = (await listCredits(ctx.env.DB, orgId, 500, null)).find((c) => c.id === id);
   if (!created) throw new NotFoundError('Credit not found.', 'ORG_NOT_FOUND');
   return created;
 }
@@ -88,7 +88,20 @@ export async function createCredit(
 export async function listOrgCredits(
   ctx: ServiceContext,
   orgId: string,
+  q: { cursor?: string | undefined; limit: number },
 ): Promise<BillingCreditListDto> {
   await openAccount(ctx, orgId);
-  return { items: await listCredits(ctx.env.DB, orgId) };
+  const m = q.cursor ? /^(\d+)_(.+)$/.exec(q.cursor) : null;
+  const rows = await listCredits(
+    ctx.env.DB,
+    orgId,
+    q.limit,
+    m ? { createdAt: Number(m[1]), id: m[2] as string } : null,
+  );
+  const items = rows.slice(0, q.limit);
+  const last = items[items.length - 1];
+  return {
+    items,
+    nextCursor: rows.length > q.limit && last ? `${last.createdAt}_${last.id}` : null,
+  };
 }

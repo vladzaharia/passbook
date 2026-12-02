@@ -12951,62 +12951,6 @@ type PlatformOrgsBillingAcceptOverlayResponseTermsMetersWebhookDeliveries4 struc
 
 type PlatformOrgsBillingAcceptOverlayResult = PlatformOrgsBillingAcceptOverlayResponse
 
-type PlatformOrgsBillingCreditsCreateBody = PlatformOrgsBillingCreditsCreateParams
-
-type PlatformOrgsBillingCreditsCreateParams struct {
-	AmountMinor int64  `json:"amountMinor"`
-	Currency    string `json:"currency"`
-	Reason      string `json:"reason"`
-	Note        string `json:"note"`
-	ExpiresAt   *int64 `json:"expiresAt"`
-}
-
-type PlatformOrgsBillingCreditsCreateResponse struct {
-	ID             string                                            `json:"id"`
-	OrgID          string                                            `json:"orgId"`
-	AmountMinor    int64                                             `json:"amountMinor"`
-	RemainingMinor int64                                             `json:"remainingMinor"`
-	Currency       string                                            `json:"currency"`
-	Reason         string                                            `json:"reason"`
-	Note           string                                            `json:"note"`
-	ExpiresAt      *int64                                            `json:"expiresAt"`
-	CreatedAt      int64                                             `json:"createdAt"`
-	CreatedBy      PlatformOrgsBillingCreditsCreateResponseCreatedBy `json:"createdBy"`
-	RevokedAt      *int64                                            `json:"revokedAt"`
-}
-
-type PlatformOrgsBillingCreditsCreateResponseCreatedBy struct {
-	Kind string `json:"kind"`
-	ID   string `json:"id"`
-}
-
-type PlatformOrgsBillingCreditsCreateResult = PlatformOrgsBillingCreditsCreateResponse
-
-type PlatformOrgsBillingCreditsListResponse struct {
-	Items []PlatformOrgsBillingCreditsListResponseItemsItem `json:"items"`
-}
-
-type PlatformOrgsBillingCreditsListResponseItemsItem struct {
-	ID             string                                                   `json:"id"`
-	OrgID          string                                                   `json:"orgId"`
-	AmountMinor    int64                                                    `json:"amountMinor"`
-	RemainingMinor int64                                                    `json:"remainingMinor"`
-	Currency       string                                                   `json:"currency"`
-	Reason         string                                                   `json:"reason"`
-	Note           string                                                   `json:"note"`
-	ExpiresAt      *int64                                                   `json:"expiresAt"`
-	CreatedAt      int64                                                    `json:"createdAt"`
-	CreatedBy      PlatformOrgsBillingCreditsListResponseItemsItemCreatedBy `json:"createdBy"`
-	RevokedAt      *int64                                                   `json:"revokedAt"`
-}
-
-type PlatformOrgsBillingCreditsListResponseItemsItemCreatedBy struct {
-	Kind string `json:"kind"`
-	ID   string `json:"id"`
-}
-
-type PlatformOrgsBillingCreditsListResult = PlatformOrgsBillingCreditsListResponse
-
 type PlatformOrgsBillingRetrieveOverlayResponse struct {
 	ID             string                                          `json:"id"`
 	OrgID          string                                          `json:"orgId"`
@@ -13265,6 +13209,85 @@ type PlatformOrgsCreateParams struct {
 }
 
 type PlatformOrgsCreateResult = Org
+
+type PlatformOrgsCreditsCreateBody = PlatformOrgsCreditsCreateParams
+
+type PlatformOrgsCreditsCreateParams struct {
+	AmountMinor int64  `json:"amountMinor"`
+	Currency    string `json:"currency"`
+	Reason      string `json:"reason"`
+	Note        string `json:"note"`
+	ExpiresAt   *int64 `json:"expiresAt"`
+}
+
+type PlatformOrgsCreditsCreateResponse struct {
+	ID             string                                     `json:"id"`
+	OrgID          string                                     `json:"orgId"`
+	AmountMinor    int64                                      `json:"amountMinor"`
+	RemainingMinor int64                                      `json:"remainingMinor"`
+	Currency       string                                     `json:"currency"`
+	Reason         string                                     `json:"reason"`
+	Note           string                                     `json:"note"`
+	ExpiresAt      *int64                                     `json:"expiresAt"`
+	CreatedAt      int64                                      `json:"createdAt"`
+	CreatedBy      PlatformOrgsCreditsCreateResponseCreatedBy `json:"createdBy"`
+	RevokedAt      *int64                                     `json:"revokedAt"`
+}
+
+type PlatformOrgsCreditsCreateResponseCreatedBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type PlatformOrgsCreditsCreateResult = PlatformOrgsCreditsCreateResponse
+
+type PlatformOrgsCreditsListItem struct {
+	ID             string                               `json:"id"`
+	OrgID          string                               `json:"orgId"`
+	AmountMinor    int64                                `json:"amountMinor"`
+	RemainingMinor int64                                `json:"remainingMinor"`
+	Currency       string                               `json:"currency"`
+	Reason         string                               `json:"reason"`
+	Note           string                               `json:"note"`
+	ExpiresAt      *int64                               `json:"expiresAt"`
+	CreatedAt      int64                                `json:"createdAt"`
+	CreatedBy      PlatformOrgsCreditsListItemCreatedBy `json:"createdBy"`
+	RevokedAt      *int64                               `json:"revokedAt"`
+}
+
+type PlatformOrgsCreditsListItemCreatedBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
+
+type PlatformOrgsCreditsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+}
+
+type PlatformOrgsCreditsListResponse struct {
+	Items      []PlatformOrgsCreditsListResponseItemsItem `json:"items"`
+	NextCursor *string                                    `json:"nextCursor"`
+}
+
+type PlatformOrgsCreditsListResponseItemsItem struct {
+	ID             string                                            `json:"id"`
+	OrgID          string                                            `json:"orgId"`
+	AmountMinor    int64                                             `json:"amountMinor"`
+	RemainingMinor int64                                             `json:"remainingMinor"`
+	Currency       string                                            `json:"currency"`
+	Reason         string                                            `json:"reason"`
+	Note           string                                            `json:"note"`
+	ExpiresAt      *int64                                            `json:"expiresAt"`
+	CreatedAt      int64                                             `json:"createdAt"`
+	CreatedBy      PlatformOrgsCreditsListResponseItemsItemCreatedBy `json:"createdBy"`
+	RevokedAt      *int64                                            `json:"revokedAt"`
+}
+
+type PlatformOrgsCreditsListResponseItemsItemCreatedBy struct {
+	Kind string `json:"kind"`
+	ID   string `json:"id"`
+}
 
 type PlatformOrgsDeleteResponse struct {
 	Ok bool `json:"ok"`

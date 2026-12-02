@@ -3438,11 +3438,11 @@
     "method": "kioskPresets"
   },
   "billing.postPlatformOrgsByIdBillingCredits": {
-    "resource": "platform.orgs.billing.credits",
+    "resource": "platform.orgs.credits",
     "method": "create"
   },
   "billing.getPlatformOrgsByIdBillingCredits": {
-    "resource": "platform.orgs.billing.credits",
+    "resource": "platform.orgs.credits",
     "method": "list"
   }
 }

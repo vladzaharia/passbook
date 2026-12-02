@@ -335,6 +335,12 @@
     "fix": "Use a key with the scope the operation lists, or ask an org admin.",
     "retryable": false
   },
+  "BILLING_ACCOUNT_CLOSED": {
+    "title": "Billing account closed",
+    "when": "The organization is closed, so it takes no new credit.",
+    "fix": "Reopen the organization first, or pick another one.",
+    "retryable": false
+  },
   "BILLING_CHANGED": {
     "title": "Billing changed",
     "when": "The org's plan or billing account changed between the request starting and its write.",
@@ -706,6 +712,18 @@
     "when": "The stored credential-reference keyset could not be loaded.",
     "fix": "Retry with backoff; if it persists, send the requestId to support.",
     "retryable": true
+  },
+  "CREDIT_CURRENCY": {
+    "title": "Credit currency mismatch",
+    "when": "The credit currency differs from the organization's billing currency.",
+    "fix": "Send the credit in the organization's billing currency.",
+    "retryable": false
+  },
+  "CREDIT_EXPIRY_RANGE": {
+    "title": "Credit expiry out of range",
+    "when": "expiresAt is under 24 hours or over 5 years from now.",
+    "fix": "Send an expiresAt between 24 hours and 5 years ahead, or null for never.",
+    "retryable": false
   },
   "CSRF_ORIGIN": {
     "title": "Cross-origin request blocked",

@@ -48,12 +48,20 @@ export const creditAccount = (db: D1Database, orgId: string) =>
     [orgId],
   );
 
-export const listCredits = async (db: D1Database, orgId: string) =>
+/** One page after `after` (a `createdAt_id` cursor), newest first; asks for one row more than `limit`. */
+export const listCredits = async (
+  db: D1Database,
+  orgId: string,
+  limit: number,
+  after: { createdAt: number; id: string } | null,
+) =>
   (
     await all<CreditRow>(
       db,
-      `SELECT ${COLUMNS} FROM billing_credits WHERE org_id = ? ORDER BY created_at DESC, id DESC LIMIT 500`,
-      [orgId],
+      `SELECT ${COLUMNS} FROM billing_credits WHERE org_id = ?${
+        after ? ' AND (created_at < ? OR (created_at = ? AND id < ?))' : ''
+      } ORDER BY created_at DESC, id DESC LIMIT ?`,
+      after ? [orgId, after.createdAt, after.createdAt, after.id, limit + 1] : [orgId, limit + 1],
     )
   ).map(creditDto);
 

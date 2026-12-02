@@ -306,32 +306,34 @@ class PlatformMetricsResource:
         return self._core.request("GET", "/api/v1/metrics/platform/overview", query={"templateId": template_id, "range": range}, result=m.PlatformMetricsRetrieveOverviewResult, **opts)
 
 
-class PlatformOrgsBillingCreditsResource:
+class PlatformOrgsCreditsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
     def create(
         self,
         id: str,
-        body: m.PlatformOrgsBillingCreditsCreateBody | _Dict[str, _Any],
+        body: m.PlatformOrgsCreditsCreateBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformOrgsBillingCreditsCreateResult:
+    ) -> m.PlatformOrgsCreditsCreateResult:
         """Record a USD credit on an organization (Idempotency-Key) `POST /api/v1/platform/orgs/{id}/billing/credits`"""
-        return self._core.request("POST", f"/api/v1/platform/orgs/{_p(id)}/billing/credits", body=body, result=m.PlatformOrgsBillingCreditsCreateResult, **opts)
+        return self._core.request("POST", f"/api/v1/platform/orgs/{_p(id)}/billing/credits", body=body, result=m.PlatformOrgsCreditsCreateResult, **opts)
 
     def list(
         self,
         id: str,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
         **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformOrgsBillingCreditsListResult:
+    ) -> Page[m.PlatformOrgsCreditsListItem]:
         """List an organization's credits, newest first `GET /api/v1/platform/orgs/{id}/billing/credits`"""
-        return self._core.request("GET", f"/api/v1/platform/orgs/{_p(id)}/billing/credits", result=m.PlatformOrgsBillingCreditsListResult, **opts)
+        return self._core.paginate("GET", f"/api/v1/platform/orgs/{_p(id)}/billing/credits", query={"cursor": cursor, "limit": limit}, result=m.PlatformOrgsCreditsListResult, cursor_param="cursor", **opts)
 
 
 class PlatformOrgsBillingResource:
     def __init__(self, core: Core) -> None:
         self._core = core
-        self.credits = PlatformOrgsBillingCreditsResource(core)
 
     def accept_overlay(
         self,
@@ -496,6 +498,7 @@ class PlatformOrgsPersonalLabelsResource:
 class PlatformOrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+        self.credits = PlatformOrgsCreditsResource(core)
         self.billing = PlatformOrgsBillingResource(core)
         self.entitlements = PlatformOrgsEntitlementsResource(core)
         self.plan = PlatformOrgsPlanResource(core)
