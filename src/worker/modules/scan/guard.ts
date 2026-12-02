@@ -62,7 +62,7 @@ import {
   restoreObservedScanningSession,
 } from './scanning-workspace-observation.ts';
 import { rawScopeOf, resolveAdminScope } from './scope.ts';
-import { bindingExpired, boundForRequest } from './staff-binding.ts';
+import { bindingExpired, boundStaff, nextStamping } from './staff-binding.ts';
 
 export type { ScanActor } from './actor.ts';
 
@@ -299,7 +299,7 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         const boundBefore = scanner.staffId;
         const previousWorkspace = captureObservedScanningSession(actor);
         if (!actor.terminal)
-          withRole(actor, await boundForRequest(ctx, scanner, pendingStaff, c.req, options));
+          withRole(actor, await boundStaff(ctx, scanner, pendingStaff, !options.keepIdle));
         if (!actor.settings.staffSignIn && scanner.staffId) await unbindStaff(ctx, scanner);
         if (scanner.staffId !== boundBefore) {
           actor.staff = null;
@@ -325,6 +325,6 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
     if (actor.role === null && !options.staffOptional)
       throw new ForbiddenError('Sign in to scan.', 'STAFF_REQUIRED');
     await assertSessionAdmits(c, ctx, actor);
-    await next();
+    await nextStamping(c, next, ctx, actor.scanner ?? null, options.keepIdle);
   });
 }

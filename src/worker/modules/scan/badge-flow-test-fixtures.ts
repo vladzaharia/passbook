@@ -86,8 +86,13 @@ export async function flowKit() {
   const session = (d: Device) => send(d, 'GET', '/session');
   /** A poll: any read. The staff idle clock may move; a step-up's never does. */
   const poll = (d: Device) => send(d, 'GET', '/help');
-  /** A write by the person (refused by validation, after the guard): the one thing that extends a step-up. */
-  const act = (d: Device) => post(d, '/actions', {});
+  /** A write by the person that succeeds: the one thing that extends a step-up. */
+  const act = (d: Device) => post(d, '/lookup', { q: 'example' });
+  /** A gesture the handler refuses (400): it extends nothing. */
+  const badAct = (d: Device) => post(d, '/actions', {});
+  /** The scanner's own 15 s resend of a draft: no gesture, whatever the answer. */
+  const draft = (d: Device) =>
+    send(d, 'PUT', '/draft', { ref: kit.fx.ids.id(), actionId: 'add', amount: 5 });
   const signOut = (d: Device) => send(d, 'DELETE', '/staff');
 
   const bound = async (d: Device): Promise<FlowBound> => {
@@ -160,6 +165,8 @@ export async function flowKit() {
     session,
     poll,
     act,
+    badAct,
+    draft,
     signOut,
     bound,
     scannerRow,

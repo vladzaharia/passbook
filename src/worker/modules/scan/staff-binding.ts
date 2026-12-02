@@ -10,10 +10,10 @@ import { type BindingEndReason, touchStaff, unbindStaff } from './repo-device-st
 import { clearStepUp, touchStepUp } from './repo-device-step.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
 
-import { STAFF_IDLE_MS, STAFF_MAX_MS } from './staff-limits.ts';
+import { STAFF_IDLE_MS, STAFF_MAX_MS, STAFF_TOUCH_EVERY_MS } from './staff-limits.ts';
 
-export { STAFF_IDLE_MS, STAFF_MAX_MS };
-export const STAFF_TOUCH_EVERY_MS = 60_000;
+export { nextStamping } from './step-gestures.ts';
+export { STAFF_IDLE_MS, STAFF_MAX_MS, STAFF_TOUCH_EVERY_MS };
 /** An extended binding stops this long after the sign-in at the latest. */
 export const STAFF_HARD_MAX_MS = 14 * 3_600_000;
 /** What one extend adds. */
@@ -125,7 +125,7 @@ export async function boundStaff(
   /** False for a poll: reading is not activity, so it must not push the idle lock back. */
   touch = true,
   /** True only for a write a person made: a poll or a read never moves a step-up's idle clock. */
-  stepTouch = touch,
+  stepTouch = false,
 ): Promise<BoundStaff | null> {
   if (!scanner.staffId) return null;
   const now = ctx.clock.now();
@@ -153,25 +153,3 @@ export async function boundStaff(
     level: bindingLevel(scanner, now),
   };
 }
-
-/** A step-up's idle clock moves only for a write a person made: reads, polls, uploads and reports never do. */
-const personActs = (method: string, path: string, keepIdle?: boolean): boolean =>
-  !keepIdle &&
-  method !== 'GET' &&
-  method !== 'HEAD' &&
-  !/\/(?:batch|devices?|push|help|diagnostics)(?:\/|$)/.test(path);
-
-export const boundForRequest = (
-  ctx: ServiceContext,
-  scanner: ScannerRow,
-  staff: ScanStaffRow | null,
-  req: { method: string; path: string },
-  options: { keepIdle?: boolean },
-) =>
-  boundStaff(
-    ctx,
-    scanner,
-    staff,
-    !options.keepIdle,
-    personActs(req.method, req.path, options.keepIdle),
-  );

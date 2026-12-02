@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { type FlowKit, flowKit } from './badge-flow-test-fixtures.ts';
+import { isGesture } from './step-gestures.ts';
 
 let f: FlowKit;
 beforeAll(async () => {
@@ -89,7 +90,7 @@ describe('step-up lifetime', () => {
     const { d, read } = await raised();
     for (let i = 0; i < 2; i++) {
       f.kit.clock.advance(10 * MIN);
-      expect((await f.act(d)).status).toBeLessThan(500);
+      expect((await f.act(d)).status).toBe(200);
     }
     expect((await f.stepUp(d, { read })).status).toBe(403);
   });
@@ -118,6 +119,37 @@ describe('step-up lifetime', () => {
     f.kit.clock.advance(5 * MIN);
     await f.act(d);
     expect((await f.bound(d)).staff_step_seen_at).toBeGreaterThan(seen);
+  });
+
+  it('is not extended by a refused action', async () => {
+    const { d } = await raised();
+    const seen = (await f.bound(d)).staff_step_seen_at;
+    f.kit.clock.advance(5 * MIN);
+    expect((await f.badAct(d)).status).toBe(422);
+    expect((await f.bound(d)).staff_step_seen_at).toBe(seen);
+  });
+
+  it('lapses under draft resends every 15 seconds', async () => {
+    const { d, read } = await raised();
+    await run(f.db, 'UPDATE scanners SET staff_step_seen_at = ? WHERE id = ?', [
+      f.kit.clock.now() - 14 * MIN,
+      d.id,
+    ]);
+    for (let i = 0; i < 9; i++) {
+      f.kit.clock.advance(15_000);
+      expect((await f.draft(d)).status).toBeLessThan(500);
+    }
+    const asked = await f.stepUp(d, { read });
+    expect(await asked.json()).toMatchObject({ code: 'BADGE_PIN_REQUIRED' });
+  });
+
+  it('counts only listed gestures: a route that is not listed never extends', () => {
+    expect(isGesture('PUT', '/api/v1/scan/draft')).toBe(false);
+    expect(isGesture('POST', '/api/v1/scan/device')).toBe(false);
+    expect(isGesture('POST', '/api/v1/scan/batch')).toBe(false);
+    expect(isGesture('POST', '/api/v1/scan/kiosk/heartbeat')).toBe(false);
+    expect(isGesture('POST', '/api/v1/scan/actions')).toBe(true);
+    expect(isGesture('GET', '/api/v1/scan/actions')).toBe(false);
   });
 
   it('drops after 15 minutes without a user action while the binding stays', async () => {
