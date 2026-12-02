@@ -62,7 +62,7 @@ import {
   restoreObservedScanningSession,
 } from './scanning-workspace-observation.ts';
 import { rawScopeOf, resolveAdminScope } from './scope.ts';
-import { bindingExpired, boundStaff } from './staff-binding.ts';
+import { bindingExpired, boundForRequest } from './staff-binding.ts';
 
 export type { ScanActor } from './actor.ts';
 
@@ -159,13 +159,6 @@ async function admit(
  * the checks that need no rows have passed: the scanner row comes from the store's own read, and
  * the event, templates and staff share one batch.
  */
-/** A step-up's idle clock moves only for a write a person made: reads, polls, uploads and reports never do. */
-const personActs = (method: string, path: string, keepIdle?: boolean): boolean =>
-  !keepIdle &&
-  method !== 'GET' &&
-  method !== 'HEAD' &&
-  !/\/(?:batch|devices?|push|help|diagnostics)(?:\/|$)/.test(path);
-
 export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<AppBindings> {
   return createMiddleware(async (c, next) => {
     const context = serviceContext(c);
@@ -306,16 +299,7 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
         const boundBefore = scanner.staffId;
         const previousWorkspace = captureObservedScanningSession(actor);
         if (!actor.terminal)
-          withRole(
-            actor,
-            await boundStaff(
-              ctx,
-              scanner,
-              pendingStaff,
-              !options.keepIdle,
-              personActs(c.req.method, c.req.path, options.keepIdle),
-            ),
-          );
+          withRole(actor, await boundForRequest(ctx, scanner, pendingStaff, c.req, options));
         if (!actor.settings.staffSignIn && scanner.staffId) await unbindStaff(ctx, scanner);
         if (scanner.staffId !== boundBefore) {
           actor.staff = null;

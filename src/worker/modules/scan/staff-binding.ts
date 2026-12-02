@@ -153,3 +153,25 @@ export async function boundStaff(
     level: bindingLevel(scanner, now),
   };
 }
+
+/** A step-up's idle clock moves only for a write a person made: reads, polls, uploads and reports never do. */
+const personActs = (method: string, path: string, keepIdle?: boolean): boolean =>
+  !keepIdle &&
+  method !== 'GET' &&
+  method !== 'HEAD' &&
+  !/\/(?:batch|devices?|push|help|diagnostics)(?:\/|$)/.test(path);
+
+export const boundForRequest = (
+  ctx: ServiceContext,
+  scanner: ScannerRow,
+  staff: ScanStaffRow | null,
+  req: { method: string; path: string },
+  options: { keepIdle?: boolean },
+) =>
+  boundStaff(
+    ctx,
+    scanner,
+    staff,
+    !options.keepIdle,
+    personActs(req.method, req.path, options.keepIdle),
+  );
