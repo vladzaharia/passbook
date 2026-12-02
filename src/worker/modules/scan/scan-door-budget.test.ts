@@ -19,11 +19,11 @@ interface Ceiling {
   stmts: number | null;
 }
 const CEILING = {
-  // A1, A2 lower these.
-  'session check-in': { trips: 6, stmts: 53 },
+  // A1 took the act's first read into the claim batch (one trip); A2 lowers these.
+  'session check-in': { trips: 5, stmts: 50 },
   // A1, A2 lower these. G1 raised statements 38 to 42: the guard's one batch carries the session
   // reads whether or not the device has a session, for 3 fewer trips.
-  'no-session check-in': { trips: 5, stmts: 42 },
+  'no-session check-in': { trips: 4, stmts: 39 },
   // L1 lowers these.
   'session lookup': { trips: 6, stmts: 19 },
   // G2 (guard cache) and L1 lower this; lookup (6 trips) + check-in (5) on a no-session device.
