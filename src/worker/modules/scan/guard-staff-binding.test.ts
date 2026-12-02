@@ -222,6 +222,7 @@ describe('requireScanActor: staff auth-epoch fence on the batched guard', () => 
   it('a bumped staff epoch ends the binding with STAFF_REQUIRED, read in the same batch', async () => {
     const counted = countD1((await makeEnv()).DB);
     const { app, env, staff, s } = await bound(counted.db);
+    await get(app, env, '/ping', s.headers);
     counted.reset();
     await get(app, env, '/ping', s.headers);
     const baseline = reads(counted.sql()).length;

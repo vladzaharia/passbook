@@ -76,14 +76,13 @@ export const DISPLAY_LABELS: Record<string, readonly string[]> = {
   scanners: [
     'name',
     'updated_at',
-    'has_screens',
     // Stamps the touch writes on a miss; a hit decides nothing from them.
     'last_seen_at',
     'contact_at',
     'contact_prev_at',
     'online_since',
   ],
-  scanning_sessions: ['name', 'updated_at', 'hours_next_at', 'setup_template_id'],
+  scanning_sessions: ['name', 'hours_next_at', 'setup_template_id'],
   scanning_devices: ['capabilities', 'reported_at', 'created_at', 'updated_at'],
   scan_events: ['name', 'note', 'updated_at', 'expected', 'expected_at', 'setup_key'],
   orgs: ['name'],
@@ -131,10 +130,19 @@ export const DEVICE_JOINED: Record<string, string> = {
 
 /**
  * Columns a hit re-reads on every request (`guard-cache-hit.ts`), so the entry's copy is never used:
- * the staff binding on `scanners`, and the whole `scan_staff` row.
+ * the staff binding on `scanners`, the whole `scan_staff` row, and what a decision or a key reads:
+ * the token hash and CSRF secret (a rotated credential), `has_screens` (draft permission, live
+ * publishing), the session's epoch, status and `updated_at` (the roster key) and the events' epochs
+ * and archive state. A divergence in any of them evicts the entry and runs the guard as a miss.
+ * Never put these on `DISPLAY_LABELS`.
  */
 export const REVALIDATED_COLUMNS: Record<string, readonly string[] | '*'> = {
+  scanning_sessions: ['config_epoch', 'status', 'updated_at'],
+  scan_events: ['config_epoch', 'archived_at'],
   scanners: [
+    'token_hash',
+    'csrf_secret',
+    'has_screens',
     'staff_id',
     'staff_since',
     'staff_auth_epoch',

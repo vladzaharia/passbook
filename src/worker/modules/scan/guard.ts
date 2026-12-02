@@ -120,10 +120,15 @@ async function establish(
           return establishActor(c, options);
         });
         freshReads = await revalidateHit(ctx.env.DB, cached.hash, cached.entry, options);
-        if (!freshReads) throw unauthenticated();
+        // Diverged: the entry is evicted and the guard runs again as a miss, which re-resolves by token.
+        if (!freshReads) return establishActor(c, options);
         assertScannerUsable(freshReads.scanner, ctx.clock.now());
-        if (scannerAuth && freshReads !== cached.entry.reads)
+        if (scannerAuth && freshReads !== cached.entry.reads) {
           replaceResolved(scannerAuth, freshReads);
+          // The proof and the CSRF check use the row's secret as of this request, never the entry's.
+          if (scannerAuth.transport === 'cookie')
+            scannerAuth.csrfSecret = freshReads.scanner.csrfSecret;
+        }
       }
     }
     const storeRow =

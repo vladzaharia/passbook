@@ -91,10 +91,7 @@ const DERIVED = new Set([
   'scanners.org_status',
   'scanners.credential_epoch',
   'scanners.config_epoch',
-  'scanners.has_screens',
   'scanning_sessions.org_name',
-  'scanning_sessions.config_epoch',
-  'scan_events.config_epoch',
   'scan_events.tpl',
   'scanning_devices.admin_name',
   'templates.live_template_id',
@@ -112,6 +109,31 @@ describe('guard cache: every cached field is guarded by an epoch or is a display
         'scanning_sessions',
         'templates',
       ].filter((t) => t !== 'scan_staff' || columns.has(t)),
+    );
+  });
+
+  it('never lists a decision or key field as a display label', () => {
+    const decisions: Record<string, string[]> = {
+      scanners: ['has_screens', 'token_hash', 'csrf_secret', 'revoked_at'],
+      scanning_sessions: ['updated_at', 'config_epoch', 'status', 'accepts', 'hours', 'hold'],
+      scan_events: ['config_epoch', 'archived_at'],
+    };
+    const held: string[] = [];
+    for (const [table, names] of Object.entries(decisions))
+      for (const name of names)
+        if (DISPLAY_LABELS[table]?.includes(name)) held.push(`${table}.${name}`);
+    expect(held).toEqual([]);
+  });
+
+  it('revalidates the fields that gate a decision on every hit', () => {
+    expect(REVALIDATED_COLUMNS.scanners).toEqual(
+      expect.arrayContaining(['token_hash', 'csrf_secret', 'has_screens']),
+    );
+    expect(REVALIDATED_COLUMNS.scanning_sessions).toEqual(
+      expect.arrayContaining(['config_epoch', 'status', 'updated_at']),
+    );
+    expect(REVALIDATED_COLUMNS.scan_events).toEqual(
+      expect.arrayContaining(['config_epoch', 'archived_at']),
     );
   });
 
