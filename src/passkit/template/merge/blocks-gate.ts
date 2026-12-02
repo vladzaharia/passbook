@@ -52,15 +52,34 @@ interface Hit {
   region: string;
   id?: string;
 }
-function hitsOf(m: TemplateManifest, passJson: unknown, designs?: readonly PrintDesign[]): Hit[] {
-  return paperManifestIssues(m, { passJson, ...(designs ? { designs } : {}) }).flatMap((i) => {
-    const at = i.severity === 'error' ? AT.exec(i.path ?? '') : null;
-    if (!at) return [];
+/** The errors that name a region (or a block of it), and the regions the design does not draw. */
+function scan(m: TemplateManifest, passJson: unknown, designs?: readonly PrintDesign[]) {
+  const hits: Hit[] = [];
+  const undrawn = new Set<string>();
+  for (const i of paperManifestIssues(m, { passJson, ...(designs ? { designs } : {}) })) {
+    const at = AT.exec(i.path ?? '');
+    if (!at) continue;
     const [, region = '', n] = at;
+    if (i.code === 'PAPER_BLOCK_REGION' && n === undefined) undrawn.add(region);
+    if (i.severity !== 'error') continue;
     const id = n === undefined ? undefined : (listOf(m, region)[Number(n)]?.id as string);
-    return [{ key: `${i.code}|${region}`, region, ...(id ? { id } : {}) }];
-  });
+    hits.push({ key: `${i.code}|${region}`, region, ...(id ? { id } : {}) });
+  }
+  return { hits, undrawn };
 }
+
+const DESIGN_KEYS = ['design', 'custom', 'faces', 'punch'];
+const COUNTED = /^(PAPER_BLOCK_CODE|PAPER_BLOCK_KEEP|PAPER_BLOCK)\|/;
+type Placed = Obj & { region: string };
+/** A block that changes what a face holds: new, another kind, kept or not, linked or moved. */
+const shifts = (o: Placed | undefined, b: Placed) =>
+  !o || o.kind !== b.kind || !!o.keep !== !!b.keep || o.link !== b.link || o.region !== b.region;
+const counts = (key: string, b: Obj) =>
+  key.startsWith('PAPER_BLOCK_CODE')
+    ? b.kind === 'code'
+    : key.startsWith('PAPER_BLOCK_KEEP')
+      ? b.keep === true
+      : b.kind === 'image';
 
 /** Puts `id` back as ours had it, or takes it out when ours lacked it. */
 function revert(
@@ -81,6 +100,48 @@ function revert(
   (into.blocks as Json[]).splice(Math.min((into.blocks as Json[]).length, at), 0, block);
 }
 
+/**
+ * Theirs changed the design so that a region ours holds blocks in is no longer drawn: one conflict
+ * that keeps ours' design; a `theirs` pick takes the new design (the lists stay, unprinted).
+ */
+function settleDesign(
+  cx: Cx,
+  merged: { manifest: TemplateManifest },
+  ours: { manifest: TemplateManifest },
+  at: string[],
+  lost: string[],
+) {
+  const path = [...at, '#design'];
+  const id = conflictId(cx.part, path);
+  const pick = cx.picks[id];
+  if (pick === 'theirs') return;
+  const [mp, op] = [
+    (merged.manifest as { paper?: Obj }).paper as Obj,
+    (ours.manifest as { paper?: Obj }).paper as Obj,
+  ];
+  const next: Obj = { ...mp };
+  for (const k of DESIGN_KEYS)
+    if (op[k] === undefined) delete next[k];
+    else next[k] = op[k] as Json;
+  (merged.manifest as { paper?: Obj }).paper = next;
+  if (pick === 'ours') return;
+  const pick1 = (p: Obj) =>
+    Object.fromEntries(DESIGN_KEYS.filter((k) => p[k] !== undefined).map((k) => [k, p[k] as Json]));
+  cx.conflicts.push({
+    id,
+    part: cx.part,
+    path,
+    kind: 'both-changed',
+    ours: pick1(op),
+    theirs: pick1(mp),
+    code: 'PAPER_BLOCK_MERGE_DESIGN',
+    text: {
+      ours: `Keeps the blocks of ${lost.join(', ')}.`,
+      theirs: `The design does not draw ${lost.join(', ')}.`,
+    },
+  });
+}
+
 /** Reverts what theirs added past the checks. `merged` is changed in place. */
 export function gateBlocks(
   cx: Cx,
@@ -95,41 +156,53 @@ export function gateBlocks(
     ...merged.manifest,
     paper: { ...paper, blocks: structuredClone(paper.blocks) },
   } as TemplateManifest;
-  const mine = new Map<string, number>();
-  for (const h of hitsOf(ours.manifest, merged.passJson, designs))
-    mine.set(h.key, (mine.get(h.key) ?? 0) + 1);
-  const om = byId(ours.manifest);
+  const was = scan(ours.manifest, merged.passJson, designs);
   const saved = cx.part;
   cx.part = 'paper';
   try {
+    const lost = [...scan(merged.manifest, merged.passJson, designs).undrawn].filter(
+      (r) => !was.undrawn.has(r) && listOf(ours.manifest, r).length > 0,
+    );
+    if (lost.length) settleDesign(cx, merged, ours, at, lost);
+    const mine = new Map<string, number>();
+    for (const h of was.hits) mine.set(h.key, (mine.get(h.key) ?? 0) + 1);
+    const om = byId(ours.manifest);
     for (let guard = 0; guard < 32; guard++) {
-      const now = hitsOf(merged.manifest, merged.passJson, designs);
+      const now = scan(merged.manifest, merged.passJson, designs).hits;
       const seen = new Map<string, number>();
       for (const h of now) seen.set(h.key, (seen.get(h.key) ?? 0) + 1);
       const over = now.find((h) => (seen.get(h.key) ?? 0) > (mine.get(h.key) ?? 0));
       if (!over) return;
+      // The block the issue names when theirs touched it; else the blocks that change the count.
       const mm = byId(merged.manifest);
-      const added = [...mm.entries()].filter(([id, b]) => !eq(om.get(id) as V, b));
-      const pick = (f: (id: string, b: Obj & { region: string }) => boolean) =>
-        added.filter(([id, b]) => f(id, b)).at(-1);
+      const named = over.id ? mm.get(over.id) : undefined;
+      const counted = COUNTED.test(over.key);
       const victim =
-        pick((id) => id === over.id) ?? pick((_, b) => b.region === over.region) ?? added.at(-1);
+        over.id &&
+        named &&
+        (counted ? shifts(om.get(over.id), named) : !eq(om.get(over.id) as V, named))
+          ? ([over.id, named] as const)
+          : counted
+            ? [...mm.entries()]
+                .filter(([id, b]) => shifts(om.get(id), b) && counts(over.key, b))
+                .at(-1)
+            : undefined;
       if (!victim) return;
       const [id, theirs] = victim;
-      const was = om.get(id);
+      const was1 = om.get(id);
       revert(
         merged.manifest,
         id,
-        was,
-        was ? listOf(ours.manifest, was.region).findIndex((b) => b.id === id) : 0,
+        was1,
+        was1 ? listOf(ours.manifest, was1.region).findIndex((b) => b.id === id) : 0,
       );
       const ofId = (c: { path: string[] }) => c.path[c.path.indexOf('blocks') + 1] === id;
       cx.conflicts = cx.conflicts.filter(
         (c) => c.part !== 'paper' || !ofId(c) || c.code === 'PAPER_BLOCK_MERGE_LIMIT',
       );
       const { region: _, ...block } = theirs;
-      const { region: __, ...kept } = was ?? { region: '' };
-      refuse(cx, [...at, id], was ? kept : undefined, block);
+      const { region: __, ...kept } = was1 ?? { region: '' };
+      refuse(cx, [...at, id], was1 ? kept : undefined, block);
     }
   } finally {
     cx.part = saved;

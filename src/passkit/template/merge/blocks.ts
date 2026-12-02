@@ -211,15 +211,16 @@ export const blocksRule: Rule = (cx, path, b, o0, t0) => {
       }) !== undefined
     );
   });
-  // Theirs re-added a block ours still has an edited copy of: the new one is free, not a second copy.
-  const mineFrom = new Set(
-    Object.values(om).flatMap((x) =>
-      isObj(x) && typeof x.from === 'string' ? [`${x.region}/${x.from}`] : [],
+  // Theirs re-added a block ours still has a live copy of: the new one is free, not a second copy.
+  // Once ours' copy is gone (its removal picked), the new one takes the tag over.
+  const live = new Set(
+    items.flatMap((i) =>
+      i.id in om && typeof i.block.from === 'string' ? [`${i.region}/${i.block.from}`] : [],
     ),
   );
   items = items.map((i) => {
     const { from: x, fromHash: _, ...free } = i.block;
-    return !(i.id in om) && typeof x === 'string' && mineFrom.has(`${i.region}/${x}`)
+    return !(i.id in om) && typeof x === 'string' && live.has(`${i.region}/${x}`)
       ? { ...i, block: free }
       : i;
   });

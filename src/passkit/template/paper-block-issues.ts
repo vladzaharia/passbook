@@ -51,10 +51,15 @@ export function blockIssues(c: BlockCheck, design: PrintDesign | undefined): voi
     typeof blocks.regions.details,
   ][]) {
     if (!list) continue;
-    if (!regions?.has(region))
-      c.error('PAPER_BLOCK', 'The design has no such region.', `paper.blocks.regions.${region}`, {
-        name: region,
-      });
+    // A stored list for a region the design does not draw is kept, not printed (03 3.8); the
+    // blocks of the regions it draws are the ones that count.
+    if (regions && !regions.has(region))
+      c.warn(
+        'PAPER_BLOCK_REGION',
+        'The design does not draw this region; its blocks are kept, not printed.',
+        `paper.blocks.regions.${region}`,
+        { name: region },
+      );
     for (const [i, b] of list.blocks.entries()) {
       const path = `paper.blocks.regions.${region}.blocks.${i}`;
       for (const { path: at, text } of blockTexts(b)) {
