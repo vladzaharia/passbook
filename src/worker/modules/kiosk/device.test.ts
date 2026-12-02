@@ -150,6 +150,12 @@ describe('GET /scan/kiosk/config', () => {
     const staff = await kit.scanner({});
     await expectProblem(await send('GET', '/kiosk/config', staff.headers), 403, 'KIOSK_ONLY');
   });
+
+  it('is refused for a signed-in admin', async () => {
+    const res = await send('GET', '/kiosk/config', kit.admin());
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(res.status).toBeLessThan(500);
+  });
 });
 
 describe('POST /scan/kiosk/heartbeat', () => {
