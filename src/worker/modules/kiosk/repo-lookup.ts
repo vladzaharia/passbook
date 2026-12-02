@@ -14,6 +14,7 @@ export interface KioskPassRow {
   removedAt: number | null;
   templateId: string;
   templateVersion: string;
+  rowVersion: number;
 }
 
 interface RawPass {
@@ -26,6 +27,7 @@ interface RawPass {
   removed_at: number | null;
   template_id: string;
   template_version: string;
+  row_version: number;
 }
 
 function objectOf(json: string | null): Record<string, unknown> | null {
@@ -51,22 +53,33 @@ const rowOf = (r: RawPass): KioskPassRow => ({
   removedAt: r.removed_at,
   templateId: r.template_id,
   templateVersion: r.template_version,
+  rowVersion: r.row_version,
 });
 
-/** The pass's keys, replaced in one batch with the write that changed it. */
+/**
+ * The pass's keys, replaced in one batch with the write that changed it. With `rowVersion` the batch
+ * writes only while the pass still has that version, so keys made from an older read never land.
+ */
 export function replaceKeyStmts(
   db: D1Database,
   pass: { id: string; orgId: string; mode: 'live' | 'test' },
   keys: readonly { kind: KioskKeyKind; key: string }[],
+  rowVersion?: number,
 ): D1PreparedStatement[] {
+  const fenced = rowVersion !== undefined;
+  const fence = fenced ? ' AND EXISTS (SELECT 1 FROM passes WHERE id = ? AND row_version = ?)' : '';
+  const fenceParams = fenced ? [pass.id, rowVersion] : [];
   return [
-    stmt(db, 'DELETE FROM scan_kiosk_lookup_keys WHERE pass_id = ?', [pass.id]),
+    stmt(db, `DELETE FROM scan_kiosk_lookup_keys WHERE pass_id = ?${fence}`, [
+      pass.id,
+      ...fenceParams,
+    ]),
     ...keys.map((k) =>
       stmt(
         db,
         `INSERT OR IGNORE INTO scan_kiosk_lookup_keys (org_id, mode, kind, key, pass_id)
-         VALUES (?, ?, ?, ?, ?)`,
-        [pass.orgId, pass.mode, k.kind, k.key, pass.id],
+         SELECT ?, ?, ?, ?, ? WHERE 1 = 1${fence}`,
+        [pass.orgId, pass.mode, k.kind, k.key, pass.id, ...fenceParams],
       ),
     ),
   ];
@@ -109,7 +122,7 @@ export async function memberPassIds(
 }
 
 const PASS_COLUMNS =
-  'p.id, p.mode, p.serial, p.personalization, p.holder_email, p.status, p.removed_at, p.template_id, p.template_version';
+  'p.id, p.mode, p.serial, p.personalization, p.holder_email, p.status, p.removed_at, p.template_id, p.template_version, p.row_version';
 
 export async function passRowsByIds(
   db: D1Database,
@@ -143,3 +156,24 @@ export async function passPageAfter(
   );
   return rows.map(rowOf);
 }
+
+/** One pass of the org, in either mode, for a single-pass reindex. */
+export async function passRowById(
+  db: D1Database,
+  orgId: string,
+  id: string,
+): Promise<KioskPassRow[]> {
+  const rows = await all<RawPass>(
+    db,
+    `SELECT ${PASS_COLUMNS} FROM passes p WHERE p.org_id = ? AND p.id = ? AND p.deleted_at IS NULL`,
+    [orgId, id],
+  );
+  return rows.map(rowOf);
+}
+
+/** The pass's current `row_version`, read in the same batch as the guarded key write; no row when it is deleted. */
+export const passVersionStmt = (db: D1Database, orgId: string, id: string) =>
+  stmt(db, 'SELECT row_version FROM passes WHERE id = ? AND org_id = ? AND deleted_at IS NULL', [
+    id,
+    orgId,
+  ]);
