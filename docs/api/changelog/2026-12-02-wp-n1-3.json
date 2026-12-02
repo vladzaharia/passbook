@@ -7,7 +7,7 @@
       "operationId": "connections.getConnectionsByIdZapierKey",
       "op": "GET /api/v1/connections/{id}/zapier-key",
       "change": "new operation",
-      "note": ""
+      "note": "Reads a Zapier connection's key in the caller's mode: prefix, last use, never the secret."
     },
     {
       "key": "GET /api/v1/webhook-endpoints 200.items[].disabledReason: field added",

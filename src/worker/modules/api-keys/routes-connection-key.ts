@@ -85,7 +85,7 @@ export function registerConnectionKeyRoute(router: OpenAPIHono<AppBindings>): vo
         connection.orgId,
         'integrations:manage',
       );
-      if (authority.kind === 'platform' || connection.connectorType !== 'zapier')
+      if (connection.connectorType !== 'zapier')
         throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
       const row = await boundConnectionKey(ctx.env.DB, connection.id, authority.mode);
       if (!row) throw new NotFoundError('This connection has no key.', 'NOT_FOUND');
