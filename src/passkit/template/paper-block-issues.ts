@@ -1,6 +1,6 @@
 /** Checks of `paper.blocks` (print designs 03 3.4, 3.8): a region the design has, text paper may print, no credential. */
 import { blockTexts } from '../print/blocks/kinds.ts';
-import { type BlockRegion, MAX_KEEP } from '../print/blocks/schema.ts';
+import type { BlockRegion } from '../print/blocks/schema.ts';
 import { fieldKeysOf, textProblem } from '../print/blocks/scope.ts';
 import { facesOf } from '../print/frames.ts';
 import { printContext } from '../print/registry.ts';
@@ -44,13 +44,7 @@ export function blockIssues(c: BlockCheck, design: PrintDesign | undefined): voi
   if (!blocks) return;
   if (back !== undefined)
     c.error('PAPER_KEY', 'blocks replaces back; use one of them.', 'paper.blocks');
-  const keeps = Object.values(blocks.regions).flatMap((l) =>
-    (l?.blocks ?? []).filter((b) => b.keep),
-  );
-  if (keeps.length > MAX_KEEP)
-    c.error('PAPER_BLOCK_KEEP', 'Too many blocks are kept.', 'paper.blocks', {
-      name: String(MAX_KEEP),
-    });
+  kindIssues(c, design, blocks.regions);
   const regions = design ? regionsOf(design) : undefined;
   for (const [region, list] of Object.entries(blocks.regions) as [
     BlockRegion,
@@ -61,7 +55,6 @@ export function blockIssues(c: BlockCheck, design: PrintDesign | undefined): voi
       c.error('PAPER_BLOCK', 'The design has no such region.', `paper.blocks.regions.${region}`, {
         name: region,
       });
-    kindIssues(c, design, region, list.blocks, `paper.blocks.regions.${region}.blocks`);
     for (const [i, b] of list.blocks.entries()) {
       const path = `paper.blocks.regions.${region}.blocks.${i}`;
       for (const { path: at, text } of blockTexts(b)) {

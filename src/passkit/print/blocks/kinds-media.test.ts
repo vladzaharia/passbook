@@ -99,12 +99,18 @@ describe('image', () => {
     expect(drawn(items).every((i) => i.type === 'image' && i.greyscale === true)).toBe(true);
     expect(items.some((i) => i.type === 'rect' && i.stroke?.width === 0.4)).toBe(true);
   });
-  it('shrinks a step, drops from the end and keeps `keep`', () => {
-    const many = Array.from({ length: 6 }, (_, i) => img(`m${i}`, { height: 'l' }));
-    const { scene } = draw([...many, img('k', { height: 'l', keep: true })], { images: art });
-    const events = scene.fit ?? [];
-    expect(events.some((e) => e.event === 'dropped')).toBe(true);
-    expect(events.some((e) => e.block === 'k' && e.event === 'dropped')).toBe(false);
+  it('takes two images per face across regions and drops the third', () => {
+    const one = (id: string) => [img(id, { height: 's' })];
+    const { scene, items } = draw(
+      [],
+      {
+        images: art,
+        blocks: { details: one('a'), info: one('b'), foot: one('c') },
+      },
+      'half',
+    );
+    expect(drawn(items).length).toBeLessThanOrEqual(2);
+    expect((scene.fit ?? []).filter((e) => e.event === 'dropped').length).toBeGreaterThan(0);
   });
   it('draws on the regions fixture, on card and half, in both pens', async () => {
     for (const size of ['cr80', 'half'] as const)

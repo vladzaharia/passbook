@@ -10,6 +10,13 @@ function run(
   region: 'details' | 'info' | 'cutout' = 'details',
   size: 'cr80' | 'letter' = 'cr80',
 ) {
+  return runIn({ [region]: blocks }, images, size);
+}
+function runIn(
+  regions: Record<string, unknown[]>,
+  images?: string[],
+  size: 'cr80' | 'letter' = 'cr80',
+) {
   const got: string[] = [];
   const report = (kind: string) => (code: string, _m: string, path: string) =>
     got.push(`${kind}:${code}:${path}`);
@@ -18,7 +25,14 @@ function run(
       size,
       images,
       extras: {
-        blocks: { regions: { [region]: { blocks: blocks.map((b) => Block.parse(b)) } } },
+        blocks: {
+          regions: Object.fromEntries(
+            Object.entries(regions).map(([r, bs]) => [
+              r,
+              { blocks: bs.map((b) => Block.parse(b)) },
+            ]),
+          ),
+        },
       } as unknown as PaperExtras,
       error: report('error'),
       warn: report('warn'),
@@ -59,5 +73,30 @@ describe('media kind checks', () => {
     expect(run([code()], undefined, 'cutout', 'letter')).toContain(
       'error:PAPER_BLOCK_CODE:paper.blocks.regions.cutout.blocks.0',
     );
+  });
+  it('counts per face: a code in two regions, a third image, a fourth kept block', () => {
+    expect(
+      runIn({ details: [code()], info: [code({ id: 'qr2' })] }).filter((g) =>
+        g.startsWith('error:PAPER_BLOCK_CODE:'),
+      ),
+    ).toHaveLength(1);
+    const im = (id: string) => ({ id, kind: 'image', slot: 'print-image-1' });
+    expect(
+      runIn({ details: [im('a'), im('b')], info: [im('c')] }, ['print-image-1']).some((g) =>
+        g.startsWith('error:PAPER_BLOCK:'),
+      ),
+    ).toBe(true);
+    const keep = (id: string) => ({ id, kind: 'note', text: 'x', keep: true });
+    expect(
+      runIn({ details: [keep('a'), keep('b')], info: [keep('c'), keep('d')] }).some((g) =>
+        g.includes('PAPER_BLOCK_KEEP'),
+      ),
+    ).toBe(true);
+  });
+  it('refuses a stored code on a face with no room for one', () => {
+    expect(runIn({ details: [code()] }, undefined, 'letter')).toEqual([]);
+    expect(
+      runIn({ cutout: [code()] }, undefined, 'letter').some((g) => g.includes('PAPER_BLOCK_CODE')),
+    ).toBe(true);
   });
 });

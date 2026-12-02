@@ -613,24 +613,6 @@
      ]
     },
     {
-     "type": "rect",
-     "x": 43.60333333333333,
-     "y": 16.002,
-     "w": 15.663333333333334,
-     "h": 15.663333333333334,
-     "fill": "#ffffff"
-    },
-    {
-     "type": "code",
-     "x": 45.29666666666667,
-     "y": 17.69533333333333,
-     "w": 12.276666666666667,
-     "h": 12.276666666666667,
-     "drawing": "qr:https://harbour.example/visit",
-     "module": 0.42333333333333334,
-     "role": "second"
-    },
-    {
      "type": "group",
      "x": 0,
      "y": 0,
@@ -895,6 +877,13 @@
  "fit": [
   {
    "slot": "r-info",
+   "block": "qr",
+   "event": "dropped",
+   "face": "back",
+   "size": "cr80"
+  },
+  {
+   "slot": "more",
    "block": "qr",
    "event": "dropped",
    "face": "back",
