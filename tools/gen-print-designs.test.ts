@@ -31,7 +31,11 @@ describe('gen-print-designs', () => {
     const a = buildPrintDesigns(FIXTURE_ROOTS, repo);
     expect(buildPrintDesigns(FIXTURE_ROOTS, repo)).toBe(a);
     const r = collectPrintDesigns(FIXTURE_ROOTS, repo);
-    expect(r.designs.map((d) => d.id)).toEqual(['fixture-alternate', 'fixture-regions', 'fixture-signature']);
+    expect(r.designs.map((d) => d.id)).toEqual([
+      'fixture-alternate',
+      'fixture-regions',
+      'fixture-signature',
+    ]);
     expect(r.designs[0]?.extends).toBeUndefined();
     const motifs = r.motifs.map((m) => m.id);
     expect(motifs).toEqual([...motifs].sort());
