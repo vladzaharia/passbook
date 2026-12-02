@@ -8,6 +8,7 @@ import {
   addStaffBadgeEnd,
   addStaffBadgeLink,
   addStaffBadgesEndOfStaff,
+  addStaffBadgeTag,
   type BadgeEndCause,
   classifyBadgeLinkError,
 } from './repo-staff-badges.ts';
@@ -54,14 +55,17 @@ export async function badgeKit() {
       [],
       undefined,
       undefined,
-      ['scan_staff_badges'],
+      ['scan_staff_badges', 'scan_staff_badge_tags'],
     );
 
-  /** Links through a real grant; a link filed under another org goes in raw, to reach the trigger. */
+  /**
+   * Links through a real grant, accepting the binding ids in `accept`; a link filed under another org
+   * goes in raw, to reach the trigger.
+   */
   const link = async (
     staffId: string,
     passId: string,
-    options: { orgId?: string; mode?: 'live' | 'test'; id?: string } = {},
+    options: { orgId?: string; mode?: 'live' | 'test'; id?: string; accept?: string[] } = {},
   ) => {
     const id = options.id ?? kit.fx.ids.id();
     const now = kit.clock.now();
@@ -76,6 +80,8 @@ export async function badgeKit() {
       else {
         const g = await grantIn(options.mode ?? 'live');
         addStaffBadgeLink(g, { id, staffId, passId, createdByUserId: null, now });
+        for (const bindingId of options.accept ?? [])
+          addStaffBadgeTag(g, { badgeId: id, bindingId, now });
         await grantedBatch(db, [g]);
       }
       return { ok: true as const };
