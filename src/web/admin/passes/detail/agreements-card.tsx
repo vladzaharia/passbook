@@ -3,15 +3,26 @@ import { FileSignature } from 'lucide-react';
 import type { PassDetailDto } from '@/shared/contracts/passes.ts';
 import { AgreementAcceptanceListSchema } from '@/shared/contracts/scan-agreements.ts';
 import { api } from '@/web/lib/api.ts';
-import { ApiError } from '@/web/lib/errors.ts';
+import { isApiError } from '@/web/lib/errors.ts';
 import { formatDateTimeIn } from '@/web/lib/format.ts';
 import { useMode } from '@/web/lib/mode.ts';
-import { Card, CardBody, CardHeader, ErrorState, ListRow, ListRows } from '@/web/ui/index.ts';
+import {
+  Badge,
+  Card,
+  CardBody,
+  CardHeader,
+  ErrorState,
+  ListRow,
+  ListRows,
+  SkeletonRows,
+} from '@/web/ui/index.ts';
 import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
+import { usePassForeign } from '../pass-foreign.ts';
 
-/** What this pass has signed. Hidden until it has signed something, and where the plan has no walk-ins. */
+/** What this pass has signed. Hidden until it has signed something, for a pass of the other mode and where the plan has no walk-ins. */
 export function AgreementsCard({ pass }: { pass: PassDetailDto }) {
   const mode = useMode();
+  const foreign = usePassForeign(pass);
   const zone = useOrgTimeZone(pass.orgId);
   const query = useQuery({
     queryKey: ['passes', 'detail', pass.id, 'agreements', mode],
@@ -19,13 +30,22 @@ export function AgreementsCard({ pass }: { pass: PassDetailDto }) {
       api.get(
         `/api/v1/passes/${encodeURIComponent(pass.id)}/agreements`,
         AgreementAcceptanceListSchema,
-        {
-          signal,
-        },
+        { signal },
       ),
+    enabled: !foreign,
   });
+  if (foreign) return null;
+  if (query.isPending)
+    return (
+      <Card>
+        <CardHeader title="Agreements" />
+        <CardBody>
+          <SkeletonRows rows={1} label="Loading agreements" />
+        </CardBody>
+      </Card>
+    );
   if (query.isError)
-    return query.error instanceof ApiError && query.error.status === 403 ? null : (
+    return isApiError(query.error) && query.error.isForbidden ? null : (
       <Card>
         <CardHeader title="Agreements" />
         <CardBody>
@@ -33,7 +53,7 @@ export function AgreementsCard({ pass }: { pass: PassDetailDto }) {
         </CardBody>
       </Card>
     );
-  const rows = query.data?.items ?? [];
+  const rows = query.data.items;
   if (rows.length === 0) return null;
   return (
     <Card>
@@ -45,6 +65,7 @@ export function AgreementsCard({ pass }: { pass: PassDetailDto }) {
               key={row.id}
               leading={<FileSignature aria-hidden />}
               title={`${row.title} v${row.version}`}
+              pills={row.current ? undefined : <Badge tone="warning">Out of date</Badge>}
               meta={`${formatDateTimeIn(row.acceptedAt, zone)} · ${row.typedName}${
                 row.minorName ? ` for ${row.minorName}` : ''
               }`}

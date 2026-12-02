@@ -70,17 +70,68 @@ describe('Agreements card', () => {
     await waitFor(() => expect(screen.getByRole('listitem')).toHaveTextContent('Mar 1, 2026'));
   });
 
+  it('marks an out-of-date version', async () => {
+    renderTags(<AgreementsCard pass={pass} />, {
+      ...list([row({ current: false }), row({ id: 'a2', title: 'House rules' })]),
+    });
+    const rows = within(await screen.findByRole('list', { name: 'Agreements' })).getAllByRole(
+      'listitem',
+    );
+    expect(within(rows[0] as HTMLElement).getByText('Out of date')).toBeInTheDocument();
+    expect(within(rows[1] as HTMLElement).queryByText('Out of date')).toBeNull();
+  });
+
+  it('shows a skeleton while loading', async () => {
+    renderTags(<AgreementsCard pass={pass} />, {
+      '/api/v1/passes/p1/agreements': () => new Promise<Response>(() => undefined),
+    });
+    expect(await screen.findByText('Loading agreements')).toBeInTheDocument();
+  });
+
   it('renders nothing without acceptances', async () => {
-    const { container } = renderTags(<AgreementsCard pass={pass} />, list([]));
-    await waitFor(() => expect(container.querySelector('[aria-busy]')).toBeNull());
+    const { container, fetchMock } = renderTags(<AgreementsCard pass={pass} />, list([]));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining('/passes/p1/agreements'),
+        expect.anything(),
+      ),
+    );
+    await waitFor(() => expect(container.querySelector('[data-loading]')).toBeNull());
     expect(screen.queryByText('Agreements')).not.toBeInTheDocument();
   });
 
   it('renders nothing where the plan has no walk-ins', async () => {
-    renderTags(<AgreementsCard pass={pass} />, {
+    const { container, fetchMock } = renderTags(<AgreementsCard pass={pass} />, {
       '/api/v1/passes/p1/agreements': () => problem(403, 'FEATURE_NOT_INCLUDED', 'Not included.'),
     });
-    await new Promise((r) => setTimeout(r, 50));
+    await waitFor(() =>
+      expect(fetchMock).toHaveBeenCalledWith(
+        expect.stringContaining('/passes/p1/agreements'),
+        expect.anything(),
+      ),
+    );
+    await waitFor(() => expect(container.querySelector('[data-loading]')).toBeNull());
     expect(screen.queryByText('Agreements')).not.toBeInTheDocument();
+  });
+
+  it('renders nothing and asks nothing for a pass of the other mode', async () => {
+    const { container, fetchMock } = renderTags(
+      <AgreementsCard pass={{ ...pass, mode: 'test' } as PassDetailDto} />,
+      list([row()]),
+    );
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(
+      fetchMock.mock.calls.some(([u]) => String(u).includes('/passes/p1/agreements')),
+    ).toBe(false);
+    expect(container.querySelector('[data-loading]')).toBeNull();
+    expect(screen.queryByText('Agreements')).not.toBeInTheDocument();
+  });
+
+  it('shows an error with retry on a server failure', async () => {
+    renderTags(<AgreementsCard pass={pass} />, {
+      '/api/v1/passes/p1/agreements': () => problem(500, 'INTERNAL', 'Server error.'),
+    });
+    expect(await screen.findByText('Agreements')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: /retry/i })).toBeInTheDocument();
   });
 });
