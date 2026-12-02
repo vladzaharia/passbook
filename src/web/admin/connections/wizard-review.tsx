@@ -77,6 +77,9 @@ export function ReviewStep({
   const minutes = life.intervalMinutes.trim() || (defaultMinutes ? String(defaultMinutes) : '');
   return (
     <div className="flex min-w-0 flex-col gap-6">
+      {connector?.capabilities.auth === 'oauth2' ? (
+        <Callout tone="info" title={`Sign in to ${connector.displayName} after Create`} />
+      ) : null}
       {mappings === 0 ? (
         <Callout tone="warning" title="No mappings">
           {life.autoCreate

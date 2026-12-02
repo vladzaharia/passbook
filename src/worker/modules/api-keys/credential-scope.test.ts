@@ -244,3 +244,39 @@ describe('minting a credential scope (nfc:keys)', () => {
     expect(((await res.json()) as { scopes: string[] }).scopes).not.toContain('nfc:keys');
   });
 });
+
+describe('minting a credential scope (identities:write)', () => {
+  const ids = (over: object = {}) =>
+    body({ name: 'Identities', scopes: ['identities:write'], ...over });
+
+  it('is minted by an org_admin session, and refused in test mode', async () => {
+    const { session } = await member('org_admin');
+    expect((await create(session.headers, ids())).status).toBe(201);
+    await expectProblem(
+      await create({ ...session.headers, 'x-passbook-mode': 'test' }, ids({ mode: 'test' })),
+      422,
+      'API_KEY_CREDENTIAL_LIVE_ORG',
+    );
+  });
+
+  it('is never minted by a key, and never in a role', async () => {
+    const parent = await makeApiKey(f(), {
+      orgId: org.id,
+      scopes: ['api-keys:write', 'identities:write'],
+    });
+    await expectProblem(
+      await h.call('/api/v1/api-keys', {
+        method: 'POST',
+        headers: { authorization: `Bearer ${parent.secret}` },
+        json: { orgId: org.id, name: 'Child', scopes: ['identities:write'] },
+      }),
+      403,
+      'API_KEY_SCOPE_EXCEEDS_CREATOR',
+    );
+    const { session } = await member('org_admin');
+    for (const roles of [['org_admin'], ['integration_admin']]) {
+      const res = await create(session.headers, { orgId: org.id, name: 'Role', scopes: [], roles });
+      expect(((await res.json()) as { scopes: string[] }).scopes).not.toContain('identities:write');
+    }
+  });
+});

@@ -18,12 +18,15 @@ const SCISSORS = [
   'M14.8 14.8L20 20',
 ];
 
+/** Extra space above the credit line, so the mark clears the baseline of the meta text above it by 0.8 mm. */
+export const CREDIT_GAP = 0.4;
+
 export function drawCoupon(pen: Pen, s: Sheet): void {
   const c = s.content;
   const mono = c.ink === 'mono';
   const test = s.mode === 'test';
   const boxes = paperBoxes('half', 'coupon', {
-    barcode: s.drawing?.kind ?? 'code128',
+    barcode: s.drawing?.kind ?? 'qr',
     buddy: s.design.buddy,
   });
   pen.strokeBox(
@@ -64,7 +67,10 @@ export function drawCoupon(pen: Pen, s: Sheet): void {
   const fine: TextStyle = { size: 2.54, font: 'regular', color: COLORS.muted, lh: 1.35 };
   const pLines = pen.wrap(`${small}.`, 120, fine, 2);
   const meta: TextStyle = { ...META, size: 2.3283 };
-  const footH = 0.25 + 2 + Math.max(pLines.length * pen.lineHeight(fine), 2 * pen.lineHeight(meta));
+  const footH =
+    0.25 +
+    2 +
+    Math.max(pLines.length * pen.lineHeight(fine), 2 * pen.lineHeight(meta) + CREDIT_GAP);
   const footTop = inner.y + inner.h - footH;
   const bodyTop = band.y + band.h + 4;
   const body = { y: bodyTop, h: footTop - 4 - bodyTop };
@@ -137,7 +143,7 @@ export function drawCoupon(pen: Pen, s: Sheet): void {
     pen,
     s.mark,
     inner.x + inner.w,
-    pen.baselineOf(meta, fy + pen.lineHeight(meta)),
+    pen.baselineOf(meta, fy + pen.lineHeight(meta) + CREDIT_GAP),
     2.3283,
   );
   const pose = s.design.buddy ? buddyPose(c.kind, c.noun) : null;

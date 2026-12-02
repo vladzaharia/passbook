@@ -139,7 +139,16 @@ export function TopBar({
       <span className="op-chip op-chip-state" data-tone={chip.open ? 'open' : 'closed'}>
         <span className="op-dot" data-off={chip.open ? undefined : ''} aria-hidden />
         <span className="op-chip-text" title={chip.text}>
-          {chip.text}
+          {chip.open && chip.text !== T.openShort ? (
+            <>
+              <span className="op-chip-full">{chip.text}</span>
+              <span className="op-chip-short" aria-hidden>
+                {T.openShort}
+              </span>
+            </>
+          ) : (
+            chip.text
+          )}
           {chip.sub ? <span className="op-chip-sub"> · {chip.sub}</span> : null}
         </span>
       </span>

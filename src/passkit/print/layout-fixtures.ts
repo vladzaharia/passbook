@@ -2,6 +2,7 @@
 
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import type { PaperSize } from '../template/paper-sizes.ts';
+import { C128_MODULES } from './check-types.ts';
 import alternate from './fixtures/designs/fixture-alternate/design.json' with { type: 'json' };
 import regions from './fixtures/designs/fixture-regions/design.json' with { type: 'json' };
 import signature from './fixtures/designs/fixture-signature/design.json' with { type: 'json' };
@@ -235,7 +236,7 @@ const withExtras = (): PrintDesign => {
           baseline: {
             info: [
               { id: 'head', kind: 'heading', text: 'Before you go' },
-              { id: 'note', kind: 'note', text: 'Doors open at 7 pm.' },
+              { id: 'doors', kind: 'note', text: 'Doors open at 7 pm.' },
             ],
           },
           slots: [
@@ -281,7 +282,7 @@ export function inputFor(
     code: {
       value: CODE,
       draw: (sym) =>
-        sym === 'qr' ? { drawing: 'qr', modules: 25 } : { drawing: 'c128', modules: 332 },
+        sym === 'qr' ? { drawing: 'qr', modules: 25 } : { drawing: 'c128', modules: C128_MODULES },
     },
     issued: { n: 2, at: '2026-11-19T01:02:00Z', zone: 'Pacific/Auckland' },
     credit: 'Made with PassBook',

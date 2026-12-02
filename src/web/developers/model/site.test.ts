@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { CREDENTIAL_SCOPES } from '../../../shared/contracts/api-keys.ts';
 import { SDK_STATUS } from '../../../shared/developers-sdk.ts';
 import { highlight } from './highlight.ts';
 import { loadInputs } from './load.ts';
@@ -104,8 +105,15 @@ describe('portal model', () => {
   });
 
   it('shows test-mode values in every example', () => {
+    // A credential scope never works in Test, so its examples keep mode "live" (site.ts).
     const json = JSON.stringify(
-      site.pages.flatMap((p) => p.ops.map((o) => [o.requestExample, o.returns?.example])),
+      site.pages.flatMap((p) =>
+        p.ops
+          .filter(
+            (o) => !o.scopes.some((s) => (CREDENTIAL_SCOPES as readonly string[]).includes(s)),
+          )
+          .map((o) => [o.requestExample, o.returns?.example]),
+      ),
     );
     expect(json).not.toContain('"mode":"live"');
     const create = site.pages

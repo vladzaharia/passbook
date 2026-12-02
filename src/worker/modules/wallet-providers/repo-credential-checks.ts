@@ -15,7 +15,7 @@ export function findCheckTarget(db: D1Database, credentialId: string): Promise<C
     db,
     `SELECT v.id AS version_id, v.credential_id, v.identity_hash AS version_identity, v.card_map,
       v.kek_version, v.iv, v.wrapped_dek, v.ciphertext, c.scope, c.org_id AS credential_org_id, c.mode,
-      c.provider, c.identity_hash AS credential_identity, c.revoked_at, c.revision, c.verified_at
+      c.provider, c.identity_hash AS credential_identity, c.revoked_at, v.signer_ref, c.revision, c.verified_at
     FROM wallet_credentials c
     JOIN wallet_credential_versions v ON v.id = c.current_version_id AND v.credential_id = c.id
     WHERE c.id = ? AND c.revoked_at IS NULL`,

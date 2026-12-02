@@ -12,7 +12,10 @@ function setup() {
   const cancelled = vi.fn();
   const unsupported = vi.fn();
   const capabilities = vi.fn();
-  const client = connectNativeReader({ read, cancelled, unsupported, capabilities }, bridge);
+  const client = connectNativeReader(
+    { read, cancelled, unsupported, capabilities, shell: { setTimeout: () => undefined } },
+    bridge,
+  );
   const event = (message: object) =>
     bridge.onmessage?.({ data: JSON.stringify({ version: 1, ...message }) });
   return { sent, bridge, read, cancelled, unsupported, capabilities, client, event };

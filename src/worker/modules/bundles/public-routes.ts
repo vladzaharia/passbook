@@ -32,6 +32,7 @@ import { holderZone } from '../public/holder-zone.ts';
 import { presentationForPass } from '../public/presentation.ts';
 import { EMAILED, langOf, PAGE_HEADERS } from '../public/routes.ts';
 import { isTokenShape, openPublicAsset, supportContacts } from '../public/service.ts';
+import { bundleBrandId } from './brand.ts';
 import { bundleItems } from './public-items.ts';
 import { registerMemberPage } from './public-member.ts';
 import {
@@ -47,7 +48,11 @@ import {
 } from './public-service.ts';
 import { registerBundleGoogleRoute } from './public-wallet.ts';
 import { bundleSwRoutes } from './routes-sw.ts';
-import { bundleWalletLocation, bundleWalletProviders, googleBundleParts } from './wallet-links.ts';
+import {
+  bundleWalletLocation,
+  bundleWalletProvidersMany,
+  googleBundleParts,
+} from './wallet-links.ts';
 
 /** /b: bearer-link bundle page, its .pkpasses and per-pass files. No sign-in. */
 export const bundlePublicRoutes = createRouter();
@@ -91,17 +96,19 @@ register(
       const lang = langOf(c.req.header('accept-language'));
       const zone = await holderZone(ctx, bundle.org_id);
       const now = new Date(ctx.clock.now());
-      const wallets = await Promise.all(
-        members.map(({ pass }) => bundleWalletProviders(ctx, pass)),
+      const wallets = await bundleWalletProvidersMany(
+        ctx,
+        members.map(({ pass }) => pass),
       );
       const items = bundleItems(token, members, wallets, { lang, now, zone });
+      const brandId = bundleBrandId(members.map((m) => m.pass));
       const org = members[0]?.model.orgName ?? '';
       const html = renderBundlePage({
         nonce,
         theme,
         orgName: items[0]?.view.organizationName || org,
         orgLabel: org,
-        brand: await orgBrandOf(ctx, bundle.org_id),
+        brand: await orgBrandOf(ctx, bundle.org_id, brandId),
         name: bundle.name,
         mode: bundle.mode,
         items,
@@ -118,7 +125,7 @@ register(
         ),
         publicUrl: `${baseUrl(c.env)}/b/${token}`,
         device: passDevice(c.req.header('user-agent')),
-        support: await supportContacts(ctx, bundle.org_id),
+        support: await supportContacts(ctx, bundle.org_id, brandId),
       });
       await assertBundleMembers(
         ctx,

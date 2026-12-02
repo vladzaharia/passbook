@@ -60,6 +60,8 @@ export const TemplateSummarySchema = z.object({
   group: z.string().nullable().default(null),
   /** `display.aliases` of the shown version: extra words the gallery search matches. */
   aliases: z.array(z.string()).default([]),
+  /** The draft's brand; null is the organization itself. Live passes follow their release's brand. */
+  brandId: IdSchema.nullable().default(null),
   /** The blueprint this template was made from. */
   fromBlueprint: z.object({ id: IdSchema, name: z.string() }).nullable().default(null),
   /** A Live review request for the newest version is waiting for a peer (an uploaded template only). */

@@ -28,6 +28,8 @@ export interface TemplateRow {
   shared: boolean;
   /** The blueprint this template was made from. */
   sourceBlueprint: string | null;
+  /** The draft's brand (migration 0313); null is the organization itself. */
+  brandId: string | null;
   createdBy: string | null;
   createdAt: number;
   updatedAt: number;
@@ -59,6 +61,7 @@ export interface TemplateSql {
   blueprint: number;
   shared: number;
   source_blueprint: string | null;
+  brand_id: string | null;
   created_by: string | null;
   created_at: number;
   updated_at: number;
@@ -77,7 +80,7 @@ interface VersionSql {
 }
 
 export const TEMPLATE_COLUMNS =
-  'id, org_id, slug, name, description, origin, active_version, head_version, status, styles, blueprint, shared, source_blueprint, created_by, created_at, updated_at';
+  'id, org_id, slug, name, description, origin, active_version, head_version, status, styles, blueprint, shared, source_blueprint, brand_id, created_by, created_at, updated_at';
 
 export function templateRow(row: TemplateSql): TemplateRow {
   return {
@@ -94,6 +97,7 @@ export function templateRow(row: TemplateSql): TemplateRow {
     blueprint: row.blueprint === 1,
     shared: row.shared === 1,
     sourceBlueprint: row.source_blueprint,
+    brandId: row.brand_id,
     createdBy: row.created_by,
     createdAt: row.created_at,
     updatedAt: row.updated_at,

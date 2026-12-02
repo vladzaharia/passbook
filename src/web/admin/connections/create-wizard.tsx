@@ -22,6 +22,7 @@ import { PASSBOOK_STEPS, railSteps, type SecretOrigin } from './create-wizard-st
 import { useUploadDraft } from './files/use-upload-draft.ts';
 import { takeConnectionPrefill, wizardStart } from './import-handoff.ts';
 import { type Lifecycle, lifecycleError } from './lifecycle-fields.tsx';
+import { startOAuth } from './oauth-connect.tsx';
 import { useRestSample } from './rest/use-mapping-seed.ts';
 import { useRecipeSetup } from './setup-api.ts';
 import { holdSecret } from './setup-handoff.ts';
@@ -101,7 +102,8 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   const info = connector.data;
   const isUpload = info?.capabilities.upload === true;
   const { cfgErrors, secErrors, shownSecrets } = useWizardConfig(info, draft);
-  const isPush = type === 'webhook-push';
+  // A sender tile fixes a recipe on its connector: the generic webhook or a named one (`shopify`, `stripe`).
+  const isPush = type === 'webhook-push' || typeof draft.config.recipe === 'string';
   const mapped = fromRows(rows);
   const lifeError = lifecycleError(life);
   const sender = useWizardRecipe({ info, draft, setRows, setLife });
@@ -183,6 +185,19 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   useEffect(() => {
     if (!created) return;
     if (created.secret) holdSecret(created.id, created.secret);
+    if (info?.capabilities.auth === 'oauth2' && !created.secret && !isPush) {
+      // The vendor's sign-in follows; the connection's page offers Connect if it cannot start.
+      // A connector that also has a webhook shows its secret and two-sided setup first: leaving for the
+      // vendor would wipe the held secret.
+      void startOAuth(created.id).catch(() =>
+        navigate({
+          to: '/admin/connections/$connectionId',
+          params: { connectionId: created.id },
+          replace: true,
+        }),
+      );
+      return;
+    }
     if (isPush) {
       void navigate({
         to: '/admin/connections/$connectionId/setup',

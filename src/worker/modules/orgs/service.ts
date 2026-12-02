@@ -1,11 +1,6 @@
 import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
-import type {
-  CreateOrgSchema,
-  OrgBrandingSchema,
-  OrgDto,
-  UpdateOrgSchema,
-} from '../../../shared/contracts/orgs.ts';
+import type { CreateOrgSchema, OrgDto, UpdateOrgSchema } from '../../../shared/contracts/orgs.ts';
 import { PERSONAL_ORG_COPY } from '../../../shared/copy/personal-org.ts';
 import type { PlatformCaller } from '../../platform/actor.ts';
 import type { Actor } from '../../platform/context.ts';
@@ -20,7 +15,14 @@ import {
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, diffFields, recordAudit } from '../audit/service.ts';
+import {
+  guardOrgCreate,
+  guardReactivate,
+  STUB_PLAN,
+  withStubSlot,
+} from '../billing/linkage-guard.ts';
 import { closeOrg } from '../org-lifecycle/service.ts';
+import { keepImages } from './branding-keep.ts';
 import { markPassesStale } from './branding-stale.ts';
 import { toDto } from './org-dto.ts';
 import { requirePersonalOwner, requirePersonalStatusMove } from './personal-guard.ts';
@@ -28,6 +30,7 @@ import {
   countsFor,
   getOrgRow,
   identityUsableBy,
+  isBrandIdentity,
   listOrgRows,
   type OrgRow,
   slugTaken,
@@ -45,8 +48,6 @@ import { ownersOf, type Summary, summarize } from './service-summary.ts';
 
 export { toDto };
 
-type Branding = z.infer<typeof OrgBrandingSchema>;
-
 /** Adds the count of live passes a save will rebuild; absent when none. */
 export const withUpdates = (dto: OrgDto, passes: number | undefined): OrgDto =>
   passes === undefined ? dto : { ...dto, passesToUpdate: passes };
@@ -58,12 +59,18 @@ export async function requireOrg(ctx: ServiceContext, id: string): Promise<OrgRo
 }
 
 async function checkIdentity(ctx: ServiceContext, orgId: string | null, identityId: string | null) {
-  if (identityId && !(await identityUsableBy(ctx.env.DB, identityId, orgId)))
-    throw new NotFoundError(
-      'Default identity not found for this organization.',
-      'IDENTITY_NOT_FOUND',
-      [{ path: 'defaultIdentityId', message: 'Unknown identity.' }],
+  if (!identityId || (await identityUsableBy(ctx.env.DB, identityId, orgId))) return;
+  if (await isBrandIdentity(ctx.env.DB, identityId))
+    throw new ValidationError(
+      'A brand identity cannot be the organization default. Choose an organization identity.',
+      [{ path: 'defaultIdentityId', message: 'Belongs to a brand.' }],
+      'IDENTITY_BRAND_OWNED',
     );
+  throw new NotFoundError(
+    'Default identity not found for this organization.',
+    'IDENTITY_NOT_FOUND',
+    [{ path: 'defaultIdentityId', message: 'Unknown identity.' }],
+  );
 }
 
 async function checkSlug(ctx: ServiceContext, slug: string, exceptId?: string) {
@@ -151,16 +158,20 @@ export async function createOrg(
     kind: 'standard',
   };
   const preset = input.preset ?? 'standard';
-  const addMe = input.addMe ?? admin.userId !== null;
+  // A platform admin reaches every org through the platform role; a Stub org would take their one Stub slot.
+  const addMe = input.addMe ?? (admin.userId !== null && preset !== STUB_PLAN);
   const me = addMe && admin.userId ? await getPersonalUser(ctx.env.DB, admin.userId) : null;
+  await guardOrgCreate(ctx, preset, me?.status === 'active' ? me.id : null);
   if (me?.status === 'active')
-    await insertOrgWithCreator(ctx, row, admin, preset, {
-      userId: me.id,
-      email: me.primary_email,
-      invitationId: ctx.ids.id(),
-      membershipId: ctx.ids.id(),
-      tokenHash: await sha256Hex(ctx.ids.token(32)),
-    });
+    await withStubSlot(async () =>
+      insertOrgWithCreator(ctx, row, admin, preset, {
+        userId: me.id,
+        email: me.primary_email,
+        invitationId: ctx.ids.id(),
+        membershipId: ctx.ids.id(),
+        tokenHash: await sha256Hex(ctx.ids.token(32)),
+      }),
+    );
   else await insertOrgAsAdmin(ctx, row, admin, preset);
   await recordAudit(ctx, {
     ...auditActor(actor),
@@ -249,19 +260,6 @@ export async function updateOrg(
 const statusAction = (status: 'active' | 'suspended') =>
   status === 'suspended' ? 'org.suspend' : 'org.reactivate';
 
-/** Images are set only by the upload endpoint, so an update keeps the stored ones. */
-function keepImages(next: Branding, stored: string): string {
-  const { logo: _logo, icon: _icon, web: _web, mark: _mark, ...rest } = next;
-  const prev = JSON.parse(stored) as Branding;
-  return JSON.stringify({
-    ...rest,
-    ...(prev.logo ? { logo: prev.logo } : {}),
-    ...(prev.icon ? { icon: prev.icon } : {}),
-    ...(prev.web ? { web: prev.web } : {}),
-    ...(prev.mark ? { mark: prev.mark } : {}),
-  });
-}
-
 /** Suspend: passes stop updating and the org's API keys stop working. */
 export async function setOrgStatus(
   ctx: ServiceContext,
@@ -297,7 +295,10 @@ export async function setOrgStatus(
       await recordAudit(ctx, entry);
     return toDto(before);
   }
-  const saved = (await moveOrgStatusAsAdmin(ctx, id, before.status, status, admin, entry))
+  if (status === 'active') await guardReactivate(ctx, id);
+  const saved = (await withStubSlot(() =>
+    moveOrgStatusAsAdmin(ctx, id, before.status, status, admin, entry),
+  ))
     ? await getOrgRow(ctx.env.DB, id)
     : null;
   if (!saved) {
