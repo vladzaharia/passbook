@@ -119,7 +119,26 @@ describe('the invitation page', () => {
       token: SECRET,
       turnstileToken: 'ok',
     });
-    expect(screen.getByRole('link', { name: copy.signIn })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: copy.signIn })).toBeInTheDocument();
+  });
+
+  it('confirms a platform invitation before signing in, then goes to sign-in when the server asks', async () => {
+    open(`p_${'c'.repeat(43)}`);
+    const confirm = vi.fn(() => problem(401, 'IDP_SIGN_IN_REQUIRED', 'Sign in with Polaris ID.'));
+    vi.spyOn(window, 'open').mockReturnValue({ location: { href: '' } } as unknown as Window);
+    await renderApp('/invite', {
+      session: 'anon',
+      handlers: {
+        ...previewed(preview({ kind: 'platform', orgName: null, roles: [], developer: true })),
+        '/api/v1/invitations/setup': () =>
+          json({ setupUrl: 'https://id.test/st/abc', expiresAt: 1 }),
+        '/api/v1/invitations/confirm': confirm,
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: copy.create }));
+    await userEvent.click(await screen.findByRole('button', { name: copy.signIn }));
+    await waitFor(() => expect(goTo).toHaveBeenCalledWith('/auth/oidc/start?next=%2Finvite'));
+    expect(confirm).toHaveBeenCalledTimes(1);
   });
 
   it('claims the existing account and goes on to sign in; an address with none says so', async () => {

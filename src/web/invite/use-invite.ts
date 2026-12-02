@@ -4,6 +4,7 @@ import {
   type InvitationAccept,
   InvitationAcceptSchema,
   InvitationClaimSchema,
+  InvitationConfirmSchema,
   type InvitationPreview,
   InvitationPreviewSchema,
   InvitationSetupSchema,
@@ -21,6 +22,7 @@ const BASE = '/api/v1/invitations';
 /** Back to this page after Polaris ID: the secret waits in this tab's session storage. */
 export const SIGN_IN_HREF = `/auth/oidc/start?next=${encodeURIComponent(INVITE_PATH)}`;
 const DEVELOPERS_HREF = `/auth/oidc/start?next=${encodeURIComponent('/developers')}`;
+const ADMIN_HREF = `/auth/oidc/start?next=${encodeURIComponent('/admin')}`;
 
 /**
  * The secret rides in the URL fragment, which no server, log or Referer ever sees. It is read once, kept in this tab's
@@ -99,7 +101,7 @@ export function useInvite() {
       const result = await api.post(`${BASE}/accept`, InvitationAcceptSchema, { token: secret });
       forget();
       if (result.outcome === 'refresh') {
-        goTo(DEVELOPERS_HREF);
+        goTo(data?.developer ? DEVELOPERS_HREF : ADMIN_HREF);
         return;
       }
       setAccepted(result);
@@ -109,7 +111,7 @@ export function useInvite() {
       setPhase('idle');
       fail(cause);
     }
-  }, [secret, fail]);
+  }, [secret, fail, data]);
 
   /** A Turnstile token for the call: the one ready, or the next within a few seconds. */
   const token = useCallback(async () => {
@@ -159,6 +161,27 @@ export function useInvite() {
     }
   }, [secret, token, fail]);
 
+  /** After the Polaris ID is made: a platform link enrols nobody at signup, so the server confirms the address and grants the roles first. */
+  const afterSetup = useCallback(async () => {
+    if (data?.kind !== 'platform') {
+      goTo(SIGN_IN_HREF);
+      return;
+    }
+    setError('');
+    setWorking('have');
+    try {
+      await api.post(`${BASE}/confirm`, InvitationConfirmSchema, { token: secret });
+      forget();
+      setAccepted({ outcome: 'joined', kind: 'platform', orgName: null, membership: null });
+      setPhase('joined');
+    } catch (cause) {
+      fail(cause);
+      if (cause instanceof ApiError && cause.code === 'IDP_SIGN_IN_REQUIRED') goTo(SIGN_IN_HREF);
+    } finally {
+      setWorking(null);
+    }
+  }, [data, secret, fail]);
+
   let view: InviteView;
   if (secret === '' || invalid || preview.isError) view = { kind: 'invalid' };
   else if (!data || sessionPending)
@@ -182,6 +205,7 @@ export function useInvite() {
     accept,
     create,
     have,
+    afterSetup,
     widget: {
       resetKey: challenge.resetKey,
       onToken: challenge.onToken,

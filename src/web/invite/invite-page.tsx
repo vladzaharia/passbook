@@ -94,8 +94,8 @@ function Body({ invite }: { invite: ReturnType<typeof useInvite> }) {
           <p role="status" className="text-sm text-fg-muted">
             {copy.afterSetup}
           </p>
-          <Button asChild>
-            <a href={SIGN_IN_HREF}>{copy.signIn}</a>
+          <Button disabled={invite.working !== null} onClick={() => void invite.afterSetup()}>
+            {copy.signIn}
           </Button>
         </>
       ) : (
