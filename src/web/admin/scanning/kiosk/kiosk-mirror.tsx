@@ -21,7 +21,10 @@ export function KioskMirror({
     <Card data-testid="kiosk-mirror">
       <CardHeader title="Now" />
       <CardBody>
-        <div className="kiosk-screen flex items-center gap-4 rounded-xl px-4 py-3" data-live={live}>
+        <div
+          className={`kiosk-screen flex items-center gap-4 rounded-xl px-4 py-3 ${live ? '' : 'bg-surface-sunken text-fg-muted'}`}
+          data-live={live}
+        >
           <span aria-hidden className="shrink-0">
             <WalletArt state="login" size="sm" mood={look.mood} still />
           </span>
