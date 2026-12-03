@@ -117,7 +117,7 @@
         "x-pattern-message": "Enter a number with country code, like +14155550100.",
         "x-label": "Lost card phone",
         "x-group": "Links",
-        "x-order": 901,
+        "x-order": 903,
         "maxLength": 16
       }
     }
