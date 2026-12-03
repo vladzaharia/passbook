@@ -21,13 +21,14 @@ import {
   nextReissue,
   type VoidStep,
 } from './repo-statement-fix.ts';
-import { adjustmentsOf, creditsHeldBy } from './repo-statement-input.ts';
+import { adjustmentsOf, creditsHeldBy, creditsRemaining } from './repo-statement-input.ts';
 import type { StatementCovers } from './repo-statement-lines.ts';
 import type { NewStatement } from './repo-statement-write.ts';
 import { type StatementRow, statementLines } from './repo-statements.ts';
 import { statementDetail } from './service-statement-reads.ts';
 import { seenStatement } from './service-statement-review.ts';
 import { rateInputs } from './service-statements.ts';
+import { refitCredits } from './statement-copy-credits.ts';
 
 const REFUSALS = {
   STATEMENT_PAID: 'A paid statement cannot be changed. Refund it instead.',
@@ -149,6 +150,7 @@ const lineOf = (l: StatementLineDto): StatementLine => {
 async function copyOf(
   ctx: ServiceContext,
   row: StatementRow,
+  held: ReadonlyMap<string, number>,
   base: Pick<NewStatement, 'id' | 'reissue' | 'now'>,
 ): Promise<NewStatement> {
   const stored = await statementLines(
@@ -162,13 +164,22 @@ async function copyOf(
     return l ? [l.coversStartMs, l.coversEndMs] : [row.period_start_ms, row.period_end_ms];
   };
   const covers: StatementCovers = { arrears: span('arrears'), advance: span('advance') };
-  const result: StatementResult = {
+  const asWritten: StatementResult = {
     lines: stored.map(lineOf),
     subtotalMinor: row.subtotal_minor,
     creditsMinor: row.credits_minor,
     total: row.total_minor,
     evidence: JSON.parse(row.evidence_json) as RateEvidence,
   };
+  // The credits as they are now, not as they were rated: one may be revoked or spent elsewhere since.
+  const ids = [
+    ...new Set(stored.flatMap((l) => (l.source?.kind === 'credit' ? [l.source.id] : []))),
+  ];
+  const now = await creditsRemaining(ctx.env.DB, row.org_id, ids);
+  const result = refitCredits(
+    asWritten,
+    new Map(ids.map((id) => [id, (now.get(id) ?? 0) + (now.has(id) ? (held.get(id) ?? 0) : 0)])),
+  );
   return {
     ...base,
     kind: row.kind,
@@ -243,7 +254,9 @@ export async function reissueStatement(
     now,
   };
   const replacement =
-    row.kind === 'period' ? await ratedAgain(ctx, row, held, base) : await copyOf(ctx, row, base);
+    row.kind === 'period'
+      ? await ratedAgain(ctx, row, held, base)
+      : await copyOf(ctx, row, held, base);
   await commitReissue(
     ctx,
     admin,

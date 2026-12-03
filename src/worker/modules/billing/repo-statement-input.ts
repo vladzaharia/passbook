@@ -96,6 +96,25 @@ export const creditsHeldBy = async (
     ).map((r) => [r.id, r.held]),
   );
 
+/** The balance of each unrevoked credit among `ids`, as it stands now. */
+export const creditsRemaining = async (
+  db: D1Database,
+  orgId: string,
+  ids: readonly string[],
+): Promise<Map<string, number>> =>
+  ids.length === 0
+    ? new Map()
+    : new Map(
+        (
+          await all<{ id: string; remaining_minor: number }>(
+            db,
+            `SELECT id, remaining_minor FROM billing_credits
+             WHERE org_id = ? AND revoked_at IS NULL AND id IN (${ids.map(() => '?').join(',')})`,
+            [orgId, ...ids],
+          )
+        ).map((r) => [r.id, r.remaining_minor]),
+      );
+
 export interface OpenCredits {
   credits: Credit[];
   /** What each credit has left in the table now, the amount a reservation compares and sets (M1). */
