@@ -190,17 +190,19 @@ exports[`samsung compiler over every starter and baked template > starter-access
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#1d3aba",
+      "bgImage": "https://img.example/artwork@3x.png",
       "endDate": "1893456000000",
       "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Plan: 24/7 Member
+Sam Ortiz
 Valid until: Jan 1, 2030
 Member: MEMBER-0001
 Hours: Any time, every day.
 Terms: Show this card at the door. It's for you only.
 Your plan is now 24/7 Member.",
       "providerName": "PassBook",
-      "title": "Alex Morgan",
+      "title": "Sam Ortiz",
     },
     "language": "en",
     "state": "ACTIVE",
@@ -212,7 +214,14 @@ Your plan is now 24/7 Member.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.until",
+    "field.header | text | headerFields.plan-poster",
+    "field.additionalInfo | text | additionalInfoFields.member-poster",
+    "field.footer | text | footerFields.until-poster",
+    "field.back | text | backFields.hours-poster",
+    "field.back | text | backFields.terms-poster",
+    "messaging.notify | difference | headerFields.plan-poster",
     "field.header | text | headerFields.plan",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.until",
     "field.auxiliary | text | auxiliaryFields.member",
     "field.back | text | backFields.hours",
@@ -399,10 +408,12 @@ exports[`samsung compiler over every starter and baked template > starter-creden
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#5c3a20",
+      "bgImage": "https://img.example/artwork@3x.png",
       "endDate": "1836691200000",
       "fontColor": "#faf0de",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Status: Active
+CPR / AED Provider
 Holder: Ana Rivera
 Valid until: Mar 15, 2028
 Number: 77310
@@ -422,7 +433,15 @@ Your credential is now Active.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.holder",
+    "field.header | text | headerFields.status-poster",
+    "field.additionalInfo | text | additionalInfoFields.holder-poster",
+    "field.additionalInfo | text | additionalInfoFields.number-poster",
+    "field.additionalInfo | text | additionalInfoFields.issued-poster",
+    "field.footer | text | footerFields.until-poster",
+    "field.back | text | backFields.terms-poster",
+    "messaging.notify | difference | headerFields.status-poster",
     "field.header | text | headerFields.status",
+    "field.primary | text | primaryFields.credential-poster",
     "field.secondary | text | secondaryFields.holder",
     "field.secondary | text | secondaryFields.until",
     "field.auxiliary | text | auxiliaryFields.number",
@@ -449,9 +468,11 @@ exports[`samsung compiler over every starter and baked template > starter-day-pa
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#03528e",
+      "bgImage": "https://img.example/artwork@3x.png",
       "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Pass: Day pass
+Sam Reed
 Pass ID: DAY-0001
 Hours: Until midnight on the day of the first visit.
 Terms: Good for one day, any number of entries. It's for you only.",
@@ -467,7 +488,12 @@ Terms: Good for one day, any number of entries. It's for you only.",
     "type | omitted | ",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
+    "field.header | text | headerFields.plan-poster",
+    "field.footer | text | footerFields.member-poster",
+    "field.back | text | backFields.hours-poster",
+    "field.back | text | backFields.terms-poster",
     "field.header | text | headerFields.plan",
+    "field.primary | text | primaryFields.holder-poster",
     "field.auxiliary | text | auxiliaryFields.member",
     "field.back | text | backFields.hours",
     "field.back | text | backFields.terms",
@@ -564,10 +590,12 @@ exports[`samsung compiler over every starter and baked template > starter-generi
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#17346e",
+      "bgImage": "https://img.example/artwork@3x.png",
       "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Tier: Plus
 Status: Active
+Alex Morgan
 Since: Jan 1, 2026
 Guests left: 4
 Terms: Present the barcode when asked.
@@ -586,8 +614,16 @@ Your status is now Active.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.since",
+    "field.header | text | headerFields.tier-poster",
+    "field.additionalInfo | text | additionalInfoFields.status-poster",
+    "field.additionalInfo | text | additionalInfoFields.guests-poster",
+    "field.footer | text | footerFields.since-poster",
+    "field.back | text | backFields.terms-poster",
+    "messaging.notify | difference | headerFields.tier-poster",
+    "messaging.notify | difference | additionalInfoFields.status-poster",
     "field.header | text | headerFields.tier",
     "field.header | text | headerFields.status",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.since",
     "field.auxiliary | text | auxiliaryFields.guests",
     "field.back | text | backFields.terms",
@@ -613,11 +649,13 @@ exports[`samsung compiler over every starter and baked template > starter-guest-
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#b54000",
+      "bgImage": "https://img.example/artwork@3x.png",
       "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Pass: Guest
+Jordan Lee
 Pass ID: GUEST-0001
-Guest of: Alex Morgan
+Guest of: Robin Hale
 Terms: Good for one visit. It's for you only.",
       "providerName": "PassBook",
       "title": "Jordan Lee",
@@ -631,7 +669,12 @@ Terms: Good for one visit. It's for you only.",
     "type | omitted | ",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
+    "field.header | text | headerFields.plan-poster",
+    "field.footer | text | footerFields.member-poster",
+    "field.back | text | backFields.guestOf-poster",
+    "field.back | text | backFields.terms-poster",
     "field.header | text | headerFields.plan",
+    "field.primary | text | primaryFields.holder-poster",
     "field.auxiliary | text | auxiliaryFields.member",
     "field.back | text | backFields.guestOf",
     "field.back | text | backFields.terms",
@@ -655,10 +698,12 @@ exports[`samsung compiler over every starter and baked template > starter-hotel-
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#3a2040",
+      "bgImage": "https://img.example/artwork@3x.png",
       "endDate": "1921518000000",
       "fontColor": "#faf3e6",
       "logoImage": "https://img.example/logo@3x.png",
-      "noticeDesc": "Check-in: Nov 18, 2030
+      "noticeDesc": "Ana Rivera
+Check-in: Nov 18, 2030
 Check-out: Nov 21, 2030
 Breakfast: Included
 Plate: 7ABC123
@@ -679,6 +724,14 @@ Terms: This pass does not open your room. Show it at breakfast, the spa and the 
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.in",
+    "field.additionalInfo | text | additionalInfoFields.out-poster",
+    "field.additionalInfo | text | additionalInfoFields.breakfast-poster",
+    "field.additionalInfo | text | additionalInfoFields.plate-poster",
+    "field.footer | text | footerFields.in-poster",
+    "field.back | text | backFields.wifi-poster",
+    "field.back | text | backFields.wifiPass-poster",
+    "field.back | text | backFields.terms-poster",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.in",
     "field.secondary | text | secondaryFields.out",
     "field.auxiliary | text | auxiliaryFields.breakfast",
@@ -701,19 +754,22 @@ exports[`samsung compiler over every starter and baked template > starter-id-car
       "appLinkData": "https://org.example",
       "appLinkLogo": "https://img.example/org-logo.png",
       "appLinkName": "Example Org",
-      "barcode.ptFormat": "BARCODESERIAL",
-      "barcode.ptSubFormat": "CODE_39",
-      "barcode.serialType": "BARCODE",
-      "barcode.value": "290014",
-      "bgColor": "#f4f4f0",
+      "barcode.ptFormat": "QRCODE",
+      "barcode.ptSubFormat": "QR_CODE",
+      "barcode.serialType": "QRCODE",
+      "barcode.value": "SNAPSHOT-SCAN-CODE",
+      "bgColor": "#141416",
+      "bgImage": "https://img.example/artwork@3x.png",
       "endDate": "1914364800000",
-      "fontColor": "#141416",
+      "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Role: Student
+Maya Chen
 Number: 290014
 Year: Year 9
 Valid until: Aug 31, 2030
-Terms: Carry this card. It is yours only.",
+Terms: Carry this card. It is yours only.
+Lost card: Report it to the issuer at once so it can be cancelled.",
       "providerName": "PassBook",
       "title": "Maya Chen",
     },
@@ -725,12 +781,21 @@ Terms: Carry this card. It is yours only.",
   "items": [
     "type | omitted | ",
     "colors.label | difference | ",
+    "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.number",
+    "field.header | text | headerFields.role-poster",
+    "field.additionalInfo | text | additionalInfoFields.number-poster",
+    "field.additionalInfo | text | additionalInfoFields.unit-poster",
+    "field.footer | text | footerFields.until-poster",
+    "field.back | text | backFields.terms-poster",
+    "field.back | text | backFields.lost-poster",
     "field.header | text | headerFields.role",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.number",
     "field.secondary | text | secondaryFields.unit",
     "field.auxiliary | text | auxiliaryFields.until",
     "field.back | text | backFields.terms",
+    "field.back | text | backFields.lost",
     "image.thumbnail | omitted | thumbnail",
     "sharing | omitted | ",
     "messaging.notify | difference | ",
@@ -751,17 +816,19 @@ exports[`samsung compiler over every starter and baked template > starter-monthl
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#1d3aba",
+      "bgImage": "https://img.example/artwork@3x.png",
       "endDate": "1893456000000",
       "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Pass: Monthly
+Kim Nakamura
 Paid through: Jan 1, 2030
 Member: MEMBER-0001
 Guests left: 2
 Hours: Any time, every day.
 Terms: Show this pass at the door. It's for you only.",
       "providerName": "PassBook",
-      "title": "Alex Morgan",
+      "title": "Kim Nakamura",
     },
     "language": "en",
     "state": "ACTIVE",
@@ -773,7 +840,14 @@ Terms: Show this pass at the door. It's for you only.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.until",
+    "field.header | text | headerFields.plan-poster",
+    "field.additionalInfo | text | additionalInfoFields.member-poster",
+    "field.additionalInfo | text | additionalInfoFields.guests-poster",
+    "field.footer | text | footerFields.until-poster",
+    "field.back | text | backFields.hours-poster",
+    "field.back | text | backFields.terms-poster",
     "field.header | text | headerFields.plan",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.until",
     "field.auxiliary | text | auxiliaryFields.member",
     "field.auxiliary | text | auxiliaryFields.guests",
@@ -919,10 +993,12 @@ exports[`samsung compiler over every starter and baked template > starter-permit
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#aa1c2c",
+      "bgImage": "https://img.example/artwork@3x.png",
       "endDate": "1924905600000",
       "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Zone: Zone C
+AB12 CDE
 Valid to: Dec 31, 2030
 Type: Monthly
 Bay: 14
@@ -943,7 +1019,16 @@ Your permit is now Active.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.until",
+    "field.header | text | headerFields.zone-poster",
+    "field.additionalInfo | text | additionalInfoFields.type-poster",
+    "field.additionalInfo | text | additionalInfoFields.bay-poster",
+    "field.additionalInfo | text | additionalInfoFields.holder-poster",
+    "field.footer | text | footerFields.until-poster",
+    "field.back | text | backFields.status-poster",
+    "field.back | text | backFields.terms-poster",
+    "messaging.notify | difference | backFields.status-poster",
     "field.header | text | headerFields.zone",
+    "field.primary | text | primaryFields.plate-poster",
     "field.secondary | text | secondaryFields.until",
     "field.secondary | text | secondaryFields.type",
     "field.auxiliary | text | auxiliaryFields.bay",
@@ -1072,13 +1157,15 @@ exports[`samsung compiler over every starter and baked template > starter-staff-
       "barcode.ptSubFormat": "QR_CODE",
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
-      "bgColor": "#e2e8ee",
-      "fontColor": "#14181c",
+      "bgColor": "#182028",
+      "bgImage": "https://img.example/artwork@3x.png",
+      "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Type: Staff
+Priya Shah
 Team: Platform
 Employee: E-1042
-Terms: For entry checks and attendance. It does not open doors.",
+Terms: For entry checks and attendance.",
       "providerName": "PassBook",
       "title": "Priya Shah",
     },
@@ -1092,7 +1179,12 @@ Terms: For entry checks and attendance. It does not open doors.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.team",
+    "field.header | text | headerFields.plan-poster",
+    "field.additionalInfo | text | additionalInfoFields.member-poster",
+    "field.footer | text | footerFields.team-poster",
+    "field.back | text | backFields.terms-poster",
     "field.header | text | headerFields.plan",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.team",
     "field.auxiliary | text | auxiliaryFields.member",
     "field.back | text | backFields.terms",
@@ -1322,11 +1414,13 @@ exports[`samsung compiler over every starter and baked template > starter-visito
       "barcode.ptSubFormat": "QR_CODE",
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
-      "bgColor": "#facc15",
+      "bgColor": "#2a1c06",
+      "bgImage": "https://img.example/artwork@3x.png",
       "endDate": "1921280400000",
-      "fontColor": "#281a08",
+      "fontColor": "#fff6d6",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Arrives: 9:30 AM
+Leo Brandt
 Host: Priya Shah
 Go to: Floor 3, Oslo
 Until: 5:00 PM
@@ -1345,7 +1439,14 @@ Terms: Good for one day. Wear it where staff can see it.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.host",
+    "field.header | text | headerFields.arrives-poster",
+    "field.additionalInfo | text | additionalInfoFields.host-poster",
+    "field.additionalInfo | text | additionalInfoFields.where-poster",
+    "field.additionalInfo | text | additionalInfoFields.company-poster",
+    "field.footer | text | footerFields.until-poster",
+    "field.back | text | backFields.terms-poster",
     "field.header | text | headerFields.arrives",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.host",
     "field.secondary | text | secondaryFields.where",
     "field.auxiliary | text | auxiliaryFields.until",

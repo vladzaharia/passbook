@@ -248,6 +248,15 @@ export const RotateApiKeySchema = z.object({
 export const ReplayedApiKeySchema = ApiKeySchema;
 /** The mint's answer: `secret` is absent on a replay. One object, so the 201 keeps the fields clients already read. */
 export const MintedApiKeySchema = ApiKeySchema.extend({ secret: z.string().optional() });
+/** A Zapier connection's bound key in the caller's mode: never the secret. */
+export const ZapierKeySchema = ApiKeySchema.pick({
+  id: true,
+  prefix: true,
+  secretPrefix: true,
+  mode: true,
+  createdAt: true,
+  lastUsedAt: true,
+});
 export const RotatedApiKeySchema = z.object({
   key: z.union([CreatedApiKeySchema, ReplayedApiKeySchema]),
   previous: ApiKeySchema,

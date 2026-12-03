@@ -25,6 +25,9 @@ export interface Variant {
   keyword?: Record<string, unknown>;
   /** A `paper` block for the manifest. */
   paper?: Record<string, unknown>;
+  /** Blueprint-only identity in `display`. */
+  family?: { id: string; label: string };
+  variant?: string;
 }
 
 export interface UpdateRow {
@@ -84,7 +87,12 @@ function files(slug: string, v: Variant) {
     },
     sample: { name: 'Alex', tier: 'Gold' },
     bindings: [{ to: { field: 'name' }, value: '{{name}}' }],
-    display: { title: '{{name}}', icon: 'stamp' },
+    display: {
+      title: '{{name}}',
+      icon: 'stamp',
+      ...(v.family ? { family: v.family } : {}),
+      ...(v.variant ? { variant: v.variant } : {}),
+    },
     ...(v.paper ? { paper: v.paper } : {}),
   };
   const pass = passJson({

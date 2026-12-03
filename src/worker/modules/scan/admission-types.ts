@@ -45,3 +45,11 @@ export interface PresenceRow {
   changed_at?: number | null;
   via?: string | null;
 }
+
+/** The entry history and presence of a pass, read before `planAdmission` asks for them. */
+export interface AdmissionPreread {
+  /** The event the reads were keyed on; the admission uses them only for that event. */
+  eventId: string | null;
+  history: Omit<AdmissionHistory, 'today_at'> | null;
+  presence: PresenceRow | null;
+}

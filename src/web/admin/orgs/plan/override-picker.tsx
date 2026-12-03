@@ -1,6 +1,7 @@
 import { Plus, Search } from 'lucide-react';
 import { type KeyboardEvent, useEffect, useId, useState } from 'react';
 import type { EntitlementKey } from '@/shared/contracts/entitlements.ts';
+import { optionLines } from '@/shared/entitlement-options.ts';
 import {
   type InclusionItem,
   isChanged,
@@ -30,6 +31,11 @@ interface Option {
   area: string;
   item: InclusionItem | undefined;
 }
+
+const searchText = (o: Option): string =>
+  [labelOf(o.key), o.area, o.key, ...(optionLines(o.key) ?? []).map((l) => l.label)]
+    .join(' ')
+    .toLowerCase();
 
 /**
  * Search over every feature, grouped by area. Each option shows its current value and a source
@@ -61,7 +67,7 @@ export function OverridePicker({
       options: g.keys
         .filter((key) => byKey.has(key))
         .map((key): Option => ({ key, area: g.title, item: byKey.get(key) }))
-        .filter((o) => !q || `${labelOf(o.key)} ${o.area} ${o.key}`.toLowerCase().includes(q)),
+        .filter((o) => !q || searchText(o).includes(q)),
     }))
     .filter((g) => g.options.length > 0);
   const flat = groups.flatMap((g) => g.options);

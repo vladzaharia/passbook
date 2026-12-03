@@ -13,7 +13,7 @@ import { ScanEffectStop } from './effects-value.ts';
 import type { ScanActor } from './guard.ts';
 import type * as gates from './repo-gates.ts';
 import type { Candidate } from './repo-lookup.ts';
-import { effectiveReleaseCheck } from './repo-scan-checks.ts';
+import { effectiveReleaseCheck, type SpecHold } from './repo-scan-checks.ts';
 import type { ScanEventRow } from './repo-scope.ts';
 import { noOtherStandingScan } from './repo-term-stamp.ts';
 import type { Found } from './resolve.ts';
@@ -29,6 +29,7 @@ interface TermStamp {
   claim: gates.GateClaim;
   originalCandidate: Candidate | null;
   approver: ScanApprover | null;
+  specHold?: SpecHold;
 }
 
 const filled = (v: unknown) => typeof v === 'string' && v !== '';
@@ -97,7 +98,11 @@ export async function stampTermStart(i: TermStamp): Promise<void> {
             credentialRefs: claim.credentialTombstoneRefs,
             checks: [
               ...passChecks,
-              effectiveReleaseCheck(found.pass.id, found.liveCandidate?.templateSnapshot?.raw),
+              effectiveReleaseCheck(
+                found.pass.id,
+                found.liveCandidate?.templateSnapshot?.raw,
+                i.specHold,
+              ),
             ],
             tables: [...SCAN_COMMIT_TABLES, 'passes'],
             codes: {

@@ -92,10 +92,19 @@ export async function setupWalletOfferKit(
     db?: D1Database;
     /** The accounts are real enrolments (an org credential, checked and verified, On) instead of legacy envelopes. */
     enrolled?: boolean;
+    /** Skip setupKit's own live and test releases when the caller approves the one it needs. */
+    approvedReleases?: boolean;
   } = {},
 ) {
   const kit =
-    options.source?.kit ?? (await setupKit({ db: options.db, template: makeProviderTestTemplate }));
+    options.source?.kit ??
+    (await setupKit({
+      db: options.db,
+      template: makeProviderTestTemplate,
+      ...(options.approvedReleases === undefined
+        ? {}
+        : { approvedReleases: options.approvedReleases }),
+    }));
   if (!options.source) kit.env.KEK_V1 = btoa(String.fromCharCode(...new Uint8Array(32).fill(7)));
   const apple = options.source?.apple ?? (await approveAppleRelease(kit));
   const pass = options.source?.pass ?? (await kit.pass({ holderEmail: options.holderEmail }));

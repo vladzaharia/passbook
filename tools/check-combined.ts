@@ -53,6 +53,11 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
     ],
   },
   {
+    reason:
+      'Every outlet of a pass link, file or wallet save is listed against the linked-badge guard',
+    paths: ['src/worker/modules/passes/linked-inventory.test.ts'],
+  },
+  {
     reason: 'Developer docs snippets, guides and the reference sandbox cover every operation',
     paths: ['test/developers/*.test.ts', 'tools/gen-reference-examples.test.ts'],
   },

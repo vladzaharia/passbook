@@ -2,7 +2,7 @@ import type { CheckInPolicy, CheckInState } from '../../../shared/contracts/chec
 import type { ScanReason } from '../../../shared/contracts/scan.ts';
 import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import type { AdmissionPlan } from './admission-types.ts';
+import type { AdmissionPlan, AdmissionPreread } from './admission-types.ts';
 import { localDayStart } from './counts.ts';
 import type { ScanActor } from './guard.ts';
 import { type FoundOccupancy, planEventOccupancy } from './occupancy/admission.ts';
@@ -64,6 +64,13 @@ export function policyAction(action: ResolvedScanAction, rules: CheckInPolicy): 
   };
 }
 
+/** The events an admission names: the scanner's, then the pass's and the scanner's rules'. */
+export function admissionEventIds(actor: ScanActor, found: Found): string[] {
+  return [actor.event?.id, passRulesOf(found).eventId, actor.settings.checkIn?.eventId].filter(
+    (id): id is string => !!id,
+  );
+}
+
 export async function planAdmission(
   ctx: ServiceContext,
   actor: ScanActor,
@@ -72,6 +79,7 @@ export async function planAdmission(
   extraReads?: {
     stmts: D1PreparedStatement[];
     finish(results: readonly D1Result[]): Promise<void>;
+    admission?: AdmissionPreread;
   },
 ): Promise<{
   plan: AdmissionPlan;
@@ -101,9 +109,7 @@ export async function planAdmission(
             : action?.repeat === 'daily'
               ? 'daily'
               : 'unlimited';
-  const eventIds = [actor.event?.id, ...rules.map((p) => p.eventId)].filter(
-    (id): id is string => !!id,
-  );
+  const eventIds = admissionEventIds(actor, found);
   const eventId = eventIds[0] ?? null;
   const knownEvent = actor.event?.id === eventId ? actor.event : null;
   const now = ctx.clock.now();
@@ -119,6 +125,8 @@ export async function planAdmission(
     eventId,
     knownEvent,
     extraReads?.stmts,
+    // Only for the event it was read for: any other is read as always.
+    extraReads?.admission?.eventId === eventId ? extraReads.admission : undefined,
   );
   const day = localDayStart(now, event?.timeZone ?? actor.timeZone);
   const scope = event ? `event:${event.id}` : '';

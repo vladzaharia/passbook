@@ -32,7 +32,6 @@ const COMMON: Record<string, number> = {
 const TIES: Record<string, number[]> = {
   ADDON_NOT_FOUND: [404, 422],
   ADDON_REQUIRED: [409, 422],
-  BADGE_NOT_ACCEPTED: [403, 409],
   EMAIL_TAKEN: [403, 409],
   OPERATION_NOT_RETRYABLE: [404, 409],
   SCANNER_REVOKED: [401, 409],
@@ -114,7 +113,8 @@ describe('error catalog coverage', () => {
     const missing = new Set<string>();
     for (const { path, src } of sources(WORKER)) {
       if (NOT_HTTP.some((part) => path.includes(part))) continue;
-      for (const call of src.matchAll(/(?:\bsuper|new \w+Error)\(([^;]*?)\);/g))
+      // A ConnectorError carries a connector reason (NO_KEY, RATE_LIMITED), never an API code, wherever it is raised.
+      for (const call of src.matchAll(/(?:\bsuper|new (?!Connector)\w+Error)\(([^;]*?)\);/g))
         for (const lit of (call[1] ?? '').matchAll(/'([A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+)'/g)) {
           const code = lit[1] ?? '';
           if (!catalog.has(code) && !isInternalCode(code)) missing.add(code);

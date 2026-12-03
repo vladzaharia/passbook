@@ -4,6 +4,7 @@ import {
   DATA_REQUEST_DUE_DAYS,
   type MyDataRequestSchema,
 } from '../../../shared/contracts/data-requests.ts';
+import { DEFAULT_TIME_ZONE } from '../../../shared/time-zone.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
@@ -20,6 +21,7 @@ import {
   withdrawHolderRequest,
 } from './repo-holder.ts';
 import { lostRace } from './repo-overlap.ts';
+import { EXPORT_TTL_MS } from './export.ts';
 import { passRefs, subjectKeyOf } from './service.ts';
 
 type My = z.infer<typeof MyDataRequestSchema>;
@@ -30,7 +32,14 @@ export const ERASE_GRACE_MS = 15 * 60_000;
 const duplicate = () =>
   new ConflictError('You already have this request open.', 'DATA_REQUEST_DUPLICATE');
 
-const toMine = (r: MineRow, now: number): My => ({
+/** The export is served only inside its week, whether or not the cleanup sweep has run yet. */
+const exportLive = (r: MineRow, now: number) =>
+  r.state === 'done' &&
+  r.export_key !== null &&
+  r.closed_at !== null &&
+  r.closed_at + EXPORT_TTL_MS > now;
+
+const toMine = (r: MineRow, now: number, timeZone: string): My => ({
   id: r.id,
   orgId: r.org_id,
   orgName: r.org_name,
@@ -39,8 +48,9 @@ const toMine = (r: MineRow, now: number): My => ({
   createdAt: r.created_at,
   dueAt: r.due_at,
   closedAt: r.closed_at,
-  exportReady: r.state === 'done' && r.export_key !== null,
+  exportReady: exportLive(r, now),
   startsAt: graceEnd(r, now),
+  timeZone,
 });
 
 /** Every org the holder has a pass in, voided ones included: the orgs they can file with. */
@@ -48,9 +58,17 @@ export async function myDataRequestOrgs(ctx: ServiceContext, userId: string) {
   return { items: await listMyOrgs(ctx.env.DB, userId) };
 }
 
+async function zoneOf(ctx: ServiceContext, orgId: string): Promise<string> {
+  return String((await getOrgSettings(ctx, orgId))['org.timeZone'] ?? DEFAULT_TIME_ZONE);
+}
+
 export async function myDataRequests(ctx: ServiceContext, userId: string) {
   const now = ctx.clock.now();
-  return { items: (await listMine(ctx.env.DB, userId)).map((r) => toMine(r, now)) };
+  const rows = await listMine(ctx.env.DB, userId);
+  const zones = new Map<string, string>();
+  for (const orgId of new Set(rows.map((r) => r.org_id)))
+    zones.set(orgId, await zoneOf(ctx, orgId));
+  return { items: rows.map((r) => toMine(r, now, zones.get(r.org_id) as string)) };
 }
 
 const audit = (
@@ -124,6 +142,7 @@ export async function createMyDataRequest(
   }
   if (await lostRace(ctx.env.DB, id)) {
     await withdrawHolderRequest(ctx.env.DB, userId, id, now);
+    await audit(ctx, userId, body.orgId, id, 'withdraw', { kind: body.kind, reason: 'duplicate' });
     throw duplicate();
   }
   await audit(ctx, userId, body.orgId, id, 'create', {
@@ -134,7 +153,11 @@ export async function createMyDataRequest(
   if (erasure) {
     await audit(ctx, userId, body.orgId, id, 'approve', { kind: 'erasure', passes: ids.length });
   }
-  return toMine((await getMine(ctx.env.DB, userId, id)) as MineRow, ctx.clock.now());
+  return toMine(
+    (await getMine(ctx.env.DB, userId, id)) as MineRow,
+    ctx.clock.now(),
+    await zoneOf(ctx, body.orgId),
+  );
 }
 
 export async function withdrawMyDataRequest(
@@ -147,14 +170,19 @@ export async function withdrawMyDataRequest(
   if (!(await withdrawHolderRequest(ctx.env.DB, userId, id, ctx.clock.now())))
     throw new ConflictError('This request can no longer be withdrawn.', 'DATA_REQUEST_STATE');
   await audit(ctx, userId, row.org_id, id, 'withdraw', { kind: row.kind });
-  return toMine((await getMine(ctx.env.DB, userId, id)) as MineRow, ctx.clock.now());
+  return toMine(
+    (await getMine(ctx.env.DB, userId, id)) as MineRow,
+    ctx.clock.now(),
+    await zoneOf(ctx, row.org_id),
+  );
 }
 
 /** The holder's own finished export: another person's, an open or expired one is not found. */
 export async function myExport(ctx: ServiceContext, userId: string, id: string): Promise<Response> {
+  await enforceRateLimit(ctx.env, 'RL_LOGIN', `data-request-export:user:${userId}`);
   const row = await getMine(ctx.env.DB, userId, id);
   const object =
-    row?.kind === 'export' && row.state === 'done' && row.export_key
+    row?.kind === 'export' && exportLive(row, ctx.clock.now()) && row.export_key
       ? await ctx.env.BUCKET.get(row.export_key)
       : null;
   if (!row || !object) throw new NotFoundError('Request not found.', 'DATA_REQUEST_NOT_FOUND');

@@ -14,6 +14,8 @@ type UndoBody = z.infer<typeof ScanUndoRequestSchema>;
 export type UndoRequest = Omit<UndoBody, 'approval'> & {
   approval?: Extract<NonNullable<UndoBody['approval']>, { pin: string }> | undefined;
   redeem?: string | undefined;
+  /** The id of a granted in-person override (BL6): spent in the action's own batch. */
+  override?: string | undefined;
   /** A group undo spends one request for every member: the request names `scanId` and its pass; `keep` leaves it unspent. */
   redeemGroup?: { scanId: string; passId: string; keep: boolean } | undefined;
 };

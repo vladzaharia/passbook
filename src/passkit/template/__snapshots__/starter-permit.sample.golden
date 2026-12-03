@@ -89,6 +89,76 @@
   "logoText": "Organization",
   "organizationName": "PassBook",
   "passTypeIdentifier": "pass.im.plrs.wallet",
+  "posterGeneric": {
+    "additionalInfoFields": [
+      {
+        "key": "type-poster",
+        "label": "Type",
+        "value": "Monthly"
+      },
+      {
+        "key": "bay-poster",
+        "label": "Bay",
+        "value": "14"
+      },
+      {
+        "key": "holder-poster",
+        "label": "Name",
+        "value": "Lee Park"
+      }
+    ],
+    "backFields": [
+      {
+        "key": "message-poster",
+        "label": "Message",
+        "value": ""
+      },
+      {
+        "changeMessage": "Your permit is now %@.",
+        "key": "status-poster",
+        "label": "Status",
+        "value": "Active"
+      },
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "Display as the operator requires. Cameras read plates, not this code."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ],
+    "footerFields": [
+      {
+        "dateStyle": "PKDateStyleMedium",
+        "ignoresTimeZone": true,
+        "key": "until-poster",
+        "label": "Valid to",
+        "timeStyle": "PKDateStyleNone",
+        "value": "2030-12-31T00:00:00Z"
+      }
+    ],
+    "headerFields": [
+      {
+        "key": "zone-poster",
+        "label": "Zone",
+        "value": "Zone C"
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "plate-poster",
+        "value": "AB12 CDE"
+      }
+    ]
+  },
   "serialNumber": "SNAPSHOT-SERIAL",
   "sharingProhibited": true,
   "teamIdentifier": "48H7CLBV8Y",

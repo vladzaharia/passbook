@@ -80,11 +80,11 @@ Rebuilds every pass of the identity under the new certificate, across templates.
 : "${IDENTITY_ID:?run set-params first}" && api -X POST -H "content-type: application/json" --data "{\"cause\":\"resign\",\"identityId\":\"$IDENTITY_ID\"}" "$BASE_URL/api/v1/passes/bulk-reissue" | jq .
 ```
 
-Watch the run to completion on the console Status page (a Bulk reissue run; failures count toward `PARTIAL_FAILURE`). Revoke through PassBook is refused until a re-sign run for the identity has completed, or 72 hours have passed since the renewal.
+Watch the run to completion on the console Status page (a Bulk reissue run; failures count toward `PARTIAL_FAILURE`). Revoke through PassBook is refused until 7 days have passed since the renewal; revoke in the Apple developer portal when waiting is worse.
 
 ## 5. Revoke the old certificate
 
-**Per-org managed identity.** Starts a `revoke` run that calls Apple through the provisioner. `confirm` must be the identity's pass type ID; set it first. Refuses with `IDENTITY_REISSUE_PENDING` (409) until step 4 finished or 72 hours passed; with `IDENTITY_PROTECTED` for the platform slots; with `IDENTITY_CERT_NOT_REVOCABLE` for a certificate that is not `superseded` or was uploaded (`origin` is `upload`); and with `IDENTITY_CONFIRM_MISMATCH` when `PASS_TYPE_ID` is wrong. Platform slots and uploaded certificates are revoked by hand, as below.
+**Per-org managed identity.** Starts a `revoke` run that calls Apple through the provisioner. `confirm` must be the identity's pass type ID; set it first. Refuses with `IDENTITY_REISSUE_PENDING` (409) until 7 days have passed since the renewal; with `IDENTITY_PROTECTED` for the platform slots; with `IDENTITY_CERT_NOT_REVOCABLE` for a certificate that is not `superseded` or was uploaded (`origin` is `upload`); and with `IDENTITY_CONFIRM_MISMATCH` when `PASS_TYPE_ID` is wrong. Platform slots and uploaded certificates are revoked by hand, as below.
 
 ```sh name=set-confirm confirm=no
 export PASS_TYPE_ID="${PASS_TYPE_ID:-}"
@@ -138,5 +138,5 @@ Then the device test: edit a pass of the identity (or send a test pass update) a
 - No tool lists which passes a certificate signed; passes record the identity, not the certificate. Re-sign covers every pass of the identity.
 - Re-sign rebuilds files without pushes; a device that does not fetch keeps its old pass until its next update.
 - A platform certificate (`pass.mobile.passbook`, `pass.im.plrs.wallet`) and an uploaded certificate cannot be revoked through PassBook; that step is manual in the Apple portal.
-- PassBook cannot revoke sooner than the re-sign run or 72 hours; revoking earlier is a portal action.
+- PassBook cannot revoke sooner than 7 days after the renewal; revoking earlier is a portal action. The provisioner also allows 1 revoke per pass type in 7 days and freezes revoking after 2 in 7 days ([thaw](apple-provisioner-setup.md#thaw-revoking)).
 - No tool finds which Apple keys or certificates exist but PassBook does not know about; compare the portal's list by hand.

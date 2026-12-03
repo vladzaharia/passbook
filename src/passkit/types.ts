@@ -276,10 +276,10 @@ export interface TemplateManifest {
     status?: Expr;
     search?: string[];
     icon?: string;
-    /** A blueprint's gallery group. Additive and optional, so the schema version stays 1. */
     group?: BlueprintGroup;
-    /** Words the gallery search also matches ("gift", "punch card"). */
     aliases?: string[];
+    family?: { id: string; label: string };
+    variant?: string;
   };
   behaviors?: { use: string; version: number; config: Json }[];
   requires?: { styles?: PassStyle[]; nfc?: boolean };

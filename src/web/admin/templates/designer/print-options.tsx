@@ -3,23 +3,13 @@ import type { PrintDesignDetail } from '@/shared/contracts/print-designs.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { PRINT_STOCK_COPY as STOCK } from '@/shared/copy/print-stock.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
-import {
-  FormField,
-  SegmentedControl,
-  type SegmentedControlProps,
-  Select,
-  SwitchRow,
-} from '../../../ui/index.ts';
+import { FormField, Select, SwitchRow } from '../../../ui/index.ts';
 import { addSwitchShows, designById } from './print-add-rule.ts';
+import { Choice } from './print-choice.tsx';
 
 type Dict = Record<string, unknown>;
 
-/** A segmented choice under a visible label. */
-function Choice<V extends string>(props: SegmentedControlProps<V>) {
-  return <FormField label={props.label}>{() => <SegmentedControl {...props} />}</FormField>;
-}
-
-/** Design options, punch, ink, faces and the add-to-phone switch: the small choices of a print. */
+/** Design options, punch, ink, logo and the add-to-phone switch: the small choices of a print. */
 export function PrintOptions({
   paper,
   detail,
@@ -30,7 +20,7 @@ export function PrintOptions({
   paper: Dict;
   detail: PrintDesignDetail | undefined;
   kind: PaperKind;
-  /** The size is a card: faces apply. */
+  /** The size is a card: the punch applies. */
   card: boolean;
   onEdit: (patch: PaperPatch) => void;
 }) {
@@ -44,7 +34,7 @@ export function PrintOptions({
           {(c) => (
             <Select
               {...c}
-              className="w-full sm:w-64"
+              className="w-full"
               options={o.values.map((v) => ({ value: v, label: COPY.option(v) }))}
               value={chosen?.[o.id] ?? o.default}
               onValueChange={(v) => onEdit({ options: { ...chosen, [o.id]: v } })}
@@ -52,17 +42,6 @@ export function PrintOptions({
           )}
         </FormField>
       ))}
-      {card ? (
-        <Choice
-          label={COPY.faces}
-          value={paper.faces === 'front' ? 'front' : 'both'}
-          options={[
-            { value: 'both', label: COPY.facesBoth },
-            { value: 'front', label: COPY.facesFront },
-          ]}
-          onValueChange={(v) => onEdit({ faces: v })}
-        />
-      ) : null}
       <Choice
         label={COPY.ink}
         value={paper.ink === 'mono' ? 'mono' : 'colour'}

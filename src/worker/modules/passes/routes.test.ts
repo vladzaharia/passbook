@@ -66,8 +66,8 @@ describe('authentication', () => {
     expect((await api('/passes')).status).toBe(401);
     await expectProblem(
       await api(`/passes/${pass.id}`, { headers: auth.user() }),
-      403,
-      'FORBIDDEN',
+      404,
+      'PASS_NOT_FOUND',
     );
     const wrongScope = await auth.apiKey({ orgId: kit.org.id, scopes: ['templates:read'] });
     await expectProblem(
@@ -99,7 +99,7 @@ describe('create and read', () => {
       releaseId: release.id,
     });
     expect(body.publicUrl).toMatch(/\/p\/.+/);
-    expect(body.downloadUrl.endsWith('/pass.pkpass')).toBe(true);
+    expect(body.downloadUrl?.endsWith('/pass.pkpass')).toBe(true);
     expect(body.versions).toHaveLength(1);
     expect(body.passJson).toMatchObject({ organizationName: 'Test Gym' });
     expect(JSON.stringify(body)).not.toContain('authenticationToken');

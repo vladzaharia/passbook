@@ -142,6 +142,8 @@ const SOURCES: Record<string, (ctx: Ctx) => Promise<string | undefined>> = {
   },
   /** A Workbench tool name: the tool entry redirect picks the remembered context. */
   wbTool: async () => 'logs',
+  /** An approval the holder does not have: the page shows its empty state. */
+  approvalId: async () => 'none',
   myPassId: async (c) => id((await list(await c.holder(), '/api/v1/me/passes?limit=1'))[0]),
 };
 

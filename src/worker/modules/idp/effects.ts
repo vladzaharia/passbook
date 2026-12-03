@@ -1,3 +1,4 @@
+import { keyedDigest } from '../../platform/crypto.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { endAdminAccess, revokeSessionsWithRole } from '../auth/repo-sessions.ts';
@@ -19,7 +20,7 @@ export const sessionRoleOf = (target: Target): SessionRole | null =>
   target === 'console' || target === 'developer' || target === 'personal' ? target : null;
 
 /** Every effect leaves an audit row (platform scope, system actor). Only ids and target names go in. */
-export function auditEffect(
+export async function auditEffect(
   ctx: ServiceContext,
   action: string,
   who: Who,
@@ -29,7 +30,7 @@ export function auditEffect(
     actorType: 'system',
     action,
     targetType: who.userId ? 'user' : 'idp_subject',
-    targetId: who.userId ?? who.subject,
+    targetId: who.userId ?? (await keyedDigest(ctx.env, 'audit.idp-subject.v1', who.subject)),
     detail,
   });
 }

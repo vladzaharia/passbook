@@ -119,14 +119,18 @@ describe('remove and restore as grants', () => {
     expect(await removedAt(b.id)).not.toBeNull();
   });
 
-  it('refuses a revoked membership with 403 and removes nothing', async () => {
+  it('refuses a revoked membership with 404 and removes nothing', async () => {
     const actor = await operator();
     const pass = await kit.pass();
     await run(kit.env.DB, 'UPDATE org_memberships SET revoked_at = ? WHERE id = ?', [
       kit.clock.now(),
       actor.membershipId,
     ]);
-    await expectProblem(await post(actor.session.headers, `/${pass.id}/remove`), 403, 'FORBIDDEN');
+    await expectProblem(
+      await post(actor.session.headers, `/${pass.id}/remove`),
+      404,
+      'PASS_NOT_FOUND',
+    );
     expect(await removedAt(pass.id)).toBeNull();
   });
 
@@ -136,7 +140,7 @@ describe('remove and restore as grants', () => {
     await run(kit.env.DB, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [kit.org.id]);
     try {
       const response = await post(actor.session.headers, `/${pass.id}/remove`);
-      await expectProblem(response, 403, 'FORBIDDEN');
+      await expectProblem(response, 403, 'ORG_ACCESS_CHANGED');
       expect(await removedAt(pass.id)).toBeNull();
     } finally {
       await run(kit.env.DB, "UPDATE orgs SET status = 'active' WHERE id = ?", [kit.org.id]);
@@ -197,8 +201,8 @@ describe('delete, rotate and refresh as grants', () => {
     ]);
     await expectProblem(
       await post(actor.session.headers, `/${pass.id}/rotate-link`),
-      403,
-      'FORBIDDEN',
+      404,
+      'PASS_NOT_FOUND',
     );
   });
 

@@ -182,6 +182,8 @@ test('offline, a saved check-in shows the queue line and View opens the queue', 
     await open(page, created.pairing.code);
     await page.getByRole('button', { name: 'Look up', exact: true }).waitFor();
     await context.setOffline(true);
+    // The machine routes a read by its own online flag, set from the page's offline event.
+    await page.waitForFunction(() => !navigator.onLine);
     await read(page, 'q1', passes[0]?.memberId ?? '');
     await page.getByRole('button', { name: 'Let in', exact: true }).click();
     await expect(page.getByTestId('scan-result')).toContainText('Not confirmed yet');

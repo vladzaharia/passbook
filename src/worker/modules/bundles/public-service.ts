@@ -5,6 +5,7 @@ import { channelOn } from '../channels/gate.ts';
 import { assertNotPreviewOnly } from '../developer/fence.ts';
 import { recordPassEvents } from '../events/record.ts';
 import { isOrgActive } from '../orgs/active.ts';
+import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { packagePassObjects } from '../passes/package-objects.ts';
 import type { Pass } from '../passes/repo.ts';
 import { isTokenShape, type PublicPageModel, pageModel } from '../public/service.ts';
@@ -149,6 +150,8 @@ export async function addablePass(
 ): Promise<Pass> {
   const pass = await bundlePass(ctx, bundle, passId);
   if (pass.status !== 'active' || pass.removedAt !== null) throw notFound();
+  // A linked staff badge has one use per link of its own: a bundle link never serves it.
+  if ((await guardLinkedOutlet(ctx, pass, 'withhold')).linked) throw notFound();
   return pass;
 }
 
@@ -161,7 +164,10 @@ export async function bundleArchive(ctx: ServiceContext, bundle: BundleRow) {
       ? snapshot.passes.filter((pass) => pass.status === 'active' && pass.removedAt === null)
       : [];
   const apple = await Promise.all(live.map((pass) => channelOn(ctx, pass, 'apple')));
-  const passes = live.filter((_, i) => apple[i]);
+  const linked = await Promise.all(
+    live.map(async (pass) => (await guardLinkedOutlet(ctx, pass, 'withhold')).linked),
+  );
+  const passes = live.filter((_, i) => apple[i] && !linked[i]);
   if (passes.length === 0) throw new NotFoundError('No passes to add.', 'BUNDLE_EMPTY');
   await assertBundleMembers(ctx, bundle, passes);
   const body = await packagePassObjects(ctx, passes);

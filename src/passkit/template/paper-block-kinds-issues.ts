@@ -1,4 +1,5 @@
 /** Save-time checks of the media kinds in `paper.blocks` (03 3.3, 3.6): where a kind may sit, which art exists, which link a code takes. */
+import { CODE_FIELD_LINKS } from '../print/blocks/code-link.ts';
 import { MAX_CODES_PER_FACE, MAX_IMAGES_PER_FACE, MAX_KEEP } from '../print/blocks/limits.ts';
 import { allowedKinds, type RegionStock, regionStock } from '../print/blocks/regions.ts';
 import type { Block, BlockRegion } from '../print/blocks/schema.ts';
@@ -17,6 +18,7 @@ type Report = (
 export interface KindCheck {
   size: PaperSize;
   images?: readonly string[];
+  orgSite?: string | null | undefined;
   error: Report;
   warn: Report;
 }
@@ -69,8 +71,13 @@ export function kindIssues(c: KindCheck, design: PrintDesign | undefined, lists:
           c.error('PAPER_BLOCK_CODE', 'A code does not go on this face.', at, { name: b.id });
         else c.warn('PAPER_BLOCK_REGION', 'This region takes no such block.', at, { name: b.id });
       }
-      if (b.kind === 'code' && b.link !== 'org-site')
+      if (b.kind === 'code' && b.link !== 'org-site' && !CODE_FIELD_LINKS)
         c.error('PAPER_BLOCK_CODE', 'A code links to the org site only.', `${at}.link`, {
+          name: b.id,
+        });
+      // A warning even when kept: an unchanged template must not stop saving because an org setting changed.
+      if (b.kind === 'code' && b.link === 'org-site' && c.orgSite === null)
+        c.warn('PAPER_BLOCK_CODE', 'The org has no site; this code prints blank.', at, {
           name: b.id,
         });
       if (b.kind === 'image' && c.images && !c.images.includes(b.slot))
@@ -95,7 +102,7 @@ export function kindIssues(c: KindCheck, design: PrintDesign | undefined, lists:
         if (b.kind === 'image' && ++n.image > MAX_IMAGES_PER_FACE)
           over('PAPER_BLOCK', 'A face takes two images.');
         if (b.keep && ++n.keep > MAX_KEEP)
-          over('PAPER_BLOCK_KEEP', 'Too many blocks are kept.', { name: String(MAX_KEEP) });
+          over('PAPER_BLOCK', `A face keeps ${MAX_KEEP} blocks at most.`);
       }
   }
 }

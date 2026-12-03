@@ -42,6 +42,10 @@ export interface CandidateReadPlan {
   stmts: D1PreparedStatement[];
   /** Conservative same-mode history counts, batched by the action caller when needed. */
   capacityStmt: D1PreparedStatement | null;
+  /** The credential alternatives the reads match (a speculative read picks its pass by them). */
+  matchInput: CandidateMatchInput | null;
+  /** Where the tombstone clear sits among `stmts`: a keyset write or its placeholder may precede it. */
+  clearIndex: number;
   finish(results: readonly D1Result[]): Candidate[] | null;
 }
 
@@ -62,7 +66,14 @@ export async function planCandidateReads(
   ctx = { ...ctx, env: snapshotCredentialEnv(ctx.env) };
   const db = ctx.env.DB;
   if (!credentialInputValid(input, refs))
-    return { now: ctx.clock.now(), stmts: [], capacityStmt: null, finish: () => null };
+    return {
+      now: ctx.clock.now(),
+      stmts: [],
+      capacityStmt: null,
+      matchInput: null,
+      clearIndex: 0,
+      finish: () => null,
+    };
   refs = captureCredentialTombstoneSnapshot(refs);
   const initialize = initGuard !== null;
   const stmts: D1PreparedStatement[] = [
@@ -126,18 +137,28 @@ export async function planCandidateReads(
     initGuard === undefined
       ? scanReadFence(scanReadAuthority(actor, { now }))
       : (initGuard?.(now) ?? null);
-  if (initialize && !guard) return { now, stmts: [], capacityStmt: null, finish: () => null };
+  if (initialize && !guard)
+    return {
+      now,
+      stmts: [],
+      capacityStmt: null,
+      matchInput: null,
+      clearIndex: 0,
+      finish: () => null,
+    };
   // On a grant, the keyset write is the grant's part: a placeholder keeps the result positions.
   if (guard && keysetOnGrant) stmts.unshift(stmt(db, 'SELECT 1 AS keyset_on_grant'));
   else if (guard)
     stmts.unshift(credentialRefKeysetInitializeStmt(db, refs.credentialKeysetCommitment, guard));
   const capacityStmt = candidateCapacityStmt(db, actor, capacityInput);
+  const clearIndex = initialize ? 1 : 0;
   return {
     now,
     stmts,
     capacityStmt,
+    matchInput: capacityInput,
+    clearIndex,
     finish(results) {
-      const clearIndex = initialize ? 1 : 0;
       if (!results[clearIndex]?.results?.length) return null;
       let otherMode: Candidate[] = [];
       for (const [i, result] of results.slice(clearIndex + 1).entries()) {

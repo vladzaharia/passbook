@@ -25,6 +25,7 @@ import { Route as WorkbenchToolRouteImport } from './routes/workbench/$tool'
 import { Route as WorkbenchCliRouteImport } from './routes/workbench/cli'
 import { Route as WorkbenchDesignRouteImport } from './routes/workbench/design'
 import { Route as WorkbenchQuickstartRouteImport } from './routes/workbench/quickstart'
+import { Route as AccountApprovalsOverrideIdRouteImport } from './routes/account_.approvals.$overrideId'
 import { Route as AdminAllIndexRouteImport } from './routes/admin/all/index'
 import { Route as AdminApiKeysIndexRouteImport } from './routes/admin/api-keys/index'
 import { Route as AdminAuditIndexRouteImport } from './routes/admin/audit/index'
@@ -231,6 +232,12 @@ const WorkbenchQuickstartRoute = WorkbenchQuickstartRouteImport.update({
   path: '/quickstart',
   getParentRoute: () => WorkbenchRouteRoute,
 } as any)
+const AccountApprovalsOverrideIdRoute =
+  AccountApprovalsOverrideIdRouteImport.update({
+    id: '/account_/approvals/$overrideId',
+    path: '/account/approvals/$overrideId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const AdminAllIndexRoute = AdminAllIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -943,6 +950,7 @@ export interface FileRoutesByFullPath {
   '/workbench/': typeof WorkbenchIndexRoute
   '/admin/o/$orgId': typeof AdminOOrgIdRouteRouteWithChildren
   '/workbench/o/$orgId': typeof WorkbenchOOrgIdRouteRouteWithChildren
+  '/account/approvals/$overrideId': typeof AccountApprovalsOverrideIdRoute
   '/admin/blueprints/$blueprintId': typeof AdminBlueprintsBlueprintIdRoute
   '/admin/connections/$connectionId': typeof AdminConnectionsConnectionIdRoute
   '/admin/connections/new': typeof AdminConnectionsNewRoute
@@ -1080,6 +1088,7 @@ export interface FileRoutesByTo {
   '/workbench/quickstart': typeof WorkbenchQuickstartRoute
   '/admin': typeof AdminIndexRoute
   '/workbench': typeof WorkbenchIndexRoute
+  '/account/approvals/$overrideId': typeof AccountApprovalsOverrideIdRoute
   '/admin/blueprints/$blueprintId': typeof AdminBlueprintsBlueprintIdRoute
   '/admin/connections/$connectionId': typeof AdminConnectionsConnectionIdRoute
   '/admin/connections/new': typeof AdminConnectionsNewRoute
@@ -1224,6 +1233,7 @@ export interface FileRoutesById {
   '/workbench/': typeof WorkbenchIndexRoute
   '/admin/o/$orgId': typeof AdminOOrgIdRouteRouteWithChildren
   '/workbench/o/$orgId': typeof WorkbenchOOrgIdRouteRouteWithChildren
+  '/account_/approvals/$overrideId': typeof AccountApprovalsOverrideIdRoute
   '/admin/blueprints/$blueprintId': typeof AdminBlueprintsBlueprintIdRoute
   '/admin/connections/$connectionId': typeof AdminConnectionsConnectionIdRoute
   '/admin/connections/new': typeof AdminConnectionsNewRoute
@@ -1369,6 +1379,7 @@ export interface FileRouteTypes {
     | '/workbench/'
     | '/admin/o/$orgId'
     | '/workbench/o/$orgId'
+    | '/account/approvals/$overrideId'
     | '/admin/blueprints/$blueprintId'
     | '/admin/connections/$connectionId'
     | '/admin/connections/new'
@@ -1506,6 +1517,7 @@ export interface FileRouteTypes {
     | '/workbench/quickstart'
     | '/admin'
     | '/workbench'
+    | '/account/approvals/$overrideId'
     | '/admin/blueprints/$blueprintId'
     | '/admin/connections/$connectionId'
     | '/admin/connections/new'
@@ -1649,6 +1661,7 @@ export interface FileRouteTypes {
     | '/workbench/'
     | '/admin/o/$orgId'
     | '/workbench/o/$orgId'
+    | '/account_/approvals/$overrideId'
     | '/admin/blueprints/$blueprintId'
     | '/admin/connections/$connectionId'
     | '/admin/connections/new'
@@ -1782,6 +1795,7 @@ export interface RootRouteChildren {
   InviteRoute: typeof InviteRoute
   LoginRoute: typeof LoginRoute
   PassesPassIdRoute: typeof PassesPassIdRoute
+  AccountApprovalsOverrideIdRoute: typeof AccountApprovalsOverrideIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1897,6 +1911,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/workbench/quickstart'
       preLoaderRoute: typeof WorkbenchQuickstartRouteImport
       parentRoute: typeof WorkbenchRouteRoute
+    }
+    '/account_/approvals/$overrideId': {
+      id: '/account_/approvals/$overrideId'
+      path: '/account/approvals/$overrideId'
+      fullPath: '/account/approvals/$overrideId'
+      preLoaderRoute: typeof AccountApprovalsOverrideIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/admin/all/': {
       id: '/admin/all/'
@@ -3126,6 +3147,7 @@ const rootRouteChildren: RootRouteChildren = {
   InviteRoute: InviteRoute,
   LoginRoute: LoginRoute,
   PassesPassIdRoute: PassesPassIdRoute,
+  AccountApprovalsOverrideIdRoute: AccountApprovalsOverrideIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /auth/step-up/done new operation",
+      "class": "additive",
+      "operationId": "auth.getAuthStepUpDone",
+      "op": "GET /auth/step-up/done",
+      "change": "new operation",
+      "note": "Page the step-up sign-in window lands on; it tells the opening page the outcome."
+    }
+  ]
+}

@@ -39,6 +39,8 @@ export interface ValidateManifestOptions {
   behaviors?: BehaviorRegistry;
   /** Asset names in the package, to check previewOnlyAssets. */
   assetNames?: string[];
+  /** The org's site for `link: org-site` codes: undefined skips the check, null means none. */
+  orgSite?: string | null;
 }
 
 function targetOf(binding: Binding): Record<string, unknown> {

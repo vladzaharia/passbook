@@ -1,12 +1,13 @@
 import { validateInput } from '../../../passkit/build.ts';
 import { applyDefaults } from '../../../passkit/template/manifest.ts';
 import type { Personalization } from '../../../passkit/types.ts';
-import { revealToken } from '../../platform/capability-token.ts';
+import { ForbiddenError } from '../../platform/errors.ts';
 import type { Ids } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveTemplate } from '../passes/builder.ts';
 import { createPassRow } from '../passes/create.ts';
 import type { JoinKeys } from '../passes/create-types.ts';
+import { passLinkToken } from '../passes/pass-links.ts';
 import { activeRelease } from '../templates/releases.ts';
 import { type JoinReadiness, joinReadiness } from './readiness.ts';
 import type { PublicLink } from './repo-issues.ts';
@@ -86,5 +87,8 @@ export async function createJoinCard(
     actor: { type: 'system', id: `join:${link.id}` },
     joinKeys: o.keys,
   });
-  return { token: await revealToken(ctx.env, 'pass', pass.id, pass.orgId, pass.downloadToken) };
+  const token = await passLinkToken(ctx, pass, 'view');
+  // A card made just now has no badge link: a null here is a refusal, never a missing token.
+  if (!token) throw new ForbiddenError();
+  return { token };
 }

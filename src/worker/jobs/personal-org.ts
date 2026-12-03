@@ -7,6 +7,8 @@ const TABLES = {
   'platform.job.personal_org.reactivate': ['orgs'],
 } as const;
 
+const PERSONAL_ORG_PURPOSES = Object.keys(TABLES);
+
 /**
  * The `system:` grants the Polaris ID drain uses on a person's personal org when their `personal` entitlement
  * ends or returns: suspend and reactivate, nothing else. Fixed purposes and tables; the job context never leaves
@@ -18,7 +20,11 @@ export function personalOrgGrant(
   checks: Check[] = [],
 ): Grant {
   const job: ServiceContext = {
-    ...createJobContext(ctx.env, 'personal-org', { clock: ctx.clock, log: ctx.log }),
+    ...createJobContext(ctx.env, 'personal-org', {
+      clock: ctx.clock,
+      log: ctx.log,
+      allowedPurposes: PERSONAL_ORG_PURPOSES,
+    }),
     ids: ctx.ids,
     requestId: ctx.requestId,
     waitUntil: ctx.waitUntil,

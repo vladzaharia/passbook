@@ -25,7 +25,12 @@ import {
   updateInput,
 } from '@/shared/designer-ops/apply-more.ts';
 import { setPaper } from '@/shared/designer-ops/apply-paper.ts';
-import { applyPaperBlockOp, type Baselines } from '@/shared/designer-ops/apply-paper-blocks.ts';
+import {
+  applyPaperBlockOp,
+  type Baselines,
+  type RegionFaces,
+  type RegionRules,
+} from '@/shared/designer-ops/apply-paper-blocks.ts';
 import { setPaperBack, setPaperSlot } from '@/shared/designer-ops/apply-paper-extras.ts';
 import {
   addGenericLayout,
@@ -49,6 +54,12 @@ import {
 import { applyWalletsOp } from '@/shared/designer-ops/apply-wallets.ts';
 import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { setSlotImage } from '@/shared/designer-ops/images.ts';
+import {
+  type DesignOffer,
+  paperDesignOf,
+  pruneEdits,
+  switchPaperBlocks,
+} from '@/shared/designer-ops/paper-switch.ts';
 import type { Op } from '@/shared/designer-ops/types.ts';
 
 /** Rewrites every reference left to a renamed input, with the merge engine's own walk. */
@@ -71,6 +82,14 @@ function renameReferences(doc: DesignDoc, from: string, to: string): DesignDoc {
 /** What `applyOp` may need beyond the op: the designs' own block lists, by region. */
 export interface OpContext {
   baselines?: Baselines | undefined;
+  /** The face each region is drawn on (the design detail's `regionFaces`): a move needs it. */
+  faces?: RegionFaces | undefined;
+  /** What each region takes (the detail's `regionRules`): its slot's kinds and block cap. */
+  rules?: RegionRules | undefined;
+  /** The baselines of the design a `paper` op switches to; `baselines` is then the design left. */
+  switchTo?: Baselines | undefined;
+  /** What the design a `paper` op switches to offers content edits; the edits it lacks are dropped. */
+  offer?: DesignOffer | undefined;
 }
 
 export function applyOp(doc: DesignDoc, o: Op): DesignDoc {
@@ -134,8 +153,24 @@ export function applyOpWith(doc: DesignDoc, o: Op, ctx?: OpContext): DesignDoc {
       return setLookupInput(doc, o.input);
     case 'list':
       return setList(doc, o.key, o.items);
-    case 'paper':
-      return setPaper(doc, o.patch);
+    case 'paper': {
+      const next = setPaper(doc, o.patch);
+      if (
+        !ctx?.switchTo ||
+        paperDesignOf(doc.manifest.paper) === paperDesignOf(next.manifest.paper)
+      )
+        return next;
+      const switched = switchPaperBlocks(next, ctx.baselines, ctx.switchTo);
+      return ctx.offer
+        ? {
+            ...switched,
+            manifest: {
+              ...switched.manifest,
+              paper: pruneEdits(switched.manifest.paper, ctx.offer),
+            },
+          }
+        : switched;
+    }
     case 'paper-slot':
       return setPaperSlot(doc, o.slot, o.edit);
     case 'paper-back':
@@ -144,7 +179,10 @@ export function applyOpWith(doc: DesignDoc, o: Op, ctx?: OpContext): DesignDoc {
     case 'paper-block-remove':
     case 'paper-block-nudge':
     case 'paper-block-set':
-      return applyPaperBlockOp(doc, o, ctx?.baselines);
+    case 'paper-block-move':
+    case 'paper-block-duplicate':
+    case 'paper-region-reset':
+      return applyPaperBlockOp(doc, o, ctx?.baselines, ctx?.faces, ctx?.rules);
     case 'image':
       return setSlotImage(doc, o.slot, o.asset);
     case 'brand':

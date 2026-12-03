@@ -13,6 +13,7 @@ export const CONNECTION_FILE_ACTIONS = {
     ACTION_ICON.rotate,
     'warning',
   ),
+  'connection.secret_refused': a('Signing secret refused', ACTION_ICON.void, 'warning'),
   'connection.file_apply': a('File applied', CircleCheck, 'success'),
   'connection.file_discard': a('File discarded', ACTION_ICON.delete, 'warning'),
   'connection.file_upload': a('File uploaded', ENTITY.connection.icon, 'info'),

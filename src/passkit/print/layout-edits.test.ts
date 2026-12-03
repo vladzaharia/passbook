@@ -17,6 +17,11 @@ describe('slot edits', () => {
     expect(applyEdits(list, edits)).toEqual(list);
   });
 
+  it('ignores a stored edit of the footer and of a decor slot', () => {
+    const list = [placed('c', 'meta'), placed('t', 'fill'), placed('x', 'credit')];
+    expect(applyEdits(list, edits)).toEqual(list);
+  });
+
   it('still applies an edit to an ordinary slot', () => {
     expect(applyEdits([placed('x', 'text')], edits)).toEqual([]);
     const [out] = applyEdits([placed('k', 'text')], edits) as unknown as {

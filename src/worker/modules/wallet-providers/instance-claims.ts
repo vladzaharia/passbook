@@ -111,7 +111,8 @@ export async function completeWalletOperation(
         (result.reason as string) === 'ok' ||
         (result.reason as string) === 'not_issued' ||
         (result.retryAfterMs !== undefined &&
-          (!validTime(result.retryAfterMs) || result.retryAfterMs > 300_000)))) ||
+          (!validTime(result.retryAfterMs) || result.retryAfterMs > 3_600_000)) ||
+        (result.rateLimitHintMs !== undefined && !validTime(result.rateLimitHintMs)))) ||
     (result.kind === 'not_issued' &&
       (result.httpStatus !== undefined || result.rawBody !== undefined))
   )
@@ -119,6 +120,20 @@ export async function completeWalletOperation(
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
   const op = await getOperation(ctx.env.DB, p);
   if (!op || op.attempts < 1) return null;
+  // Only a rate-limited revoke may be asked to wait an hour; the SQL clamps the rest, and a longer hint is malformed.
+  if (
+    result.kind === 'failure' &&
+    (result.retryAfterMs ?? 0) > 300_000 &&
+    !(result.reason === 'rate_limited' && op.kind === 'revoke')
+  ) {
+    ctx.log.warn('wallet.retry_hint_refused', {
+      code: 'WALLET_RETRY_HINT_REFUSED',
+      provider: p.provider,
+      kind: op.kind,
+      reason: result.reason,
+    });
+    return null;
+  }
   let raw: { id: string; eventHash: string; payloadHash: string; envelope: Envelope } | undefined;
   if (result.rawBody !== undefined) {
     const id = ctx.ids.id();

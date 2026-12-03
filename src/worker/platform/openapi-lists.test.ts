@@ -72,6 +72,8 @@ const NOT_COLLECTIONS = new Set([
   // An org's data requests: the newest page of a bounded queue, no cursor.
   '/api/v1/data-requests',
   '/api/v1/me/data-requests/orgs',
+  // The holder's own approvals: the newest 100, not a page.
+  '/api/v1/me/approvals',
 ]);
 /** Streams keep `after`: a position in an ordered log, not a page. */
 const STREAMS = new Set(['/api/v1/events', '/api/v1/scan/live']);

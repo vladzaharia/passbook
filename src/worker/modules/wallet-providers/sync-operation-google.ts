@@ -259,7 +259,7 @@ export async function runGoogleWalletProviderOperation(
     if (!providerStarted) {
       return complete(ctx, claim, op, { kind: 'failure', reason: 'rejected', retryable: false });
     }
-    const failure = classifyWalletSyncFailure('google', op.attempts, error);
+    const failure = classifyWalletSyncFailure('google', op.attempts, error, op.kind);
     // A lost authority fence does not settle an ambiguous provider transport.
     if (failure.disposition === 'uncertain') {
       await markWalletClaimUncertain(ctx, { ...claim, now: ctx.clock.now() });
@@ -270,6 +270,9 @@ export async function runGoogleWalletProviderOperation(
       reason: failure.reason,
       retryable: failure.disposition === 'retry',
       ...(failure.retryAfterMs === null ? {} : { retryAfterMs: failure.retryAfterMs }),
+      ...(failure.rateLimitHintMs === undefined
+        ? {}
+        : { rateLimitHintMs: failure.rateLimitHintMs }),
       ...(failure.status === null ? {} : { httpStatus: failure.status }),
     });
   }
