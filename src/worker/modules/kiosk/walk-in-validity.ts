@@ -4,7 +4,7 @@ import type {
   KioskWalkInSchema,
 } from '../../../shared/contracts/scan-kiosk.ts';
 import { strictEmail } from '../../../shared/email.ts';
-import { NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { AppError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { agreementTexts } from './config.ts';
@@ -24,8 +24,9 @@ export interface CheckedWalkIn {
 }
 
 const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
-const invalid = (message: string, code = 'KIOSK_WALK_IN_INVALID') =>
-  new ValidationError(message, [], code);
+const invalid = (message: string) => new AppError('KIOSK_WALK_IN_INVALID', 422, message);
+const stale = (message: string) => new AppError('KIOSK_AGREEMENT_STALE', 422, message);
+const mismatch = (message: string) => new AppError('KIOSK_AGREEMENT_MISMATCH', 422, message);
 
 function decodePng(b64: string): Uint8Array {
   let bytes: Uint8Array;
@@ -70,21 +71,19 @@ async function checkAcceptances(
   let minor: string | null = null;
   for (const a of body.acceptances) {
     const text = current.get(a.versionId);
-    if (!text || seen.has(a.versionId))
-      throw invalid('The agreement changed. Start again.', 'KIOSK_AGREEMENT_STALE');
+    if (!text || seen.has(a.versionId)) throw stale('The agreement changed. Start again.');
     seen.add(a.versionId);
     if (a.signerRole === 'guardian' && text.minors !== 'guardian')
-      throw invalid('Check the agreements.', 'KIOSK_AGREEMENT_MISMATCH');
+      throw mismatch('Check the agreements.');
     if (nameKey(a.typedName) !== person) throw invalid('Type your name as above.');
     if (a.minorName !== undefined) {
       const m = nameKey(a.minorName);
-      if (minor !== null && m !== minor)
-        throw invalid('Check the agreements.', 'KIOSK_AGREEMENT_MISMATCH');
+      if (minor !== null && m !== minor) throw mismatch('Check the agreements.');
       minor = m;
     }
   }
   if (seen.size !== texts.length || texts.length !== settings.agreementIds.length)
-    throw invalid('The agreements changed. Start again.', 'KIOSK_AGREEMENT_STALE');
+    throw stale('The agreements changed. Start again.');
   return body.acceptances.map((a) => (a.signature ? decodePng(a.signature) : null));
 }
 
