@@ -23,7 +23,7 @@ export function setupStatusApi(s: Shared): Pick<SetupRpc, 'setupStatus'> {
       );
       const { registry } = await gate.readable();
       return call.ledgered('setup_read', m, async (req): Promise<SetupStatus> => {
-        const { roles } = await planRoles(s, req, registry);
+        const { roles, groupPlan } = await planRoles(s, req, registry, { rename: true });
         const status: SetupStatus = {
           client: {
             found: false,
@@ -38,6 +38,7 @@ export function setupStatusApi(s: Shared): Pick<SetupRpc, 'setupStatus'> {
             darkLogo: false,
           },
           roles,
+          groupPlan,
           scim: { exists: false, endpointOk: false, token: null, lastSyncedAt: null },
         };
         const res = await req('GET', r.client(env.PASSBOOK_CLIENT_ID), undefined, undefined, [404]);
