@@ -24,6 +24,7 @@ const codeIn = async (res: Response) =>
 describe('BO4 no code once it cannot work', () => {
   it('answers no code while a badge PIN exists', async () => {
     const { body } = await k.link();
+    expect((await k.codeRow(body.id))?.hash).not.toBeNull();
     await k.setPin('FRAGMENT-a');
     const res = await k.newCode(body.id);
     const text = await res.text();
@@ -35,6 +36,7 @@ describe('BO4 no code once it cannot work', () => {
 
   it('answers no code after a reset without a badge id, and keeps none stored', async () => {
     const { body } = await k.link();
+    expect((await k.codeRow(body.id))?.hash).not.toBeNull();
     const res = await k.reset({});
     const out = await codeIn(res);
     expect(res.status).toBe(200);
@@ -45,6 +47,7 @@ describe('BO4 no code once it cannot work', () => {
 
   it('answers no code on an ended link, from the new-code route and from reset', async () => {
     const { body } = await k.link();
+    expect((await k.codeRow(body.id))?.hash).not.toBeNull();
     await k.call('DELETE', `badges/${body.id}`);
     const fresh = await k.newCode(body.id);
     expect(fresh.status).toBe(404);
@@ -80,16 +83,21 @@ describe('BO4 a code that was shown stops working', () => {
     expect(new Set(seen).size).toBe(seen.length);
   });
 
+  // A link on a person who already has a PIN still returns a code, so a live code can exist beside a PIN.
   it.each([
-    ['a PIN set', async () => k.setPin('FRAGMENT-a')],
-    ['a PIN cleared', async () => k.setPin(null)],
-    ['a PIN replaced', async () => k.setPin('FRAGMENT-b')],
-  ])('kills a seen code on %s', async (_name, change) => {
+    ['a PIN set', null, 'FRAGMENT-a'],
+    ['a PIN cleared', 'FRAGMENT-first', null],
+    ['a PIN replaced', 'FRAGMENT-first', 'FRAGMENT-b'],
+  ])('kills a live code on %s', async (_name, before, after) => {
+    await k.setPin(before);
     const { body } = await k.link();
     const seen = body.setupCode ?? '';
-    await k.setPin('FRAGMENT-first');
-    await change();
+    expect(seen).not.toBe('');
+    expect((await k.codeRow(body.id))?.hash).not.toBeNull();
+    expect(await matches(body.id, seen)).toBe(true);
+    await k.setPin(after);
     expect((await k.codeRow(body.id))?.hash).toBeNull();
+    expect(await matches(body.id, seen)).toBe(false);
     await k.setPin(null);
     await k.newCode(body.id);
     expect(await matches(body.id, seen)).toBe(false);
@@ -97,6 +105,7 @@ describe('BO4 a code that was shown stops working', () => {
 
   it('kills a seen code on a plain reset', async () => {
     const { body } = await k.link();
+    expect(await matches(body.id, body.setupCode ?? '')).toBe(true);
     await k.reset({});
     expect((await k.codeRow(body.id))?.hash).toBeNull();
     await k.newCode(body.id);
