@@ -35,7 +35,13 @@ export type SunProof = TagIdentity &
 export type SunVerified =
   | { ok: true; proof: SunProof }
   /** `reason` is what the door answers: `test_pass`/`live_pass` when the keyset is the org's other mode. */
-  | { ok: false; code: SunRefusalCode; reason: 'tag_invalid' | 'test_pass' | 'live_pass' };
+  | {
+      ok: false;
+      code: SunRefusalCode;
+      reason: 'tag_invalid' | 'test_pass' | 'live_pass';
+      /** A relayed read (UID mismatch): the tag it names and the counter it carries, which the caller may use up. */
+      burn?: { ref: string; seen: SunSeen };
+    };
 
 const refuse = (
   code: SunRefusalCode,
@@ -114,7 +120,21 @@ export async function verifySunTap(
       read.source !== 'keyboard' &&
       read.uid.toLowerCase() !== verified.read.uid.toLowerCase()
     ) {
-      return refuse('TAG_SUN_UID_MISMATCH');
+      const { ref } = await tagRef(ctx.env, orgId, mode, verified.read.uid);
+      return {
+        ok: false,
+        code: 'TAG_SUN_UID_MISMATCH',
+        reason: 'tag_invalid',
+        burn: {
+          ref,
+          seen: {
+            keysetId: keyset.id,
+            slug: keyset.slug,
+            keyVersion: key.version,
+            ctr: verified.read.counter,
+          },
+        },
+      };
     }
     const { ref, hint } = await tagRef(ctx.env, orgId, mode, verified.read.uid);
     return {

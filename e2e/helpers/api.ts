@@ -1,13 +1,7 @@
 import { readFileSync, statSync } from 'node:fs';
-import {
-  type APIRequestContext,
-  type Browser,
-  chromium,
-  expect,
-  request,
-} from '@playwright/test';
+import { type APIRequestContext, type Browser, chromium, expect, request } from '@playwright/test';
 import { e2eOrigin } from '../../tools/lib/e2e-ports.ts';
-import { type Role, stateFile, stepUpAdmin } from './auth.ts';
+import { type Role, startOidcAs, stateFile, stepUpAdmin } from './auth.ts';
 
 export const BASE = e2eOrigin;
 
@@ -28,21 +22,37 @@ export interface Api {
 
 /** Real API client acting as a signed-in role (same cookie + CSRF rules as the browser). */
 export async function apiAs(role: Role): Promise<Api> {
-  if (role === 'admin') await refreshStaleAdmin();
+  if (role === 'admin' && Date.now() - statSync(stateFile('admin')).mtimeMs >= ADMIN_FRESH_MS) {
+    return recentAdminApi();
+  }
   return apiFrom(await request.newContext({ baseURL: BASE, storageState: stateFile(role) }));
 }
 
-/** A stored admin session older than this is signed in again: credential routes need a sign-in from the last ten minutes. */
+/** A stored admin session older than this is not used for credential routes, which need a sign-in from the last ten minutes. */
 const ADMIN_FRESH_MS = 5 * 60_000;
 
-async function refreshStaleAdmin() {
-  if (Date.now() - statSync(stateFile('admin')).mtimeMs < ADMIN_FRESH_MS) return;
+/**
+ * A separate admin session signed in just now, in a browser with no stored state. The shared admin
+ * session is never presented, so the sign-in cannot revoke it from pages and APIs that hold it.
+ */
+export async function recentAdminApi(): Promise<Api> {
   const browser = await chromium.launch();
   try {
-    const context = await browser.newContext({ baseURL: BASE, storageState: stateFile('admin') });
-    await stepUpAdmin(await context.newPage());
-  } finally {
+    const context = await browser.newContext({ baseURL: BASE });
+    const page = await context.newPage();
+    await startOidcAs(page, 'admin', '/admin', 'prompt=login&max_age=0&');
+    await page.waitForURL(/\/admin/);
+    const api = await apiFrom(context.request);
+    return {
+      ...api,
+      dispose: async () => {
+        await context.close();
+        await browser.close();
+      },
+    };
+  } catch (error) {
     await browser.close();
+    throw error;
   }
 }
 
