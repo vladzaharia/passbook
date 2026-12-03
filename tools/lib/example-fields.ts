@@ -71,6 +71,9 @@ const RULES: Rule[] = [
   // An override summary names a reason only for a held scan; its challenge is the override's id.
   [/^scan\.postScanApprovalsOverride$/, /^\.summary\.reason$/, null],
   [/^scan\.postScanApprovalsOverride$/, /^\.challenge$/, IDS.zone],
+  // An approval the holder sees: what was approved, who asked (scan/approvals-list.ts).
+  [/^me\.getMeApprovals$/, /\.items\[\d+\]\.summary$/, 'Refund approved'],
+  [/^me\.getMeApprovals$/, /\.items\[\d+\]\.requester$/, 'Sam K.'],
   // A check-in moves no value: a scan record's `value` is for value actions (add, take, set).
   [/^scans?\./, /\.items\[\d+\]\.value$/, null],
   [ANY, /\.byReason\[\d+\]\.reason$/, nth(['already_done', 'expired', 'no_balance'])],

@@ -298,10 +298,10 @@
       "items": [
         {
           "id": "0193a1b2-7c00-7000-8000-a4cb1d596b86",
-          "summary": "summary",
+          "summary": "Refund approved",
           "device": "iPhone 15",
           "at": 1795570500000,
-          "requester": "requester",
+          "requester": "Sam K.",
           "state": "granted"
         }
       ]
