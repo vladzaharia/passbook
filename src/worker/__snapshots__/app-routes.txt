@@ -1676,6 +1676,7 @@ POST /api/v1/connections/:id/hooks/:action
 ALL /api/v1/connections/:id/oauth/start
 POST /api/v1/connections/:id/oauth/start
 POST /api/v1/connections/:id/oauth/revoke
+POST /api/v1/connections/:id/oauth/revoke
 POST /api/v1/connections/:id/oauth/start
 POST /api/v1/connections/:id/oauth/start
 POST /api/v1/connections/:id/oauth/revoke
