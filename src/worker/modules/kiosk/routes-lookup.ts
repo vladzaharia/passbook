@@ -18,6 +18,7 @@ import { kioskCode } from './code-entry.ts';
 import { kioskConfirm } from './confirm.ts';
 import { kioskLookup } from './lookup.ts';
 import { kioskActor, registerKioskDeviceRoutes } from './routes-device.ts';
+import { registerKioskHandoffRoutes } from './routes-handoff.ts';
 import { registerKioskScanRoute } from './routes-scan.ts';
 import { kioskStaffLookup } from './staff-lookup.ts';
 
@@ -28,6 +29,7 @@ const kioskPrincipal = (c: Parameters<typeof scanActorOf>[0]): ScanActor =>
 /** Find me, guest code and their confirm, and the staff menu's "Check someone in" lookup. */
 export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {
   registerKioskDeviceRoutes(scanRoutes);
+  registerKioskHandoffRoutes(scanRoutes);
   registerKioskScanRoute(scanRoutes);
   const device = requireScanActor({
     capability: 'passes:operate',

@@ -44,13 +44,6 @@ export async function revokeHandoff(
   return changes > 0;
 }
 
-export interface OpenedHandoff {
-  id: string;
-  passId: string;
-  orgId: string;
-  scannerId: string;
-}
-
 /**
  * The single use: one conditional UPDATE, so two concurrent opens give one winner. A voided or deleted
  * pass and an inactive org never match, so a refused open does not burn the link.
