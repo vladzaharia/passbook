@@ -308,5 +308,7 @@ export type SemanticTags = {
 };
 
 export function semanticKind(key: string): SemanticKind | undefined {
-  return (SEMANTIC_KINDS as Record<string, SemanticKind>)[key];
+  return Object.hasOwn(SEMANTIC_KINDS, key)
+    ? (SEMANTIC_KINDS as Record<string, SemanticKind>)[key]
+    : undefined;
 }

@@ -13,6 +13,7 @@ import {
   ScanRoleSchema,
   ScanUndoRequestSchema,
 } from './scan.ts';
+import { ScanOverrideApprovalSchema } from './scan-base.ts';
 
 export {
   type AssuranceLevel,
@@ -122,7 +123,7 @@ export const OverrideChallengeSchema = z.strictObject({
 });
 /** `POST /scan/approvals/override/{challenge}`: the read, then (after a 401) the PIN challenge with the PIN. */
 export const OverrideConfirmSchema = z.union([
-  z.strictObject({ read: BadgeReadSchema, pin: ScanPinSchema.optional() }),
+  z.strictObject({ read: BadgeReadSchema }),
   BadgePinSchema,
 ]);
 export const OverrideGrantSchema = z.strictObject({
@@ -130,7 +131,7 @@ export const OverrideGrantSchema = z.strictObject({
   expiresAt: TimestampSchema,
 });
 /** The `approval` arm of an act or undo that redeems a grant (joins the approval unions after #562). */
-export const OverrideApprovalSchema = z.strictObject({ overrideId: IdSchema });
+export const OverrideApprovalSchema = ScanOverrideApprovalSchema;
 
 export const BADGE_ERROR_CODES = [
   'BADGE_PIN_REQUIRED',
@@ -252,7 +253,6 @@ export const ApprovalReceiptSchema = z.strictObject({
 export const ApprovalReceiptsSchema = z.strictObject({
   items: z.array(ApprovalReceiptSchema).max(100),
 });
-
 /** The org's badge policy, as the session and the settings page show it. */
 export const BadgePolicySchema = z.strictObject({
   enabled: z.boolean(),

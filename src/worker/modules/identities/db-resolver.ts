@@ -14,12 +14,17 @@ import {
 } from './env-identity.ts';
 import { getCredentialBlob, getDefaultRow, getIdentityRow, type IdentityRow } from './repo.ts';
 
-// Decrypted key PEMs per isolate, keyed by credential and certificate fingerprint.
+// Decrypted key PEMs per isolate, keyed by credential and certificate fingerprint, kept for ten minutes.
 // signManifest keeps its own non-extractable CryptoKey cache on top of this.
-const keyCache = new Map<string, string>();
+const KEY_TTL_MS = 10 * 60_000;
+const keyCache = new Map<string, { pem: string; until: number }>();
 
 export function clearIdentityKeyCache(): void {
   keyCache.clear();
+}
+
+function dropExpiredKeys(now: number): void {
+  for (const [key, entry] of keyCache) if (entry.until <= now) keyCache.delete(key);
 }
 
 const notFound = () => new NotFoundError('Signing identity not found.', 'IDENTITY_NOT_FOUND');
@@ -31,11 +36,16 @@ export function apnsBindingPresent(env: AppEnv, binding: string | null): boolean
 }
 
 /** Decrypts the private key PEM of a DB identity. Throws if the credential is missing or unreadable. */
-export async function loadIdentityKey(env: AppEnv, row: IdentityRow): Promise<string> {
+export async function loadIdentityKey(
+  env: AppEnv,
+  row: IdentityRow,
+  now: () => number = Date.now,
+): Promise<string> {
   if (!row.credential_id) throw notFound();
   const cacheKey = `${row.credential_id}:${row.cert_sha256}`;
+  dropExpiredKeys(now());
   const cached = keyCache.get(cacheKey);
-  if (cached !== undefined) return cached;
+  if (cached !== undefined) return cached.pem;
   const credentialId = row.credential_id;
   const blob = await getCredentialBlob(env.DB, credentialId);
   if (!blob) throw notFound();
@@ -56,7 +66,8 @@ export async function loadIdentityKey(env: AppEnv, row: IdentityRow): Promise<st
     throw new UnavailableError('The signing key cannot be decrypted.', 'IDENTITY_KEY_UNREADABLE');
   }
   // Settled values only: a promise created in one request cannot be awaited from another.
-  keyCache.set(cacheKey, pem);
+  dropExpiredKeys(now());
+  keyCache.set(cacheKey, { pem, until: now() + KEY_TTL_MS });
   return pem;
 }
 

@@ -58,9 +58,7 @@ export function OAuthStatus({
             </Button>
           ) : undefined
         }
-      >
-        {`Sign in to ${connector.data.displayName} to start syncing.`}
-      </Callout>
+      />
     );
   }
   return result === 'connected' ? (

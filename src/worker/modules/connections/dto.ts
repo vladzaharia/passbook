@@ -66,6 +66,8 @@ export function toDto(
             k,
             {
               from: v.from,
+              ...(v.direction ? { direction: v.direction } : {}),
+              ...(v.master ? { master: v.master } : {}),
               ...(v.transform
                 ? {
                     transform: {
@@ -148,6 +150,8 @@ export function connectorInfo(def: AnyConnector): z.infer<typeof ConnectorInfoSc
         delta: caps.read?.delta === true,
         import: caps.read?.import === true,
         upload: caps.read?.upload === true,
+        objects: [...(caps.read?.objects ?? [])],
+        window: caps.read?.window === true,
       },
       write: {
         objects: Object.fromEntries(

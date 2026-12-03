@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { apiAs, createPass, uid } from './helpers/api.ts';
+import { continueWithEmail } from './helpers/holder.ts';
 import { nextSignInMail, snapshotMail } from './helpers/mail.ts';
 import { readSeed } from './helpers/seed.ts';
 import { stubTurnstile } from './helpers/turnstile.ts';
@@ -16,8 +17,7 @@ test('magic link: sign in, see the linked pass, refresh, remove, and 6-digit cod
   async function requestLink() {
     const before = snapshotMail();
     await page.goto('/login');
-    await page.getByLabel('Email').fill(email);
-    await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+    await continueWithEmail(page, email);
     await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
     return nextSignInMail(before);
   }
@@ -72,8 +72,7 @@ test('magic link: sign in, see the linked pass, refresh, remove, and 6-digit cod
   await page.context().clearCookies();
   const before = snapshotMail();
   await page.goto('/login');
-  await page.getByLabel('Email').fill(email);
-  await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+  await continueWithEmail(page, email);
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible();
   const second = await nextSignInMail(before);
   await page.getByLabel('Or enter the 6-digit code').fill(second.code as string);

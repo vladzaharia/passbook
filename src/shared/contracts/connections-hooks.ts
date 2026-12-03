@@ -14,7 +14,10 @@ export const HookActionParamSchema = z.object({
 /** Epoch milliseconds; the window the vendor is asked to replay. */
 export const BackfillSchema = z
   .object({ from: z.number().int().min(0), to: z.number().int().min(0) })
-  .refine((v) => v.from < v.to, { message: 'from must be before to', path: ['from'] });
+  .refine((v) => v.from < v.to, { message: 'from must be before to', path: ['from'] })
+  .describe(
+    'One run per connection, and a backfill is never joined. The same window again while its run is open returns that run; once it finishes, the same window starts a new run. Any other request while a sync or backfill runs gets 409 CONNECTION_SYNC_RUNNING.',
+  );
 export type BackfillInput = z.infer<typeof BackfillSchema>;
 
 export const BackfillResponseSchema = z.object({

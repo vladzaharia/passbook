@@ -29,6 +29,7 @@ export const SETUP_REASON: Record<string, string> = {
   client_foreign_callbacks: 'The app has callbacks outside PassBook.',
   group_in_use: 'is used by another app.',
   group_missing: 'group is missing.',
+  rename_unsigned: 'sign-in does not accept the new group name.',
   admin_group_missing: 'The platform admin group is missing.',
   scim_endpoint_foreign: 'The connection points elsewhere.',
   scim_mirror_empty: 'No users or groups have arrived.',
@@ -54,6 +55,42 @@ export function setupReasonText(reason: string): string {
     return `${n} ${n === 1 ? 'account' : 'accounts'} must verify their email first.`;
   }
   return SETUP_REASON[word] ?? `${word.replace(/_/g, ' ')}.`;
+}
+
+/** What Set up does with a group, as the chip's word. A rename adds `from <old name>`. */
+export const SETUP_GROUP_ACTION: Record<string, string> = {
+  done: 'Done',
+  create: 'Create',
+  use: 'Use existing',
+  rename: 'Rename',
+  keep: 'Kept',
+  blocked: 'Blocked',
+};
+
+/** The summary line's words, in its fixed order. Done and kept groups need nothing, so they are not counted. */
+export const SETUP_GROUP_SUMMARY: Record<string, string> = {
+  create: 'Create',
+  use: 'Use',
+  rename: 'Rename',
+  blocked: 'Blocked',
+};
+
+/** Why a rename is not done, by the binding's reason word. */
+export function groupBlockText(reason: string | undefined): string {
+  const [word = '', arg] = (reason ?? '').split(':');
+  if (word === 'rename_shared') {
+    const n = Number(arg);
+    return n === 1
+      ? 'Used by 1 other app'
+      : `Used by ${Number.isFinite(n) && n > 0 ? n : 'other'} other apps`;
+  }
+  const text: Record<string, string> = {
+    rename_ldap: 'Synced from LDAP',
+    rename_recorded: 'Already linked',
+    rename_unadoptable: 'Not safe to rename',
+    in_use: 'Used by another app',
+  };
+  return text[word] ?? 'Blocked';
 }
 
 export const SETUP_ROW_STATE: Record<string, string> = {

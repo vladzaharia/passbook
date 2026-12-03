@@ -209,7 +209,11 @@ describe('member photos', () => {
   it('requires authentication, write access, matching organization and mode', async () => {
     const pass = await kit.pass();
     expect((await api(pass.id, 'GET', undefined, {})).status).toBe(401);
-    await expectProblem(await api(pass.id, 'PUT', { png: encoded }, auth.user()), 403, 'FORBIDDEN');
+    await expectProblem(
+      await api(pass.id, 'PUT', { png: encoded }, auth.user()),
+      404,
+      'PASS_NOT_FOUND',
+    );
     const other = await makeOrg(kit.fx);
     await expect(getMemberPhoto(kit.ctx, pass.id, other.id)).rejects.toMatchObject({ status: 404 });
     await expect(

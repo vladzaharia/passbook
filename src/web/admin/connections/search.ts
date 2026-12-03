@@ -7,6 +7,7 @@ export const CONNECTION_TABS = [
   'settings',
   'webhook',
   'file',
+  'zaps',
   'links',
   'outbound',
   'conflicts',

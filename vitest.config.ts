@@ -1,6 +1,8 @@
+import { execFileSync } from 'node:child_process';
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
 import { defineConfig } from 'vitest/config';
 import { createFixtureIdentity } from './src/passkit/testing/fixture-identity.ts';
+import { migrationPrefixFrom } from './test/setup/migration-prefix-from.ts';
 
 const alias = {
   '@': new URL('./src', import.meta.url).pathname,
@@ -53,6 +55,15 @@ export default defineConfig({
                 // Tests never read .dev.vars or real secrets: fixtures are generated at setup.
                 bindings: {
                   TEST_MIGRATIONS: migrations,
+                  // First migration the prefix probe walks; 0 = all (CI_FULL=1, or no git base).
+                  MIGRATION_PREFIX_FROM: String(
+                    migrationPrefixFrom(process.env, (args) =>
+                      execFileSync('git', args, {
+                        encoding: 'utf8',
+                        stdio: ['ignore', 'pipe', 'ignore'],
+                      }),
+                    ),
+                  ),
                   KEK_V1: 'MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDc=',
                   // Pinned so a developer's .dev.vars cannot change test outcomes.
                   PUBLIC_BASE_URL: 'https://passbook.mobile',

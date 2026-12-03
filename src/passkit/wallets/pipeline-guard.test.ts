@@ -32,7 +32,7 @@ beforeAll(async () => {
  * A release candidate pins `pipelineRevision`, and Q21 trusts it: a pipeline that is the same hash
  * produces the same report. The pin cannot hash the view, behaviors or text rules, so this test
  * does: the report of an unchanged baked template, per target, must not change unless the pipeline pin
- * did. A template whose content changed is skipped until the snapshot is refreshed. Update it with `UPDATE_PIPELINE_GUARD=1 npx vitest run --project unit <this file>`.
+ * did. A template whose content changed fails until the snapshot is refreshed. Update it with `UPDATE_PIPELINE_GUARD=1 npx vitest run --project unit <this file>`.
  */
 describe('pipeline guard', () => {
   it('changes a report only together with a pipeline revision', async () => {
@@ -54,10 +54,15 @@ describe('pipeline guard', () => {
       return;
     }
     const saved = JSON.parse(readFileSync(FILE, 'utf8')) as Snapshot;
-    // Only templates whose content is the same as when the snapshot was taken are comparable.
-    const comparable = Object.keys(current.reports).filter(
-      (slug) => saved.templates?.[slug] === current.templates[slug],
+    const stale = Object.keys(current.reports).filter(
+      (slug) => saved.templates?.[slug] !== current.templates[slug],
     );
+    if (stale.length > 0)
+      expect.fail(
+        `The snapshot is out of date for ${stale.join(', ')}: their content changed or is new. ` +
+          'Refresh it with UPDATE_PIPELINE_GUARD=1 npx vitest run --project unit src/passkit/wallets/pipeline-guard.test.ts.',
+      );
+    const comparable = Object.keys(current.reports);
     for (const [target] of TARGETS) {
       if (saved.pipeline[target] !== current.pipeline[target])
         expect.fail(

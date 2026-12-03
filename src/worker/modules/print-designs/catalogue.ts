@@ -1,14 +1,21 @@
 import { PRINT_DESIGNS } from '../../../generated/print-designs.ts';
+import { type BindScope, baselinesForTemplate } from '../../../passkit/print/blocks/bind.ts';
+import type { RegionStock } from '../../../passkit/print/blocks/regions.ts';
+import { allowedKinds, blockCap, regionStock } from '../../../passkit/print/blocks/regions.ts';
+import type { BlockRegion } from '../../../passkit/print/blocks/schema.ts';
 import { frameFor, hasFrame, pageRect, placeSlots } from '../../../passkit/print/frames.ts';
-import { drawnRegions } from '../../../passkit/print/region-decl.ts';
+import { declarationsOf, drawnRegions, resolveRegion } from '../../../passkit/print/region-decl.ts';
 import { designsFor, printContext, resolveId } from '../../../passkit/print/registry.ts';
-import type { PrintDesign } from '../../../passkit/print/schema.ts';
-import { PAPER_SIZES } from '../../../passkit/template/paper-sizes.ts';
+import type { Face, Frame, PrintDesign } from '../../../passkit/print/schema.ts';
+import { formatOf } from '../../../passkit/print/schema-base.ts';
+import { DECOR_SLOTS, LOCKED_SLOTS } from '../../../passkit/print/slot-rules.ts';
+import { PAPER_SIZES, type PaperSize, stockOf } from '../../../passkit/template/paper-sizes.ts';
 import type {
   PrintDesignDetail,
   PrintDesignListQuery,
   PrintDesignSummary,
 } from '../../../shared/contracts/print-designs.ts';
+import { printSlotLabel } from '../../../shared/copy/print-slots.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 
 /** The list query once `templateId` is resolved: a class and a size, always. */
@@ -58,37 +65,90 @@ export function findDesign(
   return found;
 }
 
+/** The faces a template prints at a size (as the layout picks them): a card's front and back, or its solo face. */
+function printedFaces(d: PrintDesign, size: PaperSize, faces?: 'both' | 'front'): readonly Face[] {
+  if (stockOf(size) !== 'card') return ['front'];
+  if (faces === 'front') return [frameFor(d, size, 'solo') ? 'solo' : 'front'];
+  return ['front', 'back'];
+}
+
+/** What a region takes on a face: its slot's `allow` (the target's, for an alias) else the stock's kinds, and its cap. */
+function ruleOf(
+  placed: Parameters<typeof declarationsOf>[0],
+  frame: Frame,
+  region: BlockRegion,
+  stock: RegionStock,
+): NonNullable<PrintDesignDetail['regionRules'][BlockRegion]> {
+  const { byRegion } = declarationsOf(placed, frame);
+  const r = resolveRegion(byRegion, region);
+  const d = r.ok ? byRegion.get(r.region) : undefined;
+  const slot = d?.kind === 'box' && d.placed.slot.type === 'region' ? d.placed.slot : undefined;
+  const own = byRegion.get(region);
+  const ownSlot =
+    own?.kind === 'box' && own.placed.slot.type === 'region' ? own.placed.slot : undefined;
+  return {
+    allow: [...(slot?.allow ?? allowedKinds(region, stock))],
+    cap: ownSlot ? (ownSlot.blocks ?? blockCap(region, stock)) : blockCap(region, stock),
+  };
+}
+
 /** One design; with `size` also the slots each face draws there, the ids `paper-slot` edits. */
 export function getDesign(
   id: string,
   size?: (typeof PAPER_SIZES)[number],
   designs: readonly PrintDesign[] = PRINT_DESIGNS,
+  /** A template in context: baseline blocks it cannot bind are left out. */
+  bind?: BindScope,
+  /** The template's `paper.faces`: `front` prints a card's single solo face. */
+  faces?: 'both' | 'front',
 ): PrintDesignDetail {
   const d = findDesign(id, designs);
   const { parts } = printContext();
   const slots: PrintDesignDetail['slots'] = [];
   const baseline: PrintDesignDetail['baseline'] = {};
-  if (size)
+  const regionFaces: PrintDesignDetail['regionFaces'] = {};
+  const regionRules: PrintDesignDetail['regionRules'] = {};
+  if (size) {
+    const printed = printedFaces(d, size, faces);
     for (const face of FACES) {
       const frame = frameFor(d, size, face);
       if (!frame) continue;
       const { placed } = placeSlots(frame, pageRect(size), parts);
-      for (const region of drawnRegions(placed, frame))
+      for (const region of drawnRegions(placed, frame)) {
         baseline[region] = [...(frame.baseline?.[region] ?? baseline[region] ?? [])];
-      for (const { slot } of placed) {
+        if (printed.includes(face)) {
+          regionFaces[region] = face;
+          regionRules[region] = ruleOf(placed, frame, region, regionStock(formatOf(size), face));
+        }
+      }
+      // Decor draws the look and has no controls: it is not listed. Order reads top to bottom, then left to right.
+      const content = placed
+        .filter(({ slot }) => !DECOR_SLOTS.has(slot.type))
+        .sort(
+          (a, b) => a.rect.y - b.rect.y || a.rect.x - b.rect.x || a.z - b.z || a.order - b.order,
+        );
+      content.forEach(({ slot }, order) => {
+        const locked = LOCKED_SLOTS.has(slot.type);
         slots.push({
           id: slot.id,
           type: slot.type,
           face,
           bind: 'bind' in slot && slot.bind ? { ...slot.bind } : null,
-          editable: slot.type !== 'code' && slot.type !== 'typed',
+          label: printSlotLabel(slot.id, slot.type),
+          order,
+          locked,
+          hideable: !locked,
+          editable: !locked,
         });
-      }
+      });
     }
+  }
   return {
     ...summaryOf(d),
     defaultFor: d.defaultFor,
     slots,
-    baseline,
+    baseline: bind ? baselinesForTemplate(baseline, bind) : baseline,
+    regionFaces,
+    regionRules,
   };
 }

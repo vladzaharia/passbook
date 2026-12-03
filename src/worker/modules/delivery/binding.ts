@@ -80,6 +80,8 @@ export const PassEmailIntentSchema = z.object({
       channels: z.array(z.enum(['mobile', 'apple', 'google', 'samsung'])).optional(),
     })
     .optional(),
+  /** The stepped-up admin resend of a linked badge pass: the one mail that carries its live link. */
+  linkedResend: z.boolean().optional(),
   /** Who queued it; checked again when the mail goes out. Always written; absent only on rows queued before the cutover. */
   actor: DeliveryActorSchema.optional(),
   /** The second authority of a two-authority request. */

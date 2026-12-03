@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG_TABLES } from './authority-restricted/billing-catalog.ts';
-import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
+import {
+  INSERT_ONLY_PURPOSES,
+  mergeColumnRules,
+  RESTRICTED_COLUMNS,
+  RESTRICTED_TABLES,
+  restrictedColumnRefusal,
+  updateColumnRefusal,
+  upsertColumnRefusal,
+} from './authority-restricted.ts';
 import { GUARDED_TABLES } from './authority-tables.ts';
 
 const KEYSET = ['create', 'rotate', 'retire_key', 'revoke_key', 'disable'].map(
@@ -118,5 +126,55 @@ describe('platform tables that take inserts and deletes', () => {
   it('are all restricted to named purposes', () => {
     for (const [table, t] of Object.entries(GUARDED_TABLES))
       if (t.platform?.rows) expect(RESTRICTED_TABLES[table], table).toBeDefined();
+  });
+});
+
+describe('restricted columns', () => {
+  it('only the publish purpose sets a catalog version status', () => {
+    const publish = ['platform.catalog.publish'];
+    expect(RESTRICTED_COLUMNS).toEqual({
+      catalog_versions: { status: publish, published_at: publish },
+    });
+    const refuse = (purpose: string, col: string) =>
+      restrictedColumnRefusal('catalog_versions', purpose, [col]);
+    expect(refuse('platform.catalog.save', 'status')).toMatch(/platform\.catalog\.publish/);
+    expect(refuse('platform.catalog.save', 'doc_json')).toBe(null);
+    expect(refuse('platform.catalog.publish', 'status')).toBe(null);
+  });
+});
+
+describe('column rules', () => {
+  it('merge per table and column across areas', () => {
+    expect(
+      mergeColumnRules([
+        { columns: { t: { a: ['p1'], b: ['p1'] } } },
+        { columns: { t: { a: ['p2', 'p1'], c: ['p3'] }, u: { x: ['p4'] } } },
+      ]),
+    ).toEqual({ t: { a: ['p1', 'p2'], b: ['p1'], c: ['p3'] }, u: { x: ['p4'] } });
+  });
+
+  it('only name columns the platform table lets a grant write', () => {
+    for (const [table, cols] of Object.entries(RESTRICTED_COLUMNS)) {
+      const allowed = GUARDED_TABLES[table]?.platform?.columns ?? [];
+      for (const column of Object.keys(cols))
+        expect(allowed, `${table}.${column}`).toContain(column);
+    }
+  });
+
+  it('refuse an update or upsert column for a purpose not listed', () => {
+    const only = RESTRICTED_COLUMNS.catalog_versions?.status?.[0] ?? '';
+    expect(only).not.toBe('');
+    const t = 'catalog_versions';
+    expect(updateColumnRefusal(t, 'other.purpose', { set: { status: 1 } })).toContain(only);
+    expect(updateColumnRefusal(t, only, { set: { status: 1 } })).toBeNull();
+    for (const o of [
+      { update: ['status'] },
+      { copy: { status: 'x' } },
+      { set: { published_at: 1 } },
+    ]) {
+      expect(upsertColumnRefusal(t, 'other.purpose', o)).toContain(only);
+      expect(upsertColumnRefusal(t, only, o)).toBeNull();
+    }
+    expect(upsertColumnRefusal(t, 'other.purpose', { update: ['doc_json'] })).toBeNull();
   });
 });
