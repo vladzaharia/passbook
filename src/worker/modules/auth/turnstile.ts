@@ -1,13 +1,19 @@
 import { type AppEnv, envString } from '../../platform/env.ts';
 import type { Logger } from '../../platform/log.ts';
+import { loopbackHttp } from '../wallet-providers/mock-endpoint.ts';
 
 const VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
-/** Cloudflare's always-pass test secret answers with hostname example.com; deploy:check refuses it. */
+/** Cloudflare's always-pass test secret answers with hostname example.com. */
 const TEST_SECRET = '1x0000000000000000000000000000000AA';
 
-/** The e2e mock's verify URL, honoured only with Cloudflare's test secret, so no real secret can be redirected. */
+/**
+ * The e2e mock's verify URL. Honoured only with Cloudflare's test secret, and only when it and
+ * `PUBLIC_BASE_URL` are both plain-http loopback: deploy:check forces https, so production never matches.
+ */
 function verifyUrl(env: object, secret: string): string {
-  return (secret === TEST_SECRET && envString(env, 'TURNSTILE_VERIFY_URL')) || VERIFY_URL;
+  if (secret !== TEST_SECRET) return VERIFY_URL;
+  const mock = loopbackHttp(envString(env, 'TURNSTILE_VERIFY_URL'));
+  return mock && loopbackHttp(envString(env, 'PUBLIC_BASE_URL')) ? mock.href : VERIFY_URL;
 }
 
 /** Fail closed: any network, parse or protocol problem is a failed check, and is logged. */

@@ -173,18 +173,22 @@ describe('verifyTurnstile verify URL', () => {
     urls.length = 0;
   });
 
-  it('posts to the override with the test secret', async () => {
-    const e = {
-      TURNSTILE_SECRET: TEST,
-      PUBLIC_BASE_URL: env.PUBLIC_BASE_URL,
-      TURNSTILE_VERIFY_URL: OVERRIDE,
-    };
-    expect(await verifyTurnstile(e, 't', null, log, spy, TURNSTILE_ACTION)).toBe(true);
+  const LOCAL = 'http://localhost:5173';
+  const local = { TURNSTILE_SECRET: TEST, PUBLIC_BASE_URL: LOCAL, TURNSTILE_VERIFY_URL: OVERRIDE };
+
+  it('posts to the override with the test secret on a loopback site', async () => {
+    expect(await verifyTurnstile(local, 't', null, log, spy, TURNSTILE_ACTION)).toBe(true);
     expect(urls).toEqual([OVERRIDE]);
   });
 
-  it('ignores the override for any other secret', async () => {
-    const e = { ...env, TURNSTILE_VERIFY_URL: OVERRIDE };
+  it.each([
+    ['another secret', { ...local, TURNSTILE_SECRET: 's' }],
+    ['the test secret with a suffix', { ...local, TURNSTILE_SECRET: `${TEST}x` }],
+    ['a public site', { ...local, PUBLIC_BASE_URL: 'https://passbook.mobile' }],
+    ['a public override', { ...local, TURNSTILE_VERIFY_URL: 'https://evil.example/siteverify' }],
+    ['an http override off loopback', { ...local, TURNSTILE_VERIFY_URL: 'http://10.0.0.1/v' }],
+    ['an invalid override', { ...local, TURNSTILE_VERIFY_URL: 'not a url' }],
+  ])('ignores the override with %s', async (_name, e) => {
     await verifyTurnstile(e, 't', null, log, spy, TURNSTILE_ACTION);
     expect(urls).toEqual([PROD]);
   });
