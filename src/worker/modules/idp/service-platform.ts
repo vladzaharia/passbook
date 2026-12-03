@@ -1,67 +1,12 @@
 import type { z } from 'zod';
-import type {
-  DriftListSchema,
-  IdpCallListSchema,
-  IdpStatusSchema,
-} from '../../../shared/contracts/idp-access.ts';
+import type { DriftListSchema, IdpCallListSchema } from '../../../shared/contracts/idp-access.ts';
 import type { Actor } from '../../platform/actor.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { auditActorOf, bindingActorOf } from './actor.ts';
-import { idpClient, idpConfigured } from './client.ts';
-import { idpCodeOf } from './errors.ts';
+import { idpClient } from './client.ts';
 import { needBinding } from './ops-start.ts';
-import { openDrift, openDriftCounts } from './repo-drift.ts';
-import { breakerOpen } from './repo-scim.ts';
-import { lastScimChange } from './repo-user-access.ts';
-import { BREAKER_KEY, BREAKER_LATCH_MS } from './scim-effects.ts';
-
-type Status = z.infer<typeof IdpStatusSchema>;
-
-/** Connected, mode, freeze, key expiry, budgets, the last SCIM change and open differences. Hidden data when the binding is absent. */
-export async function idpStatus(ctx: ServiceContext): Promise<Status> {
-  const db = ctx.env.DB;
-  const drift: Record<string, number> = {};
-  for (const row of await openDriftCounts(db)) drift[row.kind] = row.n;
-  const base = {
-    lastScimAt: await lastScimChange(db),
-    drift,
-    breakerOpen: await breakerOpen(db, BREAKER_KEY, ctx.clock.now(), BREAKER_LATCH_MS),
-  };
-  if (!idpConfigured(ctx.env))
-    return {
-      connected: false,
-      mode: null,
-      frozen: null,
-      keyExpiresAt: null,
-      problems: [],
-      budget: {},
-      ...base,
-    };
-  try {
-    const h = await idpClient(ctx.env, ctx.log).health();
-    return {
-      connected: true,
-      mode: h.mode,
-      frozen: h.frozen,
-      keyExpiresAt: h.keyExpiresAt,
-      problems: [...h.unsafe, ...h.warnings],
-      budget: h.budget,
-      ...base,
-    };
-  } catch (error) {
-    ctx.log.warn('idp.status_failed', { code: idpCodeOf(error) ?? 'IDP_UNAVAILABLE' });
-    return {
-      connected: false,
-      mode: null,
-      frozen: null,
-      keyExpiresAt: null,
-      problems: [],
-      budget: {},
-      ...base,
-    };
-  }
-}
+import { openDrift } from './repo-drift.ts';
 
 const DRIFT_LIMIT = 200;
 /** The binding answers this many ledger rows at a time. */

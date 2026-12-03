@@ -415,6 +415,7 @@ describe('L items', () => {
       [
         'allowClientGroups',
         'ensureScim',
+        'ensureSignupSettings',
         'placeRoleGroups',
         'restrictClient',
         'setClientLogo',

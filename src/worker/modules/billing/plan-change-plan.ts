@@ -15,6 +15,7 @@ import {
   checkKnown,
   downgradeHoldings,
   type KeepLine,
+  keepChoices,
   keepLines,
 } from './plan-change-addons.ts';
 import { type ChangeContext, dayOf, midnightAfter, nextChangeAt } from './plan-change-input.ts';
@@ -127,9 +128,9 @@ export async function planFor(
       `A downgrade waits until ${dayOf(c.sub.hold_until, c.zone)}. Schedule it after that date.`,
       'PLAN_HOLD',
     );
-  const ids = want.keepAddonIds ?? [];
+  const ids = keepChoices(want);
   const keep = keepLines(c, to, ids);
-  checkKnown(keep, ids);
+  checkKnown(c, keep, ids);
   checkKeep(c, to, keep);
   const { counts, limits } = limitFacts(c, to, keep, c.catalog.addons);
   const p = previewChange(
