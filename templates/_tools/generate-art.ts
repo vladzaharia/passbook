@@ -10,7 +10,7 @@ import { balanceStrip, couponStrip, genericThumb, routeFooter } from './painters
 import { accessThumb } from './painters-access.ts';
 import {
   BOOKING, ID, PACK, PERMIT, PICKUP, TIMED, TRANSIT,
-  bookingThumb, idThumb, packStrip, permitThumb, pickupThumb, timedStrip, transitFooter,
+  bookingThumb, idThumb, packStrip, permitThumb, pickupThumb, transitFooter,
 } from './painters-blueprints.ts';
 import { hex } from './math.ts';
 import {
@@ -20,6 +20,7 @@ import {
 import { eventArt, eventBackground, eventThumb, posterArt } from './painters-scenes.ts';
 import { credentialArt, membershipArt, permitArt } from './painters-poster-prove.ts';
 import { dayArt, hotelArt, monthlyArt } from './painters-stays.ts';
+import { accessPoster, guestPoster, staffPoster, timedBackground, timedPoster, timedThumb, visitorPoster } from './painters-access-posters.ts';
 import { type Painter, png } from './png.ts';
 
 interface Slot {
@@ -41,6 +42,8 @@ export const BLUEPRINTS: Record<string, Slot[]> = {
   'starter-access-card': [
     { file: 'icon', w: 38, h: 38, paint: icon(PALETTE.cobalt.bg) },
     { file: 'logo', w: 50, h: 50, paint: logo(WHITE) },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(WHITE) },
+    { file: 'artwork', w: 358, h: 448, paint: accessPoster },
     { file: 'thumbnail', w: 90, h: 90, paint: accessThumb },
   ],
   'starter-poster-generic': [
@@ -82,7 +85,11 @@ export const BLUEPRINTS: Record<string, Slot[]> = {
   'starter-timed-ticket': [
     { file: 'icon', w: 38, h: 38, paint: icon(TIMED.bg, hex('#FFF8E7')) },
     { file: 'logo', w: 50, h: 50, paint: logo(hex('#FFF8E7')) },
-    { file: 'strip', w: 375, h: 144, paint: timedStrip },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(hex('#FFF8E7')) },
+    { file: 'secondaryLogo', w: 12, h: 12, paint: logo(hex('#FFF8E7')) },
+    { file: 'artwork', w: 358, h: 448, paint: timedPoster },
+    { file: 'background', w: 343, h: 503, paint: timedBackground },
+    { file: 'thumbnail', w: 90, h: 90, paint: timedThumb },
   ],
   'starter-transit-ticket': [
     { file: 'icon', w: 38, h: 38, paint: icon(TRANSIT.bg) },
@@ -123,6 +130,8 @@ export const BLUEPRINTS: Record<string, Slot[]> = {
   'starter-guest-pass': [
     { file: 'icon', w: 38, h: 38, paint: icon(PALETTE.tangerine.bg) },
     { file: 'logo', w: 50, h: 50, paint: logo(WHITE) },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(WHITE) },
+    { file: 'artwork', w: 358, h: 448, paint: guestPoster },
     { file: 'thumbnail', w: 90, h: 90, paint: accessThumb },
   ],
   'starter-multi-day-pass': [
@@ -151,11 +160,15 @@ export const BLUEPRINTS: Record<string, Slot[]> = {
   'starter-staff-badge': [
     { file: 'icon', w: 38, h: 38, paint: icon(STAFF.bg, STAFF.fg) },
     { file: 'logo', w: 50, h: 50, paint: logo(STAFF.fg) },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(STAFF.fg) },
+    { file: 'artwork', w: 358, h: 448, paint: staffPoster },
     { file: 'thumbnail', w: 90, h: 90, paint: staffThumb },
   ],
   'starter-visitor-pass': [
     { file: 'icon', w: 38, h: 38, paint: icon(VISITOR.bg, VISITOR.fg) },
     { file: 'logo', w: 50, h: 50, paint: logo(VISITOR.fg) },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(VISITOR.fg) },
+    { file: 'artwork', w: 358, h: 448, paint: visitorPoster },
     { file: 'thumbnail', w: 90, h: 90, paint: visitorThumb },
   ],
   'starter-id-card': [

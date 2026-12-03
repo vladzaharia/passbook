@@ -175,31 +175,46 @@
   "bindings": [
     {
       "to": {
-        "field": "holder"
+        "field": [
+          "holder-poster",
+          "holder"
+        ]
       },
       "value": "{{memberName}}"
     },
     {
       "to": {
-        "field": "plan"
+        "field": [
+          "plan-poster",
+          "plan"
+        ]
       },
       "value": "{{lookups.plans[plan].label}}"
     },
     {
       "to": {
-        "field": "member"
+        "field": [
+          "member-poster",
+          "member"
+        ]
       },
       "value": "{{memberId}}"
     },
     {
       "to": {
-        "field": "hours"
+        "field": [
+          "hours-poster",
+          "hours"
+        ]
       },
       "value": "{{lookups.plans[plan].hours}}"
     },
     {
       "to": {
-        "field": "until"
+        "field": [
+          "until-poster",
+          "until"
+        ]
       },
       "value": "{{validUntil}}",
       "omitIfEmpty": true
@@ -219,21 +234,30 @@
     },
     {
       "to": {
-        "field": "guestOf"
+        "field": [
+          "guestOf-poster",
+          "guestOf"
+        ]
       },
       "value": "{{sponsor}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "guests"
+        "field": [
+          "guests-poster",
+          "guests"
+        ]
       },
       "value": "{{guests}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "note"
+        "field": [
+          "note-poster",
+          "note"
+        ]
       },
       "value": "{{note}}",
       "remove": {

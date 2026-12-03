@@ -62,12 +62,6 @@
     ],
     "backFields": [
       {
-        "key": "message-poster",
-        "label": "Message",
-        "value": "",
-        "changeMessage": "%@"
-      },
-      {
         "key": "note-poster",
         "label": "Note",
         "value": ""

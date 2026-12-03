@@ -141,7 +141,7 @@ function checkChangeMessages(ctx: ValidationContext): void {
   for (const { field, path } of eachField(ctx)) {
     if (typeof field.changeMessage !== 'string' || !field.changeMessage.includes('%@')) continue;
     // The messaging field exists to show the whole text.
-    if (field.key === MESSAGE_KEY || field.key === `${MESSAGE_KEY}-poster`) continue;
+    if (field.key === MESSAGE_KEY) continue;
     const name = `${String(field.key ?? '')} ${String(field.label ?? '')}`;
     const long = typeof field.value === 'string' && field.value.length > 40;
     if (FREE_TEXT.test(name) || long)

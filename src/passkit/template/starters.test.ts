@@ -23,7 +23,7 @@ const STYLE_OF: Record<string, string> = {
   'starter-coupon': 'coupon',
   'starter-event-ticket': 'eventTicket',
   'starter-boarding-pass': 'boardingPass',
-  'starter-access-card': 'generic',
+  'starter-access-card': 'posterGeneric',
   'starter-pack': 'coupon',
   'starter-timed-ticket': 'eventTicket',
   'starter-transit-ticket': 'boardingPass',
@@ -33,15 +33,15 @@ const STYLE_OF: Record<string, string> = {
   'starter-id-card': 'generic',
   'starter-monthly-pass': 'generic',
   'starter-day-pass': 'generic',
-  'starter-guest-pass': 'generic',
+  'starter-guest-pass': 'posterGeneric',
   'starter-multi-day-pass': 'eventTicket',
   'starter-hotel-stay': 'generic',
   'starter-credential': 'posterGeneric',
-  'starter-staff-badge': 'generic',
-  'starter-visitor-pass': 'generic',
+  'starter-staff-badge': 'posterGeneric',
+  'starter-visitor-pass': 'posterGeneric',
 };
 
-const POSTER = new Set(['starter-event-ticket', 'starter-multi-day-pass']);
+const POSTER = new Set(['starter-event-ticket', 'starter-multi-day-pass', 'starter-timed-ticket']);
 
 const SCAN_CODED = new Set([
   'starter-coupon',
@@ -125,12 +125,14 @@ describe.each(Object.entries(STYLE_OF))('%s', (slug, style) => {
       expect(images.filter((a) => a.slot === slot).map((a) => a.scale)).toEqual([2, 3]);
   });
 
-  it('keeps the header text at 4.5:1 on the artwork', async () => {
-    const { pkg, template } = await loadBaked(slug);
-    const fg = parseColor(template.passJson.foregroundColor) ?? [255, 255, 255];
+  it('keeps white header text at 4.5:1 on the artwork', async () => {
+    const { pkg } = await loadBaked(slug);
     for (const a of pkg.assets.filter((x) => x.slot === 'artwork')) {
       const map = decodePixels(pkg.bytes[a.name] as Uint8Array);
-      expect(headerContrast(map as NonNullable<typeof map>, fg), a.name).toBeGreaterThan(4.5);
+      expect(
+        headerContrast(map as NonNullable<typeof map>, [255, 255, 255]),
+        a.name,
+      ).toBeGreaterThan(4.5);
     }
   });
 
@@ -151,8 +153,7 @@ describe.each(Object.entries(STYLE_OF))('%s', (slug, style) => {
     const { template } = await loadBaked(slug);
     // "%@" shows the whole new value: only the broadcast message field may do that.
     const text = JSON.stringify(template.passJson)
-      .replace('{"key":"message","label":"Message","value":"","changeMessage":"%@"}', '')
-      .replace('{"key":"message-poster","label":"Message","value":"","changeMessage":"%@"}', '');
+      .replace('{"key":"message","label":"Message","value":"","changeMessage":"%@"}', '');
     expect(text).not.toContain('"changeMessage":"%@"');
     const keys = Object.values((template.passJson[style] as object) ?? {})
       .flat()

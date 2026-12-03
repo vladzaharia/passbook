@@ -241,10 +241,7 @@
     },
     {
       "to": {
-        "field": [
-          "message-poster",
-          "message"
-        ]
+        "field": "message"
       },
       "value": "{{message}}"
     },

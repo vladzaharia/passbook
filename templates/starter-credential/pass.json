@@ -27,12 +27,7 @@
     ],
     "primaryFields": [
       {
-        "key": "credential-poster",
-        "value": "CPR / AED Provider"
-      },
-      {
         "key": "holder-poster",
-        "label": "Holder",
         "value": "Ana Rivera"
       }
     ],
@@ -47,6 +42,11 @@
       }
     ],
     "additionalInfoFields": [
+      {
+        "key": "credential-poster",
+        "value": "CPR / AED Provider",
+        "label": "Credential"
+      },
       {
         "key": "number-poster",
         "label": "Number",

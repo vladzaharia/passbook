@@ -31,7 +31,7 @@ const GOLDEN: Record<string, string> = Object.fromEntries(
   starter-staff-badge 0748be29fe538642440e61a2f34780075e42366ea5a5db7b1f56560216f866d1
   starter-stamp-card bbd0496a058c616bf8c563c02d4240f035aa2c4211f3af9434277e3a326574e3
   starter-store-card 71d12e938d5675f66446af10b96d99c27c2eb8668f141bb80df6702395b238b3
-  starter-timed-ticket e2435937cfd9f7af655be9d280fadced813eca66a8b09041b38b0ed1141d777a
+  starter-timed-ticket f35533efb7941544e54ae126fa391e5e849a772a40f6d0ea5ac7d943649c8148
   starter-transit-ticket 03d3bac6670fb13e0227525425aa671f5fdd8d3085d72a8a83b839bf8791b3d2
   starter-visitor-pass eccd48bd22b17d44edbb9626bdfa3ffb48d22d6a229802c583115b53d1c13ee9
 `

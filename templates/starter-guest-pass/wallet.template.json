@@ -110,19 +110,28 @@
   "bindings": [
     {
       "to": {
-        "field": "holder"
+        "field": [
+          "holder-poster",
+          "holder"
+        ]
       },
       "value": "{{memberName}}"
     },
     {
       "to": {
-        "field": "member"
+        "field": [
+          "member-poster",
+          "member"
+        ]
       },
       "value": "{{memberId}}"
     },
     {
       "to": {
-        "field": "guestOf"
+        "field": [
+          "guestOf-poster",
+          "guestOf"
+        ]
       },
       "value": "{{sponsor}}",
       "omitIfEmpty": true
@@ -135,7 +144,10 @@
     },
     {
       "to": {
-        "field": "note"
+        "field": [
+          "note-poster",
+          "note"
+        ]
       },
       "value": "{{note}}",
       "remove": {

@@ -147,40 +147,58 @@
   "bindings": [
     {
       "to": {
-        "field": "arrives"
+        "field": [
+          "arrives-poster",
+          "arrives"
+        ]
       },
       "value": "{{validFrom}}"
     },
     {
       "to": {
-        "field": "holder"
+        "field": [
+          "holder-poster",
+          "holder"
+        ]
       },
       "value": "{{memberName}}"
     },
     {
       "to": {
-        "field": "company"
+        "field": [
+          "company-poster",
+          "company"
+        ]
       },
       "value": "{{company}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "host"
+        "field": [
+          "host-poster",
+          "host"
+        ]
       },
       "value": "{{sponsor}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "where"
+        "field": [
+          "where-poster",
+          "where"
+        ]
       },
       "value": "{{where}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "until"
+        "field": [
+          "until-poster",
+          "until"
+        ]
       },
       "value": "{{validUntil}}"
     },
@@ -198,7 +216,10 @@
     },
     {
       "to": {
-        "field": "note"
+        "field": [
+          "note-poster",
+          "note"
+        ]
       },
       "value": "{{note}}",
       "remove": {
@@ -232,7 +253,7 @@
       "one day"
     ],
     "title": "{{memberName}}",
-    "subtitle": "Visitor \u00b7 {{company}}",
+    "subtitle": "Visitor · {{company}}",
     "status": "{{status}}",
     "search": [
       "memberName",

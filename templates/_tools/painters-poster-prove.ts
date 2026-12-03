@@ -44,7 +44,7 @@ export const membershipArt: Painter = (x, y, W, H, s) => {
 export const credentialArt: Painter = (x, y, W, H, s) => {
   const v = y / H;
   const cx = W * 0.5;
-  const cy = H * 0.34;
+  const cy = H * 0.28;
   const d = Math.hypot(x - cx, y - cy);
   const a = Math.atan2(y - cy, x - cx);
   const gold = hex('#EAC48C');
@@ -53,9 +53,9 @@ export const credentialArt: Painter = (x, y, W, H, s) => {
   c = mixRgb(c, hex('#2A170B'), smooth(0.6, 0.95, v));
   c = over(c, hex('#8A5A34'), (1 - smooth(0, 150, d)) * 0.4 * band(v, 0.05, 0.2, 0.62, 0.85));
   for (const sign of [-1, 1]) {
-    const ribbon = seg(x, y, cx + sign * 8, cy + 84, cx + sign * 30, cy + 150) - 8;
-    c = over(c, hex('#B3323A'), cov(ribbon, s) * band(v, 0.1, 0.2, 0.58, 0.66));
-    c = over(c, hex('#E36A6F'), cov(ribbon + 6, s) * 0.25 * band(v, 0.1, 0.2, 0.58, 0.66));
+    const ribbon = seg(x, y, cx + sign * 8, cy + 44, cx + sign * 26, cy + 100) - 8;
+    c = over(c, hex('#B3323A'), cov(ribbon, s) * band(v, 0.1, 0.2, 0.48, 0.54));
+    c = over(c, hex('#E36A6F'), cov(ribbon + 6, s) * 0.25 * band(v, 0.1, 0.2, 0.48, 0.54));
   }
   const fade = (1 - smooth(104, 120, d)) * band(v, 0.1, 0.2, 0.6, 0.72);
   for (let k = 0; k < 6; k++) {
