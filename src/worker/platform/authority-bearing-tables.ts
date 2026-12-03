@@ -58,6 +58,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_token_seals',
   'pass_auth_seals',
   'bundle_token_seals',
+  'connection_file_keys',
   'join_link_seals',
   'org_reply_to',
   // Usage counters (0250, 0251): every row names its org; none has a mode. connection_links (0249) is
@@ -86,6 +87,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_offline_reads',
   'scan_help_requests',
   'scan_badge_challenges',
+  'scan_overrides',
   'scan_push_subscriptions',
   'scan_offline_state',
   'scan_session_changes',
@@ -149,6 +151,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'request_log',
   'scan_offline_reads',
   'scan_help_requests',
+  'scan_overrides',
   'scan_push_subscriptions',
   'scan_session_changes',
   'pass_bulk_runs',

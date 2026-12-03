@@ -10,6 +10,7 @@ import {
 } from '../../platform/errors.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { cancelAdmitOnAct } from '../kiosk/handles.ts';
 import { captureCredentialKeyEnv } from '../passes/credential-keyset.ts';
 import { type ScanActor, scanScannerCsrfProof, withRole } from './actor.ts';
 import { captureScanEpochs } from './authority-checks.ts';
@@ -219,6 +220,8 @@ export async function signInStaff(
   ).catch(async (error: unknown) => {
     throw await scannerRefusal(ctx, actor, error);
   });
+  // Staff at the screen end a pending remote admit, so a late grant never greets the next guest (K-D18).
+  if (isKioskRole(scanner.deviceRole)) await cancelAdmitOnAct(ctx, actor);
   return staffSession(ctx, actor, {
     staffId: staff.id,
     pinHash: staff.pinHash,

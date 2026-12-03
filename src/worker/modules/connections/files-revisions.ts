@@ -9,10 +9,10 @@ import type { Actor } from '../../platform/context.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, ForbiddenError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { recordAudit } from '../audit/service.ts';
 import type { ConnectionAuthority } from './access.ts';
 import * as actions from './actions.ts';
 import { connectorItem, requireConnectorEntitled } from './entitlement.ts';
+import { auditFile } from './files-audit.ts';
 import { diffRefs } from './files-diff.ts';
 import { doneCursor, revisionDto } from './files-dto.ts';
 import {
@@ -22,7 +22,7 @@ import {
   FileStateError,
 } from './files-errors.ts';
 import { entriesOf, parseFile, pointerOf, sha256Hex } from './files-parse.ts';
-import { auditFile, bytesOf, rowOf, takeUpload, zoneOf } from './files-service.ts';
+import { bytesOf, rowOf, takeUpload, zoneOf } from './files-service.ts';
 import { deleteFileObjects, putSource, readRefs, writeRows } from './files-store.ts';
 import {
   cursorOf,
@@ -35,7 +35,7 @@ import {
 } from './repo-files.ts';
 import { discardFile, insertPending, promotePending } from './repo-files-writes.ts';
 import { supersedeOpenRun } from './schedule.ts';
-import { auditActor, requireConnection } from './service-shared.ts';
+import { requireConnection } from './service-shared.ts';
 import { requireConnector } from './validate.ts';
 
 type Upload = z.infer<typeof UploadConnectionFileSchema>;
@@ -118,7 +118,14 @@ export async function uploadRevision(
       ? ((await readRefs(ctx, orgId, current.id, current.bindId)) ?? [])
       : [];
     row.diff = current ? diffRefs(before, refs) : null;
-    discarded = await insertPending(ctx, { orgId, authority }, connectionId, row, now);
+    discarded = await insertPending(
+      ctx,
+      { orgId, authority },
+      connectionId,
+      row,
+      now,
+      auditFile(actor, orgId, 'connection.file_upload', connectionId, row),
+    );
   } catch (error) {
     // The daily sweep removes what this misses; the upload's own error still reaches the caller.
     await deleteFileObjects(ctx, orgId, row.id).catch(() =>
@@ -130,7 +137,6 @@ export async function uploadRevision(
   }
   // Only revisions this commit discarded lose their objects: one applied meanwhile is current now.
   for (const id of discarded) await deleteFileObjects(ctx, orgId, id);
-  await auditFile(ctx, actor, orgId, 'connection.file_upload', connectionId, row);
   if (!apply) return { unchanged: false, ...(await dtoOf(ctx, row)) };
   const applied = await applyRevision(ctx, actor, authority, connectionId, row.id);
   return { unchanged: false, ...applied.file, runId: applied.runId };
@@ -177,20 +183,20 @@ export async function applyRevision(
   if ((row.expiresAt ?? 0) <= ctx.clock.now()) throw new FileExpiredError();
   if (!conn.enabled) throw new ConflictError('The connection is disabled.', 'CONNECTION_DISABLED');
   try {
-    await promotePending(ctx, { orgId: conn.orgId, authority }, connectionId, row, ctx.clock.now());
+    await promotePending(
+      ctx,
+      { orgId: conn.orgId, authority },
+      connectionId,
+      row,
+      ctx.clock.now(),
+      auditFile(actor, conn.orgId, 'connection.file_apply', connectionId, row),
+    );
   } catch (error) {
     if (error instanceof ConflictError)
       throw new FileStateError('The revision changed. Reload and retry.');
     throw error;
   }
-  await recordAudit(ctx, {
-    orgId: conn.orgId,
-    ...auditActor(actor),
-    action: 'connection.file_apply',
-    targetType: 'connection',
-    targetId: connectionId,
-    detail: { fileId, format: row.format, rows: row.rows, bytes: row.bytes },
-  });
+
   // A run still listing the old file must not be adopted: close it, so Apply's run starts after the promote.
   await supersedeOpenRun(ctx, conn);
   const started = await actions.syncNow(ctx, actor, connectionId, authority, fileId);
@@ -211,7 +217,12 @@ export async function discardRevision(
   if (!row || row.connectionId !== connectionId) throw new FileNotFoundError();
   if (row.state !== 'pending')
     throw new FileStateError('Only a pending revision can be discarded.');
-  await discardFile(ctx, { orgId: conn.orgId, authority }, row, ctx.clock.now());
+  await discardFile(
+    ctx,
+    { orgId: conn.orgId, authority },
+    row,
+    ctx.clock.now(),
+    auditFile(actor, conn.orgId, 'connection.file_discard', connectionId, row),
+  );
   await deleteFileObjects(ctx, conn.orgId, fileId);
-  await auditFile(ctx, actor, conn.orgId, 'connection.file_discard', connectionId, row);
 }

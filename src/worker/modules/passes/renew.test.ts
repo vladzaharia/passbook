@@ -109,6 +109,6 @@ describe('renew a term', () => {
     expect(res.status).toBe(409);
     expect(await res.json()).toMatchObject({ code: 'TERM_NONE' });
     const pass = await member('2031-01-31T10:00:00Z');
-    await expectProblem(await renew(pass.id, auth.user()), 403, 'FORBIDDEN');
+    await expectProblem(await renew(pass.id, auth.user()), 404, 'PASS_NOT_FOUND');
   });
 });

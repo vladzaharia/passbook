@@ -9,6 +9,7 @@ import type { Pass } from '../passes/repo.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { updatePass } from '../passes/service.ts';
 import { dailyApple } from './jobs.ts';
+import { pushTokenMac } from './push-token-seal.ts';
 import { anyRegisteredDevice, passesBySerials } from './repo.ts';
 import { passRateKey } from './routes.ts';
 
@@ -85,7 +86,7 @@ describe('quarantined legacy test passes', () => {
       'SELECT push_token FROM registrations WHERE device_id = ? AND pass_id = ?',
       ['quarantine-shared', blocked.id],
     );
-    expect(stored?.push_token).toBe(token('a'));
+    expect(stored?.push_token).toBe(await pushTokenMac(kit.env, token('a')));
     expect((await call(`/devices/quarantine-only/registrations/${TYPE}`)).status).toBe(204);
     const updates = await call(`/devices/quarantine-shared/registrations/${TYPE}`);
     expect(updates.status).toBe(200);
@@ -115,7 +116,7 @@ describe('register', () => {
       'SELECT push_token FROM registrations WHERE device_id = ?',
       ['dev-1'],
     );
-    expect(registration?.push_token).toBe(token('b'));
+    expect(registration?.push_token).toBe(await pushTokenMac(kit.env, token('b')));
     const count = await first<{ n: number }>(
       kit.env.DB,
       'SELECT count(*) AS n FROM registrations WHERE pass_id = ?',
@@ -139,8 +140,8 @@ describe('register', () => {
           ['dev-shared', pass.id],
         )
       )?.push_token;
-    expect(await tokenOf(a)).toBe(token('a'));
-    expect(await tokenOf(b)).toBe(token('d'));
+    expect(await tokenOf(a)).toBe(await pushTokenMac(kit.env, token('a')));
+    expect(await tokenOf(b)).toBe(await pushTokenMac(kit.env, token('d')));
     expect(
       (await all(kit.env.DB, 'SELECT push_token FROM registrations WHERE pass_id = ?', [a.id]))
         .length,

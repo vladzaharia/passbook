@@ -1,5 +1,6 @@
 import type { JobOf } from '../../jobs/types.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
+import { FeatureNotIncludedError } from '../../platform/errors-denial.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { getVersion } from '../templates/repo.ts';
@@ -20,6 +21,7 @@ import {
   SYSTEM_REVIEWER,
   systemAuthority,
 } from './projection-system-authority.ts';
+import { WalletProviderDisabledError, walletOrgDisabledReason } from './provider-policy.ts';
 import {
   type ProjectionCandidate,
   type ProjectionScope,
@@ -56,6 +58,9 @@ export async function runSystemProjection(
     // An org that is no longer active refuses the grant: a skip, not a failure the queue retries to the DLQ.
     if (error instanceof ForbiddenError && error.code === 'ORG_ACCESS_CHANGED')
       return skipped(ctx, job, 'org not active');
+    // The wallet closed between the backfill's own check and publish(): the same skip.
+    if (error instanceof WalletProviderDisabledError || error instanceof FeatureNotIncludedError)
+      return skipped(ctx, job, 'wallet closed');
     throw error;
   }
 }
@@ -66,6 +71,9 @@ async function projectOnce(ctx: ServiceContext, job: SystemProjectionJob): Promi
   if (!SYSTEM_AUTHORED_PROVIDERS.includes(provider) || !publishableSchema(provider, 2))
     return skipped(ctx, job, 'provider not open');
   const scope: ProjectionScope = { orgId, mode, provider, templateId };
+  // Queued while the wallet was open; a held, off, revoked or unentitled org is a skip, not a retried failure.
+  const closed = await walletOrgDisabledReason(ctx.env.DB, provider, orgId, mode);
+  if (closed) return skipped(ctx, job, closed);
   const credentialKeysetCommitment = await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
   const db = ctx.env.DB;
   const reviewer = systemAuthority('reviewer', orgId, mode);

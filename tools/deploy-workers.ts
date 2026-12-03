@@ -5,6 +5,7 @@
 //   node tools/deploy-workers.ts database <name>        its D1 database_names, one per line, or nothing
 //   node tools/deploy-workers.ts current <name>         the version id serving now, or `none` (first deploy)
 //   node tools/deploy-workers.ts verify <name> <file>   after deploy: prints the new version id; fails unless it serves at 100%
+//   node tools/deploy-workers.ts tails <script>...      after deploy: fails unless each live script has the alerts tail consumer
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -12,6 +13,9 @@ import {
   configProblems,
   currentVersionId,
   deployedVersionId,
+  deployOrder,
+  mainTailProblems,
+  missingTail,
   readAuxConfig,
   readMainFacts,
   servesAtFull,
@@ -37,10 +41,17 @@ const known = (n: string | undefined): string =>
   n && workerFolders(root).includes(n) ? n : fail(`Unknown Worker: ${n}`);
 
 if (cmd === 'list') {
-  console.log(workerFolders(root).join('\n'));
+  const configs = Object.fromEntries(
+    workerFolders(root).map((n) => [
+      n,
+      existsSync(resolve(root, configArg(n))) ? readAuxConfig(root, n) : {},
+    ]),
+  );
+  console.log(deployOrder(configs).join('\n'));
 } else if (cmd === 'check') {
   const problems: string[] = [];
   const mainFacts = readMainFacts(root);
+  problems.push(...mainTailProblems(mainFacts));
   for (const folder of workerFolders(root)) {
     if (!existsSync(resolve(root, configArg(folder)))) {
       problems.push(`workers/${folder}: no wrangler.jsonc.`);
@@ -102,8 +113,28 @@ if (cmd === 'list') {
   const list = wrangler('deployments', 'list', '--json', '--config', configArg(folder));
   if (!servesAtFull(list, id as string)) fail(`${folder}: version ${id} is not serving at 100%.`);
   console.log(id);
+} else if (cmd === 'tails') {
+  const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  if (!account || !token) fail('tails needs CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN.');
+  const bad: string[] = [];
+  for (const script of process.argv.slice(3)) {
+    const res = await fetch(
+      `https://api.cloudflare.com/client/v4/accounts/${account}/workers/scripts/${script}/script-settings`,
+      { headers: { authorization: `Bearer ${token}` } },
+    );
+    const body = (await res.json().catch(() => ({}))) as {
+      result?: Parameters<typeof missingTail>[0];
+    };
+    if (!res.ok || missingTail(body.result ?? {})) bad.push(script);
+    else console.log(`${script}: tail consumer alerts`);
+  }
+  if (bad.length > 0)
+    fail(
+      `No alerts tail consumer on: ${bad.join(', ')}. Redeploy it with tail_consumers set (wrangler deploy --first for the main Worker).`,
+    );
 } else {
   fail(
-    'usage: deploy-workers.ts list | check [--secrets] | changed <name> <sha> | current <name> | database <name> | verify <name> <file>',
+    'usage: deploy-workers.ts list | check [--secrets] | changed <name> <sha> | current <name> | database <name> | verify <name> <file> | tails <script>...',
   );
 }

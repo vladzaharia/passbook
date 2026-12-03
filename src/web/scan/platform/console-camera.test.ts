@@ -86,3 +86,49 @@ describe('consoleCamera', () => {
     expect(dispatch).not.toHaveBeenCalled();
   });
 });
+
+describe('consoleCamera on a resize', () => {
+  const autoSession = {
+    workspace: {
+      device: {
+        surface: 'auto',
+        effectiveSurface: 'phone',
+        allowedSurfaces: ['phone', 'operator'],
+      },
+    },
+  } as unknown as ScanSession;
+  const windowIs = (wide: boolean) =>
+    vi.stubGlobal('matchMedia', () => ({ matches: wide }) as MediaQueryList);
+
+  it('stops the stream when the window grows into the Console', () => {
+    windowIs(false);
+    const { raw, gate, state, dispatch } = harness(autoSession, 'live');
+    windowIs(true);
+    state.current = at('live');
+    gate.turn(vi.fn());
+    expect(raw.stop).toHaveBeenCalledOnce();
+    expect(dispatch).toHaveBeenCalledWith({ type: 'camera', status: 'off' });
+    vi.unstubAllGlobals();
+  });
+
+  it('opens the camera when the window shrinks back to the Handheld', () => {
+    windowIs(true);
+    const { raw, gate } = harness(autoSession);
+    windowIs(false);
+    const request = vi.fn();
+    gate.turn(request);
+    expect(raw.start).toHaveBeenCalledOnce();
+    expect(request).toHaveBeenCalledOnce();
+    vi.unstubAllGlobals();
+  });
+
+  it('leaves the camera alone while the surface does not change', () => {
+    windowIs(false);
+    const { raw, gate } = harness(autoSession, 'live');
+    gate.turn(vi.fn());
+    gate.turn(vi.fn());
+    expect(raw.stop).not.toHaveBeenCalled();
+    expect(raw.start).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+});

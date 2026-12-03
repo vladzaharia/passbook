@@ -169,6 +169,18 @@ describe('N6 intents', () => {
     expect(await rows('idp_groups')).toMatchObject([{ state: 'abandoned' }]);
   });
 
+  it('a look-alike carrying a custom claim is not adopted', async () => {
+    const s = setup();
+    s.pocket.s.failWith = { match: /^POST .*user-groups$/, status: 500 };
+    await expect(s.api.createGroup('agency_a', 'Agency A', ctx())).rejects.toThrow(/^IDP_UPSTREAM/);
+    s.pocket.s.failWith = undefined;
+    s.pocket.addGroup('g-theirs', 'passbook_g_agency_a', 'Agency A');
+    s.pocket.s.meta.get('g-theirs')?.claims.push({ key: 'x', value: '1' });
+    s.clock.now += 11 * 60_000;
+    await s.api.health();
+    expect(await rows('idp_groups')).toMatchObject([{ state: 'abandoned' }]);
+  });
+
   it('a group made long before the intent is not recorded', async () => {
     const s = setup();
     s.pocket.s.failWith = { match: /^POST .*user-groups$/, status: 500 };

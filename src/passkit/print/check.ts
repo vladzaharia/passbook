@@ -1,10 +1,11 @@
 /** `checkDesign`: every static rule of 01 2.7 over every face of a resolved design, at every size. */
 import { checkDoorCode, checkSecondCode, checkTyped, type DoorCode } from './check-code.ts';
+import { checkFactsRules } from './check-facts.ts';
 import { type CheckContext, checkKeys, checkOptionIds, checkRefs } from './check-refs.ts';
 import { checkRegions } from './check-regions.ts';
 import { at, type PlacedFace, type PrintIssue, stockClass } from './check-types.ts';
 import { checkText, checkZones } from './check-zones.ts';
-import { facesOf, pageRect, placeSlots } from './frames.ts';
+import { facesOf, layoutPage, placeSlots } from './frames.ts';
 import type { PrintDesign, PrintPart } from './schema.ts';
 
 export type { PrintIssue } from './check-types.ts';
@@ -28,7 +29,7 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
   const refs = facesOf(design);
   if (refs.length === 0) issues.push({ code: 'PRINT_FORMAT', at: design.id, detail: 'no format' });
   const faces: PlacedFace[] = refs.map((ref) => {
-    const page = pageRect(ref.size);
+    const page = layoutPage(ref.size);
     const { placed, missing } = placeSlots(ref.frame, page, ctx.parts);
     const face = { design, ref, page, placed, stock: stockClass(ref.format) };
     for (const part of missing)
@@ -97,6 +98,7 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
         checkSecondCode(face, p, door && { code: door, sameFace }, issues);
       else if (p.slot.type === 'typed') checkTyped(face, p, issues);
     checkZones(face, issues);
+    checkFactsRules(face, issues);
     checkText(face, issues);
     checkRefs(face, ctx, issues);
   }

@@ -56,6 +56,7 @@ import { backfillScanLookups, dailyScans, reconcileScans } from '../modules/scan
 import { minuteScanRetention } from '../modules/scan/jobs-epochs.ts';
 import { autoTapOut } from '../modules/scan/occupancy/jobs.ts';
 import { sweepSessionHours } from '../modules/scan/session-hours-job.ts';
+import { hourlyAlertSync } from '../modules/status/alerts.ts';
 import { recordCronRun } from '../modules/status/cron.ts';
 import {
   failureCode,
@@ -147,6 +148,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'usage.periods', run: usagePeriods },
     { name: 'ai.budget', run: sweepAssistantBudget },
     { name: 'usage.tick', run: usageTick },
+    { name: 'alerts.recipients', run: hourlyAlertSync },
   ],
   [DAILY_CRON]: [
     {

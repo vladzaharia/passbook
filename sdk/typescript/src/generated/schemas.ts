@@ -9697,6 +9697,10 @@ export type PassesVersionsDiffResponse = {
   }>;
 };
 
+export type PlatformAlertsSendTestResponse = {
+  ok: true;
+};
+
 export type PlatformAppleCallsListResponse = {
   items: Array<{
     id: number;
@@ -11989,6 +11993,10 @@ export type PlatformIdpScimBreakerClearResponse = {
     revision: number;
     pollAfterMs: number;
   };
+};
+
+export type PlatformIdpScimTokenRevokeResponse = {
+  revoked: boolean;
 };
 
 export type PlatformIdpScimTokenRotateParams = {
@@ -21279,6 +21287,8 @@ export type TerminalActParams = {
   } | {
     requestId: string;
   } | {
+    overrideId: string;
+  } | {
     approveAs: string;
   };
 };
@@ -21339,6 +21349,8 @@ export type TerminalScansUndoParams = {
     pin: string;
   } | {
     requestId: string;
+  } | {
+    overrideId: string;
   } | {
     approveAs: string;
   };

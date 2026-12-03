@@ -146,7 +146,7 @@ export const config = z
         message: 'Invalid records needs at least 20 records.',
       });
     }
-    if (c.dataset !== 'classic' && !isReservedDomain(c.holderDomain)) {
+    if (!isReservedDomain(c.holderDomain)) {
       ctx.addIssue({
         code: 'custom',
         path: ['holderDomain'],

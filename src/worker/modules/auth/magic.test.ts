@@ -111,6 +111,27 @@ describe('a strong session', () => {
     await consumeForm(await linkFor(user.primaryEmail, jar), jar);
     expect(await session(jar)).toMatchObject({ amr: 'magic_link', roles: ['user'] });
   });
+
+  it('writes no ip_prefix on the holder auth.sign_in audit row', async () => {
+    const user = await makeUser(f());
+    const jar: Jar = new Map();
+    const token = await linkFor(user.primaryEmail, jar);
+    await h.call('/auth/magic/consume', {
+      method: 'POST',
+      body: new URLSearchParams({ token }),
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        'cf-connecting-ip': '203.0.113.7',
+      },
+      cookies: jar,
+    });
+    const rows = await all<{ ip_prefix: string | null }>(
+      h.env.DB,
+      "SELECT ip_prefix FROM audit_log WHERE action = 'auth.sign_in' AND actor_id = ?",
+      [user.id],
+    );
+    expect(rows).toEqual([{ ip_prefix: null }]);
+  });
 });
 
 describe('request', () => {

@@ -78,7 +78,7 @@ export function accountsApi(s: Shared): AccountsApi {
         (t) => !t.startsWith('g:') && !peeked?.unplaced.some((u) => u.role === t),
       );
       if (peeked) await call.guard(m, () => mappedIds(roleTargets, peeked));
-      const { registry, keySubject } = await gate.requireWrite(m);
+      const { registry, settings, keySubject } = await gate.requireWrite(m);
       await call.guard(m, () => mappedIds(change.add, registry, true));
       await call.guard(m, () => mappedIds(change.remove, registry));
 
@@ -133,7 +133,10 @@ export function accountsApi(s: Shared): AccountsApi {
         const result = (): ApplyResult => ({ added, removed, skipped, dryRun: dry });
         if (!dry && spent.length) await endGrants(db, sub, spent, 'idp_absent', deps.now());
         if (!added.length && !removed.length) return result();
-        await claim(db, m, { removals: removed.length }, deps.now());
+        await claim(db, m, { removals: removed.length }, deps.now(), {
+          caps: settings.breaker,
+          dry,
+        });
         if (dry) {
           await noteCall(db, 'dry_run', m, deps.now(), 'dry_run');
           return result();
@@ -174,7 +177,7 @@ export function accountsApi(s: Shared): AccountsApi {
         return assertSubject(subject);
       });
       const m = { ...m0, target: sub, delta: disabled ? 'disable' : 'enable' };
-      const { registry, keySubject } = await gate.requireWrite(m);
+      const { registry, settings, keySubject } = await gate.requireWrite(m);
       const klass = await subjectClass(db, sub);
       if (klass !== 'created' || (!disabled && !(await disabledByBinding(db, sub)))) {
         await logRefusal(db, m, deps.now(), 'IDP_NOT_MANAGED');
@@ -211,7 +214,10 @@ export function accountsApi(s: Shared): AccountsApi {
           if (!user.disabled && !dry) await clearDisabledMarks(db, [sub]);
           return { result: 'already' as const, dryRun: false };
         }
-        await claim(db, m, { disables: disabled ? 1 : 0 }, deps.now());
+        await claim(db, m, { disables: disabled ? 1 : 0 }, deps.now(), {
+          caps: settings.breaker,
+          dry,
+        });
         if (dry) {
           await noteCall(db, 'dry_run', m, deps.now(), 'dry_run');
           return { result: disabled ? ('disabled' as const) : ('enabled' as const), dryRun: true };

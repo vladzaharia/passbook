@@ -6167,6 +6167,39 @@
       }
     }
   },
+  "scan.postScan": {
+    "request": {
+      "code": "NW7K2Q",
+      "method": "camera",
+      "scanId": "0193a1b2-7c00-7000-8000-000000000043"
+    },
+    "response": {
+      "screen": "choose",
+      "greet": "Hi Ada",
+      "hostName": "Sam Rivera",
+      "maskedEmail": "s•••@e•••.com",
+      "card": {
+        "band": "in"
+      },
+      "reward": {
+        "ready": true
+      },
+      "rows": [
+        {
+          "handle": "northwind",
+          "firstName": "Sam",
+          "serialTail": "42"
+        }
+      ],
+      "room": 35,
+      "hostNotified": false,
+      "handoff": {
+        "id": "0193a1b2-7c00-7000-8000-4b7261152470",
+        "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+        "expiresAt": 1798790399999
+      }
+    }
+  },
   "scan.postScanKioskStaffAdmit": {
     "request": {
       "lastRefusal": true
@@ -7322,6 +7355,51 @@
         "asOf": 1795570500000,
         "configRev": 7
       }
+    }
+  },
+  "scan.postScanApprovalsOverride": {
+    "request": {
+      "kind": "act",
+      "request": {
+        "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+        "input": {
+          "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+          "method": "camera"
+        },
+        "clientTs": 18,
+        "dayStart": 34,
+        "scope": {
+          "setupId": "0193a1b2-7c00-7000-8000-7a96cd10b8d2",
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
+          "timeZone": "America/Los_Angeles"
+        },
+        "actionId": "admit"
+      }
+    },
+    "response": {
+      "challenge": "0193a1b2-7c00-7000-8000-000000000081",
+      "summary": {
+        "action": "issue",
+        "amount": 14,
+        "max": 2,
+        "reason": null,
+        "holder": "Ada Example",
+        "device": "iPhone 15"
+      },
+      "expiresAt": 1798790399999
+    }
+  },
+  "scan.postScanApprovalsOverrideById": {
+    "request": {
+      "read": {
+        "code": "NW7K2Q",
+        "method": "camera"
+      }
+    },
+    "response": {
+      "overrideId": "0193a1b2-7c00-7000-8000-71cf3b5eb920",
+      "expiresAt": 1798790399999
     }
   }
 }

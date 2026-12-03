@@ -74,13 +74,13 @@ Owner only; agents never deploy. Do in order. `npm run deploy:check` lists what 
 
 ## Apple provisioner
 
-`workers/apple-provisioner` is a separate Worker that holds the App Store Connect key. The main Worker reaches it only through the `APPLE` service binding; it has no route and no `workers.dev` host. Its D1 holds the allowlist (`asc_pass_types`) and the append-only call ledger (`asc_calls`). Limits: 30 calls a minute and 200 a day per method, one revoke an hour, 3 revokes a day across pass types, at most 2 certificate orders per pass type in 30 days and 1 revoke per pass type in 7 days, all fail closed (`ASC_BUDGET`; its retry hint of 60 s is wrong for the daily and weekly caps). Two revokes in 7 days, expired certificates included, freeze revoking: every later revoke is refused with `ASC_REFUSED` and the message `Revoking is frozen` until the owner thaws it ([Apple Provisioner Setup](runbooks/apple-provisioner-setup.md#thaw-revoking)). It logs `provisioner.cert_ordered`, `provisioner.cert_revoked`, `provisioner.revoke_frozen` and, past half the daily budget, `provisioner.budget_high` (error); alert on the last three.
+`workers/apple-provisioner` is a separate Worker that holds the App Store Connect key. The main Worker reaches it only through the `APPLE` service binding; it has no route and no `workers.dev` host. Its D1 holds the allowlist (`asc_pass_types`) and the append-only call ledger (`asc_calls`). Limits: 30 calls a minute and 200 a day per method, one revoke an hour, 3 revokes a day across pass types, at most 2 certificate orders per pass type in 30 days and 1 revoke per pass type in 7 days, all fail closed (`ASC_BUDGET`; its retry hint of 60 s is wrong for the daily and weekly caps). Two revokes in 7 days, expired certificates included, freeze revoking: every later revoke is refused with `ASC_FROZEN` (the main Worker reports that the owner must thaw the provisioner) until the owner thaws it ([Apple Provisioner Setup](runbooks/apple-provisioner-setup.md#thaw-revoking)). It logs `provisioner.cert_ordered`, `provisioner.cert_revoked`, `provisioner.revoke_frozen` and, past half the daily budget, `provisioner.budget_high` (error). `provisioner.cert_revoked`, `provisioner.budget_high` and `provisioner.revoke_frozen` are mailed: see [Alerts](#alerts).
 
 Setup (owner, once): [Apple Provisioner Setup](runbooks/apple-provisioner-setup.md). CI deploys the provisioner before the main Worker (Cloudflare fails a main Worker deploy if the `APPLE` service binding names a Worker that does not exist yet). Until then `ascClient` reports `ASC_UNAVAILABLE`.
 
 Platform certificates: the provisioner never orders or revokes for `pass.im.plrs.wallet`, `pass.mobile.passbook.wallet` or any identifier outside `pass.mobile.passbook.<handle>` and the two platform slots (`pass.mobile.passbook`, `pass.mobile.passbook.devtest`). Order and renew the legacy one yourself in the developer portal (or Xcode) with your own Apple ID, then upload the result as `SIGNER_PLATFORM_*`. Nothing the main Worker can call does this.
 
-Revoke: the provisioner refuses to revoke the newest certificate of a pass type, and any platform certificate (revoke those by hand in the developer portal). It revokes a certificate only when a newer one of the same pass type was ordered at least 7 days earlier and the main Worker has since called `reportCertificateActive` for it (an expired certificate needs no replacement age), at most once per pass type in 7 days, and not while frozen. PassBook's revoke endpoint waits the same 7 days after the renewal, so the provisioner never refuses on age after the operator confirms. The main Worker calls `reportCertificateActive` after it activates a new certificate.
+Revoke: the provisioner refuses to revoke the newest certificate of a pass type, and any platform certificate (revoke those by hand in the developer portal). It revokes a certificate only when a newer one of the same pass type was ordered at least 7 days earlier and the main Worker has since called `reportCertificateActive` for it (an expired certificate needs the same: passes it signed keep working until it is revoked), at most once per pass type in 7 days, and not while frozen. PassBook's revoke endpoint waits the same 7 days after the renewal, so the provisioner never refuses on age after the operator confirms. The main Worker calls `reportCertificateActive` after it activates a new certificate.
 
 Trust boundary: the service binding, not the lint rule (`tools/check-apple-binding.ts`), is the boundary. The rule also fails `env['AP'+'PLE']`, a const key, computed `env[key]`, `Object.values(env)` and copies or rest spreads of the env; files reviewed to read by key are listed in `DYNAMIC_ENV_OK`. Anyone who can deploy Workers in the account can bind to or redeploy the provisioner, so scope the Cloudflare API token to this account and protect the `production` environment. CI deploys it (owner decision, 2026-12-02).
 
@@ -102,7 +102,10 @@ On Polaris ID v2.19.3 an API key carries no scopes: it is a full admin key of th
 - **Budgets**, platform-wide per bucket, fail closed (`IDP_BUDGET`), a minute and a day: `createSignup` and `findByVerifiedEmail` 10 and 50; `apply` add by a user or key 10 and 100, by the system 20 and 200; removal 20 and 200; override removal 2 and 10; `setDisabled` 5 and 20; `snapshot` 1 and 30; `proveSignup` and `deleteSignup` 30 and 300; `lookup` 60 and 1,000; group writes 2 and 10; claim writes 10 and 100, reads 30 and 1,000; adds to custom groups 10 and 100 (system 30 and 500); each group read of a snapshot 60 and 2,000; its own config read 6 and 300; caller dry-run previews have their own bucket (30 and 300). Past half a daily budget it logs `binding.budget_high` (error).
 - **Transport.** With the `POLARIS` service binding to the `pocket-id` Worker (same Cloudflare account only; remove the `services` entry to use HTTPS) every Polaris ID request goes through it instead of public HTTPS, with the origin as the request URL and the key header unchanged; without it the Worker uses HTTPS. A failing bound call fails closed (`IDP_UPSTREAM`, error log `binding.upstream_unreachable`), never falling back. `health().transport` reads `binding` or `https`.
 - **Breaker.** One `ref` (a drain or reconcile run) may remove 25 roles and disable 5 accounts. The next call answers `IDP_BREAKER`, logs `binding.breaker` (error) and the run stops.
-- **Dry run.** `WRITE_MODE` is `dry_run` unless it is `live`; a caller may also pass `dryRun`. Set up's Apply is sent regardless; member changes are held back. Reads happen, writes are computed and ledgered as `dry_run` rows, nothing is sent, and the binding records no grants. Budgets and the breaker still count.
+  - **Shared caps**, all runs together, set in `workers/polaris-binding/wrangler.jsonc` (a malformed value is unsafe config, reason `env_breaker`, never "no limit"). Per 10 minutes: `BREAKER_BURST_REMOVALS` 50, `BREAKER_BURST_DISABLES` 10, `BREAKER_BURST_DELETES` 20. Per hour: `BREAKER_HOURLY_REMOVALS` 100, `BREAKER_HOURLY_DISABLES` 20, `BREAKER_HOURLY_DELETES` 60.
+  - Removals or disables over a shared cap freeze the binding with reason `breaker_global`; only the owner thaws: [Polaris Binding Thaw](runbooks/polaris-binding-thaw.md). Deletes over a shared cap are refused without a freeze.
+  - A planned large offboarding (more than about 50 role-holders) should raise the caps first, then restore them.
+- **Dry run.** `WRITE_MODE` is `dry_run` unless it is `live`; a caller may also pass `dryRun`. Set up's Apply is sent regardless; member changes are held back. Reads happen, writes are computed and ledgered as `dry_run` rows, nothing is sent, and the binding records no grants. Budgets and the breaker still count, and a breaker trip alerts and refuses the call but never freezes.
 - **Freeze.** `freeze` writes a row and every write then answers `IDP_FROZEN`; reads continue. No RPC thaws. To thaw, run as the owner: [Polaris Binding Thaw](runbooks/polaris-binding-thaw.md). Triggers allow only that one update, once per row.
 - **Routes.** Only the routes the RPCs need (`routes.ts`): group, config, API key and OIDC client reads, the key's own user, user search, user and group-id reads, `PUT` of one user and of one user's groups, and signup tokens. Anything else, such as creating or deleting users, one-time tokens, custom claims, group, client, config or key writes, is refused in code.
 - HTTP: origin pinned to `POCKET_ID_ORIGIN`, header `X-API-KEY`, no redirects, 5 s, 256 KB; Polaris ID's text is never forwarded. The key, token values, setup links and email addresses are not logged or stored.
@@ -111,7 +114,7 @@ On Polaris ID v2.19.3 an API key carries no scopes: it is a full admin key of th
 - **Client and SCIM writes.** Only for client `C`: `PUT` of the client (restrict, logo) and its allowed groups (union only, never removes), `POST`/`PUT`/sync of that client's SCIM service provider. Never client create or delete, secrets, any other client, SCIM delete, configuration or key writes. Budgets a minute and a day: `client_write` 3 and 9, `scim_write` 1 and 4, `scim_sync` 1 and 10, `setup_read` 6 and 200.
 - **`setupStatus`.** Reads the client, its provider and unplaced group names; reports which of up to two caller hashes equals the SHA-256 of the live SCIM token, never the token.
 
-Alert on these error codes in Workers Logs: `binding.unsafe_config`, `binding.drift`, `binding.idp_auth`, `binding.budget_high`, `binding.breaker`, `binding.proof_ambiguous`.
+The binding's error codes are mailed: see [Alerts](#alerts).
 
 Runbooks (owner): [Polaris Binding Turn On](runbooks/polaris-binding-turn-on.md) (setup in dry run), [Polaris Binding Go Live](runbooks/polaris-binding-go-live.md) (after a week of dry run), [Polaris Binding Key Rotation](runbooks/polaris-binding-key-rotation.md) (before the key expires; `health().keyExpiresAt` is the nearest expiry among the user's keys), [Polaris Binding Thaw](runbooks/polaris-binding-thaw.md) and [Polaris Binding Compromise](runbooks/polaris-binding-compromise.md). The SCIM receiver is set up with [SCIM Receiver Setup](runbooks/scim-receiver-setup.md).
 
@@ -132,6 +135,40 @@ Setup: Platform › Polaris ID, Set up creates the service provider and keeps th
 Limits: a right token gets 600 requests a minute and is never refused for other callers' misses; a wrong token is charged to the `RL_PUBLIC` limiter by network prefix (429 past its limit); user bodies 16 KB, group bodies 256 KB; group pages 100.
 
 Breaker: more than 20 session endings in ten minutes latches it for 24 hours: nothing more ends, rows go `revoke_pending`, and `IDP_SCIM_BREAKER` is logged once. After you have checked the feed, clear it with the `idp.breaker_clear` operation (`POST /api/v1/platform/idp/scim-breaker/clear`, a platform admin signed in with Polaris ID), as in [SCIM Breaker Clear](runbooks/scim-breaker-clear.md); the next minute's sweep ends up to about 20 of what is owed, then it latches again. A row whose confirming lookup keeps failing waits 10 minutes, then 20, doubling to about 5 hours, and does not hold other rows back.
+
+## Alerts
+
+The `alerts` Worker (`workers/alerts`) is a tail consumer of the main Worker, `polaris-binding` and `apple-provisioner` (`tail_consumers` in each `wrangler.jsonc`). It matches log lines against `src/shared/alert-codes.ts` and mails the platform admins, plus `ALERT_TO` and `ALERT_WEBHOOK_URL` when set. It has no route, no traces and no invocation logs, and never reads the tail event's request.
+
+- **Add a code**: add it to `ALERT_CODES` and log it at warn or error with a literal `code` (`alert('error', '<code>')` in an auxiliary Worker), then add a row below. `node tools/check-log-codes.ts` fails when the list, the code and this table disagree, or when a `fields` entry could carry a secret.
+- **Deploy**: `alerts` deploys before every Worker that names it (`deployOrder` in `tools/lib/aux-workers.ts`). The first main deploy with `tail_consumers` uses `--first`. After the main deploy the `Alerts tail check` step reads each live script's settings (`node tools/deploy-workers.ts tails wallet polaris-binding apple-provisioner`) and fails when one lacks `alerts`.
+- **Config guard**: `node tools/deploy-workers.ts check` fails when a Worker or the main config lacks the `alerts` tail consumer, or `alerts` itself has traces, invocation logs or a tail of its own.
+
+| Code | Worker | Meaning |
+| --- | --- | --- |
+| `BREAKGLASS_USED` | wallet | A break-glass admin signed in. |
+| `BREAKGLASS_FAILED` | wallet | A break-glass sign-in failed. |
+| `AUTH_DENIED_CAP` | wallet | The denied-request cap was hit. |
+| `DENIED_AUDIT` | wallet | Five or more denied-action audit failures in the window. |
+| `IDP_SCIM_BREAKER` | wallet | The SCIM breaker latched. |
+| `CRON_HOOK_FAILED` | wallet | A cron hook threw. |
+| `KEK_REWRAP_FAILED` | wallet | A key-encryption-key rewrap failed. |
+| `KEK_REWRAP_STATE_LOST` | wallet | The rewrap state was lost. |
+| `IDENTITY_ROTATION_FAILED` | wallet | A managed identity rotation failed. |
+| `ALERT_TEST` | wallet | `POST /api/v1/platform/alerts/test` (platform admin, recent sign-in) sends a test alert. |
+| `binding.unsafe_config` | polaris-binding | The binding refused an unsafe config. |
+| `binding.drift` | polaris-binding | Polaris ID state drifted from the ledger. |
+| `binding.drift_storm` | polaris-binding | Many drifts in a short time. |
+| `binding.idp_auth` | polaris-binding | Polaris ID rejected the API key. |
+| `binding.budget_high` | polaris-binding | A call budget is past half. |
+| `binding.breaker` | polaris-binding | A method's breaker opened. |
+| `binding.proof_ambiguous` | polaris-binding | A write could not be proven either way. |
+| `binding.ledger_write_failed` | polaris-binding | The call ledger could not be written. |
+| `provisioner.cert_revoked` | apple-provisioner | A pass certificate was revoked. |
+| `provisioner.budget_high` | apple-provisioner | An App Store Connect budget is past half. |
+| `provisioner.ledger_write_failed` | apple-provisioner | The call ledger could not be written. |
+| `provisioner.revoke_frozen` | apple-provisioner | Revoking froze after 2 revokes in 7 days; the owner thaws it (runbook apple-provisioner-setup). |
+| `TAIL_EXCEPTION` | any | A Worker threw, ran out of CPU or was cancelled ten times in the window. |
 
 ## Platform default identity
 
@@ -188,6 +225,8 @@ mode and provider; Test configuration is not Live readiness. See the
   permissions: Samsung's [badge guidance](https://developer.samsung.com/wallet/add-to-wallet.html)
   and [developer terms](https://developer.samsung.com/terms?location=us) do not by themselves
   establish a redistribution license.
+
+- **Bad release during an incident.** Hold the wallet, roll the release back while the hold is on (a rollback sends nothing while the wallet is off or held), then lift the hold. Samsung: roll back soon after the hold; once the card check lapses, lift the hold to roll back. A revoked enrolment refuses the rollback.
 
 ### Before migration 0202 (Samsung schema 1)
 
@@ -388,6 +427,7 @@ passes keep the old one until a template change or Identities, Re-sign all rebui
 **Completed 2026-11-18 00:05 UTC.** Production moved from schema 0024 to 0069 on `main` `bfd64602` (Worker version `0afc3a51`). The Time Travel bookmark taken before the migrations is `0000005e-0000009a-00005126-8ff012e6e3d130a41b99342697a584b6` (2026-11-17 23:58:17 UTC). The pre-checks, the temporary WAF rule and the bootstrap are done; the token seal sweep finished with no plain pass or bundle token and no stored `pass_json` carrying a device token. Design decisions: `docs/design/authority-epochs.md` §6.
 
 - Never restore D1 to undo a deploy: a restore drops every write since the bookmark, including Wallet registrations, scans and the tombstones that keep retired pass ids and credentials from being reused. Roll forward.
+- A restore also brings back anything revoked or deleted since the bookmark. Before restoring, export those audit log rows and re-apply them afterwards: [D1 Time Travel Restore](runbooks/d1-time-travel-restore.md) steps 1 and 5.
 - `tools/deploy.ts` still refuses a full deploy while `0029_org_memberships` is pending on a database with data. Production is past that.
 - The step-by-step runbook (pre-checks, the temporary WAF rule, order, failure table) is in git history before the commit that shortened this section.
 - `test/cutover/` stays as a regression over a populated 0024 database: migrated to 0069, bootstrapped and synced as in production, then sealed and migrated to head. A database that was not sealed stops at 0070 (`guard.test.ts`). `tools/bootstrap-tenancy.ts` stays: it gives the first admin a membership on a new database (Go-live checklist, step 10) and seeds the local demo.
@@ -675,6 +715,8 @@ PDFs are drawn in the Worker with pdf-lib from the same content and layout boxes
 #### Paper sizes
 
 `paper.size` (src/passkit/template/paper-sizes.ts) is one of `a4`, `letter`, `half` (210x148), `half-letter` (215.9x139.7), `cr80` (85.6x54 card), `cr80p` (54x85.6 card), `stub` (139.7x50.8, 2x5.5 in, QR beside the text), `atb` (187.325x82.55, the IATA ATB document, 7.375 in), `a6` (148x105), `dl` (210x99, the one-third-A4 insert). QR is at least 30 mm everywhere. Code 128 needs 0.25 mm bars (83 mm symbol), so it is offered on `a4`, `letter`, `half`, `half-letter`, `atb` and `dl` only; elsewhere the schema reports `PAPER_BARCODE` and the page draws QR. A template with no `paper` block prints on Letter when `org.timeZone` is a US or Canadian zone, A4 otherwise; a block's own size stands. Staff prints use the exact page size. A holder prints at home, so a card or strip size (`cr80`, `cr80p`, `stub`, `atb`, `a6`, `dl`) goes on the region's sheet (Letter in the US and Canada, A4 elsewhere) at true size with corner cut marks: a strip is one face; a card is a fold, the faces meeting on the long edge, a landscape card's back turned half a turn so it reads upright once folded (a portrait card's stays upright, as it turns on a vertical edge), with a dashed fold line and 1.5 mm of bleed past the cut on the full-colour front. `paper.sheet` (`a4` or `letter`) overrides the region's sheet for the holder; on a page or half-sheet size it is ignored with the `PAPER_SHEET` warning.
+
+A print made by staff or by a bulk run is fixed for the holder: the holder page has no Reprint or Void (`403 PRINT_STAFF_ISSUED`). Replace it from the console.
 
 
 ## App distribution

@@ -77,7 +77,7 @@ node tools/apple-provisioner-seed.ts --apply --remote
 
 ## Thaw revoking
 
-Owner only. The provisioner freezes revoking after 2 revokes in 7 days and logs `provisioner.revoke_frozen`. Find out why before thawing: read the ledger, and check that both revokes were yours.
+Owner only. The provisioner freezes revoking after 2 revokes in 7 days, expired certificates included, and logs `provisioner.revoke_frozen`. `expired = 1` is only a label on a row. Find out why before thawing: read the ledger, and check that both revokes were yours. A failed revoke may be finished in the developer portal.
 
 ```sh name=freeze-check confirm=no
 npx wrangler d1 execute apple-provisioner --config workers/apple-provisioner/wrangler.jsonc --remote --command "SELECT * FROM asc_freeze; SELECT * FROM asc_revocations ORDER BY at DESC LIMIT 5"
