@@ -12,6 +12,7 @@ import {
   ConflictError,
   ForbiddenError,
   NotFoundError,
+  UnavailableError,
   ValidationError,
 } from '../../platform/errors.ts';
 import { safeEqual } from '../../platform/ids.ts';
@@ -281,12 +282,9 @@ export async function openExport(
   if (export_?.state !== 'ready' || !org || org.purge_started_at !== null) throw gone;
   const object = await ctx.env.BUCKET.get(exportKey(orgId, exportId));
   if (!object) throw gone;
-  if (!(await consumeExportLink(ctx.env.DB, exportId, exp, ctx.clock.now()))) {
-    await object.body.cancel();
-    throw gone;
-  }
+  let consumed: boolean;
   try {
-    await recordAudit(ctx, {
+    consumed = await consumeExportLink(ctx.env.DB, ctx, exportId, exp, {
       actorType: 'system',
       actorId: null,
       orgId,
@@ -297,11 +295,20 @@ export async function openExport(
       ipPrefix,
     });
   } catch (error) {
+    await object.body.cancel();
     ctx.log.error('org_export.download_audit_failed', {
       orgId,
       code: 'ORG_EXPORT_AUDIT_FAILED',
       error,
     });
+    throw new UnavailableError(
+      'The download could not be recorded. Try again.',
+      'ORG_EXPORT_AUDIT_FAILED',
+    );
+  }
+  if (!consumed) {
+    await object.body.cancel();
+    throw gone;
   }
   return {
     body: object.body,

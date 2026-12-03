@@ -4,10 +4,15 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 
 export const LOCK_PROBE_KEY = 'retention/receipts/_lock-probe/canary.json';
 
-/** R2 refuses an overwrite under an object lock with code 10054 or an "object is locked" message. */
+/**
+ * R2 documents a write refused by a bucket lock rule as error 10069 (S3 `ObjectLockedByBucketPolicy`, HTTP 409,
+ * "Object is protected by a bucket lock rule and cannot be modified or deleted."); the Workers API appends the code
+ * in parentheses to the message. The docs give no verbatim Workers message, so match the parenthesised code or the
+ * documented text; anything else (10054 is ClientDisconnect) logs as unknown and rethrows, failing closed.
+ */
 const isLockRefusal = (error: unknown): boolean => {
   const text = error instanceof Error ? error.message : String(error);
-  return /\b10054\b|object is locked|locked by a bucket lock/i.test(text);
+  return /\(10069\)|ObjectLockedByBucketPolicy|protected by a bucket lock rule/i.test(text);
 };
 
 /** Daily hook `retention.receipt_lock`: logs and fails with `RETENTION_RECEIPT_LOCK_MISSING` (cron only, not an API error) when the canary can be overwritten. */
