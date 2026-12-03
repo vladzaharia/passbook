@@ -16,13 +16,19 @@ export async function mailOverrideReceipt(ctx: ServiceContext, overrideId: strin
   try {
     const r = await receiptOf(ctx.env.DB, overrideId);
     orgId = r?.orgId ?? '';
-    if (!r?.holderEmail) return;
+    if (!r?.holderEmail) {
+      ctx.log.info('scan.override_receipt', { orgId, code: 'OVERRIDE_RECEIPT_NO_EMAIL' });
+      return;
+    }
     if (r.mode === 'test' || (await isPreviewOnlyOrg(ctx.env.DB, r.orgId))) {
       ctx.log.info('scan.override_receipt', { orgId: r.orgId, code: 'OVERRIDE_RECEIPT_SKIPPED' });
       return;
     }
     const org = await orgNameOf(ctx.env.DB, r.orgId);
-    if (!org) return;
+    if (!org) {
+      ctx.log.info('scan.override_receipt', { orgId: r.orgId, code: 'OVERRIDE_RECEIPT_NO_ORG' });
+      return;
+    }
     await createEmailBindingMailer(ctx.env).send({
       to: r.holderEmail,
       ...overrideReceiptEmail(
