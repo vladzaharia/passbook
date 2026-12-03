@@ -56,8 +56,7 @@
       {
         "key": "message-poster",
         "label": "Message",
-        "value": "",
-        "changeMessage": "%@"
+        "value": ""
       },
       {
         "key": "note-poster",

@@ -266,7 +266,6 @@ exports[`resolveWalletView over every starter and baked template > starter-acces
       "headerFields.plan",
       "headerFields.plan-poster",
       "backFields.message",
-      "backFields.message-poster",
     ],
     "input": "message",
   },
@@ -278,7 +277,7 @@ exports[`resolveWalletView over every starter and baked template > starter-acces
   },
   "roles": {
     "subtitle": "style text: 2030-01-01T00:00:00Z",
-    "title": "style text: Alex Morgan",
+    "title": "style text: Sam Ortiz",
     "validUntil": "style date: 2030-01-01T00:00:00Z",
   },
   "schemes": [],
@@ -601,7 +600,6 @@ exports[`resolveWalletView over every starter and baked template > starter-crede
       "headerFields.status",
       "headerFields.status-poster",
       "backFields.message",
-      "backFields.message-poster",
     ],
     "input": "message",
   },
@@ -687,7 +685,6 @@ exports[`resolveWalletView over every starter and baked template > starter-day-p
   "messaging": {
     "fields": [
       "backFields.message",
-      "backFields.message-poster",
     ],
     "input": "message",
   },
@@ -896,7 +893,6 @@ exports[`resolveWalletView over every starter and baked template > starter-gener
       "headerFields.tier-poster",
       "additionalInfoFields.status-poster",
       "backFields.message",
-      "backFields.message-poster",
     ],
     "input": "message",
   },
@@ -980,7 +976,6 @@ exports[`resolveWalletView over every starter and baked template > starter-guest
   "messaging": {
     "fields": [
       "backFields.message",
-      "backFields.message-poster",
     ],
     "input": "message",
   },
@@ -1069,7 +1064,6 @@ exports[`resolveWalletView over every starter and baked template > starter-hotel
   "messaging": {
     "fields": [
       "backFields.message",
-      "backFields.message-poster",
     ],
     "input": "message",
   },
@@ -1238,7 +1232,6 @@ exports[`resolveWalletView over every starter and baked template > starter-month
   "messaging": {
     "fields": [
       "backFields.message",
-      "backFields.message-poster",
     ],
     "input": "message",
   },
@@ -1250,7 +1243,7 @@ exports[`resolveWalletView over every starter and baked template > starter-month
   },
   "roles": {
     "subtitle": "style text: 2030-01-01T00:00:00Z",
-    "title": "style text: Alex Morgan",
+    "title": "style text: Kim Nakamura",
     "validUntil": "style date: 2030-01-01T00:00:00Z",
   },
   "schemes": [],
@@ -1526,7 +1519,6 @@ exports[`resolveWalletView over every starter and baked template > starter-permi
     "fields": [
       "backFields.status",
       "backFields.message",
-      "backFields.message-poster",
       "backFields.status-poster",
     ],
     "input": "message",
@@ -1763,7 +1755,6 @@ exports[`resolveWalletView over every starter and baked template > starter-staff
   "messaging": {
     "fields": [
       "backFields.message",
-      "backFields.message-poster",
     ],
     "input": "message",
   },
@@ -1952,14 +1943,6 @@ exports[`resolveWalletView over every starter and baked template > starter-timed
     false,
   ],
   "images": {
-    "artwork": [
-      "artwork@3x.png",
-      "artwork@2x.png",
-    ],
-    "background": [
-      "background@3x.png",
-      "background@2x.png",
-    ],
     "icon": [
       "icon@3x.png",
       "icon@2x.png",
@@ -1968,17 +1951,9 @@ exports[`resolveWalletView over every starter and baked template > starter-timed
       "logo@3x.png",
       "logo@2x.png",
     ],
-    "primaryLogo": [
-      "primaryLogo@3x.png",
-      "primaryLogo@2x.png",
-    ],
-    "secondaryLogo": [
-      "secondaryLogo@3x.png",
-      "secondaryLogo@2x.png",
-    ],
-    "thumbnail": [
-      "thumbnail@3x.png",
-      "thumbnail@2x.png",
+    "strip": [
+      "strip@3x.png",
+      "strip@2x.png",
     ],
   },
   "messaging": {
@@ -2000,22 +1975,15 @@ exports[`resolveWalletView over every starter and baked template > starter-timed
     "locations": 0,
   },
   "roles": {
-    "eventEnd": "semantics date: 2030-11-21T14:30:00-05:00",
-    "eventName": "semantics text: Ocean Light",
-    "eventStart": "semantics date: 2030-11-21T14:00:00-05:00",
-    "memberName": "semantics text: Sam Reed",
+    "eventEnd": "style date: 2030-11-21T14:30:00-05:00",
+    "eventName": "style text: Ocean Light",
+    "eventStart": "style date: 2030-11-21T14:00:00-05:00",
     "subtitle": "style text: Northfield Museum",
-    "ticketHolder": "semantics text: Sam Reed",
     "title": "style text: Ocean Light",
     "validFrom": "style date: 2030-11-21T14:00:00-05:00",
     "validUntil": "style date: 2030-11-21T14:30:00-05:00",
-    "venueAddress": "semantics text: Entrance B, Northfield, MA",
-    "venueName": "semantics text: Northfield Museum",
   },
-  "schemes": [
-    "posterEventTicket",
-    "eventTicket",
-  ],
+  "schemes": [],
   "style": "eventTicket",
   "urls": [],
   "validity": {
@@ -2174,7 +2142,6 @@ exports[`resolveWalletView over every starter and baked template > starter-visit
   "messaging": {
     "fields": [
       "backFields.message",
-      "backFields.message-poster",
     ],
     "input": "message",
   },

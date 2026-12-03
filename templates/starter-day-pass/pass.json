@@ -26,7 +26,7 @@
     "primaryFields": [
       {
         "key": "holder-poster",
-        "value": "Alex Morgan"
+        "value": "Sam Reed"
       }
     ],
     "footerFields": [
@@ -40,8 +40,7 @@
       {
         "key": "message-poster",
         "label": "Message",
-        "value": "",
-        "changeMessage": "%@"
+        "value": ""
       },
       {
         "key": "note-poster",
@@ -82,7 +81,7 @@
       {
         "key": "holder",
         "label": "Name",
-        "value": "Alex Morgan"
+        "value": "Sam Reed"
       }
     ],
     "secondaryFields": [],

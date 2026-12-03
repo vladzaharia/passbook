@@ -65,7 +65,7 @@
       {
         "key": "holder",
         "label": "Name",
-        "value": "Alex Morgan"
+        "value": "Kim Nakamura"
       }
     ],
     "secondaryFields": [
@@ -98,7 +98,6 @@
     ],
     "backFields": [
       {
-        "changeMessage": "%@",
         "key": "message-poster",
         "label": "Message",
         "value": ""
@@ -144,7 +143,7 @@
     "primaryFields": [
       {
         "key": "holder-poster",
-        "value": "Alex Morgan"
+        "value": "Kim Nakamura"
       }
     ]
   },

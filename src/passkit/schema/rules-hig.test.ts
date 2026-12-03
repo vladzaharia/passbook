@@ -120,16 +120,24 @@ describe('HIG lint', () => {
     expect(codes(fixture, mutate)).toContain(code);
   });
 
-  it('exempts the poster twin of the broadcast message only while it matches', () => {
+  it('flags a change message on the poster twin of the broadcast message', () => {
     const message = { key: 'message', label: 'Message', value: '', changeMessage: '%@' };
     const twin = (extra: Loose) =>
       codes('generic', (p) => {
-        back(p).push(message, { ...message, key: 'message-poster', ...extra });
+        back(p).push(message, { key: 'message-poster', label: 'Message', value: '', ...extra });
       });
     const free = (list: string[]) => list.filter((c) => c.endsWith('CHANGE_MESSAGE_FREE_TEXT'));
     expect(free(twin({}))).toEqual([]);
-    expect(free(twin({ changeMessage: '%@ now' }))).toHaveLength(1);
-    expect(free(twin({ value: 'Hello' }))).toHaveLength(1);
+    expect(free(twin({ value: 'Hello' }))).toEqual([]);
+    expect(free(twin({ changeMessage: '%@' }))).toHaveLength(1);
+    expect(free(twin({ value: 'Hello', changeMessage: '%@' }))).toHaveLength(1);
+  });
+
+  it('still flags a change message on other free text', () => {
+    const free = codes('generic', (p) => {
+      back(p).push({ key: 'note', label: 'Note', value: 'Hi', changeMessage: '%@' });
+    }).filter((c) => c.endsWith('CHANGE_MESSAGE_FREE_TEXT'));
+    expect(free).toHaveLength(1);
   });
 
   it('stays quiet on a pass that follows the guidelines', () => {

@@ -24,7 +24,7 @@ exports[`fidelity report > gives every template a status, none blocked 1`] = `
   "starter-staff-badge": "loyalty: Ready with omissions (2)",
   "starter-stamp-card": "loyalty: Ready with omissions (1)",
   "starter-store-card": "loyalty: Ready with omissions (1)",
-  "starter-timed-ticket": "ticket: Ready with omissions (3)",
+  "starter-timed-ticket": "ticket: Ready with omissions (1)",
   "starter-transit-ticket": "loyalty: Ready with omissions (1)",
   "starter-visitor-pass": "loyalty: Ready with omissions (2)",
 }
@@ -655,7 +655,7 @@ exports[`samsung compiler over every starter and baked template > starter-guest-
       "noticeDesc": "Pass: Guest
 Jordan Lee
 Pass ID: GUEST-0001
-Guest of: Alex Morgan
+Guest of: Robin Hale
 Terms: Good for one visit. It's for you only.",
       "providerName": "PassBook",
       "title": "Jordan Lee",
@@ -1295,10 +1295,9 @@ exports[`samsung compiler over every starter and baked template > starter-timed-
       "fontColor": "#fff8e7",
       "issueDate": "1794909600000",
       "logoImage": "https://img.example/logo@3x.png",
-      "mainImg": "https://img.example/artwork@3x.png",
-      "noticeDesc": "Venue: Northfield Museum
-Address: Entrance B, Northfield, MA
-Slot: 2:00 PM
+      "mainImg": "https://img.example/strip@3x.png",
+      "noticeDesc": "Slot: 2:00 PM
+Venue: Northfield Museum
 Until: 2:30 PM
 Party: Admits 3
 Entrance: B
@@ -1318,19 +1317,13 @@ Your slot is now 2:00 PM.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.venue",
-    "role.venueName | text | ",
-    "role.venueAddress | text | ",
-    "field.secondary | text | secondaryFields.venue",
-    "role.venueName | text | ",
-    "role.venueAddress | text | ",
     "field.header | text | headerFields.slot",
+    "field.secondary | text | secondaryFields.venue",
     "field.secondary | text | secondaryFields.until",
     "field.auxiliary | text | auxiliaryFields.party",
     "field.auxiliary | text | auxiliaryFields.entrance",
     "field.back | text | backFields.terms",
     "messaging.notify | difference | headerFields.slot",
-    "image.background | omitted | background",
-    "image.thumbnail | omitted | thumbnail",
     "sharing | omitted | ",
     "messaging.notify | difference | ",
   ],

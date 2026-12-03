@@ -61,8 +61,7 @@
       {
         "key": "message-poster",
         "label": "Message",
-        "value": "",
-        "changeMessage": "%@"
+        "value": ""
       },
       {
         "key": "status-poster",

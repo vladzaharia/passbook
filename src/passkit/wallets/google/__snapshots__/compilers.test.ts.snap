@@ -4807,7 +4807,7 @@ exports[`Google compilers over every starter and baked template > starter-guest-
         "id": "footerFields.member-poster",
       },
       {
-        "body": "Alex Morgan",
+        "body": "Robin Hale",
         "header": "Guest of",
         "id": "backFields.guestOf",
       },
@@ -4817,7 +4817,7 @@ exports[`Google compilers over every starter and baked template > starter-guest-
         "id": "backFields.terms",
       },
       {
-        "body": "Alex Morgan",
+        "body": "Robin Hale",
         "header": "Guest of",
         "id": "backFields.guestOf-poster",
       },
@@ -4988,7 +4988,7 @@ exports[`Google compilers over every starter and baked template > starter-guest-
         "id": "footerFields.member-poster",
       },
       {
-        "body": "Alex Morgan",
+        "body": "Robin Hale",
         "header": "Guest of",
         "id": "backFields.guestOf",
       },
@@ -4998,7 +4998,7 @@ exports[`Google compilers over every starter and baked template > starter-guest-
         "id": "backFields.terms",
       },
       {
-        "body": "Alex Morgan",
+        "body": "Robin Hale",
         "header": "Guest of",
         "id": "backFields.guestOf-poster",
       },
@@ -9686,27 +9686,37 @@ exports[`Google compilers over every starter and baked template > starter-timed-
     },
     "multipleDevicesAndHoldersAllowedStatus": "ONE_USER_ALL_DEVICES",
     "reviewStatus": "UNDER_REVIEW",
-    "venue": {
-      "address": {
-        "defaultValue": {
-          "language": "en",
-          "value": "Entrance B, Northfield, MA",
-        },
-      },
-      "name": {
-        "defaultValue": {
-          "language": "en",
-          "value": "Northfield Museum",
-        },
-      },
-    },
   },
   "items": [
     {
-      "capability": "image.thumbnail",
-      "message": "thumbnail@3x.png is 270 px wide; Google needs 1860.",
-      "path": "images.thumbnail",
-      "support": "omitted",
+      "capability": "field.header",
+      "message": "Carried as a text module.",
+      "path": "headerFields.slot",
+      "support": "text",
+    },
+    {
+      "capability": "field.header",
+      "message": "Written out in English: Google has no date style.",
+      "path": "headerFields.slot",
+      "support": "difference",
+    },
+    {
+      "capability": "field.secondary",
+      "message": "Carried as a text module.",
+      "path": "secondaryFields.venue",
+      "support": "text",
+    },
+    {
+      "capability": "field.secondary",
+      "message": "Carried as a text module.",
+      "path": "secondaryFields.until",
+      "support": "text",
+    },
+    {
+      "capability": "field.secondary",
+      "message": "Written out in English: Google has no date style.",
+      "path": "secondaryFields.until",
+      "support": "difference",
     },
     {
       "capability": "field.auxiliary",
@@ -9724,6 +9734,12 @@ exports[`Google compilers over every starter and baked template > starter-timed-
       "capability": "field.back",
       "message": "Carried as a text module.",
       "path": "backFields.terms",
+      "support": "text",
+    },
+    {
+      "capability": "role.subtitle",
+      "message": "Carried as a text module.",
+      "path": "secondaryFields.venue",
       "support": "text",
     },
     {
@@ -9754,6 +9770,21 @@ exports[`Google compilers over every starter and baked template > starter-timed-
     },
     "state": "ACTIVE",
     "textModulesData": [
+      {
+        "body": "2:00 PM",
+        "header": "Slot",
+        "id": "headerFields.slot",
+      },
+      {
+        "body": "Northfield Museum",
+        "header": "Venue",
+        "id": "secondaryFields.venue",
+      },
+      {
+        "body": "2:30 PM",
+        "header": "Until",
+        "id": "secondaryFields.until",
+      },
       {
         "body": "Admits 3",
         "header": "Party",
@@ -9790,12 +9821,6 @@ exports[`Google compilers over every starter and baked template > starter-timed-
   },
   "items": [
     {
-      "capability": "image.thumbnail",
-      "message": "thumbnail@3x.png is 270 px wide; Google needs 1860.",
-      "path": "images.thumbnail",
-      "support": "omitted",
-    },
-    {
       "capability": "field.header",
       "message": "Carried as a text module.",
       "path": "headerFields.slot",
@@ -9835,36 +9860,6 @@ exports[`Google compilers over every starter and baked template > starter-timed-
       "capability": "field.back",
       "message": "Carried as a text module.",
       "path": "backFields.terms",
-      "support": "text",
-    },
-    {
-      "capability": "role.eventName",
-      "message": "Carried elsewhere on the pass.",
-      "path": "",
-      "support": "text",
-    },
-    {
-      "capability": "role.eventStart",
-      "message": "Carried elsewhere on the pass.",
-      "path": "",
-      "support": "text",
-    },
-    {
-      "capability": "role.eventEnd",
-      "message": "Carried elsewhere on the pass.",
-      "path": "",
-      "support": "text",
-    },
-    {
-      "capability": "role.venueName",
-      "message": "Carried elsewhere on the pass.",
-      "path": "",
-      "support": "text",
-    },
-    {
-      "capability": "role.venueAddress",
-      "message": "Carried as a text module.",
-      "path": "",
       "support": "text",
     },
     {
@@ -9967,11 +9962,6 @@ exports[`Google compilers over every starter and baked template > starter-timed-
         "header": "Terms",
         "id": "backFields.terms",
       },
-      {
-        "body": "Entrance B, Northfield, MA",
-        "header": "Address",
-        "id": "role.venueAddress",
-      },
     ],
     "validTimeInterval": {
       "end": {
@@ -10007,27 +9997,13 @@ exports[`Google compilers over every starter and baked template > starter-timed-
         },
       },
       "sourceUri": {
-        "uri": "https://img.example/w/i/artwork-3x-png",
+        "uri": "https://img.example/w/i/strip-3x-png",
       },
     },
     "hexBackgroundColor": "#264624",
     "issuerName": "PassBook",
     "multipleDevicesAndHoldersAllowedStatus": "ONE_USER_ALL_DEVICES",
     "reviewStatus": "UNDER_REVIEW",
-    "venue": {
-      "address": {
-        "defaultValue": {
-          "language": "en",
-          "value": "Entrance B, Northfield, MA",
-        },
-      },
-      "name": {
-        "defaultValue": {
-          "language": "en",
-          "value": "Northfield Museum",
-        },
-      },
-    },
   },
   "items": [
     {
@@ -10043,10 +10019,34 @@ exports[`Google compilers over every starter and baked template > starter-timed-
       "support": "omitted",
     },
     {
-      "capability": "image.thumbnail",
-      "message": "thumbnail@3x.png is 270 px wide; Google needs 1860.",
-      "path": "images.thumbnail",
-      "support": "omitted",
+      "capability": "field.header",
+      "message": "Carried as a text module.",
+      "path": "headerFields.slot",
+      "support": "text",
+    },
+    {
+      "capability": "field.header",
+      "message": "Written out in English: Google has no date style.",
+      "path": "headerFields.slot",
+      "support": "difference",
+    },
+    {
+      "capability": "field.secondary",
+      "message": "Carried as a text module.",
+      "path": "secondaryFields.venue",
+      "support": "text",
+    },
+    {
+      "capability": "field.secondary",
+      "message": "Carried as a text module.",
+      "path": "secondaryFields.until",
+      "support": "text",
+    },
+    {
+      "capability": "field.secondary",
+      "message": "Written out in English: Google has no date style.",
+      "path": "secondaryFields.until",
+      "support": "difference",
     },
     {
       "capability": "field.auxiliary",
@@ -10064,6 +10064,12 @@ exports[`Google compilers over every starter and baked template > starter-timed-
       "capability": "field.back",
       "message": "Carried as a text module.",
       "path": "backFields.terms",
+      "support": "text",
+    },
+    {
+      "capability": "role.subtitle",
+      "message": "Carried as a text module.",
+      "path": "secondaryFields.venue",
       "support": "text",
     },
     {
@@ -10094,6 +10100,21 @@ exports[`Google compilers over every starter and baked template > starter-timed-
     },
     "state": "ACTIVE",
     "textModulesData": [
+      {
+        "body": "2:00 PM",
+        "header": "Slot",
+        "id": "headerFields.slot",
+      },
+      {
+        "body": "Northfield Museum",
+        "header": "Venue",
+        "id": "secondaryFields.venue",
+      },
+      {
+        "body": "2:30 PM",
+        "header": "Until",
+        "id": "secondaryFields.until",
+      },
       {
         "body": "Admits 3",
         "header": "Party",

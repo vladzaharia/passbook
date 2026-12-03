@@ -6,29 +6,29 @@
   "templates": {
     "henrys-blue": "4dfe97e3b3012cdf",
     "henrys-copper": "909d21c565517698",
-    "starter-access-card": "dd7842d8a744f354",
+    "starter-access-card": "a5e8a8346f05b4a2",
     "starter-boarding-pass": "e3dc5b98b441b08e",
     "starter-booking": "0fd771b3e8d1495b",
     "starter-coupon": "17171d981ad39c0d",
-    "starter-credential": "a86440e653655d66",
-    "starter-day-pass": "7807d01905abfdba",
+    "starter-credential": "2ecffa68862e71e4",
+    "starter-day-pass": "24c2fdbd3be040fd",
     "starter-event-ticket": "87a4a5c38dc7e1f4",
-    "starter-generic": "773bc37d9edd44a8",
-    "starter-guest-pass": "063d57372675278d",
-    "starter-hotel-stay": "351dae9a00ca5a75",
+    "starter-generic": "d0da706a9cebfaac",
+    "starter-guest-pass": "d85cdf627ec7e218",
+    "starter-hotel-stay": "24767e1e66f98b54",
     "starter-id-card": "9bbf26fb0a8e9aab",
-    "starter-monthly-pass": "1233c41166fb1612",
+    "starter-monthly-pass": "6088ea6936fd37ed",
     "starter-multi-day-pass": "b57692c67a1308f7",
     "starter-pack": "57cec2225caf740f",
-    "starter-permit": "3bdd67a39df4f45b",
+    "starter-permit": "1999df9ba0fb9697",
     "starter-pickup": "69016951a17b6314",
     "starter-poster-generic": "c077d4216f270414",
-    "starter-staff-badge": "7d93b5e6fbd21c99",
+    "starter-staff-badge": "89863cbb8e89cc9c",
     "starter-stamp-card": "5413bb143d21b7a5",
     "starter-store-card": "d9ecf0831e2b1201",
-    "starter-timed-ticket": "82ecf8828ed290e7",
+    "starter-timed-ticket": "f02e3c28ff4f3c8d",
     "starter-transit-ticket": "4a89c8b9914f6ee8",
-    "starter-visitor-pass": "fd7c54601002bade"
+    "starter-visitor-pass": "a6d63a1d67c965af"
   },
   "reports": {
     "henrys-blue": {
@@ -120,8 +120,8 @@
       "samsung": "ffbb78ea471f1492afbf307f96f008b5a4ef246f3ac174fdb89b1bfd6772b392"
     },
     "starter-timed-ticket": {
-      "google": "54cf196350f0b8780d49899e3e71e498ec7067e2b0883931ba43603d48cebbf4",
-      "samsung": "54dc1a67adac42f61504fc8dd6b5b64084b6af7821f7665de16b0ac58b612a13"
+      "google": "98567fd4d632f4c67bb68bc2417393cc7def65c8cd9ddb4e3b579c2d3ddac346",
+      "samsung": "4fadf394718795e171370ca25e8489baf7879240a5fd4ee2767cca1607ebb485"
     },
     "starter-transit-ticket": {
       "google": "ff8108d62fec3a76970f237e3226e96472a57040f441afed7425a2e7e74e8efa",

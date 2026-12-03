@@ -1,6 +1,6 @@
 {
   "authenticationToken": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "backgroundColor": "rgb(226,232,238)",
+  "backgroundColor": "rgb(24,32,40)",
   "barcodes": [
     {
       "altText": "E-1042",
@@ -10,7 +10,7 @@
     }
   ],
   "description": "Staff badge",
-  "foregroundColor": "rgb(20,24,28)",
+  "foregroundColor": "rgb(255,255,255)",
   "formatVersion": 1,
   "generic": {
     "auxiliaryFields": [
@@ -65,10 +65,61 @@
       }
     ]
   },
-  "labelColor": "rgb(0,118,108)",
+  "labelColor": "rgb(72,214,196)",
   "logoText": "Organization",
   "organizationName": "PassBook",
   "passTypeIdentifier": "pass.im.plrs.wallet",
+  "posterGeneric": {
+    "additionalInfoFields": [
+      {
+        "key": "member-poster",
+        "label": "Employee",
+        "value": "E-1042"
+      }
+    ],
+    "backFields": [
+      {
+        "key": "message-poster",
+        "label": "Message",
+        "value": ""
+      },
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "For entry checks and attendance."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ],
+    "footerFields": [
+      {
+        "key": "team-poster",
+        "label": "Team",
+        "value": "Platform"
+      }
+    ],
+    "headerFields": [
+      {
+        "key": "plan-poster",
+        "label": "Type",
+        "value": "Staff"
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "holder-poster",
+        "value": "Priya Shah"
+      }
+    ]
+  },
   "serialNumber": "SNAPSHOT-SERIAL",
   "sharingProhibited": true,
   "teamIdentifier": "48H7CLBV8Y",

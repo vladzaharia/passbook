@@ -157,13 +157,6 @@
         "x-group": "Party",
         "x-order": 55,
         "default": 1
-      },
-      "venueRegion": {
-        "type": "string",
-        "x-label": "City",
-        "x-group": "Visit",
-        "x-order": 22,
-        "maxLength": 80
       }
     }
   },
@@ -179,8 +172,7 @@
     "entrance": "B",
     "orderRef": "ORD-0001",
     "slotKey": "ocean-light-2030-11-21-1400",
-    "admits": 3,
-    "venueRegion": "Northfield, MA"
+    "admits": 3
   },
   "bindings": [
     {
@@ -270,38 +262,6 @@
         "pointer": "/expirationDate"
       },
       "value": "{{endsAt}}"
-    },
-    {
-      "to": {
-        "pointer": "/semantics/eventName"
-      },
-      "value": "{{eventName}}"
-    },
-    {
-      "to": {
-        "pointer": "/semantics/venueName"
-      },
-      "value": "{{venueName}}",
-      "omitIfEmpty": true
-    },
-    {
-      "to": {
-        "pointer": "/semantics/eventStartDate"
-      },
-      "value": "{{startsAt}}"
-    },
-    {
-      "to": {
-        "pointer": "/semantics/eventEndDate"
-      },
-      "value": "{{endsAt}}"
-    },
-    {
-      "to": {
-        "pointer": "/semantics/venueRegionName"
-      },
-      "value": "{{venueRegion}}",
-      "omitIfEmpty": true
     }
   ],
   "display": {

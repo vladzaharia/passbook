@@ -41,7 +41,7 @@ const STYLE_OF: Record<string, string> = {
   'starter-visitor-pass': 'posterGeneric',
 };
 
-const POSTER = new Set(['starter-event-ticket', 'starter-multi-day-pass', 'starter-timed-ticket']);
+const POSTER = new Set(['starter-event-ticket', 'starter-multi-day-pass']);
 
 const SCAN_CODED = new Set([
   'starter-coupon',

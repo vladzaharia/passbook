@@ -135,23 +135,13 @@ function checkBackContact(ctx: ValidationContext): void {
 }
 
 const MESSAGE_KEY = 'message';
-const MESSAGE_POSTER_KEY = 'message-poster';
 const FREE_TEXT = /note|message|terms|details|description|about|info/i;
 
 function checkChangeMessages(ctx: ValidationContext): void {
-  const fields = eachField(ctx);
-  const broadcast = fields.find((f) => f.field.key === MESSAGE_KEY)?.field;
-  for (const { field, path } of fields) {
+  for (const { field, path } of eachField(ctx)) {
     if (typeof field.changeMessage !== 'string' || !field.changeMessage.includes('%@')) continue;
     // The messaging field exists to show the whole text.
     if (field.key === MESSAGE_KEY) continue;
-    // The poster layout's own copy of that field: exempt only while it matches the original.
-    if (
-      field.key === MESSAGE_POSTER_KEY &&
-      broadcast?.value === field.value &&
-      broadcast?.changeMessage === field.changeMessage
-    )
-      continue;
     const name = `${String(field.key ?? '')} ${String(field.label ?? '')}`;
     const long = typeof field.value === 'string' && field.value.length > 40;
     if (FREE_TEXT.test(name) || long)

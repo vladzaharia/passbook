@@ -40,20 +40,13 @@ const GOLDEN: Record<string, string> = Object.fromEntries(
     .map((row) => row.trim().split(' ') as [string, string]),
 );
 
-/** Inputs that exist only for the wallet layout stay blank, so the paper print is the one it always was. */
-const BLANK: Record<string, Record<string, string>> = {
-  'starter-timed-ticket': { venueRegion: '' },
-};
-
 describe('paper hash of every template', () => {
   it('covers every template in templates/', () => {
     expect(bakedSlugs().sort()).toEqual(Object.keys(GOLDEN).sort());
   });
 
   it.each(Object.entries(GOLDEN))('%s keeps its hash', async (slug, expected) => {
-    const { passJson, manifest, personalization } = await blueprintPass(slug, BLANK[slug] ?? {}, {
-      strips: true,
-    });
+    const { passJson, manifest, personalization } = await blueprintPass(slug, {}, { strips: true });
     const design = resolvePaper(manifest.paper);
     const content = paperContent({
       passJson,

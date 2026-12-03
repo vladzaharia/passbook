@@ -21,8 +21,25 @@ export const packStrip: Painter = (x, y, W, H, s) => {
   return [...c, 255];
 };
 
-// ---------- Timed ticket colours; its art is in painters-access-posters.ts ----------
+// ---------- Timed ticket: moss strip, a gallery arch with a sundial arc of twelve ticks ----------
 export const TIMED = { bg: hex('#264624'), label: hex('#C4E27C') };
+export const timedStrip: Painter = (x, y, W, H, s) => {
+  let c = mixRgb(TIMED.bg, hex('#356033'), smooth(0.45, 1, x / W) * 0.9);
+  const cx = W * 0.82;
+  const base = H + 6;
+  const arch = Math.min(box(x, y, cx, base - 30, 40, 70, 0), circle(x, y, cx, base - 100, 40));
+  c = over(c, hex('#1B3419'), cov(arch, s) * 0.8);
+  c = over(c, hex('#FFF8E7'), cov(Math.abs(arch + 8) - 1.4, s) * 0.5);
+  for (let i = 0; i < 12; i++) {
+    const a = Math.PI * (1 + i / 11);
+    const px = cx + Math.cos(a) * 26;
+    const py = base - 58 + Math.sin(a) * 26;
+    const lit = i === 4;
+    c = over(c, lit ? TIMED.label : hex('#9DBA66'), cov(circle(x, y, px, py, lit ? 3.4 : 1.9), s));
+  }
+  c = over(c, TIMED.label, cov(seg(x, y, cx, base - 58, cx + Math.cos(Math.PI * (1 + 4 / 11)) * 22, base - 58 + Math.sin(Math.PI * (1 + 4 / 11)) * 22) - 1.3, s));
+  return [...c, 255];
+};
 
 // ---------- Transit ticket: a dashed route with three stops and a bow chevron, in signal yellow ----------
 export const TRANSIT = { bg: hex('#30353C'), label: hex('#FFD23F') };

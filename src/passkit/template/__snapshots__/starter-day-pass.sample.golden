@@ -71,7 +71,6 @@
   "posterGeneric": {
     "backFields": [
       {
-        "changeMessage": "%@",
         "key": "message-poster",
         "label": "Message",
         "value": ""
