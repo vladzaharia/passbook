@@ -56287,6 +56287,18 @@
           "operation"
         ]
       },
+      "PlatformIdpScimTokenRevokeResponse": {
+        "type": "object",
+        "properties": {
+          "revoked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "revoked"
+        ],
+        "additionalProperties": false
+      },
       "PlatformIdpRetrieveResponse": {
         "type": "object",
         "properties": {
@@ -127078,7 +127090,8 @@
         "x-public": true,
         "x-codes": [
           "BREAKGLASS_DISABLED",
-          "EMAIL_CONFLICT",
+          "BREAKGLASS_EMAIL_TAKEN",
+          "BREAKGLASS_UNLINKED",
           "NOT_FOUND",
           "RATE_LIMITED"
         ]
@@ -156590,16 +156603,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "revoked": {
-                      "type": "boolean"
-                    }
-                  },
-                  "required": [
-                    "revoked"
-                  ],
-                  "additionalProperties": false
+                  "$ref": "#/components/schemas/PlatformIdpScimTokenRevokeResponse"
                 },
                 "example": {
                   "revoked": false
@@ -156618,6 +156622,10 @@
             }
           }
         },
+        "x-sdk": {
+          "resource": "platform.idp.scimToken",
+          "method": "revoke"
+        },
         "x-sign-in": "oidc",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -156626,6 +156634,7 @@
         "x-codes": [
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED"

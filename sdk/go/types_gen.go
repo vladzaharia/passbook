@@ -14356,6 +14356,10 @@ type PlatformIdpScimBreakerClearResponseOperationStepsItem struct {
 	FinishedAt    *int64  `json:"finishedAt"`
 }
 
+type PlatformIdpScimTokenRevokeResponse struct {
+	Revoked bool `json:"revoked"`
+}
+
 type PlatformIdpScimTokenRotateBody = PlatformIdpScimTokenRotateParams
 
 type PlatformIdpScimTokenRotateParams struct {
