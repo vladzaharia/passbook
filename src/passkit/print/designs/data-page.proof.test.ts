@@ -9,6 +9,7 @@ import type { Block, BlockLists } from '../blocks/schema.ts';
 import { findings, keepIds, longText, worstCase, worstContent } from '../blocks/worst-case.ts';
 import { facesOf } from '../frames.ts';
 import { layoutFaces, layoutScene } from '../layout.ts';
+import { padded, textBoxes } from '../layout-clear.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { PrintDesign } from '../schema.ts';
@@ -243,5 +244,50 @@ describe('data-page ruling in mono', () => {
         ).toBe(false);
       }
     }
+  });
+});
+
+describe('data-page ruling clears text in mono', () => {
+  const EPS = 1e-6;
+  const segments = (size: (typeof SIZES)[number], worst: boolean) => {
+    const base = inputFor(DATA_PAGE, size, {
+      faces: 'both',
+      ink: 'mono',
+      blocks: worst ? LISTS : {},
+    });
+    const content = worst ? worstContent(SAMPLE_FIELD_KEYS) : sampleContent();
+    const out = layoutFaces({
+      ...base,
+      content,
+      motifs: new Map(PRINT_MOTIFS.map((m) => [m.id, m])),
+    });
+    return out.faces.map((f) => ({
+      face: f.face,
+      texts: textBoxes(f.page.items).map(padded),
+      lines: f.slots
+        .filter((s) => s.placed.slot.id.startsWith('mono-rule-'))
+        .flatMap((s) => s.drawn.items.flatMap((g) => (g.type === 'group' ? g.items : []))),
+    }));
+  };
+
+  it.each(SIZES)('%s: no ruled segment meets a text item, sample or worst case', (size) => {
+    for (const worst of [false, true])
+      for (const f of segments(size, worst)) {
+        expect(f.lines.length, `${size} ${f.face}: no ruling`).toBeGreaterThan(0);
+        expect(f.texts.length).toBeGreaterThan(0);
+        for (const l of f.lines) {
+          if (l.type !== 'line') continue;
+          for (const t of f.texts) {
+            const hit =
+              Math.max(l.x1, l.x2) > t.x + EPS &&
+              Math.min(l.x1, l.x2) < t.x + t.w - EPS &&
+              Math.max(l.y1, l.y2) > t.y + EPS &&
+              Math.min(l.y1, l.y2) < t.y + t.h - EPS;
+            expect(hit, `${size} ${f.face} ${worst ? 'worst' : 'sample'}: a rule meets text`).toBe(
+              false,
+            );
+          }
+        }
+      }
   });
 });

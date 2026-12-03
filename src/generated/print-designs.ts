@@ -82,7 +82,8 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 1
                 },
-                "bleed": true
+                "bleed": true,
+                "clear": "text"
               },
               {
                 "id": "band",
@@ -267,7 +268,8 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 1
                 },
-                "bleed": true
+                "bleed": true,
+                "clear": "text"
               },
               {
                 "id": "rule-right",
@@ -304,7 +306,8 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 1
                 },
-                "bleed": true
+                "bleed": true,
+                "clear": "text"
               },
               {
                 "id": "rule-tile",
@@ -360,7 +363,8 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 1
                 },
-                "bleed": true
+                "bleed": true,
+                "clear": "text"
               },
               {
                 "id": "band",
@@ -559,7 +563,8 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 1
                 },
-                "bleed": true
+                "bleed": true,
+                "clear": "text"
               },
               {
                 "id": "rule-right",
@@ -596,7 +601,8 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 1
                 },
-                "bleed": true
+                "bleed": true,
+                "clear": "text"
               },
               {
                 "id": "rule-tile",
@@ -652,7 +658,8 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 1
                 },
-                "bleed": true
+                "bleed": true,
+                "clear": "text"
               },
               {
                 "id": "band",
@@ -911,7 +918,8 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 1
                 },
-                "bleed": true
+                "bleed": true,
+                "clear": "text"
               },
               {
                 "id": "band",
@@ -1099,7 +1107,8 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 1
                 },
-                "bleed": true
+                "bleed": true,
+                "clear": "text"
               },
               {
                 "id": "rule-right",
@@ -1136,7 +1145,8 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 1
                 },
-                "bleed": true
+                "bleed": true,
+                "clear": "text"
               },
               {
                 "id": "rule-tile",
@@ -1192,7 +1202,8 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 1
                 },
-                "bleed": true
+                "bleed": true,
+                "clear": "text"
               },
               {
                 "id": "band",
@@ -1415,7 +1426,8 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 1
                 },
-                "bleed": true
+                "bleed": true,
+                "clear": "text"
               },
               {
                 "id": "rule-right",
@@ -1452,7 +1464,8 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 1
                 },
-                "bleed": true
+                "bleed": true,
+                "clear": "text"
               },
               {
                 "id": "rule-tile",
@@ -1508,7 +1521,8 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 1
                 },
-                "bleed": true
+                "bleed": true,
+                "clear": "text"
               },
               {
                 "id": "band",
