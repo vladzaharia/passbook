@@ -5,42 +5,27 @@ import type { FontKey } from '../measure.ts';
 import { wrapText } from '../measure.ts';
 import { textColour } from '../palette.ts';
 import type { SceneItem } from '../scene.ts';
-import { type Colour, STEPS } from '../schema-base.ts';
-import type { Block, BlockSize } from './schema.ts';
+import type { Colour } from '../schema-base.ts';
+import { layoutCode } from './layout-code.ts';
+import {
+  layoutChips,
+  layoutColumns,
+  layoutList,
+  layoutSpacer,
+  layoutTerms,
+} from './layout-kinds.ts';
+import { layoutImage, layoutLogo } from './layout-media.ts';
+import { type Laid, sizeAt } from './layout-size.ts';
+import type { Block } from './schema.ts';
 import { evalBlockText } from './scope.ts';
 
-const SIZE_PT: Record<'card' | 'paper', Record<BlockSize, number>> = {
-  card: { xs: 6, s: 6, m: 7, l: 8, xl: 10 },
-  paper: { xs: 7, s: 8, m: 10, l: 13, xl: 17 },
-};
 const DEFAULT_SIZE = { heading: 'l', note: 's', field: 's' } as const;
-/** Fitting steps a block's size down at most this far (03 3.6). */
-export const MAX_SHRINK = 2;
 const BIG = 1000;
 const PAD = 0.8;
 const DIVIDER_H = 1.5;
 const PIECE_GAP = 0.4;
 const NOTE_LINES = 4;
 const FIELD_LINES = 2;
-
-export const floorPt = (ctx: FaceCtx): number => (ctx.card ? 6 : 7);
-
-/** The size the block was set to, and the size after `level` steps down, never under the floor. */
-function sizes(ctx: FaceCtx, b: Exclude<Block, { kind: 'divider' }>, level: number) {
-  const base = SIZE_PT[ctx.card ? 'card' : 'paper'][b.size ?? DEFAULT_SIZE[b.kind]];
-  const at = (STEPS as readonly number[]).indexOf(base);
-  const pt = Math.max(floorPt(ctx), STEPS[Math.max(0, at - level)] ?? base);
-  return { base, pt: Math.min(base, pt) };
-}
-
-export interface Laid {
-  items: SceneItem[];
-  h: number;
-  base: number;
-  pt: number;
-  ellipsized: boolean;
-  lossy: boolean;
-}
 
 /** The block at `y`: undefined when it binds nothing, so an empty note leaves no gap. */
 export function layoutBlock(
@@ -51,7 +36,16 @@ export function layoutBlock(
   w: number,
   level: number,
   oneLine: boolean,
+  show?: number,
 ): Laid | undefined {
+  if (b.kind === 'spacer') return layoutSpacer(ctx, b);
+  if (b.kind === 'list') return layoutList(ctx, b, x, y, w, level, oneLine, show);
+  if (b.kind === 'columns') return layoutColumns(ctx, b, x, y, w, level, oneLine, show);
+  if (b.kind === 'terms') return layoutTerms(ctx, b, x, y, w, show);
+  if (b.kind === 'chips') return layoutChips(ctx, b, x, y, w, level);
+  if (b.kind === 'logo') return layoutLogo(ctx, b, x, y, w, level);
+  if (b.kind === 'code') return layoutCode(ctx, b, x, y, w);
+  if (b.kind === 'image') return layoutImage(ctx, b, x, y, w, level);
   if (b.kind === 'divider') {
     const items: SceneItem[] = [
       {
@@ -68,11 +62,12 @@ export function layoutBlock(
   }
   const text = evalBlockText(b.text, ctx.input.content);
   if (!text) return undefined;
-  const { base, pt } = sizes(ctx, b, level);
+  const { base, pt } = sizeAt(ctx, b.size ?? DEFAULT_SIZE[b.kind], level);
   const emphasis = b.kind === 'heading' ? 'strong' : (b.emphasis ?? 'plain');
   const band = emphasis === 'band';
   const pad = band ? PAD : 0;
-  const role: Colour = band ? 'fg' : emphasis === 'accent' ? 'accent' : 'ink';
+  // 03 3.11: in mono a band is white with a 0.4 mm ink outline, its text ink; an accent is ink bold.
+  const role: Colour = band && !ctx.mono ? 'fg' : emphasis === 'accent' ? 'accent' : 'ink';
   const key: FontKey =
     b.kind === 'heading' ? 'semibold' : emphasis === 'plain' ? 'regular' : 'bold';
   const align = b.kind === 'field' ? 'left' : (b.align ?? 'left');
@@ -103,7 +98,7 @@ export function layoutBlock(
   };
   if (b.kind === 'field') {
     const lp = LABEL_PT[ctx.stock];
-    const lr = band ? 'fg' : labelRole(ctx, { x, y, w, h: 1 });
+    const lr = band && !ctx.mono ? 'fg' : labelRole(ctx, { x, y, w, h: 1 });
     put('bold', b.label.toUpperCase(), lp, 1, lr, 0.08);
     put(key, text, pt, oneLine ? 1 : FIELD_LINES, role);
   } else if (b.kind === 'note') {
@@ -112,6 +107,16 @@ export function layoutBlock(
   } else put(key, text, pt, 1, role);
   if (items.length === 0) return undefined;
   const h = cy - y + pad;
-  if (band) items.unshift({ type: 'rect', x, y, w, h, fill: ctx.palette.accent, radius: 0.8 });
+  if (band)
+    items.unshift({
+      type: 'rect',
+      x,
+      y,
+      w,
+      h,
+      fill: ctx.mono ? ctx.palette.paper : ctx.palette.accent,
+      radius: 0.8,
+      ...(ctx.mono ? { stroke: { width: 0.4, role: ctx.palette.ink } } : {}),
+    });
   return { items, h, base, pt, ellipsized, lossy };
 }

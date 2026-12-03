@@ -38,6 +38,10 @@ export interface DesignCheck {
   /** Whether a field or an expression can yield a door credential. */
   fieldCarries: (key: string) => Carries;
   exprCarries: (value: Expr) => Carries;
+  /** The pass's field keys; absent when the pass is not known. */
+  knownFields?: ReadonlySet<string>;
+  /** How many template fields `paper.fields` prints. */
+  printedFields?: number;
 }
 
 const LOCKED = new Set(['code', 'typed']);
