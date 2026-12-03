@@ -122,8 +122,9 @@ export const pinAudit = (h: TestHarness, orgId: string) =>
   );
 export const auditCount = async (h: TestHarness, orgId: string, action: string) =>
   (
-    await all<{ id: string }>(h.env.DB, 'SELECT id FROM audit_log WHERE action = ? AND org_id = ?', [
-      action,
-      orgId,
-    ])
+    await all<{ id: string }>(
+      h.env.DB,
+      'SELECT id FROM audit_log WHERE action = ? AND org_id = ?',
+      [action, orgId],
+    )
   ).length;
