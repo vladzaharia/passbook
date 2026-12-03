@@ -83,9 +83,9 @@ function notFull(jobs: VerdictJob[]): string | null {
     for (const name of expected) {
       const found = jobs.filter((j) => j.name === name);
       if (found.length === 0) return `${name} did not run`;
-      if (found.length > 1) return `${name} appears ${found.length} times`;
-      if (found[0].conclusion !== 'success')
-        return `${name} is ${found[0].conclusion ?? 'unfinished'}`;
+      const [only] = found;
+      if (!only || found.length > 1) return `${name} appears ${found.length} times`;
+      if (only.conclusion !== 'success') return `${name} is ${only.conclusion ?? 'unfinished'}`;
     }
     const extra = jobs.find((j) => j.name.startsWith(`${family} (`) && !expected.includes(j.name));
     if (extra) return `unexpected job ${extra.name}`;

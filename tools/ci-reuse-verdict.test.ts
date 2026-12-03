@@ -75,7 +75,9 @@ describe('ci reuse verdict', () => {
     expect(decide(input([run(), run({ id: 12, conclusion: 'cancelled' })])).reuse).toBe(false);
     // The red run may sit on another commit with the same tree.
     const other = input([run()]);
-    other.candidates[0].runs = [run({ id: 13, headSha: 'merge', conclusion: 'failure' })];
+    const [first] = other.candidates;
+    if (!first) throw new Error('no candidate');
+    first.runs = [run({ id: 13, headSha: 'merge', conclusion: 'failure' })];
     expect(decide(other).reuse).toBe(false);
   });
 
@@ -116,10 +118,8 @@ describe('ci reuse verdict', () => {
 
   it('keeps FULL_JOBS in step with the matrices in ci.yml', () => {
     const text = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
-    const blocks = text
-      .split(/^jobs:\n/m)[1]
-      .split(/^ {2}(?=[a-z][a-z0-9-]*:$)/m)
-      .filter(Boolean);
+    const body = text.split(/^jobs:\n/m)[1] ?? '';
+    const blocks = body.split(/^ {2}(?=[a-z][a-z0-9-]*:$)/m).filter(Boolean);
     const sizes: Record<string, number> = {};
     for (const block of blocks) {
       const name = block.match(/^([a-z][a-z0-9-]*):/)?.[1];
