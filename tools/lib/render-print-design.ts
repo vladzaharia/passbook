@@ -2,7 +2,7 @@
 
 export const FACE_ARGS = ['both', 'front', 'solo', 'all'] as const;
 export const INK_ARGS = ['colour', 'mono', 'both'] as const;
-export const CONTENT_ARGS = ['sample', 'worst', 'both'] as const;
+export const CONTENT_ARGS = ['sample', 'worst', 'plain', 'both'] as const;
 
 export interface RenderArgs {
   design: string;
@@ -19,7 +19,7 @@ export interface RenderArgs {
 }
 
 export const USAGE =
-  'usage: npx tsx tools/render-print-design.ts --design <id> [--size <size>|all] [--faces both|front|solo|all] [--ink colour|mono|both] [--content sample|worst|both] [--accent <hex>] [--holder <name>] [--type <word>] --out <dir>';
+  'usage: npx tsx tools/render-print-design.ts --design <id> [--size <size>|all] [--faces both|front|solo|all] [--ink colour|mono|both] [--content sample|worst|plain|both] [--accent <hex>] [--holder <name>] [--type <word>] --out <dir>';
 
 const oneOf = <T extends string>(flag: string, value: string, allowed: readonly T[]): T => {
   if (!(allowed as readonly string[]).includes(value))
@@ -71,7 +71,7 @@ export type PageFace = 'front' | 'back' | 'solo';
 export interface Combo {
   size: string;
   face: PageFace;
-  content: 'sample' | 'worst';
+  content: 'sample' | 'worst' | 'plain';
   ink: 'colour' | 'mono';
   /** The engine run that draws the page: `both` gives front and back, `front` the solo face. */
   run: 'both' | 'front';
@@ -94,6 +94,7 @@ export function combos(
   const sizes = [...new Set(available.map((a) => a.size))].sort();
   if (args.size !== 'all' && !sizes.includes(args.size))
     throw new Error(`the design has no size "${args.size}" (it has ${sizes.join(', ')})`);
+  // `plain` is the sample with a title that does not carry the org name; `both` leaves it out.
   const contents = args.content === 'both' ? (['sample', 'worst'] as const) : [args.content];
   const inks = args.ink === 'both' ? (['colour', 'mono'] as const) : [args.ink];
   const out: Combo[] = [];

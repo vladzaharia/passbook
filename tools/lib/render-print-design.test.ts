@@ -53,6 +53,14 @@ describe('combos', () => {
     const runs = Object.fromEntries(combos(base, AVAILABLE).map((c) => [c.face, c.run]));
     expect(runs).toEqual({ front: 'both', back: 'both', solo: 'front' });
   });
+  it('renders the plain-title content only when asked for, and `both` leaves it out', () => {
+    const plain = combos(
+      { ...base, size: 'cr80', faces: 'both', ink: 'colour', content: 'plain' },
+      AVAILABLE,
+    );
+    expect(plain.map((c) => c.name)).toEqual(['cr80-front-plain-colour', 'cr80-back-plain-colour']);
+    expect(combos(base, AVAILABLE).some((c) => c.content === 'plain')).toBe(false);
+  });
   it('limits by size, faces, ink and content, and suffixes an accent', () => {
     const list = combos(
       { size: 'cr80', faces: 'both', ink: 'colour', content: 'sample', accent: '#14213d' },

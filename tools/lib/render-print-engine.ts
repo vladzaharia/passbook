@@ -7,6 +7,7 @@ import { WORST_ORG_SITE, worstContent } from '../../src/passkit/print/blocks/wor
 import { DOT_MM } from '../../src/passkit/print/check-types.ts';
 import { facesOf } from '../../src/passkit/print/frames.ts';
 import { layoutScene } from '../../src/passkit/print/layout.ts';
+import type { LayoutContent } from '../../src/passkit/print/layout-types.ts';
 import { printContext, resolveId } from '../../src/passkit/print/registry.ts';
 import {
   SAMPLE_CODE,
@@ -38,6 +39,12 @@ export const designFaces = (design: PrintDesign): { size: string; face: PageFace
 
 type Drawn = NonNullable<ReturnType<typeof drawPaperCode>>;
 
+/** The sample with a title that does not contain the org name, and no logo (the tool draws none). */
+export function plainContent(): LayoutContent {
+  const c = sampleContent();
+  return { ...c, roles: { ...c.roles, title: 'Night Two' } };
+}
+
 export function sceneFor(
   design: PrintDesign,
   c: Combo,
@@ -45,7 +52,11 @@ export function sceneFor(
   override: { holder?: string | undefined; type?: string | undefined } = {},
 ): Scene<Drawn> {
   const worst = c.content === 'worst';
-  const base = worst ? worstContent(SAMPLE_FIELD_KEYS) : sampleContent();
+  const base = worst
+    ? worstContent(SAMPLE_FIELD_KEYS)
+    : c.content === 'plain'
+      ? plainContent()
+      : sampleContent();
   const content = {
     ...base,
     roles: {
