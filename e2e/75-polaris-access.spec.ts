@@ -1,6 +1,5 @@
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
-import { type Api, freshAdminApi, uid } from './helpers/api.ts';
-import { stateFile } from './helpers/auth.ts';
+import { type Api, freshAdminApi, recentAdminState, uid } from './helpers/api.ts';
 import { continueWithEmail } from './helpers/holder.ts';
 import { snapshotMail } from './helpers/mail.ts';
 import {
@@ -39,7 +38,7 @@ async function freshAdmin(browser: Browser) {
 }
 async function adminPage(browser: Browser): Promise<{ page: Page; context: BrowserContext }> {
   await freshAdmin(browser);
-  const context = await browser.newContext({ storageState: stateFile('admin') });
+  const context = await browser.newContext({ storageState: await recentAdminState() });
   return { page: await context.newPage(), context };
 }
 
