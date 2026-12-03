@@ -18,6 +18,7 @@ import {
   credentialThumb, hotelThumb, multiArt, multiBackground, multiThumb, staffThumb, visitorThumb,
 } from './painters-blueprints2.ts';
 import { eventArt, eventBackground, eventThumb, posterArt } from './painters-scenes.ts';
+import { POSTER_ID, posterIdArt, posterIdThumb } from './painters-poster-id.ts';
 import { type Painter, png } from './png.ts';
 
 interface Slot {
@@ -149,6 +150,13 @@ export const BLUEPRINTS: Record<string, Slot[]> = {
     { file: 'logo', w: 50, h: 50, paint: logo(ID.fg) },
     { file: 'thumbnail', w: 90, h: 90, paint: idThumb },
   ],
+  'starter-poster-id': [
+    { file: 'icon', w: 38, h: 38, paint: icon(POSTER_ID.bg, POSTER_ID.fg) },
+    { file: 'logo', w: 50, h: 50, paint: logo(POSTER_ID.fg) },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(POSTER_ID.fg) },
+    { file: 'artwork', w: 358, h: 448, paint: posterIdArt },
+    { file: 'thumbnail', w: 90, h: 90, paint: posterIdThumb },
+  ],
 };
 
 const STALE = ['', '@2x', '@3x'].flatMap((x) =>
@@ -158,7 +166,7 @@ const STALE = ['', '@2x', '@3x'].flatMap((x) =>
 );
 
 /** The Google logo (660 px) and thumbnail (1860 px, the hero) are the Apple painters rendered larger. */
-const GOOGLE = new Set(['starter-multi-day-pass', 'starter-hotel-stay', 'starter-credential', 'starter-staff-badge', 'starter-visitor-pass']);
+const GOOGLE = new Set(['starter-multi-day-pass', 'starter-hotel-stay', 'starter-credential', 'starter-staff-badge', 'starter-visitor-pass', 'starter-poster-id']);
 function googleArt(dir: string, slots: Slot[]): void {
   const target = join(dir, 'wallets', 'google');
   mkdirSync(target, { recursive: true });

@@ -7110,6 +7110,463 @@ exports[`Google compilers over every starter and baked template > starter-poster
 }
 `;
 
+exports[`Google compilers over every starter and baked template > starter-poster-id: the default type and Generic, with Google art > generic 1`] = `
+{
+  "classBody": {
+    "multipleDevicesAndHoldersAllowedStatus": "ONE_USER_ALL_DEVICES",
+  },
+  "items": [
+    {
+      "capability": "image.thumbnail",
+      "message": "thumbnail@3x.png is 270 px wide; Google needs 1860.",
+      "path": "images.thumbnail",
+      "support": "omitted",
+    },
+    {
+      "capability": "field.header",
+      "message": "Carried as a text module.",
+      "path": "headerFields.role",
+      "support": "text",
+    },
+    {
+      "capability": "field.header",
+      "message": "Carried as a text module.",
+      "path": "headerFields.role-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.primary",
+      "message": "Carried as a text module.",
+      "path": "primaryFields.holder-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.secondary",
+      "message": "Carried as a text module.",
+      "path": "secondaryFields.unit",
+      "support": "text",
+    },
+    {
+      "capability": "field.auxiliary",
+      "message": "Carried as a text module.",
+      "path": "auxiliaryFields.until",
+      "support": "text",
+    },
+    {
+      "capability": "field.auxiliary",
+      "message": "Written out in English: Google has no date style.",
+      "path": "auxiliaryFields.until",
+      "support": "difference",
+    },
+    {
+      "capability": "field.additionalInfo",
+      "message": "Carried as a text module.",
+      "path": "additionalInfoFields.number-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.additionalInfo",
+      "message": "Carried as a text module.",
+      "path": "additionalInfoFields.unit-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Carried as a text module.",
+      "path": "footerFields.until-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Written out in English: Google has no date style.",
+      "path": "footerFields.until-poster",
+      "support": "difference",
+    },
+    {
+      "capability": "field.back",
+      "message": "Carried as a text module.",
+      "path": "backFields.terms",
+      "support": "text",
+    },
+    {
+      "capability": "field.back",
+      "message": "Carried as a text module.",
+      "path": "backFields.lost",
+      "support": "text",
+    },
+    {
+      "capability": "field.back",
+      "message": "Google shows 10 text modules: carried as a line of "Lost card".",
+      "path": "backFields.terms-poster",
+      "support": "difference",
+    },
+    {
+      "capability": "field.back",
+      "message": "Google shows 10 text modules: carried as a line of "Lost card".",
+      "path": "backFields.lost-poster",
+      "support": "difference",
+    },
+    {
+      "capability": "colors.foreground",
+      "message": "Google Wallet has no text colour field: it picks one.",
+      "path": "",
+      "support": "difference",
+    },
+    {
+      "capability": "colors.label",
+      "message": "Google Wallet has no label colour field: it picks one.",
+      "path": "",
+      "support": "difference",
+    },
+    {
+      "capability": "messaging.notify",
+      "message": "Google Wallet writes the alert; the message shows on the pass.",
+      "path": "",
+      "support": "difference",
+    },
+  ],
+  "objectBody": {
+    "barcode": {
+      "alternateText": "204817",
+      "renderEncoding": "UTF_8",
+      "type": "QR_CODE",
+      "value": "SNAPSHOT-SCAN-CODE",
+    },
+    "cardTitle": {
+      "defaultValue": {
+        "language": "en",
+        "value": "PassBook",
+      },
+    },
+    "genericType": "GENERIC_OTHER",
+    "header": {
+      "defaultValue": {
+        "language": "en",
+        "value": "Alex Morgan",
+      },
+    },
+    "heroImage": {
+      "contentDescription": {
+        "defaultValue": {
+          "language": "en",
+          "value": "PassBook",
+        },
+      },
+      "sourceUri": {
+        "uri": "https://img.example/w/i/wallets-google-hero-png",
+      },
+    },
+    "hexBackgroundColor": "#1c2310",
+    "logo": {
+      "contentDescription": {
+        "defaultValue": {
+          "language": "en",
+          "value": "PassBook",
+        },
+      },
+      "sourceUri": {
+        "uri": "https://img.example/w/i/wallets-google-logo-png",
+      },
+    },
+    "state": "ACTIVE",
+    "subheader": {
+      "defaultValue": {
+        "language": "en",
+        "value": "204817",
+      },
+    },
+    "textModulesData": [
+      {
+        "body": "Staff",
+        "header": "Role",
+        "id": "headerFields.role",
+      },
+      {
+        "body": "Staff",
+        "header": "Role",
+        "id": "headerFields.role-poster",
+      },
+      {
+        "body": "Alex Morgan",
+        "id": "primaryFields.holder-poster",
+      },
+      {
+        "body": "Design",
+        "header": "Team",
+        "id": "secondaryFields.unit",
+      },
+      {
+        "body": "Aug 31, 2030",
+        "header": "Valid until",
+        "id": "auxiliaryFields.until",
+      },
+      {
+        "body": "204817",
+        "header": "Number",
+        "id": "additionalInfoFields.number-poster",
+      },
+      {
+        "body": "Design",
+        "header": "Team",
+        "id": "additionalInfoFields.unit-poster",
+      },
+      {
+        "body": "Aug 31, 2030",
+        "header": "Valid until",
+        "id": "footerFields.until-poster",
+      },
+      {
+        "body": "Carry this card. It is yours only.",
+        "header": "Terms",
+        "id": "backFields.terms",
+      },
+      {
+        "body": "Report it to the issuer at once so it can be cancelled.
+Terms: Carry this card. It is yours only.
+Lost card: Report it to the issuer at once so it can be cancelled.",
+        "header": "Lost card",
+        "id": "backFields.lost",
+      },
+    ],
+    "validTimeInterval": {
+      "end": {
+        "date": "2030-08-31T00:00:00Z",
+      },
+    },
+  },
+  "type": "generic",
+}
+`;
+
+exports[`Google compilers over every starter and baked template > starter-poster-id: with no Google art 1`] = `
+{
+  "classBody": {
+    "multipleDevicesAndHoldersAllowedStatus": "ONE_USER_ALL_DEVICES",
+  },
+  "items": [
+    {
+      "capability": "image.icon",
+      "message": "icon@3x.png is 114 px wide; Google needs 660. Google shows the first letter of the title.",
+      "path": "images.icon",
+      "support": "difference",
+    },
+    {
+      "capability": "image.logo",
+      "message": "logo@3x.png is 150 px wide; Google needs 660. Google shows the first letter of the title.",
+      "path": "images.logo",
+      "support": "difference",
+    },
+    {
+      "capability": "image.thumbnail",
+      "message": "thumbnail@3x.png is 270 px wide; Google needs 1860.",
+      "path": "images.thumbnail",
+      "support": "omitted",
+    },
+    {
+      "capability": "field.header",
+      "message": "Carried as a text module.",
+      "path": "headerFields.role",
+      "support": "text",
+    },
+    {
+      "capability": "field.header",
+      "message": "Carried as a text module.",
+      "path": "headerFields.role-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.primary",
+      "message": "Carried as a text module.",
+      "path": "primaryFields.holder-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.secondary",
+      "message": "Carried as a text module.",
+      "path": "secondaryFields.unit",
+      "support": "text",
+    },
+    {
+      "capability": "field.auxiliary",
+      "message": "Carried as a text module.",
+      "path": "auxiliaryFields.until",
+      "support": "text",
+    },
+    {
+      "capability": "field.auxiliary",
+      "message": "Written out in English: Google has no date style.",
+      "path": "auxiliaryFields.until",
+      "support": "difference",
+    },
+    {
+      "capability": "field.additionalInfo",
+      "message": "Carried as a text module.",
+      "path": "additionalInfoFields.number-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.additionalInfo",
+      "message": "Carried as a text module.",
+      "path": "additionalInfoFields.unit-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Carried as a text module.",
+      "path": "footerFields.until-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Written out in English: Google has no date style.",
+      "path": "footerFields.until-poster",
+      "support": "difference",
+    },
+    {
+      "capability": "field.back",
+      "message": "Carried as a text module.",
+      "path": "backFields.terms",
+      "support": "text",
+    },
+    {
+      "capability": "field.back",
+      "message": "Carried as a text module.",
+      "path": "backFields.lost",
+      "support": "text",
+    },
+    {
+      "capability": "field.back",
+      "message": "Google shows 10 text modules: carried as a line of "Lost card".",
+      "path": "backFields.terms-poster",
+      "support": "difference",
+    },
+    {
+      "capability": "field.back",
+      "message": "Google shows 10 text modules: carried as a line of "Lost card".",
+      "path": "backFields.lost-poster",
+      "support": "difference",
+    },
+    {
+      "capability": "colors.foreground",
+      "message": "Google Wallet has no text colour field: it picks one.",
+      "path": "",
+      "support": "difference",
+    },
+    {
+      "capability": "colors.label",
+      "message": "Google Wallet has no label colour field: it picks one.",
+      "path": "",
+      "support": "difference",
+    },
+    {
+      "capability": "messaging.notify",
+      "message": "Google Wallet writes the alert; the message shows on the pass.",
+      "path": "",
+      "support": "difference",
+    },
+  ],
+  "objectBody": {
+    "barcode": {
+      "alternateText": "204817",
+      "renderEncoding": "UTF_8",
+      "type": "QR_CODE",
+      "value": "SNAPSHOT-SCAN-CODE",
+    },
+    "cardTitle": {
+      "defaultValue": {
+        "language": "en",
+        "value": "PassBook",
+      },
+    },
+    "genericType": "GENERIC_OTHER",
+    "header": {
+      "defaultValue": {
+        "language": "en",
+        "value": "Alex Morgan",
+      },
+    },
+    "heroImage": {
+      "contentDescription": {
+        "defaultValue": {
+          "language": "en",
+          "value": "PassBook",
+        },
+      },
+      "sourceUri": {
+        "uri": "https://img.example/w/i/artwork-3x-png",
+      },
+    },
+    "hexBackgroundColor": "#1c2310",
+    "state": "ACTIVE",
+    "subheader": {
+      "defaultValue": {
+        "language": "en",
+        "value": "204817",
+      },
+    },
+    "textModulesData": [
+      {
+        "body": "Staff",
+        "header": "Role",
+        "id": "headerFields.role",
+      },
+      {
+        "body": "Staff",
+        "header": "Role",
+        "id": "headerFields.role-poster",
+      },
+      {
+        "body": "Alex Morgan",
+        "id": "primaryFields.holder-poster",
+      },
+      {
+        "body": "Design",
+        "header": "Team",
+        "id": "secondaryFields.unit",
+      },
+      {
+        "body": "Aug 31, 2030",
+        "header": "Valid until",
+        "id": "auxiliaryFields.until",
+      },
+      {
+        "body": "204817",
+        "header": "Number",
+        "id": "additionalInfoFields.number-poster",
+      },
+      {
+        "body": "Design",
+        "header": "Team",
+        "id": "additionalInfoFields.unit-poster",
+      },
+      {
+        "body": "Aug 31, 2030",
+        "header": "Valid until",
+        "id": "footerFields.until-poster",
+      },
+      {
+        "body": "Carry this card. It is yours only.",
+        "header": "Terms",
+        "id": "backFields.terms",
+      },
+      {
+        "body": "Report it to the issuer at once so it can be cancelled.
+Terms: Carry this card. It is yours only.
+Lost card: Report it to the issuer at once so it can be cancelled.",
+        "header": "Lost card",
+        "id": "backFields.lost",
+      },
+    ],
+    "validTimeInterval": {
+      "end": {
+        "date": "2030-08-31T00:00:00Z",
+      },
+    },
+  },
+  "type": "generic",
+}
+`;
+
 exports[`Google compilers over every starter and baked template > starter-staff-badge: the default type and Generic, with Google art > generic 1`] = `
 {
   "classBody": {

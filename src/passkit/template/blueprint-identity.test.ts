@@ -124,6 +124,13 @@ const IDENTITY: Record<string, { bg: Rgb; fg: Rgb; label: Rgb; text: number; lab
     text: 7.2,
     labels: 5.3,
   },
+  'starter-poster-id': {
+    bg: [28, 35, 16],
+    fg: [255, 255, 255],
+    label: [214, 242, 99],
+    text: 16.2,
+    labels: 12.9,
+  },
   'starter-id-card': {
     bg: [244, 244, 240],
     fg: [20, 20, 22],
@@ -172,6 +179,7 @@ it('names each blueprint and gives it a curated glyph', async () => {
     'starter-pickup': ['Pickup', 'gift'],
     'starter-permit': ['Permit', 'parking'],
     'starter-id-card': ['ID card', 'id-card'],
+    'starter-poster-id': ['Poster ID card', 'user'],
   };
   for (const [slug, [name, icon]] of Object.entries(names)) {
     const { template } = await loadBaked(slug, { strips: false });

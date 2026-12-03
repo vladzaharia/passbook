@@ -284,7 +284,7 @@ describe('parity with the designer save', () => {
   const blueprints = generatedSource.templates.filter((t) => t.blueprint).map((t) => t.id);
 
   it('covers every blueprint', () => {
-    expect(blueprints).toHaveLength(23);
+    expect(blueprints).toHaveLength(24);
   });
 
   it.each(blueprints)('%s: ops route equals the designer save', async (blueprint) => {

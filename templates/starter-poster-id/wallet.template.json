@@ -1,0 +1,350 @@
+{
+  "schema": 1,
+  "name": "Poster ID card",
+  "description": "Full-bleed poster ID on iOS 27, a classic ID card before it.",
+  "wallets": {
+    "schema": 1,
+    "google": {
+      "images": {
+        "logo": "wallets/google/logo.png",
+        "thumbnail": "wallets/google/thumbnail.png"
+      }
+    },
+    "samsung": {}
+  },
+  "channels": {
+    "paper": "off",
+    "nfc": "on"
+  },
+  "blueprint": true,
+  "inputs": {
+    "type": "object",
+    "required": [
+      "name",
+      "idNumber"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "name": {
+        "type": "string",
+        "x-label": "Name",
+        "x-group": "Card",
+        "x-order": 10,
+        "maxLength": 80,
+        "minLength": 1,
+        "x-search": true
+      },
+      "idNumber": {
+        "type": "string",
+        "x-label": "Number",
+        "x-group": "Card",
+        "x-order": 20,
+        "maxLength": 64,
+        "minLength": 1,
+        "x-search": true
+      },
+      "role": {
+        "type": "string",
+        "x-label": "Role",
+        "x-group": "Card",
+        "x-order": 30,
+        "enum": [
+          "Staff",
+          "Member",
+          "Student",
+          "Volunteer",
+          "Contractor"
+        ],
+        "x-widget": "select",
+        "default": "Staff"
+      },
+      "unit": {
+        "type": "string",
+        "x-label": "Team or programme",
+        "x-group": "Card",
+        "x-order": 40,
+        "maxLength": 40
+      },
+      "validUntil": {
+        "type": "string",
+        "format": "date-time",
+        "x-label": "Valid until",
+        "x-group": "Card",
+        "x-order": 50,
+        "x-widget": "datetime",
+        "x-noneLabel": "No end"
+      },
+      "emergency": {
+        "type": "string",
+        "x-label": "Emergency contact",
+        "x-group": "Card",
+        "x-order": 60,
+        "maxLength": 120,
+        "x-scan": "desk"
+      },
+      "phone": {
+        "type": "string",
+        "pattern": "^\\+[0-9]{7,15}$",
+        "x-pattern-message": "Enter a number with country code, like +14155550100.",
+        "x-label": "Lost card phone",
+        "x-group": "Links",
+        "x-order": 901,
+        "maxLength": 16
+      },
+      "message": {
+        "type": "string",
+        "x-label": "Message",
+        "x-group": "Message",
+        "x-order": 900,
+        "maxLength": 256,
+        "x-widget": "textarea",
+        "x-help": "Shown on the back."
+      },
+      "note": {
+        "type": "string",
+        "x-label": "Note",
+        "x-group": "Message",
+        "x-order": 901,
+        "maxLength": 256,
+        "x-widget": "textarea"
+      },
+      "website": {
+        "type": "string",
+        "format": "uri",
+        "pattern": "^https://",
+        "maxLength": 300,
+        "x-label": "Website",
+        "x-group": "Links",
+        "x-order": 902,
+        "x-widget": "url",
+        "x-placeholder": "https://"
+      }
+    }
+  },
+  "sample": {
+    "name": "Alex Morgan",
+    "idNumber": "204817",
+    "role": "Staff",
+    "unit": "Design",
+    "validUntil": "2030-08-31T00:00:00Z"
+  },
+  "bindings": [
+    {
+      "to": {
+        "field": [
+          "role-poster",
+          "role"
+        ]
+      },
+      "value": "{{role}}"
+    },
+    {
+      "to": {
+        "field": [
+          "holder-poster",
+          "holder"
+        ]
+      },
+      "value": "{{name}}"
+    },
+    {
+      "to": {
+        "field": [
+          "number-poster",
+          "number"
+        ]
+      },
+      "value": "{{idNumber}}"
+    },
+    {
+      "to": {
+        "field": [
+          "unit-poster",
+          "unit"
+        ]
+      },
+      "value": "{{unit}}",
+      "omitIfEmpty": true
+    },
+    {
+      "to": {
+        "field": [
+          "until-poster",
+          "until"
+        ]
+      },
+      "value": "{{validUntil}}",
+      "omitIfEmpty": true
+    },
+    {
+      "to": {
+        "field": "message"
+      },
+      "value": "{{message}}"
+    },
+    {
+      "to": {
+        "field": [
+          "note-poster",
+          "note"
+        ]
+      },
+      "remove": {
+        "input": "note",
+        "empty": true
+      }
+    },
+    {
+      "to": {
+        "field": [
+          "note-poster",
+          "note"
+        ]
+      },
+      "value": "{{note}}"
+    },
+    {
+      "to": {
+        "field": [
+          "site-poster",
+          "site"
+        ]
+      },
+      "value": "{{website}}",
+      "omitIfEmpty": true
+    },
+    {
+      "to": {
+        "field": [
+          "site-poster",
+          "site"
+        ],
+        "prop": "attributedValue"
+      },
+      "value": "<a href=\"{{website|html}}\">{{website|html}}</a>",
+      "omitIfEmpty": true
+    },
+    {
+      "to": {
+        "barcode": "*",
+        "prop": "message"
+      },
+      "value": "{{pass.scanCode}}"
+    },
+    {
+      "to": {
+        "barcode": "*",
+        "prop": "altText"
+      },
+      "value": "{{idNumber}}"
+    },
+    {
+      "to": {
+        "action": "support",
+        "prop": "url"
+      },
+      "value": "tel:{{phone}}",
+      "remove": {
+        "input": "phone",
+        "empty": true
+      }
+    },
+    {
+      "to": {
+        "pointer": "/expirationDate"
+      },
+      "value": "{{validUntil}}",
+      "omitIfEmpty": true
+    }
+  ],
+  "display": {
+    "icon": "user",
+    "title": "{{name}}",
+    "subtitle": "{{role}} - {{idNumber}}",
+    "status": "{{role}}",
+    "search": [
+      "name",
+      "idNumber"
+    ],
+    "group": "membership-id",
+    "aliases": [
+      "badge",
+      "staff ID",
+      "student card",
+      "photo ID",
+      "poster"
+    ]
+  },
+  "behaviors": [
+    {
+      "use": "expiry-from-input",
+      "version": 1,
+      "config": {
+        "input": "validUntil"
+      }
+    }
+  ],
+  "messaging": {
+    "input": "message"
+  },
+  "scan": {
+    "actions": [
+      {
+        "id": "check_in",
+        "label": "Check in",
+        "kind": "check_in",
+        "repeat": "daily",
+        "minRole": "door"
+      }
+    ],
+    "lookup": {
+      "input": "idNumber"
+    },
+    "display": {
+      "v": 1,
+      "holder": "{{inputs.name}}",
+      "photo": {
+        "minRole": "door"
+      },
+      "header": {},
+      "panels": [
+        {
+          "id": "p_details",
+          "preset": {
+            "id": "details",
+            "v": 1
+          },
+          "title": "Details",
+          "icon": "info",
+          "rows": [
+            {
+              "id": "r_field1",
+              "slot": "field1",
+              "type": "field",
+              "label": "Role",
+              "value": "{{inputs.role}}"
+            },
+            {
+              "id": "r_field2",
+              "slot": "field2",
+              "type": "field",
+              "label": "Number",
+              "value": "{{inputs.idNumber}}"
+            }
+          ]
+        }
+      ],
+      "notes": {
+        "refused": "Send them to the office."
+      }
+    }
+  },
+  "paper": {
+    "schema": 1,
+    "size": "cr80",
+    "barcode": "qr",
+    "kind": "membership",
+    "holder": false,
+    "ink": "mono"
+  }
+}

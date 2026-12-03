@@ -18,6 +18,7 @@ beforeAll(async () => {
 const STYLE_OF: Record<string, string> = {
   'starter-generic': 'generic',
   'starter-poster-generic': 'posterGeneric',
+  'starter-poster-id': 'posterGeneric',
   'starter-store-card': 'storeCard',
   'starter-stamp-card': 'storeCard',
   'starter-coupon': 'coupon',
@@ -65,6 +66,7 @@ const SCAN_CODED = new Set([
   'starter-event-ticket',
   'starter-boarding-pass',
   'starter-poster-generic',
+  'starter-poster-id',
   'starter-stamp-card',
   'starter-store-card',
 ]);

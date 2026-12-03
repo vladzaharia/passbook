@@ -1550,6 +1550,94 @@ exports[`resolveWalletView over every starter and baked template > starter-poste
 }
 `;
 
+exports[`resolveWalletView over every starter and baked template > starter-poster-id 1`] = `
+{
+  "barcodes": [
+    "qr SNAPSHOT-SCAN-CODE",
+  ],
+  "colors": {
+    "background": "#1c2310",
+    "foreground": "#ffffff",
+    "label": "#d6f263",
+  },
+  "events": [],
+  "featured": [],
+  "fields": [
+    "headerFields.role",
+    "headerFields.role-poster",
+    "primaryFields.holder",
+    "primaryFields.holder-poster",
+    "secondaryFields.number",
+    "secondaryFields.unit",
+    "auxiliaryFields.until",
+    "additionalInfoFields.number-poster",
+    "additionalInfoFields.unit-poster",
+    "footerFields.until-poster",
+    "backFields.message",
+    "backFields.terms",
+    "backFields.lost",
+    "backFields.contact",
+    "backFields.pass-service",
+    "backFields.terms-poster",
+    "backFields.lost-poster",
+    "backFields.contact-poster",
+    "backFields.pass-service-poster",
+  ],
+  "flags": [
+    true,
+    false,
+    false,
+  ],
+  "images": {
+    "artwork": [
+      "artwork@3x.png",
+      "artwork@2x.png",
+    ],
+    "icon": [
+      "icon@3x.png",
+      "icon@2x.png",
+    ],
+    "logo": [
+      "logo@3x.png",
+      "logo@2x.png",
+    ],
+    "primaryLogo": [
+      "primaryLogo@3x.png",
+      "primaryLogo@2x.png",
+    ],
+    "thumbnail": [
+      "thumbnail@3x.png",
+      "thumbnail@2x.png",
+    ],
+  },
+  "messaging": {
+    "fields": [
+      "backFields.message",
+    ],
+    "input": "message",
+  },
+  "notes": [],
+  "relevance": {
+    "beacons": 0,
+    "dates": [],
+    "locations": 0,
+  },
+  "roles": {
+    "subtitle": "style text: 204817",
+    "title": "style text: Alex Morgan",
+    "validUntil": "style date: 2030-08-31T00:00:00Z",
+  },
+  "schemes": [],
+  "style": "generic",
+  "urls": [],
+  "validity": {
+    "expirationDate": "2030-08-31T00:00:00Z",
+    "expired": false,
+    "voided": false,
+  },
+}
+`;
+
 exports[`resolveWalletView over every starter and baked template > starter-staff-badge 1`] = `
 {
   "barcodes": [

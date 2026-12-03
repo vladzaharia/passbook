@@ -2,7 +2,7 @@
 import type { BakedTemplate } from '../worker/modules/templates/baked-types.ts';
 
 /** Hash of every template id@version; syncBakedTemplates() runs once per isolate per value. */
-export const BAKED_BUILD_HASH = "69aa3716764c470fab992e4ca161b5fa3023efeb";
+export const BAKED_BUILD_HASH = "bfa11f0fb77b9a7a621d8b1b9264f37270954f8e";
 
 export const bakedTemplates: readonly BakedTemplate[] = [
   {
@@ -12978,6 +12978,728 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "source": {
           "kind": "static",
           "path": "/templates/starter-poster-generic/c077d4216f270414/wallets/google/logo.png"
+        }
+      }
+    ],
+    "extras": [],
+    "report": {
+      "ok": true,
+      "issues": []
+    }
+  },
+  {
+    "id": "baked:starter-poster-id",
+    "slug": "starter-poster-id",
+    "version": "284ab939dfa9168c",
+    "name": "Poster ID card",
+    "description": "Full-bleed poster ID on iOS 27, a classic ID card before it.",
+    "org": null,
+    "blueprint": true,
+    "styles": [
+      "generic",
+      "posterGeneric"
+    ],
+    "manifest": {
+      "schema": 1,
+      "name": "Poster ID card",
+      "description": "Full-bleed poster ID on iOS 27, a classic ID card before it.",
+      "wallets": {
+        "schema": 1,
+        "google": {
+          "images": {
+            "logo": "wallets/google/logo.png",
+            "thumbnail": "wallets/google/thumbnail.png"
+          }
+        },
+        "samsung": {}
+      },
+      "channels": {
+        "paper": "off",
+        "nfc": "on"
+      },
+      "blueprint": true,
+      "inputs": {
+        "type": "object",
+        "required": [
+          "name",
+          "idNumber"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "x-label": "Name",
+            "x-group": "Card",
+            "x-order": 10,
+            "maxLength": 80,
+            "minLength": 1,
+            "x-search": true
+          },
+          "idNumber": {
+            "type": "string",
+            "x-label": "Number",
+            "x-group": "Card",
+            "x-order": 20,
+            "maxLength": 64,
+            "minLength": 1,
+            "x-search": true
+          },
+          "role": {
+            "type": "string",
+            "x-label": "Role",
+            "x-group": "Card",
+            "x-order": 30,
+            "enum": [
+              "Staff",
+              "Member",
+              "Student",
+              "Volunteer",
+              "Contractor"
+            ],
+            "x-widget": "select",
+            "default": "Staff"
+          },
+          "unit": {
+            "type": "string",
+            "x-label": "Team or programme",
+            "x-group": "Card",
+            "x-order": 40,
+            "maxLength": 40
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time",
+            "x-label": "Valid until",
+            "x-group": "Card",
+            "x-order": 50,
+            "x-widget": "datetime",
+            "x-noneLabel": "No end"
+          },
+          "emergency": {
+            "type": "string",
+            "x-label": "Emergency contact",
+            "x-group": "Card",
+            "x-order": 60,
+            "maxLength": 120,
+            "x-scan": "desk"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+[0-9]{7,15}$",
+            "x-pattern-message": "Enter a number with country code, like +14155550100.",
+            "x-label": "Lost card phone",
+            "x-group": "Links",
+            "x-order": 901,
+            "maxLength": 16
+          },
+          "message": {
+            "type": "string",
+            "x-label": "Message",
+            "x-group": "Message",
+            "x-order": 900,
+            "maxLength": 256,
+            "x-widget": "textarea",
+            "x-help": "Shown on the back."
+          },
+          "note": {
+            "type": "string",
+            "x-label": "Note",
+            "x-group": "Message",
+            "x-order": 901,
+            "maxLength": 256,
+            "x-widget": "textarea"
+          },
+          "website": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://",
+            "maxLength": 300,
+            "x-label": "Website",
+            "x-group": "Links",
+            "x-order": 902,
+            "x-widget": "url",
+            "x-placeholder": "https://"
+          }
+        }
+      },
+      "sample": {
+        "name": "Alex Morgan",
+        "idNumber": "204817",
+        "role": "Staff",
+        "unit": "Design",
+        "validUntil": "2030-08-31T00:00:00Z"
+      },
+      "bindings": [
+        {
+          "to": {
+            "field": [
+              "role-poster",
+              "role"
+            ]
+          },
+          "value": "{{role}}"
+        },
+        {
+          "to": {
+            "field": [
+              "holder-poster",
+              "holder"
+            ]
+          },
+          "value": "{{name}}"
+        },
+        {
+          "to": {
+            "field": [
+              "number-poster",
+              "number"
+            ]
+          },
+          "value": "{{idNumber}}"
+        },
+        {
+          "to": {
+            "field": [
+              "unit-poster",
+              "unit"
+            ]
+          },
+          "value": "{{unit}}",
+          "omitIfEmpty": true
+        },
+        {
+          "to": {
+            "field": [
+              "until-poster",
+              "until"
+            ]
+          },
+          "value": "{{validUntil}}",
+          "omitIfEmpty": true
+        },
+        {
+          "to": {
+            "field": "message"
+          },
+          "value": "{{message}}"
+        },
+        {
+          "to": {
+            "field": [
+              "note-poster",
+              "note"
+            ]
+          },
+          "remove": {
+            "input": "note",
+            "empty": true
+          }
+        },
+        {
+          "to": {
+            "field": [
+              "note-poster",
+              "note"
+            ]
+          },
+          "value": "{{note}}"
+        },
+        {
+          "to": {
+            "field": [
+              "site-poster",
+              "site"
+            ]
+          },
+          "value": "{{website}}",
+          "omitIfEmpty": true
+        },
+        {
+          "to": {
+            "field": [
+              "site-poster",
+              "site"
+            ],
+            "prop": "attributedValue"
+          },
+          "value": "<a href=\"{{website|html}}\">{{website|html}}</a>",
+          "omitIfEmpty": true
+        },
+        {
+          "to": {
+            "barcode": "*",
+            "prop": "message"
+          },
+          "value": "{{pass.scanCode}}"
+        },
+        {
+          "to": {
+            "barcode": "*",
+            "prop": "altText"
+          },
+          "value": "{{idNumber}}"
+        },
+        {
+          "to": {
+            "action": "support",
+            "prop": "url"
+          },
+          "value": "tel:{{phone}}",
+          "remove": {
+            "input": "phone",
+            "empty": true
+          }
+        },
+        {
+          "to": {
+            "pointer": "/expirationDate"
+          },
+          "value": "{{validUntil}}",
+          "omitIfEmpty": true
+        }
+      ],
+      "display": {
+        "icon": "user",
+        "title": "{{name}}",
+        "subtitle": "{{role}} - {{idNumber}}",
+        "status": "{{role}}",
+        "search": [
+          "name",
+          "idNumber"
+        ],
+        "group": "membership-id",
+        "aliases": [
+          "badge",
+          "staff ID",
+          "student card",
+          "photo ID",
+          "poster"
+        ]
+      },
+      "behaviors": [
+        {
+          "use": "expiry-from-input",
+          "version": 1,
+          "config": {
+            "input": "validUntil"
+          }
+        }
+      ],
+      "messaging": {
+        "input": "message"
+      },
+      "scan": {
+        "actions": [
+          {
+            "id": "check_in",
+            "label": "Check in",
+            "kind": "check_in",
+            "repeat": "daily",
+            "minRole": "door"
+          }
+        ],
+        "lookup": {
+          "input": "idNumber"
+        },
+        "display": {
+          "v": 1,
+          "holder": "{{inputs.name}}",
+          "photo": {
+            "minRole": "door"
+          },
+          "header": {},
+          "panels": [
+            {
+              "id": "p_details",
+              "preset": {
+                "id": "details",
+                "v": 1
+              },
+              "title": "Details",
+              "icon": "info",
+              "rows": [
+                {
+                  "id": "r_field1",
+                  "slot": "field1",
+                  "type": "field",
+                  "label": "Role",
+                  "value": "{{inputs.role}}"
+                },
+                {
+                  "id": "r_field2",
+                  "slot": "field2",
+                  "type": "field",
+                  "label": "Number",
+                  "value": "{{inputs.idNumber}}"
+                }
+              ]
+            }
+          ],
+          "notes": {
+            "refused": "Send them to the office."
+          }
+        }
+      },
+      "paper": {
+        "schema": 1,
+        "size": "cr80",
+        "barcode": "qr",
+        "kind": "membership",
+        "holder": false,
+        "ink": "mono"
+      }
+    },
+    "passJson": {
+      "formatVersion": 1,
+      "description": "Poster ID card",
+      "organizationName": "Organization",
+      "backgroundColor": "rgb(28,35,16)",
+      "foregroundColor": "rgb(255,255,255)",
+      "labelColor": "rgb(214,242,99)",
+      "logoText": "Organization",
+      "sharingProhibited": true,
+      "expirationDate": "2030-08-31T00:00:00Z",
+      "barcodes": [
+        {
+          "format": "PKBarcodeFormatQR",
+          "message": "204817",
+          "messageEncoding": "iso-8859-1",
+          "altText": "204817"
+        }
+      ],
+      "featuredActions": [
+        {
+          "identifier": "support",
+          "type": "call",
+          "url": ""
+        }
+      ],
+      "posterGeneric": {
+        "headerFields": [
+          {
+            "key": "role-poster",
+            "label": "Role",
+            "value": "Staff"
+          }
+        ],
+        "primaryFields": [
+          {
+            "key": "holder-poster",
+            "value": "Alex Morgan"
+          }
+        ],
+        "footerFields": [
+          {
+            "key": "until-poster",
+            "label": "Valid until",
+            "value": "2030-08-31T00:00:00Z",
+            "dateStyle": "PKDateStyleMedium",
+            "timeStyle": "PKDateStyleNone",
+            "ignoresTimeZone": true
+          }
+        ],
+        "additionalInfoFields": [
+          {
+            "key": "number-poster",
+            "label": "Number",
+            "value": "204817"
+          },
+          {
+            "key": "unit-poster",
+            "label": "Team",
+            "value": "Design"
+          }
+        ],
+        "backFields": [
+          {
+            "key": "note-poster",
+            "label": "Note",
+            "value": ""
+          },
+          {
+            "key": "site-poster",
+            "label": "Website",
+            "value": ""
+          },
+          {
+            "key": "terms-poster",
+            "label": "Terms",
+            "value": "Carry this card. It is yours only."
+          },
+          {
+            "key": "lost-poster",
+            "label": "Lost card",
+            "value": "Report it to the issuer at once so it can be cancelled."
+          },
+          {
+            "key": "contact-poster",
+            "label": "Contact",
+            "value": ""
+          },
+          {
+            "key": "pass-service-poster",
+            "label": "Pass service",
+            "value": ""
+          }
+        ]
+      },
+      "generic": {
+        "headerFields": [
+          {
+            "key": "role",
+            "label": "Role",
+            "value": "Staff"
+          }
+        ],
+        "primaryFields": [
+          {
+            "key": "holder",
+            "label": "Name",
+            "value": "Alex Morgan"
+          }
+        ],
+        "secondaryFields": [
+          {
+            "key": "number",
+            "label": "Number",
+            "value": "204817"
+          },
+          {
+            "key": "unit",
+            "label": "Team",
+            "value": "Design"
+          }
+        ],
+        "auxiliaryFields": [
+          {
+            "key": "until",
+            "label": "Valid until",
+            "value": "2030-08-31T00:00:00Z",
+            "dateStyle": "PKDateStyleMedium",
+            "timeStyle": "PKDateStyleNone",
+            "ignoresTimeZone": true
+          }
+        ],
+        "backFields": [
+          {
+            "key": "message",
+            "label": "Message",
+            "value": "",
+            "changeMessage": "%@"
+          },
+          {
+            "key": "note",
+            "label": "Note",
+            "value": ""
+          },
+          {
+            "key": "site",
+            "label": "Website",
+            "value": ""
+          },
+          {
+            "key": "terms",
+            "label": "Terms",
+            "value": "Carry this card. It is yours only."
+          },
+          {
+            "key": "lost",
+            "label": "Lost card",
+            "value": "Report it to the issuer at once so it can be cancelled."
+          },
+          {
+            "key": "contact",
+            "label": "Contact",
+            "value": ""
+          },
+          {
+            "key": "pass-service",
+            "label": "Pass service",
+            "value": ""
+          }
+        ]
+      }
+    },
+    "assets": [
+      {
+        "name": "artwork@2x.png",
+        "slot": "artwork",
+        "scale": 2,
+        "size": 64697,
+        "sha1": "4eb94b463a1a009956fc1a2ca68ebc40e932fede",
+        "crc32": 243355121,
+        "width": 716,
+        "height": 896,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-poster-id/284ab939dfa9168c/artwork@2x.png"
+        }
+      },
+      {
+        "name": "artwork@3x.png",
+        "slot": "artwork",
+        "scale": 3,
+        "size": 106590,
+        "sha1": "a2e4264739c6ea2cd37d2fb74a06f9d9c77a4100",
+        "crc32": 768353456,
+        "width": 1074,
+        "height": 1344,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-poster-id/284ab939dfa9168c/artwork@3x.png"
+        }
+      },
+      {
+        "name": "en.lproj/pass.strings",
+        "slot": "strings",
+        "scale": 1,
+        "locale": "en",
+        "size": 268,
+        "sha1": "0e2dcff06002838a533867a0ad5b244118215c77",
+        "crc32": 3682735605,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-poster-id/284ab939dfa9168c/en.lproj/pass.strings"
+        }
+      },
+      {
+        "name": "icon@2x.png",
+        "slot": "icon",
+        "scale": 2,
+        "size": 949,
+        "sha1": "e9b0d3ad348e8b7fb4778b0f4ad73d2fdcc344d7",
+        "crc32": 349566371,
+        "width": 76,
+        "height": 76,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-poster-id/284ab939dfa9168c/icon@2x.png"
+        }
+      },
+      {
+        "name": "icon@3x.png",
+        "slot": "icon",
+        "scale": 3,
+        "size": 1448,
+        "sha1": "45915ff57061495728e548cb86470dbabe293d8c",
+        "crc32": 2461703793,
+        "width": 114,
+        "height": 114,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-poster-id/284ab939dfa9168c/icon@3x.png"
+        }
+      },
+      {
+        "name": "logo@2x.png",
+        "slot": "logo",
+        "scale": 2,
+        "size": 1035,
+        "sha1": "5dd6733802c305eba3746a644b85dcb9d8110c6e",
+        "crc32": 1636103204,
+        "width": 100,
+        "height": 100,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-poster-id/284ab939dfa9168c/logo@2x.png"
+        }
+      },
+      {
+        "name": "logo@3x.png",
+        "slot": "logo",
+        "scale": 3,
+        "size": 1680,
+        "sha1": "77e8316fc92c6e30ea2c1e5e3b8cb9737bf82927",
+        "crc32": 765615860,
+        "width": 150,
+        "height": 150,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-poster-id/284ab939dfa9168c/logo@3x.png"
+        }
+      },
+      {
+        "name": "primaryLogo@2x.png",
+        "slot": "primaryLogo",
+        "scale": 2,
+        "size": 681,
+        "sha1": "f452b875a737a19c3974758772b51b1eded52e6f",
+        "crc32": 1739579844,
+        "width": 60,
+        "height": 60,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-poster-id/284ab939dfa9168c/primaryLogo@2x.png"
+        }
+      },
+      {
+        "name": "primaryLogo@3x.png",
+        "slot": "primaryLogo",
+        "scale": 3,
+        "size": 1036,
+        "sha1": "a6577cf7fff623bd87d0d4b50b6763f72d76530e",
+        "crc32": 3292793453,
+        "width": 90,
+        "height": 90,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-poster-id/284ab939dfa9168c/primaryLogo@3x.png"
+        }
+      },
+      {
+        "name": "thumbnail@2x.png",
+        "slot": "thumbnail",
+        "scale": 2,
+        "size": 1238,
+        "sha1": "24a69f7aec200ab0f06d31676f7714c307bceb5a",
+        "crc32": 3504452950,
+        "width": 180,
+        "height": 180,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-poster-id/284ab939dfa9168c/thumbnail@2x.png"
+        }
+      },
+      {
+        "name": "thumbnail@3x.png",
+        "slot": "thumbnail",
+        "scale": 3,
+        "size": 1916,
+        "sha1": "45c1e1cc1ce1ef75c48bf5fb005fa1f27aa8df5c",
+        "crc32": 1523410101,
+        "width": 270,
+        "height": 270,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-poster-id/284ab939dfa9168c/thumbnail@3x.png"
+        }
+      },
+      {
+        "name": "wallets/google/logo.png",
+        "slot": "source",
+        "scale": 1,
+        "size": 9620,
+        "sha1": "ca33a8a7a63e23f7d5852ba72dd5f6bf2f9747be",
+        "crc32": 1329927000,
+        "width": 660,
+        "height": 660,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-poster-id/284ab939dfa9168c/wallets/google/logo.png"
+        }
+      },
+      {
+        "name": "wallets/google/thumbnail.png",
+        "slot": "source",
+        "scale": 1,
+        "size": 25421,
+        "sha1": "5c8a77e148a12ec0fc7b38a90b5c30a7c55f7b36",
+        "crc32": 1610752390,
+        "width": 1860,
+        "height": 1860,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-poster-id/284ab939dfa9168c/wallets/google/thumbnail.png"
         }
       }
     ],

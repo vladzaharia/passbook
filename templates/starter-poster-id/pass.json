@@ -1,0 +1,171 @@
+{
+  "formatVersion": 1,
+  "description": "Poster ID card",
+  "organizationName": "Organization",
+  "backgroundColor": "rgb(28,35,16)",
+  "foregroundColor": "rgb(255,255,255)",
+  "labelColor": "rgb(214,242,99)",
+  "logoText": "Organization",
+  "sharingProhibited": true,
+  "expirationDate": "2030-08-31T00:00:00Z",
+  "barcodes": [
+    {
+      "format": "PKBarcodeFormatQR",
+      "message": "204817",
+      "messageEncoding": "iso-8859-1",
+      "altText": "204817"
+    }
+  ],
+  "featuredActions": [
+    {
+      "identifier": "support",
+      "type": "call",
+      "url": ""
+    }
+  ],
+  "posterGeneric": {
+    "headerFields": [
+      {
+        "key": "role-poster",
+        "label": "Role",
+        "value": "Staff"
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "holder-poster",
+        "value": "Alex Morgan"
+      }
+    ],
+    "footerFields": [
+      {
+        "key": "until-poster",
+        "label": "Valid until",
+        "value": "2030-08-31T00:00:00Z",
+        "dateStyle": "PKDateStyleMedium",
+        "timeStyle": "PKDateStyleNone",
+        "ignoresTimeZone": true
+      }
+    ],
+    "additionalInfoFields": [
+      {
+        "key": "number-poster",
+        "label": "Number",
+        "value": "204817"
+      },
+      {
+        "key": "unit-poster",
+        "label": "Team",
+        "value": "Design"
+      }
+    ],
+    "backFields": [
+      {
+        "key": "note-poster",
+        "label": "Note",
+        "value": ""
+      },
+      {
+        "key": "site-poster",
+        "label": "Website",
+        "value": ""
+      },
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "Carry this card. It is yours only."
+      },
+      {
+        "key": "lost-poster",
+        "label": "Lost card",
+        "value": "Report it to the issuer at once so it can be cancelled."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ]
+  },
+  "generic": {
+    "headerFields": [
+      {
+        "key": "role",
+        "label": "Role",
+        "value": "Staff"
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "holder",
+        "label": "Name",
+        "value": "Alex Morgan"
+      }
+    ],
+    "secondaryFields": [
+      {
+        "key": "number",
+        "label": "Number",
+        "value": "204817"
+      },
+      {
+        "key": "unit",
+        "label": "Team",
+        "value": "Design"
+      }
+    ],
+    "auxiliaryFields": [
+      {
+        "key": "until",
+        "label": "Valid until",
+        "value": "2030-08-31T00:00:00Z",
+        "dateStyle": "PKDateStyleMedium",
+        "timeStyle": "PKDateStyleNone",
+        "ignoresTimeZone": true
+      }
+    ],
+    "backFields": [
+      {
+        "key": "message",
+        "label": "Message",
+        "value": "",
+        "changeMessage": "%@"
+      },
+      {
+        "key": "note",
+        "label": "Note",
+        "value": ""
+      },
+      {
+        "key": "site",
+        "label": "Website",
+        "value": ""
+      },
+      {
+        "key": "terms",
+        "label": "Terms",
+        "value": "Carry this card. It is yours only."
+      },
+      {
+        "key": "lost",
+        "label": "Lost card",
+        "value": "Report it to the issuer at once so it can be cancelled."
+      },
+      {
+        "key": "contact",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service",
+        "label": "Pass service",
+        "value": ""
+      }
+    ]
+  }
+}

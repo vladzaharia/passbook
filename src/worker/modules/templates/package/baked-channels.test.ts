@@ -18,6 +18,7 @@ const MEMBER = [
   'starter-monthly-pass',
   'starter-access-card',
   'starter-id-card',
+  'starter-poster-id',
   'henrys-blue',
   'henrys-copper',
 ];

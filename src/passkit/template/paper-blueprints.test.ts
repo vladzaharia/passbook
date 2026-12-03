@@ -21,6 +21,7 @@ const BLUEPRINTS: [string, PaperKind, string][] = [
   ['starter-credential', 'credential', 'cr80'],
   ['starter-generic', 'membership', 'cr80'],
   ['starter-poster-generic', 'membership', 'cr80'],
+  ['starter-poster-id', 'membership', 'cr80'],
   ['starter-pack', 'coupon', 'half'],
   ['starter-booking', 'booking', 'half-letter'],
   ['starter-boarding-pass', 'journey', 'atb'],
@@ -31,6 +32,7 @@ const BLUEPRINTS: [string, PaperKind, string][] = [
 
 const STAFF_ONLY = [
   'starter-id-card',
+  'starter-poster-id',
   'starter-access-card',
   'starter-staff-badge',
   'starter-credential',
