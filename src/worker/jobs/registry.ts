@@ -1,5 +1,7 @@
 import { handleCatalogPublishMove } from '../modules/billing/jobs-catalog-publish.ts';
+import { handleBillingInbound } from '../modules/billing/jobs-inbound.ts';
 import { handleBillingLinkage } from '../modules/billing/jobs-linkage.ts';
+import { handleBillingOutbox } from '../modules/billing/jobs-outbox.ts';
 import { handleCapabilityChange } from '../modules/channels/capability.ts';
 import { handleEntitlementApply } from '../modules/channels/entitlement-apply.ts';
 import { handleAppleBump, handleReplaceCode } from '../modules/channels/jobs.ts';
@@ -38,6 +40,8 @@ export type JobHandler<K extends JobKind> = (job: JobOf<K>, ctx: ServiceContext)
 export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'catalog.publish_move': handleCatalogPublishMove,
   'billing.linkage': handleBillingLinkage,
+  'billing.outbox': handleBillingOutbox,
+  'billing.inbound': handleBillingInbound,
   'push.deliver': handlePushDeliver,
   'email.send': handleEmailSend,
   'join.resend': handleJoinResend,
@@ -132,6 +136,10 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'catalog.publish_move':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'billing.linkage':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'billing.outbox':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'billing.inbound':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'prints.claimed_rotate':
       return JOB_HANDLERS[job.kind](job, ctx);

@@ -1,9 +1,12 @@
 import { alert } from './ledger.ts';
-import { allowedRoutes } from './routes.ts';
+import { allowedRoutes, CONFIG_PUT } from './routes.ts';
 import { type BindingEnv, IdpError } from './types.ts';
 
 const TIMEOUT_MS = 5_000;
 const MAX_BODY = 256 * 1024;
+
+/** Carried as a symbol key on the payload of the one configuration write; JSON drops it. Only `setup-config.ts` uses it. */
+export const CONFIG_WRITE = Symbol('config-write');
 
 export interface Deps {
   fetch: typeof fetch;
@@ -24,6 +27,8 @@ export type Req = (
   payload?: unknown,
   /** Only the SCIM sync asks for more than the default: Polaris ID answers when the push ends. */
   timeoutMs?: number,
+  /** Statuses the caller treats as a normal answer (an absent record): the ledger records them as a success. */
+  handled?: readonly number[],
 ) => Promise<PocketResponse>;
 
 async function readCapped(res: Response): Promise<string> {
@@ -89,6 +94,12 @@ export async function pocketRequest(
     path.includes('\\')
   )
     throw new IdpError('IDP_MISCONFIGURED', 'Request left the Polaris ID origin.');
+  if (
+    method === 'PUT' &&
+    url.pathname === CONFIG_PUT &&
+    (payload as { [CONFIG_WRITE]?: unknown } | null | undefined)?.[CONFIG_WRITE] !== true
+  )
+    throw new IdpError('IDP_MISCONFIGURED', 'Configuration writes are not allowed here.');
   let res: Response;
   try {
     res = await deps.fetch(url.toString(), {

@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { assertLocal, discPng, Session } from './lib/demo-client.ts';
+import { seedCredit } from './lib/demo-credit.ts';
 import { demoPlans, emailOf, PORTAL } from './lib/demo-data.ts';
 import { seedExtras } from './lib/demo-extras.ts';
 import { seedPlatformKey } from './lib/demo-platform-key.ts';
@@ -295,6 +296,7 @@ for (const { revoke, ...key } of KEYS) {
 }
 
 await seedPlatformKey(base, keys, root);
+await seedCredit(base, northwind);
 
 // One pass email for the delivery log (and a rendered email under the local mail directory).
 const waiting = (await owner.all(`/api/v1/passes?orgId=${henrys}&holderState=waiting`))[0];

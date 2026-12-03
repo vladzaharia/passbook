@@ -41,11 +41,13 @@ export interface GuardReads {
   eventTemplates: Map<string, ScopedTemplate[]>;
   /** Usable templates among the ids the session's admits name. */
   usableTemplateIds: Set<string>;
+  /** A hit's fresh `paused_at` (kiosk gate); absent on a miss, where the gate reads it itself. */
+  pausedAt?: number | null;
 }
 
 type Key = 'token_prefix' | 'id';
 
-const usable = (templateIdSql: string) =>
+export const usable = (templateIdSql: string) =>
   usableScanTemplateSql({
     templateIdSql,
     orgIdSql: 'k.org_id',
@@ -54,7 +56,7 @@ const usable = (templateIdSql: string) =>
   });
 
 /** Every string the bound session's `accepts` holds: its event and template ids among them. */
-const ADMIT_IDS = `SELECT j.value FROM scanning_devices d
+export const ADMIT_IDS = `SELECT j.value FROM scanning_devices d
     JOIN scanning_sessions s ON s.id=d.session_id AND s.org_id=d.org_id AND s.mode=d.mode AND d.mode=k.mode,
     json_tree(CASE WHEN json_valid(s.accepts) THEN s.accepts ELSE '[]' END) j
     WHERE d.scanner_id=k.id AND s.org_id=k.org_id AND j.type='text'`;

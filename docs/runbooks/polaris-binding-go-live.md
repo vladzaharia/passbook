@@ -7,7 +7,7 @@ profile: passbook-polaris-binding
 
 Owner only. Agents never deploy or use `--remote` (AGENTS.md).
 
-Settings, Polaris ID shows the dry-run ledger and Go live state. First turn-on: [[Polaris Binding Turn On]].
+Platform › Polaris ID shows the dry-run ledger and Go live state. First turn-on: [[Polaris Binding Turn On]].
 
 Use after the binding has run in dry run for about a week ([[Polaris Binding Turn On]]). Switches `WRITE_MODE` to `live`, after which the binding really writes to Polaris ID. Dry-run rows (`idp_calls` with `dry_run`) show what it would have done; read them first.
 

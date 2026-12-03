@@ -1,0 +1,1258 @@
+{
+  "id": "fixture-regions",
+  "name": "Fixture regions",
+  "fits": {
+    "kinds": ["admission"]
+  },
+  "rank": 30,
+  "formats": {
+    "card-landscape": {
+      "front": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "bg",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "tile",
+            "type": "motif",
+            "motif": "rosette",
+            "z": -1,
+            "repeat": {
+              "gap": 2,
+              "angle": 15,
+              "opacity": 0.15
+            },
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "title",
+            "type": "text",
+            "bind": {
+              "role": "title"
+            },
+            "font": "bold",
+            "size": [13, 8],
+            "colour": "fg",
+            "lines": 2,
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 40,
+              "h": 10
+            }
+          },
+          {
+            "id": "band",
+            "type": "fill",
+            "role": "accent",
+            "when": {
+              "option": "band",
+              "in": ["wide"]
+            },
+            "box": {
+              "l": 0,
+              "w": 12,
+              "t": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "r": 4,
+              "w": 34,
+              "b": 4,
+              "h": 34
+            }
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 16,
+                "w": 36,
+                "h": 10
+              }
+            ],
+            "base": 8,
+            "max": 10
+          }
+        ],
+        "regions": {
+          "details": "none",
+          "stub": "none",
+          "info": "none",
+          "foot": "none",
+          "cutout": "none"
+        },
+        "baseline": {
+          "lead": [
+            {
+              "id": "leh",
+              "kind": "heading",
+              "text": "Lead"
+            },
+            {
+              "id": "len",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ]
+        }
+      },
+      "back": {
+        "slots": [
+          {
+            "id": "terms",
+            "type": "text",
+            "bind": {
+              "role": "terms"
+            },
+            "font": "regular",
+            "size": [8, 7],
+            "colour": "ink",
+            "lines": 6,
+            "box": {
+              "l": 4,
+              "t": 4,
+              "r": 4,
+              "h": 30
+            }
+          },
+          {
+            "id": "site",
+            "type": "barcode",
+            "symbology": "qr",
+            "link": "org-site",
+            "box": {
+              "r": 4,
+              "w": 14,
+              "b": 4,
+              "h": 14
+            }
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 35,
+                "w": 28,
+                "h": 8
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-info",
+            "type": "region",
+            "region": "info",
+            "boxes": [
+              {
+                "l": 34,
+                "t": 35,
+                "w": 30,
+                "h": 8
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 44,
+                "w": 60,
+                "h": 6
+              }
+            ],
+            "base": 8,
+            "max": 10
+          }
+        ],
+        "regions": {
+          "lead": "none",
+          "stub": "details",
+          "cutout": "none"
+        },
+        "baseline": {
+          "details": [
+            {
+              "id": "deh",
+              "kind": "heading",
+              "text": "Details"
+            },
+            {
+              "id": "den",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "info": [
+            {
+              "id": "inh",
+              "kind": "heading",
+              "text": "Info"
+            },
+            {
+              "id": "inn",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "foot": [
+            {
+              "id": "foh",
+              "kind": "heading",
+              "text": "Foot"
+            },
+            {
+              "id": "fon",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ]
+        }
+      },
+      "solo": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "title",
+            "type": "text",
+            "bind": {
+              "role": "title"
+            },
+            "font": "bold",
+            "size": [13, 8],
+            "colour": "ink",
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 40,
+              "h": 10
+            }
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "r": 4,
+              "w": 30,
+              "t": 4,
+              "h": 30
+            }
+          },
+          {
+            "id": "typed",
+            "type": "typed",
+            "lines": 2,
+            "size": 8,
+            "box": {
+              "r": 4,
+              "w": 36,
+              "b": 4,
+              "h": 10
+            }
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 15,
+                "w": 40,
+                "h": 8
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 24,
+                "w": 40,
+                "h": 12
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 38,
+                "w": 38,
+                "h": 6
+              }
+            ],
+            "base": 8,
+            "max": 10
+          }
+        ],
+        "regions": {
+          "stub": "details",
+          "info": "details",
+          "cutout": "none"
+        },
+        "baseline": {
+          "lead": [
+            {
+              "id": "leh",
+              "kind": "heading",
+              "text": "Lead"
+            },
+            {
+              "id": "len",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "details": [
+            {
+              "id": "deh",
+              "kind": "heading",
+              "text": "Details"
+            },
+            {
+              "id": "den",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "foot": [
+            {
+              "id": "foh",
+              "kind": "heading",
+              "text": "Foot"
+            },
+            {
+              "id": "fon",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ]
+        }
+      }
+    },
+    "card-portrait": {
+      "front": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "bg",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "title",
+            "type": "text",
+            "bind": {
+              "role": "title"
+            },
+            "font": "bold",
+            "size": [13, 8],
+            "colour": "fg",
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 46,
+              "h": 10
+            }
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "r": 4,
+              "w": 34,
+              "b": 4,
+              "h": 34
+            }
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 16,
+                "w": 46,
+                "h": 10
+              }
+            ],
+            "base": 8,
+            "max": 10
+          }
+        ],
+        "regions": {
+          "details": "none",
+          "stub": "none",
+          "info": "none",
+          "foot": "none",
+          "cutout": "none"
+        },
+        "baseline": {
+          "lead": [
+            {
+              "id": "leh",
+              "kind": "heading",
+              "text": "Lead"
+            },
+            {
+              "id": "len",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ]
+        }
+      },
+      "back": {
+        "slots": [
+          {
+            "id": "terms",
+            "type": "text",
+            "bind": {
+              "role": "terms"
+            },
+            "font": "regular",
+            "size": [8, 7],
+            "colour": "ink",
+            "box": {
+              "l": 4,
+              "t": 4,
+              "r": 4,
+              "h": 20
+            },
+            "lines": 4
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 26,
+                "w": 46,
+                "h": 14
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-info",
+            "type": "region",
+            "region": "info",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 41,
+                "w": 46,
+                "h": 14
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 56,
+                "w": 46,
+                "h": 12
+              }
+            ],
+            "base": 8,
+            "max": 10
+          }
+        ],
+        "regions": {
+          "lead": "none",
+          "stub": "details",
+          "cutout": "none"
+        },
+        "baseline": {
+          "details": [
+            {
+              "id": "deh",
+              "kind": "heading",
+              "text": "Details"
+            },
+            {
+              "id": "den",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "info": [
+            {
+              "id": "inh",
+              "kind": "heading",
+              "text": "Info"
+            },
+            {
+              "id": "inn",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "foot": [
+            {
+              "id": "foh",
+              "kind": "heading",
+              "text": "Foot"
+            },
+            {
+              "id": "fon",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ]
+        }
+      },
+      "solo": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "title",
+            "type": "text",
+            "bind": {
+              "role": "title"
+            },
+            "font": "bold",
+            "size": [13, 8],
+            "colour": "ink",
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 46,
+              "h": 10
+            }
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "r": 4,
+              "w": 30,
+              "t": 15,
+              "h": 30
+            }
+          },
+          {
+            "id": "typed",
+            "type": "typed",
+            "lines": 2,
+            "size": 8,
+            "box": {
+              "l": 4,
+              "w": 46,
+              "b": 4,
+              "h": 10
+            }
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 47,
+                "w": 46,
+                "h": 8
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 56,
+                "w": 46,
+                "h": 8
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 65,
+                "w": 46,
+                "h": 6
+              }
+            ],
+            "base": 8,
+            "max": 10
+          }
+        ],
+        "regions": {
+          "stub": "details",
+          "info": "details",
+          "cutout": "none"
+        },
+        "baseline": {
+          "lead": [
+            {
+              "id": "leh",
+              "kind": "heading",
+              "text": "Lead"
+            },
+            {
+              "id": "len",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "details": [
+            {
+              "id": "deh",
+              "kind": "heading",
+              "text": "Details"
+            },
+            {
+              "id": "den",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "foot": [
+            {
+              "id": "foh",
+              "kind": "heading",
+              "text": "Foot"
+            },
+            {
+              "id": "fon",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ]
+        }
+      }
+    },
+    "strip": {
+      "front": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "title",
+            "type": "text",
+            "bind": {
+              "role": "title"
+            },
+            "font": "bold",
+            "size": [13, 8],
+            "colour": "ink",
+            "box": {
+              "l": 50,
+              "t": 4,
+              "w": 44,
+              "h": 8
+            }
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "l": 4,
+              "w": 42,
+              "b": 4,
+              "h": 42
+            }
+          },
+          {
+            "id": "tear",
+            "type": "perf",
+            "dir": "v",
+            "notch": true,
+            "box": {
+              "l": 98,
+              "t": 4,
+              "w": 4,
+              "b": 4
+            }
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 50,
+                "t": 13,
+                "w": 44,
+                "h": 8
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 50,
+                "t": 22,
+                "w": 44,
+                "h": 12
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 50,
+                "t": 35,
+                "w": 44,
+                "h": 10
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-stub",
+            "type": "region",
+            "region": "stub",
+            "boxes": [
+              {
+                "l": 104,
+                "t": 4,
+                "w": 30,
+                "h": 10
+              }
+            ],
+            "base": 8,
+            "max": 10
+          }
+        ],
+        "regions": {
+          "info": "details",
+          "cutout": "none"
+        },
+        "baseline": {
+          "lead": [
+            {
+              "id": "leh",
+              "kind": "heading",
+              "text": "Lead"
+            },
+            {
+              "id": "len",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "details": [
+            {
+              "id": "deh",
+              "kind": "heading",
+              "text": "Details"
+            },
+            {
+              "id": "den",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "foot": [
+            {
+              "id": "foh",
+              "kind": "heading",
+              "text": "Foot"
+            },
+            {
+              "id": "fon",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "stub": [
+            {
+              "id": "sth",
+              "kind": "heading",
+              "text": "Stub"
+            },
+            {
+              "id": "stn",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ]
+        }
+      }
+    },
+    "half": {
+      "front": {
+        "slots": [
+          {
+            "id": "title",
+            "type": "text",
+            "bind": {
+              "role": "title"
+            },
+            "font": "bold",
+            "size": [30, 13],
+            "colour": "ink",
+            "box": {
+              "l": 10,
+              "t": 10,
+              "w": 120,
+              "h": 20
+            }
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "r": 10,
+              "w": 44,
+              "b": 10,
+              "h": 44
+            }
+          },
+          {
+            "id": "uses",
+            "type": "grid",
+            "cols": 5,
+            "rows": 2,
+            "state": {
+              "from": "uses",
+              "styles": {
+                "filled": {
+                  "fill": "accent"
+                },
+                "off": {
+                  "stroke": "ink"
+                }
+              }
+            },
+            "label": "at-print",
+            "box": {
+              "l": 10,
+              "t": 40,
+              "w": 60,
+              "h": 24
+            }
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 10,
+                "t": 31,
+                "w": 120,
+                "h": 8
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 76,
+                "t": 40,
+                "w": 70,
+                "h": 50
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-info",
+            "type": "region",
+            "region": "info",
+            "boxes": [
+              {
+                "l": 10,
+                "t": 94,
+                "w": 140,
+                "h": 20
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 10,
+                "t": 116,
+                "w": 140,
+                "h": 14
+              }
+            ],
+            "base": 8,
+            "max": 10
+          }
+        ],
+        "regions": {
+          "stub": "none",
+          "cutout": "none"
+        },
+        "baseline": {
+          "lead": [
+            {
+              "id": "leh",
+              "kind": "heading",
+              "text": "Lead"
+            },
+            {
+              "id": "len",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "details": [
+            {
+              "id": "deh",
+              "kind": "heading",
+              "text": "Details"
+            },
+            {
+              "id": "den",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "info": [
+            {
+              "id": "inh",
+              "kind": "heading",
+              "text": "Info"
+            },
+            {
+              "id": "inn",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "foot": [
+            {
+              "id": "foh",
+              "kind": "heading",
+              "text": "Foot"
+            },
+            {
+              "id": "fon",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ]
+        }
+      }
+    },
+    "page": {
+      "front": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "title",
+            "type": "text",
+            "bind": {
+              "role": "title"
+            },
+            "font": "bold",
+            "size": [30, 13],
+            "colour": "ink",
+            "box": {
+              "l": 12,
+              "t": 12,
+              "w": 130,
+              "h": 20
+            }
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "r": 12,
+              "w": 54,
+              "b": 12,
+              "h": 54
+            }
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 12,
+                "t": 34,
+                "w": 128,
+                "h": 12
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 12,
+                "t": 48,
+                "w": 128,
+                "h": 80
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-info",
+            "type": "region",
+            "region": "info",
+            "boxes": [
+              {
+                "l": 12,
+                "t": 130,
+                "w": 62,
+                "h": 40
+              },
+              {
+                "l": 78,
+                "t": 130,
+                "w": 62,
+                "h": 40
+              }
+            ],
+            "base": 8,
+            "max": 10,
+            "columns": 1
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 12,
+                "t": 172,
+                "w": 128,
+                "h": 40
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-cutout",
+            "type": "region",
+            "region": "cutout",
+            "boxes": [
+              {
+                "l": 144,
+                "t": 48,
+                "w": 54,
+                "h": 70
+              }
+            ],
+            "base": 8,
+            "max": 10
+          }
+        ],
+        "regions": {
+          "stub": "none"
+        },
+        "baseline": {
+          "lead": [
+            {
+              "id": "leh",
+              "kind": "heading",
+              "text": "Lead"
+            },
+            {
+              "id": "len",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "details": [
+            {
+              "id": "deh",
+              "kind": "heading",
+              "text": "Details"
+            },
+            {
+              "id": "den",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "info": [
+            {
+              "id": "inh",
+              "kind": "heading",
+              "text": "Info"
+            },
+            {
+              "id": "inn",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "foot": [
+            {
+              "id": "foh",
+              "kind": "heading",
+              "text": "Foot"
+            },
+            {
+              "id": "fon",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ],
+          "cutout": [
+            {
+              "id": "cuh",
+              "kind": "heading",
+              "text": "Cutout"
+            },
+            {
+              "id": "cun",
+              "kind": "note",
+              "text": "Kept as the design left it."
+            }
+          ]
+        }
+      }
+    }
+  },
+  "options": [
+    {
+      "id": "band",
+      "values": ["wide", "thin"],
+      "default": "wide"
+    }
+  ]
+}
