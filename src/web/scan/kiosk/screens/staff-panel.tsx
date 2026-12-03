@@ -130,7 +130,6 @@ function Menu({
           testId="kiosk-staff-exit"
           icon={<LogOut />}
           label={S.exit}
-          sub={S.pinAgain}
           disabled={busy}
           onClick={() => {
             setError(null);
