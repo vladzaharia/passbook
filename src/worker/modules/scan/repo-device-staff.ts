@@ -11,7 +11,7 @@ import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
 import { releaseClaims } from './repo-help-transition.ts';
 import { deleteSubscription } from './repo-push.ts';
 import { bindingNotEnded } from './repo-staff-binding-check.ts';
-import { STAFF_IDLE_MS } from './staff-limits.ts';
+import { staffLimitsOf } from './staff-limits.ts';
 
 type Db = D1Database;
 
@@ -212,12 +212,12 @@ export async function confirmStaff(
           id: scanner.id,
           staff_id: staff.id,
           staff_auth_epoch: staff.authEpoch,
-          staff_seen_at: gt(now - STAFF_IDLE_MS - 1),
+          staff_seen_at: gt(now - staffLimitsOf(scanner.deviceRole).idleMs - 1),
         },
         undefined,
         'staff',
       ),
-      bindingNotEnded(scanner.id, now),
+      bindingNotEnded(scanner.id, now, scanner.deviceRole),
     ],
     principal: {
       kind: 'scanner',
