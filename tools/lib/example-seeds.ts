@@ -35,6 +35,7 @@ import { DEV_ACCESS_SEEDS } from './example-seeds-dev-access.ts';
 import { IDP_SEEDS } from './example-seeds-idp.ts';
 import { OVERLAY_SEEDS } from './example-seeds-overlay.ts';
 import { PURCHASE_SEEDS } from './example-seeds-purchases.ts';
+import { QUOTE_SEEDS } from './example-seeds-quotes.ts';
 import { SETUP_SEEDS } from './example-seeds-setup.ts';
 import { USAGE_SEEDS } from './example-seeds-usage.ts';
 import { WALLET_HEALTH_SEEDS } from './example-seeds-wallet-health.ts';
@@ -199,6 +200,7 @@ export const SEEDS: Record<string, unknown> = {
   ...USAGE_SEEDS,
   ...PURCHASE_SEEDS,
   ...OVERLAY_SEEDS,
+  ...QUOTE_SEEDS,
   ...WALLET_HEALTH_SEEDS,
   'assistant.getPlatformAssistantBudget response': {
     month: '2026-11',
@@ -697,6 +699,12 @@ export const SEEDS: Record<string, unknown> = {
     lastSuccessAt: null,
     runs: [],
   },
+  'connections.getConnectionsByIdOutbound response': {
+    enabled: true,
+    deleteOnVoid: false,
+    pending: 2,
+    dead: 0,
+  },
   'connections.patchConnectionsById request': { intervalSeconds: 1800 },
   'connections.patchConnectionsById response': {
     ...CONNECTION,
@@ -843,6 +851,9 @@ export const SEEDS: Record<string, unknown> = {
   },
   'connectors.getConnectors response': { items: [CSV_CONNECTOR], nextCursor: null },
   'connectors.getConnectorsByType response': CSV_CONNECTOR,
+  'connectors.getConnectorsByTypeObjects response': {
+    items: [{ key: 'records', label: 'Records', required: true, scope: null }],
+  },
   'webhooks.patchWebhookEndpointsById response': {
     ...WEBHOOK_ENDPOINT,
     eventTypes: ['pass.issued', 'pass.scanned', 'pass.voided'],
@@ -1022,6 +1033,10 @@ export const SEEDS: Record<string, unknown> = {
     code: 'P7QK2XJ4MZ3TBWHN5RVC6DLE4A',
   },
   'scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus response': { screen: 'welcome' },
+  'scan.getScanKioskConfig response': {
+    name: 'Front kiosk',
+    help: { unstaffedText: 'Ask the desk when it is staffed.' },
+  },
   'scanners.getKioskPresets response': {
     items: [
       'gym_front_door',

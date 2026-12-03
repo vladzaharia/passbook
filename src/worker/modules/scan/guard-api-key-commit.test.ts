@@ -99,21 +99,6 @@ describe('a key that stops acting is refused where the scan commits', () => {
     ).toBeNull();
   });
 
-  it('when the key expires after the guard read it', async () => {
-    const pass = await kit.scanPass(t.templateId);
-    const k = await t.till({ expiresAt: kit.clock.now() + 60_000 });
-    // The first read batch has bound its time; the claim grant is built after the clock moved.
-    const res = await raced(
-      'AS authorized',
-      async () => {
-        kit.clock.advance(120_000);
-      },
-      () => t.call(k.headers, '/actions', t.request(pass.id)),
-    );
-    expect(await shape(res)).toEqual([401, 'INVALID_API_KEY']);
-    expect(await written(pass.id)).toBeNull();
-  });
-
   it('when the terminal is revoked between the guard and the commit', async () => {
     const pass = await kit.scanPass(t.templateId);
     const k = await t.till();

@@ -148,6 +148,7 @@
           "autoEmail": true,
           "onMissing": "keep",
           "voidWhen": [],
+          "objects": ["records"],
           "webhookPrevUntil": null,
           "mode": "poll",
           "intervalSeconds": 900,
@@ -234,6 +235,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "poll",
       "intervalSeconds": 900,
@@ -299,6 +301,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "poll",
       "intervalSeconds": 900,
@@ -389,6 +392,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "poll",
       "intervalSeconds": 1800,
@@ -874,6 +878,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": 1795658400000,
       "mode": "hybrid",
       "intervalSeconds": 900,
@@ -929,6 +934,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "hybrid",
       "intervalSeconds": 900,
@@ -1254,7 +1260,7 @@
     }
   },
   "connections.getConnectionsByIdSetup": {
-    "description": "A webhook or Zapier connection's setup guide with its URL and header names filled in. Never returns the secret. A Zapier guide reads in Live and Test.",
+    "description": "A webhook connection's setup guide with its URL and header names filled in. Never returns the secret.",
     "response": {
       "direction": "inbound",
       "recipe": "shopify-customers",
@@ -1414,10 +1420,12 @@
   "connections.putConnectionsByIdOutbound": {
     "description": "Turns outbound sync on or off. Turning it on starts at the newest event; nothing earlier is sent. Returns the backlog: pending and dead operations. Needs connections:write.",
     "request": {
-      "enabled": true
+      "enabled": true,
+      "deleteOnVoid": false
     },
     "response": {
       "enabled": true,
+      "deleteOnVoid": false,
       "pending": 7,
       "dead": 13
     }
@@ -1575,11 +1583,19 @@
       "rotatedFrom": null
     }
   },
+  "connections.getConnectionsByIdOutbound": {
+    "description": "Reads whether outbound sync is on, whether a voided pass deletes the vendor record, and the backlog: pending and dead operations. Needs connections:read.",
+    "response": {
+      "enabled": true,
+      "deleteOnVoid": false,
+      "pending": 2,
+      "dead": 0
+    }
+  },
   "connections.deleteConnectionsByIdZapierHooksByHookId": {
-    "description": "Removes one hook of a Zapier connection. Its Zap stops getting events."
+    "description": "Removes one hook of a Zapier connection; its Zap stops getting events. Needs connections:write and integrations:manage; a session also needs a recent sign-in."
   },
   "connections.getConnectionsByIdZapierKey": {
-    "description": "The key bound to a Zapier connection in the caller's mode: its prefix, mode, creation and last use. Never returns the secret. Needs integrations:read; a key needs api-keys:write. 404 NOT_FOUND when the connection has no key in that mode.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-000000000051",
       "prefix": "k3Qx9Zt2",

@@ -1,6 +1,7 @@
 import { EPOCH_TABLES } from './authority-columns.ts';
 import { ENTITLEMENT_EXPIRY_PURPOSE } from './authority-restricted/entitlements.ts';
 import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
+import { BILLING_PROVIDER_TABLES } from './authority-tables-billing-provider.ts';
 import { CATALOG_TABLES } from './authority-tables-catalog.ts';
 
 /** A declared foreign key from an org-less child to a parent that carries the org (and mode). */
@@ -211,6 +212,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   billing_subscriptions: { org: 'org_id' },
   billing_purchases: { org: 'org_id' },
   catalog_overlays: { org: 'org_id' },
+  // Saved Enterprise quotes (0466): a platform sales record; a prospect quote has no org.
+  billing_quotes: { org: 'org_id' },
   // Overage cap (0275): written by the hourly recompute and the platform; alerts are claimed once per period.
   billing_overage: { org: 'org_id', conflict: ['org_id'] },
   billing_overage_alerts: { org: 'org_id', conflict: ['org_id', 'period_start', 'threshold'] },
@@ -245,6 +248,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   },
   entitlement_presets: { org: null, platform: { columns: ['value'] } },
   ...CATALOG_TABLES,
+  ...BILLING_PROVIDER_TABLES,
 };
 
 /** Why `purpose` may not write `table` this way (`op`), or null: the restricted-table and insert-only rules. */

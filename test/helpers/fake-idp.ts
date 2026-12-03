@@ -8,6 +8,7 @@ import type {
 import { accountMethods } from './fake-idp-accounts.ts';
 import { type FakeAccount, groupMethods } from './fake-idp-groups.ts';
 import { newFakeSetup, setupMethods } from './fake-idp-setup.ts';
+import { signupHealth } from './fake-idp-signup.ts';
 import type { FakeIdp, FakeIdpOptions } from './fake-idp-types.ts';
 
 export type { FakeAccount, FakeGroup } from './fake-idp-groups.ts';
@@ -43,7 +44,6 @@ export function createFakeIdp(options: FakeIdpOptions = {}): FakeIdp {
   const spent = new Map<string, number>();
   let removals = 0;
   let n = 0;
-
   const record = (
     method: string,
     phase: string,
@@ -175,7 +175,6 @@ export function createFakeIdp(options: FakeIdpOptions = {}): FakeIdp {
     dry: (flag, bucket) => dry(flag, bucket, true),
     write,
   });
-
   const idp: FakeIdp = {
     binding: undefined as unknown as IdpRpc,
     setup,
@@ -245,6 +244,7 @@ export function createFakeIdp(options: FakeIdpOptions = {}): FakeIdp {
         mode: idp.mode,
         frozen: idp.frozen,
         budget: {},
+        ...signupHealth(setup),
       };
     },
     async createSignup(spec, ctx) {

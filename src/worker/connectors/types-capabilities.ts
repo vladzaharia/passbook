@@ -68,7 +68,18 @@ export interface CatalogField {
   master?: 'local' | 'remote';
 }
 
-/** Upstream objects the connector knows, keyed by object name. */
+/**
+ * Upstream objects the connector knows, keyed by object name. These are also the objects a connection
+ * can sync: `required` ones are always synced, `scope` names the upstream permission the object needs.
+ */
 export type ObjectCatalog = Readonly<
-  Record<string, { label: string; fields: Readonly<Record<string, CatalogField>> }>
+  Record<
+    string,
+    {
+      label: string;
+      fields: Readonly<Record<string, CatalogField>>;
+      required?: boolean;
+      scope?: string;
+    }
+  >
 >;

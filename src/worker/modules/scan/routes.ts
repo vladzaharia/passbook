@@ -7,6 +7,7 @@ import {
   ScanResolveRequestSchema,
   ScanUndoRequestSchema,
 } from '../../../shared/contracts/scan.ts';
+import { ScanWorkspaceOrKioskSchema } from '../../../shared/contracts/scan-kiosk-views.ts';
 import {
   ScanLookupRequestSchema,
   ScanLookupResultSchema,
@@ -18,7 +19,6 @@ import {
 import { SessionDevicesSchema } from '../../../shared/contracts/scanning-session-devices.ts';
 import {
   ReportScanDeviceSchema,
-  ScanWorkspaceSchema,
   SessionActivitySchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
@@ -26,10 +26,12 @@ import { markGuardDone } from '../../platform/request-timing.ts';
 import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { registerKioskLookupRoutes } from '../kiosk/routes-lookup.ts';
+import { reportDeviceView } from '../kiosk/staff-session-view.ts';
 import { approvalOf } from './approval.ts';
 import { deepFreeze } from './freeze.ts';
 import { actGroup, undoGroup, withBundle } from './group.ts';
 import { scanActorOf } from './guard.ts';
+import { retryOnStaleGuard } from './guard-retry.ts';
 import { recentFor, summaryFor } from './history.ts';
 import { liveReadyId, publishScan } from './live.ts';
 import { lookup } from './lookup.ts';
@@ -56,14 +58,12 @@ import { registerScanSignOutRoute } from './routes-sign-out.ts';
 import { registerScanStaffRoutes } from './routes-staff-session.ts';
 import { registerScanTagRoutes } from './routes-tags.ts';
 import { capturingContext } from './scan-capture.ts';
-import { reportScanDevice } from './scanning-workspace.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { buildSession } from './session.ts';
 import { sessionActivityFor } from './session-activity.ts';
 import { sessionDevicesFor } from './session-devices.ts';
 import { statsFor } from './stats.ts';
 
-/** Device API: /api/v1/scan. */
 /** A tag read is never a presented credential: customer screens skip it and hub rows carry no tag. */
 const liveMethod = (input: ScanInput) => ('tag' in input ? 'manual' : input.method);
 
@@ -154,11 +154,11 @@ register(
     path: '/device',
     summary: 'Report screen and input capabilities',
     body: ReportScanDeviceSchema,
-    response: ScanWorkspaceSchema.nullable(),
+    response: ScanWorkspaceOrKioskSchema,
   },
   async (c) =>
     c.json(
-      await reportScanDevice(serviceContext(c), scanActorOf(c), c.req.valid('json').capabilities),
+      await reportDeviceView(serviceContext(c), scanActorOf(c), c.req.valid('json').capabilities),
     ),
 );
 
@@ -209,35 +209,36 @@ register(
     body: ScanActRequestSchema,
     response: ScanOutcomeSchema,
   },
-  async (c) => {
-    // The request and the actor are frozen once, here: nothing below changes either.
-    markGuardDone(c, scanActorOf(c).orgId);
-    const ctx = capturingContext(serviceContext(c)),
-      actor = deepFreeze(cloneObservedScanActor(scanActorOf(c))),
-      body = c.req.valid('json'),
-      req = deepFreeze({ ...body, ...approvalOf(body.approval, { approveAs: true }) });
-    const input = req.input;
-    assertPickAllowed(actor, input);
-    const evaluation =
-      'tag' in input
-        ? await actTag(ctx, actor, { ...req, input })
-        : await actGroup(ctx, actor, { ...req, input });
-    const { outcome, evaluatedSnapshot, credentialContext } = evaluation;
-    if (!outcome.replay)
-      publishScan(
-        ctx,
-        actor,
-        outcome,
-        evaluatedSnapshot,
-        credentialContext,
-        liveMethod(input),
-        false,
-        'code' in input,
-      );
-    // The door asks which bundle only for a pass that is in one (read with the pass, no extra trip).
-    const shown = evaluatedSnapshot?.inBundle ? { ...outcome, inBundle: true } : outcome;
-    return c.json(await withParentHint(ctx.env.DB, actor.orgId, shown));
-  },
+  (c) =>
+    retryOnStaleGuard(c, async () => {
+      // The request and the actor are frozen once, here: nothing below changes either.
+      markGuardDone(c, scanActorOf(c).orgId);
+      const ctx = capturingContext(serviceContext(c)),
+        actor = deepFreeze(cloneObservedScanActor(scanActorOf(c))),
+        body = c.req.valid('json'),
+        req = deepFreeze({ ...body, ...approvalOf(body.approval, { approveAs: true }) });
+      const input = req.input;
+      assertPickAllowed(actor, input);
+      const evaluation =
+        'tag' in input
+          ? await actTag(ctx, actor, { ...req, input })
+          : await actGroup(ctx, actor, { ...req, input });
+      const { outcome, evaluatedSnapshot, credentialContext } = evaluation;
+      if (!outcome.replay)
+        publishScan(
+          ctx,
+          actor,
+          outcome,
+          evaluatedSnapshot,
+          credentialContext,
+          liveMethod(input),
+          false,
+          'code' in input,
+        );
+      // The door asks which bundle only for a pass that is in one (read with the pass, no extra trip).
+      const shown = evaluatedSnapshot?.inBundle ? { ...outcome, inBundle: true } : outcome;
+      return c.json(await withParentHint(ctx.env.DB, actor.orgId, shown));
+    }),
 );
 
 register(

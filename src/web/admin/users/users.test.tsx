@@ -387,7 +387,7 @@ describe('user detail', () => {
     });
     expect(await screen.findByText('No emails')).toBeInTheDocument();
     expect(screen.getByLabelText('Add email')).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Polaris ID/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: /Manage in Polaris ID/ })).toBeNull();
   });
 
   it('shows the API error when adding an email fails and keeps the address typed', async () => {

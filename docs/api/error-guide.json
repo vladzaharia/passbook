@@ -353,6 +353,12 @@
     "fix": "Use a key with the scope the operation lists, or ask an org admin.",
     "retryable": false
   },
+  "BILLING_ACCOUNT_CLOSED": {
+    "title": "Billing account closed",
+    "when": "The organization is closed, so it takes no new credit.",
+    "fix": "Reopen the organization first, or pick another one.",
+    "retryable": false
+  },
   "BILLING_CHANGED": {
     "title": "Billing changed",
     "when": "The org's plan or billing account changed between the request starting and its write.",
@@ -599,6 +605,12 @@
     "fix": "List the versions with GET /api/v1/platform/catalog/versions, then request one that exists.",
     "retryable": false
   },
+  "CATALOG_PLAN_MISSING": {
+    "title": "Catalog has no Enterprise plan",
+    "when": "A quote is sent or accepted against a catalog version that has no Enterprise plan.",
+    "fix": "Publish a catalog version that includes the Enterprise plan, then retry.",
+    "retryable": false
+  },
   "CATALOG_PATCH_INVALID": {
     "title": "Invalid entitlement value",
     "when": "A draft edit names an entitlement key that does not exist, a value that does not fit the key's kind (null is only valid for a limit), or sets and removes the same key.",
@@ -724,6 +736,18 @@
     "when": "The stored credential-reference keyset could not be loaded.",
     "fix": "Retry with backoff; if it persists, send the requestId to support.",
     "retryable": true
+  },
+  "CREDIT_CURRENCY": {
+    "title": "Credit currency mismatch",
+    "when": "The credit currency differs from the organization's billing currency.",
+    "fix": "Send the credit in the organization's billing currency.",
+    "retryable": false
+  },
+  "CREDIT_EXPIRY_RANGE": {
+    "title": "Credit expiry out of range",
+    "when": "expiresAt is under 24 hours or over 5 years from now.",
+    "fix": "Send an expiresAt between 24 hours and 5 years ahead, or null for never.",
+    "retryable": false
   },
   "CSRF_ORIGIN": {
     "title": "Cross-origin request blocked",
@@ -3803,12 +3827,6 @@
     "fix": "Check the id with GET /api/v1/webhook-endpoints.",
     "retryable": false
   },
-  "WEBHOOK_ENDPOINT_OWNED": {
-    "title": "Webhook endpoint managed by Zapier",
-    "when": "The endpoint belongs to a Zapier connection, so it cannot be changed here.",
-    "fix": "Turn the Zap off in Zapier, or remove the hook from the connection in the admin.",
-    "retryable": false
-  },
   "WEBHOOK_ENQUEUE_FAILED": {
     "title": "Webhook not queued",
     "when": "The webhook could not be queued for processing.",
@@ -4257,6 +4275,18 @@
     "title": "Polaris ID settings need a change",
     "when": "Polaris ID or connector settings are unsafe for setup.",
     "fix": "Open setup, read the reason and ask the PassBook owner.",
+    "retryable": false
+  },
+  "IDP_SETUP_SIGNUP": {
+    "title": "Sign-up settings need a change",
+    "when": "Polaris ID will not take the sign-up settings, because its settings page is locked or laid out differently than the connector expects.",
+    "fix": "Ask the PassBook owner to check the connector's layout and that Polaris ID's settings page is enabled.",
+    "retryable": false
+  },
+  "IDP_SETUP_UNVERIFIED": {
+    "title": "Accounts must verify their email first",
+    "when": "Requiring verified email would stop accounts that have not verified from signing in. The count is in `used`.",
+    "fix": "Confirm the lockout and send the setup again with `acceptUnverified` set to the count in `used`.",
     "retryable": false
   },
   "IDP_SETUP_CLIENT_MISSING": {
@@ -4931,6 +4961,66 @@
     "fix": "Use a listed value for each key.",
     "retryable": false
   },
+  "QUOTE_NOT_FOUND": {
+    "title": "No such quote",
+    "when": "The quote does not exist.",
+    "fix": "Check the id.",
+    "retryable": false
+  },
+  "QUOTE_NOT_DRAFT": {
+    "title": "Quote is not a draft",
+    "when": "Only a draft can be changed or sent.",
+    "fix": "Save a new quote instead.",
+    "retryable": false
+  },
+  "QUOTE_NOT_OPEN": {
+    "title": "Quote is not open",
+    "when": "The quote is already accepted or expired.",
+    "fix": "Save a new quote.",
+    "retryable": false
+  },
+  "QUOTE_EXPIRED": {
+    "title": "Quote expired",
+    "when": "The quote passed its expiry date.",
+    "fix": "Save a new quote.",
+    "retryable": false
+  },
+  "QUOTE_CHANGED": {
+    "title": "Quote changed",
+    "when": "The quote was edited since you loaded it.",
+    "fix": "Reload and apply the change again.",
+    "retryable": false
+  },
+  "QUOTE_STALE": {
+    "title": "Rates changed",
+    "when": "The catalog rates or allowances changed since the draft was saved.",
+    "fix": "Review the new figures, then save the quote again.",
+    "retryable": false
+  },
+  "QUOTE_BELOW_FLOOR": {
+    "title": "Below the quote floor",
+    "when": "The quoted price is under the floor.",
+    "fix": "Raise the price.",
+    "retryable": false
+  },
+  "QUOTE_MARGIN_TOO_LOW": {
+    "title": "Margin too low",
+    "when": "The margin at the quoted price is under the minimum.",
+    "fix": "Raise the price.",
+    "retryable": false
+  },
+  "QUOTE_ORG_MISMATCH": {
+    "title": "Quote is for another organization",
+    "when": "The quote already belongs to a different organization than the one in the request.",
+    "fix": "Use the quote's own organization, or save a new quote.",
+    "retryable": false
+  },
+  "QUOTE_EXPIRY_INVALID": {
+    "title": "Expiry not allowed",
+    "when": "The expiry date is in the past or too far ahead.",
+    "fix": "Pick a date within the allowed range.",
+    "retryable": false
+  },
   "GUEST_CODE_EXHAUSTED": {
     "title": "No free guest code",
     "when": "Eight random codes in a row were already taken.",
@@ -5111,22 +5201,40 @@
     "fix": "Use the web console for this.",
     "retryable": false
   },
-  "ZAPIER_HOOK_HOST": {
-    "title": "Not a Zapier hook",
-    "when": "The hook URL is not on a Zapier hook host.",
-    "fix": "Send the target URL Zapier gave your Zap.",
+  "KIOSK_NETWORK": {
+    "title": "Kiosk network",
+    "when": "The kiosk's request came from outside the network it is locked to.",
+    "fix": "Use the kiosk on its configured network, or change the lock in its settings.",
     "retryable": false
   },
-  "ZAPIER_HOOK_LIMIT": {
-    "title": "Hook limit reached",
-    "when": "This connection already has 100 hooks.",
-    "fix": "Turn off a Zap you no longer use, then try again.",
+  "KIOSK_NOT_ALLOWED": {
+    "title": "Not for a kiosk",
+    "when": "The kiosk key called an endpoint a kiosk may not use.",
+    "fix": "Use the kiosk endpoints, or call from a staff device.",
     "retryable": false
   },
-  "ZAPIER_KEY_UNBOUND": {
-    "title": "Key not bound to Zapier",
-    "when": "The key is not bound to a Zapier connection.",
-    "fix": "Create the key from the Zapier connection in PassBook.",
+  "KIOSK_PAUSED": {
+    "title": "Kiosk paused",
+    "when": "The kiosk is paused, so it refuses guest requests.",
+    "fix": "Resume the kiosk, then repeat the request.",
+    "retryable": false
+  },
+  "KIOSK_PIN_LOCKED": {
+    "title": "Kiosk PIN locked",
+    "when": "Too many wrong staff PINs were entered at this kiosk, or at the org's kiosks, today.",
+    "fix": "Try again later, or sign in on a staff device.",
+    "retryable": false
+  },
+  "KIOSK_PIN_RESET": {
+    "title": "PIN reset needed",
+    "when": "The staff member must set a new PIN, which a kiosk cannot do.",
+    "fix": "Set the PIN on a staff device, then sign in at the kiosk.",
+    "retryable": false
+  },
+  "KIOSK_STAFF_SIGN_IN_OFF": {
+    "title": "Kiosk staff sign-in off",
+    "when": "Staff sign-in is not available on this kiosk, or the org has more staff than PIN-only sign-in allows.",
+    "fix": "Sign in on a staff device.",
     "retryable": false
   },
   "BADGE_PASS_AMBIGUOUS": {
@@ -5164,5 +5272,29 @@
     "when": "The link was ended by another change before it could be read back.",
     "fix": "List the staff member's badges, then link again if it is missing.",
     "retryable": true
+  },
+  "WEBHOOK_ENDPOINT_OWNED": {
+    "title": "Webhook endpoint managed by Zapier",
+    "when": "The endpoint belongs to a Zapier connection, so it cannot be changed here.",
+    "fix": "Turn the Zap off in Zapier, or remove the hook from the connection in the admin.",
+    "retryable": false
+  },
+  "ZAPIER_HOOK_HOST": {
+    "title": "Not a Zapier hook",
+    "when": "The hook URL is not on a Zapier hook host.",
+    "fix": "Send the target URL Zapier gave your Zap.",
+    "retryable": false
+  },
+  "ZAPIER_HOOK_LIMIT": {
+    "title": "Hook limit reached",
+    "when": "This connection already has 100 hooks.",
+    "fix": "Turn off a Zap you no longer use, then try again.",
+    "retryable": false
+  },
+  "ZAPIER_KEY_UNBOUND": {
+    "title": "Key not bound to Zapier",
+    "when": "The key is not bound to a Zapier connection.",
+    "fix": "Create the key from the Zapier connection in PassBook.",
+    "retryable": false
   }
 }
