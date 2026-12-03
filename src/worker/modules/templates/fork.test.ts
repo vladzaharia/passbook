@@ -2,7 +2,7 @@
 
 import { env as testEnv } from 'cloudflare:workers';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
+import { editAuditLog, withoutTrigger } from '../../../../test/helpers/triggers.ts';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import { all, first, run } from '../../platform/db.ts';
@@ -740,7 +740,7 @@ describe('0085 backfill', () => {
   it('keeps the fork but writes no base when the recorded version is gone', async () => {
     const id = await make(`/${HENRYS}/clone`, { orgId: kit.henrys.id, name: 'Backfill Gone' });
     await forget(id);
-    await run(
+    await editAuditLog(
       kit.env.DB,
       `UPDATE audit_log SET detail = json_set(detail, '$.sourceVersion', 'gone')
        WHERE action = 'template.clone' AND target_id = ?`,
