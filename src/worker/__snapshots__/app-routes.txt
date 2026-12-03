@@ -575,6 +575,7 @@ PUT /api/v1/orgs/:orgId/wallet-enrolments/:provider
 PUT /api/v1/orgs/:orgId/wallet-enrolments/:provider
 PUT /api/v1/orgs/:orgId/wallet-enrolments/:provider
 PUT /api/v1/orgs/:orgId/wallet-enrolments/:provider
+PUT /api/v1/orgs/:orgId/wallet-enrolments/:provider
 POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/enable
 POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/enable
 POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/enable

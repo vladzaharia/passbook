@@ -155941,6 +155941,12 @@
     },
     "/api/v1/orgs/{orgId}/wallet-enrolments/{provider}": {
       "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Pick the credential source of a provider",
         "tags": [
           "wallet-enrolments"
@@ -156028,12 +156034,11 @@
           "resource": "walletEnrollments",
           "method": "update"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "CONFLICT",
           "CONSOLE_ACCESS_REQUIRED",
@@ -156043,6 +156048,7 @@
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WALLET_ACCOUNT_CONFLICT",
