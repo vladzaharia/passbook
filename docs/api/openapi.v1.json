@@ -123191,27 +123191,16 @@
           }
         },
         "operationId": "auth.getAuthStepUpDone",
+        "x-sdk": {
+          "resource": "auth",
+          "method": "retrieveStepUpDonePage",
+          "sdk": false,
+          "reason": "Browser sign-in flow."
+        },
         "security": [],
         "x-public": true,
         "x-codes": [
-          "ACCOUNT_DISABLED",
-          "BREAKGLASS_DISABLED",
-          "EMAIL_CONFLICT",
-          "EMAIL_PROOF_SENT",
-          "EMAIL_TAKEN",
-          "LINK_INVALID",
-          "MAGIC_LINK_DISABLED",
-          "NATIVE_CODE_INVALID",
-          "NATIVE_LINK_FIRST",
-          "NATIVE_REQUEST_INVALID",
-          "NO_ACCESS",
-          "NO_EMAIL",
-          "OIDC_UNCONFIGURED",
-          "OIDC_UNREACHABLE",
-          "RATE_LIMITED",
-          "SESSION_REQUIRED",
-          "STEP_UP_WRONG_ACCOUNT",
-          "TURNSTILE_FAILED"
+          "RATE_LIMITED"
         ]
       }
     },
