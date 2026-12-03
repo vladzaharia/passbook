@@ -62,7 +62,9 @@ function deps(w: World): RetireDeps & { sql: string[] } {
       if (text.includes('FROM scan_staff'))
         return w.staffRaw === undefined ? out([{ n: w.staff }]) : (w.staffRaw as string);
       return w.countsRaw === undefined
-        ? out(ENVELOPE_TABLES.map((t) => ({ t, n: w.counts[t] ?? 0 })))
+        ? out(
+            [...ENVELOPE_TABLES, 'nfc_tag_programs.sess'].map((t) => ({ t, n: w.counts[t] ?? 0 })),
+          )
         : (w.countsRaw as string);
     },
     vars: w.vars,
@@ -86,6 +88,12 @@ describe('keys:retire checks', () => {
     expect(check(1, { counts: { pass_token_seals: 3, captured_emails: 1 } })).toEqual([
       '3 rows in pass_token_seals still use KEK_V1.',
       '1 rows in captured_emails still use KEK_V1.',
+    ]);
+  });
+
+  it('refuses while tag programming sessions still use the KEK', () => {
+    expect(check(1, { counts: { 'nfc_tag_programs.sess': 1 } })).toEqual([
+      '1 tag programming sessions still use KEK_V1: wait for them to end (the daily sweep clears lapsed ones).',
     ]);
   });
 
@@ -225,7 +233,7 @@ describe('keys:retire checks', () => {
   it('refuses a result of an unexpected shape or length', () => {
     const refused = ['A production query returned an unexpected result: nothing was checked.'];
     const row = (t: string, n: unknown) => ({ t, n });
-    const ok = ENVELOPE_TABLES.map((t) => row(t, 0));
+    const ok = [...ENVELOPE_TABLES, 'nfc_tag_programs.sess'].map((t) => row(t, 0));
     const wrap = (results: unknown[]) => JSON.stringify([{ results }]);
     expect(check(1, { countsRaw: wrap(ok.slice(1)) })).toEqual(refused);
     expect(check(1, { countsRaw: wrap([...ok, row('extra', 0)]) })).toEqual(refused);
