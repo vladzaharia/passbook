@@ -2,6 +2,8 @@ import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import { maxNow, type SetValue } from '../../platform/authority-expr.ts';
+import type { Logger } from '../../platform/log.ts';
+import { ownDeviceKeys } from './own-device-keys.ts';
 import { setSessionDeviceTemplates } from './repo-admin-unguarded.ts';
 import type { ScanningDeviceRow } from './repo-scanning-devices.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
@@ -55,6 +57,7 @@ export function addSessionPropagation(
     accepts?: { eventId: string | null; templateIds: string[] };
   },
   now: number,
+  log: Logger,
 ): GrantedStatement[] {
   const statements: GrantedStatement[] = [];
   for (const device of devices) {
@@ -65,9 +68,7 @@ export function addSessionPropagation(
         withoutFollows(JSON.parse(device.overrides)),
       ) as Json;
       // A device's own kiosk settings are not session policy: keep them on every row, so a later switch to Kiosk finds them.
-      const own = JSON.parse(device.settings) as Json;
-      for (const key of ['kiosk', 'reloadedAt']) if (own[key] !== undefined) merged[key] = own[key];
-      set.settings = JSON.stringify(merged);
+      set.settings = JSON.stringify({ ...merged, ...ownDeviceKeys(device.settings, log) });
     }
     if (patch.timeZone) set.time_zone = session.time_zone;
     if (patch.accepts !== undefined) set.event_id = patch.accepts.eventId;
