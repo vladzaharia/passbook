@@ -45,6 +45,8 @@ writeDevVars(varsFile, {
   PUBLIC_BASE_URL: e2eOrigin,
   // Cloudflare's always-pass Turnstile test secret (paired with the always-pass test site key).
   TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
+  // Siteverify answers from the mock (test/mock-oidc/turnstile.ts), so e2e never reaches Cloudflare.
+  TURNSTILE_VERIFY_URL: `${oidcIssuer}/turnstile/v0/siteverify`,
   SIGNER_PLATFORM_CERTIFICATE: fixture.certificate,
   SIGNER_PLATFORM_PRIVATE_KEY: fixture.privateKey,
   SIGNER_PLATFORM_INTERMEDIATE: fixture.intermediate,
@@ -75,6 +77,7 @@ const env = {
   OIDC_CLIENT_ID: 'wallet-e2e',
   PUBLIC_BASE_URL: e2eOrigin,
   TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
+  TURNSTILE_VERIFY_URL: `${oidcIssuer}/turnstile/v0/siteverify`,
   WALLET_MOCK_PROVIDERS_URL: walletsUrl,
   // The mock Polaris ID shares the OIDC mock's server; the aux binding Worker calls it (vite.config.ts).
   MOCK_POLARIS_URL: oidcIssuer,

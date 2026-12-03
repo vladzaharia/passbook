@@ -2,6 +2,12 @@ import type { Context } from 'hono';
 import { matchedRoutes } from 'hono/route';
 import { KioskDeviceSettingsSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { KIOSK_ALLOWED_ENDPOINTS } from '../../../shared/contracts/scan-kiosk-api.ts';
+import {
+  isCustomerRole,
+  isKioskRole,
+  isMonitorRole,
+  isStaffDeviceRole,
+} from '../../../shared/scan-roles.ts';
 import type { ScannerAuth } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { reportDenied } from '../../platform/denied.ts';
@@ -63,6 +69,8 @@ export async function kioskGate(
   ctx: ServiceContext,
   auth: ScannerAuth,
   row: ScannerRow,
+  /** A cache hit's `paused_at`, read in its one revalidation statement; undefined reads it here. */
+  pausedAt?: number | null,
 ): Promise<KioskGate> {
   const stored = (() => {
     try {
@@ -101,8 +109,27 @@ export async function kioskGate(
     report(c, auth);
     throw new ForbiddenError('A kiosk cannot do this.', 'KIOSK_NOT_ALLOWED');
   }
-  if (WHEN_RUNNING.has(key) && (await pausedAtOf(ctx.env.DB, row.orgId, row.mode, row.id)) !== null)
-    throw new ConflictError('This kiosk is paused. Ask staff.', 'KIOSK_PAUSED');
+  const paused = WHEN_RUNNING.has(key)
+    ? pausedAt === undefined
+      ? await pausedAtOf(ctx.env.DB, row.orgId, row.mode, row.id)
+      : pausedAt
+    : null;
+  if (paused !== null) throw new ConflictError('This kiosk is paused. Ask staff.', 'KIOSK_PAUSED');
   const staffRoute = STAFF_ROUTE.test(pattern);
   return { guestOnly: !staffRoute, staffOnly: staffRoute && !SIGN_IN_OUT.has(key) };
+}
+
+/** A screen (customer, monitor) passes only the routes that allow it; a kiosk is gated by `kioskGate`. */
+export function assertDeviceRole(
+  c: Context<AppBindings>,
+  auth: ScannerAuth,
+  options: { screens?: boolean; help?: boolean },
+): void {
+  const screensMayPass =
+    !!(options.screens || options.help) &&
+    (isMonitorRole(auth.deviceRole) || isCustomerRole(auth.deviceRole));
+  if (!isStaffDeviceRole(auth.deviceRole) && !isKioskRole(auth.deviceRole) && !screensMayPass) {
+    reportDenied(c, 'FORBIDDEN', auth);
+    throw new ForbiddenError('This device is a screen.', 'SCREEN_ONLY');
+  }
 }

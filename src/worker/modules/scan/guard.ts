@@ -1,36 +1,17 @@
 import type { Context, MiddlewareHandler } from 'hono';
-import { getCookie } from 'hono/cookie';
 import { createMiddleware } from 'hono/factory';
-import {
-  isCustomerRole,
-  isKioskRole,
-  isMonitorRole,
-  isStaffDeviceRole,
-} from '../../../shared/scan-roles.ts';
-import { canUseConsole } from '../../../shared/sign-in.ts';
-import {
-  apiKeyMissing,
-  bearerOf,
-  modeFromRequest,
-  SCANNER_COOKIE,
-  SCANNER_TOKEN,
-  type ScannerAuth,
-  SESSION_COOKIE,
-  type SessionAuth,
-} from '../../platform/auth.ts';
+import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { modeFromRequest } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { csrfGuard } from '../../platform/csrf.ts';
-import { reportDenied } from '../../platform/denied.ts';
 import {
   ForbiddenError,
   NotFoundError,
   UnauthenticatedError,
   ValidationError,
 } from '../../platform/errors.ts';
-import { ipPrefix } from '../../platform/ip.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { assertConsoleGroup, assertSignIn } from '../../platform/sign-in-guard.ts';
 import { getOrgAccess } from '../orgs/access.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import {
@@ -44,17 +25,27 @@ import {
   withRole,
 } from './actor.ts';
 import { managedAdminActor } from './admin-setup.ts';
-import { resolvedRowOf } from './auth-store.ts';
+import { assertScannerUsable, replaceResolved, resolvedRowOf } from './auth-store.ts';
 import { captureScanEpochs } from './authority-checks.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import { admit } from './guard-admit.ts';
-import { API_KEY_TOKEN, type KeyTerminal, keyActor, keyTerminalOf } from './guard-api-key.ts';
-import { type KioskGate, kioskGate, kioskRole, withKioskRefusal } from './guard-kiosk.ts';
+import { keyActor } from './guard-api-key.ts';
+import { cacheEvict, servedOf } from './guard-cache.ts';
+import { revalidateHit } from './guard-cache-hit.ts';
+import { type Credential, credentialOf, type GuardOptions } from './guard-credential.ts';
+import {
+  assertDeviceRole,
+  type KioskGate,
+  kioskGate,
+  kioskRole,
+  withKioskRefusal,
+} from './guard-kiosk.ts';
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
+import { registerGuardRedo } from './guard-retry.ts';
 import { assertSessionAdmits } from './guard-session-admits.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import { unbindStaff } from './repo-device-staff.ts';
-import { scannerGuardReads, scannerScopeFrom } from './repo-guard.ts';
+import { type GuardReads, scannerGuardReads, scannerScopeFrom } from './repo-guard.ts';
 import { readScannerScope } from './repo-scope.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
 import { loadWatchCover } from './repo-watch-cover.ts';
@@ -67,6 +58,7 @@ import { rawScopeOf, resolveAdminScope } from './scope.ts';
 import { bindingExpired, boundStaff } from './staff-binding.ts';
 
 export type { ScanActor } from './actor.ts';
+export type { GuardOptions } from './guard-credential.ts';
 
 declare module 'hono' {
   interface ContextVariableMap {
@@ -83,58 +75,6 @@ export function scanActorOf(c: Context<AppBindings>): ScanActor {
 const unauthenticated = () =>
   new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
 
-type Credential = { scanner: ScannerAuth; key?: KeyTerminal } | { admin: SessionAuth };
-
-/** Terminal bearer or a till's API key, else the device cookie, else a user session. */
-async function credentialOf(c: Context<AppBindings>): Promise<Credential> {
-  const { scanners, sessions } = c.var.stores;
-  // An upload is no contact: it never moves the floor queued reads are held to (batch.ts, repo-device.ts).
-  const upload = c.req.method === 'POST' && /\/batch$/.test(c.req.path);
-  const meta = { ipPrefix: ipPrefix(c.req.header('cf-connecting-ip')), contact: !upload };
-  const header = c.req.header('authorization');
-  if (header) {
-    const sent = bearerOf(c);
-    if (sent === 'empty') throw apiKeyMissing();
-    const token = sent?.token;
-    if (token && API_KEY_TOKEN.test(token)) {
-      const key = await keyTerminalOf(c, token);
-      return { scanner: key.auth, key };
-    }
-    const auth =
-      token && SCANNER_TOKEN.test(token) ? await scanners.resolve(token, 'bearer', meta) : null;
-    if (!auth) throw unauthenticated();
-    return { scanner: auth };
-  }
-  const cookie = getCookie(c, SCANNER_COOKIE);
-  const device = cookie ? await scanners.resolve(cookie, 'cookie', meta) : null;
-  const adminChosen = c.req.header('x-passbook-scan-admin') === '1' || !!c.req.query('setupId');
-  if (device && !adminChosen) return { scanner: device };
-  const sid = getCookie(c, SESSION_COOKIE);
-  const session = sid ? await sessions.resolve(sid) : null;
-  if (!session) throw unauthenticated();
-  // An email session is a holder's, not a scanner's, unless it chose the admin views: pairing still works.
-  if (!adminChosen && !canUseConsole(session, serviceContext(c).clock.now()))
-    throw unauthenticated();
-  assertSignIn(c, session, 'idp');
-  assertConsoleGroup(c, session);
-  return { admin: session };
-}
-
-export interface GuardOptions {
-  /** `GET /scan/session`, `POST|DELETE /scan/staff` and `POST /scan/unpair` run before anyone signs in. */
-  staffOptional?: boolean;
-  /** `GET /scan/session` and `POST /scan/unpair`: a customer or monitor screen may call them. */
-  screens?: boolean;
-  /** `/scan/help`: a customer or monitor device may raise, cancel and read its own request. */
-  help?: boolean;
-  /** Reads that poll (`GET /scan/help`): the staff binding is checked but its idle timer is not touched. */
-  keepIdle?: boolean;
-  /** Tenant capability required of user sessions; configuration management is the safe default. */
-  capability?: 'scanning:read' | 'scanning:manage' | 'passes:operate';
-  /** `draft`: count against `RL_SCAN_DRAFT` (key `d:<scanner>`) only, so drafts never use the commit's budget. */
-  rateNamespace?: 'draft';
-}
-
 /**
  * Every scan route's guard, in SA 2.5 order: credential, org active, rate limits, device role,
  * staff binding. Leaves a normalized `ScanActor` on the context. A scanner's rows are read once
@@ -144,10 +84,62 @@ export interface GuardOptions {
 export const requireScanActor = (o: GuardOptions = {}) => withKioskRefusal(scanGuard(o));
 function scanGuard(options: GuardOptions): MiddlewareHandler<AppBindings> {
   return createMiddleware(async (c, next) => {
+    await establishActor(c, options);
+    await next();
+  });
+}
+
+/** A refused guard evicts its cache entry, so the next request reads afresh. */
+async function establishActor(
+  c: Context<AppBindings>,
+  options: GuardOptions,
+  rerun = false,
+): Promise<void> {
+  const served: { hash?: string } = {};
+  try {
+    await establish(c, options, served, rerun);
+  } catch (error) {
+    if (served.hash) cacheEvict(served.hash);
+    throw error;
+  }
+}
+
+async function establish(
+  c: Context<AppBindings>,
+  options: GuardOptions,
+  served: { hash?: string },
+  rerun: boolean,
+): Promise<void> {
+  {
     const context = serviceContext(c);
     const ctx = { ...context, env: snapshotCredentialEnv(context.env) };
-    const original = await credentialOf(c);
+    const original = await credentialOf(c, rerun);
     const key = 'scanner' in original ? original.key : undefined;
+    const scannerAuth = 'scanner' in original ? original.scanner : undefined;
+    // A re-run never reads the cache again, so a second mismatch cannot recurse.
+    const cached = scannerAuth && !key && !rerun ? servedOf(scannerAuth) : undefined;
+    let freshReads: GuardReads | null | undefined;
+    if (cached) {
+      served.hash = cached.hash;
+      c.var.timing?.cache(cached.hit ? 'hit' : 'miss');
+      if (cached.hit) {
+        freshReads = await revalidateHit(ctx.env.DB, cached.hash, cached.entry, options);
+        // Diverged: the entry is evicted and the guard runs again as a miss, which re-resolves by token.
+        // That is the request's one re-run, so no redo is registered for it.
+        if (!freshReads) return establishActor(c, options, true);
+        registerGuardRedo(c, () => {
+          cacheEvict(cached.hash);
+          return establishActor(c, options, true);
+        });
+        await assertScannerUsable(ctx.env.DB, freshReads.scanner, ctx.clock.now());
+        if (scannerAuth && freshReads !== cached.entry.reads) {
+          replaceResolved(scannerAuth, freshReads);
+          // The proof and the CSRF check use the row's secret as of this request, never the entry's.
+          if (scannerAuth.transport === 'cookie')
+            scannerAuth.csrfSecret = freshReads.scanner.csrfSecret;
+        }
+      }
+    }
     const storeRow =
       'scanner' in original ? (key?.row ?? resolvedRowOf(original.scanner)) : undefined;
     const resolvedRow = storeRow ? { ...storeRow, csrfSecret: null } : undefined;
@@ -189,13 +181,7 @@ function scanGuard(options: GuardOptions): MiddlewareHandler<AppBindings> {
             ? reads.orgActive
             : undefined,
       );
-      const screensMayPass =
-        !!(options.screens || options.help) &&
-        (isMonitorRole(auth.deviceRole) || isCustomerRole(auth.deviceRole));
-      if (!isStaffDeviceRole(auth.deviceRole) && !isKioskRole(auth.deviceRole) && !screensMayPass) {
-        reportDenied(c, 'FORBIDDEN', auth);
-        throw new ForbiddenError('This device is a screen.', 'SCREEN_ONLY');
-      }
+      assertDeviceRole(c, auth, options);
       const row = resolvedRow ?? (await getScanner(ctx.env.DB, auth.scannerId));
       if (
         !row ||
@@ -207,7 +193,7 @@ function scanGuard(options: GuardOptions): MiddlewareHandler<AppBindings> {
         (auth.transport === 'bearer') !== (row.kind === 'terminal')
       )
         throw unauthenticated();
-      if (isKioskRole(auth.deviceRole)) gate = await kioskGate(c, ctx, auth, row);
+      if (isKioskRole(auth.deviceRole)) gate = await kioskGate(c, ctx, auth, row, reads?.pausedAt);
       const epochRow = storeRow ?? row;
       scannerEpochs = scannerEpochsOf(epochRow);
       const terminal = auth.transport === 'bearer';
@@ -292,6 +278,9 @@ function scanGuard(options: GuardOptions): MiddlewareHandler<AppBindings> {
     const cover = await loadWatchCover(ctx.env.DB, actor);
     if (cover) actor.watchCover = cover;
     denyInvalidScannerScope(actor);
+    // After the linked workspace's policy applies: the device's own settings may be stale.
+    if (cached && actor.principal === 'scanner')
+      cached.entry.staffSignIn = actor.settings.staffSignIn;
     if (actor.principal === 'scanner') {
       const scanner = actor.scanner;
       if (scanner) {
@@ -325,6 +314,5 @@ function scanGuard(options: GuardOptions): MiddlewareHandler<AppBindings> {
     if (actor.role === null && !options.staffOptional)
       throw new ForbiddenError('Sign in to scan.', 'STAFF_REQUIRED');
     await assertSessionAdmits(c, ctx, actor);
-    await next();
-  });
+  }
 }

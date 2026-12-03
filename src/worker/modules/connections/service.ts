@@ -5,18 +5,17 @@ import type {
 } from '../../../shared/contracts/index.ts';
 import { connectors } from '../../connectors/registry.ts';
 import type { Actor } from '../../platform/context.ts';
-import { ConflictError, ForbiddenError, ValidationError } from '../../platform/errors.ts';
+import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { ConnectionAuthority } from './access.ts';
 import { percentile, toDto } from './dto.ts';
-import { connectorItem, requireConnectorEntitled } from './entitlement.ts';
-import { assertFileInput, bindOf } from './files-service.ts';
+import { bindOf } from './files-service.ts';
 import { deleteFileObjects } from './files-store.ts';
 import { schedules } from './health.ts';
-import { assertMayIssue, createIssues } from './issuing.ts';
-import { validateMapping } from './mapping.ts';
 import { revokeOAuth } from './oauth-tokens.ts';
+import { resolveObjects } from './objects.ts';
+import { createOutbound } from './ops-api.ts';
 import { type ConnectionRow, deleteConnection, insertConnection } from './repo.ts';
 import { fileIdsOf } from './repo-files.ts';
 import { listConnections } from './repo-list.ts';
@@ -33,26 +32,8 @@ import {
   secretFingerprint,
 } from './secret-fingerprint.ts';
 import { dropCredentials, newWebhookSecret, storeCredential } from './secrets.ts';
-import {
-  auditActor,
-  type Created,
-  type CreateInput,
-  requireConnection,
-  secretsFor,
-} from './service-shared.ts';
-import {
-  assertFileIdAllowed,
-  assertModeSupported,
-  assertOrg,
-  assertPointer,
-  assertSafeUrls,
-  assertTemplateUsable,
-  orgZoneOf,
-  parseWith,
-  prepare,
-  requireConnector,
-} from './validate.ts';
-import { validateVoidWhen } from './void-when.ts';
+import { preflightCreate } from './service-create.ts';
+import { auditActor, type Created, type CreateInput, requireConnection } from './service-shared.ts';
 import { NO_ARRIVALS, summaryOf } from './webhook-arrivals.ts';
 
 export async function listAll(
@@ -124,40 +105,11 @@ export async function create(
   input: CreateInput,
   authority?: ConnectionAuthority,
 ): Promise<Created> {
-  if (authority && authority.orgId !== input.orgId) throw new ForbiddenError();
-  const issues = createIssues(input);
-  if (issues) assertMayIssue(authority);
-  const def = requireConnector(input.connectorType);
-  await assertOrg(sctx, input.orgId);
-  assertFileIdAllowed(def, input.fileId);
-  const now = sctx.clock.now();
-  const config = prepare(def, parseWith(def.configSchema, input.config, 'config'), {
-    now,
-    timeZone: await orgZoneOf(sctx, input.orgId),
-  });
-  await requireConnectorEntitled(sctx, input.orgId, connectorItem(def.type, config));
-  assertFileInput(def, input.fileId, true);
-  const mode =
-    input.mode ??
-    (def.capabilities.poll ? 'poll' : def.capabilities.webhook ? 'webhook' : 'manual');
-  assertModeSupported(def, mode);
-  validateMapping(input.mapping);
-  if (input.voidWhen) validateVoidWhen(input.voidWhen);
-  assertPointer(input.holderEmailField, 'holderEmailField');
-  if (input.defaultTemplateId)
-    await assertTemplateUsable(sctx, input.orgId, input.defaultTemplateId);
-  if (input.autoCreate && !input.defaultTemplateId) {
-    throw new ValidationError('Auto-create needs a default template.', [
-      { path: 'defaultTemplateId', message: 'Required with autoCreate.' },
-    ]);
-  }
-  if (input.webhookSecret && !def.capabilities.webhook) {
-    throw new ValidationError('This connector takes no webhooks.', [
-      { path: 'webhookSecret', message: 'Not supported.' },
-    ]);
-  }
-  await assertSafeUrls(sctx, def.urls?.(config) ?? []);
-  const secretsJson = input.secrets ? secretsFor(def, input.secrets) : null;
+  const { issues, def, now, config, mode, secretsJson } = await preflightCreate(
+    sctx,
+    input,
+    authority,
+  );
 
   const id = sctx.ids.id();
   const wantsWebhook = mode === 'webhook' || mode === 'hybrid';
@@ -168,6 +120,7 @@ export async function create(
       ? (input.webhookSecret ?? (pending ? null : newWebhookSecret(sctx)))
       : null;
   const newCredentials: string[] = [];
+  let outbound = { enabled: false, deleteOnVoid: false };
 
   const row: ConnectionRow = {
     id,
@@ -189,6 +142,7 @@ export async function create(
     autoEmail: input.autoEmail ?? false,
     onMissing: input.onMissing ?? 'flag',
     voidWhen: input.voidWhen ?? [],
+    objects: resolveObjects(def, config, input.objects),
     mode,
     intervalSeconds: input.intervalSeconds ?? null,
     maxConcurrency: input.maxConcurrency ?? null,
@@ -239,7 +193,15 @@ export async function create(
       row.webhookSecretFp = await secretFingerprint(sctx, input.webhookSecret);
       await assertSecretFree(sctx, row.webhookSecretFp, null, { orgId: input.orgId, config });
     }
-    await insertConnection(sctx, row, { orgId: row.orgId, authority, issuing: issues }, bind);
+    const rules = await createOutbound(sctx, row.orgId, input);
+    await insertConnection(
+      sctx,
+      row,
+      { orgId: row.orgId, authority, issuing: issues },
+      bind,
+      rules,
+    );
+    if (rules) outbound = { enabled: rules.enabled, deleteOnVoid: rules.deleteOnVoid };
   } catch (error) {
     await dropCredentials(sctx, newCredentials);
     return rethrowSecretReuse(sctx, error);
@@ -254,6 +216,7 @@ export async function create(
   });
   return {
     ...toDto(sctx.env, row, NO_ARRIVALS),
+    outbound,
     ...(webhookSecret && !input.webhookSecret ? { webhookSecret } : {}),
   };
 }

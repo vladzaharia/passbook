@@ -9,7 +9,8 @@ import { AppError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { scopeSessionId } from './actor.ts';
-import { requireDecisionPin } from './approval-pin.ts';
+import { type PinDecision, requireDecisionPin } from './approval-pin.ts';
+import { scanActorChecks } from './authority-checks.ts';
 import { policyActor } from './dto.ts';
 import type { ScanActor } from './guard.ts';
 import { responderOf } from './help-claim.ts';
@@ -21,7 +22,11 @@ import { pausedAtOf } from './repo-device-pause.ts';
 import { scanPolicy } from './rules.ts';
 
 const PURPOSE = 'org_mode.scan.device.pause';
-const CODES = { config: 'SCAN_DEVICE_CHANGED', lineage: 'SCAN_DEVICE_CHANGED' } as const;
+const CODES = {
+  config: 'SCAN_DEVICE_CHANGED',
+  lineage: 'SCAN_DEVICE_CHANGED',
+  staff: 'SCAN_STAFF_CHANGED',
+} as const;
 
 export type DevicePauseResult = z.infer<typeof ScanDevicePauseSchema>;
 
@@ -51,6 +56,7 @@ export async function setDevicePaused(
 ): Promise<DevicePauseResult> {
   const device = actor.scanner;
   if (!device) throw new AppError('STAFF_NOT_BOUND', 403, 'Sign in first.');
+  responderOf(actor);
   const target = await getScanner(ctx.env.DB, targetId);
   if (!target || target.orgId !== actor.orgId || target.mode !== actor.mode || target.revokedAt)
     throw new NotFoundError('Device not found.', 'SCANNER_NOT_FOUND');
@@ -65,15 +71,31 @@ export async function setDevicePaused(
     );
   const action = paused ? 'kiosk_pause' : 'kiosk_resume';
   const decided = await requireDecisionPin(ctx, actor, action, pin);
+  return commitPause(ctx, actor, target, paused, decided);
+}
+
+/** The commit of a pause or resume, shared with a kiosk's own staff menu (`self`: the device pauses itself). */
+export async function commitPause(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  target: { id: string },
+  paused: boolean,
+  decided: PinDecision | { via: 'kiosk_menu' },
+  self = false,
+): Promise<DevicePauseResult> {
+  const device = actor.scanner;
+  if (!device) throw new AppError('STAFF_NOT_BOUND', 403, 'Sign in first.');
   const current = await pausedAtOf(ctx.env.DB, actor.orgId, actor.mode, target.id);
   const now = ctx.clock.now();
   if ((current !== null) === paused) return { scannerId: target.id, paused, at: current ?? now };
-  const who = responderOf(actor);
   const status = paused ? 'paused' : 'resumed';
   const sessionId = scopeSessionId(actor) ?? '';
   const checks = [
     exactlyOne('scanners', { id: target.id, paused_at: current, revoked_at: null }),
-    exactlyOne('scanning_devices', { scanner_id: target.id, session_id: sessionId }),
+    // The device pausing itself is checked as any scan write: its binding and session at commit.
+    ...(self
+      ? scanActorChecks(actor, { now })
+      : [exactlyOne('scanning_devices', { scanner_id: target.id, session_id: sessionId })]),
   ];
   const g =
     actor.principal === 'admin' && actor.tenantAuthority
@@ -117,7 +139,7 @@ export async function setDevicePaused(
       targetId: target.id,
       detail: {
         actorScannerId: device.id,
-        actorStaffId: who.staffId,
+        actorStaffId: actor.staff?.id ?? null,
         targetScannerId: target.id,
         status,
         ...decided,
@@ -133,7 +155,9 @@ export async function setDevicePaused(
     if ((now2 !== null) !== paused) throw error;
     return { scannerId: target.id, paused, at: now2 ?? now };
   }
-  emitStatusChanged(ctx, { orgId: actor.orgId, scannerId: target.id, sessionId, status });
+  // A device paired outside a scanning session has no room to tell.
+  if (sessionId)
+    emitStatusChanged(ctx, { orgId: actor.orgId, scannerId: target.id, sessionId, status });
   try {
     await scanHub(ctx, actor.orgId, actor.mode).toDevice(
       { orgId: actor.orgId, mode: actor.mode, scannerId: target.id, now },

@@ -4,9 +4,11 @@ import {
   Link2,
   Link2Off,
   type LucideIcon,
+  Pause,
   Plug,
   RotateCw,
   Send,
+  Trash2,
   Unplug,
 } from 'lucide-react';
 import type { Tone } from './status.ts';
@@ -23,4 +25,6 @@ export const CONNECTION_LINK_ACTIONS = {
   'connection.hooks.unregister': a('Upstream hook removed', Unplug, 'warning'),
   'connection.backfill': a('Connection backfill started', ArrowDownToLine, 'info'),
   'connection.outbound': a('Outbound sync changed', Send, 'info'),
+  'zapier.hooks_disabled': a('Zapier hooks paused by plan', Pause, 'warning'),
+  'webhook.endpoint_gone': a('Zapier hook removed by Zapier', Trash2, 'warning'),
 };

@@ -9,6 +9,7 @@ import { fenceOf, type WebhookAccess } from './access.ts';
 import { openActiveSecrets } from './capture.ts';
 import { SEND_TIMEOUT_MS } from './deliver.ts';
 import { sendAllowed } from './deliver-gate.ts';
+import { assertUnowned } from './owned.ts';
 import { bodyOf, buildEnvelope, testEnvelope } from './payload.ts';
 import { insertTestAttempt, listTestAttempts } from './repo-api.ts';
 import { resolverFor } from './resolver-memo.ts';
@@ -40,7 +41,7 @@ export async function sendTest(
   endpointId: string,
   type: WebhookEventType = 'webhook.test',
 ): Promise<TestResult> {
-  const endpoint = await requireEndpoint(ctx, access, endpointId);
+  const endpoint = assertUnowned(await requireEndpoint(ctx, access, endpointId));
   if (type !== 'webhook.test' && endpoint.mode !== 'test')
     throw new ConflictError('Sample events go to Test endpoints only.', 'SAMPLE_EVENT_LIVE');
   // Per tenant, so recreating endpoints does not reset it; and the destination host's global budget is charged.

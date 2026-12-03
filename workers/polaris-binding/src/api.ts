@@ -9,6 +9,7 @@ import { readCalls } from './ledger.ts';
 import type { Deps } from './pocket-http.ts';
 import { routes } from './routes.ts';
 import { setupClientApi } from './setup-client.ts';
+import { setupConfigApi } from './setup-config.ts';
 import { setupGroupsApi } from './setup-groups.ts';
 import { setupScimApi } from './setup-scim.ts';
 import { setupStatusApi } from './setup-status.ts';
@@ -41,6 +42,7 @@ export function createApi(env: BindingEnv, deps: Deps): IdpRpc & SetupRpc {
     ...setupGroupsApi(shared),
     ...setupClientApi(shared),
     ...setupScimApi(shared),
+    ...setupConfigApi(shared),
     calls: (since, afterId) => readCalls(env.DB, Number(since), Number(afterId ?? 0)),
   };
 }

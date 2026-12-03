@@ -3,6 +3,7 @@
  * the device: control characters, size, and links that must never be sent.
  */
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
+import { isSetupUrl } from './setup-url.ts';
 import type { LocalRefusal, RawRead } from './types.ts';
 
 export interface Normalized {
@@ -44,6 +45,9 @@ export function tagSignature(tag: TagRead): string {
 
 /** `origins` are the origins whose links are ours: `location.origin` and the public base URL. */
 export function normalizeRead(raw: RawRead, origins: readonly string[]): Normalized {
+  // The setup code never leaves the read: no tag, code or signature of it is kept.
+  if (isSetupUrl(raw.tag?.ndef?.value ?? raw.code ?? ''))
+    return { sig: 'setup', local: 'not_found' };
   if (raw.tag) {
     const tag: TagRead = {
       ...raw.tag,

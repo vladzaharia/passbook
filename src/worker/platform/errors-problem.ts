@@ -19,6 +19,7 @@ export interface Problem {
   signInUrl?: string;
   operationId?: string;
   headVersion?: string;
+  reason?: string;
 }
 
 /** Where a `Problem.type` points: the catalog page of the code (docs/api/errors.json). */
@@ -66,6 +67,7 @@ export function toProblem(
   let signInUrl: string | undefined;
   let operationId: string | undefined;
   let headVersion: string | undefined;
+  let reason: string | undefined;
 
   if (error instanceof AppError && !isInternalCode(error.code)) {
     ({
@@ -80,6 +82,7 @@ export function toProblem(
       signInUrl,
       operationId,
       headVersion,
+      removedReason: reason,
     } = error);
     detail = error.message;
   } else if (error instanceof ZodError) {
@@ -107,6 +110,7 @@ export function toProblem(
     ...(signInUrl ? { signInUrl } : {}),
     ...(operationId ? { operationId } : {}),
     ...(headVersion ? { headVersion } : {}),
+    ...(reason && code === 'SCANNER_REVOKED' ? { reason } : {}),
     ...(headers ? { headers } : {}),
   };
 }
