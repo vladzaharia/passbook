@@ -262,7 +262,7 @@ describe('who may switch a type', () => {
     const id = await deviceAs('scanner', 'no-manage');
     const res = await switchTo(id, 'operator', {}, fx.userHeaders);
     expect(res.status).toBe(404);
-    expect((await stored(id))?.surface).toBe('auto');
+    expect((await stored(id))?.surface).toBe('phone');
   });
 
   it.each([
@@ -277,7 +277,7 @@ describe('who may switch a type', () => {
     });
     const res = await switchTo(id, 'operator', {}, headers);
     await expectProblem(res, 403, 'STEP_UP_REQUIRED');
-    expect((await stored(id))?.surface).toBe('auto');
+    expect((await stored(id))?.surface).toBe('phone');
   });
 
   it('an API key of the org with scanning:write and scanning:manage switches, with no admin name', async () => {
