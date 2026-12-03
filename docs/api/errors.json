@@ -6376,15 +6376,6 @@
       ]
     },
     {
-      "code": "RETENTION_RECEIPT_LOCK_MISSING",
-      "statuses": [
-        409
-      ],
-      "modules": [
-        "retention"
-      ]
-    },
-    {
       "code": "ROLE_NOT_ALLOWED",
       "statuses": [
         403

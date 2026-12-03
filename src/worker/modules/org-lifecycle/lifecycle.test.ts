@@ -357,10 +357,10 @@ describe('export', () => {
     expect(
       await all(
         kit.env.DB,
-        "SELECT target_id, ip_prefix FROM audit_log WHERE action = 'org.export_download' AND org_id = ?",
+        "SELECT target_id, json_extract(detail, '$.exportId') AS export_id, ip_prefix FROM audit_log WHERE action = 'org.export_download' AND org_id = ?",
         [org.orgId],
       ),
-    ).toEqual([{ target_id: row.id, ip_prefix: '203.0.113' }]);
+    ).toEqual([{ target_id: org.orgId, export_id: row.id, ip_prefix: '203.0.113' }]);
     await expect(open(expiresAt, '0'.repeat(64))).rejects.toMatchObject({
       code: 'EXPORT_NOT_FOUND',
     });

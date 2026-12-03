@@ -44,9 +44,21 @@ const recountOpen = (org: string, at: string) =>
   `EXISTS (SELECT 1 FROM usage_periods up WHERE up.org_id = ${org} AND up.start_ms <= ${at}
      AND up.end_ms > ${at} AND up.recount_closed_at IS NULL)`;
 
+/** True for a row scoped to an event that closed before the cutoff (the next `?`). */
+const endedEvent = (table: string) =>
+  `EXISTS (SELECT 1 FROM scan_events ev WHERE ev.id = substr(${table}.scope, 7)
+     AND ev.org_id = ${table}.org_id AND ev.closes_at < ?)`;
+
 const COND: Record<
   SweepTable,
-  { table: string; sql: string; params: (c: Cutoffs) => number[]; idExpr?: string }
+  {
+    table: string;
+    sql: string;
+    params: (c: Cutoffs) => number[];
+    idExpr?: string;
+    /** Key columns of a composite key; the id is then a JSON array of them. */
+    cols?: string[];
+  }
 > = {
   scans: { table: 'scans', sql: "scans.mode = 'live' AND scans.at < ?", params: (c) => [c.cutoff] },
   scan_offline: {
@@ -66,18 +78,25 @@ const COND: Record<
     sql: "scan_help_requests.mode = 'live' AND scan_help_requests.state NOT IN ('open', 'claimed') AND scan_help_requests.raised_at < ?",
     params: (c) => [c.cutoff],
   },
-  // Attendance metadata ages with the scans window. A used gate is kept: it is what stops a second redeem.
+  // Only gates that cannot gate again age out: a day's gate once its day is past the cutoff, an event's gate once
+  // the event ended before it. '' and 'access' gates hold once-only and visit-count state and are never swept.
   scan_gates: {
     table: 'scan_gates',
-    idExpr: "scan_gates.pass_id || '|' || scan_gates.action_id || '|' || scan_gates.scope",
-    sql: "scan_gates.mode = 'live' AND scan_gates.state <> 'used' AND scan_gates.last_at < ?",
-    params: (c) => [c.cutoff],
+    idExpr: 'json_array(scan_gates.pass_id, scan_gates.action_id, scan_gates.scope)',
+    cols: ['pass_id', 'action_id', 'scope'],
+    sql: `scan_gates.mode = 'live' AND scan_gates.last_at < ?
+      AND (substr(scan_gates.scope, 1, 4) = 'day:'
+        OR (substr(scan_gates.scope, 1, 6) = 'event:' AND ${endedEvent('scan_gates')}))`,
+    params: (c) => [c.cutoff, c.cutoff],
   },
+  // Presence only of an event that ended before the cutoff: a running event reads it for capacity and re-entry.
   scan_presence: {
     table: 'scan_presence',
-    idExpr: "scan_presence.pass_id || '|' || scan_presence.scope",
-    sql: "scan_presence.mode = 'live' AND scan_presence.last_entry_at < ?",
-    params: (c) => [c.cutoff],
+    idExpr: 'json_array(scan_presence.pass_id, scan_presence.scope)',
+    cols: ['pass_id', 'scope'],
+    sql: `scan_presence.mode = 'live' AND scan_presence.last_entry_at < ?
+      AND substr(scan_presence.scope, 1, 6) = 'event:' AND ${endedEvent('scan_presence')}`,
+    params: (c) => [c.cutoff, c.cutoff],
   },
   events: {
     table: 'pass_events',
@@ -172,7 +191,12 @@ export async function selectChunk(
   return rows.map((r) => r.id);
 }
 
-const IN_IDS = (cls: SweepTable) => `(${idExpr(cls)}) IN (SELECT value FROM json_each(?))`;
+const IN_IDS = (cls: SweepTable) => {
+  const { table, cols } = COND[cls];
+  if (!cols) return `(${idExpr(cls)}) IN (SELECT value FROM json_each(?))`;
+  const parts = cols.map((_, i) => `json_extract(value, '$[${i}]')`).join(', ');
+  return `(${cols.map((c) => `${table}.${c}`).join(', ')}) IN (SELECT ${parts} FROM json_each(?))`;
+};
 
 /**
  * A condition for the receipt insert: it lands only while exactly `ids.length` of the chosen rows are still

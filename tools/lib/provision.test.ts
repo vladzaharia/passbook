@@ -3,6 +3,7 @@ import { parseJsonc } from './jsonc.ts';
 import {
   buildSteps,
   findDatabaseId,
+  hasReceiptLock,
   LEGACY_SECRETS,
   namesFrom,
   provision,
@@ -15,6 +16,17 @@ const names: WranglerNames = {
   queues: ['wallet-jobs', 'wallet-jobs-dlq'],
   bucket: 'wallet-passes',
 };
+const lock = (over: Record<string, string> = {}) =>
+  Object.entries({
+    name: 'retention-receipts',
+    enabled: 'Yes',
+    prefix: 'retention/receipts/',
+    condition: 'after 2190 days',
+    ...over,
+  })
+    .map(([k, v]) => `${k}:  ${v}`)
+    .join('\n');
+const LOCK_LIST = lock();
 const ID = '11111111-2222-3333-4444-555555555555';
 const CONFIG = `{
   // comment kept
@@ -112,9 +124,24 @@ describe('provision run', () => {
     const locked = harness({
       d1: true,
       secrets: [],
-      lockList: 'retention-receipts  retention/receipts/  2190 days',
+      lockList: LOCK_LIST,
     });
     locked.go();
     expect(add(locked.calls)).toHaveLength(0);
+  });
+});
+
+describe('hasReceiptLock', () => {
+  it('accepts the rule with its prefix and age, beside other rules', () => {
+    expect(hasReceiptLock(LOCK_LIST)).toBe(true);
+    expect(hasReceiptLock(`${lock({ name: 'other', prefix: 'x/' })}\n\n${LOCK_LIST}`)).toBe(true);
+  });
+
+  it('rejects a rule that is disabled, on another prefix, too short or absent', () => {
+    expect(hasReceiptLock(lock({ enabled: 'No' }))).toBe(false);
+    expect(hasReceiptLock(lock({ prefix: '(all prefixes)' }))).toBe(false);
+    expect(hasReceiptLock(lock({ condition: 'after 30 days' }))).toBe(false);
+    expect(hasReceiptLock(lock({ condition: 'indefinitely' }))).toBe(false);
+    expect(hasReceiptLock("There are no lock rules for bucket 'wallet-passes'.")).toBe(false);
   });
 });

@@ -279,18 +279,30 @@ export async function openExport(
   const export_ = await exportRow(ctx.env.DB, orgId, exportId);
   const org = await lifecycleRow(ctx.env.DB, orgId);
   if (export_?.state !== 'ready' || !org || org.purge_started_at !== null) throw gone;
-  if (!(await consumeExportLink(ctx.env.DB, exportId, exp, ctx.clock.now()))) throw gone;
-  await recordAudit(ctx, {
-    actorType: 'system',
-    actorId: null,
-    orgId,
-    action: 'org.export_download',
-    targetType: 'org',
-    targetId: exportId,
-    ipPrefix,
-  });
   const object = await ctx.env.BUCKET.get(exportKey(orgId, exportId));
   if (!object) throw gone;
+  if (!(await consumeExportLink(ctx.env.DB, exportId, exp, ctx.clock.now()))) {
+    await object.body.cancel();
+    throw gone;
+  }
+  try {
+    await recordAudit(ctx, {
+      actorType: 'system',
+      actorId: null,
+      orgId,
+      action: 'org.export_download',
+      targetType: 'org',
+      targetId: orgId,
+      detail: { exportId },
+      ipPrefix,
+    });
+  } catch (error) {
+    ctx.log.error('org_export.download_audit_failed', {
+      orgId,
+      code: 'ORG_EXPORT_AUDIT_FAILED',
+      error,
+    });
+  }
   return {
     body: object.body,
     size: object.size,

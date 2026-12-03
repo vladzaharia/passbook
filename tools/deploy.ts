@@ -67,7 +67,7 @@ const config = readJsonc(resolve(root, 'wrangler.jsonc')) as Parameters<
   typeof predeployProblems
 >[0] & {
   secrets?: { required?: string[] };
-  r2_buckets?: { bucket_name: string }[];
+  r2_buckets?: { binding: string; bucket_name: string }[];
 };
 const problems = predeployProblems(config, {
   allowNoPush: args.has('--allow-no-push'),
@@ -94,7 +94,7 @@ const checkSecrets = () => {
     console.error(`Not migrating. Set with wrangler secret put: ${missing.join(', ')}`);
     process.exit(1);
   }
-  const bucket = config.r2_buckets?.[0]?.bucket_name;
+  const bucket = config.r2_buckets?.find((b) => b.binding === 'BUCKET')?.bucket_name;
   if (bucket && !hasReceiptLock(wrangler('r2', 'bucket', 'lock', 'list', bucket))) {
     console.error(
       `Not migrating. R2 bucket ${bucket} has no receipt lock (docs/operations.md, Receipt lock).`,

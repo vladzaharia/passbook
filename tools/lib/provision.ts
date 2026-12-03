@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from 'node:util';
 import { setJsonc } from './jsonc.ts';
 
 export const LEGACY_SECRETS = [
@@ -52,9 +53,25 @@ export interface Step {
 const hasWord = (output: string, name: string) =>
   new RegExp(`(^|[^A-Za-z0-9_-])${name}($|[^A-Za-z0-9_-])`, 'm').test(output);
 
-/** True when `wrangler r2 bucket lock list` output carries the receipt rule. */
+const field = (block: string, label: string) =>
+  new RegExp(`^\\s*${label}:\\s*(.+?)\\s*$`, 'm').exec(block)?.[1];
+
+/**
+ * True when `wrangler r2 bucket lock list` output (blocks of `name:`, `enabled:`, `prefix:`, `condition:`) holds
+ * the receipt rule: enabled, on the receipts prefix, and keeping objects at least `RECEIPT_LOCK_DAYS` days.
+ */
 export const hasReceiptLock = (listOutput: string): boolean =>
-  hasWord(listOutput, RECEIPT_LOCK_RULE);
+  stripVTControlCharacters(listOutput)
+    .split(/\n\s*\n/)
+    .some((block) => {
+      if (field(block, 'name') !== RECEIPT_LOCK_RULE) return false;
+      const days = /^after (\d+) days?$/.exec(field(block, 'condition') ?? '')?.[1];
+      return (
+        field(block, 'enabled') === 'Yes' &&
+        field(block, 'prefix') === RECEIPT_LOCK_PREFIX &&
+        Number(days) >= RECEIPT_LOCK_DAYS
+      );
+    });
 
 export function buildSteps(n: WranglerNames): Step[] {
   return [
@@ -97,7 +114,7 @@ export function buildSteps(n: WranglerNames): Step[] {
       title: `R2 lock ${RECEIPT_LOCK_PREFIX} (${RECEIPT_LOCK_DAYS} days)`,
       probe: {
         args: ['r2', 'bucket', 'lock', 'list', n.bucket],
-        done: (o) => hasWord(o, RECEIPT_LOCK_RULE),
+        done: hasReceiptLock,
       },
       args: [
         'r2',
