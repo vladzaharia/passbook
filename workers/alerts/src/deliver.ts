@@ -12,6 +12,8 @@ export interface Message {
   firstAt: number;
   lastAt: number;
   fields: Record<string, string>;
+  /** A digest of a window whose first mail never went out (the hourly budget skipped it). */
+  neverMailed?: boolean;
 }
 
 /** Returns the stable codes of what failed. Never addresses, urls or provider messages. */
@@ -23,6 +25,8 @@ const stamp = (ms: number) =>
     dateStyle: 'medium',
     timeStyle: 'medium',
   }).format(new Date(ms));
+
+const oneLine = (text: string) => text.replace(/[\r\n]+/g, ' ');
 
 const escapeHtml = (text: string) => text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -40,18 +44,22 @@ export function formatMessage(m: Message): { subject: string; text: string; html
     (r) => r.code === m.code && (r.worker === m.worker || r.worker === '*'),
   );
   const lines = [
-    m.kind === 'digest' ? `${m.code}: ${m.count} more since ${stamp(m.firstAt)}` : m.code,
+    m.kind !== 'digest'
+      ? m.code
+      : m.neverMailed
+        ? `${m.code}: first report, ${m.count} since ${stamp(m.firstAt)}`
+        : `${m.code}: ${m.count} more since ${stamp(m.firstAt)}`,
     `Worker: ${m.worker}`,
     `Count: ${m.count}`,
     `First: ${stamp(m.firstAt)}`,
     `Last: ${stamp(m.lastAt)}`,
-    ...Object.entries(m.fields).map(([k, v]) => `${k}: ${v}`),
+    ...Object.entries(m.fields).map(([k, v]) => `${oneLine(k)}: ${oneLine(v)}`),
     ...(rule?.runbook ? [`Runbook: docs/runbooks/${rule.runbook}.md`] : []),
     `Workers Logs: filter code = ${m.code}`,
   ];
   const text = lines.join('\n');
   return {
-    subject: `PassBook alert: ${m.code} (${m.worker})${m.kind === 'digest' ? ` +${m.count}` : ''}`,
+    subject: `PassBook alert: ${m.code} (${m.worker})${m.kind === 'digest' && !m.neverMailed ? ` +${m.count}` : ''}`,
     text,
     html: `<pre>${escapeHtml(text)}</pre>`,
   };
@@ -91,6 +99,7 @@ export function createDelivery(
             kind: message.kind,
           }),
         });
+        await res.body?.cancel();
         if (!res.ok) failed.push('ALERTS_WEBHOOK_FAILED');
       } catch {
         failed.push('ALERTS_WEBHOOK_FAILED');
