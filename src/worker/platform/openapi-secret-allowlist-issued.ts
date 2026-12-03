@@ -93,7 +93,7 @@ export const ISSUED: readonly Allowed[] = [
   once(
     'token',
     ['me.getMePasses'],
-    'the holder own bundle capability token, returned on every read of the holder own passes',
+    'bundle `token` holds the pass ids of the bundle, returned on every read of the holder own passes',
     {
       at: ['bundle'],
     },

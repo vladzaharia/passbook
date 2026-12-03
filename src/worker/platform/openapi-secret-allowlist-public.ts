@@ -117,7 +117,7 @@ export const PUBLIC: readonly Allowed[] = [
       'webhooks.getWebhookEndpointsByIdDeliveriesByEventId',
       'zapier.getZapierSamplesByEvent',
     ],
-    'event data field named code (up to 300 characters of the event own text)',
+    'push or email failure code',
     {
       at: ['data'],
     },
@@ -168,7 +168,7 @@ export const PUBLIC: readonly Allowed[] = [
     ],
     types: ['string', 'enum', '?'],
   }),
-  typed('code', ['boolean', 'integer'], 'kiosk flag or count named code'),
+  { ...typed('code', ['boolean', 'integer'], 'kiosk count named code'), at: ['entries', 'today'] },
   meta('key', 'feature, limit, meter, field or zone key', {
     at: [
       'allowedTypes',

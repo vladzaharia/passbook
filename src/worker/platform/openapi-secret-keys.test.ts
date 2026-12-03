@@ -45,6 +45,20 @@ function sig(s: unknown, depth = 0): string {
   return [...parts].sort().join('|') || '?';
 }
 
+/**
+ * Schema keywords the walk understands. Any other keyword fails the test, so a
+ * new one cannot hide properties from it.
+ */
+const KEYWORDS = new Set(
+  (
+    '$ref type format enum const description title default example examples deprecated nullable ' +
+    'readOnly writeOnly properties required items additionalProperties allOf anyOf oneOf prefixItems ' +
+    'minimum maximum exclusiveMinimum exclusiveMaximum multipleOf minLength maxLength pattern ' +
+    'minItems maxItems uniqueItems minProperties maxProperties propertyNames discriminator'
+  ).split(' '),
+);
+const unknownKeywords = new Set<string>();
+
 const reached = new Map<string, Set<string>>();
 const hits: Hit[] = [];
 let responses = 0;
@@ -57,6 +71,7 @@ function walk(node: unknown, op: string, at: string, via: string[]): void {
     walk(schemas[n.$ref.split('/').pop() as string], op, at, [...via, n.$ref]);
     return;
   }
+  for (const k of Object.keys(n)) if (!KEYWORDS.has(k)) unknownKeywords.add(`${k} in ${op}`);
   for (const [p, v] of Object.entries((n.properties ?? {}) as Json)) {
     reached.get(op)?.add(p);
     if (words(p).some((w) => WORDS.has(w))) hits.push({ key: p, sig: sig(v), at, op });
@@ -94,9 +109,15 @@ const allowed = (h: Hit): boolean =>
 const leaks = (h: Hit): boolean =>
   KNOWN_LEAKS.some((l) => l.key === h.key && l.operationId === h.op);
 
+// Capability links on GET /passes/{id} and GET /bundles are by design and are not
+// credential-named keys, so a key-name walk cannot see them.
 describe('credential-looking keys in 2xx responses', () => {
   it('walks every operation, following $ref', () => {
     expect(responses).toBeGreaterThan(800);
+  });
+
+  it('knows every schema keyword it meets', () => {
+    expect([...unknownKeywords].sort()).toEqual([]);
   });
 
   it('reaches keys behind $ref (canaries)', () => {
