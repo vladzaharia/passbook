@@ -48,7 +48,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   pass_credential_tombstones: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   // The mark a new scan code needs (0099); written with the pass update, in the publish grant.
   scan_code_rotations: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
-  // The sealed rolling seed (0463): rotated with the scan code in the publish grant, never read by a request.
+  // The sealed rolling seed (0465): rotated with the scan code in the publish grant, never read by a request.
   pass_rolling: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   // The step high-water mark per channel: cleared by a trigger when the seed rotates, raised by BL12.
   pass_rolling_marks: {
@@ -90,6 +90,11 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   api_key_terminals: {
     org: null,
     edges: [edge('key_id', 'api_keys'), edge('scanner_id', 'scanners')],
+  },
+  // The connection a Zapier key is bound to, written once with the key (migration 0450 refuses any later change).
+  api_key_connections: {
+    org: null,
+    edges: [edge('key_id', 'api_keys'), edge('connection_id', 'connections')],
   },
   // Template and pass-style restrictions, written once with the key (migration 0142 refuses any later change).
   api_key_resources: { org: null, edges: [edge('key_id', 'api_keys')] },

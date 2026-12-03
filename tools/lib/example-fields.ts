@@ -52,6 +52,13 @@ const RULES: Rule[] = [
   // The binding's ledger: who made a call, and the open difference it found.
   [/^polaris-platform\./, /\.items\[\d+\]\.actor$/, 'idp_sync'],
   [/^polaris-platform\./, /\.items\[\d+\]\.kind$/, 'unknown_member'],
+  // The status answer: the binding's layout, the issue codes it names and the role they point at.
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)layout$/, 'v2'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)origin$/, 'https://id.northwind.example'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)setupBlock\[\d+\]$/, 'client_missing'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)issues\[\d+\]\.code$/, 'role_unplaced'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)issues\[\d+\]\.role$/, 'support'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)allowedRoles\[\d+\]$/, 'support'],
   [/^developer\./, /(^|\.)operation\.result\.href$/, '/developers/quickstart'],
   [/^developer\./, /(^|\.)operation\.result\.ids\.\w+$/, 'northwind'],
   // Scan answers. A tag's passes and a group's members carry a scan reason only when refused (scan/tag-choose.ts,

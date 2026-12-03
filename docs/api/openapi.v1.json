@@ -12859,6 +12859,260 @@
           "durationMs"
         ]
       },
+      "ApiKeyMinted": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "orgId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "name": {
+            "type": "string"
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "secretPrefix": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "passes:read",
+                "passes:write",
+                "holders:write",
+                "templates:read",
+                "messages:write",
+                "scans:read",
+                "scans:write",
+                "connections:read",
+                "connections:write",
+                "webhooks:manage",
+                "zapier:hooks",
+                "templates:write",
+                "templates:review",
+                "templates:publish",
+                "messages:read",
+                "scanning:write",
+                "scan-setup:read",
+                "scan-setup:write",
+                "scanning:admin",
+                "nfc:keys",
+                "nfc:read",
+                "nfc:write",
+                "wallet:read",
+                "wallet:write",
+                "api-keys:write",
+                "org:read",
+                "org:write",
+                "members:read",
+                "members:write",
+                "audit:read",
+                "logs:read",
+                "billing:read",
+                "billing:write",
+                "assistant:run",
+                "platform:read",
+                "platform:orgs",
+                "platform:users",
+                "platform:identities",
+                "platform:wallet",
+                "platform:settings",
+                "platform:status",
+                "platform:templates",
+                "platform:audit",
+                "platform:catalog",
+                "platform:billing",
+                "platform:billing.money",
+                "platform:claims",
+                "platform:groups",
+                "brand:manage",
+                "identities:write"
+              ]
+            }
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ],
+            "default": "live"
+          },
+          "createdBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "createdByName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lastUsedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "revokedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "service",
+              "personal",
+              "platform"
+            ],
+            "default": "service"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "org_admin",
+                "integration_admin",
+                "template_author",
+                "template_reviewer",
+                "template_publisher",
+                "pass_operator",
+                "read_only"
+              ]
+            },
+            "default": []
+          },
+          "retireAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "default": null
+          },
+          "ipAllow": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
+          "templateIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "default": []
+          },
+          "passStyles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "generic",
+                "posterGeneric",
+                "storeCard",
+                "coupon",
+                "eventTicket",
+                "boardingPass"
+              ]
+            },
+            "default": []
+          },
+          "rateTier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "t60",
+              "t120",
+              "t600",
+              "t3000",
+              "t6000",
+              "t12000",
+              null
+            ],
+            "default": null
+          },
+          "parentKeyId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
+          },
+          "rotatedFrom": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "app",
+              "cli"
+            ],
+            "default": "app"
+          },
+          "secret": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "orgId",
+          "name",
+          "prefix",
+          "scopes",
+          "createdBy",
+          "createdAt",
+          "lastUsedAt",
+          "expiresAt",
+          "revokedAt"
+        ]
+      },
       "WebhookEndpointPage": {
         "type": "object",
         "properties": {
@@ -13835,6 +14089,7 @@
                 "connections:read",
                 "connections:write",
                 "webhooks:manage",
+                "zapier:hooks",
                 "templates:write",
                 "templates:review",
                 "templates:publish",
@@ -13993,6 +14248,7 @@
                         "connections:read",
                         "connections:write",
                         "webhooks:manage",
+                        "zapier:hooks",
                         "templates:write",
                         "templates:review",
                         "templates:publish",
@@ -14247,6 +14503,7 @@
                         "connections:read",
                         "connections:write",
                         "webhooks:manage",
+                        "zapier:hooks",
                         "templates:write",
                         "templates:review",
                         "templates:publish",
@@ -14499,6 +14756,7 @@
                     "connections:read",
                     "connections:write",
                     "webhooks:manage",
+                    "zapier:hooks",
                     "templates:write",
                     "templates:review",
                     "templates:publish",
@@ -14755,6 +15013,7 @@
                 "connections:read",
                 "connections:write",
                 "webhooks:manage",
+                "zapier:hooks",
                 "templates:write",
                 "templates:review",
                 "templates:publish",
@@ -15146,259 +15405,6 @@
           "lastIpPrefix",
           "summary",
           "recent"
-        ]
-      },
-      "ApiKeyMinted": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "orgId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "name": {
-            "type": "string"
-          },
-          "prefix": {
-            "type": "string"
-          },
-          "secretPrefix": {
-            "type": "string"
-          },
-          "scopes": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "passes:read",
-                "passes:write",
-                "holders:write",
-                "templates:read",
-                "messages:write",
-                "scans:read",
-                "scans:write",
-                "connections:read",
-                "connections:write",
-                "webhooks:manage",
-                "templates:write",
-                "templates:review",
-                "templates:publish",
-                "messages:read",
-                "scanning:write",
-                "scan-setup:read",
-                "scan-setup:write",
-                "scanning:admin",
-                "nfc:keys",
-                "nfc:read",
-                "nfc:write",
-                "wallet:read",
-                "wallet:write",
-                "api-keys:write",
-                "org:read",
-                "org:write",
-                "members:read",
-                "members:write",
-                "audit:read",
-                "logs:read",
-                "billing:read",
-                "billing:write",
-                "assistant:run",
-                "platform:read",
-                "platform:orgs",
-                "platform:users",
-                "platform:identities",
-                "platform:wallet",
-                "platform:settings",
-                "platform:status",
-                "platform:templates",
-                "platform:audit",
-                "platform:catalog",
-                "platform:billing",
-                "platform:billing.money",
-                "platform:claims",
-                "platform:groups",
-                "brand:manage",
-                "identities:write"
-              ]
-            }
-          },
-          "mode": {
-            "type": "string",
-            "enum": [
-              "live",
-              "test"
-            ],
-            "default": "live"
-          },
-          "createdBy": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 64
-          },
-          "createdByName": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "default": null
-          },
-          "createdAt": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "lastUsedAt": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0
-          },
-          "expiresAt": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0
-          },
-          "revokedAt": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "service",
-              "personal",
-              "platform"
-            ],
-            "default": "service"
-          },
-          "roles": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "org_admin",
-                "integration_admin",
-                "template_author",
-                "template_reviewer",
-                "template_publisher",
-                "pass_operator",
-                "read_only"
-              ]
-            },
-            "default": []
-          },
-          "retireAt": {
-            "type": [
-              "integer",
-              "null"
-            ],
-            "minimum": 0,
-            "default": null
-          },
-          "ipAllow": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "default": []
-          },
-          "templateIds": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "default": []
-          },
-          "passStyles": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "enum": [
-                "generic",
-                "posterGeneric",
-                "storeCard",
-                "coupon",
-                "eventTicket",
-                "boardingPass"
-              ]
-            },
-            "default": []
-          },
-          "rateTier": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "t60",
-              "t120",
-              "t600",
-              "t3000",
-              "t6000",
-              "t12000",
-              null
-            ],
-            "default": null
-          },
-          "parentKeyId": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 64,
-            "default": null
-          },
-          "rotatedFrom": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 64,
-            "default": null
-          },
-          "origin": {
-            "type": "string",
-            "enum": [
-              "app",
-              "cli"
-            ],
-            "default": "app"
-          },
-          "secret": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "orgId",
-          "name",
-          "prefix",
-          "scopes",
-          "createdBy",
-          "createdAt",
-          "lastUsedAt",
-          "expiresAt",
-          "revokedAt"
         ]
       },
       "ApiKeyRetired": {
@@ -45417,6 +45423,7 @@
                   "enum": [
                     "binding",
                     "polaris_settings",
+                    "signup_settings",
                     "client",
                     "groups",
                     "client_groups",
@@ -45464,6 +45471,12 @@
                           "allowed",
                           "needed"
                         ]
+                      },
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -45500,6 +45513,7 @@
             "items": {
               "type": "string",
               "enum": [
+                "signup_settings",
                 "groups",
                 "client_groups",
                 "client_restricted",
@@ -45508,7 +45522,12 @@
                 "scim_sync"
               ]
             },
-            "maxItems": 6
+            "maxItems": 7
+          },
+          "acceptUnverified": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
           }
         },
         "additionalProperties": false
@@ -46159,6 +46178,33 @@
           "connected": {
             "type": "boolean"
           },
+          "state": {
+            "type": "string",
+            "enum": [
+              "absent",
+              "unreachable",
+              "auth",
+              "ok"
+            ]
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "service_binding"
+            ]
+          },
+          "layout": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "origin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "mode": {
             "type": [
               "string",
@@ -46188,6 +46234,131 @@
             "items": {
               "type": "string"
             }
+          },
+          "setupBlock": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "blocks_setup",
+                    "warning"
+                  ]
+                },
+                "fix": {
+                  "type": "string",
+                  "enum": [
+                    "setup",
+                    "owner",
+                    "deploy"
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "role",
+                "severity",
+                "fix"
+              ]
+            }
+          },
+          "signup": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "allowUserSignups": {
+                "type": "string",
+                "enum": [
+                  "disabled",
+                  "withToken",
+                  "open"
+                ]
+              },
+              "emailVerification": {
+                "type": "string",
+                "enum": [
+                  "disabled",
+                  "optional",
+                  "required"
+                ]
+              },
+              "requireUserEmail": {
+                "type": "boolean"
+              },
+              "emailsVerified": {
+                "type": "boolean"
+              },
+              "defaultGroups": {
+                "type": "integer"
+              },
+              "mail": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "allowUserSignups",
+              "emailVerification",
+              "requireUserEmail",
+              "emailsVerified",
+              "defaultGroups",
+              "mail"
+            ]
+          },
+          "client": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "restricted": {
+                "type": "boolean"
+              },
+              "allowedRoles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "logo": {
+                "type": "boolean"
+              },
+              "callbacks": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "name",
+              "id",
+              "restricted",
+              "allowedRoles",
+              "logo",
+              "callbacks"
+            ]
           },
           "budget": {
             "type": "object",
@@ -46226,10 +46397,18 @@
         },
         "required": [
           "connected",
+          "state",
+          "transport",
+          "layout",
+          "origin",
           "mode",
           "frozen",
           "keyExpiresAt",
           "problems",
+          "setupBlock",
+          "issues",
+          "signup",
+          "client",
           "budget",
           "lastScimAt",
           "drift",
@@ -75669,6 +75848,15 @@
                   },
                   "maxItems": 8
                 },
+                "objects": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "maxItems": 50
+                },
                 "webhookPrevUntil": {
                   "type": [
                     "integer",
@@ -75849,6 +76037,7 @@
                 "autoEmail",
                 "onMissing",
                 "voidWhen",
+                "objects",
                 "webhookPrevUntil",
                 "mode",
                 "intervalSeconds",
@@ -76037,6 +76226,21 @@
               ]
             },
             "maxItems": 8
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
+          },
+          "outbound": {
+            "type": "boolean"
+          },
+          "deleteOnVoid": {
+            "type": "boolean"
           },
           "mode": {
             "type": "string",
@@ -76237,6 +76441,15 @@
             },
             "maxItems": 8
           },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
+          },
           "webhookPrevUntil": {
             "type": [
               "integer",
@@ -76373,6 +76586,21 @@
             "type": "integer",
             "minimum": 0
           },
+          "outbound": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "deleteOnVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "enabled",
+              "deleteOnVoid"
+            ]
+          },
           "webhookSecret": {
             "type": "string"
           }
@@ -76393,6 +76621,7 @@
           "autoEmail",
           "onMissing",
           "voidWhen",
+          "objects",
           "webhookPrevUntil",
           "mode",
           "intervalSeconds",
@@ -78710,10 +78939,36 @@
           "updatedAt"
         ]
       },
+      "ConnectionsOutboundRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "deleteOnVoid": {
+            "type": "boolean"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "dead": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "deleteOnVoid",
+          "pending",
+          "dead"
+        ]
+      },
       "ConnectionsOutboundSetParams": {
         "type": "object",
         "properties": {
           "enabled": {
+            "type": "boolean"
+          },
+          "deleteOnVoid": {
             "type": "boolean"
           }
         },
@@ -78727,6 +78982,9 @@
           "enabled": {
             "type": "boolean"
           },
+          "deleteOnVoid": {
+            "type": "boolean"
+          },
           "pending": {
             "type": "integer"
           },
@@ -78736,6 +78994,7 @@
         },
         "required": [
           "enabled",
+          "deleteOnVoid",
           "pending",
           "dead"
         ]
@@ -80466,6 +80725,15 @@
             },
             "maxItems": 8
           },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
+          },
           "webhookPrevUntil": {
             "type": [
               "integer",
@@ -80808,6 +81076,7 @@
           "autoEmail",
           "onMissing",
           "voidWhen",
+          "objects",
           "webhookPrevUntil",
           "mode",
           "intervalSeconds",
@@ -80977,6 +81246,15 @@
               ]
             },
             "maxItems": 8
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
           },
           "mode": {
             "type": "string",
@@ -81203,6 +81481,15 @@
             },
             "maxItems": 8
           },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
+          },
           "webhookPrevUntil": {
             "type": [
               "integer",
@@ -81339,6 +81626,21 @@
             "type": "integer",
             "minimum": 0
           },
+          "outbound": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "deleteOnVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "enabled",
+              "deleteOnVoid"
+            ]
+          },
           "webhookSecret": {
             "type": "string"
           }
@@ -81359,6 +81661,7 @@
           "autoEmail",
           "onMissing",
           "voidWhen",
+          "objects",
           "webhookPrevUntil",
           "mode",
           "intervalSeconds",
@@ -82103,6 +82406,15 @@
             },
             "maxItems": 8
           },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
+          },
           "webhookPrevUntil": {
             "type": [
               "integer",
@@ -82239,6 +82551,21 @@
             "type": "integer",
             "minimum": 0
           },
+          "outbound": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "deleteOnVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "enabled",
+              "deleteOnVoid"
+            ]
+          },
           "webhookSecret": {
             "type": "string"
           }
@@ -82259,6 +82586,7 @@
           "autoEmail",
           "onMissing",
           "voidWhen",
+          "objects",
           "webhookPrevUntil",
           "mode",
           "intervalSeconds",
@@ -82442,6 +82770,15 @@
             },
             "maxItems": 8
           },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
+          },
           "webhookPrevUntil": {
             "type": [
               "integer",
@@ -82595,6 +82932,7 @@
           "autoEmail",
           "onMissing",
           "voidWhen",
+          "objects",
           "webhookPrevUntil",
           "mode",
           "intervalSeconds",
@@ -82928,6 +83266,13 @@
                     "requestsPerMinute",
                     "timeoutMs"
                   ]
+                },
+                "oauthScopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "default": []
                 },
                 "recipes": {
                   "type": "array",
@@ -83377,6 +83722,13 @@
               "timeoutMs"
             ]
           },
+          "oauthScopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
           "recipes": {
             "type": "array",
             "items": {
@@ -83579,6 +83931,45 @@
           "outputFields",
           "defaults",
           "entitled"
+        ]
+      },
+      "ConnectorsObjectsListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "label": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "scope": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "required",
+                "scope"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "ConnectorsRecipeSetupRetrieveResponse": {
@@ -93010,6 +93401,7 @@
                       "connections:read",
                       "connections:write",
                       "webhooks:manage",
+                      "zapier:hooks",
                       "templates:write",
                       "templates:review",
                       "templates:publish",
@@ -93280,6 +93672,7 @@
                 "connections:read",
                 "connections:write",
                 "webhooks:manage",
+                "zapier:hooks",
                 "brand:manage",
                 "identities:write",
                 "org:read",
@@ -120783,6 +121176,7 @@
                           "connections:read",
                           "connections:write",
                           "webhooks:manage",
+                          "zapier:hooks",
                           "templates:write",
                           "templates:review",
                           "templates:publish",
@@ -122243,6 +122637,7 @@
           "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
+          "API_KEY_SCOPE_CONNECTION_BOUND",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
           "API_KEY_TERMINALS_REQUIRED",
@@ -124743,6 +125138,7 @@
                                 "connections:read",
                                 "connections:write",
                                 "webhooks:manage",
+                                "zapier:hooks",
                                 "templates:write",
                                 "templates:review",
                                 "templates:publish",
@@ -125697,6 +126093,7 @@
           "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
+          "API_KEY_SCOPE_CONNECTION_BOUND",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
           "API_KEY_TERMINALS_REQUIRED",
@@ -126493,6 +126890,7 @@
           "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
+          "API_KEY_SCOPE_CONNECTION_BOUND",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
           "API_KEY_TERMINALS_REQUIRED",
@@ -143370,8 +143768,9 @@
             "session": []
           }
         ],
+        "x-human-only": "apply",
         "x-platform-scope": "platform:settings",
-        "summary": "Set up Polaris ID: groups, the PassBook app and the SCIM connection. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`).",
+        "summary": "Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`).",
         "operationId": "polaris-setup.postPlatformIdpSetup",
         "tags": [
           "polaris-setup"
@@ -143480,6 +143879,16 @@
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDP_BUDGET",
+          "IDP_CLIENT",
+          "IDP_CONFLICT",
+          "IDP_IN_USE",
+          "IDP_NOT_MANAGED",
+          "IDP_REFUSED",
+          "IDP_SCIM_FOREIGN",
+          "IDP_SCIM_MISSING",
+          "IDP_SETUP_SIGNUP",
+          "IDP_SETUP_UNVERIFIED",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
@@ -143654,12 +144063,45 @@
                 },
                 "example": {
                   "connected": false,
+                  "state": "ok",
+                  "transport": "service_binding",
+                  "layout": "v2",
+                  "origin": "https://id.northwind.example",
                   "mode": "live",
                   "frozen": false,
                   "keyExpiresAt": 1795570500000,
                   "problems": [
                     "problem"
                   ],
+                  "setupBlock": [
+                    "client_missing"
+                  ],
+                  "issues": [
+                    {
+                      "code": "role_unplaced",
+                      "role": "support",
+                      "severity": "blocks_setup",
+                      "fix": "setup"
+                    }
+                  ],
+                  "signup": {
+                    "allowUserSignups": "disabled",
+                    "emailVerification": "disabled",
+                    "requireUserEmail": false,
+                    "emailsVerified": false,
+                    "defaultGroups": 16,
+                    "mail": false
+                  },
+                  "client": {
+                    "name": "PassBook",
+                    "id": "0193a1b2-7c00-7000-8000-d95f9265c21b",
+                    "restricted": false,
+                    "allowedRoles": [
+                      "support"
+                    ],
+                    "logo": false,
+                    "callbacks": 19
+                  },
                   "budget": {
                     "tier": {
                       "day": 22,
@@ -176014,6 +176456,9 @@
                       "autoEmail": true,
                       "onMissing": "keep",
                       "voidWhen": [],
+                      "objects": [
+                        "records"
+                      ],
                       "webhookPrevUntil": null,
                       "mode": "poll",
                       "intervalSeconds": 900,
@@ -176168,6 +176613,9 @@
                   "autoEmail": true,
                   "onMissing": "keep",
                   "voidWhen": [],
+                  "objects": [
+                    "records"
+                  ],
                   "webhookPrevUntil": null,
                   "mode": "poll",
                   "intervalSeconds": 900,
@@ -176344,6 +176792,117 @@
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/connections/{id}/zapier-key": {
+      "post": {
+        "summary": "Make a Zapier connection's key (secret shown once); a new key replaces the old one",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiKeyMinted"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000021",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "name": "Zapier: Order hooks",
+                  "prefix": "k3Qx9Zt2",
+                  "secretPrefix": "pb_test_k3Qx9Zt2",
+                  "scopes": [
+                    "zapier:hooks"
+                  ],
+                  "mode": "test",
+                  "createdBy": "0193a1b2-7c00-7000-8000-000000000011",
+                  "createdByName": "Sam Rivera",
+                  "createdAt": 1795572000000,
+                  "lastUsedAt": null,
+                  "expiresAt": null,
+                  "revokedAt": null,
+                  "kind": "service",
+                  "retireAt": null,
+                  "ipAllow": [],
+                  "templateIds": [],
+                  "passStyles": [],
+                  "rateTier": "t60",
+                  "parentKeyId": null,
+                  "rotatedFrom": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.postConnectionsByIdZapierKey",
+        "x-sdk": {
+          "resource": "connections",
+          "method": "createZapierKey"
+        },
+        "description": "Makes the key a Zapier connection's hooks are made with and returns its secret once. The key holds `zapier:hooks` only, is bound to this connection for life, never expires and takes no api.keys slot. Calling it again replaces the earlier key and turns the connection's hooks back on. Needs integrations:manage; a key needs connections:write and api-keys:write. 422 CONNECTION_NOT_ZAPIER for any other connection.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "API_KEY_SCOPE_EXCEEDS_SANDBOX",
+          "CONNECTION_KEY_CHANGED",
+          "CONNECTION_NOT_FOUND",
+          "CONNECTION_NOT_ZAPIER",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -178116,6 +178675,30 @@
             "required": false,
             "name": "externalId",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "tombstoned"
+              ]
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "primary",
+                "secondary"
+              ]
+            },
+            "required": false,
+            "name": "role",
+            "in": "query"
           }
         ],
         "responses": {
@@ -178635,6 +179218,85 @@
       }
     },
     "/api/v1/connections/{id}/outbound": {
+      "get": {
+        "summary": "Read the outbound sync rules and backlog",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsOutboundRetrieveResponse"
+                },
+                "example": {
+                  "enabled": true,
+                  "deleteOnVoid": false,
+                  "pending": 2,
+                  "dead": 0
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.getConnectionsByIdOutbound",
+        "x-sdk": {
+          "resource": "connections.outbound",
+          "method": "retrieve"
+        },
+        "description": "Reads whether outbound sync is on, whether a voided pass deletes the vendor record, and the backlog: pending and dead operations. Needs connections:read.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
       "put": {
         "summary": "Turn outbound sync on or off",
         "tags": [
@@ -178660,7 +179322,8 @@
                 "$ref": "#/components/schemas/ConnectionsOutboundSetParams"
               },
               "example": {
-                "enabled": true
+                "enabled": true,
+                "deleteOnVoid": false
               }
             }
           }
@@ -178675,6 +179338,7 @@
                 },
                 "example": {
                   "enabled": true,
+                  "deleteOnVoid": false,
                   "pending": 7,
                   "dead": 13
                 }
@@ -179607,6 +180271,9 @@
                   "autoEmail": true,
                   "onMissing": "keep",
                   "voidWhen": [],
+                  "objects": [
+                    "records"
+                  ],
                   "webhookPrevUntil": null,
                   "mode": "poll",
                   "intervalSeconds": 900,
@@ -179777,6 +180444,9 @@
                   "autoEmail": true,
                   "onMissing": "keep",
                   "voidWhen": [],
+                  "objects": [
+                    "records"
+                  ],
                   "webhookPrevUntil": null,
                   "mode": "poll",
                   "intervalSeconds": 1800,
@@ -180534,6 +181204,9 @@
                   "autoEmail": true,
                   "onMissing": "keep",
                   "voidWhen": [],
+                  "objects": [
+                    "records"
+                  ],
                   "webhookPrevUntil": 1795658400000,
                   "mode": "hybrid",
                   "intervalSeconds": 900,
@@ -180681,6 +181354,9 @@
                   "autoEmail": true,
                   "onMissing": "keep",
                   "voidWhen": [],
+                  "objects": [
+                    "records"
+                  ],
                   "webhookPrevUntil": null,
                   "mode": "hybrid",
                   "intervalSeconds": 900,
@@ -180810,6 +181486,30 @@
             },
             "required": false,
             "name": "externalId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "tombstoned"
+              ]
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "primary",
+                "secondary"
+              ]
+            },
+            "required": false,
+            "name": "role",
             "in": "query"
           },
           {
@@ -181132,6 +181832,101 @@
           "method": "retrieve"
         },
         "description": "One connector type with its settings.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTOR_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/connectors/{type}/objects": {
+      "get": {
+        "summary": "List what a connector type can sync",
+        "tags": [
+          "connectors"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "type",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorsObjectsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "key": "records",
+                      "label": "Records",
+                      "required": true,
+                      "scope": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connectors.getConnectorsByTypeObjects",
+        "x-sdk": {
+          "resource": "connectors.objects",
+          "method": "list"
+        },
+        "description": "Lists the objects a connector type can sync. Required objects are always on; pass the others as objects when you create a connection.",
         "security": [
           {
             "apiKey": [
@@ -189793,6 +190588,7 @@
           "API_KEY_RATE_PLATFORM",
           "API_KEY_RESTRICTION_UNSUPPORTED",
           "API_KEY_SCAN_ORG_REQUIRED",
+          "API_KEY_SCOPE_CONNECTION_BOUND",
           "API_KEY_SCOPE_EXCEEDS_CREATOR",
           "API_KEY_SCOPE_EXCEEDS_SANDBOX",
           "API_KEY_TERMINALS_REQUIRED",

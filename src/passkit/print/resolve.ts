@@ -1,7 +1,9 @@
 /**
  * `extends`: a design inherits palette, options, mono, punch and formats from its base. Formats merge
  * per format, then per face; a frame's slots merge by id over the base's, and `drop` removes some.
- * Identity (id, aliases, name, fits, offers, defaultFor, rank) is never inherited.
+ * A child that declares a region (a slot, an alias or none) replaces the base's declaration of it, of
+ * any kind, and the base's baseline for it. Identity (id, aliases, name, fits, offers, defaultFor,
+ * rank) is never inherited.
  */
 import type { FormatSpec, Frame, PrintDesign } from './schema.ts';
 import { FORMATS } from './schema-base.ts';
@@ -25,16 +27,36 @@ function mergeFrame(
   for (const id of drop)
     if (!known.has(id)) issues.push({ code: 'PRINT_DROP', at, detail: `drops unknown slot ${id}` });
   const byId = new Map(own.map((s) => [s.id, s]));
+  const redeclared = new Set<string>([
+    ...own.flatMap((s) => (s.type === 'region' ? [s.region] : [])),
+    ...Object.keys(child.regions ?? {}),
+  ]);
   const slots = [
-    ...(base?.slots ?? []).filter((s) => !drop.has(s.id)).map((s) => byId.get(s.id) ?? s),
+    ...(base?.slots ?? [])
+      .filter((s) => !drop.has(s.id))
+      .filter((s) => byId.has(s.id) || s.type !== 'region' || !redeclared.has(s.region))
+      .map((s) => byId.get(s.id) ?? s),
     ...own.filter((s) => !known.has(s.id)),
   ];
+  const ownSlotRegions = new Set<string>(
+    own.flatMap((s) => (s.type === 'region' ? [s.region] : [])),
+  );
   const parts = child.parts ?? base?.parts;
   const punch = child.punch ?? base?.punch;
+  const regions = Object.fromEntries(
+    Object.entries({ ...base?.regions, ...child.regions }).filter(([r]) => !ownSlotRegions.has(r)),
+  );
+  const baseline = Object.fromEntries(
+    Object.entries({ ...base?.baseline, ...child.baseline }).filter(
+      ([r]) => child.baseline?.[r as keyof typeof child.baseline] || !redeclared.has(r),
+    ),
+  );
   return {
     slots,
     ...(parts ? { parts } : {}),
     ...(punch === undefined ? {} : { punch }),
+    ...(Object.keys(regions).length > 0 ? { regions } : {}),
+    ...(Object.keys(baseline).length > 0 ? { baseline } : {}),
   };
 }
 

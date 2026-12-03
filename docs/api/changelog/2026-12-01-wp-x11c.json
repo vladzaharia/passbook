@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-01",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/connections/{id}/webhook-secret/previous 200.objects: field added",
+      "class": "additive",
+      "operationId": "connections.deleteConnectionsByIdWebhookSecretPrevious",
+      "op": "DELETE /api/v1/connections/{id}/webhook-secret/previous",
+      "change": "200.objects: field added",
+      "note": "The connection now returns objects, the keys it syncs. Records of other objects are skipped."
+    },
+    {
+      "key": "GET /api/v1/connections 200.items[].objects: field added",
+      "class": "additive",
+      "operationId": "connections.getConnections",
+      "op": "GET /api/v1/connections",
+      "change": "200.items[].objects: field added",
+      "note": "The connection now returns objects, the keys it syncs. Records of other objects are skipped."
+    },
+    {
+      "key": "GET /api/v1/connections/{id} 200.objects: field added",
+      "class": "additive",
+      "operationId": "connections.getConnectionsById",
+      "op": "GET /api/v1/connections/{id}",
+      "change": "200.objects: field added",
+      "note": "The connection now returns objects, the keys it syncs. Records of other objects are skipped."
+    },
+    {
+      "key": "GET /api/v1/connectors/{type}/objects new operation",
+      "class": "additive",
+      "operationId": "connectors.getConnectorsByTypeObjects",
+      "op": "GET /api/v1/connectors/{type}/objects",
+      "change": "new operation",
+      "note": "Lists the objects a connector type can sync, each with its label, whether it is required and the access it needs."
+    },
+    {
+      "key": "PATCH /api/v1/connections/{id} 200.objects: field added",
+      "class": "additive",
+      "operationId": "connections.patchConnectionsById",
+      "op": "PATCH /api/v1/connections/{id}",
+      "change": "200.objects: field added",
+      "note": "The connection now returns objects, the keys it syncs. Records of other objects are skipped."
+    },
+    {
+      "key": "PATCH /api/v1/connections/{id} body.objects: optional input field added",
+      "class": "additive",
+      "operationId": "connections.patchConnectionsById",
+      "op": "PATCH /api/v1/connections/{id}",
+      "change": "body.objects: optional input field added",
+      "note": "Pick the objects to sync by key. Required objects are always included; an unknown key is refused."
+    },
+    {
+      "key": "POST /api/v1/connections 201.objects: field added",
+      "class": "additive",
+      "operationId": "connections.postConnections",
+      "op": "POST /api/v1/connections",
+      "change": "201.objects: field added",
+      "note": "The connection now returns objects, the keys it syncs. Records of other objects are skipped."
+    },
+    {
+      "key": "POST /api/v1/connections body.objects: optional input field added",
+      "class": "additive",
+      "operationId": "connections.postConnections",
+      "op": "POST /api/v1/connections",
+      "change": "body.objects: optional input field added",
+      "note": "Pick the objects to sync by key. Required objects are always included; an unknown key is refused."
+    },
+    {
+      "key": "POST /api/v1/connections/{id}/webhook-secret 200.objects: field added",
+      "class": "additive",
+      "operationId": "connections.postConnectionsByIdWebhookSecret",
+      "op": "POST /api/v1/connections/{id}/webhook-secret",
+      "change": "200.objects: field added",
+      "note": "The connection now returns objects, the keys it syncs. Records of other objects are skipped."
+    }
+  ]
+}
