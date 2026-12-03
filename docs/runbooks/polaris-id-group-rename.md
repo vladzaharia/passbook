@@ -47,8 +47,14 @@ Set `RECORD_KEY` to the `key` of the renamed group's row: `<role>:<old name>`, f
 export RECORD_KEY="${RECORD_KEY:-}"
 ```
 
+Check the key is well formed and matches exactly one record.
+
+```sh name=check-record-key confirm=no
+: "${RECORD_KEY:?set RECORD_KEY first}" && printf '%s' "$RECORD_KEY" | grep -Eq '^[a-z_]+:[A-Za-z0-9_.-]+$' && npx wrangler d1 execute polaris-binding --config workers/polaris-binding/wrangler.jsonc --remote --json --command "SELECT key FROM idp_groups WHERE kind = 'role' AND key = '$RECORD_KEY'" | jq -e '.[0].results | length == 1'
+```
+
 ```sh name=mark-record-gone confirm="Mark the idp_groups record named by RECORD_KEY as gone in the polaris-binding D1, so Set up places the new name?"
-: "${RECORD_KEY:?set RECORD_KEY first}" && npx wrangler d1 execute polaris-binding --config workers/polaris-binding/wrangler.jsonc --remote --command "UPDATE idp_groups SET state = 'gone' WHERE kind = 'role' AND key = '$RECORD_KEY'"
+: "${RECORD_KEY:?set RECORD_KEY first}" && printf '%s' "$RECORD_KEY" | grep -Eq '^[a-z_]+:[A-Za-z0-9_.-]+$' && npx wrangler d1 execute polaris-binding --config workers/polaris-binding/wrangler.jsonc --remote --json --command "SELECT key FROM idp_groups WHERE kind = 'role' AND key = '$RECORD_KEY'" | jq -e '.[0].results | length == 1' >/dev/null && npx wrangler d1 execute polaris-binding --config workers/polaris-binding/wrangler.jsonc --remote --command "UPDATE idp_groups SET state = 'gone' WHERE kind = 'role' AND key = '$RECORD_KEY'"
 ```
 
 ## Verify
