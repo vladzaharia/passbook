@@ -195,14 +195,14 @@ exports[`samsung compiler over every starter and baked template > starter-access
       "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Plan: 24/7 Member
-Alex Morgan
+Sam Ortiz
 Valid until: Jan 1, 2030
 Member: MEMBER-0001
 Hours: Any time, every day.
 Terms: Show this card at the door. It's for you only.
 Your plan is now 24/7 Member.",
       "providerName": "PassBook",
-      "title": "Alex Morgan",
+      "title": "Sam Ortiz",
     },
     "language": "en",
     "state": "ACTIVE",
@@ -809,14 +809,14 @@ exports[`samsung compiler over every starter and baked template > starter-monthl
       "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Pass: Monthly
-Alex Morgan
+Kim Nakamura
 Paid through: Jan 1, 2030
 Member: MEMBER-0001
 Guests left: 2
 Hours: Any time, every day.
 Terms: Show this pass at the door. It's for you only.",
       "providerName": "PassBook",
-      "title": "Alex Morgan",
+      "title": "Kim Nakamura",
     },
     "language": "en",
     "state": "ACTIVE",
@@ -1298,8 +1298,6 @@ exports[`samsung compiler over every starter and baked template > starter-timed-
       "mainImg": "https://img.example/artwork@3x.png",
       "noticeDesc": "Venue: Northfield Museum
 Address: Entrance B, Northfield, MA
-Ticket holder: Sam Reed
-Member: Sam Reed
 Slot: 2:00 PM
 Until: 2:30 PM
 Party: Admits 3
@@ -1322,13 +1320,9 @@ Your slot is now 2:00 PM.",
     "role.subtitle | text | secondaryFields.venue",
     "role.venueName | text | ",
     "role.venueAddress | text | ",
-    "role.ticketHolder | text | ",
-    "role.memberName | text | ",
     "field.secondary | text | secondaryFields.venue",
     "role.venueName | text | ",
     "role.venueAddress | text | ",
-    "role.ticketHolder | text | ",
-    "role.memberName | text | ",
     "field.header | text | headerFields.slot",
     "field.secondary | text | secondaryFields.until",
     "field.auxiliary | text | auxiliaryFields.party",

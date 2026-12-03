@@ -1376,7 +1376,7 @@ exports[`Google compilers over every starter and baked template > starter-access
     "header": {
       "defaultValue": {
         "language": "en",
-        "value": "Alex Morgan",
+        "value": "Sam Ortiz",
       },
     },
     "heroImage": {
@@ -1421,7 +1421,7 @@ exports[`Google compilers over every starter and baked template > starter-access
         "id": "headerFields.plan-poster",
       },
       {
-        "body": "Alex Morgan",
+        "body": "Sam Ortiz",
         "id": "primaryFields.holder-poster",
       },
       {
@@ -1596,7 +1596,7 @@ exports[`Google compilers over every starter and baked template > starter-access
     "header": {
       "defaultValue": {
         "language": "en",
-        "value": "Alex Morgan",
+        "value": "Sam Ortiz",
       },
     },
     "heroImage": {
@@ -1630,7 +1630,7 @@ exports[`Google compilers over every starter and baked template > starter-access
         "id": "headerFields.plan-poster",
       },
       {
-        "body": "Alex Morgan",
+        "body": "Sam Ortiz",
         "id": "primaryFields.holder-poster",
       },
       {
@@ -5928,7 +5928,7 @@ exports[`Google compilers over every starter and baked template > starter-monthl
     "header": {
       "defaultValue": {
         "language": "en",
-        "value": "Alex Morgan",
+        "value": "Kim Nakamura",
       },
     },
     "heroImage": {
@@ -5973,7 +5973,7 @@ exports[`Google compilers over every starter and baked template > starter-monthl
         "id": "headerFields.plan-poster",
       },
       {
-        "body": "Alex Morgan",
+        "body": "Kim Nakamura",
         "id": "primaryFields.holder-poster",
       },
       {
@@ -6162,7 +6162,7 @@ exports[`Google compilers over every starter and baked template > starter-monthl
     "header": {
       "defaultValue": {
         "language": "en",
-        "value": "Alex Morgan",
+        "value": "Kim Nakamura",
       },
     },
     "heroImage": {
@@ -6196,7 +6196,7 @@ exports[`Google compilers over every starter and baked template > starter-monthl
         "id": "headerFields.plan-poster",
       },
       {
-        "body": "Alex Morgan",
+        "body": "Kim Nakamura",
         "id": "primaryFields.holder-poster",
       },
       {
@@ -9727,12 +9727,6 @@ exports[`Google compilers over every starter and baked template > starter-timed-
       "support": "text",
     },
     {
-      "capability": "role.memberName",
-      "message": "Carried elsewhere on the pass.",
-      "path": "",
-      "support": "text",
-    },
-    {
       "capability": "colors.foreground",
       "message": "Google Wallet has no text colour field: it picks one.",
       "path": "",
@@ -9776,7 +9770,6 @@ exports[`Google compilers over every starter and baked template > starter-timed-
         "id": "backFields.terms",
       },
     ],
-    "ticketHolderName": "Sam Reed",
     "validTimeInterval": {
       "end": {
         "date": "2030-11-21T19:30:00Z",
@@ -9871,18 +9864,6 @@ exports[`Google compilers over every starter and baked template > starter-timed-
     {
       "capability": "role.venueAddress",
       "message": "Carried as a text module.",
-      "path": "",
-      "support": "text",
-    },
-    {
-      "capability": "role.ticketHolder",
-      "message": "Carried as a text module.",
-      "path": "",
-      "support": "text",
-    },
-    {
-      "capability": "role.memberName",
-      "message": "Carried elsewhere on the pass.",
       "path": "",
       "support": "text",
     },
@@ -9991,11 +9972,6 @@ exports[`Google compilers over every starter and baked template > starter-timed-
         "header": "Address",
         "id": "role.venueAddress",
       },
-      {
-        "body": "Sam Reed",
-        "header": "Ticket holder",
-        "id": "role.ticketHolder",
-      },
     ],
     "validTimeInterval": {
       "end": {
@@ -10091,12 +10067,6 @@ exports[`Google compilers over every starter and baked template > starter-timed-
       "support": "text",
     },
     {
-      "capability": "role.memberName",
-      "message": "Carried elsewhere on the pass.",
-      "path": "",
-      "support": "text",
-    },
-    {
       "capability": "colors.foreground",
       "message": "Google Wallet has no text colour field: it picks one.",
       "path": "",
@@ -10140,7 +10110,6 @@ exports[`Google compilers over every starter and baked template > starter-timed-
         "id": "backFields.terms",
       },
     ],
-    "ticketHolderName": "Sam Reed",
     "validTimeInterval": {
       "end": {
         "date": "2030-11-21T19:30:00Z",
