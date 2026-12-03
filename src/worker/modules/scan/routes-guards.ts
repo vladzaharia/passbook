@@ -35,6 +35,8 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
     '/staff/pin',
     requireScanActor({ capability: 'scanning:manage', staffOptional: true }),
   );
+  for (const path of ['/staff/badge', '/staff/badge/pin', '/staff/step-up'])
+    router.use(path, requireScanActor({ capability: 'scanning:manage', staffOptional: true }));
   router.use(
     '/staff/extend',
     requireScanActor({ capability: 'scanning:manage', staffOptional: true }),

@@ -152,9 +152,13 @@ export async function liveRingRow(
   extra: Pick<LiveRingRow, 'zoneIds' | 'customer' | 'overridable'> & {
     /** The committed outcome: a customer screen's receipt comes from it. */
     outcome?: ScanOutcome;
+    /** The commitment the scan's own claim grant proved current: no second read of the keyset row. */
+    keyset?: string;
   } = {},
 ): Promise<LiveRingRow | null> {
-  const detail = candidate ? await passDetail(ctx, source, candidate, await pinKeyset(ctx)) : null;
+  const detail = candidate
+    ? await passDetail(ctx, source, candidate, extra.keyset ?? (await pinKeyset(ctx)))
+    : null;
   if (candidate && !detail) return null;
   const staff = source.staff ? scanEpochsOf(source)?.staff : undefined;
   return {
@@ -246,6 +250,7 @@ export function publishScan(
         credentialContext?.credentialTombstoneRefs ?? [],
         {
           outcome: out,
+          ...(credentialContext ? { keyset: credentialContext.credentialKeysetCommitment } : {}),
           overridable:
             !undo && out.scanId !== null && feedOfferKind(out.kind) && isOverridable(out.reason),
         },

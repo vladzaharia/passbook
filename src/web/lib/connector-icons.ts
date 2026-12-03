@@ -11,6 +11,7 @@ import {
   Sparkles,
   TicketCheck,
   Webhook,
+  Zap,
 } from 'lucide-react';
 
 /** Connector glyphs; unknown connectors use the connection icon. */
@@ -25,5 +26,6 @@ export const CONNECTOR_ICON: Record<string, LucideIcon> = {
   shopify: ShoppingBag,
   tickettailor: TicketCheck,
   woocommerce: ShoppingCart,
+  zapier: Zap,
 };
 export const connectorIcon = (id: string): LucideIcon => CONNECTOR_ICON[id] ?? Cable;

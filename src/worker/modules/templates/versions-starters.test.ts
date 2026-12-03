@@ -24,12 +24,22 @@ import { generatedSource } from './sync.ts';
 import { fakeAssets } from './testing.ts';
 
 const STARTERS = [
-  ['generic', ['generic']],
+  ['generic', ['generic', 'posterGeneric']],
   ['coupon', ['coupon']],
   ['event-ticket', ['eventTicket']],
   ['store-card', ['storeCard']],
   ['boarding-pass', ['boardingPass']],
   ['poster-generic', ['generic', 'posterGeneric']],
+  ['credential', ['generic', 'posterGeneric']],
+  ['permit', ['generic', 'posterGeneric']],
+  ['monthly-pass', ['generic', 'posterGeneric']],
+  ['day-pass', ['generic', 'posterGeneric']],
+  ['hotel-stay', ['generic', 'posterGeneric']],
+  ['access-card', ['generic', 'posterGeneric']],
+  ['staff-badge', ['generic', 'posterGeneric']],
+  ['visitor-pass', ['generic', 'posterGeneric']],
+  ['guest-pass', ['generic', 'posterGeneric']],
+  ['id-card', ['generic', 'posterGeneric']],
 ] as const;
 
 // One baked env per file (test storage is per file); each starter gets its own test so the
@@ -211,7 +221,23 @@ it.each(STARTERS)(
 
 it('a starter draft saves as a new inactive version and cannot be activated', async () => {
   const { outsider, call } = t;
-  const { cloned, version, v, draft } = await cloneStarter('generic', ['generic'], 'Saved generic');
+  // Clone validation is covered per starter above; this test only needs a cloned draft to save from.
+  const cloneResponse = await call('/baked:starter-generic/clone', {
+    orgId: t.org.id,
+    name: 'Saved generic',
+  });
+  expect(cloneResponse.status).toBe(201);
+  const cloned = TemplateDetailSchema.parse(await cloneResponse.json());
+  const version = cloned.versions[0];
+  if (!version) throw new Error('Clone has no saved version');
+  const v = TemplateVersionDetailSchema.parse(
+    await (await call(`/${cloned.id}/versions/${version.version}`)).json(),
+  );
+  const draft = {
+    passJson: v.passJson,
+    manifest: v.manifest,
+    assets: v.assets.map(({ name, sha1 }) => ({ name, sha1 })),
+  };
   await expectProblem(await call(`/${cloned.id}`, undefined, outsider), 404, 'TEMPLATE_NOT_FOUND');
   await expectProblem(
     await call(`/${cloned.id}/versions`, draft, outsider),

@@ -16,10 +16,12 @@ export interface MailMessage {
   replyTo?: string;
   headers?: Record<string, string>;
   attachments?: MailAttachment[];
+  /** The org the mail is for: its suppressions apply, with the platform's. Absent, only the platform's. */
+  orgId?: string;
 }
 
 export interface Mailer {
-  send(message: MailMessage): Promise<{ messageId: string }>;
+  send(message: MailMessage): Promise<{ messageId: string; suppressed?: true }>;
 }
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point

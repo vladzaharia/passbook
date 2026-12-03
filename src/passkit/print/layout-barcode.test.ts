@@ -29,6 +29,7 @@ describe('barcode links', () => {
       'http://harbour.example',
       'https://u:p@harbour.example',
       'https://harbour.example/?t=1',
+      'https://harbour.example:8443/x',
       'https://harbour.example/#x',
       'https://passbook.mobile/p/abcdefgh1234',
       'nope',

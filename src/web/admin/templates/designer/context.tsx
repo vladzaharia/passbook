@@ -1,4 +1,5 @@
 import { createContext, type ReactNode, useContext } from 'react';
+import type { OpContext } from '@/shared/designer-ops/apply.ts';
 import type { DesignDoc, Selection } from '@/shared/designer-ops/doc.ts';
 import type { Op } from '@/shared/designer-ops/types.ts';
 import type { Action, DesignerState } from './reducer.ts';
@@ -7,7 +8,7 @@ export interface DesignerApi {
   state: DesignerState;
   doc: DesignDoc;
   /** Applies an edit. `merge` joins quick edits of the same thing into one undo step. */
-  edit: (op: Op, merge?: string) => void;
+  edit: (op: Op, merge?: string, ctx?: OpContext) => void;
   select: (select: Selection) => void;
   /** Opens a section and moves focus to the control the target names. */
   focusTarget: (select: Selection) => void;

@@ -39,6 +39,8 @@ export interface SignInContext {
   sessionAmr?: string | null;
   /** Roles of that session. */
   sessionRoles?: Role[];
+  /** Set on a step-up callback: the user who was signed in when it started. Another account is refused. */
+  stepUpUserId?: string;
   /** Hash of a fresh browser-binding cookie, set by the caller if the proof mail is sent. */
   bindingHash?: string | null;
   next?: string | null;
@@ -177,7 +179,8 @@ export async function startSession(
     action: 'auth.sign_in',
     targetType: 'user',
     targetId: userId,
-    ipPrefix: sign.ipPrefix,
+    // Email links are holder-only: a holder's audit row keeps no network prefix.
+    ipPrefix: amr === 'magic_link' ? null : sign.ipPrefix,
     detail: { amr, roles, ...(sign.client ? { client: sign.client } : {}) },
   });
   return { userId, roles, session };

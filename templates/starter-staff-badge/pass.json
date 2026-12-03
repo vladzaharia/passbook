@@ -2,9 +2,9 @@
   "formatVersion": 1,
   "description": "Staff badge",
   "organizationName": "Organization",
-  "backgroundColor": "rgb(226,232,238)",
-  "foregroundColor": "rgb(20,24,28)",
-  "labelColor": "rgb(0,118,108)",
+  "backgroundColor": "rgb(24,32,40)",
+  "foregroundColor": "rgb(255,255,255)",
+  "labelColor": "rgb(72,214,196)",
   "logoText": "Organization",
   "sharingProhibited": true,
   "barcodes": [
@@ -15,6 +15,70 @@
       "altText": "E-1042"
     }
   ],
+  "posterGeneric": {
+    "headerFields": [
+      {
+        "key": "plan-poster",
+        "label": "Type",
+        "value": "Staff"
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "holder-poster",
+        "value": "Priya Shah"
+      }
+    ],
+    "footerFields": [
+      {
+        "key": "team-poster",
+        "label": "Team",
+        "value": "Platform"
+      }
+    ],
+    "additionalInfoFields": [
+      {
+        "key": "until-poster",
+        "label": "Valid until",
+        "value": "2030-01-01T00:00:00Z",
+        "dateStyle": "PKDateStyleMedium",
+        "timeStyle": "PKDateStyleNone",
+        "ignoresTimeZone": true
+      },
+      {
+        "key": "member-poster",
+        "label": "Employee",
+        "value": "E-1042"
+      }
+    ],
+    "backFields": [
+      {
+        "key": "message-poster",
+        "label": "Message",
+        "value": ""
+      },
+      {
+        "key": "note-poster",
+        "label": "Note",
+        "value": ""
+      },
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "For entry checks and attendance."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ]
+  },
   "generic": {
     "headerFields": [
       {
@@ -67,7 +131,7 @@
       {
         "key": "terms",
         "label": "Terms",
-        "value": "For entry checks and attendance. It does not open doors."
+        "value": "For entry checks and attendance."
       },
       {
         "key": "contact",

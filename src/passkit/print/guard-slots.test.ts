@@ -4,9 +4,19 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { PaperSize } from '../template/paper-sizes.ts';
+import type { Block } from './blocks/schema.ts';
 import { normalise } from './guard.ts';
 import { layoutFaces, layoutScene } from './layout.ts';
-import { CAP_URL, CODE, EVERY, inputFor, LOOKUP, SCAN, SERIAL } from './layout-fixtures.ts';
+import {
+  CAP_URL,
+  CODE,
+  EVERY,
+  inputFor,
+  LOOKUP,
+  REGIONS,
+  SCAN,
+  SERIAL,
+} from './layout-fixtures.ts';
 import type { LayoutInput } from './layout-types.ts';
 
 const base = inputFor(EVERY, 'cr80');
@@ -144,4 +154,69 @@ describe('the guard lets through', () => {
     expect(json).toContain('Seat 12');
     expect(normalise(json)).not.toContain(normalise(LOOKUP));
   });
+});
+
+/** A secret reaches the engine through a block's text, a bound field or a role, and never the scene. */
+describe.each(SECRETS)('a %s in a block', (_, secret) => {
+  const leak = `Gate ${secret}`;
+  const KINDS: [kind: string, block: object, content?: LayoutInput<string>['content']][] = [
+    ['heading', { kind: 'heading', text: leak }],
+    ['note', { kind: 'note', text: leak }],
+    ['note title', { kind: 'note', title: leak, text: 'Door 3' }],
+    ['field', { kind: 'field', label: 'Ref', text: leak }],
+    [
+      'columns',
+      {
+        kind: 'columns',
+        pairs: [
+          { label: 'A', text: leak },
+          { label: 'B', text: 'x' },
+        ],
+      },
+    ],
+    ['list lines', { kind: 'list', lines: [leak, 'Row F'] }],
+    ['chips', { kind: 'chips', items: [leak, 'Row F'] }],
+    ['terms', { kind: 'terms', text: leak }],
+    [
+      'a bound field',
+      { kind: 'note', text: '{{fields.about}}' },
+      { ...base.content, fields: { about: leak } },
+    ],
+    [
+      'list role',
+      { kind: 'list', role: 'bring' },
+      { ...base.content, roles: { ...roles, bring: [leak, 'Row F'] } },
+    ],
+    ['terms role', { kind: 'terms' }, { ...base.content, roles: { ...roles, terms: leak } }],
+  ];
+  it.each(KINDS)('%s is refused and the other blocks still draw', (_k, block, content) => {
+    const input = inputFor(REGIONS, 'letter', {
+      content: content ?? base.content,
+      blocks: {
+        details: [
+          { id: 'bad', ...block },
+          { id: 'ok', kind: 'note', text: 'Seat 12' },
+        ] as Block[],
+      },
+    });
+    const scene = layoutScene(input);
+    expect(normalise(JSON.stringify(scene))).not.toContain(normalise(secret));
+    expect(JSON.stringify(scene)).toContain('Seat 12');
+  });
+  it('the check sees a secret that does get through', () => {
+    expect(normalise(JSON.stringify({ runs: [leak] }))).toContain(normalise(secret));
+  });
+  // These kinds read no field today, so the secret planted in a field cannot reach them; a field link on `code` and the alt text of `image` need a case when they ship.
+  it.each(['divider', 'spacer', 'logo', 'image', 'code'])(
+    '%s reads no field, so none leaks',
+    (kind) => {
+      const extra =
+        kind === 'image' ? { slot: 'print-image-1' } : kind === 'code' ? { link: 'org-site' } : {};
+      const input = inputFor(REGIONS, 'letter', {
+        content: { ...base.content, fields: { about: leak } },
+        blocks: { details: [{ id: 'b', kind, ...extra }] as Block[] },
+      });
+      expect(normalise(JSON.stringify(layoutScene(input)))).not.toContain(normalise(secret));
+    },
+  );
 });

@@ -68,7 +68,6 @@ signInRoutes.post('/:token/sign-in', async (c) => {
     action: 'holder.sign_in_requested',
     targetType: 'pass',
     targetId: pass.id,
-    ipPrefix: prefix,
     detail: { state: pass.removedAt !== null ? 'removed' : pass.status },
   });
   ctx.waitUntil(

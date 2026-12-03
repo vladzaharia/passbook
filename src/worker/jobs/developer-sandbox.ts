@@ -31,6 +31,8 @@ const TABLES = {
   'platform.job.developer_sandbox.delete': ['orgs', 'api_keys', 'developer_sandboxes'],
 } as const;
 
+const DEVELOPER_SANDBOX_PURPOSES = Object.keys(TABLES);
+
 /**
  * The `system:` grants a request may trigger for developer sandboxes: making one (a person who proved a live
  * session, Turnstile and the rest in the request), closing one (its person or the daily sweep), ending its try
@@ -53,7 +55,11 @@ export function developerSandboxGrant(
   orgId?: string,
 ): Grant {
   const job: ServiceContext = {
-    ...createJobContext(ctx.env, 'developer-sandbox', { clock: ctx.clock, log: ctx.log }),
+    ...createJobContext(ctx.env, 'developer-sandbox', {
+      clock: ctx.clock,
+      log: ctx.log,
+      allowedPurposes: DEVELOPER_SANDBOX_PURPOSES,
+    }),
     ids: ctx.ids,
     requestId: ctx.requestId,
     waitUntil: ctx.waitUntil,

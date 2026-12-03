@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { makeOrg, makePass, makeTemplate, makeUser } from '../../../../test/helpers/index.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import type { Actor } from '../../platform/context.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
@@ -111,7 +112,7 @@ beforeEach(async () => {
   kit = await setupKit();
   await run(kit.env.DB, 'DELETE FROM registrations');
   await run(kit.env.DB, 'DELETE FROM devices');
-  await run(kit.env.DB, "DELETE FROM audit_log WHERE action = 'identity.apns_probe'");
+  await editAuditLog(kit.env.DB, "DELETE FROM audit_log WHERE action = 'identity.apns_probe'");
   await run(kit.env.DB, "DELETE FROM signing_identities WHERE id LIKE 'slot-%'");
   await run(kit.env.DB, "DELETE FROM credentials WHERE id LIKE 'cred-slot-%'");
   await run(

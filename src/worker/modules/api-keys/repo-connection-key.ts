@@ -1,7 +1,7 @@
 import { grant } from '../../platform/authority.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
-import { all } from '../../platform/db.ts';
+import { all, first } from '../../platform/db.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
@@ -90,3 +90,19 @@ export async function insertConnectionKey(
   g.add(grantedAudit(g, ctx, audit));
   await g.commit();
 }
+
+/** The connection's open key of one mode, whatever it is named; a key past its `retire_at` is not open. */
+export const boundConnectionKey = (
+  db: D1Database,
+  orgId: string,
+  connectionId: string,
+  mode: string,
+  now: number,
+) =>
+  first<ApiKeyRow>(
+    db,
+    `SELECT k.* FROM api_key_connections b JOIN api_keys k ON k.id = b.key_id
+     WHERE k.org_id = ? AND b.connection_id = ? AND k.mode = ? AND k.revoked_at IS NULL
+       AND (k.retire_at IS NULL OR k.retire_at > ?) ORDER BY b.created_at DESC LIMIT 1`,
+    [orgId, connectionId, mode, now],
+  );

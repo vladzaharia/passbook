@@ -2,15 +2,13 @@ import { Check } from 'lucide-react';
 import type { PresetOptionDto } from '@/shared/contracts/entitlement-admin.ts';
 import { parseEntitlementValue } from '@/shared/contracts/entitlements.ts';
 import {
-  CHANNEL_CHIP,
   COMPARE_ROWS,
-  CONNECTORS_ALL,
-  CONNECTORS_BASIC,
   type CompareRow,
   FOOTER_SAMPLE,
   PLAN_COPY,
   PLAN_PLACES,
 } from '@/shared/copy/plans.ts';
+import { optionLines, readOption } from '@/shared/entitlement-options.ts';
 import { planFacts } from '@/shared/plan-facts.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { formatCount, formatDateTime } from '@/web/lib/format.ts';
@@ -20,6 +18,12 @@ import { planIcon } from './plan-icons.ts';
 /** A cell: the text a reader sees and what a screen reader says when that is not the same. */
 function Cell({ row, plan }: { row: CompareRow; plan: PresetOptionDto }) {
   const value = parseEntitlementValue(row.key, plan.values[row.key]);
+  const on = (
+    <>
+      <Check aria-hidden className="size-4 text-success" />
+      <span className="sr-only">Included</span>
+    </>
+  );
   const off = (
     <>
       <span aria-hidden>{'—'}</span>
@@ -28,24 +32,16 @@ function Cell({ row, plan }: { row: CompareRow; plan: PresetOptionDto }) {
   );
   switch (row.kind) {
     case 'flag':
-      return value === 1 ? (
-        <>
-          <Check aria-hidden className="size-4 text-success" />
-          <span className="sr-only">Included</span>
-        </>
-      ) : (
-        off
-      );
+      return value === 1 ? on : off;
     case 'limit':
       if (value === null) return <>{PLAN_COPY.noLimit}</>;
       return typeof value === 'number' && value > 0 ? formatCount(value) : off;
-    case 'nfc': {
-      const level = planFacts(plan.values).nfc;
-      return level === 'off' ? off : CHANNEL_CHIP.nfc[level];
+    case 'option': {
+      const line = optionLines(row.key)?.find((l) => l.id === row.option);
+      const read = line ? readOption(line, value) : undefined;
+      if (!read || read.state === 'off') return off;
+      return read.state === 'limited' ? read.recipes.join(', ') : on;
     }
-    case 'connectors':
-      if (!Array.isArray(value) || value.length === 0) return off;
-      return <>{value.includes('*') ? CONNECTORS_ALL : CONNECTORS_BASIC}</>;
     case 'footer':
       return <>{FOOTER_SAMPLE[planFacts(plan.values).footer]}</>;
   }
@@ -165,7 +161,7 @@ export function PlanCompareSheet({
                     </th>
                   </tr>
                   {rows.map((r) => (
-                    <tr key={r.key}>
+                    <tr key={r.option ?? r.key}>
                       <th
                         scope="row"
                         className="sticky left-0 z-10 border-b border-border bg-surface-raised p-3 text-left font-normal text-fg"

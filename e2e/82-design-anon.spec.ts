@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { stubTurnstile } from './helpers/turnstile.ts';
+import { signInThroughCard } from './helpers/workbench.ts';
 
 /** Design signed out and its hand-off into a sandbox (Workbench v2 §1.9, §8.1 item 5). Needs `WALLET_E2E_PREVIEW=1`. */
 const VIEWS = [
@@ -41,24 +42,13 @@ test('the hand-off: edit, Save to my sandbox, sign in, sandbox made, template sa
 }) => {
   test.setTimeout(240_000);
   await stubTurnstile(page);
-  await page.route('**/auth/oidc/start*', async (route) => {
-    const response = await route.fetch({ maxRedirects: 0 });
-    const target = response.headers().location;
-    if (!target) return route.fulfill({ response });
-    const location = new URL(target);
-    location.searchParams.set('login_hint', 'e2e-designer');
-    return route.fulfill({
-      response,
-      headers: { ...response.headers(), location: location.toString() },
-    });
-  });
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/workbench/design');
   const field = page.locator('[role="tabpanel"] input[type="text"]').first();
   await field.fill('Casey River');
   await page.getByRole('button', { name: 'Save to my sandbox' }).first().click();
   await page.waitForURL((u) => u.pathname === '/login');
-  await page.locator('main').getByRole('link', { name: 'Sign in with Polaris ID' }).click();
+  await signInThroughCard(page, 'admin');
   // A first sign-in has no sandbox: it is made here, with its steps, and the save goes on.
   await page.getByRole('button', { name: 'Create sandbox' }).click();
   await page.waitForURL(/\/workbench\/o\/[^/]+\/design\/[^/?#]+/, { timeout: 120_000 });

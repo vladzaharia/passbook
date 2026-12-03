@@ -1,6 +1,6 @@
 import { RefreshCw } from 'lucide-react';
 import { type ReactNode, useEffect } from 'react';
-import { LOGIN_REASONS, type LoginReason } from '@/shared/copy/login-reasons.ts';
+import { LOGIN_REASONS, type LoginReason, SIGN_IN_CARD_COPY } from '@/shared/copy/login-reasons.ts';
 import { homeFor, safeNextPath } from '@/shared/next.ts';
 import { needsPocketId, operatorSpaceOf } from '@/shared/spaces.ts';
 import { errorMessage } from '../lib/errors.ts';
@@ -11,6 +11,10 @@ import { Wordmark } from '../ui/layout/wordmark.tsx';
 import { goTo } from './goto.ts';
 import { LoginCard } from './login-card.tsx';
 import { LoginScene, useLoginScene } from './login-scene.tsx';
+
+/** The signed-in operator gate's link: the server picks the session's own provider. */
+const continueHref = (next: string | null) =>
+  next ? `/auth/sign-in/continue?next=${encodeURIComponent(next)}` : '/auth/sign-in/continue';
 
 // Read once per page load (a remount while the session loads still waves); cleared after mount.
 let bye: boolean | undefined;
@@ -24,9 +28,12 @@ let byeNext: string | null | undefined;
 export function LoginPage({
   next: rawNext,
   reason,
+  use,
 }: {
   next?: string | undefined;
   reason?: LoginReason | undefined;
+  /** `email`: skip discovery and request the magic link directly. */
+  use?: 'email' | undefined;
 }) {
   const { session, isPending, isError, error: loadError, refetch } = useSession();
   bye ??= signedOutJustNow();
@@ -57,7 +64,7 @@ export function LoginPage({
       : null;
   let front: ReactNode;
   let failed = false;
-  let methods: { oidc: boolean; magic: boolean; siteKey: string } | null = null;
+  let methods: { siteKey: string } | null = null;
   if (isPending || roles) {
     front = undefined;
   } else if (isError || !session) {
@@ -83,17 +90,23 @@ export function LoginPage({
       </div>
     );
   } else if (emailAtOperator) {
-    methods = { oidc: true, magic: false, siteKey: '' };
+    // Signed in by email link: no address to ask for, one way on.
+    front = (
+      <div className="flex flex-1 flex-col justify-center gap-6">
+        {loginNotice ? <Callout>{loginNotice}</Callout> : null}
+        <Button asChild className="w-full">
+          <a href={continueHref(next)}>
+            {SIGN_IN_CARD_COPY.continueWith(SIGN_IN_CARD_COPY.polaris)}
+          </a>
+        </Button>
+      </div>
+    );
   } else if (!session.authenticated) {
     if (!session.oidcEnabled && !session.magicLinkEnabled) {
       failed = true;
       front = <p className="text-sm text-fg-muted">Sign-in is unavailable.</p>;
     } else {
-      methods = {
-        oidc: session.oidcEnabled,
-        magic: session.magicLinkEnabled,
-        siteKey: session.turnstileSiteKey,
-      };
+      methods = { siteKey: session.turnstileSiteKey };
     }
   }
 
@@ -109,7 +122,7 @@ export function LoginPage({
         <LoginCard
           next={next}
           notice={loginNotice}
-          operator={operator !== null}
+          direct={use === 'email'}
           methods={methods}
           front={front}
           scene={sceneActions}

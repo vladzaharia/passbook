@@ -221,7 +221,7 @@ describe('live scanner runtime configuration', () => {
     };
     const native = {
       ...managedSession.devices[0]!.capabilities!.native!,
-      layout: { posture: 'unfolded' as const, division: null },
+      layout: { posture: 'unfolded' as const, division: { x: 420, y: 0, width: 24, height: 800 } },
     };
     await setNativeCapabilities(native);
     const api = { stats: vi.fn().mockResolvedValue(fixtureCounts()) } as unknown as ScanApi;

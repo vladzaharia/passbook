@@ -1,5 +1,6 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type LatestCheck, latestChecks } from '../wallet-providers/repo-credential-checks.ts';
+import { hasKeyRotator } from '../wallet-providers/sa-key-access.ts';
 import { type Draft, type State, worst } from './checks.ts';
 
 const DAY = 86_400_000;
@@ -62,6 +63,9 @@ export async function checkWalletCredentials(ctx: ServiceContext): Promise<Draft
       unchecked: count('configured'),
     },
   };
+  const ownKeyRotation =
+    !hasKeyRotator(ctx.env) &&
+    rows.some((r) => r.c.provider === 'google' && r.c.scope === 'platform');
   return [
     summary,
     ...bad.slice(0, 20).map(
@@ -74,5 +78,16 @@ export async function checkWalletCredentials(ctx: ServiceContext): Promise<Draft
         data: { orgId: c.org_id, provider: c.provider, mode: c.mode, scope: c.scope },
       }),
     ),
+    ...(ownKeyRotation
+      ? [
+          {
+            id: 'wallet-key-rotation',
+            kind: 'build',
+            label: 'Google key rotation',
+            state: 'degraded',
+            detail: "Rotation uses the Wallet service account's own key.",
+          } satisfies Draft,
+        ]
+      : []),
   ];
 }

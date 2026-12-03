@@ -142,12 +142,18 @@ describe('POST /p/:token/sign-in', () => {
       .getSetCookie()
       .map((c) => c.split(';')[0])
       .join('; ');
-    const rows = await all<{ action: string; detail: string | null; target_id: string }>(
+    const rows = await all<{
+      action: string;
+      detail: string | null;
+      target_id: string;
+      ip_prefix: string | null;
+    }>(
       kit.env.DB,
-      `SELECT action, detail, target_id FROM audit_log WHERE action = 'holder.sign_in_requested' AND target_id = ?`,
+      `SELECT action, detail, target_id, ip_prefix FROM audit_log WHERE action = 'holder.sign_in_requested' AND target_id = ?`,
       [pass.id],
     );
     expect(rows).toHaveLength(1);
+    expect(rows[0]?.ip_prefix).toBeNull();
     expect(JSON.stringify(rows)).not.toContain(HOLDER);
     expect(JSON.stringify(rows)).not.toContain(token);
 

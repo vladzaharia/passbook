@@ -1,0 +1,90 @@
+{
+  "id": "baseline-membership",
+  "regions": {
+    "lead": [
+      {
+        "id": "holder",
+        "kind": "field",
+        "label": "Name",
+        "text": "{{holder.name}}",
+        "keep": true
+      },
+      {
+        "id": "tier",
+        "kind": "field",
+        "label": "Tier",
+        "text": "{{pass.type}}"
+      },
+      {
+        "id": "valid",
+        "kind": "field",
+        "label": "Valid until",
+        "text": "{{pass.validUntil|date}}",
+        "keep": true
+      }
+    ],
+    "details": [
+      {
+        "id": "number",
+        "kind": "field",
+        "label": "No.",
+        "text": "{{fields.number}}"
+      },
+      {
+        "id": "plate",
+        "kind": "field",
+        "label": "Plate",
+        "text": "{{fields.plate}}"
+      },
+      {
+        "id": "zone",
+        "kind": "field",
+        "label": "Zone",
+        "text": "{{fields.zone}}"
+      },
+      {
+        "id": "fields",
+        "kind": "columns",
+        "source": "fields"
+      }
+    ],
+    "info": [
+      {
+        "id": "help",
+        "kind": "list",
+        "title": "Help",
+        "role": "help"
+      },
+      {
+        "id": "contact",
+        "kind": "note",
+        "title": "Questions",
+        "text": "{{fields.contact}}"
+      }
+    ],
+    "foot": [
+      {
+        "id": "terms",
+        "kind": "terms"
+      }
+    ],
+    "cutout": [
+      {
+        "id": "cut-logo",
+        "kind": "logo"
+      },
+      {
+        "id": "cut-holder",
+        "kind": "field",
+        "label": "Name",
+        "text": "{{holder.name}}"
+      },
+      {
+        "id": "cut-valid",
+        "kind": "field",
+        "label": "Valid until",
+        "text": "{{pass.validUntil|date}}"
+      }
+    ]
+  }
+}
