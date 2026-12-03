@@ -129333,6 +129333,12 @@
           }
         },
         "operationId": "me.getMeApprovalsById",
+        "x-sdk": {
+          "resource": "me.approvals",
+          "method": "retrieve",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
         "security": [
           {
             "session": []
