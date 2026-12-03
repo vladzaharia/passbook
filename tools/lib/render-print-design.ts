@@ -38,7 +38,18 @@ export function parseArgs(argv: readonly string[]): RenderArgs {
       throw new Error(`bad argument "${flag}"\n${USAGE}`);
     given.set(flag.slice(2), value);
   }
-  const known = ['design', 'size', 'faces', 'ink', 'content', 'accent', 'holder', 'type', 'photo', 'out'];
+  const known = [
+    'design',
+    'size',
+    'faces',
+    'ink',
+    'content',
+    'accent',
+    'holder',
+    'type',
+    'photo',
+    'out',
+  ];
   for (const k of given.keys())
     if (!known.includes(k)) throw new Error(`unknown flag --${k}\n${USAGE}`);
   const design = given.get('design');
