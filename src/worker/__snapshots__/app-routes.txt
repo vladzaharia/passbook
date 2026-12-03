@@ -2552,6 +2552,11 @@ PATCH /api/v1/scanning-sessions/:id/devices/:deviceId
 PATCH /api/v1/scanning-sessions/:id/devices/:deviceId
 PATCH /api/v1/scanning-sessions/:id/devices/:deviceId
 PATCH /api/v1/scanning-sessions/:id/devices/:deviceId
+POST /api/v1/scanning-sessions/:id/devices/:deviceId/type
+POST /api/v1/scanning-sessions/:id/devices/:deviceId/type
+POST /api/v1/scanning-sessions/:id/devices/:deviceId/type
+POST /api/v1/scanning-sessions/:id/devices/:deviceId/type
+POST /api/v1/scanning-sessions/:id/devices/:deviceId/type
 ALL /api/v1/scanning-sessions/:id/devices
 POST /api/v1/scanning-sessions/:id/devices
 POST /api/v1/scanning-sessions/:id/devices

@@ -2711,6 +2711,15 @@ func (r *ScanningSessionsDevicesResource) Resume(ctx context.Context, id string,
 	return &out, nil
 }
 
+// SetType Switch a device to another type `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type`
+func (r *ScanningSessionsDevicesResource) SetType(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesSetTypeBody, opts ...RequestOption) (*ScanningSessionsDevicesSetTypeResult, error) {
+	var out ScanningSessionsDevicesSetTypeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/type", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Update Configure one device `PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}`
 func (r *ScanningSessionsDevicesResource) Update(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesUpdateBody, opts ...RequestOption) (*ScanningSessionsDevicesUpdateResult, error) {
 	var out ScanningSessionsDevicesUpdateResult

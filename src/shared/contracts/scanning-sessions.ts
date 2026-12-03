@@ -30,6 +30,7 @@ import {
 } from './scan-device.ts';
 import { AppliedTypeSchema, DeviceTypeFieldsSchema } from './scan-device-type.ts';
 import { AdmitsSchema, DeviceRoleSchema } from './scanners.ts';
+import { ScanDeviceOverridesWriteSchema } from './scanning-device-overrides-write.ts';
 
 export {
   CreatableDeviceRoleSchema,
@@ -56,6 +57,7 @@ export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   showPhoto: true,
   monitorAudience: true,
   appearance: true,
+  display: true,
 })
   .extend({ follows: z.array(IdSchema).min(1).max(SESSION_DEVICE_CAP).optional() }) // absent: all
   .partial()
@@ -284,7 +286,7 @@ export const CreateScanningDeviceSchema = z
     /** A Staff device only. Absent: `auto`. */
     input: ScanInputPinSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
-    overrides: ScanDeviceOverridesSchema.default({}),
+    overrides: ScanDeviceOverridesWriteSchema.default({}),
   })
   .refine(staffOnly, STAFF_ONLY)
   .refine(staffDeviceFieldsValid, PERSONAL);
@@ -296,7 +298,7 @@ export const UpdateScanningDeviceSchema = z
     /** A Staff device only. Absent: unchanged. */
     input: ScanInputPinSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
-    overrides: ScanDeviceOverridesSchema.optional(),
+    overrides: ScanDeviceOverridesWriteSchema.optional(),
     revision: TimestampSchema.optional(),
   })
   // The full rule needs the stored row: the server checks the merged device.
