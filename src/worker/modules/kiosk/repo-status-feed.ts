@@ -1,5 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import { all, run } from '../../platform/db.ts';
+import { all } from '../../platform/db.ts';
 
 export type StatusMark = 'offline_at' | 'network_refused_at' | 'locked_at';
 
