@@ -2,6 +2,7 @@
 import type { z } from 'zod';
 import { PRINT_DESIGNS } from '../../generated/print-designs.ts';
 import { passFieldKeys } from '../print/blocks/bind.ts';
+import type { PaletteSource } from '../print/palette.ts';
 import type { PrintNeed } from '../print/roles.ts';
 import type { PrintDesign } from '../print/schema.ts';
 import type { Expr, PassJson, TemplateManifest, ValidationIssue } from '../types.ts';
@@ -9,7 +10,7 @@ import { styleOf } from '../wallets/view-fields.ts';
 import { checkExpr, exprReferences, recodingFilter } from './expr.ts';
 import { designIssues } from './paper-design-issues.ts';
 import { MAX_PAPER_BYTES, parseExtras } from './paper-extras.ts';
-import { paperInk } from './paper-ink.ts';
+import { paperColors, paperInk } from './paper-ink.ts';
 import { kindOf } from './paper-kinds.ts';
 import { MAX_PAPER_FIELDS, PAPER_KINDS, PaperManifestSchema } from './paper-schema.ts';
 import {
@@ -230,6 +231,16 @@ export function paperManifestIssues(
     ...(options.has ? { has: options.has } : {}),
     ...(options.images ? { images: options.images } : {}),
     ...(options.orgSite === undefined ? {} : { orgSite: options.orgSite }),
+    ...(options.passJson
+      ? {
+          colours: {
+            pass: paperColors(options.passJson as PassJson),
+            ...(paper.palette && typeof paper.palette === 'object'
+              ? { custom: paper.palette as PaletteSource['custom'] }
+              : {}),
+          },
+        }
+      : {}),
     error,
     warn,
     checkExprAt,

@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import sharp from 'sharp';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader';
 import { DOT_MM, doorDots, QR_QUIET } from '../../passkit/print/check-types.ts';
 import {
@@ -20,6 +20,13 @@ import { codeShapes, readPdf } from '../../worker/modules/prints/pdf-read.ts';
 import { renderScene } from '../../worker/modules/prints/pdf-scene.ts';
 import { type Drawn, issues, type Setup, sceneOf, WORST_CODE } from './code-ground-fixtures.ts';
 import { SceneSvg } from './scene-svg.tsx';
+
+// The decode matrix draws `none`: it stands in for the SMART-21 proof (the rule's own fallback is
+// tested in code-ground-rules.test.ts, unmocked).
+vi.mock('../../passkit/print/ground-rule.ts', async (orig) => ({
+  ...(await orig<typeof import('../../passkit/print/ground-rule.ts')>()),
+  GROUND_NONE_PROVEN: true,
+}));
 
 const require = createRequire(import.meta.url);
 const assets = {
@@ -136,6 +143,21 @@ const looks = (dots: number) =>
     ],
   ] as const;
 
+/** White rects the size of the code's tile (or its symbol): a plate drawn by any means. */
+function whitePlates(scene: Scene<Drawn>, cs: { x: number; y: number; w: number; module: number }) {
+  const q = QR_QUIET * cs.module;
+  const sizes = [cs.w, cs.w + 2 * q];
+  const flat = (items: SceneItem[]): SceneItem[] =>
+    items.flatMap((i) => (i.type === 'clip' || i.type === 'group' ? flat(i.items) : [i]));
+  return flat(scene.pages[0]?.items ?? []).filter(
+    (i) =>
+      i.type === 'rect' &&
+      typeof i.fill === 'string' &&
+      i.fill.toLowerCase() === '#ffffff' &&
+      sizes.some((w) => Math.abs(i.w - w) < DOT_MM && Math.abs(i.h - w) < DOT_MM),
+  );
+}
+
 describe.each(['none', 'well', 'plate'] as const)(
   'a code with ground %s over a line field',
   (ground) => {
@@ -184,10 +206,15 @@ describe.each(['none', 'well', 'plate'] as const)(
               expect(box).toBeDefined();
               expect((box?.w ?? 0) * mm).toBeGreaterThanOrEqual(cs.w - DOT_MM);
             } else if (box) {
-              // Whatever rect precedes the block is not a white box of the symbol's own size.
+              // Whatever rect precedes the block is not a white plate the size of the tile.
+              const q = QR_QUIET * cs.module;
               const [bx, bw] = [box.x * mm, box.w * mm];
+              expect(
+                Math.abs(bx - (cs.x - q)) < DOT_MM && Math.abs(bw - (cs.w + 2 * q)) < DOT_MM,
+              ).toBe(false);
               expect(Math.abs(bx - cs.x) < DOT_MM && Math.abs(bw - cs.w) < DOT_MM).toBe(false);
             }
+            if (ground !== 'plate') expect(whitePlates(scene, cs)).toEqual([]);
             const d = polys
               .map(
                 (poly) =>
@@ -212,7 +239,41 @@ describe('the plate and the mono cut-out', () => {
     const items = sceneOf(half, 'colour', DEMO_PRINT_CODE).pages[0]?.items ?? [];
     const code = items.find((i) => i.type === 'code');
     expect(code).not.toHaveProperty('clear');
-    expect(items.some((i) => i.type === 'rect' && i.fill === '#ffffff')).toBe(true);
+    const cs = code as { x: number; y: number; w: number; module: number };
+    const tile = { x: cs.x - QR_QUIET * cs.module, w: cs.w + 2 * QR_QUIET * cs.module };
+    const plate = items.find(
+      (i) => i.type === 'rect' && i.fill === '#ffffff' && Math.abs(i.w - tile.w) < DOT_MM,
+    );
+    expect(plate).toMatchObject({ x: expect.closeTo(tile.x, 3), h: expect.closeTo(tile.w, 3) });
+  });
+
+  it('cuts the Test watermark around a well or none tile, and not around a plate', () => {
+    const run = (ground: Setup['ground']) => {
+      const items =
+        sceneOf({ ...half, ground, mode: 'test' }, 'colour', DEMO_PRINT_CODE).pages[0]?.items ?? [];
+      const code = items.find((i) => i.type === 'code') as {
+        x: number;
+        y: number;
+        w: number;
+        module: number;
+      };
+      const q = QR_QUIET * code.module;
+      const tile = { x: code.x - q, y: code.y - q, w: code.w + 2 * q, h: code.w + 2 * q };
+      const isMark = (x: SceneItem) =>
+        x.type === 'group' && x.items.some((y) => y.type === 'text' && y.outline);
+      const marks = items.filter((i) => i.type === 'clip' && i.items.some(isMark));
+      return marks.filter(
+        (m) =>
+          m.type === 'clip' &&
+          m.x < tile.x + tile.w - 1e-6 &&
+          tile.x < m.x + m.w - 1e-6 &&
+          m.y < tile.y + tile.h - 1e-6 &&
+          tile.y < m.y + m.h - 1e-6,
+      );
+    };
+    expect(run('plate').length).toBeGreaterThan(0);
+    expect(run('well')).toEqual([]);
+    expect(run('none')).toEqual([]);
   });
 
   it('draws no mono pattern inside the tile, and keeps it outside', () => {

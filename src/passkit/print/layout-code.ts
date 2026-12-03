@@ -66,8 +66,8 @@ export function codeGeometry(ctx: FaceCtx, p: Placed, modules: number): CodeGeom
  * Falls back to the plate, and says why, when the shared ground rule finds a problem on the
  * laid-out face (custom colours, hidden cover, Code 128 included).
  */
-export function groundTile(ctx: FaceCtx): Rect | undefined {
-  for (const p of ctx.slots.values()) {
+export function groundTile(ctx: FaceCtx, only?: Placed): Rect | undefined {
+  for (const p of only ? [only] : ctx.slots.values()) {
     const s = p.slot;
     if (s.type !== 'code' || !s.ground || s.ground === 'plate') continue;
     if (guard(ctx.input.code.value, ctx.input.credentials, 'code') === undefined) return undefined;
@@ -94,7 +94,7 @@ export const drawCode: Draw = (ctx, p) => {
   }
   const { drawing, modules } = ctx.input.code.draw(s.symbology);
   const g = codeGeometry(ctx, p, modules);
-  if (groundTile(ctx))
+  if (groundTile(ctx, p))
     return {
       items: [],
       h: p.rect.h,

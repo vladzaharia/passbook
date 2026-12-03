@@ -2,6 +2,7 @@
 
 import { checkDesign } from '../print/check.ts';
 import { facesOf, frameFor, hasFrame } from '../print/frames.ts';
+import { derivePalette, type PaletteSource } from '../print/palette.ts';
 import { defaultDesign, printContext, resolveId } from '../print/registry.ts';
 import type { PrintNeed } from '../print/roles.ts';
 import { roleKind } from '../print/roles.ts';
@@ -33,6 +34,8 @@ export interface DesignCheck {
   has?: readonly PrintNeed[];
   /** Image slots the template ships; absent skips the art check. */
   images?: readonly string[];
+  /** The org's resolved print colours; absent skips the colour half of the ground check. */
+  colours?: PaletteSource;
   /** The org's site: undefined when no org is known (skips the check), null when it has none. */
   orgSite?: string | null;
   error: Report;
@@ -118,8 +121,13 @@ export function designIssues(c: DesignCheck): void {
 
   const slots = design ? slotsOf(design) : undefined;
   const grounded = design !== undefined && hasGround(design);
+  const resolved = design && c.colours ? derivePalette(design, c.colours) : undefined;
   if (design && grounded)
-    for (const i of checkDesign(design, { ...printContext(), registered: true }))
+    for (const i of checkDesign(design, {
+      ...printContext(),
+      registered: true,
+      ...(resolved ? { palette: resolved } : {}),
+    }))
       if (i.code === 'PRINT_CODE_GROUND')
         error('PAPER_GROUND', 'The design cannot draw its code ground.', 'paper.design', {
           name: i.detail,
