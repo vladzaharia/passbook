@@ -10107,13 +10107,13 @@ class PassDetail(_Model):
     personalization: _Dict[str, _Any]
     fieldSources: _Dict[str, _Literal["manual", "connection", "import"] | str]
     passJson: _Dict[str, _Any]
-    assetBaseUrl: str
+    assetBaseUrl: str | None
     assetNames: _List[str]
     stamps: _Dict[str, _Any] | None = None
     term: _Dict[str, _Any] | None = None
     blockedUsers: _List[PassDetailBlockedUsersItem]
-    downloadUrl: str
-    publicUrl: str
+    downloadUrl: str | None
+    publicUrl: str | None
     testPreview: bool | None = None
     channels: PassDetailChannels | None = None
     registrations: int

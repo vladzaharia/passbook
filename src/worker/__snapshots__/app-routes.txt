@@ -1243,6 +1243,7 @@ POST /api/v1/passes/:id/refresh
 POST /api/v1/passes/:id/refresh
 POST /api/v1/passes/:id/rotate-link
 POST /api/v1/passes/:id/rotate-link
+POST /api/v1/passes/:id/rotate-link
 GET /api/v1/passes/:id/versions/:version
 GET /api/v1/passes/:id/versions/:version
 GET /api/v1/passes/:id/diff
@@ -1255,6 +1256,7 @@ PATCH /api/v1/passes/:id
 PATCH /api/v1/passes/:id
 PATCH /api/v1/passes/:id
 PATCH /api/v1/passes/:id
+POST /api/v1/passes/:id/resend-email
 POST /api/v1/passes/:id/new-code
 POST /api/v1/passes/:id/new-code
 POST /api/v1/passes/:id/resend-email
@@ -2934,6 +2936,8 @@ ALL /p/:token/wallet/:provider
 ALL /p/wallet/samsung/:offer
 GET /p/:token/wallet/:provider
 GET /p/:token/wallet/:provider
+POST /p/:token/wallet/:provider
+POST /p/:token/wallet/:provider
 GET /p/wallet/samsung/:offer
 GET /p/wallet/samsung/:offer
 ALL /w/i/*
@@ -2986,6 +2990,8 @@ GET /p/:token/barcode
 GET /p/:token/barcode
 GET /p/:token/pass.pkpass
 GET /p/:token/pass.pkpass
+POST /p/:token/pass.pkpass
+POST /p/:token/pass.pkpass
 GET /p/:token/assets/:name
 GET /p/:token/assets/:name
 ALL /preview/*

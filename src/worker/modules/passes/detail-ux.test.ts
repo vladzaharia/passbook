@@ -389,7 +389,7 @@ describe('tenant identity', () => {
     expect(branded.passJson.backgroundColor).toBe('rgb(10, 20, 30)');
     expect(branded.warnings.map((w) => w.code)).not.toContain('PLATFORM_BRANDING');
 
-    const res = await app.request(new URL(branded.downloadUrl).pathname, {}, kit.env);
+    const res = await app.request(new URL(branded.downloadUrl ?? '').pathname, {}, kit.env);
     expect(res.headers.get('content-disposition')).toBe(
       `attachment; filename="${kit.org.slug}-maya-chen.pkpass"`,
     );
@@ -411,6 +411,6 @@ describe('download link and the Apple channel', () => {
     const off = await detail(pass.id);
     expect(off.channels?.apple.on).toBe(false);
     expect(off.testPreview).toBe(false);
-    await expectProblem(await app.request(off.downloadUrl, {}, kit.env), 404, 'CHANNEL_OFF');
+    await expectProblem(await app.request(off.downloadUrl ?? '', {}, kit.env), 404, 'CHANNEL_OFF');
   });
 });

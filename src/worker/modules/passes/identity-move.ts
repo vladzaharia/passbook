@@ -11,7 +11,6 @@ import { requireApprovedRelease } from '../templates/releases.ts';
 import { createPassRow, stableStringify } from './create.ts';
 import { scheduleRequiredIssuanceDelivery } from './create-delivery.ts';
 import { depsOf } from './deps.ts';
-import { linksOf } from './detail.ts';
 import { carryEdits, messageKey, without } from './identity-move-carry.ts';
 import {
   ASK_AGAIN_MS,
@@ -23,6 +22,7 @@ import { fingerprintOf, recarryState } from './identity-move-recarry.ts';
 import { moveVoidCommit } from './identity-move-repoint.ts';
 import { gone, revokeReplacement, SYSTEM } from './identity-move-revoke.ts';
 import { carryState, stageFiles } from './identity-move-state.ts';
+import { passLinks } from './pass-links.ts';
 import { publishPass } from './publish.ts';
 import {
   DAY_MS,
@@ -305,7 +305,9 @@ export async function remindDue(ctx: ServiceContext, row: MoveRow): Promise<'sen
   if (!made.holderEmail) return 'skipped';
   try {
     const org = await getOrg(db, row.org_id);
-    const url = (await linksOf(ctx, made)).publicUrl;
+    const url = (await passLinks(ctx, made, 'view'))?.publicUrl;
+    // A linked badge pass's link goes out only in the admin's resend.
+    if (!url) return 'skipped';
     const mail = notice(
       baseUrl(ctx.env),
       COPY.reminderSubject,
