@@ -125,7 +125,6 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'PUT /api/v1/scan/push',
   'DELETE /api/v1/scan/push',
   'POST /api/v1/scan/resolve',
-  'POST /api/v1/scan/role',
   'GET /api/v1/scan/roll-call',
   'POST /api/v1/scan/roll-call',
   'GET /api/v1/scan/roll-call/:id',

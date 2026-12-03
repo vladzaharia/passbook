@@ -6720,15 +6720,6 @@
       ]
     },
     {
-      "code": "ROLE_NOT_ALLOWED",
-      "statuses": [
-        403
-      ],
-      "modules": [
-        "scan"
-      ]
-    },
-    {
       "code": "ROLL_CALL_ENDED",
       "statuses": [
         409
@@ -9268,15 +9259,6 @@
       "modules": [
         "nfc",
         "webhooks"
-      ]
-    },
-    {
-      "code": "UNLOCK_REQUIRED",
-      "statuses": [
-        403
-      ],
-      "modules": [
-        "scan"
       ]
     },
     {

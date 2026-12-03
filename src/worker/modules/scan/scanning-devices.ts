@@ -297,7 +297,7 @@ export async function joinAdminScanningSession(
         {
           name: `${(user?.name ?? 'Administrator').slice(0, 31)} · ${suffix}`,
           deviceRole: 'scan',
-          surface: 'auto',
+          surface: 'phone',
           overrides: {},
         },
         origin,

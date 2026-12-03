@@ -279,8 +279,8 @@ export const CreateScanningDeviceSchema = z
     name: PlainLineSchema(40).optional(),
     /** Absent: a Staff device. */
     deviceRole: CreatableDeviceRoleSchema.default('scan'),
-    /** A Staff device only. Absent: `auto`. */
-    surface: ScanSurfaceChoiceSchema.optional(),
+    /** A Staff device only. Absent: Handheld. A write never takes `auto`; reads still can. */
+    surface: ScanSurfaceSchema.optional(),
     /** A Staff device only. Absent: `auto`. */
     input: ScanInputPinSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
@@ -292,7 +292,7 @@ export const CreateScanningDeviceSchema = z
 export const UpdateScanningDeviceSchema = z
   .strictObject({
     name: PlainLineSchema(40).optional(),
-    surface: ScanSurfaceChoiceSchema.optional(),
+    surface: ScanSurfaceSchema.optional(),
     /** A Staff device only. Absent: unchanged. */
     input: ScanInputPinSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,

@@ -2155,7 +2155,6 @@ ALL /api/v1/scan/passes/:passId/photo
 ALL /api/v1/scan/session
 ALL /api/v1/scan/branding/logo
 ALL /api/v1/scan/device
-ALL /api/v1/scan/role
 ALL /api/v1/scan/session/open-now
 ALL /api/v1/scan/staff
 ALL /api/v1/scan/staff/pin
@@ -2228,9 +2227,6 @@ ALL /api/v1/scan/sign-out
 POST /api/v1/scan/sign-out
 POST /api/v1/scan/sign-out
 POST /api/v1/scan/sign-out
-POST /api/v1/scan/role
-POST /api/v1/scan/role
-POST /api/v1/scan/role
 PUT /api/v1/scan/draft
 PUT /api/v1/scan/draft
 PUT /api/v1/scan/draft

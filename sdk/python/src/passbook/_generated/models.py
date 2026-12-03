@@ -20794,7 +20794,7 @@ class ScanSetupAnswer2SessionsItem(_Model):
 class ScanSetupAnswer2SessionsItemDevicesItem(_Model):
     ref: str
     name: str
-    surface: _Literal["auto", "phone", "operator"] | str | None = None
+    surface: _Literal["phone", "operator"] | str | None = None
     overrides: ScanSetupAnswer2SessionsItemDevicesItemOverrides
     role: _Literal["scan", "customer", "monitor"] | str
 
@@ -22233,7 +22233,7 @@ class ScanningSessionsDevicesClearPinLockResponse(_Model):
 class ScanningSessionsDevicesCreateParams(_Model):
     name: str | None = None
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str | None = None
-    surface: _Literal["auto", "phone", "operator"] | str | None = None
+    surface: _Literal["phone", "operator"] | str | None = None
     input: _Literal["auto", "touch", "keys"] | str | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
@@ -22331,7 +22331,7 @@ class ScanningSessionsDevicesResumeResponse(_Model):
 
 class ScanningSessionsDevicesUpdateParams(_Model):
     name: str | None = None
-    surface: _Literal["auto", "phone", "operator"] | str | None = None
+    surface: _Literal["phone", "operator"] | str | None = None
     input: _Literal["auto", "touch", "keys"] | str | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
@@ -22469,7 +22469,7 @@ class ScanningSessionsSetupParamsDoorsItemAdmits2(_Model):
 
 class ScanningSessionsSetupParamsDoorsItemDevicesItem(_Model):
     name: str | None = None
-    layout: _Literal["auto", "phone", "operator", "customer"] | str | None = None
+    layout: _Literal["phone", "operator", "customer"] | str | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
     reader: _Literal["camera", "barcode"] | str | None = None
 
