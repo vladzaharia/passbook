@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import { all } from '../../platform/db.ts';
@@ -162,17 +162,14 @@ describe('sign-in mail', () => {
     const to = addr();
     await suppress('org', to);
     await suppress('platform', to);
-    const sent: string[] = [];
-    await issueMagicLink(
-      kit.ctx,
-      { email: to, purpose: 'sign_in' } as Parameters<typeof issueMagicLink>[1],
-      {
-        send: async (m) => {
-          sent.push(m.to);
-          return { messageId: 'x' };
-        },
-      },
-    );
-    expect(sent).toEqual([to]);
+    // The production default mailer, unwrapped: auth mail never passes the suppression check.
+    const send = vi.spyOn(kit.env.EMAIL, 'send').mockResolvedValue({ messageId: 'x' });
+    await issueMagicLink(kit.ctx, {
+      email: to,
+      purpose: 'sign_in',
+    } as Parameters<typeof issueMagicLink>[1]);
+    expect(send).toHaveBeenCalledTimes(1);
+    expect(send.mock.calls[0]?.[0]).toMatchObject({ to });
+    send.mockRestore();
   });
 });

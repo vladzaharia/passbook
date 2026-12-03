@@ -208,7 +208,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     ...(intent.notice ? { notice: holderNoticeCopy(intent.notice) } : {}),
     buddyBase: orgSettings['email.buddy'] ? base : null,
     brand: emailBrandOf(ctx.env, brand),
-    unsubscribeUrl: unsubscribe.url,
+    unsubscribeUrl: pass.mode === 'test' ? null : unsubscribe.url,
   });
   if (pass.mode === 'test') {
     if (!(await stillCurrent())) return;
@@ -292,12 +292,12 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
       ...(replyTo ? { replyTo } : {}),
       ...(attachments ? { attachments } : {}),
     }));
-    if (suppressed) {
-      await finishOutbox(db, row.id, lease, 'cancelled', ctx.clock.now(), SUPPRESSED_CODE);
-      return;
-    }
   } catch {
     await uncertainEmail(ctx, claimed, target);
+    return;
+  }
+  if (suppressed) {
+    await finishOutbox(db, row.id, lease, 'cancelled', ctx.clock.now(), SUPPRESSED_CODE);
     return;
   }
   await finishSent(ctx, row, lease, messageId);
