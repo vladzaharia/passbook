@@ -9,8 +9,8 @@ import { bump } from '../../platform/counters.ts';
 import { RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
+import { actorOfAuth } from '../operations/start-org.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
-import type { Actor } from '../passes/service.ts';
 import { settleWalletClaim } from './instance.ts';
 import type { WalletMode } from './instance-types.ts';
 import { WalletProviderDisabledError, walletProviderDisabledReason } from './provider-policy.ts';
@@ -94,7 +94,6 @@ export async function recheckUncertain(
   auth: AuthContext,
   orgId: string,
   provider: WalletProvider,
-  actor: Actor,
 ): Promise<WalletRecheckResult> {
   await tenantAuthorityOf(ctx, auth, orgId, 'passes:operate');
   const mode = modeOf(auth);
@@ -113,6 +112,7 @@ export async function recheckUncertain(
     limit: RECHECK_LIMIT,
   });
   // The audit row lands before the work is queued, so an accepted recheck never goes unrecorded.
+  const actor = actorOfAuth(auth);
   await recordAudit(ctx, {
     orgId,
     actorType: actor.type,

@@ -7,7 +7,7 @@ import {
 } from '../../../shared/contracts/wallet-health.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { actorFor, authOf } from '../passes/http.ts';
+import { authOf } from '../passes/http.ts';
 import { listWalletHealth, recheckUncertain } from './health.ts';
 
 /** Mount at /api/v1/orgs, ahead of the session-only org routes. A key needs `wallet:read` to read and `passes:write` to recheck. */
@@ -53,7 +53,7 @@ register(
   async (c) => {
     const { orgId, provider } = c.req.valid('param');
     const ctx = serviceContext(c);
-    const result = await recheckUncertain(ctx, authOf(c), orgId, provider, actorFor(c));
+    const result = await recheckUncertain(ctx, authOf(c), orgId, provider);
     return c.json(result, 202);
   },
 );

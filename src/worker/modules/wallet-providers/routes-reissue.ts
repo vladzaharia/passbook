@@ -4,10 +4,8 @@ import {
 } from '../../../shared/contracts/wallet-provider-actions.ts';
 import { modeOf } from '../../platform/auth.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
-import { recordAudit } from '../audit/service.ts';
 import { actorOfAuth } from '../operations/start-org.ts';
 import {
-  actorFor,
   assertOrg,
   authOf,
   orgIdOf,
@@ -50,21 +48,10 @@ register(
     // A dark provider has no copies: say so, instead of an answer of zero.
     assertWalletProviderEnabled(body.provider, mode);
     await limitReissues(ctx, auth.kind === 'api_key' ? auth.keyId : null, orgId);
-    const actor = actorFor(c);
-    // The intent is recorded before the work is queued, so a started reissue never goes unrecorded.
-    await recordAudit(ctx, {
-      orgId,
-      actorType: actor.type,
-      actorId: actor.id,
-      action: 'wallet.reissue',
-      targetType: 'org',
-      targetId: orgId,
-      detail: { provider: body.provider, templateId: body.templateId ?? null },
-    });
     const started = await startWalletReissue(
       ctx,
       { orgId, mode, provider: body.provider, templateId: body.templateId },
-      { actor: actorOfAuth(auth) },
+      { actor: actorOfAuth(auth), audit: true },
     );
     return c.json(started, 202);
   },

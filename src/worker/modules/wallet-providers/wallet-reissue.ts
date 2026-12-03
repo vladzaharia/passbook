@@ -2,6 +2,7 @@ import { QUEUE_QUERY_BUDGET } from '../../jobs/query-budget.ts';
 import type { JobOf } from '../../jobs/types.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { recordAudit } from '../audit/service.ts';
 import { progressOf } from '../operations/progress.ts';
 import { tryStartOrgOperation } from '../operations/start-org.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
@@ -47,9 +48,21 @@ export async function startWalletReissue(
     existing?: { id: string; attempt: number };
     /** A resend or retry names a chain of its own: the first chain's claimed steps would cut it short. */
     fresh?: true;
+    /** A request, not a retry: record `wallet.reissue` once the copies are counted and before the work is queued. */
+    audit?: true;
   },
 ): Promise<{ reissueId: string; instances: number; operationId: string | null }> {
   const instances = await countReissueInstances(ctx.env.DB, scope);
+  if (operation?.audit)
+    await recordAudit(ctx, {
+      orgId: scope.orgId,
+      actorType: operation.actor.type,
+      actorId: operation.actor.id,
+      action: 'wallet.reissue',
+      targetType: 'org',
+      targetId: scope.orgId,
+      detail: { provider: scope.provider, templateId: scope.templateId ?? null, instances },
+    });
   const op =
     operation && instances > 0
       ? (operation.existing ??
