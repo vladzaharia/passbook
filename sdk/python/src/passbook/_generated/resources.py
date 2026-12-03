@@ -1929,6 +1929,20 @@ class ConnectionsWebhookFailuresResource:
         return self._core.request("POST", f"/api/v1/connections/{_p(id)}/webhook-failures/{_p(retention_id)}/resolve", result=m.ConnectionsWebhookFailuresResolveResult, **opts)
 
 
+class ConnectionsZapierHooksResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def delete(
+        self,
+        id: str,
+        hook_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> None:
+        """Remove one hook of a Zapier connection; its Zap stops getting events `DELETE /api/v1/connections/{id}/zapier-hooks/{hookId}`"""
+        return self._core.request("DELETE", f"/api/v1/connections/{_p(id)}/zapier-hooks/{_p(hook_id)}", **opts)
+
+
 class ConnectionsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -1942,6 +1956,7 @@ class ConnectionsResource:
         self.setup = ConnectionsSetupResource(core)
         self.webhook_arrivals = ConnectionsWebhookArrivalsResource(core)
         self.webhook_failures = ConnectionsWebhookFailuresResource(core)
+        self.zapier_hooks = ConnectionsZapierHooksResource(core)
 
     def backfill(
         self,
@@ -5322,10 +5337,11 @@ class WebhookEndpointsResource:
         self,
         *,
         cursor: str | None = None,
+        owner: _Literal["none"] | str | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.WebhookEndpoint]:
         """List webhook endpoints `GET /api/v1/webhook-endpoints`"""
-        return self._core.paginate("GET", "/api/v1/webhook-endpoints", query={"cursor": cursor}, result=m.WebhookEndpointsListResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", "/api/v1/webhook-endpoints", query={"cursor": cursor, "owner": owner}, result=m.WebhookEndpointsListResult, cursor_param="cursor", **opts)
 
     def retrieve(
         self,
@@ -5361,6 +5377,54 @@ class WebhookEndpointsResource:
     ) -> m.WebhookEndpointsUpdateResult:
         """Update, pause or resume a webhook endpoint `PATCH /api/v1/webhook-endpoints/{id}`"""
         return self._core.request("PATCH", f"/api/v1/webhook-endpoints/{_p(id)}", body=body, result=m.WebhookEndpointsUpdateResult, **opts)
+
+
+class ZapierHooksResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        body: m.ZapierHooksCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ZapierHooksCreateResult:
+        """Subscribe a Zap: an endpoint this connection owns `POST /api/v1/zapier/hooks`"""
+        return self._core.request("POST", "/api/v1/zapier/hooks", body=body, result=m.ZapierHooksCreateResult, **opts)
+
+    def delete(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> None:
+        """Unsubscribe a Zap (204 for an id this connection does not own) `DELETE /api/v1/zapier/hooks/{id}`"""
+        return self._core.request("DELETE", f"/api/v1/zapier/hooks/{_p(id)}", **opts)
+
+
+class ZapierSamplesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def retrieve(
+        self,
+        event: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ZapierSamplesRetrieveResult:
+        """A sample event, as the Zap trigger reads it (perform-list and sample data) `GET /api/v1/zapier/samples/{event}`"""
+        return self._core.request("GET", f"/api/v1/zapier/samples/{_p(event)}", result=m.ZapierSamplesRetrieveResult, **opts)
+
+
+class ZapierResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+        self.hooks = ZapierHooksResource(core)
+        self.samples = ZapierSamplesResource(core)
+
+    def retrieve_current(
+        self,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ZapierRetrieveCurrentResult:
+        """The organization, mode and connection of this Zapier key `GET /api/v1/zapier/me`"""
+        return self._core.request("GET", "/api/v1/zapier/me", result=m.ZapierRetrieveCurrentResult, **opts)
 
 
 class Resources:
@@ -5420,3 +5484,4 @@ class Resources:
         self.blueprints = BlueprintsResource(core)
         self.test_emails = TestEmailsResource(core)
         self.webhook_endpoints = WebhookEndpointsResource(core)
+        self.zapier = ZapierResource(core)

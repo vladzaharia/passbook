@@ -53,6 +53,7 @@ import { TemplateImportsResource } from './resources/template-imports.ts';
 import { BlueprintsResource } from './resources/blueprints.ts';
 import { TestEmailsResource } from './resources/test-emails.ts';
 import { WebhookEndpointsResource } from './resources/webhook-endpoints.ts';
+import { ZapierResource } from './resources/zapier.ts';
 
 /** Every resource, named as in docs/api/sdk-names.json. */
 export class Resources {
@@ -109,6 +110,7 @@ export class Resources {
   readonly blueprints: BlueprintsResource;
   readonly testEmails: TestEmailsResource;
   readonly webhookEndpoints: WebhookEndpointsResource;
+  readonly zapier: ZapierResource;
   constructor(core: Core) {
     this.apiKeys = new ApiKeysResource(core);
     this.assistantRuns = new AssistantRunsResource(core);
@@ -163,5 +165,6 @@ export class Resources {
     this.blueprints = new BlueprintsResource(core);
     this.testEmails = new TestEmailsResource(core);
     this.webhookEndpoints = new WebhookEndpointsResource(core);
+    this.zapier = new ZapierResource(core);
   }
 }

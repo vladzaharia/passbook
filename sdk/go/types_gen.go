@@ -24774,6 +24774,7 @@ type WebhookEndpoint struct {
 	LastStatus              *int64   `json:"lastStatus"`
 	SecretCreatedAt         *int64   `json:"secretCreatedAt"`
 	PreviousSecretExpiresAt *int64   `json:"previousSecretExpiresAt"`
+	OwnerConnectionID       *string  `json:"ownerConnectionId"`
 	CreatedAt               int64    `json:"createdAt"`
 }
 
@@ -24882,6 +24883,7 @@ type WebhookEndpointsEnsureCaptureResult = CaptureEndpointCreated
 
 type WebhookEndpointsListQuery struct {
 	Cursor *string `json:"cursor,omitempty"`
+	Owner  *string `json:"owner,omitempty"`
 }
 
 type WebhookEndpointsRetrieveResult = WebhookEndpoint
@@ -25084,3 +25086,32 @@ type WebhookTestResult struct {
 	ErrorCode  *string `json:"errorCode"`
 	CaptureID  *string `json:"captureId"`
 }
+
+type ZapierHooksCreateBody = ZapierHooksCreateParams
+
+type ZapierHooksCreateParams struct {
+	HookURL     string   `json:"hookUrl"`
+	Event       string   `json:"event"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+}
+
+type ZapierHooksCreateResponse struct {
+	ID        string `json:"id"`
+	Event     string `json:"event"`
+	CreatedAt int64  `json:"createdAt"`
+}
+
+type ZapierHooksCreateResult = ZapierHooksCreateResponse
+
+type ZapierRetrieveCurrentResponse struct {
+	OrgID        string `json:"orgId"`
+	OrgName      string `json:"orgName"`
+	ConnectionID string `json:"connectionId"`
+	Mode         string `json:"mode"`
+}
+
+type ZapierRetrieveCurrentResult = ZapierRetrieveCurrentResponse
+
+type ZapierSamplesRetrieveResponse = []WebhookEvent
+
+type ZapierSamplesRetrieveResult = ZapierSamplesRetrieveResponse

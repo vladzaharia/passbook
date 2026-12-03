@@ -441,6 +441,10 @@
     "resource": "connections",
     "method": "revokePreviousWebhookSecret"
   },
+  "connections.deleteConnectionsByIdZapierHooksByHookId": {
+    "resource": "connections.zapierHooks",
+    "method": "delete"
+  },
   "connections.deleteConnectionsUploadsByFileId": {
     "resource": "connections.uploads",
     "method": "delete"
@@ -3664,5 +3668,21 @@
   "connections.postConnectionsByIdZapierKey": {
     "resource": "connections",
     "method": "createZapierKey"
+  },
+  "zapier.deleteZapierHooksById": {
+    "resource": "zapier.hooks",
+    "method": "delete"
+  },
+  "zapier.getZapierMe": {
+    "resource": "zapier",
+    "method": "retrieveCurrent"
+  },
+  "zapier.getZapierSamplesByEvent": {
+    "resource": "zapier.samples",
+    "method": "retrieve"
+  },
+  "zapier.postZapierHooks": {
+    "resource": "zapier.hooks",
+    "method": "create"
   }
 }

@@ -6,11 +6,13 @@ import { NotFoundError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { registerConnectionKeyRoute } from '../api-keys/routes-connection-key.ts';
+import { registerZapierHookAdminRoute } from '../zapier/routes-admin.ts';
 import { authorizeStoredConnection } from './access.ts';
 import { connectionSetup } from './setup.ts';
 
 export function registerConnectionSetupRoute(router: OpenAPIHono<AppBindings>): void {
   registerConnectionKeyRoute(router);
+  registerZapierHookAdminRoute(router);
   register(
     router,
     'connections',

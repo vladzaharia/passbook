@@ -9337,6 +9337,15 @@
       ]
     },
     {
+      "code": "WEBHOOK_ENDPOINT_OWNED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "webhooks"
+      ]
+    },
+    {
       "code": "WEBHOOK_ENQUEUE_FAILED",
       "statuses": [
         503
@@ -9530,6 +9539,33 @@
         "assistant",
         "passes",
         "templates"
+      ]
+    },
+    {
+      "code": "ZAPIER_HOOK_HOST",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "zapier"
+      ]
+    },
+    {
+      "code": "ZAPIER_HOOK_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "zapier"
+      ]
+    },
+    {
+      "code": "ZAPIER_KEY_UNBOUND",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "zapier"
       ]
     },
     {
