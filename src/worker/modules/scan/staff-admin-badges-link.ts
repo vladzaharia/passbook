@@ -4,16 +4,26 @@ import type {
   StaffBadgePreviewQuerySchema,
   StaffBadgePreviewSchema,
 } from '../../../shared/contracts/scan-badges.ts';
+import { maskEmail, normalizeEmail } from '../../../shared/email.ts';
 import type { AuthContext } from '../../platform/auth.ts';
-import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import { AppError, ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { spendOutstandingLinks } from '../passes/linked-delivery.ts';
 import { lookupHashOf } from '../passes/scan-code.ts';
+import { prepareSetup, type SetupIssue, shownOnce } from './badge-setup-issue.ts';
 import { audited } from './repo-admin-grant.ts';
 import { disownedLinkOf } from './repo-approvals.ts';
 import { type BadgePassFacts, badgePassById, badgePassVisibleCheck } from './repo-badge-reads.ts';
-import { badgeTags, badgeTagsAre, passesByMember } from './repo-staff-badge-admin.ts';
+import {
+  badgeHolderMatches,
+  badgeHolderOf,
+  badgeHolderSet,
+  badgeTags,
+  badgeTagsAre,
+  otherBadgeHolders,
+  passesByMember,
+} from './repo-staff-badge-admin.ts';
 import {
   addStaffBadgeLink,
   addStaffBadgeTag,
@@ -56,7 +66,33 @@ export async function previewBadge(
   const input = passId ? { passId } : templateId && memberId ? { templateId, memberId } : null;
   if (!input) throw new ValidationError('Name a pass, or a template and a member number.');
   const { id } = await passOf(ctx, authority, input);
-  return { passId: id, tags: await badgeTags(ctx.env.DB, orgId, authority.mode, id) };
+  const holder = await holderOf(ctx, authority, staffId, id);
+  return {
+    passId: id,
+    tags: await badgeTags(ctx.env.DB, orgId, authority.mode, id),
+    holderEmailMasked: holder.email ? maskEmail(holder.email) : null,
+    holderMismatch: holder.mismatch,
+  };
+}
+
+/**
+ * The pass's claimed holder email (none while a transfer is staged) and whether the person's other
+ * active badges are on a different one. A read for the preview and the early refusal; the link's batch
+ * checks the same again.
+ */
+async function holderOf(
+  ctx: ServiceContext,
+  authority: Session,
+  staffId: string,
+  passId: string,
+): Promise<{ email: string | null; mismatch: boolean }> {
+  const { orgId, mode } = authority;
+  const row = await badgeHolderOf(ctx.env.DB, orgId, mode, passId);
+  const email = row && !row.pending && row.email?.trim() ? row.email : null;
+  if (!email) return { email: null, mismatch: false };
+  const mine = normalizeEmail(email);
+  const others = await otherBadgeHolders(ctx.env.DB, orgId, mode, staffId, passId);
+  return { email, mismatch: others.some((o) => normalizeEmail(o) !== mine) };
 }
 
 /**
@@ -82,7 +118,12 @@ async function passOf(
     [id] = ids;
   }
   const facts = id ? await badgePassById(ctx.env.DB, orgId, mode, id) : null;
-  if (!facts?.visible) throw passNotFound();
+  if (!facts) throw passNotFound();
+  if (!facts.visible) {
+    // A staged transfer hides the pass from F8 but is "not claimed", not "not found".
+    const held = await badgeHolderOf(ctx.env.DB, orgId, mode, facts.id);
+    if (!held?.pending || !held.live) throw passNotFound();
+  }
   return facts;
 }
 
@@ -98,7 +139,21 @@ async function refuseDisowned(ctx: ServiceContext, passId: string): Promise<void
     );
 }
 
+const noHolder = () =>
+  new ConflictError(
+    'The pass has no claimed holder email. The holder claims it first.',
+    'BADGE_PASS_NO_HOLDER',
+  );
+const holderMismatch = () =>
+  new ConflictError(
+    "The pass's holder is not the holder of this person's other badges.",
+    'BADGE_HOLDER_MISMATCH',
+  );
+
 function linkRefused(error: unknown): never {
+  // The batch's own holder refusals carry the grant's generic text: say the real one.
+  if (error instanceof AppError && error.code === 'BADGE_PASS_NO_HOLDER') throw noHolder();
+  if (error instanceof AppError && error.code === 'BADGE_HOLDER_MISMATCH') throw holderMismatch();
   const refusal = classifyBadgeLinkError(error);
   if (refusal === 'pass_linked')
     throw new ConflictError('That pass is already a staff badge.', 'BADGE_PASS_LINKED');
@@ -119,10 +174,13 @@ export async function linkBadge(
   orgId: string,
   staffId: string,
   input: CreateStaffBadge,
-): Promise<StaffBadge> {
+): Promise<StaffBadge & SetupIssue> {
   const { authority, staff } = await authorized(ctx, auth, orgId, staffId, 'org:manage');
   const pass = await passOf(ctx, authority, input);
   const passId = pass.id;
+  const holder = await holderOf(ctx, authority, staffId, passId);
+  if (!holder.email) throw noHolder();
+  if (holder.mismatch) throw holderMismatch();
   await refuseDisowned(ctx, passId);
   const tags = await badgeTags(ctx.env.DB, orgId, authority.mode, passId);
   const tagIds = tags.map((t) => t.id);
@@ -134,6 +192,12 @@ export async function linkBadge(
   // The link the pass already has out (the issuance mail) is spent first: a grant cannot write this
   // org-less table, and a spend that outlives a refused link is harmless on an unlinked pass.
   await spendOutstandingLinks(ctx, passId);
+  const setup = await prepareSetup(ctx, {
+    orgId,
+    badgeId: id,
+    staffId,
+    issuedByUserId: authority.userId,
+  });
   const g = badgeGrant(
     ctx,
     'org_mode.scan.badge.link',
@@ -141,11 +205,20 @@ export async function linkBadge(
     staffId,
     ['scan_staff_badges', 'scan_staff_badge_tags'],
     [
+      badgeHolderSet(passId),
+      badgeHolderMatches(passId, staffId),
       badgeTagsAre(passId, accepted),
       badgePassVisibleCheck(passId, pass.credentialGeneration, pass.lifecycleGeneration),
     ],
   );
-  addStaffBadgeLink(g, { id, staffId, passId, createdByUserId: authority.userId, now });
+  addStaffBadgeLink(g, {
+    id,
+    staffId,
+    passId,
+    createdByUserId: authority.userId,
+    now,
+    setup: setup.columns,
+  });
   for (const bindingId of accepted) addStaffBadgeTag(g, { badgeId: id, bindingId, now });
   g.add(
     audited(g, ctx, {
@@ -175,5 +248,5 @@ export async function linkBadge(
     staffName: staff.name,
     passIds: [passId],
   });
-  return { ...badgeDto(row), tags };
+  return { ...badgeDto(row), tags, ...shownOnce(setup) };
 }

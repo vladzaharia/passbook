@@ -85,6 +85,11 @@ POST /api/v1/me/tags/:id/lost
 POST /api/v1/me/tags/:id/lost
 GET /api/v1/me/emails
 GET /api/v1/me/emails
+GET /api/v1/me/badges
+PUT /api/v1/me/badges/:staffId/pin
+PUT /api/v1/me/badges/:staffId/pin
+PUT /api/v1/me/badges/:staffId/pin
+PUT /api/v1/me/badges/:staffId/pin
 POST /api/v1/me/emails
 POST /api/v1/me/emails
 POST /api/v1/me/emails
@@ -2667,6 +2672,12 @@ POST /api/v1/scan-staff/:id/badge-pin/reset
 POST /api/v1/scan-staff/:id/badge-pin/reset
 POST /api/v1/scan-staff/:id/badge-pin/reset
 POST /api/v1/scan-staff/:id/badge-pin/reset
+POST /api/v1/scan-staff/:id/badge-pin/reset
+POST /api/v1/scan-staff/:id/badge-pin/reset
+POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
+POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
+POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
+POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
 ALL /api/v1/scan-staff/*
 ALL /api/v1/scan-staff/*
 GET /api/v1/scan-staff/:id/badges

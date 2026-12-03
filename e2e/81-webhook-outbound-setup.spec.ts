@@ -1,11 +1,10 @@
 import { mkdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
-import { expect, type Page, test } from '@playwright/test';
-import { apiAs, uid } from './helpers/api.ts';
+import { expect, type Page } from '@playwright/test';
+import { recentAdminApi, uid } from './helpers/api.ts';
+import { test } from './helpers/recent-test.ts';
 import { readSeed } from './helpers/seed.ts';
 import { VIEWS } from './helpers/shots.ts';
-
-test.use({ storageState: 'e2e/.auth/admin.json' });
 
 const DIR = process.env.W7_SHOTS ?? process.env.SHOTS_DIR;
 
@@ -137,7 +136,7 @@ test('Send events: pick the tile, set up both sides, and land on the endpoint', 
   await expect(page.getByRole('button', { name: 'New secret' })).toBeVisible();
   await check(page, 'outbound-resume');
 
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   await api.send('DELETE', `/api/v1/webhook-endpoints/${endpointId}`);
   await api.dispose();
 });

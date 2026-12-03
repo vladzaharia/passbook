@@ -1,9 +1,9 @@
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { uid } from './helpers/api.ts';
+import { test } from './helpers/recent-test.ts';
 import { readSeed } from './helpers/seed.ts';
 
 test.use({
-  storageState: 'e2e/.auth/admin.json',
   viewport: { width: 390, height: 844 },
   hasTouch: true,
   isMobile: true,
