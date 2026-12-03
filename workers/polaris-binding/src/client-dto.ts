@@ -161,7 +161,7 @@ export interface Provider {
 /** The client's SCIM connection, or null when it has none. */
 export async function readProvider(s: Shared, req: Req): Promise<Provider | null> {
   const from = s.r.scimOf(s.env.PASSBOOK_CLIENT_ID);
-  const res = await req('GET', from);
+  const res = await req('GET', from, undefined, undefined, [404]);
   if (res.status === 404) return null;
   if (!ok(res)) throw failure(res);
   const p = res.body as Record<string, unknown> | null;

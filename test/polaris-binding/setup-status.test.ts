@@ -37,6 +37,28 @@ describe.each(['v2', 'admin'] as const)('setupStatus (%s layout)', (layout) => {
     expect(st.scim).toEqual({ exists: true, endpointOk: true, token: 1, lastSyncedAt: 1000 });
   });
 
+  it('ledgers a handled absence as a success', async () => {
+    const h = setupCimd(layout);
+    const st = await h.api.setupStatus();
+    expect(st.scim.exists).toBe(false);
+    const end = (await ledger()).find((r) => r.phase === 'end' && r.method === 'setupStatus');
+    expect(end?.status).toBe('200');
+    await resetLedger();
+    h.pocket.s.failWith = { match: /^GET \/api\/(admin\/)?oidc\/clients\/[^/]+$/, status: 404 };
+    expect((await h.api.setupStatus()).client.found).toBe(false);
+    const gone = (await ledger()).find((r) => r.phase === 'end' && r.method === 'setupStatus');
+    expect(gone?.status).toBe('200');
+  });
+
+  it('still ledgers an unhandled failure by its code', async () => {
+    const h = setupCimd(layout);
+    h.pocket.s.failWith = { match: /\/scim/, status: 500 };
+    h.fake.sc.provider = { id: 'sp-1', endpoint: SCIM_ENDPOINT, token: TOKEN, lastSyncedAt: 1 };
+    await expect(h.api.setupStatus()).rejects.toMatchObject({ code: 'IDP_UPSTREAM' });
+    const end = (await ledger()).find((r) => r.phase === 'end' && r.method === 'setupStatus');
+    expect(end?.status).toBe('IDP_UPSTREAM');
+  });
+
   it('hashes the clear SCIM token and drops it', async () => {
     const h = setupCimd(layout);
     h.fake.sc.provider = {

@@ -32,7 +32,14 @@ export interface MappingRow {
   kind: TransformKind | 'none';
   /** JSON text so partial edits survive while typing. */
   options: string;
+  /** Which side writes the field; absent is In. */
+  direction?: MappingDirection;
+  /** Who wins a conflict when the direction is Both. */
+  master?: MappingMaster;
 }
+
+export type MappingDirection = NonNullable<Mapping[string]['direction']>;
+export type MappingMaster = NonNullable<Mapping[string]['master']>;
 
 let counter = 0;
 export function blankRow(): MappingRow {
@@ -47,6 +54,8 @@ export function toRows(mapping: Mapping | null | undefined): MappingRow[] {
     from: entry.from,
     kind: entry.transform?.kind ?? 'none',
     options: entry.transform?.options ? JSON.stringify(entry.transform.options, null, 2) : '',
+    ...(entry.direction ? { direction: entry.direction } : {}),
+    ...(entry.master ? { master: entry.master } : {}),
   }));
 }
 
@@ -75,7 +84,13 @@ export function fromRows(
     else if (seen.has(input)) errors[row.id] = `${input} is mapped twice.`;
     if (errors[row.id]) continue;
     seen.add(input);
+    if (row.direction === 'both' && !row.master) {
+      errors[row.id] = 'Choose a master.';
+      continue;
+    }
     const entry: Mapping[string] = { from };
+    if (row.direction && row.direction !== 'in') entry.direction = row.direction;
+    if (row.direction === 'both' && row.master) entry.master = row.master;
     if (row.kind !== 'none') {
       const wantsOptions = TRANSFORMS.find((t) => t.value === row.kind)?.options;
       let options: Record<string, never> | undefined;

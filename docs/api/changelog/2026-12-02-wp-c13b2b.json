@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "POST /api/v1/platform/billing/quotes/{id}/accept new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingQuotesByIdAccept",
+      "op": "POST /api/v1/platform/billing/quotes/{id}/accept",
+      "change": "new operation",
+      "note": "Accept a saved Enterprise quote: creates the Enterprise overlay and a purchase from its terms."
+    }
+  ]
+}
