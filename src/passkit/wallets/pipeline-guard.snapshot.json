@@ -9,24 +9,25 @@
     "starter-access-card": "56728a7297fbe0ef",
     "starter-boarding-pass": "e3dc5b98b441b08e",
     "starter-booking": "0fd771b3e8d1495b",
-    "starter-coupon": "cede1d997047227c",
+    "starter-coupon": "17171d981ad39c0d",
     "starter-credential": "257083cd22dc976c",
-    "starter-day-pass": "80c740c332f2b0b2",
-    "starter-event-ticket": "dff8428dd33b30a0",
+    "starter-day-pass": "82145a0c79763ee6",
+    "starter-event-ticket": "87a4a5c38dc7e1f4",
     "starter-generic": "dc5c103140ae16d5",
-    "starter-guest-pass": "4f527c2110d728db",
-    "starter-hotel-stay": "acc468bed4ae8f37",
-    "starter-id-card": "9bbf26fb0a8e9aab",
-    "starter-monthly-pass": "3f2e39bdacb65a98",
-    "starter-multi-day-pass": "a6cd8417939737f0",
+    "starter-guest-pass": "d9b1a5dd0156b554",
+    "starter-hotel-stay": "513f483517b6bbab",
+    "starter-id-card": "ad48677e95363587",
+    "starter-monthly-pass": "a2d7972fd107fdfe",
+    "starter-multi-day-pass": "b57692c67a1308f7",
     "starter-pack": "57cec2225caf740f",
     "starter-permit": "7760e99676445707",
-    "starter-pickup": "f2608bb1fb370db9",
+    "starter-pickup": "69016951a17b6314",
     "starter-poster-generic": "c077d4216f270414",
+    "starter-poster-id": "a9dc59bbf91ab26c",
     "starter-staff-badge": "c1ad2ecf3aaf812b",
     "starter-stamp-card": "5413bb143d21b7a5",
     "starter-store-card": "d9ecf0831e2b1201",
-    "starter-timed-ticket": "4b216269502b7b61",
+    "starter-timed-ticket": "f02e3c28ff4f3c8d",
     "starter-transit-ticket": "4a89c8b9914f6ee8",
     "starter-visitor-pass": "2ce30d9c0037f49b"
   },
@@ -53,7 +54,7 @@
     },
     "starter-coupon": {
       "google": "38bd5cc9c7d205a0fa1ea2e77a148170b114d039dfea6a7407e871499c460e76",
-      "samsung": "1491640f8abed73c7c538ba78af116f9ba1f21d1e543cb72ee1506e81c1452da"
+      "samsung": "6edb3c77af2e32827b872cd5f02c07070203b6e2aadf8feaa2d06601b8567bb7"
     },
     "starter-credential": {
       "google": "5e6e999159ec85eced7a9f52b4677351c1b013cc6f292943ae41a9ddd45ed81e",
@@ -81,7 +82,7 @@
     },
     "starter-id-card": {
       "google": "e004ee0a1a4d145dfddf0eb83f6cc3c04e1ff5f47d5be06d2f22edde42e94247",
-      "samsung": "dff57a692661a3ba91e8964e5db584206cc7c15ddec1775f1c1aa8ab0cec77e9"
+      "samsung": "36687c8d3865f0bbc69b28f0a5fda59af56250b4b4ae209f0600834ecfbb8276"
     },
     "starter-monthly-pass": {
       "google": "465070b4ea2410fa1ad4c961ee6494a663cf2aae96c9de93a2446ce6f6893a4c",
@@ -106,6 +107,10 @@
     "starter-poster-generic": {
       "google": "cf28949e5ae1cde2c2c80d9cafcc243d6902c2b2268d9890e410353261ae8aa9",
       "samsung": "a52a91828edbda3e906c5e6eb36f984a9c024d8c0e4c71db2ef931f9c674e74a"
+    },
+    "starter-poster-id": {
+      "google": "51372f8d123d4972d5643db45da99f7d25c3880e106dec97219a0f4b35b6e974",
+      "samsung": "36687c8d3865f0bbc69b28f0a5fda59af56250b4b4ae209f0600834ecfbb8276"
     },
     "starter-staff-badge": {
       "google": "252de9377795180e121a64cf4a1bc2e1f67101e389ffd28631330c9edbc44c30",
