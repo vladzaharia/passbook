@@ -2,13 +2,14 @@
 // revoked or not in the org's plan; the same calls go through once it is open.
 import { afterEach, describe, expect, it } from 'vitest';
 import type { JobOf } from '../../jobs/types.ts';
-import { all, run } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { getLatestRelease } from '../templates/repo-releases.ts';
 import {
   approveProjectionCandidate,
   publishProjectionRelease,
   rollbackProjectionRelease,
 } from './projection-service.ts';
+import { assertWalletOpen } from './projection-release-service.ts';
 import { runSystemProjection } from './projection-system.ts';
 import {
   candidateOf,
@@ -136,5 +137,62 @@ describe.each(['off', 'held', 'revoked', 'unentitled'] as const)('wallet %s', (h
     expect(
       await getLatestRelease(S.env.DB, { ...kit.scope, templateId: kit.templateId }),
     ).toBeNull();
+  });
+});
+
+describe("the candidate's own enrolment", () => {
+  /** A copy of the org's account for a brand, with its own hold state; the account triggers are lifted for the insert. */
+  async function brandAccount(kit: Kit, held: boolean): Promise<string> {
+    const db = S.env.DB;
+    await run(
+      db,
+      `INSERT INTO brands (id, org_id, name, branding, status, revision, created_at, updated_at)
+       VALUES ('brand-e2', ?, 'Brand', '{}', 'active', 1, 1, 1)`,
+      [kit.orgId],
+    );
+    const triggers = await all<{ name: string; sql: string }>(
+      db,
+      "SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'wallet_provider_accounts'",
+    );
+    for (const t of triggers) await run(db, `DROP TRIGGER "${t.name}"`);
+    try {
+      await run(
+        db,
+        `INSERT INTO wallet_provider_accounts (id, org_id, mode, provider, revision, credential_id, created_at, updated_at,
+           credential_source_id, enabled_at, platform_hold_at, brand_id)
+         SELECT 'acct-brand-e2', org_id, mode, provider, revision, credential_id, created_at, updated_at,
+           credential_source_id, enabled_at, ?, 'brand-e2'
+         FROM wallet_provider_accounts WHERE org_id = ? AND mode = 'live' AND provider = 'google' AND brand_id IS NULL`,
+        [held ? 1 : null, kit.orgId],
+      );
+    } finally {
+      for (const t of triggers) await run(db, t.sql);
+    }
+    return 'acct-brand-e2';
+  }
+
+  it('stops on a brand account held on its own while the org enrolment is open', async () => {
+    const kit = await setup();
+    const id = await brandAccount(kit, true);
+    await expect(assertWalletOpen(S.env.DB, kit.scope, id)).rejects.toMatchObject({
+      code: 'WALLET_PROVIDER_DISABLED',
+    });
+    await expect(assertWalletOpen(S.env.DB, kit.scope, null)).resolves.toBeUndefined();
+  });
+
+  it('does not take an account of another org, mode or provider', async () => {
+    const kit = await setup();
+    const row = await first<{ id: string }>(
+      S.env.DB,
+      'SELECT id FROM wallet_provider_accounts WHERE org_id = ? AND mode = ?',
+      [kit.orgId, 'live'],
+    );
+    if (!row) throw new Error('No account.');
+    await expect(assertWalletOpen(S.env.DB, kit.scope, row.id)).resolves.toBeUndefined();
+    await expect(
+      assertWalletOpen(S.env.DB, { ...kit.scope, orgId: 'other-org' }, row.id),
+    ).rejects.toMatchObject({
+      code: expect.stringMatching(/WALLET_PROVIDER_DISABLED|FEATURE_NOT_INCLUDED/),
+    });
   });
 });

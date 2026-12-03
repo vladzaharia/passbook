@@ -59,7 +59,12 @@ export async function assertWalletOpen(
     throw new FeatureNotIncludedError(feature, featureNotIncluded(feature));
   }
   if (reason) throw new WalletProviderDisabledError(scope.provider, reason);
-  if (accountId && !walletEnrolmentIssues(await findEnrolmentGateRowById(db, accountId)))
+  if (
+    accountId &&
+    !walletEnrolmentIssues(
+      await findEnrolmentGateRowById(db, accountId, scope.orgId, scope.mode, scope.provider),
+    )
+  )
     throw new WalletProviderDisabledError(scope.provider, 'not_enrolled');
 }
 

@@ -1,5 +1,6 @@
 import type { JobOf } from '../../jobs/types.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
+import { FeatureNotIncludedError } from '../../platform/errors-denial.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { getVersion } from '../templates/repo.ts';
@@ -20,7 +21,7 @@ import {
   SYSTEM_REVIEWER,
   systemAuthority,
 } from './projection-system-authority.ts';
-import { walletOrgDisabledReason } from './provider-policy.ts';
+import { WalletProviderDisabledError, walletOrgDisabledReason } from './provider-policy.ts';
 import {
   type ProjectionCandidate,
   type ProjectionScope,
@@ -57,6 +58,9 @@ export async function runSystemProjection(
     // An org that is no longer active refuses the grant: a skip, not a failure the queue retries to the DLQ.
     if (error instanceof ForbiddenError && error.code === 'ORG_ACCESS_CHANGED')
       return skipped(ctx, job, 'org not active');
+    // The wallet closed between the backfill's own check and publish(): the same skip.
+    if (error instanceof WalletProviderDisabledError || error instanceof FeatureNotIncludedError)
+      return skipped(ctx, job, 'wallet closed');
     throw error;
   }
 }
