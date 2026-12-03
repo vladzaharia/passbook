@@ -22,6 +22,8 @@ export interface ValueDraft {
   list: string;
   /** The value itself once a feature shown as one line per option is edited; wins over `list` and `level`. */
   value?: EntitlementValue | undefined;
+  /** A Limited option line has no recipe yet. */
+  blank?: boolean;
 }
 
 export function draftOf(key: EntitlementKey, value: EntitlementValue): ValueDraft {
@@ -44,6 +46,7 @@ export function valueFromDraft(
 ): { value: EntitlementValue } | { error: string } {
   const def = entitlementDef(key);
   let raw: unknown;
+  if (isOptionKey(key) && d.blank) return { error: 'Name at least one recipe.' };
   if (isOptionKey(key) && d.value !== undefined) raw = d.value;
   else if (def.kind === 'flag') raw = d.flag === '1' ? 1 : 0;
   else if (def.kind === 'level') raw = d.level;
@@ -88,7 +91,7 @@ export function ValueField({
         <OptionList
           featureKey={featureKey}
           value={draft.value ?? ('value' in own ? own.value : undefined)}
-          onChange={(value) => set({ value })}
+          onChange={(value, blank) => set({ value, blank })}
         />
       </div>
     );

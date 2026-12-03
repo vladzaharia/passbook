@@ -4,6 +4,8 @@ import { PASS_STYLE_LABEL } from '@/shared/copy/entitlement-options.ts';
 import {
   type OptionLine,
   optionLines,
+  optionSummary,
+  parseRecipes,
   readOption,
   sameValue,
   writeOption,
@@ -113,5 +115,33 @@ describe('list writes', () => {
     expect(sameValue(['a'], ['a', 'b'])).toBe(false);
     expect(sameValue('basic', 'basic')).toBe(true);
     expect(sameValue(undefined, [])).toBe(false);
+  });
+});
+
+describe('parseRecipes', () => {
+  it('trims, drops empty entries and duplicates', () => {
+    expect(parseRecipes(' orders, refunds,,orders\n returns ')).toEqual([
+      'orders',
+      'refunds',
+      'returns',
+    ]);
+    expect(parseRecipes('  , ')).toEqual([]);
+  });
+});
+
+describe('optionSummary', () => {
+  it('names the options that are on', () => {
+    expect(optionSummary('scanning.rules', 'inout')).toBe('Check-in, Check-out');
+    expect(optionSummary('nfc', 'off')).toBe('None');
+    expect(optionSummary('connectors', ['*'])).toBe('All connectors');
+    expect(optionSummary('connectors', ['csv-url'])).not.toMatch(/csv-url/);
+    expect(optionSummary('connectors', [])).toBe('None');
+  });
+  it('lists every allowed pass style, Poster passes included', () => {
+    expect(optionSummary('templates.stylesBlocked', ['coupon'])).toContain('Poster passes');
+    expect(optionSummary('templates.stylesBlocked', ['coupon'])).not.toContain('Coupons');
+  });
+  it('is undefined for other features', () => {
+    expect(optionSummary('print', 1)).toBeUndefined();
   });
 });

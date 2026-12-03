@@ -1,15 +1,15 @@
 import { type FormEvent, type MutableRefObject, useEffect, useState } from 'react';
-import { canLimit, type OptionState, sameRead, writeOption } from '@/shared/entitlement-options.ts';
+import {
+  canLimit,
+  type OptionState,
+  parseRecipes,
+  sameRead,
+  writeOption,
+} from '@/shared/entitlement-options.ts';
 import { Button, FormField, Input, SegmentedControl } from '@/web/ui/index.ts';
 import type { EditorHandle } from './cell-editor.tsx';
 import type { CellIssue } from './draft-edits.ts';
 import type { MatrixCell, MatrixPlan, MatrixRow, SetValue } from './matrix-model.ts';
-
-const recipesOf = (text: string): string[] =>
-  text
-    .split(/[,\n]/)
-    .map((r) => r.trim())
-    .filter(Boolean);
 
 /** The editor under an option line's cell: On, Off and for a connector type Limited with its recipes. */
 export function OptionEditor({
@@ -54,7 +54,7 @@ export function OptionEditor({
       : undefined;
   const commit = (): boolean => {
     if (!line) return false;
-    const names = recipesOf(recipes);
+    const names = parseRecipes(recipes);
     if (state === 'limited' && names.length === 0) {
       setError('Name at least one recipe.');
       return false;

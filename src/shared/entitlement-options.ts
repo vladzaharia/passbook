@@ -152,6 +152,9 @@ const cleanRecipes = (recipes: readonly string[] | undefined): string[] => [
   ...new Set((recipes ?? []).map((r) => r.trim()).filter(Boolean)),
 ];
 
+/** Recipe names typed as text, separated by commas or lines. */
+export const parseRecipes = (text: string): string[] => cleanRecipes(text.split(/[,\n]/));
+
 /**
  * The feature's new value after an option is set; the same value when the option already reads as
  * chosen or is locked. Levels: on is at least that level, off is the level just below it, so a higher
@@ -235,4 +238,19 @@ export function changedOptions(
     const to = readOption(line, after);
     return sameRead(from, to) ? [] : [{ line, from: optionText(from), to: optionText(to) }];
   });
+}
+
+/** What a value of a split feature has on, in words: the option labels, "None" when nothing is. Undefined for other features. */
+export function optionSummary(
+  key: string,
+  value: EntitlementValue | undefined,
+): string | undefined {
+  const rows = optionRows(key, value);
+  if (!rows) return undefined;
+  const on = rows
+    .filter((r) => r.read.state !== 'off')
+    .map((r) =>
+      r.read.state === 'limited' ? `${r.line.label} (${r.read.recipes.join(', ')})` : r.line.label,
+    );
+  return on.length ? on.join(', ') : 'None';
 }

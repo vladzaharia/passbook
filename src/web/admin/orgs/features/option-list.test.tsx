@@ -9,10 +9,12 @@ import { draftOf, ValueField, valueFromDraft } from './value-field.tsx';
 installDomShims();
 
 let saved: EntitlementValue | undefined;
+let error: string | undefined;
 function Harness({ k, initial }: { k: EntitlementKey; initial: EntitlementValue }) {
   const [draft, setDraft] = useState(() => draftOf(k, initial));
   const parsed = valueFromDraft(k, draft);
   saved = 'value' in parsed ? parsed.value : undefined;
+  error = 'error' in parsed ? parsed.error : undefined;
   return <ValueField featureKey={k} draft={draft} onChange={setDraft} />;
 }
 const box = (name: string) => screen.getByRole('checkbox', { name });
@@ -65,5 +67,23 @@ describe('option lines in the value field', () => {
       'orders, refunds',
     );
     expect(saved).toEqual(['future', 'shopify/orders', 'shopify/refunds']);
+  });
+
+  it('an empty Limited recipes field blocks saving instead of saving Off', async () => {
+    render(<Harness k="connectors" initial={['future', 'shopify']} />);
+    const limited = screen.getAllByRole('checkbox', { name: 'Limited' })[0];
+    if (!limited) throw new Error('no Limited box');
+    await userEvent.click(limited);
+    expect(error).toBe('Name at least one recipe.');
+    expect(screen.getByText('Name at least one recipe.')).toBeInTheDocument();
+    await userEvent.type(screen.getByRole('textbox', { name: 'Shopify recipes' }), 'orders');
+    expect(error).toBeUndefined();
+    expect(saved).toEqual(['future', 'shopify/orders']);
+  });
+
+  it('an untouched list changes nothing, and Poster passes has its own line', () => {
+    render(<Harness k="templates.stylesBlocked" initial={['coupon']} />);
+    expect(saved).toEqual(['coupon']);
+    expect(box('Poster passes')).toBeChecked();
   });
 });
