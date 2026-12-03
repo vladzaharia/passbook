@@ -12,7 +12,7 @@ Owner only. Agents never deploy or use `--remote` (AGENTS.md).
 
 Platform › Polaris ID has Freeze; use it first if the card is reachable. First turn-on: [[Polaris Binding Turn On]].
 
-Use when the binding's Polaris ID API key may have leaked. On Polaris ID v2.19.3 the key is a full admin key, so treat it as identity provider compromise. Order matters: freeze and revoke first, end sessions, review, then replace.
+Use when the binding's Polaris ID API key may have leaked. On Polaris ID v2.19.3 the key is a full admin key, so treat it as identity provider compromise. Order matters: freeze and revoke first, end sessions and credentials, review, thaw, then rotate SCIM.
 
 ## Prerequisites
 
@@ -73,7 +73,7 @@ export WINDOW_TO="${WINDOW_TO:-$(($(date +%s) * 1000))}"
 ```
 
 ```sh name=admin-sign-ins confirm=no
-: "${WINDOW_FROM:?run set-window first}" && api "$BASE_URL/api/v1/audit/platform?action=auth.sign_in&from=$WINDOW_FROM&to=$WINDOW_TO&limit=200" | jq -r '.items[] | select(.detail.roles // [] | index("admin")) | [.at, .actorId, .detail.amr, .ipPrefix, .requestId] | @tsv'
+: "${WINDOW_FROM:?run set-window first}" && api "$BASE_URL/api/v1/audit/platform?action=auth.sign_in&from=$WINDOW_FROM&to=$WINDOW_TO&limit=200" | jq -r '.items[] | select(.detail.roles // [] | index("admin")) | [.at, .actorId, .detail.amr, .requestId] | @tsv'
 ```
 
 If the output has `nextCursor`, repeat with `&cursor=<value>`.
@@ -93,7 +93,7 @@ export ACTOR_ID="${ACTOR_ID:-}"
 To start from a Polaris ID subject (the `sub` claim), look the user up first. **Owner-run**:
 
 ```sh name=user-of-subject confirm=no
-: "${SUBJECT:?set SUBJECT to the Polaris ID subject}" && npx wrangler d1 execute "$DB_NAME" --remote --json --command "SELECT user_id FROM auth_identities WHERE provider = 'pocketid' AND subject = '$SUBJECT'"
+: "${SUBJECT:?set SUBJECT to the Polaris ID subject}" && [[ "$SUBJECT" =~ ^[A-Za-z0-9._:-]+$ ]] && npx wrangler d1 execute "$DB_NAME" --remote --json --command "SELECT user_id FROM auth_identities WHERE provider = 'pocketid' AND subject = '$SUBJECT'"
 ```
 
 **Owner-run**, when every session is suspect: end all of them. Everyone, including you, signs in again.
@@ -102,18 +102,24 @@ To start from a Polaris ID subject (the `sub` claim), look the user up first. **
 npx wrangler d1 execute "$DB_NAME" --remote --command "UPDATE sessions SET revoked_at = $(date +%s)000 WHERE revoked_at IS NULL"
 ```
 
-## 8. Rotate the SCIM credentials
+## 8. Revoke credentials minted in the window
 
-A leaked Polaris ID key can read the SCIM token the binding holds. Replace the D1 token first: Polaris ID gets the new one, then PassBook switches. Without `dryRun` set to false this is a dry run.
+Ending sessions does not end keys. A platform admin session made through the compromised identity provider could have created API keys, Platform keys or CLI test keys. List them from the audit log, then revoke each one you do not recognise.
 
-```sh name=rotate-scim-d1-token confirm="Replace the SCIM D1 token on production (Polaris ID gets the new one first)?"
-api -X POST -H "content-type: application/json" --data '{"dryRun":false}' "$BASE_URL/api/v1/platform/idp/scim-token/rotate" | jq .
+```sh name=minted-credentials confirm=no
+: "${WINDOW_FROM:?run set-window first}" && for A in api_key.create api_key.rotate cli_session.approved cli_token.issued; do api "$BASE_URL/api/v1/audit/platform?action=$A&from=$WINDOW_FROM&to=$WINDOW_TO&limit=200" | jq -r '.items[] | [.at, .action, .actorId, .targetId, .requestId] | @tsv'; done
 ```
 
-**Owner-run**: replace the `SCIM_BEARER_TOKEN` Worker secret with a fresh random value, so the old one is dead if the D1 token is ever cleared. The value never leaves the pipe.
+If an output has `nextCursor`, repeat with `&cursor=<value>`.
 
-```sh name=rotate-scim-secret confirm="Replace SCIM_BEARER_TOKEN on the production PassBook Worker?"
-openssl rand -hex 32 | npx wrangler secret put SCIM_BEARER_TOKEN
+```sh name=revoke-key confirm="Revoke the API key in KEY_ID on production?"
+: "${KEY_ID:?set KEY_ID to the key id}" && api -X DELETE "$BASE_URL/api/v1/api-keys/$KEY_ID?orgId=${KEY_ORG_ID:-null}" | jq .
+```
+
+`KEY_ORG_ID` is the key's organization id, or leave it unset for a Platform key. To end every CLI test key at once (kill switch, needs a recent Polaris ID sign-in; add `userId` or `orgId` to the body to narrow it):
+
+```sh name=revoke-cli-tokens confirm="End every CLI token on production?"
+api -X POST -H "content-type: application/json" --data '{}' "$BASE_URL/api/v1/platform/cli-tokens/revoke" | jq .
 ```
 
 ## 9. Check the admin pin
@@ -128,4 +134,22 @@ Also review who is in the admin group in Polaris ID and remove anyone unexpected
 
 ## 10. Thaw
 
-Only after steps 1 to 9: [[Polaris Binding Thaw]].
+Only after steps 1 to 9: [[Polaris Binding Thaw]]. The SCIM rotation in step 11 writes to Polaris ID, so it waits until the thaw.
+
+## 11. Rotate the SCIM credentials
+
+A leaked Polaris ID key can read the SCIM token the binding holds. Inbound SCIM effects are already off while the binding is frozen. Replace the D1 token first: Polaris ID gets the new one, then PassBook switches. Without `dryRun` set to false this is a dry run. The answer is `202` with an operation (`idp.scim_rotate`): read its outcome at `GET /api/v1/operations/{id}` (the `location` header) and confirm `status` is `succeeded`.
+
+```sh name=rotate-scim-d1-token confirm="Replace the SCIM D1 token on production (Polaris ID gets the new one first)?"
+api -X POST -H "content-type: application/json" --data '{"dryRun":false}' "$BASE_URL/api/v1/platform/idp/scim-token/rotate" | jq .
+```
+
+```sh name=scim-rotate-outcome confirm=no
+: "${SCIM_OP:?set SCIM_OP to the operation id}" && api "$BASE_URL/api/v1/operations/$SCIM_OP" | jq '{status, step, text}'
+```
+
+**Owner-run**: replace the `SCIM_BEARER_TOKEN` Worker secret with a fresh random value, so the old one is dead if the D1 token is ever cleared. The value never leaves the pipe.
+
+```sh name=rotate-scim-secret confirm="Replace SCIM_BEARER_TOKEN on the production PassBook Worker?"
+openssl rand -hex 32 | npx wrangler secret put SCIM_BEARER_TOKEN
+```
