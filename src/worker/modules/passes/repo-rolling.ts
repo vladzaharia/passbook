@@ -50,7 +50,7 @@ export function insertRolling(
 
 /**
  * The seed rotation that rides with a new scan code: same batch, same version fence as the rotation
- * mark. A pass that does not roll matches no row. Trigger `pass_rolling_seed_resets_marks` clears the marks.
+ * mark. A pass that does not roll matches no row. Trigger `pass_rolling_seed_resets_marks` clears the marks (handle_ref changes).
  */
 export function rotateRollingSeed(
   g: Grant,
@@ -72,9 +72,22 @@ export function rotateRollingSeed(
   });
 }
 
-/** The sealed seed row, for server-side emit and verify. Never put it in a response. */
+/** Whether the pass rolls: it has a seed row. */
+export async function hasRolling(db: D1Database, orgId: string, passId: string): Promise<boolean> {
+  return (
+    (await first<{ n: number }>(
+      db,
+      'SELECT 1 AS n FROM pass_rolling WHERE pass_id = ? AND org_id = ?',
+      [passId, orgId],
+    )) !== null
+  );
+}
+
+/** The sealed seed row, for server-side emit and verify. Never put it in a response. Scoped to org and mode. */
 export async function readRollingSealed(
   db: D1Database,
+  orgId: string,
+  mode: string,
   passId: string,
 ): Promise<{
   passId: string;
@@ -85,8 +98,6 @@ export async function readRollingSealed(
   intervalS: number;
 } | null> {
   const r = await first<{
-    org_id: string;
-    mode: string;
     kek_version: number;
     iv: unknown;
     wrapped_dek: unknown;
@@ -95,15 +106,15 @@ export async function readRollingSealed(
     interval_s: number;
   }>(
     db,
-    `SELECT org_id, mode, kek_version, iv, wrapped_dek, ciphertext, key_version, interval_s
-     FROM pass_rolling WHERE pass_id = ?`,
-    [passId],
+    `SELECT kek_version, iv, wrapped_dek, ciphertext, key_version, interval_s
+     FROM pass_rolling WHERE pass_id = ? AND org_id = ? AND mode = ?`,
+    [passId, orgId, mode],
   );
   return r
     ? {
         passId,
-        orgId: r.org_id,
-        mode: r.mode,
+        orgId,
+        mode,
         envelope: {
           kekVersion: r.kek_version,
           iv: bytes(r.iv),

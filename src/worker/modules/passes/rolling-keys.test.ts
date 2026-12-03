@@ -22,6 +22,13 @@ const hex = (b: Uint8Array) => [...b].map((x) => x.toString(16).padStart(2, '0')
 const seedBytes = new TextEncoder().encode(VECTOR_SEED);
 const contains = (haystack: Uint8Array, needle: Uint8Array) => hex(haystack).includes(hex(needle));
 
+async function orgOf(passId: string): Promise<string> {
+  const r = await first<{ org_id: string }>(kit.env.DB, 'SELECT org_id FROM passes WHERE id = ?', [
+    passId,
+  ]);
+  return r?.org_id as string;
+}
+
 async function seedRow(passId: string) {
   const pass = await first<{ org_id: string }>(
     kit.env.DB,
@@ -53,9 +60,9 @@ describe('rolling keys', () => {
     const ring = await loadKekRing(kit.env);
     const ctx = { ...kit.ctx, ids: { ...kit.ctx.ids, token: () => VECTOR_SEED } };
     const plan = await prepareRollingSeed(ctx as never, ring, 'org-1', 'pass-1');
-    const master = await rollingMaster(kit.env);
+    const master = await rollingMaster(kit.env, 1);
     expect(master).toHaveLength(32);
-    expect(hex(await rollingMaster(kit.env))).toBe(hex(master));
+    expect(hex(await rollingMaster(kit.env, 1))).toBe(hex(master));
     const { handle, key } = await rollingKeyMaterial(
       kit.env,
       ring,
@@ -105,11 +112,11 @@ describe('rolling keys', () => {
       "INSERT INTO pass_rolling_marks (pass_id, channel, step) VALUES (?, 'G', 41), (?, 'W', 7)",
       [pass.id, pass.id],
     );
-    const before = await readRollingSealed(kit.env.DB, pass.id);
+    const before = await readRollingSealed(kit.env.DB, await orgOf(pass.id), 'live', pass.id);
 
     await newPassCode(jobCtxOf({ ctx: kit.ctx }), system, pass.id, null);
 
-    const after = await readRollingSealed(kit.env.DB, pass.id);
+    const after = await readRollingSealed(kit.env.DB, await orgOf(pass.id), 'live', pass.id);
     expect(after).not.toBeNull();
     expect(hex(after?.envelope.ciphertext as Uint8Array)).not.toBe(
       hex(before?.envelope.ciphertext as Uint8Array),
@@ -137,22 +144,6 @@ describe('rolling keys', () => {
   it('does not touch a pass that does not roll', async () => {
     const pass = await kit.scanPass(tpl);
     await newPassCode(jobCtxOf({ ctx: kit.ctx }), system, pass.id, null);
-    expect(await readRollingSealed(kit.env.DB, pass.id)).toBeNull();
-  });
-
-  it('keeps the marks when a seed is rewrapped under a newer key', async () => {
-    const pass = await kit.scanPass(tpl);
-    await seedRow(pass.id);
-    await run(
-      kit.env.DB,
-      "INSERT INTO pass_rolling_marks (pass_id, channel, step) VALUES (?, 'S', 9)",
-      [pass.id],
-    );
-    await run(kit.env.DB, 'UPDATE pass_rolling SET kek_version = kek_version WHERE pass_id = ?', [
-      pass.id,
-    ]);
-    expect(
-      await all(kit.env.DB, 'SELECT 1 FROM pass_rolling_marks WHERE pass_id = ?', [pass.id]),
-    ).toHaveLength(1);
+    expect(await readRollingSealed(kit.env.DB, await orgOf(pass.id), 'live', pass.id)).toBeNull();
   });
 });

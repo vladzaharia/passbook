@@ -15,26 +15,24 @@ import {
   type KekRing,
 } from '../../platform/crypto.ts';
 import { BadRequestError } from '../../platform/errors.ts';
-import { EVIDENCE_ROOT } from '../../platform/mac-key-config.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 
 /**
- * Key hierarchy (badge-login D9):
+ * Key hierarchy (badge-login D9), `n` = the KEK ring's current version when the seed is made, stored in `key_version`:
  *   KEK_V<n> or MAC_ROOT_V<n> --HKDF('pass-rolling-master.v1')--> master (32 bytes, derived on demand)
  *   master --HMAC(label)--> handle key, TOTP key (per channel), handle_ref key (src/shared/rolling-code.ts)
  * The seed is random per pass, sealed with the KEK ring (AAD = pass|org|kind) and stored as an envelope.
  * A seed is in memory only inside `prepareRollingSeed` (to derive the handle) and `rollingKeyMaterial`
- * (server-side emit); it is never returned, logged, audited or put in an error.
+ * (server-side emit); it is never returned, logged, audited or put in an error. Only the per-pass Google (`G`)
+ * key may leave the server; the seed, master and handle never do. A new master version re-seeds rows
+ * (`passes.rolling_reseed`), since the handle and keys follow the master.
  */
 const MASTER_LABEL = 'pass-rolling-master.v1';
 const SEED_KIND = 'pass-rolling-seed.v1';
 const SEED_BYTES = 32;
 
-/** The master key bytes under root `version`. Rolling keys stay on the evidence root unless a migration moves them. */
-export async function rollingMaster(
-  env: object,
-  version: number = EVIDENCE_ROOT,
-): Promise<Uint8Array> {
+/** The master key bytes under root `version`: a new seed uses the ring's current version, a row keeps its own. */
+export async function rollingMaster(env: object, version: number): Promise<Uint8Array> {
   const key = await derivedHmacKey(env, MASTER_LABEL, version);
   const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(MASTER_LABEL));
   return new Uint8Array(mac);
@@ -57,13 +55,13 @@ export async function prepareRollingSeed(
   passId: string,
 ): Promise<RollingSeedPlan> {
   const seed = ctx.ids.token(SEED_BYTES);
-  const master = await rollingMaster(ctx.env, EVIDENCE_ROOT);
+  const master = await rollingMaster(ctx.env, ring.current);
   const handle = await deriveHandle(master, passId, seed);
   return {
     passId,
     orgId,
     envelope: await encryptSecret(ring, seed, credentialAad(passId, orgId, SEED_KIND)),
-    keyVersion: EVIDENCE_ROOT,
+    keyVersion: ring.current,
     handleRef: await handleRef(master, handle),
   };
 }

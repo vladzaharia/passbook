@@ -12,6 +12,7 @@ import { handleMessageRuleCheck } from '../modules/message-rules/jobs.ts';
 import { handleLentWindow } from '../modules/nfc/lent-window.ts';
 import { handleOperationRun } from '../modules/operations/jobs.ts';
 import { handleBoundaryRefresh } from '../modules/passes/event-boundaries.ts';
+import { handleRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
 import { handleClaimedRotate } from '../modules/prints/claim-rotate.ts';
 import { handlePrintsBulk } from '../modules/prints/jobs.ts';
 import { handleRetentionNotice } from '../modules/retention/jobs.ts';
@@ -43,6 +44,7 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'join.resend': handleJoinResend,
   'tags.lent_window': handleLentWindow,
   'kiosk.lookup_backfill': handleKioskLookupBackfill,
+  'passes.rolling_reseed': handleRollingReseed,
   'message_rule.check': handleMessageRuleCheck,
   'pass.holder_mail': handleHolderMail,
   'retention.notice': handleRetentionNotice,
@@ -80,6 +82,8 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'join.resend':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'tags.lent_window':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'passes.rolling_reseed':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'kiosk.lookup_backfill':
       return JOB_HANDLERS[job.kind](job, ctx);

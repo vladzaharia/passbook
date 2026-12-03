@@ -1,7 +1,6 @@
 import { type Check, passRow, releaseHead, rowIs } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import { issueToken, sealPart } from '../../platform/capability-token.ts';
-import { loadKekRing } from '../../platform/crypto.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
@@ -25,7 +24,7 @@ import type {
 } from './repo-credential-transfer-read.ts';
 import type { PassReleaseSnapshot } from './repo-release.ts';
 import { rotateRollingSeed } from './repo-rolling.ts';
-import { prepareRollingSeed } from './rolling-keys.ts';
+import { rollingRotationPlan } from './rolling-plan.ts';
 
 export interface FinishTransferInput {
   transfer: TransferRow;
@@ -149,11 +148,9 @@ export async function finishTransferBatch(
   const g = await transferGrant(ctx, i.authority, 'finish', p, finishChecks(i, target));
   if (!g) return false;
   const auth = await issueToken(ctx.env, 'apple-auth', p.id, p.orgId, i.authToken);
-  // The new credential gets a new seed with its new scan code; a pass that does not roll matches no row.
-  rotateRollingSeed(g, await prepareRollingSeed(ctx, await loadKekRing(ctx.env), p.orgId, p.id), {
-    expectedVersion: p.version,
-    now,
-  });
+  // The new credential gets a new seed with its new scan code, if the pass rolls.
+  const rolling = await rollingRotationPlan(ctx, p.orgId, p.id);
+  if (rolling) rotateRollingSeed(g, rolling, { expectedVersion: p.version, now });
   g.update('passes', {
     set: {
       serial: i.serial,

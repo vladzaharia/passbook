@@ -237,6 +237,13 @@ export const JobSchema = z.discriminatedUnion('kind', [
     operationId: z.string().min(1).max(64).optional(),
     attempt: z.number().int().positive().optional(),
   }),
+  /** Moves one page of rolling seeds off master `fromVersion` (an org's, or all) onto fresh seeds, then queues the next. */
+  z.object({
+    kind: z.literal('passes.rolling_reseed'),
+    fromVersion: z.number().int().positive(),
+    orgId: IdSchema.optional(),
+    after: z.string(),
+  }),
   z.object({
     kind: z.literal('template.fork_update'),
     updateId: z.string().min(1),
