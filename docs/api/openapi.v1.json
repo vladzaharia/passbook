@@ -129462,7 +129462,9 @@
           "RATE_LIMITED",
           "REMOVAL_NOT_FOUND",
           "SESSION_NOT_FOUND",
+          "SETUP_CODE_EXPIRED",
           "SETUP_CODE_INVALID",
+          "STEP_UP_REQUIRED",
           "TAG_LENT",
           "TAG_NOT_FOUND",
           "UNAUTHENTICATED",
@@ -130941,7 +130943,9 @@
           "PIN_LOCKED",
           "PIN_WEAK",
           "RATE_LIMITED",
+          "SETUP_CODE_EXPIRED",
           "SETUP_CODE_INVALID",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -131027,6 +131031,12 @@
           }
         },
         "operationId": "me.postMeBadgesByStaffIdNotMe",
+        "x-sdk": {
+          "resource": "me.badges",
+          "method": "reportNotMe",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
         "security": [
           {
             "session": []
@@ -131034,38 +131044,11 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
-          "BADGE_CHANGED",
           "BADGE_NOT_FOUND",
-          "BADGE_TEST_MODE",
-          "BUNDLE_EMPTY",
-          "BUNDLE_SNAPSHOT_INVALID",
-          "BUNDLE_TOO_LARGE",
-          "EMAIL_CONFIRMATION_REQUIRED",
-          "EMAIL_INVALID",
-          "EMAIL_NOT_FOUND",
-          "EMAIL_RATE_LIMITED",
           "FORBIDDEN",
-          "HOLDER_TRANSFER_PENDING",
           "IDP_SIGN_IN_REQUIRED",
-          "LAST_EMAIL",
           "NOT_FOUND",
-          "NO_RECIPIENT",
-          "OPERATION_RUNNING",
-          "PASS_CHANGING",
-          "PASS_CREDENTIAL_FIXED",
-          "PASS_FILE_MISSING",
-          "PASS_NOT_FOUND",
-          "PASS_VOIDED",
-          "PIN_INVALID",
-          "PIN_LOCKED",
-          "PIN_WEAK",
-          "PRIMARY_EMAIL",
           "RATE_LIMITED",
-          "REMOVAL_NOT_FOUND",
-          "SESSION_NOT_FOUND",
-          "SETUP_CODE_INVALID",
-          "TAG_LENT",
-          "TAG_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
