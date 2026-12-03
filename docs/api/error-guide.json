@@ -2141,12 +2141,6 @@
     "fix": "Wait a few seconds and send the request again.",
     "retryable": false
   },
-  "ROLE_NOT_ALLOWED": {
-    "title": "Scanner role not allowed",
-    "when": "This device cannot change its role.",
-    "fix": "Change the role from the scanner's setup in the admin console.",
-    "retryable": false
-  },
   "ROLL_CALL_ENDED": {
     "title": "Roll call ended",
     "when": "The roll call is closed and takes no more marks.",
@@ -3519,12 +3513,6 @@
     "title": "Unknown template",
     "when": "A template id does not exist or belongs to another organization.",
     "fix": "Use template ids from GET /api/v1/templates.",
-    "retryable": false
-  },
-  "UNLOCK_REQUIRED": {
-    "title": "Staff PIN required",
-    "when": "Switching back from this role needs a staff PIN.",
-    "fix": "Enter a staff PIN.",
     "retryable": false
   },
   "UNSAFE_URL": {

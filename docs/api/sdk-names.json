@@ -2549,12 +2549,6 @@
     "resource": "terminal",
     "method": "resolve"
   },
-  "scan.postScanRole": {
-    "resource": "terminal",
-    "method": "setRole",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
   "scan.postScanRollCall": {
     "resource": "terminal.rollCalls",
     "method": "create",
