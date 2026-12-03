@@ -2048,7 +2048,6 @@ ALL /api/v1/scan/passes/:passId/photo
 ALL /api/v1/scan/session
 ALL /api/v1/scan/branding/logo
 ALL /api/v1/scan/device
-ALL /api/v1/scan/role
 ALL /api/v1/scan/session/open-now
 ALL /api/v1/scan/staff
 ALL /api/v1/scan/staff/pin
@@ -2109,9 +2108,6 @@ ALL /api/v1/scan/sign-out
 POST /api/v1/scan/sign-out
 POST /api/v1/scan/sign-out
 POST /api/v1/scan/sign-out
-POST /api/v1/scan/role
-POST /api/v1/scan/role
-POST /api/v1/scan/role
 PUT /api/v1/scan/draft
 PUT /api/v1/scan/draft
 PUT /api/v1/scan/draft
@@ -2225,6 +2221,18 @@ POST /api/v1/scan
 POST /api/v1/scan
 POST /api/v1/scan
 POST /api/v1/scan
+ALL /api/v1/scan/kiosk/staff/admit
+ALL /api/v1/scan/kiosk/staff/pause
+ALL /api/v1/scan/kiosk/staff/resume
+ALL /api/v1/scan/kiosk/staff/exit
+POST /api/v1/scan/kiosk/staff/admit
+POST /api/v1/scan/kiosk/staff/admit
+POST /api/v1/scan/kiosk/staff/admit
+POST /api/v1/scan/kiosk/staff/pause
+POST /api/v1/scan/kiosk/staff/resume
+POST /api/v1/scan/kiosk/staff/exit
+POST /api/v1/scan/kiosk/staff/exit
+POST /api/v1/scan/kiosk/staff/exit
 ALL /api/v1/scan/kiosk/lookup
 ALL /api/v1/scan/kiosk/code
 ALL /api/v1/scan/kiosk/confirm

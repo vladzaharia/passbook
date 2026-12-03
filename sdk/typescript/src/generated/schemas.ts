@@ -15236,7 +15236,7 @@ export type ScanSetupAnswer = {
     devices: Array<{
       ref: string;
       name: string;
-      surface?: "auto" | "phone" | "operator";
+      surface?: "phone" | "operator";
       overrides: {
         flow?: "auto" | "choose";
         reader?: "none" | "barcode" | "nfc";
@@ -16728,7 +16728,7 @@ export type ScanningSessionsDevicesClearPinLockResponse = {
 export type ScanningSessionsDevicesCreateParams = {
   name?: string;
   deviceRole?: "scan" | "customer" | "monitor" | "kiosk";
-  surface?: "auto" | "phone" | "operator";
+  surface?: "phone" | "operator";
   input?: "auto" | "touch" | "keys";
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
@@ -16852,7 +16852,7 @@ export type ScanningSessionsDevicesResumeResponse = {
 
 export type ScanningSessionsDevicesUpdateParams = {
   name?: string;
-  surface?: "auto" | "phone" | "operator";
+  surface?: "phone" | "operator";
   input?: "auto" | "touch" | "keys";
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;

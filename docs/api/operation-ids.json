@@ -597,7 +597,6 @@
   "scan.postScanPassesByPassIdNotes",
   "scan.postScanPassesByPassIdPhoto",
   "scan.postScanResolve",
-  "scan.postScanRole",
   "scan.postScanRollCall",
   "scan.postScanRollCallByIdEnd",
   "scan.postScanRollCallByIdMarks",
