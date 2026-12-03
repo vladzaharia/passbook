@@ -157,6 +157,8 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
   'modules/sandbox/capture.ts': { calls: { sealBody: 2 }, tables: ['captured_emails'] },
   'modules/sandbox/captured-body.ts': { calls: { encryptSecret: 1 }, tables: ['captured_emails'] },
   'modules/scan/console-cursor.ts': { calls: { encryptSecret: 1 }, tables: 'ephemeral' },
+  // R2 objects, not rows: each frames its own kek version, so a rotation reads old ones through the ring.
+  'modules/kiosk/signature-store.ts': { calls: { encryptSecret: 1 }, tables: [] },
   'modules/scan/repo-push.ts': { calls: { encryptSecret: 1 }, tables: ['scan_push_subscriptions'] },
   'modules/scan/live-attachment.ts': { calls: { encryptSecret: 1 }, tables: 'ephemeral' },
   'modules/status/checks-health.ts': { calls: { encryptSecret: 1 }, tables: 'ephemeral' },

@@ -59,6 +59,10 @@ const FEATURE_ROUTES: Record<string, unknown> = {
     testWaived: true,
   },
   'get /api/v1/passes/{id}/agreements': { key: 'scanning.kioskWalkIn', testWaived: true },
+  'get /api/v1/passes/{id}/agreements/{aid}/signature': {
+    key: 'scanning.kioskWalkIn',
+    testWaived: true,
+  },
   'post /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume': {
     key: 'scanning.selfCheckIn',
     testWaived: true,

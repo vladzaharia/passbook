@@ -2056,6 +2056,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"passes.agreements.downloadSignature", "GET", "/api/v1/passes/id1/agreements/id2/signature", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return downloaded(c.Passes.Agreements.DownloadSignature(ctx, "id1", "id2"))
+		},
+	},
+	{
 		"passes.assets.list", "GET", "/api/v1/passes/id1/assets", false,
 		"", `{"items":[{"name":"x","sha1":"x","size":0,"width":0,"height":0,"createdAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
