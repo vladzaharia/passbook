@@ -7,8 +7,10 @@ import {
   KioskHeartbeatResultSchema,
   type KioskHeartbeatSchema,
   type KioskLookupSchema,
+  KioskPausedSchema,
   type KioskStaffAdmitSchema,
   type KioskStaffExitSchema,
+  KioskUnpairedSchema,
   KioskViewSchema,
   type KioskWalkInSchema,
 } from '../../../shared/contracts/scan-kiosk.ts';
@@ -87,10 +89,11 @@ export function createKioskApi(
       request('POST', '/kiosk/staff/lookup', KioskStaffLookupResultSchema, body, call),
     staffAdmit: (body: Body<typeof KioskStaffAdmitSchema>, call?: Call) =>
       request('POST', '/kiosk/staff/admit', KioskViewSchema, body, call),
-    staffPause: (call?: Call) => request('POST', '/kiosk/staff/pause', null, {}, call),
-    staffResume: (call?: Call) => request('POST', '/kiosk/staff/resume', null, {}, call),
+    staffPause: (call?: Call) => request('POST', '/kiosk/staff/pause', KioskPausedSchema, {}, call),
+    staffResume: (call?: Call) =>
+      request('POST', '/kiosk/staff/resume', KioskPausedSchema, {}, call),
     staffExit: (body: Body<typeof KioskStaffExitSchema>, call?: Call) =>
-      request('POST', '/kiosk/staff/exit', null, body, call),
+      request('POST', '/kiosk/staff/exit', KioskUnpairedSchema, body, call),
   };
 }
 

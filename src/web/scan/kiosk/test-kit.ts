@@ -92,11 +92,11 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
   const api = createKioskApi({
     request,
     staffSignIn: (body: unknown) => {
-      listed('POST', '/staff');
+      listed('POST', '/scan/staff');
       return staff.staffSignIn(body);
     },
     staffSignOut: () => {
-      listed('DELETE', '/staff');
+      listed('DELETE', '/scan/staff');
       return staff.staffSignOut();
     },
     staffNewPin: staff.staffNewPin,

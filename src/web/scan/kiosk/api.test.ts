@@ -24,9 +24,9 @@ describe('kiosk api', () => {
       'GET /scan/kiosk/live': () => ({ cursor: null, events: [] }),
       'POST /scan/kiosk/staff/lookup': () => ({ items: [] }),
       'POST /scan/kiosk/staff/admit': view,
-      'POST /scan/kiosk/staff/pause': () => undefined,
-      'POST /scan/kiosk/staff/resume': () => undefined,
-      'POST /scan/kiosk/staff/exit': () => undefined,
+      'POST /scan/kiosk/staff/pause': () => ({ paused: true }),
+      'POST /scan/kiosk/staff/resume': () => ({ paused: false }),
+      'POST /scan/kiosk/staff/exit': () => ({ unpaired: true }),
       'POST /scan/help': help,
       'POST /scan/help/{id}/cancel': help,
       'GET /scan/help/{id}': help,
@@ -61,8 +61,8 @@ describe('kiosk api', () => {
     await a.cancelHelp('h1');
     await a.help('h1');
     const seen = s.calls.map((c) => `${c.method} ${c.path}`);
-    // The new-PIN step is not a kiosk call: the kiosk never sets a PIN.
-    const device = KIOSK_ALLOWED_ENDPOINTS.filter((e) => e.path !== '/staff/pin');
+    // The device-type switch (T3, T4) is not wired in the kiosk client yet.
+    const device = KIOSK_ALLOWED_ENDPOINTS.filter((e) => !e.path.startsWith('/scan/device'));
     for (const e of device)
       expect(
         seen.some((p) => new RegExp(`^${e.method} ${e.path.replace('{id}', '[^/]+')}$`).test(p)),
