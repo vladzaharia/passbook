@@ -126281,6 +126281,12 @@
           }
         },
         "operationId": "me.getMeApprovals",
+        "x-sdk": {
+          "resource": "me.approvals",
+          "method": "list",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
         "security": [
           {
             "session": []
