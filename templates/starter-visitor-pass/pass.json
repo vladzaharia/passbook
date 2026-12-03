@@ -16,6 +16,78 @@
       "altText": "VIS-0001"
     }
   ],
+  "posterGeneric": {
+    "headerFields": [
+      {
+        "key": "arrives-poster",
+        "label": "Arrives",
+        "value": "2030-11-18T09:30:00-08:00",
+        "dateStyle": "PKDateStyleNone",
+        "timeStyle": "PKDateStyleShort",
+        "ignoresTimeZone": true
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "holder-poster",
+        "value": "Leo Brandt"
+      }
+    ],
+    "footerFields": [
+      {
+        "key": "until-poster",
+        "label": "Until",
+        "value": "2030-11-18T17:00:00-08:00",
+        "dateStyle": "PKDateStyleNone",
+        "timeStyle": "PKDateStyleShort",
+        "ignoresTimeZone": true
+      }
+    ],
+    "additionalInfoFields": [
+      {
+        "key": "host-poster",
+        "label": "Host",
+        "value": "Priya Shah"
+      },
+      {
+        "key": "where-poster",
+        "label": "Go to",
+        "value": "Floor 3, Oslo"
+      },
+      {
+        "key": "company-poster",
+        "label": "Company",
+        "value": "Acme Ltd"
+      }
+    ],
+    "backFields": [
+      {
+        "key": "message-poster",
+        "label": "Message",
+        "value": ""
+      },
+      {
+        "key": "note-poster",
+        "label": "Note",
+        "value": ""
+      },
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "Good for one day. Wear it where staff can see it."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ]
+  },
   "generic": {
     "headerFields": [
       {
