@@ -13,6 +13,7 @@ import {
   makeTemplate,
   makeUser,
 } from '../../../../test/helpers/index.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import { AuditListSchema } from '../../../shared/contracts/audit.ts';
 import type { OrgRole } from '../../../shared/contracts/org-membership.ts';
 import { createApp } from '../../app.ts';
@@ -93,7 +94,7 @@ beforeAll(async () => {
 });
 
 beforeEach(async () => {
-  await run(env.DB, 'DELETE FROM audit_log');
+  await editAuditLog(env.DB, 'DELETE FROM audit_log');
 });
 
 describe('tenant audit access', () => {
@@ -588,7 +589,7 @@ describe('tenant audit access', () => {
       expect(platformText).not.toContain(secret);
     }
     // The same projection applies when a legitimate member is the actor.
-    await run(appEnv.DB, 'UPDATE audit_log SET actor_id = ? WHERE action = ?', [
+    await editAuditLog(appEnv.DB, 'UPDATE audit_log SET actor_id = ? WHERE action = ?', [
       reader.id,
       'legacy.detail',
     ]);

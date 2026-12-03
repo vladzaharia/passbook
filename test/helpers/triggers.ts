@@ -79,3 +79,18 @@ export async function allowLegacyPassJson(db: D1Database): Promise<void> {
   await db.prepare('DROP TRIGGER IF EXISTS pass_versions_no_auth_token_insert').run();
   await db.prepare('DROP TRIGGER IF EXISTS pass_versions_no_auth_token_update').run();
 }
+
+/**
+ * Deletes or rewrites audit rows, which `audit_log_no_update` and `audit_log_no_delete` (0481) forbid in
+ * production. The worker test setup restores the triggers afterwards.
+ */
+export async function editAuditLog(
+  db: D1Database,
+  sql: string,
+  params: readonly SqlValue[] = [],
+): Promise<{ changes: number }> {
+  await db.prepare('DROP TRIGGER IF EXISTS audit_log_no_update').run();
+  await db.prepare('DROP TRIGGER IF EXISTS audit_log_no_delete').run();
+  await db.prepare('DROP TRIGGER IF EXISTS audit_log_no_replace').run();
+  return run(db, sql, params);
+}
