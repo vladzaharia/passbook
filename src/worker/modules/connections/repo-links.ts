@@ -39,6 +39,8 @@ export interface LinkFilter {
   connectionId?: string | undefined;
   objectType?: string | undefined;
   externalId?: string | undefined;
+  state?: LinkRow['state'] | undefined;
+  role?: LinkRow['role'] | undefined;
 }
 
 /** Links of one org by id order; `after` is the last id of the previous page. Never crosses the org. */
@@ -59,6 +61,8 @@ export async function listLinks(
   add('connection_id', filter.connectionId);
   add('object_type', filter.objectType);
   add('external_id', filter.externalId);
+  add('state', filter.state);
+  add('role', filter.role);
   if (after !== undefined) {
     where.push('id > ?');
     params.push(after);

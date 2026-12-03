@@ -88,9 +88,15 @@ export async function outboundConnection(kit: Kit, passes = 1, overrides = {}) {
     "UPDATE connection_links SET object_type = 'member' WHERE connection_id = ?",
     [conn.id],
   );
-  await setOutbound(kit.env.DB, kit.org.id, conn.id, true, kit.clock.now());
+  await setOutbound(kit.env.DB, kit.org.id, conn.id, true, kit.clock.now(), true);
   return { id: conn.id, passIds: ids };
 }
+
+/** Marks a connection's records as created by it (secondary links), the only ones a void may delete. */
+export const createdByConnection = (kit: Kit, connectionId: string) =>
+  run(kit.env.DB, "UPDATE connection_links SET role = 'secondary' WHERE connection_id = ?", [
+    connectionId,
+  ]);
 
 /** Appends a feed row the way the journal does: `version` is the only data a test mapper reads. */
 export async function addEvent(
