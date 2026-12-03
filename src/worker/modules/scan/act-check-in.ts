@@ -211,6 +211,8 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
     approvedBy,
     direction: place?.direction ?? found.admission?.state.direction,
     place: presenceScope,
+    ...(req.via ? { via: req.via } : {}),
+    ...(req.hostId ? { hostId: req.hostId } : {}),
   };
   const stopAuthority = {
     actor: authorityActor,

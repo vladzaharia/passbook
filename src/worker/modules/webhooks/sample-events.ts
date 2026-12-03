@@ -38,6 +38,7 @@ const DATA: Record<WebhookEventType, Record<string, unknown>> = {
     direction: 'out',
     exit: 'scan',
     zoneId: 'sample-zone',
+    via: 'kiosk_code',
   },
   'pass.scan_refused': { scanId: 'sample-scan', reason: 'already_used', method: 'qr' },
   'pass.scan_undone': { scanId: 'sample-scan', scannerId: 'sample-scanner' },

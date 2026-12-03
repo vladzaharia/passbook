@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "GET /api/v1/events 200.items[]|8.data.hostId: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|8.data.hostId: field added",
+      "note": "`pass.scanned` carries `hostId`, the host a walk-in guest chose."
+    },
+    {
+      "key": "GET /api/v1/events 200.items[]|8.data.via: field added",
+      "class": "additive",
+      "operationId": "events.getEvents",
+      "op": "GET /api/v1/events",
+      "change": "200.items[]|8.data.via: field added",
+      "note": "`pass.scanned` carries `via`, the kiosk path that wrote the scan."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|8.data.hostId: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|8.data.hostId: field added",
+      "note": "`pass.scanned` carries `hostId`, the host a walk-in guest chose."
+    },
+    {
+      "key": "GET /api/v1/events/{id} 200|8.data.via: field added",
+      "class": "additive",
+      "operationId": "events.getEventsById",
+      "op": "GET /api/v1/events/{id}",
+      "change": "200|8.data.via: field added",
+      "note": "`pass.scanned` carries `via`, the kiosk path that wrote the scan."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|8.data.hostId: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|8.data.hostId: field added",
+      "note": "`pass.scanned` carries `hostId`, the host a walk-in guest chose."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId} 200.payload|8.data.via: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsByIdDeliveriesByEventId",
+      "op": "GET /api/v1/webhook-endpoints/{id}/deliveries/{eventId}",
+      "change": "200.payload|8.data.via: field added",
+      "note": "`pass.scanned` carries `via`, the kiosk path that wrote the scan."
+    }
+  ]
+}

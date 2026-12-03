@@ -10963,6 +10963,8 @@ class PassScannedEventData(_Model):
     override: bool | None = None
     offline: bool | None = None
     amount: float | None = None
+    via: str | None = None
+    hostId: str | None = None
 
 class PassScannedEventHelpRequest(_Model):
     id: str

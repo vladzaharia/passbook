@@ -129,6 +129,10 @@ export const WEBHOOK_DATA_SCHEMAS = {
     override: z.boolean().optional(),
     offline: z.boolean().optional(),
     amount: z.number().optional(),
+    /** The kiosk path that wrote the scan, e.g. `kiosk_code`; absent for a staff scan. */
+    via: Str.nullable().optional(),
+    /** The host a walk-in guest chose. */
+    hostId: Str.nullable().optional(),
   }),
   'pass.scan_refused': z.object({
     scanId: Str.nullable().optional(),

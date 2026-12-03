@@ -9577,6 +9577,8 @@ type PassScannedEventData struct {
 	Override  *bool    `json:"override,omitempty"`
 	Offline   *bool    `json:"offline,omitempty"`
 	Amount    *float64 `json:"amount,omitempty"`
+	Via       *string  `json:"via,omitempty"`
+	HostID    *string  `json:"hostId,omitempty"`
 }
 
 type PassScannedEventHelpRequest struct {
