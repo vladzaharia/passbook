@@ -82,7 +82,8 @@ describe('report', () => {
       { ...ok, name: 'b', decoded: null },
       { ...ok, name: 'c', hasCode: false },
     ]);
-    expect(rows[1]).toEqual(['a', 'X', '13', '4', '1', '2', '-']);
+    expect(rows[1]).toEqual(['a', 'X', '13', '4', '1', '2', '-', '-']);
+    expect(reportRows([{ ...ok, changes: ['-zone', '>host'] }])[1]?.[7]).toBe('-zone >host');
     expect(rows[2]?.[1]).toBe('FAIL');
     expect(rows[3]?.[1]).toBe('-');
     expect(formatTable(rows).split('\n')).toHaveLength(4);

@@ -129,5 +129,8 @@ export function measure(scene: Scene<Drawn>, page: number, name: string): PageRe
     dropped: events.filter((e) => e.event === 'dropped').length,
     moved: events.filter((e) => e.event === 'moved').length,
     clipped,
+    changes: events
+      .filter((e) => e.event === 'dropped' || e.event === 'moved')
+      .map((e) => `${e.event === 'dropped' ? '-' : '>'}${e.block}`),
   };
 }

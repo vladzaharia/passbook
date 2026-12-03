@@ -114,12 +114,14 @@ export interface PageReport {
   quiet: number | null;
   dropped: number;
   moved: number;
+  /** Block ids dropped or moved, for the table. */
+  changes?: string[];
   /** Things drawn past the page edge or a block left without room. */
   clipped: string[];
 }
 
 export function reportRows(pages: readonly PageReport[]): string[][] {
-  const head = ['face', 'qr', 'dots', 'quiet', 'dropped', 'moved', 'clipped'];
+  const head = ['face', 'qr', 'dots', 'quiet', 'dropped', 'moved', 'clipped', 'changes'];
   const fmt = (n: number | null) => (n === null ? '-' : String(Math.round(n * 100) / 100));
   return [
     head,
@@ -131,6 +133,7 @@ export function reportRows(pages: readonly PageReport[]): string[][] {
       String(p.dropped),
       String(p.moved),
       p.clipped.length ? p.clipped.join('; ') : '-',
+      p.changes?.length ? p.changes.join(' ') : '-',
     ]),
   ];
 }
