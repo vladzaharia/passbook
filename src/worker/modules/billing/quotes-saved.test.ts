@@ -116,7 +116,7 @@ describe('save', () => {
     await run(rk.kit.env.DB, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [rk.kit.org.id]);
     try {
       const { res, q } = await save({ input: input('', rk.kit.org.id) });
-      expect([res.status, q.code]).toEqual([409, 'ORG_INACTIVE']);
+      expect([res.status, q.code]).toEqual([403, 'ORG_INACTIVE']);
     } finally {
       await run(rk.kit.env.DB, "UPDATE orgs SET status = 'active' WHERE id = ?", [rk.kit.org.id]);
     }
@@ -352,9 +352,9 @@ describe('patch, send, expire, list', () => {
     try {
       const h = await key();
       const patch = await call(h, 'PATCH', `${BASE}/${q.id}`, { revision: 1, note: 'Later.' });
-      expect([patch.status, await codeOf(patch)]).toEqual([409, 'ORG_INACTIVE']);
+      expect([patch.status, await codeOf(patch)]).toEqual([403, 'ORG_INACTIVE']);
       const send = await call(h, 'POST', `${BASE}/${q.id}/send`, { revision: 1 });
-      expect([send.status, await codeOf(send)]).toEqual([409, 'ORG_INACTIVE']);
+      expect([send.status, await codeOf(send)]).toEqual([403, 'ORG_INACTIVE']);
     } finally {
       await run(rk.kit.env.DB, "UPDATE orgs SET status = 'active' WHERE id = ?", [rk.kit.org.id]);
     }

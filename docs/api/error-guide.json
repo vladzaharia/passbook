@@ -587,6 +587,12 @@
     "fix": "List the versions with GET /api/v1/platform/catalog/versions, then request one that exists.",
     "retryable": false
   },
+  "CATALOG_PLAN_MISSING": {
+    "title": "Catalog has no Enterprise plan",
+    "when": "A quote is sent or accepted against a catalog version that has no Enterprise plan.",
+    "fix": "Publish a catalog version that includes the Enterprise plan, then retry.",
+    "retryable": false
+  },
   "CATALOG_PATCH_INVALID": {
     "title": "Invalid entitlement value",
     "when": "A draft edit names an entitlement key that does not exist, a value that does not fit the key's kind (null is only valid for a limit), or sets and removes the same key.",
