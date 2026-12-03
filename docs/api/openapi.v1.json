@@ -60177,6 +60177,20 @@
           "ok"
         ]
       },
+      "PlatformAlertsSendTestResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
       "PlatformIdpCheckParams": {
         "type": "object",
         "properties": {
@@ -162483,18 +162497,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    }
-                  },
-                  "required": [
-                    "ok"
-                  ]
+                  "$ref": "#/components/schemas/PlatformAlertsSendTestResponse"
                 },
                 "example": {
                   "ok": true
@@ -162514,6 +162517,10 @@
           }
         },
         "operationId": "status.postPlatformAlertsTest",
+        "x-sdk": {
+          "resource": "platform.alerts",
+          "method": "sendTest"
+        },
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -162522,7 +162529,6 @@
         "x-codes": [
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
-          "INCIDENT_NOT_FOUND",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED"
@@ -186941,6 +186947,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "IMPORT_COLUMN_MISSING",
           "IMPORT_FILE_GONE",
+          "IMPORT_FILE_TOO_LARGE",
           "IMPORT_HEADER_TOO_LONG",
           "IMPORT_MAPPINGS_CHANGED",
           "IMPORT_NOT_FOUND",
@@ -187504,6 +187511,7 @@
           "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
           "IMPORT_FILE_GONE",
+          "IMPORT_FILE_TOO_LARGE",
           "IMPORT_HEADER_TOO_LONG",
           "IMPORT_NOT_FOUND",
           "INVALID_API_KEY",
@@ -187910,6 +187918,7 @@
           "IMPORT_COLUMN_MISSING",
           "IMPORT_EXPIRED",
           "IMPORT_FILE_GONE",
+          "IMPORT_FILE_TOO_LARGE",
           "IMPORT_HEADER_TOO_LONG",
           "IMPORT_MAPPINGS_CHANGED",
           "IMPORT_NOT_FOUND",
