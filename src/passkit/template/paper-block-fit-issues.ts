@@ -56,11 +56,11 @@ export function fitIssues(
     const params = { name: f.block, size: f.size, what: WHAT[f.event as keyof typeof WHAT] };
     if (f.code === 'PAPER_BLOCK_KEEP')
       c.error(
-        f.code,
+        'PAPER_BLOCK_KEEP',
         `A kept block is ${params.what} on the longest data at ${f.size}. Shorten it or give it more room.`,
         at,
         params,
       );
-    else c.warn(f.code, `Block ${f.block} is ${params.what} at ${f.size}.`, at, params);
+    else c.warn('PAPER_BLOCK_FIT', `Block ${f.block} is ${params.what} at ${f.size}.`, at, params);
   }
 }
