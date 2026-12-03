@@ -9,6 +9,7 @@ import {
   CopyKey,
   Font,
   Id,
+  Ink,
   Len,
   RoleName,
   Size,
@@ -16,6 +17,7 @@ import {
   When,
 } from './schema-base.ts';
 import { FactsRuleFields } from './schema-facts-rules.ts';
+import { State } from './schema-state.ts';
 
 const head = {
   id: Id,
@@ -24,32 +26,14 @@ const head = {
   /** Draw order: higher draws later; ties keep list order. */
   z: z.number().int().min(-10).max(10).optional(),
   when: When.optional(),
+  /** Drawn only in this ink (decor: fill, art, motif, rule); absent draws in both. */
+  ink: Ink.optional(),
 };
 const base = { ...head, box: Box };
 const Mm = z.number().positive().max(300);
 const Unit = z.number().min(0).max(1);
 /** `stroke` extension on `fill`; the mono outline uses the same path (01 2.8). */
 const Stroke = z.strictObject({ width: Mm.max(3), role: Colour });
-
-const StateStyle = z.strictObject({
-  fill: Colour.optional(),
-  stroke: Colour.optional(),
-  mark: Colour.optional(),
-});
-/** `state` extension on `grid` and `chips`: each cell or chip takes a state from the role. */
-export const State = z.strictObject({
-  from: RoleName,
-  styles: z
-    .strictObject({
-      off: StateStyle,
-      on: StateStyle,
-      filled: StateStyle,
-      slashed: StateStyle,
-      struck: StateStyle,
-    })
-    .partial()
-    .refine((s) => Object.keys(s).length > 0, 'no styles'),
-});
 
 const Fill = z.strictObject({
   ...base,
@@ -270,6 +254,8 @@ const Motif = z.strictObject({
   mono: z.enum(['omit', 'stroke']).optional(),
   bleed: z.boolean().optional(),
   opacity: Unit.optional(),
+  /** A repeated line pattern is cut out around every drawn text item on the face; absent leaves it whole. */
+  clear: z.literal('text').optional(),
 });
 
 const Gauge = z.strictObject({

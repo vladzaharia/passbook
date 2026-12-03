@@ -3,11 +3,13 @@ import { lenMm, overlaps, type Rect } from './box.ts';
 import { DOT_MM } from './check-types.ts';
 import type { Placed } from './frames.ts';
 import { lineDots } from './ground-rule.ts';
+import { padded, type Ruling, ruledSegments } from './layout-clear.ts';
 import { groundTile } from './layout-code.ts';
 import { derivedMono } from './layout-media.ts';
 import { boundValue } from './layout-text.ts';
 import type { Draw, FaceCtx } from './layout-types.ts';
 import { scalePath } from './motif-path.ts';
+import { isFullRuling } from './motif-ruling.ts';
 import { cardFill, INK, mix } from './palette.ts';
 import type { SceneItem, ScenePath } from './scene.ts';
 import type { PrintMotif } from './schema.ts';
@@ -99,6 +101,18 @@ function tiled(box: Rect, pitch: number, angle: number, tile: ScenePath[], t: nu
   return [{ type: 'clip', ...box, items: rows }];
 }
 
+const HORIZONTAL = /^M\s*-?[\d.]+[\s,]+(-?[\d.]+)\s*H\s*-?[\d.]+$/;
+/** A tile of straight horizontal strokes as a ruling; undefined for any other drawing, which draws whole. */
+function ruling(tile: ScenePath[], box: Rect, pitch: number, angle: number): Ruling | undefined {
+  const lines: Ruling['lines'] = [];
+  for (const p of tile) {
+    const y = HORIZONTAL.exec(p.d.trim());
+    if (!y || !p.stroke || p.fill) return undefined;
+    lines.push({ at: Number(y[1]) / p.h, width: p.stroke.width, color: p.stroke.role });
+  }
+  return { box, pitch, angle, lines, tile: TILE, holes: [], maxRows: MAX_LINE };
+}
+
 /** `items` clipped to `box` minus `hole`: the four bands around it. */
 export function around(box: Rect, hole: Rect | undefined, items: SceneItem[]): SceneItem[] {
   if (!hole) return items;
@@ -144,6 +158,20 @@ export const drawMotif: Draw = (ctx, p: Placed) => {
     const t = pitch * TILE;
     const keep = look.keep * s.repeat.opacity;
     const tiles = paths(ctx, motif, { x: 0, y: 0, w: t, h: t }, { ...look, keep });
+    if (s.clear && isFullRuling(motif)) {
+      const ruled = ruling(tiles, r, pitch, s.repeat.angle);
+      if (ruled) {
+        const group: SceneItem = { type: 'group', x: 0, y: 0, items: [] };
+        const hole = under && mono && tile ? [tile] : [];
+        return {
+          items: [group],
+          h: r.h,
+          after: (texts) => {
+            group.items = ruledSegments({ ...ruled, holes: [...texts.map(padded), ...hole] });
+          },
+        };
+      }
+    }
     const rows = tiled(r, pitch, s.repeat.angle, tiles, t);
     return { items: under && mono ? around(r, tile, rows) : rows, h: r.h };
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PRINT_DESIGNS } from '../../../generated/print-designs.ts';
+import { PRINT_DESIGNS, PRINT_MOTIFS } from '../../../generated/print-designs.ts';
 import { baselineKeepIssues } from '../blocks/baseline-fit.ts';
 import type { FaceFit } from '../blocks/fit-face.ts';
 import { B, list, note } from '../blocks/fit-fixtures.ts';
@@ -7,10 +7,12 @@ import { MAX_KEEP } from '../blocks/limits.ts';
 import { REGION_TOL_MM } from '../blocks/regions.ts';
 import type { Block, BlockLists } from '../blocks/schema.ts';
 import { findings, keepIds, longText, worstCase, worstContent } from '../blocks/worst-case.ts';
+import type { Rect } from '../box.ts';
 import { facesOf } from '../frames.ts';
-import { layoutScene } from '../layout.ts';
+import { layoutFaces, layoutScene } from '../layout.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
+import type { SceneItem } from '../scene.ts';
 import type { PrintDesign } from '../schema.ts';
 
 const seen = new Set<FaceFit>();
@@ -220,5 +222,141 @@ describe('data-page code ground', () => {
       );
       expect(field, `${f.size}/${f.face}: no field`).toBeDefined();
     }
+  });
+});
+
+describe('data-page ruling in mono', () => {
+  it.each(SIZES)('%s: every face draws a mono-only ruled field and no colour-only one', (size) => {
+    for (const faces of ['both', 'front'] as const) {
+      const out = layoutFaces({
+        ...inputFor(DATA_PAGE, size, { faces, ink: 'mono' }),
+        motifs: new Map(PRINT_MOTIFS.map((m) => [m.id, m])),
+      });
+      expect(out.faces.length).toBeGreaterThan(0);
+      for (const f of out.faces) {
+        const ids = f.slots.map((s) => s.placed.slot.id);
+        expect(
+          ids.some((id) => id.startsWith('mono-rule-')),
+          `${size} ${f.face}: no mono ruling`,
+        ).toBe(true);
+        expect(
+          ids.some((id) => id === 'rule-tile'),
+          `${size} ${f.face}: colour field in mono`,
+        ).toBe(false);
+      }
+    }
+  });
+});
+
+describe('data-page mono ruling set', () => {
+  const EXPECTED: Record<string, string[]> = {
+    'cr80/front': ['mono-rule-a'],
+    'cr80/back': ['mono-rule-foot', 'mono-rule-right'],
+    'cr80/solo': ['mono-rule-foot', 'mono-rule-left'],
+    'cr80p/front': ['mono-rule-a'],
+    'cr80p/back': ['mono-rule-foot', 'mono-rule-left', 'mono-rule-right'],
+    'cr80p/solo': ['mono-rule-foot', 'mono-rule-left', 'mono-rule-right'],
+  };
+  it.each(SIZES)('%s: each frame draws exactly its mono ruling, each with lines', (size) => {
+    const seenKeys = new Set<string>();
+    for (const faces of ['both', 'front'] as const) {
+      const out = layoutFaces({
+        ...inputFor(DATA_PAGE, size, { faces, ink: 'mono' }),
+        motifs: new Map(PRINT_MOTIFS.map((m) => [m.id, m])),
+      });
+      for (const f of out.faces) {
+        const key = `${size}/${f.face}`;
+        seenKeys.add(key);
+        const ruled = f.slots.filter((s) => /rule/.test(s.placed.slot.id));
+        expect(ruled.map((s) => s.placed.slot.id).sort(), key).toEqual(EXPECTED[key]);
+        for (const s of ruled) {
+          const lines = s.drawn.items.flatMap((g) => (g.type === 'group' ? g.items : []));
+          expect(
+            lines.filter((l) => l.type === 'line').length,
+            `${key} ${s.placed.slot.id}`,
+          ).toBeGreaterThan(0);
+        }
+      }
+    }
+    expect([...seenKeys].sort()).toEqual(
+      Object.keys(EXPECTED)
+        .filter((k) => k.startsWith(`${size}/`))
+        .sort(),
+    );
+  });
+});
+
+describe('data-page ruling clears text in mono', () => {
+  /** Text glyph boxes read straight off the scene, with their own proportions (not the engine's padded boxes). */
+  const glyphs = (items: SceneItem[], dx = 0, dy = 0, out: Rect[] = []): Rect[] => {
+    for (const it of items) {
+      if (it.type === 'text')
+        out.push({
+          x: it.x + dx,
+          y: it.baseline + dy - 0.72 * it.size,
+          w: it.width,
+          h: 0.92 * it.size,
+        });
+      else if (it.type === 'clip') glyphs(it.items, dx, dy, out);
+      else if (it.type === 'group' && !it.repeat) {
+        if (it.rotate) throw new Error('a turned group of text: the oracle does not measure it');
+        glyphs(it.items, dx + it.x, dy + it.y, out);
+      }
+    }
+    return out;
+  };
+  const faces = (size: (typeof SIZES)[number], worst: boolean) => {
+    const base = inputFor(DATA_PAGE, size, {
+      faces: 'both',
+      ink: 'mono',
+      blocks: worst ? LISTS : {},
+    });
+    const out = layoutFaces({
+      ...base,
+      content: worst ? worstContent(SAMPLE_FIELD_KEYS) : sampleContent(),
+      motifs: new Map(PRINT_MOTIFS.map((m) => [m.id, m])),
+    });
+    return out.faces.map((f) => ({
+      face: f.face,
+      texts: glyphs(f.page.items),
+      fields: f.slots
+        .filter((s) => s.placed.slot.id.startsWith('mono-rule-'))
+        .map((s) => ({
+          id: s.placed.slot.id,
+          lines: s.drawn.items.flatMap((g) => (g.type === 'group' ? g.items : [])),
+        })),
+    }));
+  };
+
+  it.each(SIZES)('%s: every mono field slot on every face draws at least one line', (size) => {
+    for (const f of faces(size, false)) {
+      expect(f.fields.length, `${size} ${f.face}: no mono field`).toBeGreaterThan(0);
+      for (const field of f.fields)
+        expect(
+          field.lines.filter((l) => l.type === 'line').length,
+          `${size} ${f.face} ${field.id}: draws nothing`,
+        ).toBeGreaterThan(0);
+    }
+  });
+
+  it.each(SIZES)('%s: no ruled segment meets a text glyph, sample or worst case', (size) => {
+    for (const worst of [false, true])
+      for (const f of faces(size, worst)) {
+        expect(f.texts.length).toBeGreaterThan(0);
+        for (const field of f.fields)
+          for (const l of field.lines) {
+            if (l.type !== 'line') continue;
+            for (const t of f.texts) {
+              const hit =
+                Math.max(l.x1, l.x2) > t.x &&
+                Math.min(l.x1, l.x2) < t.x + t.w &&
+                Math.max(l.y1, l.y2) > t.y &&
+                Math.min(l.y1, l.y2) < t.y + t.h;
+              expect(hit, `${size} ${f.face} ${field.id} ${worst ? 'worst' : 'sample'}`).toBe(
+                false,
+              );
+            }
+          }
+      }
   });
 });

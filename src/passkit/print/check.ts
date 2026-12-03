@@ -4,10 +4,11 @@ import { checkFactsRules } from './check-facts.ts';
 import { checkGround } from './check-ground.ts';
 import { type CheckContext, checkKeys, checkOptionIds, checkRefs } from './check-refs.ts';
 import { checkRegions } from './check-regions.ts';
+import { checkSlotOptions, hasInkSlots } from './check-slots.ts';
 import { at, type PlacedFace, type PrintIssue, stockClass } from './check-types.ts';
 import { checkText, checkZones } from './check-zones.ts';
 import { facesOf, layoutPage, placeSlots } from './frames.ts';
-import type { Palette } from './palette.ts';
+import { INK, PAPER, type Palette } from './palette.ts';
 import type { PrintDesign, PrintMotif, PrintPart } from './schema.ts';
 
 export type { PrintIssue } from './check-types.ts';
@@ -22,6 +23,7 @@ export interface DesignContext extends CheckContext {
   palette?: Palette;
 }
 
+const MONO_PALETTE: Palette = { bg: PAPER, fg: INK, accent: INK, ink: INK, paper: PAPER };
 const EMPTY: DesignContext = { motifs: new Set(), parts: new Map() };
 
 /** The face that carries the door code (01 2.7). */
@@ -30,7 +32,35 @@ function isDoorFace(design: PrintDesign, face: PlacedFace): boolean {
   return face.ref.face === (design.formats[face.ref.format]?.codeFace ?? 'front');
 }
 
+/**
+ * Every rule, once per ink when a slot draws in one only (so each face is judged as it prints:
+ * a mono-only slot with the mono palette, a colour-only one with the colour palette); once over
+ * every slot otherwise, which keeps a design without `ink` exactly as before. An issue both inks
+ * raise is reported once; one only an ink raises names it.
+ */
 export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): PrintIssue[] {
+  const each = hasInkSlots(design, ctx);
+  const passes: [PrintIssue[], string?][] = each
+    ? [
+        [checkPass(design, ctx, 'colour'), 'colour'],
+        [checkPass(design, { ...ctx, palette: MONO_PALETTE }, 'mono'), 'mono'],
+      ]
+    : [[checkPass(design, ctx)]];
+  const found = new Map<string, { issue: PrintIssue; inks: Set<string> }>();
+  for (const [list, ink] of passes)
+    for (const i of list) {
+      const key = `${i.code}|${i.at}|${i.detail}`;
+      const prev = found.get(key) ?? { issue: i, inks: new Set<string>() };
+      if (ink) prev.inks.add(ink);
+      found.set(key, prev);
+    }
+  const tagged = [...found.values()].map(({ issue, inks }) =>
+    inks.size === 1 ? { ...issue, detail: `${issue.detail} (${[...inks][0]})` } : issue,
+  );
+  return [...checkSlotOptions(design, ctx), ...tagged];
+}
+
+function checkPass(design: PrintDesign, ctx: DesignContext, ink?: 'colour' | 'mono'): PrintIssue[] {
   const issues: PrintIssue[] = [];
   checkKeys(design, design.id, issues);
   checkOptionIds(design, issues);
@@ -38,7 +68,7 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
   if (refs.length === 0) issues.push({ code: 'PRINT_FORMAT', at: design.id, detail: 'no format' });
   const faces: PlacedFace[] = refs.map((ref) => {
     const page = layoutPage(ref.size);
-    const { placed, missing } = placeSlots(ref.frame, page, ctx.parts);
+    const { placed, missing } = placeSlots(ref.frame, page, ctx.parts, ink);
     const face = { design, ref, page, placed, stock: stockClass(ref.format) };
     for (const part of missing)
       issues.push({ code: 'PRINT_PART', at: at(face), detail: `unknown part ${part}` });
@@ -94,6 +124,7 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
     const [first] = codes;
     if (first) {
       const door = checkDoorCode(face, first, issues);
+      // Per ink the placed set is already the slots that draw in it: the draw-time set.
       checkGround(face, first, door, ctx.motifData, issues, ctx.registered, ctx.palette);
       doors.set(`${face.ref.size}/${face.ref.twoSided}`, door);
       doorOf.set(face, door);
@@ -112,11 +143,5 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
     checkRefs(face, ctx, issues);
   }
   checkRegions(faces, doorOf, issues);
-  const seen = new Set<string>();
-  return issues.filter((i) => {
-    const key = `${i.code}|${i.at}|${i.detail}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  return issues;
 }
