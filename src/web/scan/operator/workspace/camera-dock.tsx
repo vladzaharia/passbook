@@ -1,5 +1,5 @@
 import { Camera, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { CameraLayer } from '../../ui/camera-layer.tsx';
@@ -29,11 +29,10 @@ export function useCamera(
 ): CameraControl {
   const { state, runtime, live, send } = op;
   const [open, setOpen] = useState(false);
-  const { camera } = runtime;
   const available = Boolean(videoRef) && op.touch && state.camera !== 'disabled' && hasCamera();
   const close = () => {
     setOpen(false);
-    camera.stop();
+    runtime.closeCamera();
   };
   const start = () => {
     if (paused) return;
@@ -42,17 +41,10 @@ export function useCamera(
     send({ t: 'close' });
     op.machine({ type: 'dismiss' });
     flushSync(() => setOpen(true));
-    camera.start();
+    runtime.tapCamera();
   };
-  const openRef = useRef(false);
-  openRef.current = open;
   // The camera never outlives the console: a mode flip unmounts it while open.
-  useEffect(
-    () => () => {
-      if (openRef.current) camera.stop();
-    },
-    [camera],
-  );
+  useEffect(() => () => runtime.closeCamera(), [runtime]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: closes when a record opens or the camera goes away
   useEffect(() => {
     if (open && (op.ui.record || !available)) close();

@@ -62,7 +62,7 @@ import {
   type MarkOutRequest,
   MarkOutResultSchema,
 } from '../inside/inside-types.ts';
-import { canReload, ScanApiError } from './errors.ts';
+import { canReload, refuseSetupUrl, ScanApiError } from './errors.ts';
 import { badgeCalls } from './scan-api-badge.ts';
 import { diagnosticsCalls } from './scan-api-diagnostics.ts';
 import { helpCalls } from './scan-api-help.ts';
@@ -147,6 +147,7 @@ export function createScanApi(deps: ScanApiDeps) {
     body?: unknown,
     call: Call = {},
   ): Promise<z.infer<S>> {
+    refuseSetupUrl(path, body);
     const scope = deps.scope?.();
     // A bind body's own `scope` is the tag's, not the admin's.
     if (
@@ -163,15 +164,14 @@ export function createScanApi(deps: ScanApiDeps) {
     let attempt = await once(method, path, body, call);
     if (attempt.res.status === 409) {
       const code = problemOf(attempt.data)?.code;
-      // A read or PIN is never sent twice; its 409 only runs the side effects below.
-      if (!call.sensitive && (code === 'SCAN_IN_PROGRESS' || code === 'PASS_CONFLICT')) {
+      // A read, PIN or guess is never sent twice. A moved config reloads and resends the same key.
+      const replay = !call.sensitive && call.retry !== false;
+      if (replay && (code === 'SCAN_IN_PROGRESS' || code === 'PASS_CONFLICT')) {
         await sleep(retryAfterMs(attempt.res) ?? 1000);
         attempt = await once(method, path, body, call);
-      }
-      // Config moved: reload and resend with the same key. Never an unpair; only a 401 means that.
-      else if (!call.sensitive && code === 'SCAN_CONFIG_CHANGED' && canReload(deps, path, call)) {
+      } else if (!call.sensitive && code === 'SCAN_CONFIG_CHANGED' && canReload(deps, path, call)) {
         await deps.refreshConfig?.();
-        attempt = await once(method, path, body, call);
+        if (replay) attempt = await once(method, path, body, call);
       }
       // Staff changed (role, PIN or access): drop the sign-in so the PIN prompt shows.
       else if (code === 'SCAN_STAFF_CHANGED') await dropStaffSignIn();

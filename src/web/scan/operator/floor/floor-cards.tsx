@@ -3,11 +3,11 @@ import type { ReactNode } from 'react';
 import type { SessionDevices } from '../../../../shared/contracts/scanning-session-devices.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { CountUp } from '../../../ui/count-up.tsx';
-import type { InsidePlace } from '../../inside/inside-types.ts';
 import { fill } from '../../ui/copy.ts';
 import { ACCESS_COPY } from '../../ui/copy-access.ts';
 import { sessionTime } from '../../ui/session-time.ts';
 import { deviceState } from './floor-model.ts';
+import type { Zone } from './use-zones.ts';
 
 const F = OPERATOR_COPY.floor;
 
@@ -46,8 +46,8 @@ export function Bar({ value, max, full }: { value: number; max: number | null; f
   );
 }
 
-function PlaceRow({ place, head }: { place: InsidePlace; head: boolean }) {
-  const full = place.capacity !== null && place.inNow >= place.capacity;
+function PlaceRow({ place, head }: { place: Zone; head: boolean }) {
+  const { full } = place;
   return (
     <li className="op-fl-place" data-head={head || undefined} data-full={full || undefined}>
       <span className="op-fl-place-name">
@@ -76,7 +76,7 @@ export function InNowCard({
   onStartRoll,
   rollDisabled,
 }: {
-  places: readonly InsidePlace[];
+  places: readonly Zone[];
   lead: string | null;
   live: boolean;
   asOf: number | null;

@@ -94,6 +94,8 @@ const DERIVED = new Set([
   'scanning_sessions.org_name',
   'scan_events.tpl',
   'scanning_devices.admin_name',
+  // The scanner's config_epoch by join (K2e): a hit evicts the entry when that epoch moves.
+  'scanning_devices.scanner_epoch',
   'templates.live_template_id',
 ]);
 

@@ -9,7 +9,7 @@ Owner only. Agents never deploy or use `--remote` (AGENTS.md).
 
 One-time setup of `workers/apple-provisioner`, the separate Worker that holds the App Store Connect key. The main Worker reaches it only through the `APPLE` service binding; it has no route and no `workers.dev` host. Limits, the revoke rules and the trust boundary are in [docs/operations.md](../operations.md#apple-provisioner). Until it is deployed, `ascClient` reports `ASC_UNAVAILABLE`.
 
-Never give CI a Cloudflare token that can deploy `apple-provisioner`.
+CI deploys `apple-provisioner` from `main` after this setup, before each main Worker deploy.
 
 ## Prerequisites
 
@@ -55,7 +55,7 @@ The key and ids come from the file and the profile through stdin.
 
 ## 4. Deploy the provisioner first
 
-Cloudflare fails a main Worker deploy if the `APPLE` service binding names a Worker that does not exist yet.
+One time only: CI deploys it from `main` afterwards. Cloudflare fails a main Worker deploy if the `APPLE` service binding names a Worker that does not exist yet.
 
 ```sh name=deploy-provisioner confirm="Deploy the apple-provisioner Worker to production?"
 npx wrangler deploy --config workers/apple-provisioner/wrangler.jsonc

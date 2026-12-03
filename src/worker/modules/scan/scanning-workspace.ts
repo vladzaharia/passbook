@@ -207,8 +207,9 @@ export async function scanWorkspace(
   // restriction dropped (below) and the device stays paired.
   if (!observed)
     throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
-  const session = await sessionDto(ctx, observed.parent, authority).catch(
-    async (error: unknown) => {
+  // The plan read rides the session's own trip.
+  const [session, allowedSurfaces] = await Promise.all([
+    sessionDto(ctx, observed.parent, authority).catch(async (error: unknown) => {
       // A lost credential unpairs the device; any other refusal keeps the generic not-found.
       if (
         error instanceof AppError &&
@@ -217,8 +218,9 @@ export async function scanWorkspace(
       )
         throw new UnauthenticatedError('Pair this device again.', 'SCANNER_REPAIR');
       throw error;
-    },
-  );
+    }),
+    allowedSurfacesFor(ctx, actor.orgId, actor.mode),
+  ]);
   const current =
     JSON.stringify(session.accepts) === observed.accepts &&
     !!session.settings.acceptAllTemplates === !!actor.settings.acceptAllTemplates;
@@ -234,7 +236,7 @@ export async function scanWorkspace(
           current ? actor.settings : { ...actor.settings, acceptAllTemplates: false },
         ),
       ),
-      allowedSurfaces: await allowedSurfacesFor(ctx, actor.orgId, actor.mode),
+      allowedSurfaces,
     },
   };
 }

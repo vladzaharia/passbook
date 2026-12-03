@@ -10,7 +10,7 @@ import { isCustomerRole, isMonitorRole } from './scan-roles.ts';
 
 type DeviceRole = z.infer<typeof DeviceRoleSchema>;
 /** Narrowest CSS px width at which the Console (Operator) works; below it the Handheld takes over. */
-export const CONSOLE_MIN_WIDTH = 900;
+export const CONSOLE_MIN_WIDTH = 640;
 const ALL_SURFACES: readonly ScanSurface[] = ['phone', 'operator'];
 type ScreenOrStaff = Exclude<DeviceRole, 'kiosk'>;
 

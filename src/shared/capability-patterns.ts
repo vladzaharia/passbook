@@ -17,6 +17,8 @@ export const CAPABILITY_SHAPES: [RegExp, string][] = [
   [/(\/print-claims\/)[A-Za-z0-9_.~-]{12,}/gi, '$1[redacted]'],
   // ?t=, ?sig=, ?code= and the other query tokens.
   [/([?&](?:t|token|code|key|state|sig|exp|p|m)=)[^&\s"]+/gi, '$1[redacted]'],
+  // The badge setup code, in a fragment or a query.
+  [/((?:[#?&]|%23|%26|%3F)setup[-_]?code(?:=|%3D))[^&%\s"#]+/gi, '$1[redacted]'],
   // The scanner pairing fragment.
   [/#pair=[^&\s"]+/gi, '#pair=[redacted]'],
   // API keys, scanner, try and CLI tokens, webhook secrets.

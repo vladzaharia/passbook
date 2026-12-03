@@ -7,6 +7,7 @@ import {
   resolveArrangement,
 } from './scan-arrangement-resolve.ts';
 import { type ArrangementPreset, type DeviceKind, PRESETS } from './scan-arrangements.ts';
+import { CONSOLE_MIN_WIDTH } from './scan-surfaces.ts';
 
 const BOTH = ['phone', 'operator'];
 const O = { outer: ['outer-unavailable'] };
@@ -90,7 +91,7 @@ const MAIN: Record<string, Record<string, string>> = {
   },
   split: {
     folded: 'whole:scanner',
-    unfolded: 'whole:operator',
+    unfolded: 'panes:scanner/operator',
     'half-folded': 'panes:scanner/operator',
   },
   'operator-customer': {
@@ -158,11 +159,8 @@ describe('resolveArrangement table', () => {
             main: (MAIN[key] as Record<string, string>)[mainKey],
             outer,
             external,
-            // 1000 wide seamless: the pair needs 900 + 320, so the whole Operator is shown and the split is refused.
-            reasons:
-              key === 'split' && mainKey === 'unfolded'
-                ? { ...reasonsOf(tag), main: ['split-too-small'] }
-                : reasonsOf(tag),
+            // 1000 wide seamless: the pair needs CONSOLE_MIN_WIDTH + 320, so the split fits.
+            reasons: reasonsOf(tag),
           });
         });
       });
@@ -184,7 +182,7 @@ const BY_KIND: Record<'phone' | 'tablet', Record<string, [string, string]>> = {
   },
   tablet: {
     auto: ['whole:auto', 'span:scanner'],
-    split: ['whole:operator', 'span:scanner'],
+    split: ['panes:scanner/operator', 'span:scanner'],
     'operator-customer': ['whole:operator', 'span:scanner'],
     'scanner-customer': ['whole:scanner', 'span:scanner'],
     inside: ['whole:auto', 'span:scanner'],
@@ -224,12 +222,15 @@ describe('resolveArrangement fallbacks', () => {
       'operator-not-allowed',
     ]);
   });
-  it('keeps the Operator floor at 900x480, whole and seamless', () => {
+  it('keeps the Operator floor at CONSOLE_MIN_WIDTH x 480, whole and seamless', () => {
     const at = (w: number, h?: number) =>
       resolve('operator-customer', 'unfolded', regions(true, false, w, h));
-    expect(mainOf(at(899, 900))).toBe('whole:scanner');
+    expect(CONSOLE_MIN_WIDTH).toBe(640);
+    expect(mainOf(at(639, 900))).toBe('whole:scanner');
+    expect(mainOf(at(640, 480))).toBe('whole:operator');
+    expect(mainOf(at(640, 479))).toBe('whole:scanner');
+    expect(mainOf(at(899, 900))).toBe('whole:operator');
     expect(mainOf(at(900, 480))).toBe('whole:operator');
-    expect(mainOf(at(900, 479))).toBe('whole:scanner');
     const unknown = resolve('operator-customer', 'unfolded', {
       main: { available: true },
       outer: { available: true },

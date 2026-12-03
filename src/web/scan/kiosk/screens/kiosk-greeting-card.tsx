@@ -55,11 +55,21 @@ export function ResultCard({
           <div className="kpass-body">
             <p>{brand.name}</p>
             {name ? <strong>{name}</strong> : null}
+            {view.hostName ? (
+              <small data-testid="kiosk-host">
+                {fill(KIOSK_COPY.code.guestOf, { host: view.hostName })}
+              </small>
+            ) : null}
           </div>
         </div>
         <KioskBuddy status={out ? 'checkedOut' : 'accepted'} />
       </section>
       <div className="kview-actions">
+        {view.hostName && view.hostNotified ? (
+          <p className="kview-note" data-testid="kiosk-host-told">
+            {fill(KIOSK_COPY.code.hostTold, { host: view.hostName })}
+          </p>
+        ) : null}
         {view.reward?.ready ? (
           <p className="kview-note kiosk-reward">
             <span aria-hidden className="kview-note-icon">
