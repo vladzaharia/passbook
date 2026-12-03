@@ -24,12 +24,22 @@ import { generatedSource } from './sync.ts';
 import { fakeAssets } from './testing.ts';
 
 const STARTERS = [
-  ['generic', ['generic']],
+  ['generic', ['generic', 'posterGeneric']],
   ['coupon', ['coupon']],
   ['event-ticket', ['eventTicket']],
   ['store-card', ['storeCard']],
   ['boarding-pass', ['boardingPass']],
   ['poster-generic', ['generic', 'posterGeneric']],
+  ['credential', ['generic', 'posterGeneric']],
+  ['permit', ['generic', 'posterGeneric']],
+  ['monthly-pass', ['generic', 'posterGeneric']],
+  ['day-pass', ['generic', 'posterGeneric']],
+  ['hotel-stay', ['generic', 'posterGeneric']],
+  ['access-card', ['generic', 'posterGeneric']],
+  ['staff-badge', ['generic', 'posterGeneric']],
+  ['visitor-pass', ['generic', 'posterGeneric']],
+  ['guest-pass', ['generic', 'posterGeneric']],
+  ['id-card', ['generic', 'posterGeneric']],
 ] as const;
 
 // One baked env per file (test storage is per file); each starter gets its own test so the
