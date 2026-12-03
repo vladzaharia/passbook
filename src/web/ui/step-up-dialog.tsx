@@ -1,28 +1,39 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { STEP_UP_COPY } from '@/shared/copy/step-up.ts';
-import { dismissStepUp, pendingStepUp, subscribeStepUp } from '../lib/step-up.ts';
-import { restoreDraft, saveDraft } from '../lib/step-up-draft.ts';
-import { stepUpExit, stepUpHref } from '../lib/step-up-exit.ts';
+import { dismissStepUp, stepUpState, subscribeStepUp } from '../lib/step-up.ts';
+import { restoreDraft } from '../lib/step-up-draft.ts';
+import { consumeStepUpReturn, startStepUpSignIn } from '../lib/step-up-window.ts';
 import { ConfirmDialog } from './alert-dialog.tsx';
 import { Button } from './button.tsx';
 import { Sheet, SheetContent } from './sheet.tsx';
 
 /** "Confirm it's you": mounted once at the root; any API call answered STEP_UP_REQUIRED opens it. */
 export function StepUpDialog({ size = 'dialog' }: { size?: 'dialog' | 'sheet' }) {
-  const signInUrl = useSyncExternalStore(subscribeStepUp, pendingStepUp);
+  const { phase } = useSyncExternalStore(subscribeStepUp, stepUpState);
+  const confirming = useRef(false);
   // Back from Polaris ID: put the typed fields back, once.
-  useEffect(() => restoreDraft(`${window.location.pathname}${window.location.search}`), []);
-  const onOpenChange = (open: boolean) => {
-    if (!open) dismissStepUp();
+  useEffect(() => {
+    consumeStepUpReturn();
+    return restoreDraft(`${window.location.pathname}${window.location.search}`);
+  }, []);
+  // The redesigned dialog (P5) shows Confirmed; this one just closes.
+  useEffect(() => {
+    if (phase === 'confirmed') dismissStepUp();
+  }, [phase]);
+  const open = phase !== 'idle' && phase !== 'confirmed';
+  const onOpenChange = (next: boolean) => {
+    if (next) return;
+    // The confirm button also closes it; the window is still open and the page waits for it.
+    if (confirming.current) confirming.current = false;
+    else dismissStepUp();
   };
   const onConfirm = () => {
-    const here = `${window.location.pathname}${window.location.search}`;
-    saveDraft(here);
-    stepUpExit.go(stepUpHref(signInUrl || '/auth/oidc/start?prompt=login&max_age=0', here));
+    confirming.current = size === 'dialog';
+    startStepUpSignIn();
   };
   if (size === 'sheet') {
     return (
-      <Sheet open={signInUrl !== null} onOpenChange={onOpenChange}>
+      <Sheet open={open} onOpenChange={onOpenChange}>
         <SheetContent
           side="bottom"
           title={STEP_UP_COPY.title}
@@ -35,7 +46,7 @@ export function StepUpDialog({ size = 'dialog' }: { size?: 'dialog' | 'sheet' })
   }
   return (
     <ConfirmDialog
-      open={signInUrl !== null}
+      open={open}
       onOpenChange={onOpenChange}
       title={STEP_UP_COPY.title}
       description={STEP_UP_COPY.body}

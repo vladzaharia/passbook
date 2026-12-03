@@ -1,6 +1,6 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 import { api } from '../lib/api.ts';
 import { dismissStepUp } from '../lib/step-up.ts';
@@ -19,6 +19,11 @@ const STALE = () =>
     }),
     { status: 403, headers: { 'content-type': 'application/problem+json' } },
   );
+
+// Blocked window: the dialog falls back to the full-page sign-in.
+beforeEach(() => {
+  vi.spyOn(window, 'open').mockReturnValue(null);
+});
 
 afterEach(() => {
   dismissStepUp();
