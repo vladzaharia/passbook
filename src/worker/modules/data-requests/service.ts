@@ -19,6 +19,7 @@ import {
   existingRefs,
   findOpen,
   getRequest,
+  graceEnd,
   listRequests,
   matchPasses,
   OPEN_STATES,
@@ -41,6 +42,7 @@ import {
   snapshotGrant,
   withdrawGrant,
 } from './repo-grants.ts';
+import { lostRace, takenRefs } from './repo-overlap.ts';
 
 const DAY = 86_400_000;
 const SUBJECT = 'data-request.subject.v1';
@@ -205,6 +207,10 @@ export async function createDataRequest(
     throw e;
   }
   for (const part of rest) await snapshotGrant(ctx, a, id, part).commit();
+  if (await lostRace(ctx.env.DB, id)) {
+    await withdrawGrant(ctx, a, id, { kind: body.kind, reason: 'duplicate' }).commit();
+    throw duplicate();
+  }
   return viewOne(ctx, a.orgId, id, true);
 }
 
@@ -233,7 +239,16 @@ export async function approveDataRequest(
     row.user_id || row.contact_email
       ? await matchPasses(ctx.env.DB, a.orgId, { userId: row.user_id, email: row.contact_email })
       : [];
-  const added = (await passRefs(ctx.env, a.orgId, fresh)).filter((r) => !known.has(r.ref));
+  const fresher = (await passRefs(ctx.env, a.orgId, fresh)).filter((r) => !known.has(r.ref));
+  // A pass another open request of this kind already holds stays with that one.
+  const taken = await takenRefs(
+    ctx.env.DB,
+    a.orgId,
+    row.kind,
+    fresher.map((r) => r.ref),
+    id,
+  );
+  const added = fresher.filter((r) => !taken.has(r.ref));
   await snapshot(ctx, a, id, added);
   const passes = known.size + added.length;
   if (row.kind === 'erasure') {
@@ -270,8 +285,10 @@ export async function withdrawDataRequest(
   a: TenantPassWrite,
   id: string,
 ): Promise<DataRequest> {
-  const row = open(await getRequest(ctx.env.DB, a.orgId, id));
-  await withdrawGrant(ctx, a, id, { kind: row.kind }).commit();
+  const found = await getRequest(ctx.env.DB, a.orgId, id);
+  const inGrace = found !== null && graceEnd(found, ctx.clock.now()) !== null;
+  const row = found && inGrace ? found : open(found);
+  await withdrawGrant(ctx, a, id, { kind: row.kind }, inGrace).commit();
   return viewOne(ctx, a.orgId, id, true);
 }
 

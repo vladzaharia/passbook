@@ -114,6 +114,22 @@
       "note": "List your own data requests."
     },
     {
+      "key": "GET /api/v1/me/data-requests/{id}/export new operation",
+      "class": "additive",
+      "operationId": "me.getMeDataRequestsByIdExport",
+      "op": "GET /api/v1/me/data-requests/{id}/export",
+      "change": "new operation",
+      "note": "Download your finished export for a week."
+    },
+    {
+      "key": "GET /api/v1/me/data-requests/orgs new operation",
+      "class": "additive",
+      "operationId": "me.getMeDataRequestsOrgs",
+      "op": "GET /api/v1/me/data-requests/orgs",
+      "change": "new operation",
+      "note": "List the orgs where you hold a pass."
+    },
+    {
       "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"data-requests:read\" added",
       "class": "notable",
       "operationId": "api-keys.postApiKeys",

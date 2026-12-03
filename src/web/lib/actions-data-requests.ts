@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import {
   CirclePause,
   CirclePlay,
+  Download,
   FilePlus2,
   FileX2,
   Hourglass,
@@ -22,5 +23,6 @@ export const DATA_REQUEST_ACTIONS = {
   'data_request.extend': a('Data request extended', Hourglass, 'info'),
   'data_request.hold': a('Data request on hold', CirclePause, 'warning'),
   'data_request.resume': a('Data request resumed', CirclePlay, 'info'),
+  'data_request.download': a('Data export downloaded', Download, 'info'),
   'data_request.done': a('Data request done', ShieldCheck, 'success'),
 } as const;

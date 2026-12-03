@@ -42,9 +42,13 @@ export async function handleDataRequestErase(
 /** Every few minutes: erasing requests that stopped early, and held ones whose holds are gone. */
 export async function sweepErasures(ctx: ServiceContext): Promise<void> {
   if (new Date(ctx.clock.now()).getUTCMinutes() % 15 !== 0) return;
-  await expireExports(ctx);
   for (const { id } of await sweepable(ctx.env.DB, SWEEP, ctx.clock.now()))
     await ctx.env.JOBS.send({ kind: 'data_request.erase', requestId: id });
+  try {
+    await expireExports(ctx);
+  } catch (e) {
+    ctx.log.error('data_request.export_expire_failed', { code: codeOf(e, 'DATA_REQUEST_EXPORT') });
+  }
 }
 
 /** `after` is the pass ref a continued run starts past. */
@@ -86,9 +90,9 @@ async function runLeased(ctx: ServiceContext, requestId: string, after: string):
   if (req.phase === 'receipt') await writeReceipt(ctx, req);
 }
 
-const codeOf = (e: unknown): string => {
+const codeOf = (e: unknown, fallback = 'DATA_REQUEST_PASS'): string => {
   const code = (e as { code?: unknown } | null)?.code;
-  return typeof code === 'string' ? code : 'DATA_REQUEST_PASS';
+  return typeof code === 'string' ? code : fallback;
 };
 
 /** One pass; a throw is logged with a code and counts as waiting, so the passes after it still go. */

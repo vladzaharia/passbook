@@ -25,7 +25,8 @@
             "objects": 24,
             "scrubbedRows": 30
           },
-          "receiptId": "0193a1b2-7c00-7000-8000-fe3f06169b9c"
+          "receiptId": "0193a1b2-7c00-7000-8000-fe3f06169b9c",
+          "startsAt": 1795570500000
         }
       ],
       "nextCursor": "c1.4812"
@@ -62,7 +63,8 @@
         "objects": 24,
         "scrubbedRows": 30
       },
-      "receiptId": "0193a1b2-7c00-7000-8000-a4ef2944c468"
+      "receiptId": "0193a1b2-7c00-7000-8000-a4ef2944c468",
+      "startsAt": 1795570500000
     }
   },
   "data-requests.getDataRequestsById": {
@@ -89,7 +91,8 @@
         "objects": 24,
         "scrubbedRows": 30
       },
-      "receiptId": "0193a1b2-7c00-7000-8000-5c3e30ddc9ef"
+      "receiptId": "0193a1b2-7c00-7000-8000-5c3e30ddc9ef",
+      "startsAt": 1795570500000
     }
   },
   "data-requests.postDataRequestsByIdApprove": {
@@ -119,7 +122,8 @@
         "objects": 24,
         "scrubbedRows": 30
       },
-      "receiptId": "0193a1b2-7c00-7000-8000-f70543cff4d0"
+      "receiptId": "0193a1b2-7c00-7000-8000-f70543cff4d0",
+      "startsAt": 1795570500000
     }
   },
   "data-requests.postDataRequestsByIdDecline": {
@@ -150,7 +154,8 @@
         "objects": 24,
         "scrubbedRows": 30
       },
-      "receiptId": "0193a1b2-7c00-7000-8000-72624d8a5bf1"
+      "receiptId": "0193a1b2-7c00-7000-8000-72624d8a5bf1",
+      "startsAt": 1795570500000
     }
   },
   "data-requests.postDataRequestsByIdExtend": {
@@ -181,7 +186,8 @@
         "objects": 24,
         "scrubbedRows": 30
       },
-      "receiptId": "0193a1b2-7c00-7000-8000-3b9644b3b719"
+      "receiptId": "0193a1b2-7c00-7000-8000-3b9644b3b719",
+      "startsAt": 1795570500000
     }
   },
   "data-requests.postDataRequestsByIdWithdraw": {
@@ -208,7 +214,8 @@
         "objects": 24,
         "scrubbedRows": 30
       },
-      "receiptId": "0193a1b2-7c00-7000-8000-0a78dec1ee61"
+      "receiptId": "0193a1b2-7c00-7000-8000-0a78dec1ee61",
+      "startsAt": 1795570500000
     }
   },
   "data-requests.getDataRequestsByIdReceipt": {

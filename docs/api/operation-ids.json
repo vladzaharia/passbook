@@ -258,6 +258,8 @@
   "me.deleteMePassesById",
   "me.deleteMeSessionsById",
   "me.getMeDataRequests",
+  "me.getMeDataRequestsByIdExport",
+  "me.getMeDataRequestsOrgs",
   "me.getMeEmails",
   "me.getMePassRemovalsById",
   "me.getMePasses",

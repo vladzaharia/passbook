@@ -7043,6 +7043,7 @@ class DataRequestsApproveResponse(_Model):
     phase: _Literal["passes", "scrub", "receipt", None] | str
     erasedCounts: _Dict[str, _Any] | None
     receiptId: str | None
+    startsAt: int | None
 
 class DataRequestsCreateParams(_Model):
     kind: _Literal["export", "erasure"] | str
@@ -7071,6 +7072,7 @@ class DataRequestsCreateResponse(_Model):
     phase: _Literal["passes", "scrub", "receipt", None] | str
     erasedCounts: _Dict[str, _Any] | None
     receiptId: str | None
+    startsAt: int | None
 
 class DataRequestsDeclineParams(_Model):
     reason: _Literal["legal_obligation", "contract", "not_identified", "other"] | str
@@ -7095,6 +7097,7 @@ class DataRequestsDeclineResponse(_Model):
     phase: _Literal["passes", "scrub", "receipt", None] | str
     erasedCounts: _Dict[str, _Any] | None
     receiptId: str | None
+    startsAt: int | None
 
 class DataRequestsExtendParams(_Model):
     message: str
@@ -7119,6 +7122,7 @@ class DataRequestsExtendResponse(_Model):
     phase: _Literal["passes", "scrub", "receipt", None] | str
     erasedCounts: _Dict[str, _Any] | None
     receiptId: str | None
+    startsAt: int | None
 
 class DataRequestsListResponse(_Model):
     items: _List[DataRequestsListResponseItemsItem]
@@ -7143,6 +7147,7 @@ class DataRequestsListResponseItemsItem(_Model):
     phase: _Literal["passes", "scrub", "receipt", None] | str
     erasedCounts: _Dict[str, _Any] | None
     receiptId: str | None
+    startsAt: int | None
 
 class DataRequestsRetrieveReceiptResponse(_Model):
     receipt: DataRequestsRetrieveReceiptResponseReceipt
@@ -7183,6 +7188,7 @@ class DataRequestsRetrieveResponse(_Model):
     phase: _Literal["passes", "scrub", "receipt", None] | str
     erasedCounts: _Dict[str, _Any] | None
     receiptId: str | None
+    startsAt: int | None
 
 class DataRequestsWithdrawResponse(_Model):
     id: str
@@ -7203,6 +7209,7 @@ class DataRequestsWithdrawResponse(_Model):
     phase: _Literal["passes", "scrub", "receipt", None] | str
     erasedCounts: _Dict[str, _Any] | None
     receiptId: str | None
+    startsAt: int | None
 
 class DeliveriesListResponse(_Model):
     items: _List[DeliveriesListResponseItemsItem]

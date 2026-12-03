@@ -2,13 +2,20 @@ import { IdParamSchema } from '../../../shared/contracts/common.ts';
 import {
   CreateDataRequestSchema,
   MyDataRequestListSchema,
+  MyDataRequestOrgsSchema,
   MyDataRequestSchema,
 } from '../../../shared/contracts/data-requests.ts';
 import { currentUserId, requireHolderSession } from '../../platform/auth.ts';
 import { limitBody } from '../../platform/body-limit.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { createMyDataRequest, myDataRequests, withdrawMyDataRequest } from './service-holder.ts';
+import {
+  createMyDataRequest,
+  myDataRequestOrgs,
+  myDataRequests,
+  myExport,
+  withdrawMyDataRequest,
+} from './service-holder.ts';
 
 /** A holder's own data requests: /api/v1/me/data-requests. */
 export const myDataRequestRoutes = createRouter();
@@ -25,6 +32,30 @@ register(
     response: MyDataRequestListSchema,
   },
   async (c) => c.json(await myDataRequests(serviceContext(c), currentUserId(c))),
+);
+
+register(
+  myDataRequestRoutes,
+  'me',
+  {
+    method: 'get',
+    path: '/orgs',
+    summary: 'Organizations I hold a pass in, voided passes included',
+    response: MyDataRequestOrgsSchema,
+  },
+  async (c) => c.json(await myDataRequestOrgs(serviceContext(c), currentUserId(c))),
+);
+
+register(
+  myDataRequestRoutes,
+  'me',
+  {
+    method: 'get',
+    path: '/{id}/export',
+    summary: 'Download my finished export, as a JSON file for 7 days',
+    params: IdParamSchema,
+  },
+  async (c) => myExport(serviceContext(c), currentUserId(c), c.req.valid('param').id),
 );
 
 register(

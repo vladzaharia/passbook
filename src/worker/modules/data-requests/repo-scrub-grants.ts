@@ -119,7 +119,7 @@ export async function scrubOutbox(
   rows: OutboxRow[],
 ): Promise<number> {
   const drop = rows.filter((r) => r.state === 'pending' || r.state === 'enqueued').map((r) => r.id);
-  // `findOutbox` reports a `processing` row stuck for an hour as `failed`.
+  // `findOutbox` reports a `processing` row whose lease ran out as `failed`.
   const clear = rows
     .filter((r) => ['sent', 'partial', 'failed', 'cancelled'].includes(r.state))
     .map((r) => r.id);

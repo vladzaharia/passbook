@@ -4441,6 +4441,7 @@ type DataRequestsApproveResponse struct {
 	Phase         *string        `json:"phase"`
 	ErasedCounts  map[string]any `json:"erasedCounts"`
 	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
 }
 
 type DataRequestsApproveResult = DataRequestsApproveResponse
@@ -4475,6 +4476,7 @@ type DataRequestsCreateResponse struct {
 	Phase         *string        `json:"phase"`
 	ErasedCounts  map[string]any `json:"erasedCounts"`
 	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
 }
 
 type DataRequestsCreateResult = DataRequestsCreateResponse
@@ -4505,6 +4507,7 @@ type DataRequestsDeclineResponse struct {
 	Phase         *string        `json:"phase"`
 	ErasedCounts  map[string]any `json:"erasedCounts"`
 	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
 }
 
 type DataRequestsDeclineResult = DataRequestsDeclineResponse
@@ -4535,6 +4538,7 @@ type DataRequestsExtendResponse struct {
 	Phase         *string        `json:"phase"`
 	ErasedCounts  map[string]any `json:"erasedCounts"`
 	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
 }
 
 type DataRequestsExtendResult = DataRequestsExtendResponse
@@ -4567,6 +4571,7 @@ type DataRequestsListResponseItemsItem struct {
 	Phase         *string        `json:"phase"`
 	ErasedCounts  map[string]any `json:"erasedCounts"`
 	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
 }
 
 type DataRequestsListResult = DataRequestsListResponse
@@ -4614,6 +4619,7 @@ type DataRequestsRetrieveResponse struct {
 	Phase         *string        `json:"phase"`
 	ErasedCounts  map[string]any `json:"erasedCounts"`
 	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
 }
 
 type DataRequestsRetrieveResult = DataRequestsRetrieveResponse
@@ -4637,6 +4643,7 @@ type DataRequestsWithdrawResponse struct {
 	Phase         *string        `json:"phase"`
 	ErasedCounts  map[string]any `json:"erasedCounts"`
 	ReceiptID     *string        `json:"receiptId"`
+	StartsAt      *int64         `json:"startsAt"`
 }
 
 type DataRequestsWithdrawResult = DataRequestsWithdrawResponse

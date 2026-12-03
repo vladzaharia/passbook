@@ -1,5 +1,5 @@
 import { type Grant, grant } from '../../platform/authority.ts';
-import { inList } from '../../platform/authority-expr.ts';
+import { gt, inList } from '../../platform/authority-expr.ts';
 import type { SqlValue } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
@@ -202,17 +202,27 @@ export function declineGrant(
   return g;
 }
 
+/** An open request, or (`inGrace`) an erasure whose grace has not ended and whose job has not started. */
 export function withdrawGrant(
   ctx: ServiceContext,
   a: TenantPassWrite,
   id: string,
   detail: Record<string, unknown>,
+  inGrace = false,
 ): Grant {
   const g = base(ctx, a, 'withdraw', id, ['data_requests']);
   g.update('data_requests', {
     set: { state: 'withdrawn', ...CLOSE(a, ctx.clock.now()) },
     inc: ['row_version'],
-    where: { id, state: 'open' },
+    where: inGrace
+      ? {
+          id,
+          state: 'erasing',
+          phase: 'passes',
+          erase_last_at: null,
+          erase_lease_until: gt(ctx.clock.now()),
+        }
+      : { id, state: 'open' },
     require: 'one',
   });
   grantedAudit(g, ctx, entry(a, 'withdraw', a.orgId, id, detail));

@@ -84989,6 +84989,13 @@
                   ],
                   "minLength": 1,
                   "maxLength": 64
+                },
+                "startsAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
                 }
               },
               "required": [
@@ -85009,7 +85016,8 @@
                 "verifiedBy",
                 "phase",
                 "erasedCounts",
-                "receiptId"
+                "receiptId",
+                "startsAt"
               ]
             }
           },
@@ -85220,6 +85228,13 @@
             ],
             "minLength": 1,
             "maxLength": 64
+          },
+          "startsAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           }
         },
         "required": [
@@ -85240,7 +85255,8 @@
           "verifiedBy",
           "phase",
           "erasedCounts",
-          "receiptId"
+          "receiptId",
+          "startsAt"
         ]
       },
       "DataRequestsRetrieveResponse": {
@@ -85386,6 +85402,13 @@
             ],
             "minLength": 1,
             "maxLength": 64
+          },
+          "startsAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           }
         },
         "required": [
@@ -85406,7 +85429,8 @@
           "verifiedBy",
           "phase",
           "erasedCounts",
-          "receiptId"
+          "receiptId",
+          "startsAt"
         ]
       },
       "DataRequestsApproveParams": {
@@ -85564,6 +85588,13 @@
             ],
             "minLength": 1,
             "maxLength": 64
+          },
+          "startsAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           }
         },
         "required": [
@@ -85584,7 +85615,8 @@
           "verifiedBy",
           "phase",
           "erasedCounts",
-          "receiptId"
+          "receiptId",
+          "startsAt"
         ]
       },
       "DataRequestsDeclineParams": {
@@ -85753,6 +85785,13 @@
             ],
             "minLength": 1,
             "maxLength": 64
+          },
+          "startsAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           }
         },
         "required": [
@@ -85773,7 +85812,8 @@
           "verifiedBy",
           "phase",
           "erasedCounts",
-          "receiptId"
+          "receiptId",
+          "startsAt"
         ]
       },
       "DataRequestsExtendParams": {
@@ -85938,6 +85978,13 @@
             ],
             "minLength": 1,
             "maxLength": 64
+          },
+          "startsAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           }
         },
         "required": [
@@ -85958,7 +86005,8 @@
           "verifiedBy",
           "phase",
           "erasedCounts",
-          "receiptId"
+          "receiptId",
+          "startsAt"
         ]
       },
       "DataRequestsWithdrawResponse": {
@@ -86104,6 +86152,13 @@
             ],
             "minLength": 1,
             "maxLength": 64
+          },
+          "startsAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
           }
         },
         "required": [
@@ -86124,7 +86179,8 @@
           "verifiedBy",
           "phase",
           "erasedCounts",
-          "receiptId"
+          "receiptId",
+          "startsAt"
         ]
       },
       "DataRequestsRetrieveReceiptResponse": {
@@ -129000,6 +129056,13 @@
                           },
                           "exportReady": {
                             "type": "boolean"
+                          },
+                          "startsAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
                           }
                         },
                         "required": [
@@ -129011,7 +129074,8 @@
                           "createdAt",
                           "dueAt",
                           "closedAt",
-                          "exportReady"
+                          "exportReady",
+                          "startsAt"
                         ]
                       }
                     }
@@ -129031,7 +129095,8 @@
                       "createdAt": 1794362400000,
                       "dueAt": 1795570500000,
                       "closedAt": null,
-                      "exportReady": false
+                      "exportReady": false,
+                      "startsAt": 1795570500000
                     }
                   ]
                 }
@@ -129168,6 +129233,13 @@
                     },
                     "exportReady": {
                       "type": "boolean"
+                    },
+                    "startsAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
                     }
                   },
                   "required": [
@@ -129179,7 +129251,8 @@
                     "createdAt",
                     "dueAt",
                     "closedAt",
-                    "exportReady"
+                    "exportReady",
+                    "startsAt"
                   ]
                 },
                 "example": {
@@ -129191,7 +129264,8 @@
                   "createdAt": 1794362400000,
                   "dueAt": 1795570500000,
                   "closedAt": null,
-                  "exportReady": false
+                  "exportReady": false,
+                  "startsAt": 1795570500000
                 }
               }
             }
@@ -129225,6 +129299,145 @@
           "DATA_REQUEST_NO_PASSES",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/me/data-requests/orgs": {
+      "get": {
+        "summary": "Organizations I hold a pass in, voided passes included",
+        "tags": [
+          "me"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "orgId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "name": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "orgId",
+                          "name"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                },
+                "example": {
+                  "items": [
+                    {
+                      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "name": "Lena Fischer"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.getMeDataRequestsOrgs",
+        "x-sdk": {
+          "resource": "me.dataRequests",
+          "method": "listOrgs",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/me/data-requests/{id}/export": {
+      "get": {
+        "summary": "Download my finished export, as a JSON file for 7 days",
+        "tags": [
+          "me"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.getMeDataRequestsByIdExport",
+        "x-sdk": {
+          "resource": "me.dataRequests",
+          "method": "download",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "DATA_REQUEST_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
           "RATE_LIMITED",
           "UNAUTHENTICATED",
           "VALIDATION"
@@ -129305,6 +129518,13 @@
                     },
                     "exportReady": {
                       "type": "boolean"
+                    },
+                    "startsAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
                     }
                   },
                   "required": [
@@ -129316,7 +129536,8 @@
                     "createdAt",
                     "dueAt",
                     "closedAt",
-                    "exportReady"
+                    "exportReady",
+                    "startsAt"
                   ]
                 },
                 "example": {
@@ -129328,7 +129549,8 @@
                   "createdAt": 1794362400000,
                   "dueAt": 1795570500000,
                   "closedAt": null,
-                  "exportReady": false
+                  "exportReady": false,
+                  "startsAt": 1795570500000
                 }
               }
             }
@@ -189417,7 +189639,8 @@
                         "objects": 24,
                         "scrubbedRows": 30
                       },
-                      "receiptId": "0193a1b2-7c00-7000-8000-fe3f06169b9c"
+                      "receiptId": "0193a1b2-7c00-7000-8000-fe3f06169b9c",
+                      "startsAt": 1795570500000
                     }
                   ],
                   "nextCursor": "c1.4812"
@@ -189539,7 +189762,8 @@
                     "objects": 24,
                     "scrubbedRows": 30
                   },
-                  "receiptId": "0193a1b2-7c00-7000-8000-a4ef2944c468"
+                  "receiptId": "0193a1b2-7c00-7000-8000-a4ef2944c468",
+                  "startsAt": 1795570500000
                 }
               }
             }
@@ -189657,7 +189881,8 @@
                     "objects": 24,
                     "scrubbedRows": 30
                   },
-                  "receiptId": "0193a1b2-7c00-7000-8000-5c3e30ddc9ef"
+                  "receiptId": "0193a1b2-7c00-7000-8000-5c3e30ddc9ef",
+                  "startsAt": 1795570500000
                 }
               }
             }
@@ -189781,7 +190006,8 @@
                     "objects": 24,
                     "scrubbedRows": 30
                   },
-                  "receiptId": "0193a1b2-7c00-7000-8000-f70543cff4d0"
+                  "receiptId": "0193a1b2-7c00-7000-8000-f70543cff4d0",
+                  "startsAt": 1795570500000
                 }
               }
             }
@@ -189913,7 +190139,8 @@
                     "objects": 24,
                     "scrubbedRows": 30
                   },
-                  "receiptId": "0193a1b2-7c00-7000-8000-72624d8a5bf1"
+                  "receiptId": "0193a1b2-7c00-7000-8000-72624d8a5bf1",
+                  "startsAt": 1795570500000
                 }
               }
             }
@@ -189936,6 +190163,10 @@
         },
         "description": "Declines an open request with a reason and a message to the person.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
@@ -189950,6 +190181,7 @@
           "ORG_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -190039,7 +190271,8 @@
                     "objects": 24,
                     "scrubbedRows": 30
                   },
-                  "receiptId": "0193a1b2-7c00-7000-8000-3b9644b3b719"
+                  "receiptId": "0193a1b2-7c00-7000-8000-3b9644b3b719",
+                  "startsAt": 1795570500000
                 }
               }
             }
@@ -190095,7 +190328,7 @@
             "session": []
           }
         ],
-        "summary": "Withdraw an open data request",
+        "summary": "Withdraw an open data request, or an erasure still inside its grace",
         "tags": [
           "data-requests"
         ],
@@ -190152,7 +190385,8 @@
                     "objects": 24,
                     "scrubbedRows": 30
                   },
-                  "receiptId": "0193a1b2-7c00-7000-8000-0a78dec1ee61"
+                  "receiptId": "0193a1b2-7c00-7000-8000-0a78dec1ee61",
+                  "startsAt": 1795570500000
                 }
               }
             }

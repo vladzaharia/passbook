@@ -48,10 +48,17 @@ export async function createPassRow(ctx: ServiceContext, input: CreateParams): P
     structuredClone(input),
     snapshotCredentialContext(ctx),
   );
-  // Adding a person on purpose ends an erasure's hold on automated issuance; sync and import never reach here.
-  if (input.source === 'manual')
-    await liftHolderSuppression(ctx, input.orgId, input.holderEmail ?? null);
+  await liftOnTenantCreate(ctx, input);
   return pass;
+}
+
+/**
+ * A tenant adding a person on purpose ends an erasure's hold on automated issuance. A public join
+ * (unverified address), a connection sync and an import never lift it.
+ */
+async function liftOnTenantCreate(ctx: ServiceContext, p: CreateParams): Promise<void> {
+  if (p.source === 'manual' && p.execution.kind === 'tenant')
+    await liftHolderSuppression(ctx, p.orgId, p.holderEmail ?? null);
 }
 
 async function createPassFromSnapshot(
@@ -136,7 +143,11 @@ export async function createPassIdempotent(
   await assertTenantCreateAuthority(ctx, p);
   if (p.execution.kind === 'join') throw new ForbiddenError();
   const credentialCtx = snapshotCredentialContext(ctx);
-  if (!key) return issuanceDetail(ctx, p, await createPassFromSnapshot(ctx, p, credentialCtx));
+  if (!key) {
+    const made = await createPassFromSnapshot(ctx, p, credentialCtx);
+    await liftOnTenantCreate(ctx, p);
+    return issuanceDetail(ctx, p, made);
+  }
   if (p.reservedPassId !== undefined)
     throw new ConflictError(
       'Retained connection items cannot use an idempotency key.',
@@ -188,17 +199,15 @@ export async function createPassIdempotent(
     return replayIdempotentPass(ctx, p, hash, await getIdempotencyKey(db, p.orgId, key));
   }
   try {
-    return issuanceDetail(
+    const made = await createPassRowWithRelease(
       ctx,
-      p,
-      await createPassRowWithRelease(
-        ctx,
-        { ...p, passId },
-        release,
-        keysetCommitment,
-        credentialCtx.env,
-      ),
+      { ...p, passId },
+      release,
+      keysetCommitment,
+      credentialCtx.env,
     );
+    await liftOnTenantCreate(ctx, p);
+    return issuanceDetail(ctx, p, made);
   } catch (error) {
     // Release only our unchanged reservation, and only if no raw pass row was committed.
     await releaseIdempotencyKey(db, p.orgId, key, passId, hash);

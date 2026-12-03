@@ -158,6 +158,23 @@ describe('admin data requests', () => {
     expect(twice.status).toBe(409);
   });
 
+  it('asks a stale sign-in to step up before it declines', async () => {
+    const made = (await (await file('export', email('stale'))).json()) as { id: string };
+    const user = await makeUser(kit.fx);
+    const stale = await makeSession(kit.fx, {
+      userId: user.id,
+      roles: ['admin', 'user'],
+      authTime: kit.clock.now() - 3_600_000,
+    });
+    const headers = { ...stale.headers, origin: 'https://wallet.test' };
+    const res = await send('POST', `/data-requests/${made.id}/decline?${q()}`, headers, {
+      reason: 'other',
+      message: 'No.',
+    });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({ code: 'STEP_UP_REQUIRED' });
+  });
+
   it('withdraws an open request', async () => {
     const a = (await (await file('export', email('withdraw'))).json()) as { id: string };
     const res = await send('POST', `/data-requests/${a.id}/withdraw?${q()}`, fake.admin());
