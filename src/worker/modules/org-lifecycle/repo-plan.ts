@@ -145,6 +145,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('billing_credits'),
   inOrg('billing_accounts'),
   inOrg('data_requests'),
+  inOrg('holder_suppressions'),
   inOrg('retention_floors'),
   // After the overrides: removing one writes an epoch.
   inOrg('retention_epochs'),

@@ -1,6 +1,7 @@
 import { chunk } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recipientKey } from '../delivery/recipient-key.ts';
+import { suppressHolder } from '../holders/repo-suppressions.ts';
 import { deleteObjects } from '../passes/repo-ops-retention.ts';
 import { enterPhase, markPass } from './erase-grants.ts';
 import { parseCounts } from './erase-passes.ts';
@@ -96,6 +97,7 @@ async function scrubSubject(ctx: ServiceContext, req: RequestRow): Promise<Step>
   const emails = [
     ...new Set([...(contact ? [contact] : []), ...(await accountEmails(db, req.user_id, contact))]),
   ];
+  for (const e of emails) await suppressHolder(ctx, org, e, req.id);
   const ids = await erasedIds(db, req.id);
   const steps: Step[] = [];
   const add = (s: Step) => steps.push(s);

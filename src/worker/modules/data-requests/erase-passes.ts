@@ -1,4 +1,5 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { suppressHolder } from '../holders/repo-suppressions.ts';
 import { deleteOne, voidOne } from '../org-lifecycle/purge-pass.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { deleteObjects } from '../passes/repo-ops-retention.ts';
@@ -106,6 +107,7 @@ export async function erasePass(
   if (phase === 'pending') {
     if (await moved(ctx, row, pass)) return release(ctx, req, row, 'pending');
     if (await isPassHeld(ctx, orgId, pass.id)) return 'held';
+    await suppressHolder(ctx, orgId, pass.holderEmail, id);
     if (!(pass.removedAt !== null && pass.status === 'voided')) await voidOne(ctx, pass);
     const fresh = (await loadPass(ctx.env.DB, orgId, pass.id)) ?? pass;
     if (fresh.deletedAt === null && !(await softDeletePass(ctx.env.DB, fresh, now, true))) {

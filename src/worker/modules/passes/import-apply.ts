@@ -3,6 +3,7 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { StarterSchema } from '../delivery/issuance-context.ts';
 import { dispatchSafely } from '../delivery/issuance-intent.ts';
+import { isHolderSuppressed } from '../holders/repo-suppressions.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
 import { createPassRow } from './create.ts';
 import { parsePlan, splitInput } from './import-plan.ts';
@@ -239,6 +240,18 @@ export async function applyChunk(
   for (const row of rows) {
     // The plan's pass limit or the issue pause stopped the creates: they were marked skipped; updates still apply.
     if (limited && row.action === 'create') continue;
+    if (
+      row.action === 'create' &&
+      (await isHolderSuppressed(ctx.env, imp.org_id, row.holder_email))
+    ) {
+      await writeRowResult(ctx, s, {
+        row: row.row_no,
+        state: 'skipped',
+        result: null,
+        code: 'HOLDER_ERASED',
+      });
+      continue;
+    }
     try {
       const done =
         row.action === 'create'

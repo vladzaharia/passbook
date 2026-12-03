@@ -38,6 +38,8 @@ export const ERASURE_PLAN: Readonly<Record<string, ErasureClass>> = {
   'data_requests.note': 'scrub',
   'developer_invitations.email': 'not-holder',
   'event_feed.external_id': 'erase',
+  'holder_suppressions.email_digest':
+    'kept:keyed digest that stops a sync issuing the erased holder again',
   'idempotent_requests.body': 'scrub',
   'idp_group_intents.friendly_name': 'not-holder',
   'idp_groups.friendly_name': 'not-holder',
