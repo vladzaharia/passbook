@@ -121,11 +121,20 @@ describe('ci reuse verdict', () => {
     for (const block of blocks) {
       const name = block.match(/^([a-z][a-z0-9-]*):/)?.[1];
       if (!name) continue;
-      const shards = block.match(/^ {8}shard: \[([^\]]*)\]/m)?.[1];
+      // A fromJSON matrix names the full lane's legs first: `full == 'true' && '[1,2,..]' || '[1]'`.
+      const shards = block.match(/^ {8}shard: .*?\[([^\]]*)\]/m)?.[1];
       sizes[name] = shards ? shards.split(',').length : 1;
     }
     delete sizes.predeploy; // release branch only
     expect(sizes).toEqual(FULL_JOBS);
+  });
+
+  it('never accepts a run with the affected lane worker legs', () => {
+    const jobs = fullJobs().filter((j) => !/^worker \((5|6|7|8|9|1\d)\)$/.test(j.name));
+    expect(jobs.filter((j) => j.name.startsWith('worker (')).length).toBe(4);
+    const verdict = decide(input([run({ jobs })]));
+    expect(verdict.reuse).toBe(false);
+    expect(verdict.reason).toMatch(/worker \(5\) did not run/);
   });
 
   it('does not count a reused (skipped) run as full', () => {
@@ -281,13 +290,20 @@ describe('deployRunProblem', () => {
 });
 
 describe('gateProblems', () => {
-  const needs = (over: Record<string, string> = {}) =>
+  const needs = (over: Record<string, string> = {}, outputs?: Record<string, string>) =>
     Object.fromEntries(
       ['lane', 'secrets', 'check', 'e2e', 'worker'].map((n) => [
         n,
-        { result: over[n] ?? 'success' },
+        { result: over[n] ?? 'success', ...(n === 'lane' && outputs ? { outputs } : {}) },
       ]),
     );
+  const affected = {
+    full: 'false',
+    browser: 'false',
+    camera: 'false',
+    wallets: 'false',
+    sdk: 'false',
+  };
   it('passes when everything succeeded', () => {
     expect(gateProblems(needs(), false)).toEqual([]);
   });
@@ -301,6 +317,29 @@ describe('gateProblems', () => {
     expect(gateProblems(needs({ lane: 'skipped' }), true)).toEqual(['lane: skipped']);
     expect(gateProblems(needs({ secrets: 'skipped' }), true)).toEqual(['secrets: skipped']);
     expect(gateProblems(needs({ lane: 'failure' }), true)).toEqual(['lane: failure']);
+  });
+  it('lets only a path-gated job whose output is false be skipped on an affected lane', () => {
+    expect(gateProblems(needs({ e2e: 'skipped' }, affected), false)).toEqual([]);
+    expect(
+      gateProblems(needs({ e2e: 'skipped' }, { ...affected, browser: 'true' }), false),
+    ).toEqual(['e2e: skipped']);
+    expect(gateProblems(needs({ e2e: 'skipped' }, { full: 'false' }), false)).toEqual([
+      'e2e: skipped',
+    ]);
+    expect(gateProblems(needs({ e2e: 'failure' }, affected), false)).toEqual(['e2e: failure']);
+    expect(gateProblems(needs({ e2e: 'cancelled' }, affected), false)).toEqual(['e2e: cancelled']);
+  });
+  it('never lets an always-run job be skipped on an affected lane', () => {
+    for (const job of ['check', 'worker', 'secrets'])
+      expect(gateProblems(needs({ [job]: 'skipped' }, affected), false)).toEqual([
+        `${job}: skipped`,
+      ]);
+  });
+  it('treats a full lane, or no full output, as everything must succeed', () => {
+    expect(gateProblems(needs({ e2e: 'skipped' }, { ...affected, full: 'true' }), false)).toEqual([
+      'e2e: skipped',
+    ]);
+    expect(gateProblems(needs({ e2e: 'skipped' }, {}), false)).toEqual(['e2e: skipped']);
   });
 });
 

@@ -27,6 +27,13 @@ jobs:
       pull-requests: read # the live draft flag
     outputs:
       draft: ${{ steps.draft.outputs.draft }} # live state of the pull request; every job decides from this, not from the event payload
+      full: ${{ steps.scope.outputs.full }} # true: whole projects and every job; false: a pull request without the ci:full label
+      base: ${{ steps.scope.outputs.base }} # the commit the affected-tests lane diffs against
+      browser: ${{ steps.scope.outputs.browser }}
+      camera: ${{ steps.scope.outputs.camera }}
+      wallets: ${{ steps.scope.outputs.wallets }}
+      sdk: ${{ steps.scope.outputs.sdk }}
+      migrations: ${{ steps.scope.outputs.migrations }}
       reuse: ${{ steps.reuse.outputs.reuse }}
       run_id: ${{ steps.reuse.outputs.run_id }} # the full ci run this one reused
     steps:
@@ -57,6 +64,34 @@ jobs:
         with:
           path: node_modules
           key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      # Full: every push (main, land/**), schedule and dispatch, and a pull request labelled ci:full. Any other pull request is
+      # affected-only: tests follow the diff and optional jobs follow tools/ci-paths.ts. The label is read live; a failed read means full.
+      - id: scope
+        if: ${{ steps.draft.outputs.draft != 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          full=true
+          if [ "$EVENT_NAME" = pull_request ]; then
+            if labels=$(gh api "repos/${GITHUB_REPOSITORY}/issues/${PR_NUMBER}/labels" --jq '.[].name'); then
+              grep -qx 'ci:full' <<<"$labels" || full=false
+            fi
+          fi
+          paths=$(printf '%s\n' browser=true camera=true wallets=true sdk=true migrations=true)
+          if [ "$full" != true ]; then
+            paths=$(env -u GITHUB_OUTPUT node tools/ci-paths.ts --base "$PR_BASE_SHA") || {
+              full=true
+              paths=$(printf '%s\n' browser=true camera=true wallets=true sdk=true migrations=true)
+            }
+          fi
+          {
+            echo "full=$full"
+            echo "base=$PR_BASE_SHA"
+            echo "$paths"
+          } >> "$GITHUB_OUTPUT"
       - id: reuse
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         env:
@@ -168,7 +203,7 @@ jobs:
     # The Python and Go SDKs run their own tests; `npm run check` only proves their generated files are current.
     needs: lane
     # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
-    if: ${{ needs.lane.outputs.draft != 'true' && needs.lane.outputs.reuse != 'true' }}
+    if: ${{ needs.lane.outputs.draft != 'true' && needs.lane.outputs.reuse != 'true' && needs.lane.outputs.sdk == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -214,7 +249,7 @@ jobs:
     # Draft PRs skip CI; marking a PR ready runs it.
     needs: lane
     # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
-    if: ${{ needs.lane.outputs.draft != 'true' && needs.lane.outputs.reuse != 'true' }}
+    if: ${{ needs.lane.outputs.draft != 'true' && needs.lane.outputs.reuse != 'true' && needs.lane.outputs.browser == 'true' }}
     runs-on: ubuntu-latest
     # Three shards: with two, shard 2 reached 27.5 of 30 minutes on 2026-11-27.
     timeout-minutes: 30
@@ -261,7 +296,7 @@ jobs:
     # Draft PRs skip CI; marking a PR ready runs it.
     needs: lane
     # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
-    if: ${{ needs.lane.outputs.draft != 'true' && needs.lane.outputs.reuse != 'true' }}
+    if: ${{ needs.lane.outputs.draft != 'true' && needs.lane.outputs.reuse != 'true' && needs.lane.outputs.camera == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     # Browsers ship in the image (no apt on the hot path); keep the tag in step with @playwright/test.
@@ -304,7 +339,7 @@ jobs:
     # (docs/design/wallet-providers/e2e-release.md). Draft PRs skip CI; marking a PR ready runs it.
     needs: lane
     # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
-    if: ${{ needs.lane.outputs.draft != 'true' && needs.lane.outputs.reuse != 'true' }}
+    if: ${{ needs.lane.outputs.draft != 'true' && needs.lane.outputs.reuse != 'true' && needs.lane.outputs.wallets == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     # Browsers ship in the image (no apt on the hot path); keep the tag in step with @playwright/test.
@@ -379,9 +414,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(needs.lane.outputs.full == 'true' && '[1,2,3]' || '[1]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # `--changed <base>` diffs base...HEAD, so the affected lane needs the history between them: all commits, no blobs.
+          fetch-depth: ${{ needs.lane.outputs.full == 'true' && 1 || 0 }}
+          filter: ${{ needs.lane.outputs.full != 'true' && 'blob:none' || '' }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         id: node
         with:
@@ -394,7 +433,16 @@ jobs:
           key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
-      - run: npm run test:unit -- --shard=${{ matrix.shard }}/3
+      - name: Unit tests
+        env:
+          FULL: ${{ needs.lane.outputs.full }}
+          BASE: ${{ needs.lane.outputs.base }}
+        run: |
+          if [ "$FULL" = true ]; then
+            npm run test:unit -- --shard=${{ matrix.shard }}/3
+          else
+            npm run test:unit -- --changed "$BASE" --passWithNoTests
+          fi
 
   web:
     # Draft PRs skip CI; marking a PR ready runs it.
@@ -406,9 +454,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: ${{ fromJSON(needs.lane.outputs.full == 'true' && '[1,2,3]' || '[1]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # `--changed <base>` diffs base...HEAD, so the affected lane needs the history between them: all commits, no blobs.
+          fetch-depth: ${{ needs.lane.outputs.full == 'true' && 1 || 0 }}
+          filter: ${{ needs.lane.outputs.full != 'true' && 'blob:none' || '' }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         id: node
         with:
@@ -421,7 +473,16 @@ jobs:
           key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
-      - run: npm run test:web -- --shard=${{ matrix.shard }}/3
+      - name: Web tests
+        env:
+          FULL: ${{ needs.lane.outputs.full }}
+          BASE: ${{ needs.lane.outputs.base }}
+        run: |
+          if [ "$FULL" = true ]; then
+            npm run test:web -- --shard=${{ matrix.shard }}/3
+          else
+            npm run test:web -- --changed "$BASE" --passWithNoTests
+          fi
 
   worker:
     # Draft PRs skip CI; marking a PR ready runs it.
@@ -433,9 +494,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+        shard: ${{ fromJSON(needs.lane.outputs.full == 'true' && '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]' || '[1,2,3,4]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # `--changed <base>` diffs base...HEAD, so the affected lane needs the history between them: all commits, no blobs.
+          fetch-depth: ${{ needs.lane.outputs.full == 'true' && 1 || 0 }}
+          filter: ${{ needs.lane.outputs.full != 'true' && 'blob:none' || '' }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         id: node
         with:
@@ -452,7 +517,16 @@ jobs:
       - run: node tools/build-templates.ts
       # The ticket PDF's Noto Sans TTFs are copied into public/fonts by gen; worker tests read them from ASSETS.
       - run: node tools/build-ssr-tokens.ts
-      - run: npm run test:worker -- --shard=${{ matrix.shard }}/16
+      - name: Worker tests
+        env:
+          FULL: ${{ needs.lane.outputs.full }}
+          BASE: ${{ needs.lane.outputs.base }}
+        run: |
+          if [ "$FULL" = true ]; then
+            npm run test:worker -- --shard=${{ matrix.shard }}/16
+          else
+            npm run test:worker -- --changed "$BASE" --passWithNoTests --shard=${{ matrix.shard }}/4
+          fi
 
   # The one verdict deploy.yml reads. On a reuse the heavy jobs are skipped and lane vouches for them; otherwise every job must have succeeded.
   gate:

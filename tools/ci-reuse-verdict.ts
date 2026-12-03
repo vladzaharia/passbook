@@ -211,14 +211,34 @@ export function deployRunProblem(run: DeployRun, sha: string): string | null {
   return null;
 }
 
-/** Why `gate` fails, one line per job. A skipped heavy job is fine only on a reuse; lane and secrets always run. */
-export function gateProblems(needs: Record<string, { result: string }>, reuse: boolean): string[] {
+/** The jobs an affected-lane run skips when their lane output is false (tools/ci-paths.ts). Everything else always runs. */
+export const PATH_GATED: Record<string, string> = {
+  e2e: 'browser',
+  camera: 'camera',
+  wallets: 'wallets',
+  sdk: 'sdk',
+};
+
+export interface GateNeed {
+  result: string;
+  outputs?: Record<string, string>;
+}
+
+/**
+ * Why `gate` fails, one line per job. A skipped heavy job is fine on a reuse (lane and secrets always run), and on an
+ * affected lane (lane output full=false) only for a path-gated job whose output is exactly false. Anything else,
+ * including a missing or unreadable full output, is a full lane: every job must have succeeded.
+ */
+export function gateProblems(needs: Record<string, GateNeed>, reuse: boolean): string[] {
+  const outputs = needs.lane?.outputs ?? {};
+  const affected = outputs.full === 'false';
   return Object.entries(needs)
-    .filter(
-      ([name, n]) =>
-        n.result !== 'success' &&
-        !(reuse && n.result === 'skipped' && !['lane', 'secrets'].includes(name)),
-    )
+    .filter(([name, n]) => {
+      if (n.result === 'success') return false;
+      if (reuse && n.result === 'skipped' && !['lane', 'secrets'].includes(name)) return false;
+      const output = PATH_GATED[name];
+      return !(affected && n.result === 'skipped' && output && outputs[output] === 'false');
+    })
     .map(([name, n]) => `${name}: ${n.result}`);
 }
 
@@ -305,7 +325,14 @@ function main() {
     );
     if (Object.keys(JSON.parse(process.env.NEEDS ?? '{}')).length === 0) problems.push('no needs');
     for (const p of problems) console.log(p);
-    console.log(process.env.REUSE === 'true' ? 'reused a full verdict' : 'ran in full');
+    const lane = (JSON.parse(process.env.NEEDS ?? '{}') as Record<string, GateNeed>).lane;
+    console.log(
+      process.env.REUSE === 'true'
+        ? 'reused a full verdict'
+        : lane?.outputs?.full === 'false'
+          ? 'ran the affected lane'
+          : 'ran in full',
+    );
     process.exit(problems.length ? 1 : 0);
   }
   if (process.argv[2] === 'deploy-run') {
