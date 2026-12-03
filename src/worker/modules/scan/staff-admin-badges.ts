@@ -30,6 +30,9 @@ const CHANGED = {
   config: 'SCAN_STAFF_CHANGED',
   lineage: 'SCAN_STAFF_CHANGED',
   stale: 'BADGE_TAGS_CHANGED',
+  // The link's holder checks (staff-admin-badges-link.ts); other grants here never use these reasons.
+  release: 'BADGE_PASS_NO_HOLDER',
+  retention: 'BADGE_HOLDER_MISMATCH',
 } as const;
 
 const staffNotFound = () => new NotFoundError('Staff member not found.', 'SCAN_STAFF_NOT_FOUND');

@@ -39,7 +39,33 @@ export function maskEmail(raw: string): string {
   const domain = email.slice(at + 1);
   const dot = domain.indexOf('.');
   const host = dot < 0 ? domain : domain.slice(0, dot);
-  const tail = dot < 0 ? '' : domain.slice(dot);
-  const first = (text: string) => Array.from(text)[0] ?? '';
+  const tail = dot < 0 ? '' : maskTail(domain.slice(dot + 1));
   return `${first(email.slice(0, at))}•••@${first(host)}•••${tail}`;
+}
+
+/** One BMP character that is not a mask or separator; an astral one is dropped so a UTF-16 pattern still matches. */
+function first(text: string): string {
+  const [c = ''] = Array.from(text);
+  return c.length === 1 && c !== '•' && c !== '@' ? c : '';
+}
+
+const ASCII_LABEL = /^[A-Za-z0-9-]+$/;
+const MASKED_TAIL_MAX = 40;
+
+/** The later labels as ASCII (an IDN label as punycode), kept whole; one that cannot be ASCII is dropped. */
+function maskTail(labels: string): string {
+  let tail = '';
+  for (const label of labels.split('.')) {
+    let ascii = label;
+    if (!ASCII_LABEL.test(label)) {
+      try {
+        ascii = new URL(`http://${label}`).hostname;
+      } catch {
+        ascii = '';
+      }
+    }
+    if (!ASCII_LABEL.test(ascii) || tail.length + ascii.length + 1 > MASKED_TAIL_MAX) continue;
+    tail += `.${ascii}`;
+  }
+  return tail;
 }
