@@ -5,6 +5,7 @@ import {
   decide,
   deployRunProblem,
   FULL_JOBS,
+  gateProblems,
   resolveVerdict,
   type VerdictInput,
   type VerdictJob,
@@ -258,5 +259,29 @@ describe('deployRunProblem', () => {
     );
     expect(deployRunProblem({ ...ok, path: undefined }, 'abc')).not.toBeNull();
     expect(deployRunProblem({ ...ok, event: 'pull_request' }, 'abc')).toMatch(/not a push/);
+  });
+});
+
+describe('gateProblems', () => {
+  const needs = (over: Record<string, string> = {}) =>
+    Object.fromEntries(
+      ['lane', 'secrets', 'check', 'e2e', 'coverage-worker-merge'].map((n) => [
+        n,
+        { result: over[n] ?? 'success' },
+      ]),
+    );
+  it('passes when everything succeeded', () => {
+    expect(gateProblems(needs(), false)).toEqual([]);
+  });
+  it('fails on any failure, cancellation or skip without a reuse', () => {
+    expect(gateProblems(needs({ e2e: 'failure' }), false)).toEqual(['e2e: failure']);
+    expect(gateProblems(needs({ check: 'skipped' }), false)).toEqual(['check: skipped']);
+    expect(gateProblems(needs({ check: 'cancelled' }), true)).toEqual(['check: cancelled']);
+  });
+  it('lets heavy jobs be skipped on a reuse, but never lane or secrets', () => {
+    expect(gateProblems(needs({ check: 'skipped', e2e: 'skipped' }), true)).toEqual([]);
+    expect(gateProblems(needs({ lane: 'skipped' }), true)).toEqual(['lane: skipped']);
+    expect(gateProblems(needs({ secrets: 'skipped' }), true)).toEqual(['secrets: skipped']);
+    expect(gateProblems(needs({ lane: 'failure' }), true)).toEqual(['lane: failure']);
   });
 });

@@ -26,6 +26,7 @@ jobs:
       actions: read # lists runs and jobs of this repository
     outputs:
       reuse: ${{ steps.reuse.outputs.reuse }}
+      run_id: ${{ steps.reuse.outputs.run_id }} # the full ci run this one reused
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -37,7 +38,18 @@ jobs:
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/ci-reuse-verdict.ts >> "$GITHUB_OUTPUT" || echo "reuse=false" >> "$GITHUB_OUTPUT"
+        run: |
+          # The script prints each key once; a crash means no reuse. Written in one go so no key is duplicated.
+          out=$(node tools/ci-reuse-verdict.ts) || out="reuse=false"
+          printf '%s\n' "$out" >> "$GITHUB_OUTPUT"
+      - name: Say which run was reused
+        if: ${{ steps.reuse.outputs.reuse == 'true' }}
+        run: |
+          echo "Reused full ci run ${{ steps.reuse.outputs.run_id }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ steps.reuse.outputs.run_id }}" >> "$GITHUB_STEP_SUMMARY"
+      # `check` is skipped on a reuse, and a new advisory can land without a new commit, so audit on every main push.
+      - name: Audit production dependencies
+        if: ${{ steps.reuse.outputs.reuse == 'true' }}
+        run: npm audit --omit=dev --audit-level=high
 
   secrets:
     # A secret anywhere in the tree fails the build. Config and the demo-shape allowlist: .gitleaks.toml.
@@ -371,19 +383,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: tools
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
       - name: Every job passed
         env:
           NEEDS: ${{ toJSON(needs) }}
           REUSE: ${{ needs.lane.outputs.reuse }}
-        run: |
-          node -e '
-            const needs = JSON.parse(process.env.NEEDS);
-            const reuse = process.env.REUSE === "true";
-            const bad = Object.entries(needs).filter(([name, n]) =>
-              n.result !== "success" && !(reuse && n.result === "skipped" && !["lane", "secrets"].includes(name)));
-            for (const [name, n] of bad) console.log(name + ": " + n.result);
-            console.log(reuse ? "reused a full verdict" : "ran in full");
-            process.exit(bad.length ? 1 : 0);'
+        run: node tools/ci-reuse-verdict.ts gate
 
   predeploy:
     if: github.ref == 'refs/heads/release'

@@ -202,7 +202,28 @@ export function deployRunProblem(run: DeployRun, sha: string): string | null {
   return null;
 }
 
+/** Why `gate` fails, one line per job. A skipped heavy job is fine only on a reuse; lane and secrets always run. */
+export function gateProblems(needs: Record<string, { result: string }>, reuse: boolean): string[] {
+  return Object.entries(needs)
+    .filter(
+      ([name, n]) =>
+        n.result !== 'success' &&
+        !(reuse && n.result === 'skipped' && !['lane', 'secrets'].includes(name)),
+    )
+    .map(([name, n]) => `${name}: ${n.result}`);
+}
+
 function main() {
+  if (process.argv[2] === 'gate') {
+    const problems = gateProblems(
+      JSON.parse(process.env.NEEDS ?? '{}'),
+      process.env.REUSE === 'true',
+    );
+    if (Object.keys(JSON.parse(process.env.NEEDS ?? '{}')).length === 0) problems.push('no needs');
+    for (const p of problems) console.log(p);
+    console.log(process.env.REUSE === 'true' ? 'reused a full verdict' : 'ran in full');
+    process.exit(problems.length ? 1 : 0);
+  }
   if (process.argv[2] === 'deploy-run') {
     const problem = deployRunProblem(
       JSON.parse(readFileSync(0, 'utf8')) as DeployRun,
