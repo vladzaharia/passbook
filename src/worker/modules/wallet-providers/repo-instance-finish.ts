@@ -185,6 +185,19 @@ export async function finishOperation(
         [breakerUntil, p.instanceId, p.operationId, p.hash, p.attempt, p.now],
       ),
     );
+  // An expired value is dropped when this instance finishes an operation; an open one is never touched.
+  else if (p.provider === 'google')
+    g.include(
+      writePart(
+        `UPDATE wallet_provider_instances AS i SET rate_limited_until = NULL
+    WHERE i.id = ? AND org_id = {org} AND mode = {mode} AND i.provider = 'google' AND i.rate_limited_until <= ?
+    AND pass_id IN (SELECT pass.id FROM passes pass WHERE pass.org_id = {org} AND pass.mode = {mode})
+    AND i.credential_keyset_commitment = ${pinnedKeysetSql}
+    AND EXISTS (SELECT 1 FROM wallet_provider_instance_operations op WHERE op.id = ?
+      AND op.claim_hash = ? AND op.attempts = ? AND op.last_result_at = ? AND ${PART_CURRENT}) AND {grant}`,
+        [p.instanceId, p.now, p.operationId, p.hash, p.attempt, p.now],
+      ),
+    );
   const committed = await commitWalletGrant(g);
   if (!('results' in committed)) return null;
   if (committed.results[(p.raw ? 1 : 0) + (confirms ? 1 : 0)]?.results.length !== 1) return null;

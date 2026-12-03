@@ -12,6 +12,7 @@ import {
   newWalletClaimHandle,
 } from './instance.ts';
 import { issueWalletOffer } from './offers.ts';
+import { breakerOpenSql } from './repo-rate-breaker.ts';
 
 afterEach(() => {
   for (const undo of restore.splice(0).reverse()) undo();
@@ -21,7 +22,12 @@ afterEach(() => {
 type World = Awaited<ReturnType<typeof fixture>>['f'];
 
 /** Points the world's Google account at credential `id`, creating it when missing (the fixtures are legacy). */
-async function attachCredential(f: World, instanceId: string, id: string) {
+async function attachCredential(
+  f: World,
+  instanceId: string,
+  id: string,
+  scope: 'org' | 'platform' = 'org',
+) {
   const db = f.kit.env.DB;
   for (const name of [
     'wallet_enrolments_source_guard',
@@ -34,8 +40,8 @@ async function attachCredential(f: World, instanceId: string, id: string) {
     await run(
       db,
       `INSERT INTO wallet_credentials (id, scope, org_id, mode, provider, identity_hash, identity_hint,
-      created_at, updated_at) VALUES (?, 'org', ?, 'test', 'google', ?, 'abcd', 1, 1)`,
-      [id, f.kit.org.id, await sha256Hex(id)],
+      created_at, updated_at) VALUES (?, ?, ?, ?, 'google', ?, 'abcd', 1, 1)`,
+      [id, scope, scope === 'org' ? f.kit.org.id : null, 'test', await sha256Hex(id)],
     );
   await run(
     db,
@@ -46,7 +52,7 @@ async function attachCredential(f: World, instanceId: string, id: string) {
 }
 
 /** A pending Google upsert of the world's pass, on credential `credentialId`. */
-async function pending(f: World, credentialId: string) {
+async function pending(f: World, credentialId: string, scope: 'org' | 'platform' = 'org') {
   // The first tap queues the upsert and answers "preparing".
   await issueWalletOffer(f.kit.ctx, await tokenOf(f), 'google').catch(() => undefined);
   const op = await first<{ instanceId: string; version: number; id: string }>(
@@ -57,7 +63,7 @@ async function pending(f: World, credentialId: string) {
     [f.kit.org.id],
   );
   if (!op) throw new Error('the fixture queued no operation');
-  await attachCredential(f, op.instanceId, credentialId);
+  await attachCredential(f, op.instanceId, credentialId, scope);
   // The fixture runs the tap's upsert inline; put it back in the queue.
   await run(
     f.kit.env.DB,
@@ -109,8 +115,8 @@ describe('per-credential rate breaker', () => {
     const { f: a } = await fixture();
     const { f: b } = await fixture();
     const { f: c } = await fixture();
-    const pa = await pending(a, 'shared-credential');
-    const pb = await pending(b, 'shared-credential');
+    const pa = await pending(a, 'shared-credential', 'platform');
+    const pb = await pending(b, 'shared-credential', 'platform');
     const pc = await pending(c, 'own-credential');
     const T = nowOf(a);
     for (const w of [b, c]) w.kit.clock.set(T);
@@ -123,7 +129,11 @@ describe('per-credential rate breaker', () => {
       (await checkWalletCredentials({ ...jobCtxOf(a.kit), clock: { now: () => at } })).find(
         (r) => r.id === 'wallet-rate-limit',
       );
-    expect(await rateRow(T + 1)).toMatchObject({ state: 'degraded', data: { credentials: 1 } });
+    expect(await rateRow(T + 1)).toMatchObject({
+      state: 'degraded',
+      detail: 'Google is rate limiting the platform credential; syncs resume when it clears.',
+      data: { platform: 1, org: 0, credentials: 1 },
+    });
     const due = (await listDueWalletOperations(a.kit.env.DB, T + 1, 100)).map((o) => o.id);
     expect(due).not.toContain(pb.id);
     expect(due).toContain(pc.id);
@@ -262,5 +272,66 @@ describe('per-credential rate breaker', () => {
     } as never);
     expect(warn).not.toHaveBeenCalledWith('wallet.rate_breaker_open', expect.anything());
     expect(await until(f, p.credentialId)).toBeNull();
+  });
+  it('an org-scope credential breaker is reported as org, and holds back a sibling of the same org', async () => {
+    const { f } = await fixture();
+    const p = await pending(f, 'org-only-credential');
+    await rateLimit(f, p, 60_000);
+    const row = (
+      await checkWalletCredentials({ ...jobCtxOf(f.kit), clock: { now: () => nowOf(f) } })
+    ).find((r) => r.id === 'wallet-rate-limit');
+    expect(row).toMatchObject({
+      state: 'degraded',
+      detail: "Google is rate limiting an org credential; that org's syncs resume when it clears.",
+      data: { platform: 0, org: 1, credentials: 1 },
+    });
+  });
+
+  it('clears an expired value when the instance next finishes, never an open one', async () => {
+    const { f } = await fixture();
+    const { f: g } = await fixture();
+    const p = await pending(f, 'clear-credential');
+    const ctx = jobCtxOf(f.kit);
+    const T = nowOf(f);
+    await run(
+      f.kit.env.DB,
+      'UPDATE wallet_provider_instances SET rate_limited_until = ? WHERE id = ?',
+      [T - 1, p.ref.instanceId],
+    );
+    const claim = { ...p.ref, claimHandle: newWalletClaimHandle(), now: T };
+    expect(await claimWalletOperation(ctx, claim)).toBe('claimed');
+    await completeWalletOperation(ctx, {
+      ...claim,
+      result: { kind: 'failure', reason: 'unavailable', retryable: true },
+    } as never);
+    expect(await until(f, p.credentialId)).toBeNull();
+
+    g.kit.clock.set(T);
+    const q = await pending(g, 'keep-credential');
+    const ctxG = jobCtxOf(g.kit);
+    const claimQ = { ...q.ref, claimHandle: newWalletClaimHandle(), now: T };
+    expect(await claimWalletOperation(ctxG, claimQ)).toBe('claimed');
+    await run(
+      g.kit.env.DB,
+      'UPDATE wallet_provider_instances SET rate_limited_until = ? WHERE id = ?',
+      [T + 500_000, q.ref.instanceId],
+    );
+    await completeWalletOperation(ctxG, {
+      ...claimQ,
+      result: { kind: 'failure', reason: 'unavailable', retryable: true },
+    } as never);
+    expect(await until(g, q.credentialId)).toBe(T + 500_000);
+  });
+
+  it('the breaker lookup uses the rate-limited index, not a walk of the credential', async () => {
+    const { f } = await fixture();
+    const plan = await f.kit.env.DB.prepare(
+      `EXPLAIN QUERY PLAN SELECT 1 FROM wallet_provider_instance_operations op WHERE NOT ${breakerOpenSql('op.instance_id')}`,
+    )
+      .bind(0)
+      .all<{ detail: string }>();
+    expect(plan.results.map((r) => r.detail).join(' | ')).toMatch(
+      /idx_wallet_provider_instances_rate_limited/,
+    );
   });
 });
