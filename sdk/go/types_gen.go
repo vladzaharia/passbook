@@ -8197,7 +8197,7 @@ type PassDetail struct {
 	Personalization  map[string]any                   `json:"personalization"`
 	FieldSources     map[string]string                `json:"fieldSources"`
 	PassJSON         map[string]any                   `json:"passJson"`
-	AssetBaseURL     string                           `json:"assetBaseUrl"`
+	AssetBaseURL     *string                          `json:"assetBaseUrl"`
 	AssetNames       []string                         `json:"assetNames"`
 	Stamps           map[string]any                   `json:"stamps,omitempty"`
 	Term             map[string]any                   `json:"term,omitempty"`

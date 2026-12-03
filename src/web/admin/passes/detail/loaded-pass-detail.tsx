@@ -148,8 +148,7 @@ export function LoadedPassDetail({
           <PassPreviewPanel
             passJson={source.passJson}
             assetBaseUrl={source.assetBaseUrl ?? ''}
-            assetUrls={source.assetBaseUrl === null ? {} : undefined}
-            assetNames={source.assetNames}
+            assetNames={source.assetBaseUrl === null ? [] : source.assetNames}
             transitionName={size === 'sheet' ? undefined : `pass-${p.id}`}
             celebrate={size !== 'sheet' && created.mark?.first === true}
             enter={deal && picked === undefined && size !== 'sheet'}
@@ -286,8 +285,7 @@ export function LoadedPassDetail({
           <PassPreview
             passJson={p.passJson}
             assetBaseUrl={p.assetBaseUrl ?? ''}
-            assetUrls={p.assetBaseUrl === null ? {} : undefined}
-            assetNames={p.assetNames}
+            assetNames={p.assetBaseUrl === null ? [] : p.assetNames}
             still
             dim={voided}
             removed={removed}

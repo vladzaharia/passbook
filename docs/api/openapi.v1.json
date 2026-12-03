@@ -11085,7 +11085,10 @@
             "additionalProperties": {}
           },
           "assetBaseUrl": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "assetNames": {
             "type": "array",

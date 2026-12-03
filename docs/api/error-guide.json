@@ -5242,5 +5242,11 @@
     "when": "The pass is a staff badge. Its link is resent or replaced only by an organization admin who just signed in with Polaris ID, not by a key, a holder or the scanning app.",
     "fix": "Ask an organization admin to resend the pass from the admin console.",
     "retryable": false
+  },
+  "BADGE_LINK_USED": {
+    "title": "Link already used",
+    "when": "The pass is a staff badge and its link was already opened once. Each link works one time.",
+    "fix": "Ask an organization admin for a new link.",
+    "retryable": false
   }
 }

@@ -6891,7 +6891,7 @@ export type PassDetail = {
   personalization: Record<string, unknown>;
   fieldSources: Record<string, "manual" | "connection" | "import">;
   passJson: Record<string, unknown>;
-  assetBaseUrl: string;
+  assetBaseUrl: string | null;
   assetNames: Array<string>;
   stamps?: {
     input: string;
