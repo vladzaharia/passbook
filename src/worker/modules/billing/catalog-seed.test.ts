@@ -34,6 +34,16 @@ describe('catalog seed (0265)', () => {
     for (const plan of ENTITLEMENT_PRESETS) expect(planValues[plan]).toEqual(presetValues(plan));
   });
 
+  it('leaves a key newer than the version to the registry value', async () => {
+    const rows = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM catalog_plan_values WHERE version = 1 AND key = 'passes.rolling'",
+    ).first<{ n: number }>();
+    expect(rows?.n).toBe(0);
+    const { planValues } = await load();
+    for (const plan of ENTITLEMENT_PRESETS)
+      expect(planValues[plan]?.['passes.rolling']).toEqual(presetValues(plan)['passes.rolling']);
+  });
+
   it('turns autoUp on for the three plans and records each add-on includedFrom', async () => {
     const { catalog } = await load();
     expect(catalog.switches.autoUp.plans).toEqual(['starter', 'standard', 'business']);

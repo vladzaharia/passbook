@@ -6,6 +6,20 @@ import {
   PLAN_IDS,
   type PlanId,
 } from '../../../shared/catalog/types.ts';
+import type { EntitlementPreset } from '../../../shared/contracts/entitlements/presets.ts';
+import { presetValues } from '../../../shared/contracts/entitlements/registry.ts';
+
+/** A version holds the keys that existed when it was published; a newer key reads the registry's plan value. */
+function withNewerKeys(
+  planValues: Record<string, Record<string, unknown>>,
+): Record<string, Record<string, unknown>> {
+  return Object.fromEntries(
+    Object.entries(planValues).map(([plan, own]) => [
+      plan,
+      { ...presetValues(plan as EntitlementPreset), ...own },
+    ]),
+  );
+}
 
 export interface VersionRow {
   version: number;
@@ -173,7 +187,7 @@ export async function loadCatalog(db: D1Database, row: VersionRow): Promise<Load
     switches: Object.fromEntries(r.switches.map((s) => [s.key, JSON.parse(s.value)])),
     terms: doc.terms,
   } as unknown as Catalog;
-  return { catalog, planValues };
+  return { catalog, planValues: withNewerKeys(planValues) };
 }
 
 const ORDER: readonly string[] = PLAN_IDS;
