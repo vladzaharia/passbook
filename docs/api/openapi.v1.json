@@ -227029,7 +227029,6 @@
           "KIOSK_AGREEMENT_MISMATCH",
           "KIOSK_AGREEMENT_STALE",
           "KIOSK_ONLY",
-          "KIOSK_WALK_IN_CAPPED",
           "KIOSK_WALK_IN_INVALID",
           "LINEAGE_CHANGED",
           "MODE_MISMATCH",

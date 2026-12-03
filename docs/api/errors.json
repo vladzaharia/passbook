@@ -4523,15 +4523,6 @@
       ]
     },
     {
-      "code": "KIOSK_WALK_IN_CAPPED",
-      "statuses": [
-        429
-      ],
-      "modules": [
-        "kiosk"
-      ]
-    },
-    {
       "code": "KIOSK_WALK_IN_INVALID",
       "statuses": [
         422
