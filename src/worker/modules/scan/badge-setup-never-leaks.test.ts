@@ -105,6 +105,7 @@ describe('BO4 reads never carry the setup code', () => {
     expect(res.status).toBe(200);
     expect(text).toContain(body.id);
     expect(text).not.toContain(bare(body.setupCode));
-    expect(text).not.toMatch(/setup/i);
+    // `onboarding.setupCodeExpiresAt` is a timestamp, not a code: the one allowed mention.
+    expect(text.replace(/"setupCodeExpiresAt":(\d+|null)/g, '')).not.toMatch(/setup/i);
   });
 });

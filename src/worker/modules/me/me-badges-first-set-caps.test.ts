@@ -120,7 +120,13 @@ describe('first set: caps and release rules', () => {
     const { session, staff, user, org, badgeId, issue } = await setupFirstSet(h);
     const issuedAt = await issue(badgeId);
     const now = h.clock.now();
-    await seedCounter(`scan:bsetup:${org.id}:${badgeId}:${issuedAt}`, issuedAt, 5);
+    // The code's counter row is dated by the code's expiry, so the daily cleanup cannot revive a locked code.
+    const row = await h.env.DB.prepare(
+      'SELECT setup_expires_at AS e FROM scan_staff_badges WHERE id = ?',
+    )
+      .bind(badgeId)
+      .first<{ e: number }>();
+    await seedCounter(`scan:bsetup:${org.id}:${badgeId}:${issuedAt}`, row?.e ?? 0, 5);
     await seedCounter(`scan:bpin-user:${user.id}`, now - (now % HOUR), 2);
     expect(await codeCount(h, user.id, org.id, badgeId)).toBe(5);
     const res = await put(staff.id, session.headers, firstBody(badgeId));

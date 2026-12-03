@@ -5321,6 +5321,12 @@
     "fix": "Wait until the hour passes, or raise scan.overrideBudgetPerHour in the organization's settings.",
     "retryable": true
   },
+  "BADGE_READY": {
+    "title": "Badge already set up",
+    "when": "The staff member has set a badge PIN, so there is nothing to invite them to.",
+    "fix": "No invite is needed. To start over, reset the badge PIN first.",
+    "retryable": false
+  },
   "LEVEL_TOO_LOW": {
     "title": "Sign-in level too low",
     "when": "The session's assurance level is below what this action needs.",
