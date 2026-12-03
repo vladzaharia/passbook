@@ -216,7 +216,7 @@ describe('status page', () => {
       'href',
       '/admin/connections/c1',
     );
-    expect(screen.getByText('Polaris ID')).toBeInTheDocument();
+    expect(within(screen.getByRole('main')).getByText('Polaris ID')).toBeInTheDocument();
     const platform = screen.getByRole('list', { name: 'Platform' });
     expect(within(platform).getByText('2 queued, 1 failed')).toBeInTheDocument();
     expect(within(platform).queryByText('Backlog')).toBeNull();

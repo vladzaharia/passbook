@@ -80,10 +80,10 @@ test.beforeAll(async ({ browser }) => {
 test.afterAll(async () => await admin?.dispose());
 
 test.describe('connected', () => {
-  test('Settings and Groups show Polaris ID access', async ({ browser }) => {
+  test('Polaris ID and Groups show Polaris ID access', async ({ browser }) => {
     const { page, context } = await adminPage(browser);
-    await page.goto('/admin/platform/settings');
-    await expect(page.getByRole('heading', { name: 'Polaris ID access' })).toBeVisible();
+    await page.goto('/admin/platform/polaris-id');
+    await expect(page.getByRole('heading', { name: 'Polaris ID' }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Check now' })).toBeEnabled();
     await page.goto('/admin/platform/groups');
     await expect(page.getByRole('heading', { name: 'Groups' }).first()).toBeVisible();
@@ -361,13 +361,14 @@ test.describe('operations', () => {
   }) => {
     test.setTimeout(300_000);
     const { page, context } = await adminPage(browser);
-    await page.goto('/admin/platform/settings');
+    await page.goto('/admin/platform/polaris-id');
     await snapshotWindow();
     await page.getByRole('button', { name: 'Check now' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Check now' }).click();
     await expect(page.getByRole('button', { name: 'Done' })).toBeVisible({ timeout: 90_000 });
     await page.getByRole('button', { name: 'Done' }).click();
-    await page.getByRole('button', { name: 'Dry run' }).click();
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('menuitem', { name: 'Dry run' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Run' }).click();
     await expect(page.getByRole('button', { name: 'Done' })).toBeVisible({ timeout: 90_000 });
     await page.getByRole('button', { name: 'Done' }).click();
@@ -410,11 +411,14 @@ test.describe('the SCIM breaker', () => {
       )
       .toBe(true);
     const { page, context } = await adminPage(browser);
-    await page.goto('/admin/platform/settings');
-    await expect(page.getByText('SCIM breaker tripped')).toBeVisible();
+    await page.goto('/admin/platform/polaris-id?tab=sync');
+    await expect(page.getByText('Open', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Clear breaker' }).click();
     await page.getByRole('alertdialog').getByRole('button', { name: 'Clear' }).click();
-    await expect(page.getByText('SCIM breaker tripped')).toHaveCount(0, { timeout: 60_000 });
+    await expect(page.getByRole('button', { name: 'Clear breaker' })).toHaveCount(0, {
+      timeout: 60_000,
+    });
+    await expect(page.getByText('Closed', { exact: true })).toBeVisible();
     await context.close();
   });
 });
@@ -424,13 +428,16 @@ test.describe('freeze', () => {
 
   test('Pause changes stops writes and disables Check now', async ({ browser }) => {
     const { page, context } = await adminPage(browser);
-    await page.goto('/admin/platform/settings');
-    await page.getByRole('button', { name: 'Pause changes' }).click();
+    await page.goto('/admin/platform/polaris-id');
+    await page.getByRole('button', { name: 'More' }).click();
+    await page.getByRole('menuitem', { name: 'Pause changes' }).click();
     const dialog = page.getByRole('dialog');
     await dialog.getByLabel(/^Reason/).fill('End-to-end freeze');
     await dialog.getByRole('button', { name: 'Pause changes' }).click();
     await expect(page.getByRole('button', { name: 'Check now' })).toBeDisabled();
-    await expect(page.getByRole('button', { name: 'Pause changes' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Paused' })).toBeDisabled();
+    await page.getByRole('button', { name: 'More' }).click();
+    await expect(page.getByRole('menuitem', { name: 'Pause changes' })).toHaveCount(0);
     await context.close();
     const status = await admin.get<{ frozen: boolean }>('/api/v1/platform/idp');
     expect(status.frozen).toBe(true);

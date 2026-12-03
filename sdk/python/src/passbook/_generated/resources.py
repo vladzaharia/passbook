@@ -781,7 +781,7 @@ class PlatformIdpSetupResource:
         body: m.PlatformIdpSetupStartBody | _Dict[str, _Any] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformIdpSetupStartResult:
-        """Set up Polaris ID: groups, the PassBook app and the SCIM connection. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`"""
+        """Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`"""
         return self._core.request("POST", "/api/v1/platform/idp/setup", body=body, result=m.PlatformIdpSetupStartResult, **opts)
 
 
@@ -1678,10 +1678,12 @@ class ConnectionsLinksResource:
         limit: int | None = None,
         object_type: str | None = None,
         external_id: str | None = None,
+        state: _Literal["active", "tombstoned"] | None = None,
+        role: _Literal["primary", "secondary"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.ConnectionsLinksListItem]:
         """List the links of a connection `GET /api/v1/connections/{id}/links`"""
-        return self._core.paginate("GET", f"/api/v1/connections/{_p(id)}/links", query={"cursor": cursor, "limit": limit, "objectType": object_type, "externalId": external_id}, result=m.ConnectionsLinksListResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", f"/api/v1/connections/{_p(id)}/links", query={"cursor": cursor, "limit": limit, "objectType": object_type, "externalId": external_id, "state": state, "role": role}, result=m.ConnectionsLinksListResult, cursor_param="cursor", **opts)
 
     def search(
         self,
@@ -1690,11 +1692,13 @@ class ConnectionsLinksResource:
         limit: int | None = None,
         object_type: str | None = None,
         external_id: str | None = None,
+        state: _Literal["active", "tombstoned"] | None = None,
+        role: _Literal["primary", "secondary"] | None = None,
         connection_id: str | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.ConnectionsLinksSearchItem]:
         """Find links by connection, object type or upstream id `GET /api/v1/links`"""
-        return self._core.paginate("GET", "/api/v1/links", query={"cursor": cursor, "limit": limit, "objectType": object_type, "externalId": external_id, "connectionId": connection_id}, result=m.ConnectionsLinksSearchResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", "/api/v1/links", query={"cursor": cursor, "limit": limit, "objectType": object_type, "externalId": external_id, "state": state, "role": role, "connectionId": connection_id}, result=m.ConnectionsLinksSearchResult, cursor_param="cursor", **opts)
 
 
 class ConnectionsOpsResource:
@@ -1726,6 +1730,14 @@ class ConnectionsOpsResource:
 class ConnectionsOutboundResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsOutboundRetrieveResult:
+        """Read the outbound sync rules and backlog `GET /api/v1/connections/{id}/outbound`"""
+        return self._core.request("GET", f"/api/v1/connections/{_p(id)}/outbound", result=m.ConnectionsOutboundRetrieveResult, **opts)
 
     def set(
         self,
@@ -1846,6 +1858,14 @@ class ConnectionsResource:
     ) -> m.ConnectionsCreateResult:
         """Create a connection `POST /api/v1/connections`"""
         return self._core.request("POST", "/api/v1/connections", body=body, result=m.ConnectionsCreateResult, **opts)
+
+    def create_zapier_key(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsCreateZapierKeyResult:
+        """Make a Zapier connection's key (secret shown once); a new key replaces the old one `POST /api/v1/connections/{id}/zapier-key`"""
+        return self._core.request("POST", f"/api/v1/connections/{_p(id)}/zapier-key", result=m.ConnectionsCreateZapierKeyResult, **opts)
 
     def delete(
         self,
@@ -2009,10 +2029,24 @@ class ConnectorsRecipeSetupResource:
         return self._core.request("GET", f"/api/v1/connectors/webhook-push/recipes/{_p(recipe)}/setup", result=m.ConnectorsRecipeSetupRetrieveResult, **opts)
 
 
+class ConnectorsObjectsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        type: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectorsObjectsListResult:
+        """List what a connector type can sync `GET /api/v1/connectors/{type}/objects`"""
+        return self._core.request("GET", f"/api/v1/connectors/{_p(type)}/objects", result=m.ConnectorsObjectsListResult, **opts)
+
+
 class ConnectorsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.recipe_setup = ConnectorsRecipeSetupResource(core)
+        self.objects = ConnectorsObjectsResource(core)
 
     def list(
         self,

@@ -58,6 +58,7 @@ export const TABLES: Record<string, string[]> = {
   brandName: ['Northwind Kids', 'Northwind Cafe', 'Northwind Events'],
   operation: ['Delete sandbox', 'Sync connection', 'Update passes'],
   operationStep: ['Remove Test passes', 'Revoke keys', 'Send pages'],
+  app: ['PassBook', 'PassBook staging'],
   design: ['Day pass, bold', 'Day pass, photo', 'Season card', 'Event ticket'],
 };
 
@@ -92,6 +93,7 @@ const KEYED: [RegExp, RegExp, string][] = [
   [/^assistant$/, /^label$/, 'component'],
   [/^(nfc|keysets)$/, /^name$/, 'keyset'],
   [/^(scan|scan-hosts)$/, /^displayName$/, 'person'],
+  [/^polaris$/, /^name$/, 'app'],
 ];
 
 /** Segment word patterns, nearest ancestor first; the first that matches names the entity. */
