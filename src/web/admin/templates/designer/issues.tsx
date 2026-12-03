@@ -1,21 +1,28 @@
-import { CircleAlert, CircleCheck, TriangleAlert } from 'lucide-react';
+import { CircleCheck } from 'lucide-react';
+import { lazy, Suspense } from 'react';
 import type { ValidationIssue } from '@/passkit/types.ts';
-import { issueWords } from '@/shared/copy/issues.ts';
-import { type Selection, sectionLabel } from '@/shared/designer-ops/doc.ts';
+import type { Selection } from '@/shared/designer-ops/doc.ts';
 import type { Op } from '@/shared/designer-ops/types.ts';
-import { Button } from '../../../ui/index.ts';
+import { Skeleton } from '../../../ui/index.ts';
 import { useDesigner } from './context.tsx';
 import { contrastWarnings } from './contrast.ts';
+import type { IssueRow } from './issue-rows.tsx';
+import { LoadBoundary } from './load-boundary.tsx';
 import { issueTarget, platformManaged } from './targets.ts';
 
-interface Row {
-  id: string;
-  severity: 'error' | 'warning';
-  message: string;
-  target: Selection | null;
-  managed?: boolean;
-  /** One click that resolves it. */
-  fix?: { label: string; op: Op };
+const IssueRows = lazy(() => import('./issue-rows.tsx').then((m) => ({ default: m.IssueRows })));
+
+/** One bar per row while the words load, so the list does not jump. */
+function IssueRowsSkeleton({ count }: { count: number }) {
+  return (
+    <div role="status" aria-busy className="grid gap-1">
+      <span className="sr-only">Loading issues</span>
+      {Array.from({ length: count }, (_, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: fixed placeholders
+        <Skeleton key={i} className="h-12 w-full rounded-lg" />
+      ))}
+    </div>
+  );
 }
 
 const ORDER = { error: 0, warning: 1 } as const;
@@ -31,18 +38,18 @@ export function Issues({
   /** The check itself failed (network, server); the list may be stale. */
   failed?: string | undefined;
 }) {
-  const { doc, focusTarget, edit, readOnly } = useDesigner();
+  const { doc, readOnly } = useDesigner();
   // The dry run already says it; the local check only fills in while it has not answered.
   const server = issues.some(
     (i) => i.code === 'COLOR_CONTRAST' && /^(foreground|label)Color$/.test(i.path ?? ''),
   );
-  const rows: Row[] = [
+  const rows: IssueRow[] = [
     ...issues
       .filter((i) => i.severity !== 'info')
       .map((i, n) => ({
         id: `${i.code}:${i.path ?? ''}:${n}`,
         severity: i.severity as 'error' | 'warning',
-        message: issueWords(i),
+        issue: i,
         target: issueTarget(i, doc),
         managed: platformManaged(i),
         ...(i.code === 'POSTER_FALLBACK'
@@ -84,62 +91,11 @@ export function Issues({
           </p>
         )
       ) : (
-        <ul className="grid gap-1">
-          {rows.map((row) => {
-            const Icon = row.severity === 'error' ? CircleAlert : TriangleAlert;
-            const body = (
-              <>
-                <Icon
-                  aria-hidden
-                  className={
-                    row.severity === 'error'
-                      ? 'size-4 shrink-0 text-danger'
-                      : 'size-4 shrink-0 text-warning'
-                  }
-                />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm text-fg-strong">{row.message}</span>
-                  {row.target ? (
-                    <span className="text-xs text-fg-muted">
-                      {sectionLabel(row.target.section)}
-                      {row.target.key && row.target.section !== 'access'
-                        ? `: ${row.target.key}`
-                        : ''}
-                    </span>
-                  ) : row.managed ? (
-                    <span className="text-xs text-fg-muted">Set by PassBook</span>
-                  ) : null}
-                </span>
-              </>
-            );
-            return (
-              <li key={row.id}>
-                {row.target ? (
-                  <button
-                    type="button"
-                    className="dz-issue"
-                    onClick={() => focusTarget(row.target as Selection)}
-                  >
-                    {body}
-                  </button>
-                ) : (
-                  <div className="dz-issue" data-static>
-                    {body}
-                  </div>
-                )}
-                {row.fix ? (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => edit((row.fix as { op: Op }).op)}
-                  >
-                    {row.fix.label}
-                  </Button>
-                ) : null}
-              </li>
-            );
-          })}
-        </ul>
+        <LoadBoundary label="Issues">
+          <Suspense fallback={<IssueRowsSkeleton count={rows.length} />}>
+            {rows.length > 0 ? <IssueRows rows={rows} /> : <ul className="grid gap-1" />}
+          </Suspense>
+        </LoadBoundary>
       )}
     </section>
   );
