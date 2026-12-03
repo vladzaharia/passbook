@@ -180,18 +180,14 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
   await loadManifests(db, manifests, [templateKey]);
   const manifestJson = manifests.get(manifestCacheKey(templateKey));
   const joined = intent.joined === true || (await isJoinCard(db, pass.id));
-  const fallbackSubject = `Your ${orgName} pass`;
   const email = renderPassEmail({
     orgName,
     ...support,
-    // A join card's personalization is typed by an anonymous visitor: it never reaches the subject.
-    subject: joined
-      ? fallbackSubject
-      : renderEmailSubject(
-          manifestJson ? JSON.parse(manifestJson) : null,
-          pass.personalization,
-          fallbackSubject,
-        ),
+    subject: renderEmailSubject(
+      manifestJson && !joined ? JSON.parse(manifestJson) : null,
+      pass.personalization,
+      `Your ${orgName} pass`,
+    ),
     fromName,
     downloadUrl: channels.effective.apple.on ? `${base}/p/${plainToken}/pass.pkpass` : null,
     printUrl: channels.holderPrint ? `${base}/p/${plainToken}/print` : null,
@@ -203,7 +199,6 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     publicBaseUrl: base,
     walletOffers,
     attached: attachApple,
-    // A join card's title may be the visitor's own text.
     passTitle: joined
       ? null
       : (pass.displayTitle ??
