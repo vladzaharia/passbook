@@ -220,11 +220,10 @@ register(
         req = deepFreeze({ ...body, ...approvalOf(body.approval, { approveAs: true }) });
       const input = req.input;
       assertPickAllowed(actor, input);
-      const evaluation =
+      const { outcome, evaluatedSnapshot, credentialContext } =
         'tag' in input
           ? await actTag(ctx, actor, { ...req, input })
           : await actGroup(ctx, actor, { ...req, input });
-      const { outcome, evaluatedSnapshot, credentialContext } = evaluation;
       if (!outcome.replay)
         publishScan(
           ctx,
