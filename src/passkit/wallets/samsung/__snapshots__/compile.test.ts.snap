@@ -24,7 +24,7 @@ exports[`fidelity report > gives every template a status, none blocked 1`] = `
   "starter-staff-badge": "loyalty: Ready with omissions (2)",
   "starter-stamp-card": "loyalty: Ready with omissions (1)",
   "starter-store-card": "loyalty: Ready with omissions (1)",
-  "starter-timed-ticket": "ticket: Ready with omissions (1)",
+  "starter-timed-ticket": "ticket: Ready with omissions (3)",
   "starter-transit-ticket": "loyalty: Ready with omissions (1)",
   "starter-visitor-pass": "loyalty: Ready with omissions (2)",
 }
@@ -190,10 +190,12 @@ exports[`samsung compiler over every starter and baked template > starter-access
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#1d3aba",
+      "bgImage": "https://img.example/artwork@3x.png",
       "endDate": "1893456000000",
       "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Plan: 24/7 Member
+Alex Morgan
 Valid until: Jan 1, 2030
 Member: MEMBER-0001
 Hours: Any time, every day.
@@ -212,7 +214,14 @@ Your plan is now 24/7 Member.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.until",
+    "field.header | text | headerFields.plan-poster",
+    "field.additionalInfo | text | additionalInfoFields.member-poster",
+    "field.footer | text | footerFields.until-poster",
+    "field.back | text | backFields.hours-poster",
+    "field.back | text | backFields.terms-poster",
+    "messaging.notify | difference | headerFields.plan-poster",
     "field.header | text | headerFields.plan",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.until",
     "field.auxiliary | text | auxiliaryFields.member",
     "field.back | text | backFields.hours",
@@ -613,9 +622,11 @@ exports[`samsung compiler over every starter and baked template > starter-guest-
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#b54000",
+      "bgImage": "https://img.example/artwork@3x.png",
       "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Pass: Guest
+Jordan Lee
 Pass ID: GUEST-0001
 Guest of: Alex Morgan
 Terms: Good for one visit. It's for you only.",
@@ -631,7 +642,12 @@ Terms: Good for one visit. It's for you only.",
     "type | omitted | ",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
+    "field.header | text | headerFields.plan-poster",
+    "field.footer | text | footerFields.member-poster",
+    "field.back | text | backFields.guestOf-poster",
+    "field.back | text | backFields.terms-poster",
     "field.header | text | headerFields.plan",
+    "field.primary | text | primaryFields.holder-poster",
     "field.auxiliary | text | auxiliaryFields.member",
     "field.back | text | backFields.guestOf",
     "field.back | text | backFields.terms",
@@ -1073,9 +1089,11 @@ exports[`samsung compiler over every starter and baked template > starter-staff-
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#e2e8ee",
+      "bgImage": "https://img.example/artwork@3x.png",
       "fontColor": "#14181c",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Type: Staff
+Priya Shah
 Team: Platform
 Employee: E-1042
 Terms: For entry checks and attendance. It does not open doors.",
@@ -1092,7 +1110,12 @@ Terms: For entry checks and attendance. It does not open doors.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.team",
+    "field.header | text | headerFields.plan-poster",
+    "field.additionalInfo | text | additionalInfoFields.member-poster",
+    "field.footer | text | footerFields.team-poster",
+    "field.back | text | backFields.terms-poster",
     "field.header | text | headerFields.plan",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.team",
     "field.auxiliary | text | auxiliaryFields.member",
     "field.back | text | backFields.terms",
@@ -1215,9 +1238,12 @@ exports[`samsung compiler over every starter and baked template > starter-timed-
       "fontColor": "#fff8e7",
       "issueDate": "1794909600000",
       "logoImage": "https://img.example/logo@3x.png",
-      "mainImg": "https://img.example/strip@3x.png",
-      "noticeDesc": "Slot: 2:00 PM
-Venue: Northfield Museum
+      "mainImg": "https://img.example/artwork@3x.png",
+      "noticeDesc": "Venue: Northfield Museum
+Address: Entrance B, Northfield, MA
+Ticket holder: Sam Reed
+Member: Sam Reed
+Slot: 2:00 PM
 Until: 2:30 PM
 Party: Admits 3
 Entrance: B
@@ -1237,13 +1263,23 @@ Your slot is now 2:00 PM.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.venue",
-    "field.header | text | headerFields.slot",
+    "role.venueName | text | ",
+    "role.venueAddress | text | ",
+    "role.ticketHolder | text | ",
+    "role.memberName | text | ",
     "field.secondary | text | secondaryFields.venue",
+    "role.venueName | text | ",
+    "role.venueAddress | text | ",
+    "role.ticketHolder | text | ",
+    "role.memberName | text | ",
+    "field.header | text | headerFields.slot",
     "field.secondary | text | secondaryFields.until",
     "field.auxiliary | text | auxiliaryFields.party",
     "field.auxiliary | text | auxiliaryFields.entrance",
     "field.back | text | backFields.terms",
     "messaging.notify | difference | headerFields.slot",
+    "image.background | omitted | background",
+    "image.thumbnail | omitted | thumbnail",
     "sharing | omitted | ",
     "messaging.notify | difference | ",
   ],
@@ -1323,10 +1359,12 @@ exports[`samsung compiler over every starter and baked template > starter-visito
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#facc15",
+      "bgImage": "https://img.example/artwork@3x.png",
       "endDate": "1921280400000",
       "fontColor": "#281a08",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Arrives: 9:30 AM
+Leo Brandt
 Host: Priya Shah
 Go to: Floor 3, Oslo
 Until: 5:00 PM
@@ -1345,7 +1383,14 @@ Terms: Good for one day. Wear it where staff can see it.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.host",
+    "field.header | text | headerFields.arrives-poster",
+    "field.additionalInfo | text | additionalInfoFields.host-poster",
+    "field.additionalInfo | text | additionalInfoFields.where-poster",
+    "field.additionalInfo | text | additionalInfoFields.company-poster",
+    "field.footer | text | footerFields.until-poster",
+    "field.back | text | backFields.terms-poster",
     "field.header | text | headerFields.arrives",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.host",
     "field.secondary | text | secondaryFields.where",
     "field.auxiliary | text | auxiliaryFields.until",

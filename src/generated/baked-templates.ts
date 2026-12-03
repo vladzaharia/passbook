@@ -2,7 +2,7 @@
 import type { BakedTemplate } from '../worker/modules/templates/baked-types.ts';
 
 /** Hash of every template id@version; syncBakedTemplates() runs once per isolate per value. */
-export const BAKED_BUILD_HASH = "69aa3716764c470fab992e4ca161b5fa3023efeb";
+export const BAKED_BUILD_HASH = "cca825e509d45fa0be6dbad40300341252936afb";
 
 export const bakedTemplates: readonly BakedTemplate[] = [
   {
@@ -1542,13 +1542,14 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-access-card",
     "slug": "starter-access-card",
-    "version": "56728a7297fbe0ef",
+    "version": "7651de8d28e799fa",
     "name": "Access card",
     "description": "Door access by plan and zone, with a photo for ID checks.",
     "org": null,
     "blueprint": true,
     "styles": [
-      "generic"
+      "generic",
+      "posterGeneric"
     ],
     "manifest": {
       "schema": 1,
@@ -1727,31 +1728,46 @@ export const bakedTemplates: readonly BakedTemplate[] = [
       "bindings": [
         {
           "to": {
-            "field": "holder"
+            "field": [
+              "holder-poster",
+              "holder"
+            ]
           },
           "value": "{{memberName}}"
         },
         {
           "to": {
-            "field": "plan"
+            "field": [
+              "plan-poster",
+              "plan"
+            ]
           },
           "value": "{{lookups.plans[plan].label}}"
         },
         {
           "to": {
-            "field": "member"
+            "field": [
+              "member-poster",
+              "member"
+            ]
           },
           "value": "{{memberId}}"
         },
         {
           "to": {
-            "field": "hours"
+            "field": [
+              "hours-poster",
+              "hours"
+            ]
           },
           "value": "{{lookups.plans[plan].hours}}"
         },
         {
           "to": {
-            "field": "until"
+            "field": [
+              "until-poster",
+              "until"
+            ]
           },
           "value": "{{validUntil}}",
           "omitIfEmpty": true
@@ -1765,27 +1781,39 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         },
         {
           "to": {
-            "field": "message"
+            "field": [
+              "message-poster",
+              "message"
+            ]
           },
           "value": "{{message}}"
         },
         {
           "to": {
-            "field": "guestOf"
+            "field": [
+              "guestOf-poster",
+              "guestOf"
+            ]
           },
           "value": "{{sponsor}}",
           "omitIfEmpty": true
         },
         {
           "to": {
-            "field": "guests"
+            "field": [
+              "guests-poster",
+              "guests"
+            ]
           },
           "value": "{{guests}}",
           "omitIfEmpty": true
         },
         {
           "to": {
-            "field": "note"
+            "field": [
+              "note-poster",
+              "note"
+            ]
           },
           "value": "{{note}}",
           "remove": {
@@ -2104,6 +2132,81 @@ export const bakedTemplates: readonly BakedTemplate[] = [
           "altText": "MEMBER-0001"
         }
       ],
+      "posterGeneric": {
+        "headerFields": [
+          {
+            "key": "plan-poster",
+            "label": "Plan",
+            "value": "24/7 Member",
+            "changeMessage": "Your plan is now %@."
+          }
+        ],
+        "primaryFields": [
+          {
+            "key": "holder-poster",
+            "value": "Alex Morgan"
+          }
+        ],
+        "footerFields": [
+          {
+            "key": "until-poster",
+            "label": "Valid until",
+            "value": "2030-01-01T00:00:00Z",
+            "dateStyle": "PKDateStyleMedium",
+            "timeStyle": "PKDateStyleNone",
+            "ignoresTimeZone": true
+          }
+        ],
+        "additionalInfoFields": [
+          {
+            "key": "member-poster",
+            "label": "Member",
+            "value": "MEMBER-0001"
+          },
+          {
+            "key": "guests-poster",
+            "label": "Guests left",
+            "value": 0
+          }
+        ],
+        "backFields": [
+          {
+            "key": "message-poster",
+            "label": "Message",
+            "value": ""
+          },
+          {
+            "key": "note-poster",
+            "label": "Note",
+            "value": ""
+          },
+          {
+            "key": "guestOf-poster",
+            "label": "Guest of",
+            "value": ""
+          },
+          {
+            "key": "hours-poster",
+            "label": "Hours",
+            "value": "Any time, every day."
+          },
+          {
+            "key": "terms-poster",
+            "label": "Terms",
+            "value": "Show this card at the door. It's for you only."
+          },
+          {
+            "key": "contact-poster",
+            "label": "Contact",
+            "value": ""
+          },
+          {
+            "key": "pass-service-poster",
+            "label": "Pass service",
+            "value": ""
+          }
+        ]
+      },
       "generic": {
         "headerFields": [
           {
@@ -2184,6 +2287,34 @@ export const bakedTemplates: readonly BakedTemplate[] = [
     },
     "assets": [
       {
+        "name": "artwork@2x.png",
+        "slot": "artwork",
+        "scale": 2,
+        "size": 57723,
+        "sha1": "9c2ab722c9cfc98240eff9f40269be8cab82c502",
+        "crc32": 2801779350,
+        "width": 716,
+        "height": 896,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-access-card/7651de8d28e799fa/artwork@2x.png"
+        }
+      },
+      {
+        "name": "artwork@3x.png",
+        "slot": "artwork",
+        "scale": 3,
+        "size": 93577,
+        "sha1": "39bd86e82bf9040dae02d04a1f5a4dbaf4bd5c44",
+        "crc32": 710383784,
+        "width": 1074,
+        "height": 1344,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-access-card/7651de8d28e799fa/artwork@3x.png"
+        }
+      },
+      {
         "name": "en.lproj/pass.strings",
         "slot": "strings",
         "scale": 1,
@@ -2193,7 +2324,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 3317106332,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-access-card/56728a7297fbe0ef/en.lproj/pass.strings"
+          "path": "/templates/starter-access-card/7651de8d28e799fa/en.lproj/pass.strings"
         }
       },
       {
@@ -2207,7 +2338,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-access-card/56728a7297fbe0ef/icon@2x.png"
+          "path": "/templates/starter-access-card/7651de8d28e799fa/icon@2x.png"
         }
       },
       {
@@ -2221,7 +2352,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-access-card/56728a7297fbe0ef/icon@3x.png"
+          "path": "/templates/starter-access-card/7651de8d28e799fa/icon@3x.png"
         }
       },
       {
@@ -2235,7 +2366,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-access-card/56728a7297fbe0ef/logo@2x.png"
+          "path": "/templates/starter-access-card/7651de8d28e799fa/logo@2x.png"
         }
       },
       {
@@ -2249,7 +2380,35 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-access-card/56728a7297fbe0ef/logo@3x.png"
+          "path": "/templates/starter-access-card/7651de8d28e799fa/logo@3x.png"
+        }
+      },
+      {
+        "name": "primaryLogo@2x.png",
+        "slot": "primaryLogo",
+        "scale": 2,
+        "size": 681,
+        "sha1": "f452b875a737a19c3974758772b51b1eded52e6f",
+        "crc32": 1739579844,
+        "width": 60,
+        "height": 60,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-access-card/7651de8d28e799fa/primaryLogo@2x.png"
+        }
+      },
+      {
+        "name": "primaryLogo@3x.png",
+        "slot": "primaryLogo",
+        "scale": 3,
+        "size": 1036,
+        "sha1": "a6577cf7fff623bd87d0d4b50b6763f72d76530e",
+        "crc32": 3292793453,
+        "width": 90,
+        "height": 90,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-access-card/7651de8d28e799fa/primaryLogo@3x.png"
         }
       },
       {
@@ -2263,7 +2422,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 180,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-access-card/56728a7297fbe0ef/thumbnail@2x.png"
+          "path": "/templates/starter-access-card/7651de8d28e799fa/thumbnail@2x.png"
         }
       },
       {
@@ -2277,7 +2436,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 270,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-access-card/56728a7297fbe0ef/thumbnail@3x.png"
+          "path": "/templates/starter-access-card/7651de8d28e799fa/thumbnail@3x.png"
         }
       },
       {
@@ -2291,7 +2450,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-access-card/56728a7297fbe0ef/wallets/google/logo.png"
+          "path": "/templates/starter-access-card/7651de8d28e799fa/wallets/google/logo.png"
         }
       },
       {
@@ -2305,7 +2464,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1860,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-access-card/56728a7297fbe0ef/wallets/google/thumbnail.png"
+          "path": "/templates/starter-access-card/7651de8d28e799fa/wallets/google/thumbnail.png"
         }
       }
     ],
@@ -7481,13 +7640,14 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-guest-pass",
     "slug": "starter-guest-pass",
-    "version": "d9b1a5dd0156b554",
+    "version": "c35538c4997ec236",
     "name": "Guest pass",
     "description": "One visit for a guest, ending at midnight. No member needs to be there.",
     "org": null,
     "blueprint": true,
     "styles": [
-      "generic"
+      "generic",
+      "posterGeneric"
     ],
     "manifest": {
       "schema": 1,
@@ -7601,32 +7761,47 @@ export const bakedTemplates: readonly BakedTemplate[] = [
       "bindings": [
         {
           "to": {
-            "field": "holder"
+            "field": [
+              "holder-poster",
+              "holder"
+            ]
           },
           "value": "{{memberName}}"
         },
         {
           "to": {
-            "field": "member"
+            "field": [
+              "member-poster",
+              "member"
+            ]
           },
           "value": "{{memberId}}"
         },
         {
           "to": {
-            "field": "guestOf"
+            "field": [
+              "guestOf-poster",
+              "guestOf"
+            ]
           },
           "value": "{{sponsor}}",
           "omitIfEmpty": true
         },
         {
           "to": {
-            "field": "message"
+            "field": [
+              "message-poster",
+              "message"
+            ]
           },
           "value": "{{message}}"
         },
         {
           "to": {
-            "field": "note"
+            "field": [
+              "note-poster",
+              "note"
+            ]
           },
           "value": "{{note}}",
           "remove": {
@@ -7806,6 +7981,60 @@ export const bakedTemplates: readonly BakedTemplate[] = [
           "altText": "GUEST-0001"
         }
       ],
+      "posterGeneric": {
+        "headerFields": [
+          {
+            "key": "plan-poster",
+            "label": "Pass",
+            "value": "Guest"
+          }
+        ],
+        "primaryFields": [
+          {
+            "key": "holder-poster",
+            "value": "Alex Morgan"
+          }
+        ],
+        "footerFields": [
+          {
+            "key": "member-poster",
+            "label": "Pass ID",
+            "value": "GUEST-0001"
+          }
+        ],
+        "backFields": [
+          {
+            "key": "message-poster",
+            "label": "Message",
+            "value": ""
+          },
+          {
+            "key": "note-poster",
+            "label": "Note",
+            "value": ""
+          },
+          {
+            "key": "guestOf-poster",
+            "label": "Guest of",
+            "value": ""
+          },
+          {
+            "key": "terms-poster",
+            "label": "Terms",
+            "value": "Good for one visit. It's for you only."
+          },
+          {
+            "key": "contact-poster",
+            "label": "Contact",
+            "value": ""
+          },
+          {
+            "key": "pass-service-poster",
+            "label": "Pass service",
+            "value": ""
+          }
+        ]
+      },
       "generic": {
         "headerFields": [
           {
@@ -7866,6 +8095,34 @@ export const bakedTemplates: readonly BakedTemplate[] = [
     },
     "assets": [
       {
+        "name": "artwork@2x.png",
+        "slot": "artwork",
+        "scale": 2,
+        "size": 24429,
+        "sha1": "accf264758c15ab8b16826aa8f20cbf476c1b195",
+        "crc32": 1745614633,
+        "width": 716,
+        "height": 896,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-guest-pass/c35538c4997ec236/artwork@2x.png"
+        }
+      },
+      {
+        "name": "artwork@3x.png",
+        "slot": "artwork",
+        "scale": 3,
+        "size": 39121,
+        "sha1": "223678b532b3ab85797265ab56cba70bb59e2582",
+        "crc32": 1143982022,
+        "width": 1074,
+        "height": 1344,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-guest-pass/c35538c4997ec236/artwork@3x.png"
+        }
+      },
+      {
         "name": "en.lproj/pass.strings",
         "slot": "strings",
         "scale": 1,
@@ -7875,7 +8132,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 3091586447,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-guest-pass/d9b1a5dd0156b554/en.lproj/pass.strings"
+          "path": "/templates/starter-guest-pass/c35538c4997ec236/en.lproj/pass.strings"
         }
       },
       {
@@ -7889,7 +8146,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-guest-pass/d9b1a5dd0156b554/icon@2x.png"
+          "path": "/templates/starter-guest-pass/c35538c4997ec236/icon@2x.png"
         }
       },
       {
@@ -7903,7 +8160,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-guest-pass/d9b1a5dd0156b554/icon@3x.png"
+          "path": "/templates/starter-guest-pass/c35538c4997ec236/icon@3x.png"
         }
       },
       {
@@ -7917,7 +8174,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-guest-pass/d9b1a5dd0156b554/logo@2x.png"
+          "path": "/templates/starter-guest-pass/c35538c4997ec236/logo@2x.png"
         }
       },
       {
@@ -7931,7 +8188,35 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-guest-pass/d9b1a5dd0156b554/logo@3x.png"
+          "path": "/templates/starter-guest-pass/c35538c4997ec236/logo@3x.png"
+        }
+      },
+      {
+        "name": "primaryLogo@2x.png",
+        "slot": "primaryLogo",
+        "scale": 2,
+        "size": 681,
+        "sha1": "f452b875a737a19c3974758772b51b1eded52e6f",
+        "crc32": 1739579844,
+        "width": 60,
+        "height": 60,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-guest-pass/c35538c4997ec236/primaryLogo@2x.png"
+        }
+      },
+      {
+        "name": "primaryLogo@3x.png",
+        "slot": "primaryLogo",
+        "scale": 3,
+        "size": 1036,
+        "sha1": "a6577cf7fff623bd87d0d4b50b6763f72d76530e",
+        "crc32": 3292793453,
+        "width": 90,
+        "height": 90,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-guest-pass/c35538c4997ec236/primaryLogo@3x.png"
         }
       },
       {
@@ -7945,7 +8230,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 180,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-guest-pass/d9b1a5dd0156b554/thumbnail@2x.png"
+          "path": "/templates/starter-guest-pass/c35538c4997ec236/thumbnail@2x.png"
         }
       },
       {
@@ -7959,7 +8244,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 270,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-guest-pass/d9b1a5dd0156b554/thumbnail@3x.png"
+          "path": "/templates/starter-guest-pass/c35538c4997ec236/thumbnail@3x.png"
         }
       }
     ],
@@ -12990,13 +13275,14 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-staff-badge",
     "slug": "starter-staff-badge",
-    "version": "c1ad2ecf3aaf812b",
+    "version": "6a4402dbc1b8fe5d",
     "name": "Staff badge",
     "description": "Entry check and attendance for your team. Never a door credential.",
     "org": null,
     "blueprint": true,
     "styles": [
-      "generic"
+      "generic",
+      "posterGeneric"
     ],
     "manifest": {
       "schema": 1,
@@ -13146,32 +13432,47 @@ export const bakedTemplates: readonly BakedTemplate[] = [
       "bindings": [
         {
           "to": {
-            "field": "plan"
+            "field": [
+              "plan-poster",
+              "plan"
+            ]
           },
           "value": "{{lookups.plans[plan].label}}"
         },
         {
           "to": {
-            "field": "holder"
+            "field": [
+              "holder-poster",
+              "holder"
+            ]
           },
           "value": "{{memberName}}"
         },
         {
           "to": {
-            "field": "team"
+            "field": [
+              "team-poster",
+              "team"
+            ]
           },
           "value": "{{team}}",
           "omitIfEmpty": true
         },
         {
           "to": {
-            "field": "member"
+            "field": [
+              "member-poster",
+              "member"
+            ]
           },
           "value": "{{memberId}}"
         },
         {
           "to": {
-            "field": "until"
+            "field": [
+              "until-poster",
+              "until"
+            ]
           },
           "value": "{{validUntil}}",
           "omitIfEmpty": true
@@ -13185,13 +13486,19 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         },
         {
           "to": {
-            "field": "message"
+            "field": [
+              "message-poster",
+              "message"
+            ]
           },
           "value": "{{message}}"
         },
         {
           "to": {
-            "field": "note"
+            "field": [
+              "note-poster",
+              "note"
+            ]
           },
           "value": "{{note}}",
           "remove": {
@@ -13416,6 +13723,70 @@ export const bakedTemplates: readonly BakedTemplate[] = [
           "altText": "E-1042"
         }
       ],
+      "posterGeneric": {
+        "headerFields": [
+          {
+            "key": "plan-poster",
+            "label": "Type",
+            "value": "Staff"
+          }
+        ],
+        "primaryFields": [
+          {
+            "key": "holder-poster",
+            "value": "Priya Shah"
+          }
+        ],
+        "footerFields": [
+          {
+            "key": "team-poster",
+            "label": "Team",
+            "value": "Platform"
+          }
+        ],
+        "additionalInfoFields": [
+          {
+            "key": "until-poster",
+            "label": "Valid until",
+            "value": "2030-01-01T00:00:00Z",
+            "dateStyle": "PKDateStyleMedium",
+            "timeStyle": "PKDateStyleNone",
+            "ignoresTimeZone": true
+          },
+          {
+            "key": "member-poster",
+            "label": "Employee",
+            "value": "E-1042"
+          }
+        ],
+        "backFields": [
+          {
+            "key": "message-poster",
+            "label": "Message",
+            "value": ""
+          },
+          {
+            "key": "note-poster",
+            "label": "Note",
+            "value": ""
+          },
+          {
+            "key": "terms-poster",
+            "label": "Terms",
+            "value": "For entry checks and attendance. It does not open doors."
+          },
+          {
+            "key": "contact-poster",
+            "label": "Contact",
+            "value": ""
+          },
+          {
+            "key": "pass-service-poster",
+            "label": "Pass service",
+            "value": ""
+          }
+        ]
+      },
       "generic": {
         "headerFields": [
           {
@@ -13485,6 +13856,34 @@ export const bakedTemplates: readonly BakedTemplate[] = [
     },
     "assets": [
       {
+        "name": "artwork@2x.png",
+        "slot": "artwork",
+        "scale": 2,
+        "size": 34944,
+        "sha1": "25f47e3459d604cee219dc6879135a578d81abfe",
+        "crc32": 704604809,
+        "width": 716,
+        "height": 896,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/artwork@2x.png"
+        }
+      },
+      {
+        "name": "artwork@3x.png",
+        "slot": "artwork",
+        "scale": 3,
+        "size": 56665,
+        "sha1": "1b885b63352d52592f19a24b80e55d891c093073",
+        "crc32": 3801754834,
+        "width": 1074,
+        "height": 1344,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/artwork@3x.png"
+        }
+      },
+      {
         "name": "en.lproj/pass.strings",
         "slot": "strings",
         "scale": 1,
@@ -13494,7 +13893,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 1636045370,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/c1ad2ecf3aaf812b/en.lproj/pass.strings"
+          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/en.lproj/pass.strings"
         }
       },
       {
@@ -13508,7 +13907,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/c1ad2ecf3aaf812b/icon@2x.png"
+          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/icon@2x.png"
         }
       },
       {
@@ -13522,7 +13921,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/c1ad2ecf3aaf812b/icon@3x.png"
+          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/icon@3x.png"
         }
       },
       {
@@ -13536,7 +13935,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/c1ad2ecf3aaf812b/logo@2x.png"
+          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/logo@2x.png"
         }
       },
       {
@@ -13550,7 +13949,35 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/c1ad2ecf3aaf812b/logo@3x.png"
+          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/logo@3x.png"
+        }
+      },
+      {
+        "name": "primaryLogo@2x.png",
+        "slot": "primaryLogo",
+        "scale": 2,
+        "size": 704,
+        "sha1": "b622e3e6f49db7c58af3855c27c96dabe4df4572",
+        "crc32": 1881288935,
+        "width": 60,
+        "height": 60,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/primaryLogo@2x.png"
+        }
+      },
+      {
+        "name": "primaryLogo@3x.png",
+        "slot": "primaryLogo",
+        "scale": 3,
+        "size": 1092,
+        "sha1": "aac5e185c84457407543a9d0c24d024812a9289a",
+        "crc32": 2675466006,
+        "width": 90,
+        "height": 90,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/primaryLogo@3x.png"
         }
       },
       {
@@ -13564,7 +13991,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 180,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/c1ad2ecf3aaf812b/thumbnail@2x.png"
+          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/thumbnail@2x.png"
         }
       },
       {
@@ -13578,7 +14005,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 270,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/c1ad2ecf3aaf812b/thumbnail@3x.png"
+          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/thumbnail@3x.png"
         }
       },
       {
@@ -13592,7 +14019,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/c1ad2ecf3aaf812b/wallets/google/logo.png"
+          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/wallets/google/logo.png"
         }
       },
       {
@@ -13606,7 +14033,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1860,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/c1ad2ecf3aaf812b/wallets/google/thumbnail.png"
+          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/wallets/google/thumbnail.png"
         }
       }
     ],
@@ -15253,7 +15680,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-timed-ticket",
     "slug": "starter-timed-ticket",
-    "version": "f02e3c28ff4f3c8d",
+    "version": "01048098e41cebb2",
     "name": "Timed ticket",
     "description": "A time slot for a party, no seat.",
     "org": null,
@@ -15420,6 +15847,13 @@ export const bakedTemplates: readonly BakedTemplate[] = [
             "x-group": "Party",
             "x-order": 55,
             "default": 1
+          },
+          "venueRegion": {
+            "type": "string",
+            "x-label": "City",
+            "x-group": "Visit",
+            "x-order": 22,
+            "maxLength": 80
           }
         }
       },
@@ -15435,7 +15869,8 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "entrance": "B",
         "orderRef": "ORD-0001",
         "slotKey": "ocean-light-2030-11-21-1400",
-        "admits": 3
+        "admits": 3,
+        "venueRegion": "Northfield, MA"
       },
       "bindings": [
         {
@@ -15525,6 +15960,60 @@ export const bakedTemplates: readonly BakedTemplate[] = [
             "pointer": "/expirationDate"
           },
           "value": "{{endsAt}}"
+        },
+        {
+          "to": {
+            "pointer": "/semantics/eventName"
+          },
+          "value": "{{eventName}}"
+        },
+        {
+          "to": {
+            "pointer": "/semantics/venueName"
+          },
+          "value": "{{venueName}}",
+          "omitIfEmpty": true
+        },
+        {
+          "to": {
+            "pointer": "/semantics/eventStartDate"
+          },
+          "value": "{{startsAt}}"
+        },
+        {
+          "to": {
+            "pointer": "/semantics/eventEndDate"
+          },
+          "value": "{{endsAt}}"
+        },
+        {
+          "to": {
+            "pointer": "/semantics/attendeeName"
+          },
+          "value": "{{name}}"
+        },
+        {
+          "to": {
+            "pointer": "/semantics/venueRegionName"
+          },
+          "value": "{{venueRegion}}",
+          "omitIfEmpty": true
+        },
+        {
+          "to": {
+            "pointer": "/semantics/venueRoom"
+          },
+          "value": "{{venueName}}"
+        },
+        {
+          "to": {
+            "pointer": "/semantics/venueRoom"
+          },
+          "value": "Entrance {{entrance}}",
+          "when": {
+            "input": "entrance",
+            "empty": false
+          }
         }
       ],
       "display": {
@@ -15636,8 +16125,23 @@ export const bakedTemplates: readonly BakedTemplate[] = [
       "foregroundColor": "rgb(255,248,231)",
       "labelColor": "rgb(196,226,124)",
       "logoText": "Organization",
+      "eventLogoText": "Organization",
+      "preferredStyleSchemes": [
+        "posterEventTicket",
+        "eventTicket"
+      ],
       "sharingProhibited": true,
       "expirationDate": "2030-11-21T14:30:00-05:00",
+      "semantics": {
+        "eventType": "PKEventTypeGeneric",
+        "eventName": "Ocean Light",
+        "venueName": "Northfield Museum",
+        "eventStartDate": "2030-11-21T14:00:00-05:00",
+        "eventEndDate": "2030-11-21T14:30:00-05:00",
+        "attendeeName": "Sam Reed",
+        "venueRegionName": "Northfield, MA",
+        "venueRoom": "Entrance B"
+      },
       "barcodes": [
         {
           "format": "PKBarcodeFormatQR",
@@ -15729,6 +16233,62 @@ export const bakedTemplates: readonly BakedTemplate[] = [
     },
     "assets": [
       {
+        "name": "artwork@2x.png",
+        "slot": "artwork",
+        "scale": 2,
+        "size": 32084,
+        "sha1": "15fa59a4f482351b8162482af26e119a3b74e7f3",
+        "crc32": 2717444102,
+        "width": 716,
+        "height": 896,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/artwork@2x.png"
+        }
+      },
+      {
+        "name": "artwork@3x.png",
+        "slot": "artwork",
+        "scale": 3,
+        "size": 55073,
+        "sha1": "7926ae97443611321161f7efa8918d082eb7013a",
+        "crc32": 1538394907,
+        "width": 1074,
+        "height": 1344,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/artwork@3x.png"
+        }
+      },
+      {
+        "name": "background@2x.png",
+        "slot": "background",
+        "scale": 2,
+        "size": 14257,
+        "sha1": "2b18d8c683eb9149aa677f80b58c4f8b7bf07b74",
+        "crc32": 2872211736,
+        "width": 686,
+        "height": 1006,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/background@2x.png"
+        }
+      },
+      {
+        "name": "background@3x.png",
+        "slot": "background",
+        "scale": 3,
+        "size": 24405,
+        "sha1": "88ff692de8a0c4f3d865185e0d4766cf17f16b7f",
+        "crc32": 3894418337,
+        "width": 1029,
+        "height": 1509,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/background@3x.png"
+        }
+      },
+      {
         "name": "en.lproj/pass.strings",
         "slot": "strings",
         "scale": 1,
@@ -15738,7 +16298,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 2918919439,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/f02e3c28ff4f3c8d/en.lproj/pass.strings"
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/en.lproj/pass.strings"
         }
       },
       {
@@ -15752,7 +16312,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/f02e3c28ff4f3c8d/icon@2x.png"
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/icon@2x.png"
         }
       },
       {
@@ -15766,7 +16326,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/f02e3c28ff4f3c8d/icon@3x.png"
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/icon@3x.png"
         }
       },
       {
@@ -15780,7 +16340,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/f02e3c28ff4f3c8d/logo@2x.png"
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/logo@2x.png"
         }
       },
       {
@@ -15794,35 +16354,91 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/f02e3c28ff4f3c8d/logo@3x.png"
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/logo@3x.png"
         }
       },
       {
-        "name": "strip@2x.png",
-        "slot": "strip",
+        "name": "primaryLogo@2x.png",
+        "slot": "primaryLogo",
         "scale": 2,
-        "size": 8344,
-        "sha1": "50b225df330d5b29a4451190fafb1643d3df2999",
-        "crc32": 447303331,
-        "width": 750,
-        "height": 288,
+        "size": 692,
+        "sha1": "0443498e444f64114e2b4bcff899647854f0ff24",
+        "crc32": 1112435017,
+        "width": 60,
+        "height": 60,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/f02e3c28ff4f3c8d/strip@2x.png"
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/primaryLogo@2x.png"
         }
       },
       {
-        "name": "strip@3x.png",
-        "slot": "strip",
+        "name": "primaryLogo@3x.png",
+        "slot": "primaryLogo",
         "scale": 3,
-        "size": 14444,
-        "sha1": "b0ec080a451e630f7caec0cac26a42b4d7a30bef",
-        "crc32": 2715896296,
-        "width": 1125,
-        "height": 432,
+        "size": 1050,
+        "sha1": "8aa18d65d2f5a169da64c26b1a39887ea59ced58",
+        "crc32": 2006603435,
+        "width": 90,
+        "height": 90,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/f02e3c28ff4f3c8d/strip@3x.png"
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/primaryLogo@3x.png"
+        }
+      },
+      {
+        "name": "secondaryLogo@2x.png",
+        "slot": "secondaryLogo",
+        "scale": 2,
+        "size": 331,
+        "sha1": "77131db423866a633d92ca8fe5aac7ca129caa4f",
+        "crc32": 4016184455,
+        "width": 24,
+        "height": 24,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/secondaryLogo@2x.png"
+        }
+      },
+      {
+        "name": "secondaryLogo@3x.png",
+        "slot": "secondaryLogo",
+        "scale": 3,
+        "size": 434,
+        "sha1": "468bd8b74301d97877efd483056d24ded9b38353",
+        "crc32": 871893355,
+        "width": 36,
+        "height": 36,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/secondaryLogo@3x.png"
+        }
+      },
+      {
+        "name": "thumbnail@2x.png",
+        "slot": "thumbnail",
+        "scale": 2,
+        "size": 5277,
+        "sha1": "af90fd7179636af27e5f132499705de995b3f425",
+        "crc32": 549945218,
+        "width": 180,
+        "height": 180,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/thumbnail@2x.png"
+        }
+      },
+      {
+        "name": "thumbnail@3x.png",
+        "slot": "thumbnail",
+        "scale": 3,
+        "size": 7998,
+        "sha1": "6870661b92a3bc639d3cbd220ed677078306609c",
+        "crc32": 1381286904,
+        "width": 270,
+        "height": 270,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/thumbnail@3x.png"
         }
       },
       {
@@ -15836,7 +16452,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-timed-ticket/f02e3c28ff4f3c8d/wallets/google/logo.png"
+          "path": "/templates/starter-timed-ticket/01048098e41cebb2/wallets/google/logo.png"
         }
       }
     ],
@@ -16574,13 +17190,14 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-visitor-pass",
     "slug": "starter-visitor-pass",
-    "version": "2ce30d9c0037f49b",
+    "version": "ca3d7fd1e600e770",
     "name": "Visitor pass",
     "description": "One day for a visitor, with their host. Ends at the time you set.",
     "org": null,
     "blueprint": true,
     "styles": [
-      "generic"
+      "generic",
+      "posterGeneric"
     ],
     "manifest": {
       "schema": 1,
@@ -16731,40 +17348,58 @@ export const bakedTemplates: readonly BakedTemplate[] = [
       "bindings": [
         {
           "to": {
-            "field": "arrives"
+            "field": [
+              "arrives-poster",
+              "arrives"
+            ]
           },
           "value": "{{validFrom}}"
         },
         {
           "to": {
-            "field": "holder"
+            "field": [
+              "holder-poster",
+              "holder"
+            ]
           },
           "value": "{{memberName}}"
         },
         {
           "to": {
-            "field": "company"
+            "field": [
+              "company-poster",
+              "company"
+            ]
           },
           "value": "{{company}}",
           "omitIfEmpty": true
         },
         {
           "to": {
-            "field": "host"
+            "field": [
+              "host-poster",
+              "host"
+            ]
           },
           "value": "{{sponsor}}",
           "omitIfEmpty": true
         },
         {
           "to": {
-            "field": "where"
+            "field": [
+              "where-poster",
+              "where"
+            ]
           },
           "value": "{{where}}",
           "omitIfEmpty": true
         },
         {
           "to": {
-            "field": "until"
+            "field": [
+              "until-poster",
+              "until"
+            ]
           },
           "value": "{{validUntil}}"
         },
@@ -16776,13 +17411,19 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         },
         {
           "to": {
-            "field": "message"
+            "field": [
+              "message-poster",
+              "message"
+            ]
           },
           "value": "{{message}}"
         },
         {
           "to": {
-            "field": "note"
+            "field": [
+              "note-poster",
+              "note"
+            ]
           },
           "value": "{{note}}",
           "remove": {
@@ -16999,6 +17640,78 @@ export const bakedTemplates: readonly BakedTemplate[] = [
           "altText": "VIS-0001"
         }
       ],
+      "posterGeneric": {
+        "headerFields": [
+          {
+            "key": "arrives-poster",
+            "label": "Arrives",
+            "value": "2030-11-18T09:30:00-08:00",
+            "dateStyle": "PKDateStyleNone",
+            "timeStyle": "PKDateStyleShort",
+            "ignoresTimeZone": true
+          }
+        ],
+        "primaryFields": [
+          {
+            "key": "holder-poster",
+            "value": "Leo Brandt"
+          }
+        ],
+        "footerFields": [
+          {
+            "key": "until-poster",
+            "label": "Until",
+            "value": "2030-11-18T17:00:00-08:00",
+            "dateStyle": "PKDateStyleNone",
+            "timeStyle": "PKDateStyleShort",
+            "ignoresTimeZone": true
+          }
+        ],
+        "additionalInfoFields": [
+          {
+            "key": "host-poster",
+            "label": "Host",
+            "value": "Priya Shah"
+          },
+          {
+            "key": "where-poster",
+            "label": "Go to",
+            "value": "Floor 3, Oslo"
+          },
+          {
+            "key": "company-poster",
+            "label": "Company",
+            "value": "Acme Ltd"
+          }
+        ],
+        "backFields": [
+          {
+            "key": "message-poster",
+            "label": "Message",
+            "value": ""
+          },
+          {
+            "key": "note-poster",
+            "label": "Note",
+            "value": ""
+          },
+          {
+            "key": "terms-poster",
+            "label": "Terms",
+            "value": "Good for one day. Wear it where staff can see it."
+          },
+          {
+            "key": "contact-poster",
+            "label": "Contact",
+            "value": ""
+          },
+          {
+            "key": "pass-service-poster",
+            "label": "Pass service",
+            "value": ""
+          }
+        ]
+      },
       "generic": {
         "headerFields": [
           {
@@ -17076,6 +17789,34 @@ export const bakedTemplates: readonly BakedTemplate[] = [
     },
     "assets": [
       {
+        "name": "artwork@2x.png",
+        "slot": "artwork",
+        "scale": 2,
+        "size": 49024,
+        "sha1": "62441062e5ff9ffca9e2acc17db8d1cf03df7994",
+        "crc32": 3079468373,
+        "width": 716,
+        "height": 896,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-visitor-pass/ca3d7fd1e600e770/artwork@2x.png"
+        }
+      },
+      {
+        "name": "artwork@3x.png",
+        "slot": "artwork",
+        "scale": 3,
+        "size": 78737,
+        "sha1": "9144dcc6d71b9472da0accfb249604d1fb789494",
+        "crc32": 1428306140,
+        "width": 1074,
+        "height": 1344,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-visitor-pass/ca3d7fd1e600e770/artwork@3x.png"
+        }
+      },
+      {
         "name": "en.lproj/pass.strings",
         "slot": "strings",
         "scale": 1,
@@ -17085,7 +17826,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 663697558,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/2ce30d9c0037f49b/en.lproj/pass.strings"
+          "path": "/templates/starter-visitor-pass/ca3d7fd1e600e770/en.lproj/pass.strings"
         }
       },
       {
@@ -17099,7 +17840,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/2ce30d9c0037f49b/icon@2x.png"
+          "path": "/templates/starter-visitor-pass/ca3d7fd1e600e770/icon@2x.png"
         }
       },
       {
@@ -17113,7 +17854,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/2ce30d9c0037f49b/icon@3x.png"
+          "path": "/templates/starter-visitor-pass/ca3d7fd1e600e770/icon@3x.png"
         }
       },
       {
@@ -17127,7 +17868,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/2ce30d9c0037f49b/logo@2x.png"
+          "path": "/templates/starter-visitor-pass/ca3d7fd1e600e770/logo@2x.png"
         }
       },
       {
@@ -17141,7 +17882,35 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/2ce30d9c0037f49b/logo@3x.png"
+          "path": "/templates/starter-visitor-pass/ca3d7fd1e600e770/logo@3x.png"
+        }
+      },
+      {
+        "name": "primaryLogo@2x.png",
+        "slot": "primaryLogo",
+        "scale": 2,
+        "size": 702,
+        "sha1": "448c9d53eb0de1d29784c33071aec563d7e0edff",
+        "crc32": 3580141455,
+        "width": 60,
+        "height": 60,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-visitor-pass/ca3d7fd1e600e770/primaryLogo@2x.png"
+        }
+      },
+      {
+        "name": "primaryLogo@3x.png",
+        "slot": "primaryLogo",
+        "scale": 3,
+        "size": 1090,
+        "sha1": "7661adf44f067c9b9390770b9db4835d8760ccce",
+        "crc32": 2925328329,
+        "width": 90,
+        "height": 90,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-visitor-pass/ca3d7fd1e600e770/primaryLogo@3x.png"
         }
       },
       {
@@ -17155,7 +17924,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 180,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/2ce30d9c0037f49b/thumbnail@2x.png"
+          "path": "/templates/starter-visitor-pass/ca3d7fd1e600e770/thumbnail@2x.png"
         }
       },
       {
@@ -17169,7 +17938,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 270,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/2ce30d9c0037f49b/thumbnail@3x.png"
+          "path": "/templates/starter-visitor-pass/ca3d7fd1e600e770/thumbnail@3x.png"
         }
       },
       {
@@ -17183,7 +17952,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/2ce30d9c0037f49b/wallets/google/logo.png"
+          "path": "/templates/starter-visitor-pass/ca3d7fd1e600e770/wallets/google/logo.png"
         }
       },
       {
@@ -17197,7 +17966,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1860,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/2ce30d9c0037f49b/wallets/google/thumbnail.png"
+          "path": "/templates/starter-visitor-pass/ca3d7fd1e600e770/wallets/google/thumbnail.png"
         }
       }
     ],

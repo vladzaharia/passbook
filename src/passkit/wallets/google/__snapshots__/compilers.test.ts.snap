@@ -1281,10 +1281,40 @@ exports[`Google compilers over every starter and baked template > starter-access
       "support": "text",
     },
     {
+      "capability": "field.header",
+      "message": "Carried as a text module.",
+      "path": "headerFields.plan-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.primary",
+      "message": "Carried as a text module.",
+      "path": "primaryFields.holder-poster",
+      "support": "text",
+    },
+    {
       "capability": "field.auxiliary",
       "message": "Carried as a text module.",
       "path": "auxiliaryFields.member",
       "support": "text",
+    },
+    {
+      "capability": "field.additionalInfo",
+      "message": "Carried as a text module.",
+      "path": "additionalInfoFields.member-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Carried as a text module.",
+      "path": "footerFields.until-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Written out in English: Google has no date style.",
+      "path": "footerFields.until-poster",
+      "support": "difference",
     },
     {
       "capability": "field.back",
@@ -1296,6 +1326,18 @@ exports[`Google compilers over every starter and baked template > starter-access
       "capability": "field.back",
       "message": "Carried as a text module.",
       "path": "backFields.terms",
+      "support": "text",
+    },
+    {
+      "capability": "field.back",
+      "message": "Carried as a text module.",
+      "path": "backFields.hours-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.back",
+      "message": "Carried as a text module.",
+      "path": "backFields.terms-poster",
       "support": "text",
     },
     {
@@ -1374,9 +1416,28 @@ exports[`Google compilers over every starter and baked template > starter-access
         "id": "headerFields.plan",
       },
       {
+        "body": "24/7 Member",
+        "header": "Plan",
+        "id": "headerFields.plan-poster",
+      },
+      {
+        "body": "Alex Morgan",
+        "id": "primaryFields.holder-poster",
+      },
+      {
         "body": "MEMBER-0001",
         "header": "Member",
         "id": "auxiliaryFields.member",
+      },
+      {
+        "body": "MEMBER-0001",
+        "header": "Member",
+        "id": "additionalInfoFields.member-poster",
+      },
+      {
+        "body": "Jan 1, 2030",
+        "header": "Valid until",
+        "id": "footerFields.until-poster",
       },
       {
         "body": "Any time, every day.",
@@ -1387,6 +1448,16 @@ exports[`Google compilers over every starter and baked template > starter-access
         "body": "Show this card at the door. It's for you only.",
         "header": "Terms",
         "id": "backFields.terms",
+      },
+      {
+        "body": "Any time, every day.",
+        "header": "Hours",
+        "id": "backFields.hours-poster",
+      },
+      {
+        "body": "Show this card at the door. It's for you only.",
+        "header": "Terms",
+        "id": "backFields.terms-poster",
       },
     ],
     "validTimeInterval": {
@@ -1430,10 +1501,40 @@ exports[`Google compilers over every starter and baked template > starter-access
       "support": "text",
     },
     {
+      "capability": "field.header",
+      "message": "Carried as a text module.",
+      "path": "headerFields.plan-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.primary",
+      "message": "Carried as a text module.",
+      "path": "primaryFields.holder-poster",
+      "support": "text",
+    },
+    {
       "capability": "field.auxiliary",
       "message": "Carried as a text module.",
       "path": "auxiliaryFields.member",
       "support": "text",
+    },
+    {
+      "capability": "field.additionalInfo",
+      "message": "Carried as a text module.",
+      "path": "additionalInfoFields.member-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Carried as a text module.",
+      "path": "footerFields.until-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Written out in English: Google has no date style.",
+      "path": "footerFields.until-poster",
+      "support": "difference",
     },
     {
       "capability": "field.back",
@@ -1445,6 +1546,18 @@ exports[`Google compilers over every starter and baked template > starter-access
       "capability": "field.back",
       "message": "Carried as a text module.",
       "path": "backFields.terms",
+      "support": "text",
+    },
+    {
+      "capability": "field.back",
+      "message": "Carried as a text module.",
+      "path": "backFields.hours-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.back",
+      "message": "Carried as a text module.",
+      "path": "backFields.terms-poster",
       "support": "text",
     },
     {
@@ -1486,6 +1599,17 @@ exports[`Google compilers over every starter and baked template > starter-access
         "value": "Alex Morgan",
       },
     },
+    "heroImage": {
+      "contentDescription": {
+        "defaultValue": {
+          "language": "en",
+          "value": "PassBook",
+        },
+      },
+      "sourceUri": {
+        "uri": "https://img.example/w/i/artwork-3x-png",
+      },
+    },
     "hexBackgroundColor": "#1d3aba",
     "state": "ACTIVE",
     "subheader": {
@@ -1501,9 +1625,28 @@ exports[`Google compilers over every starter and baked template > starter-access
         "id": "headerFields.plan",
       },
       {
+        "body": "24/7 Member",
+        "header": "Plan",
+        "id": "headerFields.plan-poster",
+      },
+      {
+        "body": "Alex Morgan",
+        "id": "primaryFields.holder-poster",
+      },
+      {
         "body": "MEMBER-0001",
         "header": "Member",
         "id": "auxiliaryFields.member",
+      },
+      {
+        "body": "MEMBER-0001",
+        "header": "Member",
+        "id": "additionalInfoFields.member-poster",
+      },
+      {
+        "body": "Jan 1, 2030",
+        "header": "Valid until",
+        "id": "footerFields.until-poster",
       },
       {
         "body": "Any time, every day.",
@@ -1514,6 +1657,16 @@ exports[`Google compilers over every starter and baked template > starter-access
         "body": "Show this card at the door. It's for you only.",
         "header": "Terms",
         "id": "backFields.terms",
+      },
+      {
+        "body": "Any time, every day.",
+        "header": "Hours",
+        "id": "backFields.hours-poster",
+      },
+      {
+        "body": "Show this card at the door. It's for you only.",
+        "header": "Terms",
+        "id": "backFields.terms-poster",
       },
     ],
     "validTimeInterval": {
@@ -4075,9 +4228,27 @@ exports[`Google compilers over every starter and baked template > starter-guest-
       "support": "text",
     },
     {
+      "capability": "field.header",
+      "message": "Carried as a text module.",
+      "path": "headerFields.plan-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.primary",
+      "message": "Carried as a text module.",
+      "path": "primaryFields.holder-poster",
+      "support": "text",
+    },
+    {
       "capability": "field.auxiliary",
       "message": "Carried as a text module.",
       "path": "auxiliaryFields.member",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Carried as a text module.",
+      "path": "footerFields.member-poster",
       "support": "text",
     },
     {
@@ -4090,6 +4261,18 @@ exports[`Google compilers over every starter and baked template > starter-guest-
       "capability": "field.back",
       "message": "Carried as a text module.",
       "path": "backFields.terms",
+      "support": "text",
+    },
+    {
+      "capability": "field.back",
+      "message": "Carried as a text module.",
+      "path": "backFields.guestOf-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.back",
+      "message": "Carried as a text module.",
+      "path": "backFields.terms-poster",
       "support": "text",
     },
     {
@@ -4162,9 +4345,23 @@ exports[`Google compilers over every starter and baked template > starter-guest-
         "id": "headerFields.plan",
       },
       {
+        "body": "Guest",
+        "header": "Pass",
+        "id": "headerFields.plan-poster",
+      },
+      {
+        "body": "Jordan Lee",
+        "id": "primaryFields.holder-poster",
+      },
+      {
         "body": "GUEST-0001",
         "header": "Pass ID",
         "id": "auxiliaryFields.member",
+      },
+      {
+        "body": "GUEST-0001",
+        "header": "Pass ID",
+        "id": "footerFields.member-poster",
       },
       {
         "body": "Alex Morgan",
@@ -4175,6 +4372,16 @@ exports[`Google compilers over every starter and baked template > starter-guest-
         "body": "Good for one visit. It's for you only.",
         "header": "Terms",
         "id": "backFields.terms",
+      },
+      {
+        "body": "Alex Morgan",
+        "header": "Guest of",
+        "id": "backFields.guestOf-poster",
+      },
+      {
+        "body": "Good for one visit. It's for you only.",
+        "header": "Terms",
+        "id": "backFields.terms-poster",
       },
     ],
   },
@@ -4213,9 +4420,27 @@ exports[`Google compilers over every starter and baked template > starter-guest-
       "support": "text",
     },
     {
+      "capability": "field.header",
+      "message": "Carried as a text module.",
+      "path": "headerFields.plan-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.primary",
+      "message": "Carried as a text module.",
+      "path": "primaryFields.holder-poster",
+      "support": "text",
+    },
+    {
       "capability": "field.auxiliary",
       "message": "Carried as a text module.",
       "path": "auxiliaryFields.member",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Carried as a text module.",
+      "path": "footerFields.member-poster",
       "support": "text",
     },
     {
@@ -4228,6 +4453,18 @@ exports[`Google compilers over every starter and baked template > starter-guest-
       "capability": "field.back",
       "message": "Carried as a text module.",
       "path": "backFields.terms",
+      "support": "text",
+    },
+    {
+      "capability": "field.back",
+      "message": "Carried as a text module.",
+      "path": "backFields.guestOf-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.back",
+      "message": "Carried as a text module.",
+      "path": "backFields.terms-poster",
       "support": "text",
     },
     {
@@ -4269,6 +4506,17 @@ exports[`Google compilers over every starter and baked template > starter-guest-
         "value": "Jordan Lee",
       },
     },
+    "heroImage": {
+      "contentDescription": {
+        "defaultValue": {
+          "language": "en",
+          "value": "PassBook",
+        },
+      },
+      "sourceUri": {
+        "uri": "https://img.example/w/i/artwork-3x-png",
+      },
+    },
     "hexBackgroundColor": "#b54000",
     "state": "ACTIVE",
     "textModulesData": [
@@ -4278,9 +4526,23 @@ exports[`Google compilers over every starter and baked template > starter-guest-
         "id": "headerFields.plan",
       },
       {
+        "body": "Guest",
+        "header": "Pass",
+        "id": "headerFields.plan-poster",
+      },
+      {
+        "body": "Jordan Lee",
+        "id": "primaryFields.holder-poster",
+      },
+      {
         "body": "GUEST-0001",
         "header": "Pass ID",
         "id": "auxiliaryFields.member",
+      },
+      {
+        "body": "GUEST-0001",
+        "header": "Pass ID",
+        "id": "footerFields.member-poster",
       },
       {
         "body": "Alex Morgan",
@@ -4291,6 +4553,16 @@ exports[`Google compilers over every starter and baked template > starter-guest-
         "body": "Good for one visit. It's for you only.",
         "header": "Terms",
         "id": "backFields.terms",
+      },
+      {
+        "body": "Alex Morgan",
+        "header": "Guest of",
+        "id": "backFields.guestOf-poster",
+      },
+      {
+        "body": "Good for one visit. It's for you only.",
+        "header": "Terms",
+        "id": "backFields.terms-poster",
       },
     ],
   },
@@ -7129,15 +7401,45 @@ exports[`Google compilers over every starter and baked template > starter-staff-
       "support": "text",
     },
     {
+      "capability": "field.header",
+      "message": "Carried as a text module.",
+      "path": "headerFields.plan-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.primary",
+      "message": "Carried as a text module.",
+      "path": "primaryFields.holder-poster",
+      "support": "text",
+    },
+    {
       "capability": "field.auxiliary",
       "message": "Carried as a text module.",
       "path": "auxiliaryFields.member",
       "support": "text",
     },
     {
+      "capability": "field.additionalInfo",
+      "message": "Carried as a text module.",
+      "path": "additionalInfoFields.member-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Carried as a text module.",
+      "path": "footerFields.team-poster",
+      "support": "text",
+    },
+    {
       "capability": "field.back",
       "message": "Carried as a text module.",
       "path": "backFields.terms",
+      "support": "text",
+    },
+    {
+      "capability": "field.back",
+      "message": "Carried as a text module.",
+      "path": "backFields.terms-poster",
       "support": "text",
     },
     {
@@ -7216,14 +7518,38 @@ exports[`Google compilers over every starter and baked template > starter-staff-
         "id": "headerFields.plan",
       },
       {
+        "body": "Staff",
+        "header": "Type",
+        "id": "headerFields.plan-poster",
+      },
+      {
+        "body": "Priya Shah",
+        "id": "primaryFields.holder-poster",
+      },
+      {
         "body": "E-1042",
         "header": "Employee",
         "id": "auxiliaryFields.member",
       },
       {
+        "body": "E-1042",
+        "header": "Employee",
+        "id": "additionalInfoFields.member-poster",
+      },
+      {
+        "body": "Platform",
+        "header": "Team",
+        "id": "footerFields.team-poster",
+      },
+      {
         "body": "For entry checks and attendance. It does not open doors.",
         "header": "Terms",
         "id": "backFields.terms",
+      },
+      {
+        "body": "For entry checks and attendance. It does not open doors.",
+        "header": "Terms",
+        "id": "backFields.terms-poster",
       },
     ],
   },
@@ -7262,15 +7588,45 @@ exports[`Google compilers over every starter and baked template > starter-staff-
       "support": "text",
     },
     {
+      "capability": "field.header",
+      "message": "Carried as a text module.",
+      "path": "headerFields.plan-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.primary",
+      "message": "Carried as a text module.",
+      "path": "primaryFields.holder-poster",
+      "support": "text",
+    },
+    {
       "capability": "field.auxiliary",
       "message": "Carried as a text module.",
       "path": "auxiliaryFields.member",
       "support": "text",
     },
     {
+      "capability": "field.additionalInfo",
+      "message": "Carried as a text module.",
+      "path": "additionalInfoFields.member-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Carried as a text module.",
+      "path": "footerFields.team-poster",
+      "support": "text",
+    },
+    {
       "capability": "field.back",
       "message": "Carried as a text module.",
       "path": "backFields.terms",
+      "support": "text",
+    },
+    {
+      "capability": "field.back",
+      "message": "Carried as a text module.",
+      "path": "backFields.terms-poster",
       "support": "text",
     },
     {
@@ -7312,6 +7668,17 @@ exports[`Google compilers over every starter and baked template > starter-staff-
         "value": "Priya Shah",
       },
     },
+    "heroImage": {
+      "contentDescription": {
+        "defaultValue": {
+          "language": "en",
+          "value": "PassBook",
+        },
+      },
+      "sourceUri": {
+        "uri": "https://img.example/w/i/artwork-3x-png",
+      },
+    },
     "hexBackgroundColor": "#e2e8ee",
     "state": "ACTIVE",
     "subheader": {
@@ -7327,14 +7694,38 @@ exports[`Google compilers over every starter and baked template > starter-staff-
         "id": "headerFields.plan",
       },
       {
+        "body": "Staff",
+        "header": "Type",
+        "id": "headerFields.plan-poster",
+      },
+      {
+        "body": "Priya Shah",
+        "id": "primaryFields.holder-poster",
+      },
+      {
         "body": "E-1042",
         "header": "Employee",
         "id": "auxiliaryFields.member",
       },
       {
+        "body": "E-1042",
+        "header": "Employee",
+        "id": "additionalInfoFields.member-poster",
+      },
+      {
+        "body": "Platform",
+        "header": "Team",
+        "id": "footerFields.team-poster",
+      },
+      {
         "body": "For entry checks and attendance. It does not open doors.",
         "header": "Terms",
         "id": "backFields.terms",
+      },
+      {
+        "body": "For entry checks and attendance. It does not open doors.",
+        "header": "Terms",
+        "id": "backFields.terms-poster",
       },
     ],
   },
@@ -8351,37 +8742,27 @@ exports[`Google compilers over every starter and baked template > starter-timed-
     },
     "multipleDevicesAndHoldersAllowedStatus": "ONE_USER_ALL_DEVICES",
     "reviewStatus": "UNDER_REVIEW",
+    "venue": {
+      "address": {
+        "defaultValue": {
+          "language": "en",
+          "value": "Entrance B, Northfield, MA",
+        },
+      },
+      "name": {
+        "defaultValue": {
+          "language": "en",
+          "value": "Northfield Museum",
+        },
+      },
+    },
   },
   "items": [
     {
-      "capability": "field.header",
-      "message": "Carried as a text module.",
-      "path": "headerFields.slot",
-      "support": "text",
-    },
-    {
-      "capability": "field.header",
-      "message": "Written out in English: Google has no date style.",
-      "path": "headerFields.slot",
-      "support": "difference",
-    },
-    {
-      "capability": "field.secondary",
-      "message": "Carried as a text module.",
-      "path": "secondaryFields.venue",
-      "support": "text",
-    },
-    {
-      "capability": "field.secondary",
-      "message": "Carried as a text module.",
-      "path": "secondaryFields.until",
-      "support": "text",
-    },
-    {
-      "capability": "field.secondary",
-      "message": "Written out in English: Google has no date style.",
-      "path": "secondaryFields.until",
-      "support": "difference",
+      "capability": "image.thumbnail",
+      "message": "thumbnail@3x.png is 270 px wide; Google needs 1860.",
+      "path": "images.thumbnail",
+      "support": "omitted",
     },
     {
       "capability": "field.auxiliary",
@@ -8402,9 +8783,9 @@ exports[`Google compilers over every starter and baked template > starter-timed-
       "support": "text",
     },
     {
-      "capability": "role.subtitle",
-      "message": "Carried as a text module.",
-      "path": "secondaryFields.venue",
+      "capability": "role.memberName",
+      "message": "Carried elsewhere on the pass.",
+      "path": "",
       "support": "text",
     },
     {
@@ -8436,21 +8817,6 @@ exports[`Google compilers over every starter and baked template > starter-timed-
     "state": "ACTIVE",
     "textModulesData": [
       {
-        "body": "2:00 PM",
-        "header": "Slot",
-        "id": "headerFields.slot",
-      },
-      {
-        "body": "Northfield Museum",
-        "header": "Venue",
-        "id": "secondaryFields.venue",
-      },
-      {
-        "body": "2:30 PM",
-        "header": "Until",
-        "id": "secondaryFields.until",
-      },
-      {
         "body": "Admits 3",
         "header": "Party",
         "id": "auxiliaryFields.party",
@@ -8466,6 +8832,7 @@ exports[`Google compilers over every starter and baked template > starter-timed-
         "id": "backFields.terms",
       },
     ],
+    "ticketHolderName": "Sam Reed",
     "validTimeInterval": {
       "end": {
         "date": "2030-11-21T19:30:00Z",
@@ -8485,6 +8852,12 @@ exports[`Google compilers over every starter and baked template > starter-timed-
     "multipleDevicesAndHoldersAllowedStatus": "ONE_USER_ALL_DEVICES",
   },
   "items": [
+    {
+      "capability": "image.thumbnail",
+      "message": "thumbnail@3x.png is 270 px wide; Google needs 1860.",
+      "path": "images.thumbnail",
+      "support": "omitted",
+    },
     {
       "capability": "field.header",
       "message": "Carried as a text module.",
@@ -8525,6 +8898,48 @@ exports[`Google compilers over every starter and baked template > starter-timed-
       "capability": "field.back",
       "message": "Carried as a text module.",
       "path": "backFields.terms",
+      "support": "text",
+    },
+    {
+      "capability": "role.eventName",
+      "message": "Carried elsewhere on the pass.",
+      "path": "",
+      "support": "text",
+    },
+    {
+      "capability": "role.eventStart",
+      "message": "Carried elsewhere on the pass.",
+      "path": "",
+      "support": "text",
+    },
+    {
+      "capability": "role.eventEnd",
+      "message": "Carried elsewhere on the pass.",
+      "path": "",
+      "support": "text",
+    },
+    {
+      "capability": "role.venueName",
+      "message": "Carried elsewhere on the pass.",
+      "path": "",
+      "support": "text",
+    },
+    {
+      "capability": "role.venueAddress",
+      "message": "Carried as a text module.",
+      "path": "",
+      "support": "text",
+    },
+    {
+      "capability": "role.ticketHolder",
+      "message": "Carried as a text module.",
+      "path": "",
+      "support": "text",
+    },
+    {
+      "capability": "role.memberName",
+      "message": "Carried elsewhere on the pass.",
+      "path": "",
       "support": "text",
     },
     {
@@ -8627,6 +9042,16 @@ exports[`Google compilers over every starter and baked template > starter-timed-
         "header": "Terms",
         "id": "backFields.terms",
       },
+      {
+        "body": "Entrance B, Northfield, MA",
+        "header": "Address",
+        "id": "role.venueAddress",
+      },
+      {
+        "body": "Sam Reed",
+        "header": "Ticket holder",
+        "id": "role.ticketHolder",
+      },
     ],
     "validTimeInterval": {
       "end": {
@@ -8662,13 +9087,27 @@ exports[`Google compilers over every starter and baked template > starter-timed-
         },
       },
       "sourceUri": {
-        "uri": "https://img.example/w/i/strip-3x-png",
+        "uri": "https://img.example/w/i/artwork-3x-png",
       },
     },
     "hexBackgroundColor": "#264624",
     "issuerName": "PassBook",
     "multipleDevicesAndHoldersAllowedStatus": "ONE_USER_ALL_DEVICES",
     "reviewStatus": "UNDER_REVIEW",
+    "venue": {
+      "address": {
+        "defaultValue": {
+          "language": "en",
+          "value": "Entrance B, Northfield, MA",
+        },
+      },
+      "name": {
+        "defaultValue": {
+          "language": "en",
+          "value": "Northfield Museum",
+        },
+      },
+    },
   },
   "items": [
     {
@@ -8684,34 +9123,10 @@ exports[`Google compilers over every starter and baked template > starter-timed-
       "support": "omitted",
     },
     {
-      "capability": "field.header",
-      "message": "Carried as a text module.",
-      "path": "headerFields.slot",
-      "support": "text",
-    },
-    {
-      "capability": "field.header",
-      "message": "Written out in English: Google has no date style.",
-      "path": "headerFields.slot",
-      "support": "difference",
-    },
-    {
-      "capability": "field.secondary",
-      "message": "Carried as a text module.",
-      "path": "secondaryFields.venue",
-      "support": "text",
-    },
-    {
-      "capability": "field.secondary",
-      "message": "Carried as a text module.",
-      "path": "secondaryFields.until",
-      "support": "text",
-    },
-    {
-      "capability": "field.secondary",
-      "message": "Written out in English: Google has no date style.",
-      "path": "secondaryFields.until",
-      "support": "difference",
+      "capability": "image.thumbnail",
+      "message": "thumbnail@3x.png is 270 px wide; Google needs 1860.",
+      "path": "images.thumbnail",
+      "support": "omitted",
     },
     {
       "capability": "field.auxiliary",
@@ -8732,9 +9147,9 @@ exports[`Google compilers over every starter and baked template > starter-timed-
       "support": "text",
     },
     {
-      "capability": "role.subtitle",
-      "message": "Carried as a text module.",
-      "path": "secondaryFields.venue",
+      "capability": "role.memberName",
+      "message": "Carried elsewhere on the pass.",
+      "path": "",
       "support": "text",
     },
     {
@@ -8766,21 +9181,6 @@ exports[`Google compilers over every starter and baked template > starter-timed-
     "state": "ACTIVE",
     "textModulesData": [
       {
-        "body": "2:00 PM",
-        "header": "Slot",
-        "id": "headerFields.slot",
-      },
-      {
-        "body": "Northfield Museum",
-        "header": "Venue",
-        "id": "secondaryFields.venue",
-      },
-      {
-        "body": "2:30 PM",
-        "header": "Until",
-        "id": "secondaryFields.until",
-      },
-      {
         "body": "Admits 3",
         "header": "Party",
         "id": "auxiliaryFields.party",
@@ -8796,6 +9196,7 @@ exports[`Google compilers over every starter and baked template > starter-timed-
         "id": "backFields.terms",
       },
     ],
+    "ticketHolderName": "Sam Reed",
     "validTimeInterval": {
       "end": {
         "date": "2030-11-21T19:30:00Z",
@@ -9214,6 +9615,24 @@ exports[`Google compilers over every starter and baked template > starter-visito
       "support": "difference",
     },
     {
+      "capability": "field.header",
+      "message": "Carried as a text module.",
+      "path": "headerFields.arrives-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.header",
+      "message": "Written out in English: Google has no date style.",
+      "path": "headerFields.arrives-poster",
+      "support": "difference",
+    },
+    {
+      "capability": "field.primary",
+      "message": "Carried as a text module.",
+      "path": "primaryFields.holder-poster",
+      "support": "text",
+    },
+    {
       "capability": "field.secondary",
       "message": "Carried as a text module.",
       "path": "secondaryFields.where",
@@ -9238,10 +9657,46 @@ exports[`Google compilers over every starter and baked template > starter-visito
       "support": "text",
     },
     {
-      "capability": "field.back",
+      "capability": "field.additionalInfo",
       "message": "Carried as a text module.",
-      "path": "backFields.terms",
+      "path": "additionalInfoFields.host-poster",
       "support": "text",
+    },
+    {
+      "capability": "field.additionalInfo",
+      "message": "Carried as a text module.",
+      "path": "additionalInfoFields.where-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.additionalInfo",
+      "message": "Carried as a text module.",
+      "path": "additionalInfoFields.company-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Carried as a text module.",
+      "path": "footerFields.until-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Written out in English: Google has no date style.",
+      "path": "footerFields.until-poster",
+      "support": "difference",
+    },
+    {
+      "capability": "field.back",
+      "message": "Google shows 10 text modules: carried as a line of "Until".",
+      "path": "backFields.terms",
+      "support": "difference",
+    },
+    {
+      "capability": "field.back",
+      "message": "Google shows 10 text modules: carried as a line of "Until".",
+      "path": "backFields.terms-poster",
+      "support": "difference",
     },
     {
       "capability": "colors.foreground",
@@ -9319,6 +9774,15 @@ exports[`Google compilers over every starter and baked template > starter-visito
         "id": "headerFields.arrives",
       },
       {
+        "body": "9:30 AM",
+        "header": "Arrives",
+        "id": "headerFields.arrives-poster",
+      },
+      {
+        "body": "Leo Brandt",
+        "id": "primaryFields.holder-poster",
+      },
+      {
         "body": "Floor 3, Oslo",
         "header": "Go to",
         "id": "secondaryFields.where",
@@ -9334,9 +9798,26 @@ exports[`Google compilers over every starter and baked template > starter-visito
         "id": "auxiliaryFields.company",
       },
       {
-        "body": "Good for one day. Wear it where staff can see it.",
-        "header": "Terms",
-        "id": "backFields.terms",
+        "body": "Priya Shah",
+        "header": "Host",
+        "id": "additionalInfoFields.host-poster",
+      },
+      {
+        "body": "Floor 3, Oslo",
+        "header": "Go to",
+        "id": "additionalInfoFields.where-poster",
+      },
+      {
+        "body": "Acme Ltd",
+        "header": "Company",
+        "id": "additionalInfoFields.company-poster",
+      },
+      {
+        "body": "5:00 PM
+Terms: Good for one day. Wear it where staff can see it.
+Terms: Good for one day. Wear it where staff can see it.",
+        "header": "Until",
+        "id": "footerFields.until-poster",
       },
     ],
     "validTimeInterval": {
@@ -9386,6 +9867,24 @@ exports[`Google compilers over every starter and baked template > starter-visito
       "support": "difference",
     },
     {
+      "capability": "field.header",
+      "message": "Carried as a text module.",
+      "path": "headerFields.arrives-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.header",
+      "message": "Written out in English: Google has no date style.",
+      "path": "headerFields.arrives-poster",
+      "support": "difference",
+    },
+    {
+      "capability": "field.primary",
+      "message": "Carried as a text module.",
+      "path": "primaryFields.holder-poster",
+      "support": "text",
+    },
+    {
       "capability": "field.secondary",
       "message": "Carried as a text module.",
       "path": "secondaryFields.where",
@@ -9410,10 +9909,46 @@ exports[`Google compilers over every starter and baked template > starter-visito
       "support": "text",
     },
     {
-      "capability": "field.back",
+      "capability": "field.additionalInfo",
       "message": "Carried as a text module.",
-      "path": "backFields.terms",
+      "path": "additionalInfoFields.host-poster",
       "support": "text",
+    },
+    {
+      "capability": "field.additionalInfo",
+      "message": "Carried as a text module.",
+      "path": "additionalInfoFields.where-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.additionalInfo",
+      "message": "Carried as a text module.",
+      "path": "additionalInfoFields.company-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Carried as a text module.",
+      "path": "footerFields.until-poster",
+      "support": "text",
+    },
+    {
+      "capability": "field.footer",
+      "message": "Written out in English: Google has no date style.",
+      "path": "footerFields.until-poster",
+      "support": "difference",
+    },
+    {
+      "capability": "field.back",
+      "message": "Google shows 10 text modules: carried as a line of "Until".",
+      "path": "backFields.terms",
+      "support": "difference",
+    },
+    {
+      "capability": "field.back",
+      "message": "Google shows 10 text modules: carried as a line of "Until".",
+      "path": "backFields.terms-poster",
+      "support": "difference",
     },
     {
       "capability": "colors.foreground",
@@ -9454,6 +9989,17 @@ exports[`Google compilers over every starter and baked template > starter-visito
         "value": "Leo Brandt",
       },
     },
+    "heroImage": {
+      "contentDescription": {
+        "defaultValue": {
+          "language": "en",
+          "value": "PassBook",
+        },
+      },
+      "sourceUri": {
+        "uri": "https://img.example/w/i/artwork-3x-png",
+      },
+    },
     "hexBackgroundColor": "#facc15",
     "state": "ACTIVE",
     "subheader": {
@@ -9467,6 +10013,15 @@ exports[`Google compilers over every starter and baked template > starter-visito
         "body": "9:30 AM",
         "header": "Arrives",
         "id": "headerFields.arrives",
+      },
+      {
+        "body": "9:30 AM",
+        "header": "Arrives",
+        "id": "headerFields.arrives-poster",
+      },
+      {
+        "body": "Leo Brandt",
+        "id": "primaryFields.holder-poster",
       },
       {
         "body": "Floor 3, Oslo",
@@ -9484,9 +10039,26 @@ exports[`Google compilers over every starter and baked template > starter-visito
         "id": "auxiliaryFields.company",
       },
       {
-        "body": "Good for one day. Wear it where staff can see it.",
-        "header": "Terms",
-        "id": "backFields.terms",
+        "body": "Priya Shah",
+        "header": "Host",
+        "id": "additionalInfoFields.host-poster",
+      },
+      {
+        "body": "Floor 3, Oslo",
+        "header": "Go to",
+        "id": "additionalInfoFields.where-poster",
+      },
+      {
+        "body": "Acme Ltd",
+        "header": "Company",
+        "id": "additionalInfoFields.company-poster",
+      },
+      {
+        "body": "5:00 PM
+Terms: Good for one day. Wear it where staff can see it.
+Terms: Good for one day. Wear it where staff can see it.",
+        "header": "Until",
+        "id": "footerFields.until-poster",
       },
     ],
     "validTimeInterval": {
