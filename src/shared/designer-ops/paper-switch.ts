@@ -5,6 +5,7 @@ import {
 } from '@/passkit/print/blocks/baseline.ts';
 import { switchDesign } from '@/passkit/print/blocks/baseline-switch.ts';
 import { BLOCK_REGIONS, type BlockRegion } from '@/passkit/print/blocks/schema.ts';
+import { slotEditRefusal } from '@/passkit/print/slot-rules.ts';
 import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import type { Baselines } from '@/shared/designer-ops/paper-block-lists.ts';
 
@@ -100,7 +101,8 @@ export function switchSummary(
 
 /** What a design offers the org's content edits: the slots it draws, and the options it has (absent: unknown, none dropped). */
 export interface DesignOffer {
-  slots: readonly string[];
+  /** The slots the design draws and their types; a slot it lists but not here (decor) offers nothing. */
+  slots: readonly { id: string; type: string }[];
   options?: readonly { id: string; values: readonly string[] }[] | undefined;
 }
 
@@ -112,14 +114,18 @@ export interface PrunedCustom {
 }
 
 /**
- * The one rule for what a design change drops of `paper.custom`: edits of slots the new design does
- * not draw and option choices it does not have. The ops endpoint prunes with it, the designer's
+ * The one rule for what a design change drops of `paper.custom`: edits the new design's slot would
+ * refuse on save (`slotEditRefusal`: absent, locked, decor), and option choices it does not have. The ops endpoint prunes with it, the designer's
  * reducer applies it, and the confirm counts with it.
  */
 export function pruneCustom(custom: unknown, offer: DesignOffer): PrunedCustom {
   const next: Dict = { ...dictOf(custom) };
   const slots = Object.entries(dictOf(next.slots));
-  const keepSlots = slots.filter(([id]) => offer.slots.includes(id));
+  const typeOf = new Map(offer.slots.map((s) => [s.id, s.type]));
+  const keepSlots = slots.filter(([id, edit]) => {
+    const type = typeOf.get(id);
+    return type !== undefined && slotEditRefusal(type, dictOf(edit)) === undefined;
+  });
   const options = Object.entries(dictOf(next.options));
   const keepOptions = options.filter(
     ([key, value]) =>

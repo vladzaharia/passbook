@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { changeDesignConfirm } from '../../../lib/confirms-print.ts';
 import { designSwitchFacts, useDesignSwitch } from './print-design-switch.tsx';
 
-const offer = { slots: ['body'], options: [{ id: 'tone', values: ['light'] }] };
+const offer = { slots: [{ id: 'body', type: 'text' }], options: [{ id: 'tone', values: ['light'] }] };
 const base = { id: 'a', kind: 'note', text: 'x' };
 const baseline = { lead: [base] } as never;
 const paper = {

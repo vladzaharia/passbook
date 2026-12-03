@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { applyOpWith } from '@/shared/designer-ops/apply.ts';
 import { lists, withPaper } from '@/shared/designer-ops/paper-ops-fixtures.ts';
-import { switchSummary } from '@/shared/designer-ops/paper-switch.ts';
+import { pruneCustom, switchSummary } from '@/shared/designer-ops/paper-switch.ts';
 import type { Op } from '@/shared/designer-ops/types.ts';
 
 const note = (id: string, text: string) => ({ id, kind: 'note' as const, text });
@@ -104,5 +104,33 @@ describe('switch summary', () => {
     const s = sum(doc, B);
     const out = lists(toB(doc)).details?.blocks ?? [];
     expect(s.kept + s.rebuilt).toBe(out.length);
+  });
+});
+
+describe('pruneCustom', () => {
+  const slots = [
+    { id: 'title', type: 'text' },
+    { id: 'door', type: 'code' },
+    { id: 'foot', type: 'meta' },
+    { id: 'second', type: 'barcode' },
+  ];
+  const run = (edits: Record<string, object>) => pruneCustom({ slots: edits }, { slots });
+
+  it('keeps an edit the slot accepts', () => {
+    expect(run({ title: { hide: true, label: 'T' }, second: { hide: true } })).toMatchObject({
+      slotEdits: 0,
+    });
+  });
+
+  it('drops an edit of a slot the design lacks, locks, or draws as decor', () => {
+    const out = run({
+      title: { hide: true },
+      nope: { hide: true },
+      door: { hide: true },
+      foot: { label: 'F' },
+      second: { expr: 'pass.serialNumber' },
+    });
+    expect(out.slotEdits).toBe(4);
+    expect(out.custom).toEqual({ slots: { title: { hide: true } } });
   });
 });

@@ -1,9 +1,9 @@
 import { PRINT_DESIGNS } from '../../../generated/print-designs.ts';
 import { frameFor } from '../../../passkit/print/frames.ts';
-import { resolveId } from '../../../passkit/print/registry.ts';
+import { defaultDesign, resolveId } from '../../../passkit/print/registry.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { holderClassOf, resolvePaper } from '../../../passkit/template/paper.ts';
-import { designSlots } from '../../../passkit/template/paper-design-slots.ts';
+import { slotsOf } from '../../../passkit/template/paper-design-issues.ts';
 import type { DesignDoc } from '../../../shared/designer-ops/doc.ts';
 import { styleOf } from '../../../shared/designer-ops/doc.ts';
 import { paperDesignOf, pruneCustom } from '../../../shared/designer-ops/paper-switch.ts';
@@ -34,8 +34,10 @@ function pruneRest(after: DesignDoc, designs: readonly PrintDesign[]): DesignDoc
   const id = typeof raw.design === 'string' ? resolveId(raw.design, designs) : undefined;
   const design = id ? designs.find((d) => d.id === id) : undefined;
   const block: Dict = { ...raw };
+  const placed = design ?? defaultDesign(kind, paper.size, designs);
+  const slotsOfDesign = placed ? [...slotsOf(placed)].map(([id, type]) => ({ id, type })) : [];
   const pruned = pruneCustom(block.custom, {
-    slots: designSlots(paper, kind, designs).map((s) => s.id),
+    slots: slotsOfDesign,
     options: design?.options,
   });
   if (pruned.slotEdits === 0 && !design && !('back' in block)) return after;

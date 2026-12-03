@@ -20,3 +20,18 @@ export const DECOR_SLOTS: ReadonlySet<string> = new Set<SlotType | string>([
 /** What `paper-slot` may touch: a content slot that is not locked. */
 export const isEditableSlot = (type: string): boolean =>
   !LOCKED_SLOTS.has(type) && !DECOR_SLOTS.has(type);
+
+/** A door credential in an expression. */
+export const SERIAL = /\bpass\.serial\w*\b/;
+
+/** What the save check refuses of an edit on a slot of this type, by issue code: the one rule the design switch prunes with too. */
+export function slotEditRefusal(
+  type: string,
+  edit: { expr?: string | undefined },
+): 'PAPER_SLOT_LOCKED' | 'PAPER_SLOT_DECOR' | 'PAPER_SECOND_CODE' | undefined {
+  if (LOCKED_SLOTS.has(type)) return 'PAPER_SLOT_LOCKED';
+  if (!isEditableSlot(type)) return 'PAPER_SLOT_DECOR';
+  if (type === 'barcode' && edit.expr !== undefined && SERIAL.test(edit.expr))
+    return 'PAPER_SECOND_CODE';
+  return undefined;
+}
