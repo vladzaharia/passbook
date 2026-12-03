@@ -13,7 +13,8 @@ export function registerGuestCodeRoutes(passesRoutes: ReturnType<typeof createRo
     {
       method: 'post',
       path: '/{id}/guest-code',
-      // No step-up, on purpose: a guest code admits one existing guest pass through a kiosk's code entry only, expires with the pass, is stored as a keyed digest and revokes the previous code on rotate; the caller needs pass-write here, and desk staff rotate in runs that a 10-minute step-up would push onto shared sessions. Rate limited and audited instead.
+      // No step-up: kiosk-only, keyed digest, expires with the pass, revokes the previous code.
+      // Rate limited and audited instead.
       summary: 'Mint a new guest code; the old code stops working',
       auth: {
         // `scans:write` is the terminal scope and exercises no tenant capability, so a key uses `passes:write`.

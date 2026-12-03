@@ -7,6 +7,7 @@ import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { guestCodeDigest } from './guest-code.ts';
+import { ACTOR_ROTATES } from './guest-code-limits.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
 let kit: ScanKit;
@@ -89,6 +90,32 @@ describe('POST /passes/{id}/guest-code', () => {
     expect(audit).not.toBeNull();
     expect(audit?.detail ?? '').not.toContain(body.code);
     expect(JSON.parse(audit?.detail ?? '{}')).toEqual({ expiresAt: expect.any(Number) });
+  });
+
+  it('refuses past the actor cap with 429 and retry-after, and changes nothing', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    const before = JSON.stringify(
+      await first(kit.env.DB, 'SELECT personalization FROM passes WHERE id = ?', [pass.id]),
+    );
+    const rowsBefore = await digestRows(pass.id);
+    const now = kit.clock.now();
+    const windowStart = now - (now % (10 * 60 * 1000));
+    await run(
+      kit.env.DB,
+      "UPDATE counters SET count = ? WHERE key LIKE 'guest-code:actor:%' AND window_start = ?",
+      [ACTOR_ROTATES, windowStart],
+    );
+    const res = await send(admin(), 'POST', `/passes/${pass.id}/guest-code`);
+    expect(res.status).toBe(429);
+    expect(Number(res.headers.get('retry-after'))).toBeGreaterThan(0);
+    expect(((await res.json()) as { code: string }).code).toBe('RATE_LIMITED');
+    expect(
+      JSON.stringify(
+        await first(kit.env.DB, 'SELECT personalization FROM passes WHERE id = ?', [pass.id]),
+      ),
+    ).toBe(before);
+    expect(await digestRows(pass.id)).toEqual(rowsBefore);
+    await run(kit.env.DB, "DELETE FROM counters WHERE key LIKE 'guest-code:%'");
   });
 
   it('refuses a pass with no guest code', async () => {

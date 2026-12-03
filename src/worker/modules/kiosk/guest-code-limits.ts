@@ -7,11 +7,13 @@ import { localDate, localMidnight, validZone } from '../usage/periods.ts';
 
 export const ACTOR_ROTATES = 30;
 export const ORG_ROTATES_PER_DAY = 500;
+// Fixed windows: up to twice the cap (60) can land across a boundary. Accepted; the day cap still bounds it.
 const ACTOR_WINDOW_MS = 10 * 60 * 1000;
 
 /**
  * Counts one rotate against the actor (30 per 10 minutes) and the org (500 per local day in its time zone),
  * before anything is written. Throws RATE_LIMITED (429) past either cap.
+ * The org cap is shared: one careless actor can spend it for the day, so its trip logs at error to alert.
  */
 export async function countGuestCodeRotate(
   ctx: ServiceContext,
@@ -39,7 +41,7 @@ export async function countGuestCodeRotate(
   }
   const perOrg = await bump(ctx.env.DB, `guest-code:org:${orgId}`, dayStart);
   if (perOrg > ORG_ROTATES_PER_DAY) {
-    ctx.log.warn('guest_code.rate_limited', { code: 'GUEST_CODE_ORG_CAP', orgId });
+    ctx.log.error('guest_code.rate_limited', { code: 'GUEST_CODE_ORG_CAP', orgId });
     throw new RateLimitedError(
       Math.ceil((dayEnd - now) / 1000),
       'Daily guest code limit reached. Try again tomorrow.',
