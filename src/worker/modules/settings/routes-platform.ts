@@ -6,7 +6,7 @@ import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requestActor } from '../audit/http.ts';
 import { oidcInfo, releaseInfo, ScopedSettingsListSchema } from './routes.ts';
 import { listSettings, settingsRevision, updateSettings } from './service.ts';
-import { changesSignIn, needsPerson } from './sign-in-settings.ts';
+import { changesQuoteGuide, changesSignIn, needsPerson } from './sign-in-settings.ts';
 
 const PlatformSettingsUpdateSchema = UpdateSettingsSchema.omit({ scope: true });
 
@@ -44,7 +44,7 @@ register(
     method: 'put',
     path: '/settings',
     summary:
-      'Update the platform settings: a platform admin session (a sign-in setting, auth.* or oidc.*, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.* or oidc.*',
+      'Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide or billing.costModel',
     body: PlatformSettingsUpdateSchema,
     response: ScopedSettingsListSchema,
     auth: {
@@ -52,7 +52,10 @@ register(
       key: { unless: (_c, body) => needsPerson(body) },
       stepUp: {
         maxAgeSec: STEP_UP_SECONDS,
-        when: async (c) => changesSignIn((await c.req.json().catch(() => ({}))).values),
+        when: async (c) => {
+          const { values } = await c.req.json().catch(() => ({}));
+          return changesSignIn(values) || changesQuoteGuide(values);
+        },
       },
     },
   },
