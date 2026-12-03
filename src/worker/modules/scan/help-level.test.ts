@@ -6,7 +6,7 @@ import { bk, fixture, setupOverrides } from './override-test-fixtures.ts';
 beforeAll(setupOverrides);
 
 describe('a networked approval is held to the approve level', () => {
-  it('a staff-PIN responder below the minimum needs an in-person override; a passkey admin does not', async () => {
+  it('a staff-PIN responder below the minimum needs an in-person override; an admin responder holds High, not Top', async () => {
     const f = await fixture();
     const { kit, db } = bk;
     const actor = { orgId: kit.org.id } as Parameters<typeof requireNetworkedLevel>[1];
@@ -18,9 +18,14 @@ describe('a networked approval is held to the approve level', () => {
     );
     expect(f.approver.id).toBeTruthy();
     expect(await requireNetworkedLevel(kit.ctx, actor, responder)).toBe(false);
-    expect(
-      await requireNetworkedLevel(kit.ctx, actor, { userId: 'admin' } as typeof responder),
-    ).toBe(true);
+    const admin = { userId: 'admin', level: null } as typeof responder;
+    expect(await requireNetworkedLevel(kit.ctx, actor, admin)).toBe(false);
+    await run(
+      db,
+      "UPDATE settings SET value = '\"high\"' WHERE scope = ? AND key = 'scan.levels.approve'",
+      [`org:${kit.org.id}`],
+    );
+    expect(await requireNetworkedLevel(kit.ctx, actor, admin)).toBe(true);
   });
 });
 

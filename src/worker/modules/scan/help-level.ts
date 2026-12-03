@@ -19,7 +19,10 @@ export const responderCredential = (_who: Responder): VerifiedCredential => ({
 
 /** What the responder holds now: the binding level BL5 stored (badge sign-in, live step-up), else the staff PIN's. */
 export const responderLevel = (who: Responder, policy: BadgeLevelPolicy): AssuranceLevel =>
-  who.level ?? credentialLevel(responderCredential(who), policy);
+  who.userId
+    ? // A web session's stored `amr` never carries `phr`, so an admin responder is High, not Top (design D6).
+      credentialLevel({ factor: 'polaris', pin: 'none', passkey: false }, policy)
+    : (who.level ?? credentialLevel(responderCredential(who), policy));
 
 /**
  * The session's own minimum (D8, max(org, session)). No session setup stores one yet, so none applies;
@@ -32,7 +35,7 @@ export function sessionMinimum(_actor: Pick<ScanActor, 'orgId'>): AssuranceLevel
 /**
  * A networked approval is held to the org's `approve` minimum (design section 6), also with badges off
  * (the staff PIN then scores High). Below it the approver gets `APPROVAL_LEVEL` and the requester's device
- * is told to use an in-person override. A passkey admin is Top and always meets it. The policy is read
+ * is told to use an in-person override. An admin responder holds High: a web session carries no passkey. The policy is read
  * uncached.
  */
 export async function requireNetworkedLevel(
@@ -40,7 +43,6 @@ export async function requireNetworkedLevel(
   actor: ScanActor,
   who: Responder,
 ): Promise<boolean> {
-  if (who.userId) return true;
   const { policy } = await readBadgePolicy(ctx, actor.orgId);
   return meets(
     responderLevel(who, policy),
