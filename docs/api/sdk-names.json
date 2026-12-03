@@ -3681,6 +3681,26 @@
     "resource": "platform.billing.statements",
     "method": "reissue"
   },
+  "billing.postPlatformBillingStatementsBySidMarkInvoiced": {
+    "resource": "platform.billing.statements",
+    "method": "markInvoiced"
+  },
+  "billing.postPlatformBillingStatementsBySidMarkPaid": {
+    "resource": "platform.billing.statements",
+    "method": "markPaid"
+  },
+  "billing.postPlatformBillingStatementsBySidMarkFailed": {
+    "resource": "platform.billing.statements",
+    "method": "markFailed"
+  },
+  "billing.postPlatformBillingStatementsBySidWriteOff": {
+    "resource": "platform.billing.statements",
+    "method": "writeOff"
+  },
+  "billing.postPlatformBillingStatementsBySidRefund": {
+    "resource": "platform.billing.statements",
+    "method": "refund"
+  },
   "billing.postPlatformOrgsByIdBillingCreditsByCreditIdRevoke": {
     "resource": "platform.orgs.credits",
     "method": "revoke"

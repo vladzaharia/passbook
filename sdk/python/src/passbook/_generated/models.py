@@ -1853,6 +1853,42 @@ __all__ = [
     "PlatformBillingStatementsListResponse",
     "PlatformBillingStatementsListResponseItemsItem",
     "PlatformBillingStatementsListResult",
+    "PlatformBillingStatementsMarkFailedBody",
+    "PlatformBillingStatementsMarkFailedParams",
+    "PlatformBillingStatementsMarkFailedResponse",
+    "PlatformBillingStatementsMarkFailedResponseActionsItem",
+    "PlatformBillingStatementsMarkFailedResponseCreditApplicationsItem",
+    "PlatformBillingStatementsMarkFailedResponseLinesItem",
+    "PlatformBillingStatementsMarkFailedResponsePaymentsItem",
+    "PlatformBillingStatementsMarkFailedResponseProvider",
+    "PlatformBillingStatementsMarkFailedResult",
+    "PlatformBillingStatementsMarkInvoicedBody",
+    "PlatformBillingStatementsMarkInvoicedParams",
+    "PlatformBillingStatementsMarkInvoicedResponse",
+    "PlatformBillingStatementsMarkInvoicedResponseActionsItem",
+    "PlatformBillingStatementsMarkInvoicedResponseCreditApplicationsItem",
+    "PlatformBillingStatementsMarkInvoicedResponseLinesItem",
+    "PlatformBillingStatementsMarkInvoicedResponsePaymentsItem",
+    "PlatformBillingStatementsMarkInvoicedResponseProvider",
+    "PlatformBillingStatementsMarkInvoicedResult",
+    "PlatformBillingStatementsMarkPaidBody",
+    "PlatformBillingStatementsMarkPaidParams",
+    "PlatformBillingStatementsMarkPaidResponse",
+    "PlatformBillingStatementsMarkPaidResponseActionsItem",
+    "PlatformBillingStatementsMarkPaidResponseCreditApplicationsItem",
+    "PlatformBillingStatementsMarkPaidResponseLinesItem",
+    "PlatformBillingStatementsMarkPaidResponsePaymentsItem",
+    "PlatformBillingStatementsMarkPaidResponseProvider",
+    "PlatformBillingStatementsMarkPaidResult",
+    "PlatformBillingStatementsRefundBody",
+    "PlatformBillingStatementsRefundParams",
+    "PlatformBillingStatementsRefundResponse",
+    "PlatformBillingStatementsRefundResponseActionsItem",
+    "PlatformBillingStatementsRefundResponseCreditApplicationsItem",
+    "PlatformBillingStatementsRefundResponseLinesItem",
+    "PlatformBillingStatementsRefundResponsePaymentsItem",
+    "PlatformBillingStatementsRefundResponseProvider",
+    "PlatformBillingStatementsRefundResult",
     "PlatformBillingStatementsReissueBody",
     "PlatformBillingStatementsReissueParams",
     "PlatformBillingStatementsReissueResponse",
@@ -1887,6 +1923,15 @@ __all__ = [
     "PlatformBillingStatementsVoidResponsePaymentsItem",
     "PlatformBillingStatementsVoidResponseProvider",
     "PlatformBillingStatementsVoidResult",
+    "PlatformBillingStatementsWriteOffBody",
+    "PlatformBillingStatementsWriteOffParams",
+    "PlatformBillingStatementsWriteOffResponse",
+    "PlatformBillingStatementsWriteOffResponseActionsItem",
+    "PlatformBillingStatementsWriteOffResponseCreditApplicationsItem",
+    "PlatformBillingStatementsWriteOffResponseLinesItem",
+    "PlatformBillingStatementsWriteOffResponsePaymentsItem",
+    "PlatformBillingStatementsWriteOffResponseProvider",
+    "PlatformBillingStatementsWriteOffResult",
     "PlatformCatalogCheckVersionResponse",
     "PlatformCatalogCheckVersionResponseViolationsItem",
     "PlatformCatalogCheckVersionResult",
@@ -14576,6 +14621,382 @@ class PlatformBillingStatementsListResponseItemsItem(_Model):
     settledAt: int | None
     createdAt: int
 
+class PlatformBillingStatementsMarkFailedParams(_Model):
+    revision: int
+    reason: _Literal["declined", "expired", "insufficient", "other"] | str
+    failedOn: str
+
+class PlatformBillingStatementsMarkFailedResponse(_Model):
+    id: str
+    orgId: str
+    kind: _Literal["period", "final", "one_off", "credit_note"] | str
+    periodKey: str
+    reissue: int
+    replacesId: str | None
+    status: _Literal["rated", "approved", "issued", "paid", "void", "uncollectible"] | str
+    revision: int
+    periodStartMs: int
+    periodEndMs: int
+    timeZone: str
+    zoneFallback: bool
+    catalogVersion: int
+    currency: _Literal["usd"] | str
+    subtotalMinor: int
+    creditsMinor: int
+    totalMinor: int
+    ratingInputHash: str
+    raterVersion: int
+    evidence: _Dict[str, _Any]
+    note: str | None
+    ratedAt: int
+    approvedAt: int | None
+    issuedAt: int | None
+    settledAt: int | None
+    createdAt: int
+    lines: _List[PlatformBillingStatementsMarkFailedResponseLinesItem]
+    invoice: _Dict[str, _Any] | None
+    payments: _List[PlatformBillingStatementsMarkFailedResponsePaymentsItem]
+    creditApplications: _List[PlatformBillingStatementsMarkFailedResponseCreditApplicationsItem]
+    actions: _List[PlatformBillingStatementsMarkFailedResponseActionsItem]
+    invoiceRef: _Dict[str, _Any] | None
+    provider: PlatformBillingStatementsMarkFailedResponseProvider
+    previousTotalMinor: int | None
+    allowedActions: _List[_Literal["approve", "rerate", "issue", "mark_invoiced", "mark_paid", "mark_failed", "write_off", "refund", "void", "reissue"] | str]
+
+class PlatformBillingStatementsMarkFailedResponseActionsItem(_Model):
+    id: str
+    action: _Literal["approve", "rerate", "issue", "void", "reissue", "invoiced", "paid", "payment_failed", "written_off", "refunded", "remote_voided"] | str
+    fromStatus: str
+    toStatus: str
+    fromRevision: int
+    toRevision: int
+    totalMinor: int
+    amountMinor: int | None
+    reason: str | None
+    note: str | None
+    source: _Literal["admin", "webhook", "poll", "system"] | str
+    actor: _Dict[str, _Any] | None
+    createdAt: int
+
+class PlatformBillingStatementsMarkFailedResponseCreditApplicationsItem(_Model):
+    creditId: str
+    amountMinor: int
+    state: _Literal["applied", "reversed"] | str
+
+class PlatformBillingStatementsMarkFailedResponseLinesItem(_Model):
+    id: str
+    position: int
+    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry", "adjustment"] | str
+    timing: _Literal["advance", "arrears"] | str
+    planId: str | None
+    toPlanId: str | None
+    addonId: str | None
+    meter: str | None
+    sizeId: str | None
+    quantity: int | None
+    unitMinor: int | None
+    amountMinor: int
+    coversStartMs: int
+    coversEndMs: int
+    source: _Dict[str, _Any] | None
+
+class PlatformBillingStatementsMarkFailedResponsePaymentsItem(_Model):
+    id: str
+    kind: _Literal["payment", "refund", "failure", "write_off"] | str
+    amountMinor: int
+    refundsPaymentId: str | None
+    occurredOn: str
+    occurredAt: int
+    reason: str | None
+    reference: str | None
+
+class PlatformBillingStatementsMarkFailedResponseProvider(_Model):
+    id: str
+    capabilities: _Dict[str, bool]
+
+class PlatformBillingStatementsMarkInvoicedParams(_Model):
+    revision: int
+    number: str
+    dueDate: str
+
+class PlatformBillingStatementsMarkInvoicedResponse(_Model):
+    id: str
+    orgId: str
+    kind: _Literal["period", "final", "one_off", "credit_note"] | str
+    periodKey: str
+    reissue: int
+    replacesId: str | None
+    status: _Literal["rated", "approved", "issued", "paid", "void", "uncollectible"] | str
+    revision: int
+    periodStartMs: int
+    periodEndMs: int
+    timeZone: str
+    zoneFallback: bool
+    catalogVersion: int
+    currency: _Literal["usd"] | str
+    subtotalMinor: int
+    creditsMinor: int
+    totalMinor: int
+    ratingInputHash: str
+    raterVersion: int
+    evidence: _Dict[str, _Any]
+    note: str | None
+    ratedAt: int
+    approvedAt: int | None
+    issuedAt: int | None
+    settledAt: int | None
+    createdAt: int
+    lines: _List[PlatformBillingStatementsMarkInvoicedResponseLinesItem]
+    invoice: _Dict[str, _Any] | None
+    payments: _List[PlatformBillingStatementsMarkInvoicedResponsePaymentsItem]
+    creditApplications: _List[PlatformBillingStatementsMarkInvoicedResponseCreditApplicationsItem]
+    actions: _List[PlatformBillingStatementsMarkInvoicedResponseActionsItem]
+    invoiceRef: _Dict[str, _Any] | None
+    provider: PlatformBillingStatementsMarkInvoicedResponseProvider
+    previousTotalMinor: int | None
+    allowedActions: _List[_Literal["approve", "rerate", "issue", "mark_invoiced", "mark_paid", "mark_failed", "write_off", "refund", "void", "reissue"] | str]
+
+class PlatformBillingStatementsMarkInvoicedResponseActionsItem(_Model):
+    id: str
+    action: _Literal["approve", "rerate", "issue", "void", "reissue", "invoiced", "paid", "payment_failed", "written_off", "refunded", "remote_voided"] | str
+    fromStatus: str
+    toStatus: str
+    fromRevision: int
+    toRevision: int
+    totalMinor: int
+    amountMinor: int | None
+    reason: str | None
+    note: str | None
+    source: _Literal["admin", "webhook", "poll", "system"] | str
+    actor: _Dict[str, _Any] | None
+    createdAt: int
+
+class PlatformBillingStatementsMarkInvoicedResponseCreditApplicationsItem(_Model):
+    creditId: str
+    amountMinor: int
+    state: _Literal["applied", "reversed"] | str
+
+class PlatformBillingStatementsMarkInvoicedResponseLinesItem(_Model):
+    id: str
+    position: int
+    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry", "adjustment"] | str
+    timing: _Literal["advance", "arrears"] | str
+    planId: str | None
+    toPlanId: str | None
+    addonId: str | None
+    meter: str | None
+    sizeId: str | None
+    quantity: int | None
+    unitMinor: int | None
+    amountMinor: int
+    coversStartMs: int
+    coversEndMs: int
+    source: _Dict[str, _Any] | None
+
+class PlatformBillingStatementsMarkInvoicedResponsePaymentsItem(_Model):
+    id: str
+    kind: _Literal["payment", "refund", "failure", "write_off"] | str
+    amountMinor: int
+    refundsPaymentId: str | None
+    occurredOn: str
+    occurredAt: int
+    reason: str | None
+    reference: str | None
+
+class PlatformBillingStatementsMarkInvoicedResponseProvider(_Model):
+    id: str
+    capabilities: _Dict[str, bool]
+
+class PlatformBillingStatementsMarkPaidParams(_Model):
+    revision: int
+    amountMinor: int
+    paidOn: str
+    reference: str | None = None
+
+class PlatformBillingStatementsMarkPaidResponse(_Model):
+    id: str
+    orgId: str
+    kind: _Literal["period", "final", "one_off", "credit_note"] | str
+    periodKey: str
+    reissue: int
+    replacesId: str | None
+    status: _Literal["rated", "approved", "issued", "paid", "void", "uncollectible"] | str
+    revision: int
+    periodStartMs: int
+    periodEndMs: int
+    timeZone: str
+    zoneFallback: bool
+    catalogVersion: int
+    currency: _Literal["usd"] | str
+    subtotalMinor: int
+    creditsMinor: int
+    totalMinor: int
+    ratingInputHash: str
+    raterVersion: int
+    evidence: _Dict[str, _Any]
+    note: str | None
+    ratedAt: int
+    approvedAt: int | None
+    issuedAt: int | None
+    settledAt: int | None
+    createdAt: int
+    lines: _List[PlatformBillingStatementsMarkPaidResponseLinesItem]
+    invoice: _Dict[str, _Any] | None
+    payments: _List[PlatformBillingStatementsMarkPaidResponsePaymentsItem]
+    creditApplications: _List[PlatformBillingStatementsMarkPaidResponseCreditApplicationsItem]
+    actions: _List[PlatformBillingStatementsMarkPaidResponseActionsItem]
+    invoiceRef: _Dict[str, _Any] | None
+    provider: PlatformBillingStatementsMarkPaidResponseProvider
+    previousTotalMinor: int | None
+    allowedActions: _List[_Literal["approve", "rerate", "issue", "mark_invoiced", "mark_paid", "mark_failed", "write_off", "refund", "void", "reissue"] | str]
+
+class PlatformBillingStatementsMarkPaidResponseActionsItem(_Model):
+    id: str
+    action: _Literal["approve", "rerate", "issue", "void", "reissue", "invoiced", "paid", "payment_failed", "written_off", "refunded", "remote_voided"] | str
+    fromStatus: str
+    toStatus: str
+    fromRevision: int
+    toRevision: int
+    totalMinor: int
+    amountMinor: int | None
+    reason: str | None
+    note: str | None
+    source: _Literal["admin", "webhook", "poll", "system"] | str
+    actor: _Dict[str, _Any] | None
+    createdAt: int
+
+class PlatformBillingStatementsMarkPaidResponseCreditApplicationsItem(_Model):
+    creditId: str
+    amountMinor: int
+    state: _Literal["applied", "reversed"] | str
+
+class PlatformBillingStatementsMarkPaidResponseLinesItem(_Model):
+    id: str
+    position: int
+    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry", "adjustment"] | str
+    timing: _Literal["advance", "arrears"] | str
+    planId: str | None
+    toPlanId: str | None
+    addonId: str | None
+    meter: str | None
+    sizeId: str | None
+    quantity: int | None
+    unitMinor: int | None
+    amountMinor: int
+    coversStartMs: int
+    coversEndMs: int
+    source: _Dict[str, _Any] | None
+
+class PlatformBillingStatementsMarkPaidResponsePaymentsItem(_Model):
+    id: str
+    kind: _Literal["payment", "refund", "failure", "write_off"] | str
+    amountMinor: int
+    refundsPaymentId: str | None
+    occurredOn: str
+    occurredAt: int
+    reason: str | None
+    reference: str | None
+
+class PlatformBillingStatementsMarkPaidResponseProvider(_Model):
+    id: str
+    capabilities: _Dict[str, bool]
+
+class PlatformBillingStatementsRefundParams(_Model):
+    paymentId: str
+    amountMinor: int
+    refundedOn: str
+    reason: _Literal["customer_request", "service_issue", "duplicate_payment", "goodwill", "other"] | str
+    reference: str | None = None
+    note: str | None = None
+
+class PlatformBillingStatementsRefundResponse(_Model):
+    id: str
+    orgId: str
+    kind: _Literal["period", "final", "one_off", "credit_note"] | str
+    periodKey: str
+    reissue: int
+    replacesId: str | None
+    status: _Literal["rated", "approved", "issued", "paid", "void", "uncollectible"] | str
+    revision: int
+    periodStartMs: int
+    periodEndMs: int
+    timeZone: str
+    zoneFallback: bool
+    catalogVersion: int
+    currency: _Literal["usd"] | str
+    subtotalMinor: int
+    creditsMinor: int
+    totalMinor: int
+    ratingInputHash: str
+    raterVersion: int
+    evidence: _Dict[str, _Any]
+    note: str | None
+    ratedAt: int
+    approvedAt: int | None
+    issuedAt: int | None
+    settledAt: int | None
+    createdAt: int
+    lines: _List[PlatformBillingStatementsRefundResponseLinesItem]
+    invoice: _Dict[str, _Any] | None
+    payments: _List[PlatformBillingStatementsRefundResponsePaymentsItem]
+    creditApplications: _List[PlatformBillingStatementsRefundResponseCreditApplicationsItem]
+    actions: _List[PlatformBillingStatementsRefundResponseActionsItem]
+    invoiceRef: _Dict[str, _Any] | None
+    provider: PlatformBillingStatementsRefundResponseProvider
+    previousTotalMinor: int | None
+    allowedActions: _List[_Literal["approve", "rerate", "issue", "mark_invoiced", "mark_paid", "mark_failed", "write_off", "refund", "void", "reissue"] | str]
+
+class PlatformBillingStatementsRefundResponseActionsItem(_Model):
+    id: str
+    action: _Literal["approve", "rerate", "issue", "void", "reissue", "invoiced", "paid", "payment_failed", "written_off", "refunded", "remote_voided"] | str
+    fromStatus: str
+    toStatus: str
+    fromRevision: int
+    toRevision: int
+    totalMinor: int
+    amountMinor: int | None
+    reason: str | None
+    note: str | None
+    source: _Literal["admin", "webhook", "poll", "system"] | str
+    actor: _Dict[str, _Any] | None
+    createdAt: int
+
+class PlatformBillingStatementsRefundResponseCreditApplicationsItem(_Model):
+    creditId: str
+    amountMinor: int
+    state: _Literal["applied", "reversed"] | str
+
+class PlatformBillingStatementsRefundResponseLinesItem(_Model):
+    id: str
+    position: int
+    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry", "adjustment"] | str
+    timing: _Literal["advance", "arrears"] | str
+    planId: str | None
+    toPlanId: str | None
+    addonId: str | None
+    meter: str | None
+    sizeId: str | None
+    quantity: int | None
+    unitMinor: int | None
+    amountMinor: int
+    coversStartMs: int
+    coversEndMs: int
+    source: _Dict[str, _Any] | None
+
+class PlatformBillingStatementsRefundResponsePaymentsItem(_Model):
+    id: str
+    kind: _Literal["payment", "refund", "failure", "write_off"] | str
+    amountMinor: int
+    refundsPaymentId: str | None
+    occurredOn: str
+    occurredAt: int
+    reason: str | None
+    reference: str | None
+
+class PlatformBillingStatementsRefundResponseProvider(_Model):
+    id: str
+    capabilities: _Dict[str, bool]
+
 class PlatformBillingStatementsReissueParams(_Model):
     revision: int
     note: str | None = None
@@ -14938,6 +15359,99 @@ class PlatformBillingStatementsVoidResponsePaymentsItem(_Model):
     reference: str | None
 
 class PlatformBillingStatementsVoidResponseProvider(_Model):
+    id: str
+    capabilities: _Dict[str, bool]
+
+class PlatformBillingStatementsWriteOffParams(_Model):
+    revision: int
+    reason: _Literal["customer_gone", "disputed", "small_balance", "goodwill", "other"] | str
+    note: str | None = None
+
+class PlatformBillingStatementsWriteOffResponse(_Model):
+    id: str
+    orgId: str
+    kind: _Literal["period", "final", "one_off", "credit_note"] | str
+    periodKey: str
+    reissue: int
+    replacesId: str | None
+    status: _Literal["rated", "approved", "issued", "paid", "void", "uncollectible"] | str
+    revision: int
+    periodStartMs: int
+    periodEndMs: int
+    timeZone: str
+    zoneFallback: bool
+    catalogVersion: int
+    currency: _Literal["usd"] | str
+    subtotalMinor: int
+    creditsMinor: int
+    totalMinor: int
+    ratingInputHash: str
+    raterVersion: int
+    evidence: _Dict[str, _Any]
+    note: str | None
+    ratedAt: int
+    approvedAt: int | None
+    issuedAt: int | None
+    settledAt: int | None
+    createdAt: int
+    lines: _List[PlatformBillingStatementsWriteOffResponseLinesItem]
+    invoice: _Dict[str, _Any] | None
+    payments: _List[PlatformBillingStatementsWriteOffResponsePaymentsItem]
+    creditApplications: _List[PlatformBillingStatementsWriteOffResponseCreditApplicationsItem]
+    actions: _List[PlatformBillingStatementsWriteOffResponseActionsItem]
+    invoiceRef: _Dict[str, _Any] | None
+    provider: PlatformBillingStatementsWriteOffResponseProvider
+    previousTotalMinor: int | None
+    allowedActions: _List[_Literal["approve", "rerate", "issue", "mark_invoiced", "mark_paid", "mark_failed", "write_off", "refund", "void", "reissue"] | str]
+
+class PlatformBillingStatementsWriteOffResponseActionsItem(_Model):
+    id: str
+    action: _Literal["approve", "rerate", "issue", "void", "reissue", "invoiced", "paid", "payment_failed", "written_off", "refunded", "remote_voided"] | str
+    fromStatus: str
+    toStatus: str
+    fromRevision: int
+    toRevision: int
+    totalMinor: int
+    amountMinor: int | None
+    reason: str | None
+    note: str | None
+    source: _Literal["admin", "webhook", "poll", "system"] | str
+    actor: _Dict[str, _Any] | None
+    createdAt: int
+
+class PlatformBillingStatementsWriteOffResponseCreditApplicationsItem(_Model):
+    creditId: str
+    amountMinor: int
+    state: _Literal["applied", "reversed"] | str
+
+class PlatformBillingStatementsWriteOffResponseLinesItem(_Model):
+    id: str
+    position: int
+    kind: _Literal["plan", "addon", "extra", "proration", "auto_up", "addon_included", "addon_mapped", "over_cap", "event_pass", "event_pass_extra", "credit", "credit_carry", "adjustment"] | str
+    timing: _Literal["advance", "arrears"] | str
+    planId: str | None
+    toPlanId: str | None
+    addonId: str | None
+    meter: str | None
+    sizeId: str | None
+    quantity: int | None
+    unitMinor: int | None
+    amountMinor: int
+    coversStartMs: int
+    coversEndMs: int
+    source: _Dict[str, _Any] | None
+
+class PlatformBillingStatementsWriteOffResponsePaymentsItem(_Model):
+    id: str
+    kind: _Literal["payment", "refund", "failure", "write_off"] | str
+    amountMinor: int
+    refundsPaymentId: str | None
+    occurredOn: str
+    occurredAt: int
+    reason: str | None
+    reference: str | None
+
+class PlatformBillingStatementsWriteOffResponseProvider(_Model):
     id: str
     capabilities: _Dict[str, bool]
 
@@ -24802,6 +25316,22 @@ PlatformBillingStatementsIssueResult = PlatformBillingStatementsIssueResponse
 
 PlatformBillingStatementsListResult = PlatformBillingStatementsListResponse
 
+PlatformBillingStatementsMarkFailedBody = PlatformBillingStatementsMarkFailedParams
+
+PlatformBillingStatementsMarkFailedResult = PlatformBillingStatementsMarkFailedResponse
+
+PlatformBillingStatementsMarkInvoicedBody = PlatformBillingStatementsMarkInvoicedParams
+
+PlatformBillingStatementsMarkInvoicedResult = PlatformBillingStatementsMarkInvoicedResponse
+
+PlatformBillingStatementsMarkPaidBody = PlatformBillingStatementsMarkPaidParams
+
+PlatformBillingStatementsMarkPaidResult = PlatformBillingStatementsMarkPaidResponse
+
+PlatformBillingStatementsRefundBody = PlatformBillingStatementsRefundParams
+
+PlatformBillingStatementsRefundResult = PlatformBillingStatementsRefundResponse
+
 PlatformBillingStatementsReissueBody = PlatformBillingStatementsReissueParams
 
 PlatformBillingStatementsReissueResult = PlatformBillingStatementsReissueResponse
@@ -24815,6 +25345,10 @@ PlatformBillingStatementsRetrieveResult = PlatformBillingStatementsRetrieveRespo
 PlatformBillingStatementsVoidBody = PlatformBillingStatementsVoidParams
 
 PlatformBillingStatementsVoidResult = PlatformBillingStatementsVoidResponse
+
+PlatformBillingStatementsWriteOffBody = PlatformBillingStatementsWriteOffParams
+
+PlatformBillingStatementsWriteOffResult = PlatformBillingStatementsWriteOffResponse
 
 PlatformCatalogCheckVersionResult = PlatformCatalogCheckVersionResponse
 

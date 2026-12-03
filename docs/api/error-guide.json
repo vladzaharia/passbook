@@ -929,6 +929,18 @@
     "fix": "Send a new externalId, or PATCH the existing pass.",
     "retryable": false
   },
+  "INVOICE_NOT_READY": {
+    "title": "Invoice not ready",
+    "when": "The invoice has not been prepared for manual collection yet.",
+    "fix": "Try again in a minute.",
+    "retryable": true
+  },
+  "INVOICE_NUMBER_TAKEN": {
+    "title": "Invoice number taken",
+    "when": "Another statement already uses that invoice number.",
+    "fix": "Send a different number.",
+    "retryable": false
+  },
   "LINKAGE_ALREADY_DECIDED": {
     "title": "Finding already decided",
     "when": "The linkage finding was already combined or dismissed.",
@@ -2039,6 +2051,12 @@
     "fix": "Try again shortly.",
     "retryable": true
   },
+  "PAYMENT_AMOUNT_MISMATCH": {
+    "title": "Amount differs from the total",
+    "when": "The payment amount is not the statement total.",
+    "fix": "Send the statement total as the amount.",
+    "retryable": false
+  },
   "PHOTO_PASS_INACTIVE": {
     "title": "Pass not active",
     "when": "A photo cannot be added to an inactive pass.",
@@ -2171,6 +2189,12 @@
     "fix": "List the prints and use an id from the list.",
     "retryable": false
   },
+  "PROVIDER_REMOTE_STATE": {
+    "title": "Collected by the provider",
+    "when": "The payment provider collects this invoice, so it is recorded there.",
+    "fix": "Record the change with the provider.",
+    "retryable": false
+  },
   "PUSH_KEY_NONE": {
     "title": "No push key",
     "when": "The identity team has no push key to remove.",
@@ -2193,6 +2217,12 @@
     "title": "Recipient is not the holder",
     "when": "The email is not the holder's address on the pass or bundle.",
     "fix": "Send to the holder's email, or change it with PATCH /api/v1/passes/{id}.",
+    "retryable": false
+  },
+  "REFUND_EXCEEDS_PAYMENT": {
+    "title": "Refund exceeds the payment",
+    "when": "The refund and earlier refunds are more than the payment.",
+    "fix": "Send an amount up to what is left to refund.",
     "retryable": false
   },
   "REPLAY_NOT_QUEUED": {
@@ -3058,6 +3088,12 @@
     "when": "The statement changed after the revision you sent, or has no billing account to issue to.",
     "fix": "Retrieve the statement, review it, and send its current revision.",
     "retryable": true
+  },
+  "STATEMENT_DATE_RANGE": {
+    "title": "Date out of range",
+    "when": "The date is outside what the statement allows.",
+    "fix": "Send a date inside the range in the message.",
+    "retryable": false
   },
   "STATEMENT_NOT_FOUND": {
     "title": "Statement not found",

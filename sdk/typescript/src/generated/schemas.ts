@@ -11450,6 +11450,426 @@ export type PlatformBillingStatementsListResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformBillingStatementsMarkFailedParams = {
+  revision: number;
+  reason: "declined" | "expired" | "insufficient" | "other";
+  failedOn: string;
+};
+
+export type PlatformBillingStatementsMarkFailedResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsMarkInvoicedParams = {
+  revision: number;
+  number: string;
+  dueDate: string;
+};
+
+export type PlatformBillingStatementsMarkInvoicedResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsMarkPaidParams = {
+  revision: number;
+  amountMinor: number;
+  paidOn: string;
+  reference?: string;
+};
+
+export type PlatformBillingStatementsMarkPaidResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsRefundParams = {
+  paymentId: string;
+  amountMinor: number;
+  refundedOn: string;
+  reason: "customer_request" | "service_issue" | "duplicate_payment" | "goodwill" | "other";
+  reference?: string;
+  note?: string;
+};
+
+export type PlatformBillingStatementsRefundResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
 export type PlatformBillingStatementsReissueParams = {
   revision: number;
   note?: string;
@@ -11761,6 +12181,110 @@ export type PlatformBillingStatementsVoidParams = {
 };
 
 export type PlatformBillingStatementsVoidResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsWriteOffParams = {
+  revision: number;
+  reason: "customer_gone" | "disputed" | "small_balance" | "goodwill" | "other";
+  note?: string;
+};
+
+export type PlatformBillingStatementsWriteOffResponse = {
   id: string;
   orgId: string;
   kind: "period" | "final" | "one_off" | "credit_note";

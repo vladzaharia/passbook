@@ -764,6 +764,42 @@ class PlatformBillingStatementsResource:
         """List statements across organizations, newest first `GET /api/v1/platform/billing/statements`"""
         return self._core.paginate("GET", "/api/v1/platform/billing/statements", query={"cursor": cursor, "limit": limit, "status": status, "kind": kind}, result=m.PlatformBillingStatementsListResult, cursor_param="cursor", **opts)
 
+    def mark_failed(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsMarkFailedBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsMarkFailedResult:
+        """Record a failed collection attempt (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/mark-failed`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/mark-failed", body=body, result=m.PlatformBillingStatementsMarkFailedResult, **opts)
+
+    def mark_invoiced(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsMarkInvoicedBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsMarkInvoicedResult:
+        """Record that the invoice was issued, with its number and due date (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/mark-invoiced`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/mark-invoiced", body=body, result=m.PlatformBillingStatementsMarkInvoicedResult, **opts)
+
+    def mark_paid(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsMarkPaidBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsMarkPaidResult:
+        """Record the payment of an issued statement (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/mark-paid`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/mark-paid", body=body, result=m.PlatformBillingStatementsMarkPaidResult, **opts)
+
+    def refund(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsRefundBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsRefundResult:
+        """Refund all or part of a payment (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/refund`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/refund", body=body, result=m.PlatformBillingStatementsRefundResult, **opts)
+
     def reissue(
         self,
         sid: str,
@@ -798,6 +834,15 @@ class PlatformBillingStatementsResource:
     ) -> m.PlatformBillingStatementsVoidResult:
         """Void a statement that is not paid (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/void`"""
         return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/void", body=body, result=m.PlatformBillingStatementsVoidResult, **opts)
+
+    def write_off(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsWriteOffBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsWriteOffResult:
+        """Write off an issued statement as uncollectible (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/write-off`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/write-off", body=body, result=m.PlatformBillingStatementsWriteOffResult, **opts)
 
 
 class PlatformBillingResource:
