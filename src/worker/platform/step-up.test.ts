@@ -411,6 +411,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start",
         "POST /api/v1/platform/orgs/:id/billing/overlay",
         "POST /api/v1/platform/orgs/:id/billing/plan",
+        "POST /api/v1/platform/orgs/:id/security-notice",
         "POST /api/v1/platform/wallet-credentials/:id/rotate-key",
         "POST /api/v1/platform/wallet-release/:provider/:mode/enable-ready",
         "POST /api/v1/scan-staff/:id/badge-pin/reset",
