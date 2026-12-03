@@ -15,7 +15,7 @@
       "operationId": "public.getHByToken",
       "op": "GET /h/{token}",
       "change": "new operation",
-      "note": "One-time kiosk handoff link; opens the pass page once."
+      "note": "Page for a kiosk handoff link; it consumes nothing."
     },
     {
       "key": "POST /api/v1/scan/kiosk/handoff/{id}/revoke new operation",
@@ -31,7 +31,7 @@
       "operationId": "public.postHByToken",
       "op": "POST /h/{token}",
       "change": "new operation",
-      "note": ""
+      "note": "Consumes a kiosk handoff link once and redirects to the pass page."
     }
   ]
 }
