@@ -114,6 +114,7 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
           count: run.length,
           pages: drawn.perTicket.reduce((a, b) => a + b, 0),
           perTicket: drawn.perTicket,
+          ...(drawn.fit ? { fit: drawn.fit } : {}),
         });
       }
     }
