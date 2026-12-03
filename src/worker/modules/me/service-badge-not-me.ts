@@ -32,8 +32,10 @@ export async function reportBadgePinNotMe(
     action: 'scan_staff.badge_pin_not_me',
     targetType: 'scan_staff',
     targetId: staffId,
-    detail: { badgeId: badge.badgeId },
+    detail: { badgeId: badge.badgeId, mode: badge.mode },
   });
+  // A Test badge is audited but never mails the real admins.
+  if (badge.mode !== 'live') return { ok: true };
   await mailBadgeNotice(ctx, {
     orgId: badge.orgId,
     mode: badge.mode,

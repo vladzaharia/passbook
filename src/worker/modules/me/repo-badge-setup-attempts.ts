@@ -4,7 +4,7 @@ import { PORTAL_PIN_MISSES_PER_USER, portalUserKey } from './repo-portal-pin-cou
 
 /**
  * Attempts at a first PIN set by setup code (onboarding design section 4). Each attempt takes one
- * count on the code (5 per code, the window is the code's issue time) and one on the user (6 an hour).
+ * count on the code (5 per code, the row is dated by the code's expiry) and one on the user (6 an hour).
  * Both move in one batch or neither does. A right code gives the code's count back; the user's never.
  */
 export const SETUP_CODE_MISSES_PER_CODE = 5;
@@ -19,6 +19,8 @@ export interface SetupAttempt {
   userId: string;
   /** When the code was issued (0 when the link has none). */
   issuedAt: number;
+  /** The code's expiry (0 when none). It dates the counter row, so the daily prune keeps it until the code is dead. */
+  expiresAt: number;
 }
 
 const userWindow = (now: number) => now - (now % HOUR);
@@ -35,17 +37,17 @@ export async function reserveSetupAttempt(
     sql: 'COALESCE((SELECT count FROM counters WHERE key = ? AND window_start = ?), 0) < ?',
     params: [key, w, cap] as SqlValue[],
   });
-  const c = under(codeKey, a.issuedAt, SETUP_CODE_MISSES_PER_CODE);
+  const c = under(codeKey, a.expiresAt, SETUP_CODE_MISSES_PER_CODE);
   const u = under(userKey, uw, PORTAL_PIN_MISSES_PER_USER);
   const results = await db.batch<{ count: number }>([
-    bumpIfStmt(db, codeKey, a.issuedAt, {
+    bumpIfStmt(db, codeKey, a.expiresAt, {
       sql: `${c.sql} AND ${u.sql}`,
       params: [...c.params, ...u.params],
     }),
     bumpIfStmt(db, userKey, uw, { sql: 'changes() = 1', params: [] }),
   ]);
   if (results.every((r) => r.results[0]?.count !== undefined)) return { reserved: true };
-  const codeSpent = (await read(db, codeKey, a.issuedAt)) >= SETUP_CODE_MISSES_PER_CODE;
+  const codeSpent = (await read(db, codeKey, a.expiresAt)) >= SETUP_CODE_MISSES_PER_CODE;
   const userSpent = (await read(db, userKey, uw)) >= PORTAL_PIN_MISSES_PER_USER;
   return { reserved: false, retryAfterMs: userSpent ? uw + HOUR - now : 0, codeSpent };
 }
@@ -57,10 +59,10 @@ export async function releaseSetupAttempt(db: D1Database, a: SetupAttempt): Prom
     bumpIfStmt(
       db,
       key,
-      a.issuedAt,
+      a.expiresAt,
       {
         sql: 'EXISTS (SELECT 1 FROM counters WHERE key = ? AND window_start = ? AND count > 0)',
-        params: [key, a.issuedAt],
+        params: [key, a.expiresAt],
       },
       -1,
     ),
