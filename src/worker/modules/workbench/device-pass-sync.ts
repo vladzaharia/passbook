@@ -41,9 +41,12 @@ const system = { actorType: 'system', actorId: null } as const;
 /**
  * Every 5 minutes: ends passes past their 24 hours (the phone is told, and then gets the voided copy), ends
  * those whose source pass was voided, removed or deleted, catches up any version the publish hook missed, and
- * purges rows 30 days after they ended, and seals phone push tokens still stored plain.
+ * purges rows 30 days after they ended. Phone push tokens still stored plain are sealed first, even while device
+ * passes are off.
  */
 export async function sweepDevicePasses(ctx: ServiceContext): Promise<void> {
+  const sealed = await sealLegacyDevicePassPush(ctx);
+  if (sealed > 0) ctx.log.info('device_pass.push_sealed', { count: sealed });
   if (!devicePassEnabled(ctx.env)) return;
   const db = ctx.env.DB;
   const now = ctx.clock.now();
@@ -74,7 +77,6 @@ export async function sweepDevicePasses(ctx: ServiceContext): Promise<void> {
     } else await syncDevicePasses(ctx, { id: stale.pass_id, mode: 'test', version: stale.version });
   }
   await purgeEnded(db, now - 30 * DAY, BATCH);
-  await sealLegacyDevicePassPush(ctx);
 }
 
 /** The minute cron: the sweep runs on every fifth minute. */
