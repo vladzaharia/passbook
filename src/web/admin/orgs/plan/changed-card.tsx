@@ -55,7 +55,10 @@ function Diff({
   return (
     <span className="flex flex-col items-end gap-0.5">
       {options.map((o) => (
-        <span key={o.line.id} className="flex items-center gap-2 text-sm">
+        <span
+          key={o.line.id}
+          className="flex flex-col items-end text-sm sm:flex-row sm:items-center sm:gap-2"
+        >
           <span className="text-fg-muted">{o.line.label}</span>
           <ValueChange from={o.from} to={o.to} dim={dim} />
         </span>
