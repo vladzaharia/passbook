@@ -43,7 +43,8 @@ describe('a layout is a plan fit', () => {
       fx.kit,
       {
         before: async (batch) => {
-          if (raced || !batch.some(({ sql }) => XX          raced = true;
+          if (raced || !batch.some(({ sql }) => sql.includes('UPDATE scanning_devices'))) return;
+          raced = true;
           await setPlan('starter');
         },
       },
