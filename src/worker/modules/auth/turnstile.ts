@@ -1,9 +1,14 @@
-import type { AppEnv } from '../../platform/env.ts';
+import { type AppEnv, envString } from '../../platform/env.ts';
 import type { Logger } from '../../platform/log.ts';
 
 const VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 /** Cloudflare's always-pass test secret answers with hostname example.com; deploy:check refuses it. */
 const TEST_SECRET = '1x0000000000000000000000000000000AA';
+
+/** The e2e mock's verify URL, honoured only with Cloudflare's test secret, so no real secret can be redirected. */
+function verifyUrl(env: object, secret: string): string {
+  return (secret === TEST_SECRET && envString(env, 'TURNSTILE_VERIFY_URL')) || VERIFY_URL;
+}
 
 /** Fail closed: any network, parse or protocol problem is a failed check, and is logged. */
 export async function verifyTurnstile(
@@ -21,7 +26,7 @@ export async function verifyTurnstile(
   const body = new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token });
   if (ip && ip !== 'unknown') body.set('remoteip', ip);
   try {
-    const res = await fetchImpl(VERIFY_URL, {
+    const res = await fetchImpl(verifyUrl(env, env.TURNSTILE_SECRET), {
       method: 'POST',
       body,
       signal: AbortSignal.timeout(5000),

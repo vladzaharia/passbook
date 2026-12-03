@@ -159,3 +159,45 @@ describe('verifyTurnstile action', () => {
     ).toBe(false);
   });
 });
+
+describe('verifyTurnstile verify URL', () => {
+  const TEST = '1x0000000000000000000000000000000AA';
+  const OVERRIDE = 'http://localhost:5174/turnstile/v0/siteverify';
+  const PROD = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
+  const urls: string[] = [];
+  const spy = (async (input: RequestInfo | URL) => {
+    urls.push(String(input));
+    return Response.json({ success: true, hostname: 'passbook.mobile', action: TURNSTILE_ACTION });
+  }) as unknown as typeof fetch;
+  afterEach(() => {
+    urls.length = 0;
+  });
+
+  it('posts to the override with the test secret', async () => {
+    const e = {
+      TURNSTILE_SECRET: TEST,
+      PUBLIC_BASE_URL: env.PUBLIC_BASE_URL,
+      TURNSTILE_VERIFY_URL: OVERRIDE,
+    };
+    expect(await verifyTurnstile(e, 't', null, log, spy, TURNSTILE_ACTION)).toBe(true);
+    expect(urls).toEqual([OVERRIDE]);
+  });
+
+  it('ignores the override for any other secret', async () => {
+    const e = { ...env, TURNSTILE_VERIFY_URL: OVERRIDE };
+    await verifyTurnstile(e, 't', null, log, spy, TURNSTILE_ACTION);
+    expect(urls).toEqual([PROD]);
+  });
+
+  it('uses the production URL without the override', async () => {
+    await verifyTurnstile(
+      { ...env, TURNSTILE_SECRET: TEST },
+      't',
+      null,
+      log,
+      spy,
+      TURNSTILE_ACTION,
+    );
+    expect(urls).toEqual([PROD]);
+  });
+});
