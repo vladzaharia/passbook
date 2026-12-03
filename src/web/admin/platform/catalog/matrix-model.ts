@@ -7,12 +7,14 @@ import {
 } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import {
+  isOptionKey,
   type OptionLine,
   type OptionRead,
   optionLines,
   optionText,
   readOption,
   sameRead,
+  sameValue,
 } from '@/shared/entitlement-options.ts';
 import { FEATURE_GROUPS, isOff } from '@/web/admin/orgs/features/values.ts';
 import { formatCell } from './cell-format.ts';
@@ -189,6 +191,7 @@ export function buildMatrix(input: {
   const plans = matrixPlans(input.draft);
   const byArea = new Map<string, MatrixRow[]>();
   for (const key of ENTITLEMENT_KEYS) {
+    const eq = isOptionKey(key) ? sameValue : same;
     const cells = plans.map((p): MatrixCell => {
       const stored = planValue(input.draft.planValues, p.id, key);
       const edit = input.edits?.[p.id]?.[key];
@@ -199,8 +202,8 @@ export function buildMatrix(input: {
         value,
         stored,
         base,
-        edited: input.base ? !same(value, base) : false,
-        pending: edit !== undefined && !same(value, stored),
+        edited: input.base ? !eq(value, base) : false,
+        pending: edit !== undefined && !eq(value, stored),
         text: formatCell(key, value),
         baseText: formatCell(key, base),
         storedText: formatCell(key, stored),

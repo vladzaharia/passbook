@@ -1,11 +1,11 @@
 // biome-ignore-all lint/a11y/useFocusableInteractive: ARIA grid; the roving button inside each cell is the tab stop
 // biome-ignore-all lint/a11y/useSemanticElements: CSS grid with sticky tracks needs div roles, not a table
 
-import { Check, CircleX, Infinity as InfinityIcon, Minus, TriangleAlert } from 'lucide-react';
+import { Check, CircleX, Infinity as InfinityIcon, Lock, Minus, TriangleAlert } from 'lucide-react';
 import { useRef } from 'react';
 import { lockText } from '@/shared/entitlement-options.ts';
 import { cn } from '@/web/lib/cn.ts';
-import { Popover, PopoverContent, PopoverTrigger } from '@/web/ui/index.ts';
+import { Popover, PopoverContent, PopoverTrigger, Tooltip } from '@/web/ui/index.ts';
 import { CellEditor, type EditorHandle } from './cell-editor.tsx';
 import type { CellIssue } from './draft-edits.ts';
 import type { MatrixCell, MatrixPlan, MatrixRow, SetValue } from './matrix-model.ts';
@@ -15,7 +15,11 @@ import { OptionEditor } from './option-editor.tsx';
 function Short({ row, cell }: { row: MatrixRow; cell: MatrixCell }) {
   const read = cell.option?.read;
   if (read?.state === 'limited')
-    return <span className="truncate font-medium text-fg-strong">{read.recipes.join(', ')}</span>;
+    return (
+      <span className="truncate font-medium text-fg-strong" title={read.recipes.join(', ')}>
+        {read.recipes.join(', ')}
+      </span>
+    );
   if (row.kind === 'flag' || read)
     return cell.off ? (
       <Minus aria-hidden className="size-4 text-fg-subtle" />
@@ -78,7 +82,8 @@ export function MatrixCellView(p: MatrixCellProps) {
   const error = issues.find((i) => i.severity === 'error');
   const warn = !error && issues.length > 0;
   const Editor = row.option ? OptionEditor : CellEditor;
-  const locked = cell.option?.read.locked !== undefined;
+  const lockReason = cell.option?.read.locked ? lockText(cell.option.read.locked) : undefined;
+  const locked = lockReason !== undefined;
   const inert = p.readOnly || locked;
   const body = (
     <button
@@ -115,13 +120,16 @@ export function MatrixCellView(p: MatrixCellProps) {
         </span>
       )}
       <Short row={row} cell={cell} />
+      {locked ? <Lock aria-hidden className="size-3.5 shrink-0 text-fg-subtle" /> : null}
       {error ? <CircleX aria-hidden className="ml-auto size-4 shrink-0 text-danger" /> : null}
       {warn ? <TriangleAlert aria-hidden className="ml-auto size-4 shrink-0 text-warning" /> : null}
     </button>
   );
   return (
     <div role="gridcell" className="min-w-0 border-b border-border">
-      {inert ? (
+      {lockReason ? (
+        <Tooltip content={lockReason.charAt(0).toUpperCase() + lockReason.slice(1)}>{body}</Tooltip>
+      ) : inert ? (
         body
       ) : (
         <Popover open={p.editing} onOpenChange={(o) => (o ? p.onOpen() : p.onClose())}>

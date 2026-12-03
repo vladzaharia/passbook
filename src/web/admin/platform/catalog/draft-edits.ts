@@ -2,6 +2,13 @@ import type { EntitlementValue } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_KEYS } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import {
+  isOptionKey,
+  type OptionLine,
+  readOption,
+  sameValue,
+  writeOption,
+} from '@/shared/entitlement-options.ts';
+import {
   type CellEdit,
   type CellEdits,
   isRemove,
@@ -22,6 +29,10 @@ export const NO_EDITS: CellEdits = {};
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
+/** Whether two values of a feature are the same; the order of a split feature's list does not count. */
+const sameFor = (key: string, a: EntitlementValue | undefined, b: EntitlementValue | undefined) =>
+  isOptionKey(key) ? sameValue(a, b) : same(a, b);
+
 /** Sets a cell. A value equal to `stored` (what the draft holds) is no edit and clears it. */
 export function setEdit(
   edits: CellEdits,
@@ -30,8 +41,23 @@ export function setEdit(
   value: SetValue,
   stored?: EntitlementValue | null,
 ): CellEdits {
-  if (stored !== undefined && same(value, stored)) return revertEdit(edits, plan, key);
+  if (stored !== undefined && sameFor(key, value, stored)) return revertEdit(edits, plan, key);
   return { ...edits, [plan]: { ...edits[plan], [key]: value } };
+}
+
+/**
+ * Puts one option line back to its stored state and leaves the other lines' edits on the key. The key's
+ * edit goes when the result equals the stored value.
+ */
+export function revertOption(
+  edits: CellEdits,
+  plan: string,
+  line: OptionLine,
+  cell: { value: EntitlementValue | undefined; stored: EntitlementValue | undefined },
+): CellEdits {
+  const was = readOption(line, cell.stored);
+  const next = writeOption(line, cell.value, was);
+  return setEdit(edits, plan, line.key, next, cell.stored);
 }
 
 /** Drops one cell's edit; a plan left with none disappears. */
@@ -124,7 +150,7 @@ export function reviewItems(matrix: Matrix): ReviewItem[] {
     a.rows.flatMap((r) =>
       r.cells.flatMap((c, i) => {
         const id = cellId(c.plan, r.key);
-        if (!(r.option ? !same(c.value, c.stored) : c.pending) || seen.has(id)) return [];
+        if (!(r.option ? !sameFor(r.key, c.value, c.stored) : c.pending) || seen.has(id)) return [];
         seen.add(id);
         return [
           {

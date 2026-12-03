@@ -1,5 +1,5 @@
 import { type FormEvent, type MutableRefObject, useEffect, useState } from 'react';
-import { canLimit, type OptionState, writeOption } from '@/shared/entitlement-options.ts';
+import { canLimit, type OptionState, sameRead, writeOption } from '@/shared/entitlement-options.ts';
 import { Button, FormField, Input, SegmentedControl } from '@/web/ui/index.ts';
 import type { EditorHandle } from './cell-editor.tsx';
 import type { CellIssue } from './draft-edits.ts';
@@ -58,6 +58,10 @@ export function OptionEditor({
     if (state === 'limited' && names.length === 0) {
       setError('Name at least one recipe.');
       return false;
+    }
+    if (read && sameRead(read, { state, recipes: state === 'limited' ? names : [] })) {
+      onCancel();
+      return true;
     }
     onCommit(writeOption(line, cell.value, { state, recipes: names }));
     return true;
