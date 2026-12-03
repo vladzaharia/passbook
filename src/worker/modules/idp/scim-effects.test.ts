@@ -1,41 +1,15 @@
 import { env } from 'cloudflare:workers';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { adminKey, keyState } from '../../../../test/helpers/admin-key.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { all, run } from '../../platform/db.ts';
 import type { Person } from './access-test-fixtures.ts';
 import { drainIdp } from './jobs.ts';
 import { SCIM_BREAKER_LIMIT } from './scim-effects.ts';
-import { captureConsole, type ScimApp, scim, scimRig } from './scim-test-fixtures.ts';
+import { mirror, off, ownerOff, pushed } from './scim-effects-test-fixtures.ts';
+import { captureConsole, scim, scimRig } from './scim-test-fixtures.ts';
 import { calls, liveSessions, quietPerson, session } from './sync-test-fixtures.ts';
 
 afterEach(() => vi.restoreAllMocks());
-
-/** A linked person with two Polaris ID sessions and an email-link one, whose account is in Polaris ID with a role. */
-async function pushed(s: ScimApp, active = true) {
-  const p = await quietPerson(s.r);
-  s.r.fake.addAccount(p.subject, { roles: ['console'] });
-  const live = [
-    await session(s.r, p.id, ['user', 'console']),
-    await session(s.r, p.id, ['user', 'developer']),
-  ];
-  const link = await session(s.r, p.id, ['user'], 'magic_link');
-  const made = await scim(s, 'POST', '/Users', { externalId: p.subject, active });
-  return { p, live, link, scimId: made.body.id as string };
-}
-
-/** The owner switches the account off in Polaris ID, then Polaris ID pushes it. */
-const ownerOff = (s: ScimApp, p: Person) => {
-  const a = s.r.fake.accounts.get(p.subject);
-  if (a) a.disabled = true;
-};
-const off = (s: ScimApp, scimId: string, p: Person) =>
-  scim(s, 'PUT', `/Users/${scimId}`, { externalId: p.subject, active: false });
-const mirror = (scimId: string) =>
-  first<{ revoke_pending: number; revoked_at: number | null }>(
-    env.DB,
-    'SELECT revoke_pending, revoked_at FROM idp_directory_users WHERE scim_id = ?',
-    [scimId],
-  );
 
 describe('SCIM effects: sessions', () => {
   it('ends the Polaris ID sessions once Polaris ID confirms the account is off, keeps the email link, and does it once', async () => {
@@ -213,56 +187,6 @@ describe('SCIM effects: a revocation owed is not lost', () => {
     await drainIdp(s.r.ctx);
     expect(await liveSessions(p.id)).toHaveLength(1);
     expect(await mirror(scimId)).toMatchObject({ revoke_pending: 0 });
-  });
-});
-
-describe('SCIM effects: the sweep does not stall on a row it cannot settle', () => {
-  it('backs a failing row off, so newer rows are settled, and tries it again later', async () => {
-    const s = await scimRig();
-    const failing = new Set<string>();
-    const lookup = s.r.fake.lookup.bind(s.r.fake);
-    s.r.fake.lookup = async (subject) => {
-      if (failing.has(subject)) throw new Error('IDP_UPSTREAM: down');
-      return lookup(subject);
-    };
-    const stuck: Person[] = [];
-    for (let i = 0; i < 20; i++) {
-      const a = await pushed(s);
-      failing.add(a.p.subject);
-      ownerOff(s, a.p);
-      await off(s, a.scimId, a.p);
-      stuck.push(a.p);
-    }
-    s.r.f.clock.advance(1_000);
-    const newer = await pushed(s);
-    ownerOff(s, newer.p);
-    s.r.fake.lookup = async () => {
-      throw new Error('IDP_UPSTREAM: down');
-    };
-    await off(s, newer.scimId, newer.p);
-    s.r.fake.lookup = async (subject) => {
-      if (failing.has(subject)) throw new Error('IDP_UPSTREAM: down');
-      return lookup(subject);
-    };
-    await drainIdp(s.r.ctx);
-    expect(await mirror(newer.scimId), 'first batch is the 20 older rows').toMatchObject({
-      revoke_pending: 1,
-    });
-    const row = await first<{ revoke_tries: number; revoke_next_at: number }>(
-      env.DB,
-      'SELECT revoke_tries, revoke_next_at FROM idp_directory_users WHERE subject = ?',
-      [stuck[0]?.subject ?? ''],
-    );
-    expect(row?.revoke_tries).toBe(1);
-    expect(row?.revoke_next_at).toBeGreaterThan(s.r.f.clock.now());
-    await drainIdp(s.r.ctx);
-    expect(await mirror(newer.scimId)).toMatchObject({ revoke_pending: 0 });
-    expect(await liveSessions(newer.p.id)).toEqual([newer.link]);
-    // Past the backoff the failing rows are tried again, and settle once Polaris ID answers.
-    failing.clear();
-    s.r.f.clock.advance(11 * 60_000);
-    await drainIdp(s.r.ctx);
-    expect(await liveSessions(stuck[0]?.id ?? '')).toHaveLength(1);
   });
 });
 

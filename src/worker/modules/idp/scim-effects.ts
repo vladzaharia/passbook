@@ -62,6 +62,8 @@ const REGISTRY = new Set([
  * sessions after a lookup goes on (nothing here writes to Polaris ID). `off`: not ready.
  */
 type Gate = 'live' | 'held' | 'off';
+/** What the drain, which has already read health once, passes the sweep: it never runs on `off`. */
+export type SweepGate = Exclude<Gate, 'off'>;
 /** `revoked`: sessions ended. `none`: nothing to end. `pending`: owed, recorded on the mirror row. */
 export type Outcome = 'revoked' | 'none' | 'pending';
 /** Inside, two more: `breaker` (open: a sweep stops) and `retry` (Polaris ID could not confirm: a sweep backs off). */
@@ -73,6 +75,7 @@ type Step = Outcome | 'breaker' | 'retry';
 async function gateOf(ctx: ServiceContext): Promise<Gate> {
   try {
     const health = await idpClient(ctx.env, ctx.log).health();
+    if (!health.ok && !health.frozen) return 'off';
     if (health.unsafe.length > 0) return 'off';
     return health.frozen || health.mode !== 'live' ? 'held' : 'live';
   } catch (error) {
@@ -113,7 +116,7 @@ interface Revoke {
 }
 
 /**
- * Ends one subject's Polaris ID sessions (email-link ones stay) when the gate is live, the subject has not been
+ * Ends one subject's Polaris ID sessions (email-link ones stay) unless the gate is off (unsafe or unreachable; a freeze or dry run still ends them after a lookup), the subject has not been
  * revoked this hour, the breaker is closed, and Polaris ID confirms the account is off, gone or out of the
  * client's groups. Anything that stops it for now is `pending`.
  */
@@ -199,10 +202,8 @@ const retryAfter = (tries: number): number => 600_000 * 2 ** Math.min(tries, 5);
  * whose user was switched back on has no flag; one that Polaris ID no longer confirms is settled without ending
  * anything.
  */
-export async function sweepRevocations(ctx: ServiceContext): Promise<void> {
+export async function sweepRevocations(ctx: ServiceContext, gate: SweepGate): Promise<void> {
   const db = ctx.env.DB;
-  const gate = await gateOf(ctx);
-  if (gate === 'off') return;
   for (const row of await pendingRevocations(db, ctx.clock.now(), SWEEP_BATCH)) {
     const step = await revoke(ctx, gate, {
       subject: row.subject,

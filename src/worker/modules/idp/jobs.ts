@@ -37,8 +37,8 @@ export type GateResult =
  * One health read per run. Polaris ID unreachable, frozen or unsafe ends the run before any change is
  * attempted; marks stay due. `dry` is Polaris ID's mode.
  *
- * A dry run records drift rows and nothing else: no observed state, error codes, hold, session change, sandbox
- * close, sponsorship settle, claim sweep or reconcile mark. Its marks stay, due again after `DRY_DEFER_MS`.
+ * A dry run records drift rows and nothing else: no observed state, error codes, hold, sandbox
+ * close, sponsorship settle, claim sweep or reconcile mark. PassBook sessions still end after a lookup. Its marks stay, due again after `DRY_DEFER_MS`.
  */
 export async function openGate(ctx: ServiceContext, rpc: IdpRpc, job: string): Promise<GateResult> {
   try {
@@ -108,7 +108,7 @@ async function sweepClaims(
 }
 
 /**
- * Minute hook `idp.drain`: first the SCIM revocations owed (live only), then up to 20 due subjects, oldest due first, one `apply` each at most. A breaker, a
+ * Minute hook `idp.drain`: first the SCIM revocations owed (not while unsafe or unreachable; a freeze or dry run still revokes after a lookup), then up to 20 due subjects, oldest due first, one `apply` each at most. A breaker, a
  * freeze or a spent budget stops the run; a failed subject backs off (1 m, 5 m, 30 m, 6 h); a mark that
  * arrived meanwhile stays due. With nothing due, or no binding, it costs a query or two and no call. It never
  * overlaps another sync run (the `idp-sync` lease).
@@ -138,11 +138,11 @@ export async function drainIdp(
     // A frozen or dry binding stops writes toward Polaris ID, not PassBook-side revocations after a lookup.
     if (!gate.ok && gate.why !== 'frozen') return;
     if (!gate.ok || gate.dry) {
-      await sweepRevocations(counted);
+      await sweepRevocations(counted, 'held');
       if (!gate.ok) return;
     } else {
       await sweepClaims(db, claims, ctx.clock.now());
-      await sweepRevocations(counted);
+      await sweepRevocations(counted, 'live');
       await sweepSetups(counted, rpc, swept);
     }
     const due = await dueDirty(db, ctx.clock.now(), DRAIN_BATCH);
