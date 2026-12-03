@@ -8411,6 +8411,10 @@
     "KIOSK_TOO_MANY_LOOKUPS",
     "SCANNER_UNAUTHENTICATED"
   ],
+  "scan get /kiosk/live": [
+    "KIOSK_ONLY",
+    "SCANNER_UNAUTHENTICATED"
+  ],
   "scan get /passes/{passId}/assets/member.png": [
     "ASSET_NOT_FOUND",
     "DEVICE_REQUIRED",
@@ -9066,6 +9070,11 @@
     "VALIDATION",
     "VERSION_CONFLICT",
     "WALLET_PROJECTION_UNSUPPORTED"
+  ],
+  "scan post /kiosk/handoff/{id}/revoke": [
+    "HANDOFF_NOT_FOUND",
+    "KIOSK_ONLY",
+    "SCANNER_UNAUTHENTICATED"
   ],
   "scan post /kiosk/heartbeat": [
     "KIOSK_ONLY",

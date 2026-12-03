@@ -2220,6 +2220,12 @@ GET /api/v1/scan/kiosk/config
 POST /api/v1/scan/kiosk/heartbeat
 POST /api/v1/scan/kiosk/heartbeat
 POST /api/v1/scan/kiosk/heartbeat
+ALL /api/v1/scan/kiosk/handoff/:id/revoke
+ALL /api/v1/scan/kiosk/live
+POST /api/v1/scan/kiosk/handoff/:id/revoke
+POST /api/v1/scan/kiosk/handoff/:id/revoke
+GET /api/v1/scan/kiosk/live
+GET /api/v1/scan/kiosk/live
 ALL /api/v1/scan
 POST /api/v1/scan
 POST /api/v1/scan
@@ -2947,6 +2953,11 @@ POST /j/:token
 POST /j/:token
 GET /j/:token/card/:name
 GET /j/:token/card/:name
+ALL /h/*
+ALL /h/:token
+ALL /h/:token
+GET /h/:token
+GET /h/:token
 ALL /a/*
 GET /a
 ALL /api/v1/public/print-claims/*

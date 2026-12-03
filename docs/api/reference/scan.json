@@ -6199,5 +6199,16 @@
         "expiresAt": 1798790399999
       }
     }
+  },
+  "scan.getScanKioskLive": {
+    "response": {
+      "cursor": "c1.4812",
+      "events": [
+        {
+          "kind": "handoff_opened",
+          "id": "0193a1b2-7c00-7000-8000-0000000000e1"
+        }
+      ]
+    }
   }
 }

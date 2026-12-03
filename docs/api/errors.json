@@ -2693,6 +2693,15 @@
       ]
     },
     {
+      "code": "HANDOFF_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "HELP_NOT_FOUND",
       "statuses": [
         404

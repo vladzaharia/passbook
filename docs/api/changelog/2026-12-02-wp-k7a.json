@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/kiosk/live new operation",
+      "class": "additive",
+      "operationId": "scan.getScanKioskLive",
+      "op": "GET /api/v1/scan/kiosk/live",
+      "change": "new operation",
+      "note": "Kiosk live poll: what changed for the kiosk since a cursor."
+    },
+    {
+      "key": "GET /h/{token} new operation",
+      "class": "additive",
+      "operationId": "public.getHByToken",
+      "op": "GET /h/{token}",
+      "change": "new operation",
+      "note": "One-time kiosk handoff link; opens the pass page once."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/handoff/{id}/revoke new operation",
+      "class": "additive",
+      "operationId": "scan.postScanKioskHandoffByIdRevoke",
+      "op": "POST /api/v1/scan/kiosk/handoff/{id}/revoke",
+      "change": "new operation",
+      "note": "A kiosk revokes its own handoff link."
+    }
+  ]
+}
