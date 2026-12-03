@@ -25086,6 +25086,10 @@ type TerminalActParamsApproval2 struct {
 }
 
 type TerminalActParamsApproval3 struct {
+	OverrideID string `json:"overrideId"`
+}
+
+type TerminalActParamsApproval4 struct {
 	ApproveAs string `json:"approveAs"`
 }
 
@@ -25213,6 +25217,10 @@ type TerminalScansUndoParamsApproval2 struct {
 }
 
 type TerminalScansUndoParamsApproval3 struct {
+	OverrideID string `json:"overrideId"`
+}
+
+type TerminalScansUndoParamsApproval4 struct {
 	ApproveAs string `json:"approveAs"`
 }
 

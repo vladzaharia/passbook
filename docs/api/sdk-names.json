@@ -1013,6 +1013,18 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMeApprovals": {
+    "resource": "me.approvals",
+    "method": "list",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.getMeApprovalsById": {
+    "resource": "me.approvals",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.getMeEmails": {
     "resource": "me.emails",
     "method": "list",
@@ -1060,6 +1072,12 @@
     "method": "list",
     "sdk": false,
     "reason": "Signed-in people only; API keys are refused."
+  },
+  "me.postMeApprovalsByIdNotMe": {
+    "resource": "me.approvals",
+    "method": "revoke",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
   "me.postMeEmails": {
     "resource": "me.emails",
@@ -2494,6 +2512,18 @@
   "scan.postScanDevicesByIdSignOut": {
     "resource": "terminal.devices",
     "method": "signOut",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanApprovalsOverride": {
+    "resource": "terminal.overrides",
+    "method": "openOverride",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanApprovalsOverrideById": {
+    "resource": "terminal.overrides",
+    "method": "confirmOverride",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },

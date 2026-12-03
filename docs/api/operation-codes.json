@@ -3988,6 +3988,13 @@
     "UNAUTHENTICATED"
   ],
   "me get /": [],
+  "me get /approvals": [
+    "UNAUTHENTICATED"
+  ],
+  "me get /approvals/{id}": [
+    "APPROVAL_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
   "me get /emails": [
     "UNAUTHENTICATED"
   ],
@@ -4053,6 +4060,10 @@
     "UNAUTHENTICATED"
   ],
   "me get /sessions": [
+    "UNAUTHENTICATED"
+  ],
+  "me post /approvals/{id}/not-me": [
+    "APPROVAL_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
   "me post /emails": [
@@ -9039,6 +9050,43 @@
     "VERSION_CONFLICT",
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
+  "scan post /approvals/override": [
+    "ACTOR_CHANGED",
+    "ASSET_SLOT",
+    "BADGE_NOT_ACCEPTED",
+    "IDENTITY_BRAND_MISMATCH",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "INVALID_API_KEY",
+    "KIOSK_NOT_ALLOWED",
+    "ORG_NOT_FOUND",
+    "SCANNER_REPAIR",
+    "SCANNER_UNAUTHENTICATED",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_PASS_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_TOO_MANY_MISSES",
+    "TEMPLATE_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "VALIDATION"
+  ],
+  "scan post /approvals/override/{id}": [
+    "BADGE_CHALLENGE_INVALID",
+    "BADGE_NOT_ACCEPTED",
+    "KIOSK_NOT_ALLOWED",
+    "ORG_NOT_FOUND",
+    "OVERRIDE_FACTOR",
+    "OVERRIDE_LIMIT",
+    "PIN_INVALID",
+    "PIN_LOCKED",
+    "SCANNER_UNAUTHENTICATED",
+    "TAG_CHECK_FAILED",
+    "TAG_SUN_RATE_LIMITED",
+    "TAG_UID_RANDOM",
+    "TAG_UNREADABLE"
+  ],
   "scan post /batch": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
@@ -9196,12 +9244,14 @@
   ],
   "scan post /help/{id}/resolve": [
     "ACTOR_CHANGED",
+    "APPROVAL_LEVEL",
     "AUTHORITY_DENIED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "LINEAGE_CHANGED",
     "NOT_FOUND",
     "ORG_ACCESS_CHANGED",
+    "ORG_NOT_FOUND",
     "PIN_INVALID",
     "RATE_LIMITED",
     "RETENTION_CHANGED",
@@ -10726,6 +10776,7 @@
     "BADGE_LIMIT",
     "BADGE_LINK_LOST",
     "BADGE_PASS_AMBIGUOUS",
+    "BADGE_PASS_DISOWNED",
     "BADGE_PASS_LINKED",
     "BADGE_TAGS_CHANGED",
     "CONSOLE_ACCESS_REQUIRED",

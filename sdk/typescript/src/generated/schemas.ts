@@ -21279,6 +21279,8 @@ export type TerminalActParams = {
   } | {
     requestId: string;
   } | {
+    overrideId: string;
+  } | {
     approveAs: string;
   };
 };
@@ -21339,6 +21341,8 @@ export type TerminalScansUndoParams = {
     pin: string;
   } | {
     requestId: string;
+  } | {
+    overrideId: string;
   } | {
     approveAs: string;
   };

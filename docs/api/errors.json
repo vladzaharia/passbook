@@ -626,6 +626,24 @@
       ]
     },
     {
+      "code": "APPROVAL_LEVEL",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "APPROVAL_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "APPROVE_AS_NOT_ALLOWED",
       "statuses": [
         403
@@ -935,10 +953,6 @@
         403,
         409
       ],
-      "primary": [
-        403,
-        409
-      ],
       "modules": [
         "scan"
       ]
@@ -954,6 +968,15 @@
     },
     {
       "code": "BADGE_PASS_AMBIGUOUS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_PASS_DISOWNED",
       "statuses": [
         409
       ],
@@ -5496,6 +5519,24 @@
       ],
       "modules": [
         "billing"
+      ]
+    },
+    {
+      "code": "OVERRIDE_FACTOR",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "OVERRIDE_LIMIT",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
