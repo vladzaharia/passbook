@@ -59,7 +59,8 @@ export function BlueprintTile({
         'bp-tile wl-colors hover:border-border-strong has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus',
       )}
     >
-      <div ref={stage} className="bp-stage">
+      {/* The name link's ::after covers the tile; the stage is isolated, so it must sit above that cover (z-10) and let clicks through (pointer-events-none) except on the choice. */}
+      <div ref={stage} className="bp-stage z-10 pointer-events-none">
         {/* Decorative: inert keeps the pass's own links out of the tab order and the a11y tree. */}
         <div
           inert
@@ -79,7 +80,7 @@ export function BlueprintTile({
           )}
         </div>
         {choices ? (
-          <div className="absolute inset-x-2 bottom-2 z-10 flex justify-center">
+          <div className="pointer-events-auto absolute inset-x-2 bottom-2 z-10 flex justify-center">
             <SegmentedControl
               block
               label={`${entry.variants[0]?.blueprint.name} for`}
