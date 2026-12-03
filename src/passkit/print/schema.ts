@@ -34,6 +34,12 @@ export const Frame = z.strictObject({
     .optional(),
   /** The design's own block list per region, drawn until the org saves one (03 3.7). */
   baseline: z.partialRecord(BlockRegionName, z.array(Block).max(8)).optional(),
+  /**
+   * A baseline part this frame takes its blocks from; `drop` removes some by id. `baseline` then
+   * overrides by block id and appends new ones. Resolved at gen time (`baseline-parts.ts`): the
+   * runtime never sees this key.
+   */
+  baselineFrom: z.strictObject({ part: Id, drop: z.array(Id).max(16).optional() }).optional(),
 });
 export type Frame = z.infer<typeof Frame>;
 
@@ -152,3 +158,10 @@ export const PrintPartSchema = z.strictObject({
   slots: z.array(Slot).min(1),
 });
 export type PrintPart = z.output<typeof PrintPartSchema>;
+
+/** A family's default block lists, one per region (03 3.7): `parts/baseline-<family>.json`. */
+export const BaselinePartSchema = z.strictObject({
+  id: Id,
+  regions: z.partialRecord(BlockRegionName, z.array(Block).min(1).max(8)),
+});
+export type BaselinePart = z.output<typeof BaselinePartSchema>;

@@ -94,3 +94,46 @@ describe('gen-print-designs', () => {
     expect(run).toThrow(/PRINT_CODE_COUNT/);
   });
 });
+
+describe('baseline parts in the generator', () => {
+  const root = (dir: string, ...p: string[]) => join(dir, 'src/passkit/print/fixtures', ...p);
+
+  it('expands baselineFrom so the registry holds plain block lists', () => {
+    const dir = scratch();
+    const file = root(dir, 'designs/fixture-regions/design.json');
+    const d = JSON.parse(readFileSync(file, 'utf8'));
+    const front = d.formats['card-landscape'].front;
+    const inline = front.baseline;
+    front.baseline = undefined;
+    front.baselineFrom = { part: 'baseline-fixture' };
+    writeFileSync(file, JSON.stringify(d));
+    const out = collectPrintDesigns(FIXTURE_ROOTS, dir);
+    const got = out.designs.find((x) => x.id === 'fixture-regions')?.formats['card-landscape']
+      ?.front;
+    expect(got?.baseline).toEqual(inline);
+    expect(got?.baselineFrom).toBeUndefined();
+    expect(out.parts.map((p) => p.id)).not.toContain('baseline-fixture');
+  });
+
+  it('fails on an invalid part and on an unknown part', () => {
+    const dir = scratch();
+    writeFileSync(
+      root(dir, 'parts/baseline-fixture.json'),
+      JSON.stringify({
+        id: 'baseline-fixture',
+        regions: {
+          cutout: [{ id: 'c', kind: 'code', link: 'org-site' }],
+          lead: [{ id: 'a', kind: 'note', text: '{{now}}' }],
+        },
+      }),
+    );
+    const file = root(dir, 'designs/fixture-regions/design.json');
+    const d = JSON.parse(readFileSync(file, 'utf8'));
+    d.formats['card-landscape'].front.baselineFrom = { part: 'baseline-nope' };
+    writeFileSync(file, JSON.stringify(d));
+    const run = () => collectPrintDesigns(FIXTURE_ROOTS, dir);
+    expect(run).toThrow(/cutout does not allow/);
+    expect(run).toThrow(/not available on paper/);
+    expect(run).toThrow(/unknown baseline part baseline-nope/);
+  });
+});

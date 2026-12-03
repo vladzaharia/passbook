@@ -51,9 +51,11 @@ function mergeFrame(
       ([r]) => child.baseline?.[r as keyof typeof child.baseline] || !redeclared.has(r),
     ),
   );
+  const baselineFrom = child.baselineFrom ?? base?.baselineFrom;
   return {
     slots,
     ...(parts ? { parts } : {}),
+    ...(baselineFrom ? { baselineFrom } : {}),
     ...(punch === undefined ? {} : { punch }),
     ...(Object.keys(regions).length > 0 ? { regions } : {}),
     ...(Object.keys(baseline).length > 0 ? { baseline } : {}),
