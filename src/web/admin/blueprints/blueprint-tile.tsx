@@ -12,6 +12,7 @@ import { BlueprintGlyph } from './identity.tsx';
 
 /** The most variants the segmented control carries; more go in a select. */
 export const MAX_SEGMENTS = 4;
+const NARROW_PX = 224;
 
 /**
  * A blueprint: its pass on a drafting grid with a glow in its own colour, the glyph, the name, a
@@ -33,6 +34,7 @@ export function BlueprintTile({
   onUse: (blueprint: Entry['variants'][number]['blueprint']) => void;
 }) {
   const [pick, setPick] = useState(0);
+  const [narrow, setNarrow] = useState(false);
   const b = (entry.variants[pick] ?? entry.variants[0])?.blueprint;
   const stage = useRef<HTMLDivElement>(null);
   const preview = useBlueprintPreview(b?.id ?? '');
@@ -50,11 +52,23 @@ export function BlueprintTile({
     if (first.current) first.current = false;
     else play();
   }, [pick]);
+  const tile = useRef<HTMLLIElement>(null);
+  // Three segments do not fit a phone-width tile: the select takes over below NARROW_PX.
+  useEffect(() => {
+    const el = tile.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) =>
+      setNarrow((e?.contentRect.width ?? 0) < NARROW_PX && (e?.contentRect.width ?? 0) > 0),
+    );
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   if (!b) return null;
   const choices = entry.variants.length > 1;
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: the click only replays the tile's motion; the link and buttons are the keyboard controls.
     <li
+      ref={tile}
       style={{ '--i': index, ...blueprintVars(preview.data?.passJson) } as CSSProperties}
       onClick={play}
       className={cn(
@@ -85,9 +99,9 @@ export function BlueprintTile({
         </div>
         {choices ? (
           <div className="pointer-events-auto absolute inset-x-2 bottom-2 z-10 flex justify-center">
-            {entry.variants.length > MAX_SEGMENTS ? (
+            {entry.variants.length > MAX_SEGMENTS || (narrow && entry.variants.length > 2) ? (
               <Select
-                className="w-full"
+                className="w-full max-sm:h-11 [@media(pointer:coarse)]:h-11"
                 aria-label={`${entry.title} variant`}
                 value={String(pick)}
                 onValueChange={(v) => setPick(Number(v))}
@@ -121,6 +135,12 @@ export function BlueprintTile({
           >
             {entry.title}
           </Link>
+          {choices ? (
+            <>
+              <p className="truncate text-xs text-fg-muted">{b.name}</p>
+              <p className="line-clamp-1 min-h-4 text-xs text-fg-subtle">{b.description}</p>
+            </>
+          ) : null}
         </div>
         <Button
           size="sm"

@@ -185,6 +185,28 @@ describe('gallery groups and search', () => {
     expect(screen.queryByRole('button', { name: 'Use Access card' })).toBeNull();
   });
 
+  it('reaches the choice and the tile separately, shows the chosen blueprint and opens it on Enter', async () => {
+    const user = userEvent.setup();
+    const { router } = await renderApp('/admin/blueprints', {
+      session: 'admin',
+      ...access,
+      handlers: catalog([...CATALOG, staff()]),
+    });
+    const choice = await screen.findByRole('radiogroup', { name: 'Access variant' });
+    const tile = choice.closest('li') as HTMLElement;
+    expect(within(tile).getByText('Access card')).toBeInTheDocument();
+    await user.click(within(choice).getByRole('radio', { name: 'Staff' }));
+    expect(within(tile).getByText('Staff badge')).toBeInTheDocument();
+    within(choice).getByRole('radio', { name: 'Staff' }).focus();
+    await user.tab();
+    const link = within(tile).getByRole('link', { name: 'Access, Staff badge' });
+    expect(link).toHaveFocus();
+    await user.keyboard('{Enter}');
+    await waitFor(() =>
+      expect(router.state.location.pathname).toContain('baked%3Astarter-staff-badge'),
+    );
+  });
+
   it('shows a blueprint without a family alone', async () => {
     await renderApp('/admin/blueprints', {
       session: 'admin',
