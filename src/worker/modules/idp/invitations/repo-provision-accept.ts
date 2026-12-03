@@ -87,44 +87,71 @@ function openSql(a: PlatformAccept) {
   };
 }
 
-function newOrgStatements(
-  ctx: ServiceContext,
-  a: PlatformAccept,
-  open: ReturnType<typeof openSql>,
-) {
+/** The column order `addOrgEntitlements` writes per table; the sink binds by position, so a drift must stop here. */
+export const ENTITLEMENT_COLUMNS: Record<string, readonly string[]> = {
+  org_entitlements: ['org_id', 'preset', 'updated_at'],
+  billing_accounts: ['org_id', 'payer_org_id', 'billable', 'created_at', 'updated_at'],
+  billing_subscriptions: [
+    'id',
+    'org_id',
+    'catalog_version',
+    'plan_id',
+    'interval',
+    'status',
+    'starts_at',
+    'change_kind',
+  ],
+};
+
+/** A programming-error invariant: values bind by position, so any other table or column order throws. */
+export function assertEntitlementColumns(table: string, columns: readonly string[]): void {
+  const pinned = ENTITLEMENT_COLUMNS[table];
+  if (!pinned || pinned.join() !== columns.join())
+    throw new Error(`addOrgEntitlements changed its ${table} columns: ${columns.join()}`);
+}
+
+/** The org insert alone: it goes first, as the gate update must name it. */
+function newOrgInsert(ctx: ServiceContext, a: PlatformAccept, open: ReturnType<typeof openSql>) {
+  const o = a.org;
+  if (o?.mode !== 'new') return [];
+  return [
+    stmt(
+      ctx.env.DB,
+      `INSERT INTO orgs (id, slug, name, status, default_identity_id, branding, created_at, updated_at)
+       SELECT ?, ?, ?, 'active', NULL, '{}', ?, ? WHERE (${open.sql})`,
+      [o.orgId, o.slug, o.name, a.now, a.now, ...open.params],
+    ),
+  ];
+}
+
+/** The rows every org insert writes (`addOrgEntitlements`), each fenced on the gate mark and on the org made here. */
+function newOrgRows(ctx: ServiceContext, a: PlatformAccept, gate: string, gateParams: SqlValue[]) {
   const db = ctx.env.DB;
   const o = a.org;
   if (o?.mode !== 'new') return [];
-  const made = 'EXISTS (SELECT 1 FROM orgs WHERE id = ? AND created_at = ?)';
-  const madeParams = [o.orgId, a.now];
-  // The rows every org insert writes (`addOrgEntitlements`), each fenced on the org having been made here.
+  const fence = `${gate} AND EXISTS (SELECT 1 FROM orgs WHERE id = ? AND created_at = ?)`;
+  const fenceParams = [...gateParams, o.orgId, a.now];
   const rowSql: Record<string, string> = {
-    org_entitlements: `INSERT INTO org_entitlements (org_id, preset, updated_at) SELECT ?, ?, ? WHERE ${made}`,
+    org_entitlements: `INSERT INTO org_entitlements (org_id, preset, updated_at) SELECT ?, ?, ? WHERE ${fence}`,
     billing_accounts: `INSERT INTO billing_accounts (org_id, payer_org_id, billable, created_at, updated_at)
-       SELECT ?, ?, ?, ?, ? WHERE ${made}`,
+       SELECT ?, ?, ?, ?, ? WHERE ${fence}`,
     billing_subscriptions: `INSERT INTO billing_subscriptions (id, org_id, catalog_version, plan_id, interval, status, starts_at, change_kind)
-       SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE ${made}`,
+       SELECT ?, ?, ?, ?, ?, ?, ?, ? WHERE ${fence}`,
   };
-  const entitlements: D1PreparedStatement[] = [];
+  const rows: D1PreparedStatement[] = [];
   addOrgEntitlements(
     {
-      insertSelect: (table, _columns, values) =>
-        entitlements.push(stmt(db, rowSql[table] ?? '', [...values, ...madeParams])),
+      insertSelect: (table, columns, values) => {
+        assertEntitlementColumns(table, columns);
+        rows.push(stmt(db, rowSql[table] ?? '', [...values, ...fenceParams]));
+      },
     },
     ctx.ids,
     o.orgId,
     o.preset as EntitlementPreset,
     a.now,
   );
-  return [
-    stmt(
-      db,
-      `INSERT INTO orgs (id, slug, name, status, default_identity_id, branding, created_at, updated_at)
-       SELECT ?, ?, ?, 'active', NULL, '{}', ?, ? WHERE (${open.sql})`,
-      [o.orgId, o.slug, o.name, a.now, a.now, ...open.params],
-    ),
-    ...entitlements,
-  ];
+  return rows;
 }
 
 /**
@@ -161,13 +188,14 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
     });
   const provision = a.support || o !== null;
   const statements = [
-    ...newOrgStatements(ctx, a, open),
+    ...newOrgInsert(ctx, a, open),
     stmt(
       db,
       `UPDATE platform_invitations SET accepted_at = ?, accepted_subject = ?, accepted_org_id = ?
        WHERE id = ? AND (${open.sql})`,
       [a.now, a.subject, o?.orgId ?? null, a.id, ...open.params],
     ),
+    ...newOrgRows(ctx, a, gate, gateParams),
     ...a.groups.map((key, i) =>
       stmt(
         db,

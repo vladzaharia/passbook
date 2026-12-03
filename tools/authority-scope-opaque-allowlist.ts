@@ -8,7 +8,7 @@ import type { OpaqueEntry } from './authority-scope-opaque.ts';
 export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
   'src/worker/modules/idp/invitations/repo-provision-accept.ts': {
     reason:
-      'openSql in the same file: the invitation open, its key live (repo-api-key-sql.ts), its creator still an active platform admin, the signed-in user holding the address, and the paired org invitation unexpired and its org still joinable (platformCreatorLive, repo-key-creator.ts); parenthesized, binds only values',
+      'openSql in the same file: the invitation open (not accepted or revoked, inside its claim window: expiry plus 24 h, as the platform accept), its key live (repo-api-key-sql.ts), its creator still an active platform admin, the signed-in user holding the address, and the paired org invitation unexpired and its org still joinable (platformCreatorLive, repo-key-creator.ts); parenthesized, binds only values',
     exprs: ['open.sql'],
     via: [
       'src/worker/platform/repo-api-key-sql.ts',
@@ -19,7 +19,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/platform/authority-entitled.ts',
       'src/worker/platform/repo-entitlements.ts',
     ],
-    hash: '28b9699983f1',
+    hash: '014eaacc609d',
   },
   'src/worker/modules/scan/repo-scans.ts': {
     reason:

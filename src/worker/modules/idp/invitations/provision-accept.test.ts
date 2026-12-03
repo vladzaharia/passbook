@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../../test/helpers/denial.ts';
-import { makeOrg } from '../../../../../test/helpers/index.ts';
+import { makeOrg, makeSession } from '../../../../../test/helpers/index.ts';
 import { run } from '../../../platform/db.ts';
+import { addOrgEntitlements } from '../../../platform/entitlements.ts';
 import { createServiceContext } from '../../../platform/service-context.ts';
 import { f } from '../../api-keys/test-kit.ts';
 import { offboardPlan } from '../offboard-plan.ts';
@@ -15,6 +16,7 @@ import {
   teardown,
 } from './invitations-test-fixtures.ts';
 import { admin } from './platform-test-fixtures.ts';
+import { assertEntitlementColumns, ENTITLEMENT_COLUMNS } from './repo-provision-accept.ts';
 
 let r: Rig;
 beforeEach(async () => {
@@ -119,7 +121,11 @@ describe('provision accept, existing org', () => {
   it('the address PassBook verified must match, whatever the IdP sign-up says', async () => {
     const inv = await existing();
     const p = await signedIn(inv.secret, 'other@agency.test', 'ada@agency.test');
-    expect((await accept(inv.secret, p.session.headers)).status).toBeGreaterThanOrEqual(400);
+    await expectProblem(
+      await accept(inv.secret, p.session.headers),
+      403,
+      'INVITATION_EMAIL_MISMATCH',
+    );
     expect(await written(inv.id, p.user.id)).toEqual(NOTHING);
   });
 
@@ -138,8 +144,8 @@ describe('provision accept, existing org', () => {
   it('accept after the claim window grants nothing', async () => {
     const inv = await existing();
     const p = await signedIn(inv.secret);
-    r.h.clock.advance(60 * 86_400_000);
-    expect((await accept(inv.secret, p.session.headers)).status).toBeGreaterThanOrEqual(400);
+    r.h.clock.advance(8 * 86_400_000 + 1000);
+    await expectProblem(await accept(inv.secret, p.session.headers), 400, 'INVITATION_INVALID');
     expect(await written(inv.id, p.user.id)).toEqual(NOTHING);
   });
 
@@ -147,7 +153,7 @@ describe('provision accept, existing org', () => {
     const inv = await existing();
     const p = await signedIn(inv.secret);
     await run(r.h.env.DB, `UPDATE users SET last_roles = '["user"]' WHERE id = ?`, [inv.who.id]);
-    expect((await accept(inv.secret, p.session.headers)).status).toBeGreaterThanOrEqual(400);
+    await expectProblem(await accept(inv.secret, p.session.headers), 400, 'INVITATION_INVALID');
     expect(await written(inv.id, p.user.id)).toEqual(NOTHING);
   });
 
@@ -159,7 +165,11 @@ describe('provision accept, existing org', () => {
       'UPDATE org_invitations SET revoked_at = ? WHERE id = (SELECT org_invitation_id FROM platform_invitations WHERE id = ?)',
       [r.h.clock.now(), inv.id],
     );
-    expect((await accept(inv.secret, p.session.headers)).status).toBeGreaterThanOrEqual(400);
+    await expectProblem(
+      await accept(inv.secret, p.session.headers),
+      409,
+      'PROVISION_ORG_INVITATION_ENDED',
+    );
     expect(await written(inv.id, p.user.id)).toEqual(NOTHING);
   });
 
@@ -167,8 +177,38 @@ describe('provision accept, existing org', () => {
     const inv = await existing();
     const p = await signedIn(inv.secret);
     await run(r.h.env.DB, `UPDATE orgs SET status = 'suspended' WHERE id = ?`, [r.orgId]);
-    expect((await accept(inv.secret, p.session.headers)).status).toBeGreaterThanOrEqual(400);
+    await expectProblem(await accept(inv.secret, p.session.headers), 409, 'INVITATION_CONFLICT');
     expect(await written(inv.id, p.user.id)).toEqual(NOTHING);
+  });
+});
+
+describe('provision accept, session and column guards', () => {
+  it('refuses a weak session (email link) with IDP_SIGN_IN_REQUIRED and writes nothing', async () => {
+    const inv = await existing();
+    const p = await signedIn(inv.secret);
+    const weak = await makeSession(f(), { userId: p.user.id, amr: 'magic_link' });
+    await expectProblem(await accept(inv.secret, weak.headers), 403, 'IDP_SIGN_IN_REQUIRED');
+    expect(await written(inv.id, p.user.id)).toEqual(NOTHING);
+  });
+
+  it('pins the columns addOrgEntitlements writes, and throws on any drift', () => {
+    const seen: Record<string, string[]> = {};
+    addOrgEntitlements(
+      { insertSelect: (table, columns) => void (seen[table] = columns) },
+      { id: () => 'sub', token: () => 't' },
+      'org',
+      'standard',
+      1,
+    );
+    expect(seen).toEqual(
+      Object.fromEntries(Object.entries(ENTITLEMENT_COLUMNS).map(([t, c]) => [t, [...c]])),
+    );
+    for (const [table, columns] of Object.entries(ENTITLEMENT_COLUMNS)) {
+      expect(() => assertEntitlementColumns(table, columns)).not.toThrow();
+      expect(() => assertEntitlementColumns(table, [...columns].reverse())).toThrow(/changed/);
+      expect(() => assertEntitlementColumns(table, [...columns, 'extra'])).toThrow(/changed/);
+    }
+    expect(() => assertEntitlementColumns('billing_other', ['org_id'])).toThrow(/changed/);
   });
 });
 
@@ -244,6 +284,24 @@ describe('provision accept, new org', () => {
     expect(String(audit?.detail)).toContain('"suffix":2');
   });
 
+  it('a lost race on the gate update writes no org, entitlement or billing rows', async () => {
+    const s = slug();
+    const inv = await fresh(s);
+    const p = await signedIn(inv.secret);
+    await run(
+      r.h.env.DB,
+      `CREATE TRIGGER test_lost BEFORE UPDATE ON platform_invitations BEGIN SELECT RAISE(IGNORE); END`,
+    );
+    const res = await accept(inv.secret, p.session.headers);
+    await run(r.h.env.DB, 'DROP TRIGGER test_lost');
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect(await written(inv.id, p.user.id, s)).toEqual(NOTHING);
+    for (const t of ['org_entitlements', 'billing_accounts', 'billing_subscriptions'])
+      expect(
+        await rowsOf(r, `SELECT 1 FROM ${t} WHERE org_id NOT IN (SELECT id FROM orgs)`),
+      ).toHaveLength(0);
+  });
+
   it('a failure inside the batch leaves nothing written', async () => {
     const s = slug();
     const inv = await fresh(s);
@@ -252,7 +310,7 @@ describe('provision accept, new org', () => {
       r.h.env.DB,
       `CREATE TRIGGER test_fail BEFORE INSERT ON org_memberships BEGIN SELECT RAISE(ABORT, 'boom'); END`,
     );
-    expect((await accept(inv.secret, p.session.headers)).status).toBeGreaterThanOrEqual(400);
+    await expectProblem(await accept(inv.secret, p.session.headers), 500, 'INTERNAL');
     await run(r.h.env.DB, 'DROP TRIGGER test_fail');
     expect(await written(inv.id, p.user.id, s)).toEqual(NOTHING);
   });
