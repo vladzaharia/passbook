@@ -51,9 +51,11 @@ CREATE TABLE platform_invitations (
 );
 
 INSERT INTO platform_invitations (id, email, token_hash, groups, developer, created_by_user, created_by_key,
-  created_at, expires_at, claim_until, revoked_at, accepted_at, accepted_subject, swept_at, personal)
+  created_at, expires_at, claim_until, revoked_at, accepted_at, accepted_subject, swept_at, personal,
+  name, support, org_invitation_id, new_org, accepted_org_id)
 SELECT id, email, token_hash, groups, developer, created_by_user, created_by_key,
-  created_at, expires_at, claim_until, revoked_at, accepted_at, accepted_subject, swept_at, personal
+  created_at, expires_at, claim_until, revoked_at, accepted_at, accepted_subject, swept_at, personal,
+  name, support, org_invitation_id, new_org, accepted_org_id
 FROM _keep_platform_invitations;
 DROP TABLE _keep_platform_invitations;
 

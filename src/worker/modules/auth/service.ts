@@ -94,7 +94,7 @@ const GROUP_VARIABLES = [
  * role among them and logs `GROUP_CONFIGURED_TWICE`. If Polaris ID normalises a group's name in the
  * claim (`passbook_developers`), set the variable to that name. Unset variables grant nothing.
  *
- * The personal group adds `personal` only beside console, developer or user; alone it grants nothing.
+ * The personal group signs in on its own: it yields `user` and `personal`, beside any other role too.
  * Platform admins get everything. The admin group carries `console` (it opens the console where
  * `OIDC_CONSOLE_GROUP_REQUIRED` is on; which orgs is in-app membership). While
  * `OIDC_PLATFORM_ADMIN_SUBJECTS` is not empty, platform admin also needs `subject` on that list;
