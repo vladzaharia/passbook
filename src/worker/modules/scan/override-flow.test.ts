@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { grant } from '../../platform/authority.ts';
 import { all, first } from '../../platform/db.ts';
-import { bk, fixture, opened, rowOf, setupOverrides } from './override-flow-fixtures.ts';
+import { bk, fixture, opened, rowOf, setupOverrides } from './override-test-fixtures.ts';
 import {
   OVERRIDE_TABLES,
   type OverrideSpend,

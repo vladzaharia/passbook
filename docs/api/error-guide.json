@@ -173,6 +173,18 @@
     "fix": "Make the key from the Zapier connection.",
     "retryable": false
   },
+  "BADGE_CHALLENGE_INVALID": {
+    "title": "Badge challenge expired",
+    "when": "The badge challenge was used, expired or does not match this device.",
+    "fix": "Ask the person to present the badge again.",
+    "retryable": false
+  },
+  "BADGE_NOT_ACCEPTED": {
+    "title": "Badge not accepted",
+    "when": "The badge could not be accepted for sign-in.",
+    "fix": "Check the badge with a manager, then try again.",
+    "retryable": false
+  },
   "CONNECTION_KEY_CHANGED": {
     "title": "Zapier key changed",
     "when": "The connection's key was replaced while a new key was being made.",
@@ -1883,6 +1895,18 @@
     "fix": "Send the status change in its own request, then the other edits.",
     "retryable": false
   },
+  "OVERRIDE_FACTOR": {
+    "title": "Override needs another credential",
+    "when": "The manager credential is below the level this action needs.",
+    "fix": "Ask the manager to approve with a higher credential.",
+    "retryable": false
+  },
+  "OVERRIDE_LIMIT": {
+    "title": "Override limit reached",
+    "when": "Too many in-person overrides were started for this device.",
+    "fix": "Wait a few minutes, then start the override again.",
+    "retryable": false
+  },
   "PAIRING_INVALID": {
     "title": "Pairing code invalid",
     "when": "The pairing code is wrong, used or expired.",
@@ -2013,6 +2037,12 @@
     "title": "Approve your own request",
     "when": "An approval with alone: true named someone other than the signed-in staff member.",
     "fix": "Send your own staff id, or drop alone and ask another approver.",
+    "retryable": false
+  },
+  "PIN_LOCKED": {
+    "title": "PIN locked",
+    "when": "Too many wrong PIN attempts locked this PIN.",
+    "fix": "Ask a manager to clear the lock, then try again.",
     "retryable": false
   },
   "PIN_MANAGER_REQUIRED": {

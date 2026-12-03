@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { all, first } from '../../platform/db.ts';
-import { bk, fixture, opened, rowOf, setupOverrides } from './override-flow-fixtures.ts';
+import { bk, fixture, opened, rowOf, setupOverrides } from './override-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
 beforeAll(setupOverrides);

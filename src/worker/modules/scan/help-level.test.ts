@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { requireNetworkedLevel } from './help-level.ts';
-import { bk, fixture, setupOverrides } from './override-flow-fixtures.ts';
+import { bk, fixture, setupOverrides } from './override-test-fixtures.ts';
 
 beforeAll(setupOverrides);
 

@@ -72,7 +72,6 @@ export const scanRoutes = createRouter({ bodyLimit: false });
 limitScanBodies(scanRoutes);
 // Admin scope rides the query on a GET (`?orgId&eventId&templateIds&timeZone`); the guard reads it.
 const DayStart = z.object({ dayStart: z.coerce.number().int().nonnegative().optional() });
-
 mountScanGuards(scanRoutes);
 ownUse(scanRoutes, async (c, next) => {
   await next();
