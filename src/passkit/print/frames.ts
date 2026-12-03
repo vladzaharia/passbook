@@ -4,6 +4,7 @@ import { boxRect, type Rect } from './box.ts';
 import type { Face, Frame, PrintDesign, PrintPart } from './schema.ts';
 import { FORMAT_SIZES, FORMATS, formatOf, isCard, type PrintFormat } from './schema-base.ts';
 import type { Slot } from './schema-slots.ts';
+import { drawsIn } from './slot-rules.ts';
 
 export interface FaceRef {
   format: PrintFormat;
@@ -76,6 +77,8 @@ export function placeSlots(
   frame: Frame,
   page: Rect,
   parts: ReadonlyMap<string, PrintPart>,
+  /** Leaves out the slots that draw only in the other ink; absent keeps every slot. */
+  ink?: 'colour' | 'mono',
 ): { placed: Placed[]; missing: string[] } {
   const placed: Placed[] = [];
   const missing: string[] = [];
@@ -102,7 +105,7 @@ export function placeSlots(
         part: part.id,
       });
   }
-  return { placed, missing };
+  return { placed: ink ? placed.filter((p) => drawsIn(p.slot, ink)) : placed, missing };
 }
 
 /** Whether `a` draws above `b`. */

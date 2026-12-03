@@ -1,7 +1,7 @@
 // Renders one print design from the product's own sample and worst-case content, so a design author
 // never writes a throwaway render script whose sample data drifts. Per size, face, content and ink it
 // writes an SVG (fonts embedded) and a 300 dpi PNG, a contact sheet, and a table of the door code's
-// decode, module size, quiet zone and what fitting did. Exit 1 on a decode FAIL or a clipped box.
+// decode, module size, quiet zone and what fitting did. Exit 1 on a decode FAIL, a clipped box or a code drawn on another ground than declared.
 //   npx tsx tools/render-print-design.ts --design swiss --out <dir>      (or `node` on Node 22.18+)
 // Needs Playwright's Chromium.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -116,6 +116,7 @@ try {
     writeFileSync(resolve(out, `${c.name}.png`), png);
     cells.push({ name: c.name, png });
     const report = engine.measure(scene, index, c.name);
+    report.declared = engine.declaredGround(design, c.size, c.face);
     if (report.hasCode) {
       const img = decodePng(png);
       const hits = await readBarcodes(

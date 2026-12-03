@@ -1,7 +1,13 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { apiAs, BASE, createPass, requireActiveTemplateRelease, uid } from './helpers/api.ts';
-import { stepUpAdmin } from './helpers/auth.ts';
+import {
+  BASE,
+  createPass,
+  recentAdminApi,
+  requireActiveTemplateRelease,
+  stepUpAdmin,
+  uid,
+} from './helpers/api.ts';
 import { d1 } from './helpers/platform-root.ts';
 import { templateFromBlueprint } from './helpers/releases.ts';
 
@@ -12,7 +18,7 @@ test.setTimeout(120_000);
 
 /** An All Access org with two brands and managed Apple IDs on the org and on each brand. */
 async function allAccessOrg() {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const slug = uid('down98').toLowerCase();
   const org = await api.send<{ id: string }>('POST', '/api/v1/orgs', {
     slug,
@@ -100,7 +106,7 @@ test('All Access to Backstage is refused while managed IDs are held, and allowed
   expect(patched.status(), await patched.text()).toBe(200);
 
   // Retiring the IDs lets the plain downgrade through.
-  const again = await apiAs('admin');
+  const again = await recentAdminApi();
   for (const id of ids)
     d1(`UPDATE signing_identities SET issuing = 0, retired_at = 1 WHERE id = '${id}'`);
   d1(`UPDATE brands SET status = 'archived' WHERE org_id = '${orgId}'`);

@@ -163,7 +163,10 @@ export function collectPrintDesigns(roots: PrintRoots = ROOTS, base = root): Pri
   const resolved = resolveDesigns(raw.map((d) => d.value));
   for (const i of resolved.issues) errors.push(`${i.at}: ${i.code} ${i.detail}`);
   const partMap = new Map(parts.flatMap((p) => [p.id, ...p.aliases].map((n) => [n, p] as const)));
-  const ctx = { motifs: new Set(motifNames.keys()), parts: partMap };
+  const motifData = new Map(
+    motifs.flatMap((m) => [m.id, ...m.aliases].map((n) => [n, m] as const)),
+  );
+  const ctx = { motifs: new Set(motifNames.keys()), parts: partMap, motifData, registered: true };
   const designs = sorted(
     resolved.designs.map((d) => expandBaselineParts(d, baselines, partMap, errors)),
   );

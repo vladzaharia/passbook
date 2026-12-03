@@ -62821,7 +62821,8 @@
             "default": false
           },
           "personal": {
-            "type": "boolean"
+            "type": "boolean",
+            "default": false
           },
           "org": {
             "oneOf": [

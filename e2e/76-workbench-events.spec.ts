@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
-import { stepUpAdmin } from './helpers/auth.ts';
+import { stepUpAdmin } from './helpers/api.ts';
 import { readSeed } from './helpers/seed.ts';
 import { shots as allShots } from './helpers/shots.ts';
 
@@ -179,6 +179,7 @@ const iso = (over: Record<string, unknown> = {}) => ({
   target: 'url',
   failingSince: null,
   disabledAt: null,
+  disabledReason: null,
   lastSuccessAt: NOW - 60_000,
   lastFailureAt: null,
   lastStatus: 200,
