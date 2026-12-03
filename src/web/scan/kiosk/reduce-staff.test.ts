@@ -55,12 +55,27 @@ describe('Admit anyway is for the most recent refusal only', () => {
 
   it.each([
     ['a return to home', { type: 'done' }],
-    ['a new scan', { type: 'scan', code: 'P2', method: 'camera' }],
-    ['guest input', { type: 'open', to: 'lookup', kind: 'email' }],
-    ['the idle reset', { type: 'tick' }],
-  ] as const)('is cleared by %s', (_name, ev) => {
+    ['the refused hold running out', { type: 'tick' }],
+    ['opening help', { type: 'open', to: 'help' }],
+  ] as const)('is kept through %s', (_name, ev) => {
     const at = ev.type === 'tick' ? T0 + 40_000 : T0 + 5;
-    expect(run(refused(), [[at, ev]]).state.lastRefusal).toBeNull();
+    expect(run(refused(), [[at, ev]]).state.lastRefusal).toBe(T0 + 1);
+  });
+
+  it('is offered after the hold, home and Get help', () => {
+    const s = run(refused(), [
+      [T0 + 8_001, { type: 'tick' }],
+      [T0 + 8_500, { type: 'open', to: 'help' }],
+    ]).state;
+    expect(menuOf(s).lastRefusal).toBe(T0 + 1);
+  });
+
+  it.each([
+    ['a new scan', { type: 'scan', code: 'P2', method: 'camera' }],
+    ['opening find me', { type: 'open', to: 'lookup', kind: 'email' }],
+    ['opening the code pad', { type: 'open', to: 'code' }],
+  ] as const)('is cleared by %s', (_name, ev) => {
+    expect(run(refused(), [[T0 + 5, ev]]).state.lastRefusal).toBeNull();
   });
 
   it('is cleared by a pause', () => {

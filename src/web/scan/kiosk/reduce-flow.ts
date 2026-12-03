@@ -1,5 +1,5 @@
 import type { KioskView } from '../../../shared/contracts/scan-kiosk.ts';
-import { entriesOf, HOME, type Step, tick, toHome } from './reduce.ts';
+import { entriesOf, HOME, type Step, startsFlow, tick, toHome } from './reduce.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 import type {
   KioskEffect,
@@ -184,10 +184,8 @@ export function reduce(state: KioskState, e: KioskEvent): Step {
       return { state: { ...s, rosterQualifies: e.qualifies }, effects: [] };
     case 'halt': {
       if (e.halt === s.halt) return { state: s, effects: [] };
-      if (!e.halt) return { state: { ...s, halt: null }, effects: [] };
-      if (sc.s === 'staff') return { state: { ...s, halt: e.halt }, effects: [] };
-      const home = toHome(s, e.now);
-      return { ...home, state: { ...home.state, halt: e.halt } };
+      const t = { ...s, halt: e.halt, lastRefusal: e.halt === 'paused' ? null : s.lastRefusal };
+      return !e.halt || sc.s === 'staff' ? { state: t, effects: [] } : toHome(t, e.now);
     }
     case 'view':
       return onView(s, e);
@@ -220,8 +218,8 @@ export function reduce(state: KioskState, e: KioskEvent): Step {
 
 /** Everything a guest does. Each counts as input, so it restarts the idle clock. */
 function reduceInput(base: KioskState, e: KioskEvent): Step {
-  // Any new guest input ends the chance to admit the last refusal; the staff menu's own touch does not.
-  const lastRefusal = e.type === 'touch' ? base.lastRefusal : null;
+  // Only a new guest flow ends the chance to admit the last refusal; going home, help and touches do not.
+  const lastRefusal = startsFlow(e) ? null : base.lastRefusal;
   const s: KioskState = { ...base, lastRefusal, idle: { lastInputAt: e.now, warning: false } };
   const sc = s.screen;
   const keep = { state: base, effects: [] as KioskEffect[] };
@@ -266,9 +264,7 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
     case 'open': {
       if (s.halt && e.to !== 'staff' && e.to !== 'help') return keep;
       const { state: home, effects } = toHome(s, e.now);
-      // Staff open the menu from a refusal on screen: it is still the last one.
-      const kept = e.to === 'staff' ? { ...home, lastRefusal: base.lastRefusal } : home;
-      const next = onOpen(kept, e);
+      const next = onOpen(home, e);
       return { state: next.state, effects: [...effects, ...next.effects] };
     }
     case 'edit':

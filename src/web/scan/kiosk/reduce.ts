@@ -1,6 +1,6 @@
 import type { KioskConfig, KioskView } from '../../../shared/contracts/scan-kiosk.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
-import type { KioskEffect, KioskScreen, KioskState } from './types.ts';
+import type { KioskEffect, KioskEvent, KioskScreen, KioskState } from './types.ts';
 
 export interface Step {
   state: KioskState;
@@ -49,7 +49,6 @@ export function toHome(state: KioskState, now: number): Step {
       ...state,
       screen: HOME,
       epoch: state.epoch + 1,
-      lastRefusal: null,
       now,
       idle: { lastInputAt: now, warning: false },
     },
@@ -163,3 +162,12 @@ export function heartbeatScreen(state: KioskState): KioskView['screen'] | 'home'
   if (state.halt) return state.halt;
   return state.screen.s === 'view' ? state.screen.view.screen : 'home';
 }
+
+/** A new guest flow starts: the refusal before it is no longer the latest. */
+export const startsFlow = (e: KioskEvent): boolean =>
+  e.type === 'scan' ||
+  e.type === 'lookupGo' ||
+  e.type === 'codeGo' ||
+  e.type === 'confirm' ||
+  e.type === 'walkInGo' ||
+  (e.type === 'open' && (e.to === 'lookup' || e.to === 'code' || e.to === 'walkin'));
