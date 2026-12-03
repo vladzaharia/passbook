@@ -1,6 +1,7 @@
+import { configuredNames } from '../auth/service.ts';
 import { auditEffect, endSessions, noteDrift, type Who } from './effects.ts';
 import { type DriftRow, resolveDrift } from './repo-drift.ts';
-import { countLiveGrants, liveAdminGrantSubjects, revokeGrant } from './repo-role-grants.ts';
+import { liveAdminGrantSubjects, revokeGrant } from './repo-role-grants.ts';
 import { linkedAdmins } from './repo-sync.ts';
 import type { RunEnv } from './run-env.ts';
 
@@ -22,9 +23,10 @@ export async function retireAdmins(
   admins: ReadonlySet<string>,
   groupSeen: boolean,
   open: readonly DriftRow[],
+  groupName?: string,
 ): Promise<void> {
   await retireSessions(env, admins, groupSeen, open);
-  await retireAdminGrants(env, admins, groupSeen);
+  await retireAdminGrants(env, admins, groupSeen, groupName);
 }
 
 async function retireSessions(
@@ -76,10 +78,19 @@ async function retireAdminGrants(
   env: RunEnv,
   admins: ReadonlySet<string>,
   groupSeen: boolean,
+  groupName: string | undefined,
 ): Promise<void> {
   const { ctx } = env;
   const db = ctx.env.DB;
   if (env.dry || !groupSeen || admins.size === 0) return;
+  // The snapshot's group must be the one this Worker signs admins in by, or its members mean nothing here.
+  if (
+    groupName === undefined ||
+    !configuredNames(ctx.env, 'OIDC_PLATFORM_ADMIN_GROUP').includes(groupName)
+  ) {
+    ctx.log.error('idp.reconcile.admin_group_mismatch', { code: 'IDP_ADMIN_GROUP_MISMATCH' });
+    return;
+  }
   const held = await liveAdminGrantSubjects(db, LINKED_ADMIN_CAP + 1);
   if (held.length > LINKED_ADMIN_CAP) {
     ctx.log.error('idp.reconcile.admins_truncated', { code: 'IDP_ADMINS_TRUNCATED' });
@@ -89,7 +100,12 @@ async function retireAdminGrants(
   for (const h of held) byUser.set(h.user_id, [...(byUser.get(h.user_id) ?? []), h.subject]);
   const gone = [...byUser].filter(([, subjects]) => !subjects.some((s) => admins.has(s)));
   if (gone.length === 0) return;
-  let remaining = await countLiveGrants(db, 'platform_admin');
+  // No holder in the group at all reads as a bad snapshot, not as every holder leaving.
+  if (gone.length === byUser.size) {
+    ctx.log.error('idp.reconcile.admin_group_mismatch', { code: 'IDP_ADMIN_GROUP_MISMATCH' });
+    return;
+  }
+  let remaining = byUser.size;
   const storm = gone.length > ADMIN_BREAKER;
   if (storm)
     ctx.log.error('idp.reconcile.admin_breaker', { code: 'IDP_BREAKER', count: gone.length });

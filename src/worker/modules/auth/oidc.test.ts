@@ -745,6 +745,36 @@ describe('oidc sign-in', () => {
       expect(await liveAdmins()).toEqual([]);
     });
 
+    it('only a disabled holder does not close the bootstrap', async () => {
+      await endAllAdminGrants();
+      setPin('');
+      const off = await makeUser(fixtures(h.env));
+      await grantPlatformAdmin(h.env.DB, off.id);
+      await run(h.env.DB, "UPDATE users SET status = 'disabled' WHERE id = ?", [off.id]);
+      const ctx = createServiceContext(h.env, { clock: h.clock });
+      const out = await signInOidc(
+        ctx,
+        { ...person(['wallet_admins']), emailVerified: true },
+        sign,
+      );
+      expect(out.roles).toContain('admin');
+    });
+
+    it('of two first sign-ins at once, one is admin and the other gets no grant', async () => {
+      await endAllAdminGrants();
+      setPin('');
+      const ctx = createServiceContext(h.env, { clock: h.clock });
+      const results = await Promise.allSettled(
+        [person(['wallet_admins']), person(['wallet_admins'])].map((p) =>
+          signInOidc(ctx, { ...p, emailVerified: true }, sign),
+        ),
+      );
+      expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+      const lost = results.find((r) => r.status === 'rejected');
+      expect((lost as PromiseRejectedResult).reason).toMatchObject({ code: 'NO_ACCESS' });
+      expect(await liveAdmins()).toHaveLength(1);
+    });
+
     it('a second concurrent insert inserts nothing', async () => {
       await endAllAdminGrants();
       const a = await makeUser(fixtures(h.env));

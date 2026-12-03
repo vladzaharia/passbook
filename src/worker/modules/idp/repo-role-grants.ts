@@ -31,12 +31,13 @@ export const liveGrantOf = (db: D1Database, userId: string, role: GrantRole) =>
     [userId, role],
   );
 
-/** True when any user holds a live grant of the role. */
+/** True when any active user holds a live grant of the role. */
 export async function anyLiveGrant(db: D1Database, role: GrantRole): Promise<boolean> {
   return (
     (await first<{ n: number }>(
       db,
-      'SELECT 1 AS n FROM platform_role_grants WHERE role = ? AND revoked_at IS NULL LIMIT 1',
+      `SELECT 1 AS n FROM platform_role_grants g JOIN users u ON u.id = g.user_id AND u.status = 'active'
+       WHERE g.role = ? AND g.revoked_at IS NULL LIMIT 1`,
       [role],
     )) !== null
   );
@@ -54,7 +55,8 @@ export async function insertFirstAdminGrant(
     db,
     `INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at)
      SELECT ?, ?, 'platform_admin', ?, ?
-     WHERE NOT EXISTS (SELECT 1 FROM platform_role_grants WHERE role = 'platform_admin' AND revoked_at IS NULL)`,
+     WHERE NOT EXISTS (SELECT 1 FROM platform_role_grants g JOIN users u ON u.id = g.user_id AND u.status = 'active'
+       WHERE g.role = 'platform_admin' AND g.revoked_at IS NULL)`,
     [g.id, g.userId, g.userId, g.now],
   ).run();
   return (result.meta.changes ?? 0) > 0;
@@ -71,19 +73,6 @@ export const liveAdminGrantSubjects = (db: D1Database, limit: number) =>
      ORDER BY a.subject LIMIT ?`,
     [limit],
   );
-
-/** How many people hold a live grant of the role. */
-export async function countLiveGrants(db: D1Database, role: GrantRole): Promise<number> {
-  return (
-    (
-      await first<{ n: number }>(
-        db,
-        'SELECT COUNT(*) AS n FROM platform_role_grants WHERE role = ? AND revoked_at IS NULL',
-        [role],
-      )
-    )?.n ?? 0
-  );
-}
 
 /** Every grant of a user, newest first: history for the Access card. */
 export const grantHistory = (db: D1Database, userId: string) =>
