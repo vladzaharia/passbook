@@ -2,6 +2,7 @@ import type { OpenAPIHono } from '@hono/zod-openapi';
 import { z } from 'zod';
 import { CursorQuerySchema } from '../../../shared/contracts/common.ts';
 import { ScanStaffExtendSchema } from '../../../shared/contracts/scan-help.ts';
+import { ScanSessionOrKioskSchema } from '../../../shared/contracts/scan-kiosk-views.ts';
 import {
   type ScanSession,
   ScanSessionSchema,
@@ -9,10 +10,12 @@ import {
   ScanStaffSearchSchema,
   ScanStaffSignInSchema,
 } from '../../../shared/contracts/scan-session.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { kioskStaffSession } from '../kiosk/staff-session-view.ts';
 import { scanActorOf } from './guard.ts';
 import { extendStaff } from './staff-extend.ts';
 import { setOwnPin } from './staff-self-pin.ts';
@@ -50,15 +53,17 @@ export function registerScanStaffRoutes(scanRoutes: OpenAPIHono<AppBindings>): v
       path: '/staff',
       summary: 'Sign in staff on this scanner',
       body: ScanStaffSignInSchema,
-      response: ScanSessionSchema,
+      response: ScanSessionOrKioskSchema,
     },
-    async (c) =>
-      c.json(
-        withCsrf(
-          c.var.auth,
-          await signInStaff(serviceContext(c), scanActorOf(c), c.req.valid('json')),
-        ),
-      ),
+    async (c) => {
+      const ctx = serviceContext(c);
+      const actor = scanActorOf(c);
+      const session = await signInStaff(ctx, actor, c.req.valid('json'));
+      // A kiosk is told who is in and when it ends, never the roster or the workspace.
+      if (isKioskRole(actor.scanner?.deviceRole))
+        return c.json(await kioskStaffSession(ctx, actor));
+      return c.json(withCsrf(c.var.auth, session));
+    },
   );
 
   register(
@@ -103,9 +108,15 @@ export function registerScanStaffRoutes(scanRoutes: OpenAPIHono<AppBindings>): v
       method: 'delete',
       path: '/staff',
       summary: 'Sign out staff on this scanner',
-      response: ScanSessionSchema,
+      response: ScanSessionOrKioskSchema,
     },
-    async (c) =>
-      c.json(withCsrf(c.var.auth, await signOutStaff(serviceContext(c), scanActorOf(c)))),
+    async (c) => {
+      const ctx = serviceContext(c);
+      const actor = scanActorOf(c);
+      const session = await signOutStaff(ctx, actor);
+      if (isKioskRole(actor.scanner?.deviceRole))
+        return c.json(await kioskStaffSession(ctx, actor));
+      return c.json(withCsrf(c.var.auth, session));
+    },
   );
 }

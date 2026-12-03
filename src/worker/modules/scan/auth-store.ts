@@ -5,6 +5,7 @@ import { UnauthenticatedError } from '../../platform/errors.ts';
 import { safeEqual, sha256Hex } from '../../platform/ids.ts';
 import { DEVICE_IDLE_MS, DEVICE_MAX_MS, type ScannerRow, touchScanner } from './repo-device.ts';
 import { keepGuardReads, readGuard } from './repo-guard.ts';
+import { readRevokedReason } from './repo-revoked-reason.ts';
 
 export const TOUCH_EVERY_MS = 60_000;
 export { DEVICE_IDLE_MS };
@@ -42,7 +43,9 @@ export function createScannerStore(env: AppEnv, clock: Clock = systemClock): Sca
       if (transport === 'bearer' ? row.kind !== 'terminal' : row.kind === 'terminal') return null;
       const now = clock.now();
       if (row.revokedAt !== null)
-        throw new UnauthenticatedError('This scanner was removed.', 'SCANNER_REVOKED');
+        throw new UnauthenticatedError('This scanner was removed.', 'SCANNER_REVOKED', {
+          reason: (await readRevokedReason(env.DB, row.id)) === 'unpaired' ? 'unpaired' : 'removed',
+        });
       if (scannerExpired(row, now))
         throw new UnauthenticatedError('This scanner needs to be paired again.', 'SCANNER_EXPIRED');
       const contact = meta?.contact !== false;

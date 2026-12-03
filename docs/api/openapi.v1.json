@@ -18540,6 +18540,55 @@
           "configRev"
         ]
       },
+      "ScanSessionOrKiosk": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ScanSession"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "staff": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "door",
+                      "desk",
+                      "manager"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "role"
+                ],
+                "additionalProperties": false
+              },
+              "expiresAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "staff",
+              "expiresAt"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
       "ScanOutcome": {
         "type": "object",
         "properties": {
@@ -23378,6 +23427,58 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "ScanWorkspaceOrKiosk": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ScanWorkspace"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "staff": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "door",
+                      "desk",
+                      "manager"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "role"
+                ],
+                "additionalProperties": false
+              },
+              "expiresAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "staff",
+              "expiresAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
         ]
       },
       "ScanRecent": {
@@ -194524,7 +194625,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanSession"
+                  "$ref": "#/components/schemas/ScanSessionOrKiosk"
                 },
                 "example": {
                   "workspace": {
@@ -194977,7 +195078,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanSession"
+                  "$ref": "#/components/schemas/ScanSessionOrKiosk"
                 },
                 "example": {
                   "workspace": {
@@ -210989,9 +211090,9 @@
         ]
       }
     },
-    "/api/v1/scan": {
+    "/api/v1/scan/kiosk/staff/admit": {
       "post": {
-        "summary": "Kiosk: scan a pass",
+        "summary": "Admit anyway, or check someone in, as the signed-in staff member",
         "tags": [
           "scan"
         ],
@@ -211000,37 +211101,45 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "code": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 1024
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "lastRefusal": {
+                        "type": "boolean",
+                        "enum": [
+                          true
+                        ]
+                      }
+                    },
+                    "required": [
+                      "lastRefusal"
+                    ],
+                    "additionalProperties": false
                   },
-                  "method": {
-                    "type": "string",
-                    "enum": [
-                      "camera",
-                      "hid",
-                      "nfc"
-                    ]
-                  },
-                  "scanId": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
+                  {
+                    "type": "object",
+                    "properties": {
+                      "handles": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "minItems": 1,
+                        "maxItems": 8
+                      }
+                    },
+                    "required": [
+                      "handles"
+                    ],
+                    "additionalProperties": false
                   }
-                },
-                "required": [
-                  "code",
-                  "method"
-                ],
-                "additionalProperties": false
+                ]
               },
               "example": {
-                "code": "NW7K2Q",
-                "method": "camera",
-                "scanId": "0193a1b2-7c00-7000-8000-000000000043"
+                "lastRefusal": true
               }
             }
           }
@@ -211191,7 +211300,7 @@
                   "room": 35,
                   "hostNotified": false,
                   "handoff": {
-                    "id": "0193a1b2-7c00-7000-8000-4b7261152470",
+                    "id": "0193a1b2-7c00-7000-8000-247fee6ca90c",
                     "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
                     "expiresAt": 1798790399999
                   }
@@ -211210,19 +211319,18 @@
             }
           }
         },
-        "operationId": "scan.postScan",
+        "operationId": "scan.postScanKioskStaffAdmit",
         "x-sdk": {
           "resource": "terminal.kiosk",
-          "method": "submitScan",
+          "method": "approveEntry",
           "sdk": false,
           "reason": "Kiosk device protocol; needs a paired kiosk session."
         },
         "security": [
           {
-            "session": []
+            "scanner": []
           }
         ],
-        "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
           "API_KEY_NO_APPROVAL",
@@ -211244,9 +211352,11 @@
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
-          "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "INVALID_INPUT",
+          "KIOSK_HANDLE_STALE",
+          "KIOSK_NOT_ALLOWED",
+          "KIOSK_NO_REFUSAL",
           "KIOSK_ONLY",
           "LINEAGE_CHANGED",
           "MODE_MISMATCH",
@@ -211272,6 +211382,7 @@
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
+          "STAFF_REQUIRED",
           "STALE",
           "TAG_SUN_REPLAY",
           "TEMPLATE_CONTENT_CHANGED",
@@ -211286,6 +211397,231 @@
           "VALIDATION",
           "VERSION_CONFLICT",
           "WALLET_PROJECTION_UNSUPPORTED"
+        ]
+      }
+    },
+    "/api/v1/scan/kiosk/staff/pause": {
+      "post": {
+        "summary": "Pause this kiosk from its staff menu",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "paused": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "paused"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "paused": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanKioskStaffPause",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "pauseDevice",
+          "sdk": false,
+          "reason": "Kiosk device protocol; needs a paired kiosk session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "KIOSK_NOT_ALLOWED",
+          "KIOSK_ONLY",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "SCAN_MODE_LIVE_ONLY",
+          "STAFF_NOT_BOUND",
+          "STAFF_REQUIRED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/scan/kiosk/staff/resume": {
+      "post": {
+        "summary": "Resume this kiosk",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "paused": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "paused"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "paused": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanKioskStaffResume",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "resumeDevice",
+          "sdk": false,
+          "reason": "Kiosk device protocol; needs a paired kiosk session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "KIOSK_NOT_ALLOWED",
+          "KIOSK_ONLY",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "SCAN_MODE_LIVE_ONLY",
+          "STAFF_NOT_BOUND",
+          "STAFF_REQUIRED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/scan/kiosk/staff/exit": {
+      "post": {
+        "summary": "Unpair this kiosk with a fresh PIN",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pin": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "required": [
+                  "pin"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "pin": "170612"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unpaired": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "unpaired"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "unpaired": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanKioskStaffExit",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "unpairDevice",
+          "sdk": false,
+          "reason": "Kiosk device protocol; needs a paired kiosk session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "KIOSK_NOT_ALLOWED",
+          "KIOSK_ONLY",
+          "KIOSK_PIN_LOCKED",
+          "KIOSK_STAFF_SIGN_IN_OFF",
+          "PIN_INVALID",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "STAFF_NAME_REQUIRED",
+          "STAFF_NOT_BOUND",
+          "STAFF_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
         ]
       }
     },
@@ -214537,7 +214873,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanWorkspace"
+                  "$ref": "#/components/schemas/ScanWorkspaceOrKiosk"
                 },
                 "example": {
                   "session": {
