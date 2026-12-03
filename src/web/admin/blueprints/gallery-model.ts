@@ -44,41 +44,39 @@ const rank = (b: Summary) => {
   return i < 0 ? ORDER.length : i;
 };
 
-/** One tile: a blueprint, or the Access card with its Member / Staff choice. */
+/** One tile: a blueprint, or a family of them (Access, Events, Travel) with its variants. */
 export interface Entry {
   id: string;
+  /** Tile title: the family's label, or the blueprint's name. */
+  title: string;
   group: BlueprintGroup | 'more';
   variants: { label: string; blueprint: Summary }[];
 }
 
-const ACCESS = [
-  { slug: 'access-card', label: 'Member' },
-  { slug: 'staff-badge', label: 'Staff' },
-] as const;
-
 const groupOf = (b: Summary): Entry['group'] =>
   GROUPS.some((g) => g.id === b.group) ? (b.group as Entry['group']) : 'more';
 
-/** The Access card and the Staff badge are two blueprints behind one tile, once both exist. */
+/** Blueprints that name the same `family.id` share one tile, at the place of the first, in order. */
 export function entriesOf(items: readonly Summary[]): Entry[] {
   const sorted = [...items].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
-  const pair = ACCESS.map((a) => sorted.find((b) => slugOf(b) === a.slug));
-  const [card, badge] = pair;
-  const joined = card && badge;
+  const families = new Map<string, Entry>();
   return sorted.flatMap((b): Entry[] => {
-    if (joined && b === badge) return [];
-    if (joined && b === card)
-      return [
-        {
-          id: b.id,
-          group: groupOf(b),
-          variants: ACCESS.map((a, i) => ({
-            label: a.label,
-            blueprint: pair[i] as Summary,
-          })),
-        },
-      ];
-    return [{ id: b.id, group: groupOf(b), variants: [{ label: b.name, blueprint: b }] }];
+    const family = b.family;
+    if (!family) return [{ id: b.id, title: b.name, group: groupOf(b), variants: [{ label: b.name, blueprint: b }] }];
+    const label = b.variant ?? b.name;
+    const known = families.get(family.id);
+    if (known) {
+      known.variants.push({ label, blueprint: b });
+      return [];
+    }
+    const entry: Entry = {
+      id: b.id,
+      title: family.label,
+      group: groupOf(b),
+      variants: [{ label, blueprint: b }],
+    };
+    families.set(family.id, entry);
+    return [entry];
   });
 }
 
@@ -89,7 +87,7 @@ export function matches(entry: Entry, query: string): boolean {
   const label = GROUPS.find((g) => g.id === entry.group)?.label ?? '';
   const hay = entry.variants
     .flatMap(({ blueprint: b }) => [b.name, b.description ?? '', ...b.aliases])
-    .concat(label)
+    .concat(label, entry.title)
     .join(' ')
     .toLowerCase();
   return words.every((w) => hay.includes(w));

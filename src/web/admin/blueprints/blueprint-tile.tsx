@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn.ts';
-import { Button, SegmentedControl, Skeleton } from '../../ui/index.ts';
+import { Button, SegmentedControl, Select, Skeleton } from '../../ui/index.ts';
 import { PassPreview } from '../passes/pass-preview.tsx';
 import { GALLERY_CARD } from '../templates/gallery.tsx';
 import { useBlueprintPreview } from './api.ts';
@@ -10,11 +10,15 @@ import { blueprintGlyph } from './glyph.ts';
 import { blueprintVars } from './identity.ts';
 import { BlueprintGlyph } from './identity.tsx';
 
+/** The most variants the segmented control carries; more go in a select. */
+export const MAX_SEGMENTS = 4;
+
 /**
  * A blueprint: its pass on a drafting grid with a glow in its own colour, the glyph, the name, a
  * two-line description and Use. The whole tile is the link; Use sits above it. The pass lifts once
- * as the tile arrives and again on a click. An Access tile also holds its Member / Staff
- * choice, which swaps the blueprint the tile stands for.
+ * as the tile arrives and again on a click. A family tile (Access, Events, Travel) is titled by the
+ * family and holds its variants, which swap the blueprint the tile stands for: a segmented control
+ * up to MAX_SEGMENTS, a select beyond that, where the segments would not fit a phone-width tile.
  */
 export function BlueprintTile({
   entry,
@@ -81,13 +85,23 @@ export function BlueprintTile({
         </div>
         {choices ? (
           <div className="pointer-events-auto absolute inset-x-2 bottom-2 z-10 flex justify-center">
-            <SegmentedControl
-              block
-              label={`${entry.variants[0]?.blueprint.name} for`}
-              value={String(pick)}
-              onValueChange={(v) => setPick(Number(v))}
-              options={entry.variants.map((v, i) => ({ value: String(i), label: v.label }))}
-            />
+            {entry.variants.length > MAX_SEGMENTS ? (
+              <Select
+                className="w-full"
+                aria-label={`${entry.title} variant`}
+                value={String(pick)}
+                onValueChange={(v) => setPick(Number(v))}
+                options={entry.variants.map((v, i) => ({ value: String(i), label: v.label }))}
+              />
+            ) : (
+              <SegmentedControl
+                block
+                label={`${entry.title} variant`}
+                value={String(pick)}
+                onValueChange={(v) => setPick(Number(v))}
+                options={entry.variants.map((v, i) => ({ value: String(i), label: v.label }))}
+              />
+            )}
           </div>
         ) : null}
       </div>
@@ -102,9 +116,10 @@ export function BlueprintTile({
           <Link
             to="/admin/blueprints/$blueprintId"
             params={{ blueprintId: b.id }}
+            aria-label={choices ? `${entry.title}, ${b.name}` : undefined}
             className="block truncate text-sm font-medium text-fg-strong after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
           >
-            {b.name}
+            {entry.title}
           </Link>
         </div>
         <Button

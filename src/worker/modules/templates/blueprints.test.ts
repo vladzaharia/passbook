@@ -21,6 +21,8 @@ interface Item {
   icon: string | null;
   group: string | null;
   aliases: string[];
+  family?: { id: string; label: string };
+  variant?: string;
   fromBlueprint: { id: string; name: string } | null;
 }
 interface Detail extends Item {
@@ -140,6 +142,50 @@ describe('gallery metadata', () => {
     expect(codes({ group: 'fun' })).toContain('MANIFEST_GROUP');
     expect(codes({ aliases: 'gift' })).toContain('MANIFEST_ALIASES');
     expect(codes({ aliases: [''] })).toContain('MANIFEST_ALIASES');
+  });
+
+  it('checks display.family and display.variant', () => {
+    const base = {
+      schema: 1,
+      name: 'X',
+      inputs: { type: 'object' },
+      sample: {},
+      bindings: [],
+    };
+    const pass = { generic: { primaryFields: [] } } as never;
+    const codes = (display: Record<string, unknown>) =>
+      validateManifest(
+        { ...base, display: { title: 'x', ...display } } as unknown as TemplateManifest,
+        pass,
+        { uploaded: true },
+      )
+        .filter((i) => i.severity === 'error')
+        .map((i) => i.code);
+    const family = { id: 'access', label: 'Access' };
+    expect(codes({ family, variant: 'Member' })).toEqual([]);
+    expect(codes({ family })).toEqual([]);
+    expect(codes({ family: { id: 'Access', label: 'Access' } })).toContain('MANIFEST_FAMILY');
+    expect(codes({ family: { id: 'access', label: '' } })).toContain('MANIFEST_FAMILY');
+    expect(codes({ family: { id: 'access', label: 'x'.repeat(25) } })).toContain('MANIFEST_FAMILY');
+    expect(codes({ family: 'access' })).toContain('MANIFEST_FAMILY');
+    expect(codes({ variant: 'Member' })).toContain('MANIFEST_VARIANT');
+    expect(codes({ family, variant: '' })).toContain('MANIFEST_VARIANT');
+  });
+
+  it('lists the family and variant of the access, events and travel blueprints', async () => {
+    const listed = await items('?blueprint=true&limit=200');
+    const of = (slug: string) => listed.find((i) => i.id === `baked:starter-${slug}`);
+    expect(of('staff-badge')).toMatchObject({
+      family: { id: 'access', label: 'Access' },
+      variant: 'Staff',
+    });
+    expect(of('timed-ticket')).toMatchObject({ family: { id: 'events' }, variant: 'Timed' });
+    expect(of('transit-ticket')).toMatchObject({ family: { id: 'travel' }, variant: 'Transit' });
+    expect(of('store-card')?.family).toBeUndefined();
+    expect(await (await kit.call('/baked:starter-day-pass')).json()).toMatchObject({
+      family: { id: 'access' },
+      variant: 'Day',
+    });
   });
 });
 

@@ -3045,6 +3045,7 @@ __all__ = [
     "SettingsUpdateResponseWarningsItem",
     "StagedBrandAsset",
     "TemplateDetail",
+    "TemplateDetailFamily",
     "TemplateDetailRelease",
     "TemplateDetailReleaseReview1",
     "TemplateDetailReleaseReview2",
@@ -3078,6 +3079,7 @@ __all__ = [
     "TemplateRolloutFailedItem",
     "TemplateRolloutUpdatingItem",
     "TemplateSummary",
+    "TemplateSummaryFamily",
     "TemplatesApplyOpsParams",
     "TemplatesApplyOpsResponse",
     "TemplatesApplyOpsResponseAssetsItem",
@@ -21644,6 +21646,8 @@ class TemplateDetail(_Model):
     shared: bool | None = None
     icon: str | None = None
     group: str | None = None
+    family: TemplateDetailFamily | None = None
+    variant: str | None = None
     aliases: _List[str] | None = None
     brandId: str | None = None
     fromBlueprint: _Dict[str, _Any] | None = None
@@ -21660,6 +21664,10 @@ class TemplateDetail(_Model):
     passesBlocked: int | None = None
     restorable: bool | None = None
     release: TemplateDetailRelease | None = None
+
+class TemplateDetailFamily(_Model):
+    id: str
+    label: str
 
 class TemplateDetailRelease(_Model):
     live: _Dict[str, _Any] | None
@@ -21853,6 +21861,8 @@ class TemplateSummary(_Model):
     shared: bool | None = None
     icon: str | None = None
     group: str | None = None
+    family: TemplateSummaryFamily | None = None
+    variant: str | None = None
     aliases: _List[str] | None = None
     brandId: str | None = None
     fromBlueprint: _Dict[str, _Any] | None = None
@@ -21860,6 +21870,10 @@ class TemplateSummary(_Model):
     passCount: int
     createdAt: int
     updatedAt: int
+
+class TemplateSummaryFamily(_Model):
+    id: str
+    label: str
 
 class TemplatesApplyOpsParams(_Model):
     baseVersion: str

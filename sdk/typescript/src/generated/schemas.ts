@@ -19077,6 +19077,11 @@ export type TemplateDetail = {
   shared?: boolean;
   icon?: string | null;
   group?: string | null;
+  family?: {
+    id: string;
+    label: string;
+  };
+  variant?: string;
   aliases?: Array<string>;
   brandId?: string | null;
   fromBlueprint?: {
@@ -19293,6 +19298,11 @@ export type TemplateSummary = {
   shared?: boolean;
   icon?: string | null;
   group?: string | null;
+  family?: {
+    id: string;
+    label: string;
+  };
+  variant?: string;
   aliases?: Array<string>;
   brandId?: string | null;
   fromBlueprint?: {

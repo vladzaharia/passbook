@@ -259,6 +259,11 @@
   "display": {
     "icon": "key",
     "group": "get-in",
+    "family": {
+      "id": "access",
+      "label": "Access"
+    },
+    "variant": "Member",
     "aliases": [
       "gym",
       "door",

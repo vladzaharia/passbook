@@ -426,6 +426,11 @@
   "display": {
     "icon": "ticket",
     "group": "get-in",
+    "family": {
+      "id": "events",
+      "label": "Events"
+    },
+    "variant": "Multi-day",
     "aliases": [
       "festival",
       "season pass",

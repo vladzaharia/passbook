@@ -161,6 +161,11 @@
   "display": {
     "icon": "ticket",
     "group": "get-in",
+    "family": {
+      "id": "access",
+      "label": "Access"
+    },
+    "variant": "Guest",
     "aliases": [
       "guest",
       "visitor",
