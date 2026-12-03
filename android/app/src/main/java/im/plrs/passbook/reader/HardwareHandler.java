@@ -120,6 +120,8 @@ final class HardwareHandler implements BridgeHandler {
         JSONObject snapshot = capabilitySnapshot(BuildConfig.VERSION_NAME, cameraAvailable, permission,
             nfc.controller.supported(), nfc.controller.available(), nfc.controller.isReading(), ctx.version() == 2);
         ReaderContext.put(snapshot, "hardware", hardware(permission));
+        JSONObject layout = ctx.layout.get();
+        if (layout != null) ReaderContext.put(snapshot, "layout", layout);
         return snapshot;
     }
 
