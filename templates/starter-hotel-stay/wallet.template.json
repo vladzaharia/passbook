@@ -152,20 +152,29 @@
   "bindings": [
     {
       "to": {
-        "field": "holder"
+        "field": [
+          "holder-poster",
+          "holder"
+        ]
       },
       "value": "{{guest}}"
     },
     {
       "to": {
-        "field": "room"
+        "field": [
+          "room-poster",
+          "room"
+        ]
       },
       "value": "{{room}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "room"
+        "field": [
+          "room-poster",
+          "room"
+        ]
       },
       "value": "At check-in",
       "when": {
@@ -175,52 +184,76 @@
     },
     {
       "to": {
-        "field": "in"
+        "field": [
+          "in-poster",
+          "in"
+        ]
       },
       "value": "{{checkIn}}"
     },
     {
       "to": {
-        "field": "out"
+        "field": [
+          "out-poster",
+          "out"
+        ]
       },
       "value": "{{checkOut}}"
     },
     {
       "to": {
-        "field": "breakfast"
+        "field": [
+          "breakfast-poster",
+          "breakfast"
+        ]
       },
       "value": "{{breakfast}}"
     },
     {
       "to": {
-        "field": "plate"
+        "field": [
+          "plate-poster",
+          "plate"
+        ]
       },
       "value": "{{plate}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "wifi"
+        "field": [
+          "wifi-poster",
+          "wifi"
+        ]
       },
       "value": "{{wifiNetwork}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "wifiPass"
+        "field": [
+          "wifiPass-poster",
+          "wifiPass"
+        ]
       },
       "value": "{{wifiPassword}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "message"
+        "field": [
+          "message-poster",
+          "message"
+        ]
       },
       "value": "{{message}}"
     },
     {
       "to": {
-        "field": "note"
+        "field": [
+          "note-poster",
+          "note"
+        ]
       },
       "value": "{{note}}",
       "remove": {
@@ -261,7 +294,7 @@
       "check-in"
     ],
     "title": "{{guest}}",
-    "subtitle": "Stay \u00b7 {{reservation}}",
+    "subtitle": "Stay · {{reservation}}",
     "status": "{{room}}",
     "search": [
       "guest",

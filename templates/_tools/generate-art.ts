@@ -19,6 +19,7 @@ import {
 } from './painters-blueprints2.ts';
 import { eventArt, eventBackground, eventThumb, posterArt } from './painters-scenes.ts';
 import { credentialArt, membershipArt, permitArt } from './painters-poster-prove.ts';
+import { dayArt, hotelArt, monthlyArt } from './painters-stays.ts';
 import { type Painter, png } from './png.ts';
 
 interface Slot {
@@ -109,11 +110,15 @@ export const BLUEPRINTS: Record<string, Slot[]> = {
     { file: 'icon', w: 38, h: 38, paint: icon(PALETTE.cobalt.bg) },
     { file: 'logo', w: 50, h: 50, paint: logo(WHITE) },
     { file: 'thumbnail', w: 90, h: 90, paint: accessThumb },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(WHITE) },
+    { file: 'artwork', w: 358, h: 448, paint: monthlyArt },
   ],
   'starter-day-pass': [
     { file: 'icon', w: 38, h: 38, paint: icon(PALETTE.sky.bg) },
     { file: 'logo', w: 50, h: 50, paint: logo(WHITE) },
     { file: 'thumbnail', w: 90, h: 90, paint: accessThumb },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(WHITE) },
+    { file: 'artwork', w: 358, h: 448, paint: dayArt },
   ],
   'starter-guest-pass': [
     { file: 'icon', w: 38, h: 38, paint: icon(PALETTE.tangerine.bg) },
@@ -133,6 +138,8 @@ export const BLUEPRINTS: Record<string, Slot[]> = {
     { file: 'icon', w: 38, h: 38, paint: icon(HOTEL.bg, HOTEL.fg) },
     { file: 'logo', w: 50, h: 50, paint: logo(HOTEL.fg) },
     { file: 'thumbnail', w: 90, h: 90, paint: hotelThumb },
+    { file: 'primaryLogo', w: 30, h: 30, paint: logo(HOTEL.fg) },
+    { file: 'artwork', w: 358, h: 448, paint: hotelArt },
   ],
   'starter-credential': [
     { file: 'icon', w: 38, h: 38, paint: icon(CREDENTIAL.bg, CREDENTIAL.fg) },

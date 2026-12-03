@@ -68,6 +68,56 @@
   "logoText": "Organization",
   "organizationName": "PassBook",
   "passTypeIdentifier": "pass.im.plrs.wallet",
+  "posterGeneric": {
+    "backFields": [
+      {
+        "changeMessage": "%@",
+        "key": "message-poster",
+        "label": "Message",
+        "value": ""
+      },
+      {
+        "key": "hours-poster",
+        "label": "Hours",
+        "value": "Until midnight on the day of the first visit."
+      },
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "Good for one day, any number of entries. It's for you only."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ],
+    "footerFields": [
+      {
+        "key": "member-poster",
+        "label": "Pass ID",
+        "value": "DAY-0001"
+      }
+    ],
+    "headerFields": [
+      {
+        "key": "plan-poster",
+        "label": "Pass",
+        "value": "Day pass"
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "holder-poster",
+        "value": "Sam Reed"
+      }
+    ]
+  },
   "serialNumber": "SNAPSHOT-SERIAL",
   "sharingProhibited": true,
   "teamIdentifier": "48H7CLBV8Y",
