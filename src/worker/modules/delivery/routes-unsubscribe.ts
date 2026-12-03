@@ -7,10 +7,8 @@ import {
   unsubscribeStatus,
 } from '../../ssr/unsubscribe-page.ts';
 import { type C, svc } from '../passes/http.ts';
-import { getOrg } from '../passes/repo-read-issuance.ts';
 import { PAGE_HEADERS } from '../public/routes.ts';
-import { insertSuppression } from './repo-suppression.ts';
-import { readUnsubscribeToken } from './suppression.ts';
+import { unsubscribe, unsubscribeOrgName } from './unsubscribe-service.ts';
 
 /** /u/:token: the unsubscribe link in holder pass mail. The signed token is the only credential. */
 export const unsubscribeRoutes = createRouter();
@@ -26,28 +24,13 @@ const page = (c: C, body: UnsubscribePage) =>
 
 // A mail scanner's GET must not unsubscribe anyone: it only asks.
 unsubscribeRoutes.get('/:token', async (c) => {
-  const ctx = svc(c);
   const token = c.req.param('token');
-  const named = await readUnsubscribeToken(ctx.env, token);
-  const org = named ? await getOrg(ctx.env.DB, named.orgId) : null;
-  if (!org) return page(c, { kind: 'invalid' });
-  return page(c, { kind: 'ask', orgName: org.name, action: `/u/${token}` });
+  const orgName = await unsubscribeOrgName(svc(c), token);
+  if (orgName === null) return page(c, { kind: 'invalid' });
+  return page(c, { kind: 'ask', orgName, action: `/u/${token}` });
 });
 
 // Also the target of the List-Unsubscribe-Post one-click request.
-unsubscribeRoutes.post('/:token', async (c) => {
-  const ctx = svc(c);
-  const named = await readUnsubscribeToken(ctx.env, c.req.param('token'));
-  const org = named ? await getOrg(ctx.env.DB, named.orgId) : null;
-  if (!named || !org) return page(c, { kind: 'invalid' });
-  await insertSuppression(ctx.env.DB, {
-    id: ctx.ids.id(),
-    scope: 'org',
-    orgId: named.orgId,
-    recipientKey: named.recipientKey,
-    reason: 'unsubscribe',
-    now: ctx.clock.now(),
-  });
-  ctx.log.info('email.unsubscribed', { code: 'EMAIL_UNSUBSCRIBED', orgId: named.orgId });
-  return page(c, { kind: 'done' });
-});
+unsubscribeRoutes.post('/:token', async (c) =>
+  page(c, { kind: (await unsubscribe(svc(c), c.req.param('token'))) ? 'done' : 'invalid' }),
+);
