@@ -17,13 +17,13 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { safeNext } from './next.ts';
 import { signInOidc } from './oidc-sign-in.ts';
 import * as repo from './repo-native.ts';
-import { resolveSession } from './sessions.ts';
 import {
   OIDC_PROVIDER,
   type OidcClaims,
   type SignInContext,
   type SignInResult,
 } from './service.ts';
+import { resolveSession } from './sessions.ts';
 
 /** The whole flow, start to exchange. */
 export const NATIVE_FLOW_TTL_MS = 10 * 60 * 1000;

@@ -148,11 +148,8 @@ export async function startOidc(c: Context<AppBindings>) {
     ctx.log.error('auth.oidc_discovery_failed', { error });
     throw new UpstreamError('Sign-in provider is unreachable.', 'OIDC_UNREACHABLE');
   }
-  // "Use another Polaris ID" (/auth/no-access) and a step-up ask the provider to sign in again;
-  // max_age=0 makes it re-authenticate and put a new auth_time in the ID token.
-  // A step-up is max_age=0 from a browser holding a live session: that person must come back.
-  // With no session it is an ordinary sign-in that still has to be fresh.
-  // A `next` that is the step-up done page is a step-up whatever the query says: the guard cannot be dropped.
+  // "Use another Polaris ID" (/auth/no-access) and a step-up re-authenticate with max_age=0 (fresh auth_time).
+  // A step-up (max_age=0, or `next` the done page) from a browser holding a session must return the same person.
   const next = safeNext(c.req.query('next'));
   const stepUp = c.req.query('max_age') === '0' || stepUpAttemptOf(next) !== null;
   const stepUpUser = stepUp ? await heldStepUpUser(c, ctx) : undefined;
