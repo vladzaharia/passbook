@@ -15,6 +15,8 @@ export const EXTRA_STATUS_SITES: readonly string[] = [
   // Polaris ID's own refusal is 403; PassBook's rules on a role or adopted group are conflicts (409).
   'IDP_REFUSED 403 modules/idp/errors.ts',
   'IDP_REFUSED 403 modules/idp/setup-run.ts',
+  // A kiosk that is not set up refuses its device with 409; saving settings that do not validate is a field error.
+  'KIOSK_SETTINGS_INVALID 422 modules/kiosk/device-write.ts',
   // A run that is not in a retryable state is 409; a run id the server cannot parse is not found.
   'OPERATION_NOT_RETRYABLE 409 modules/operations/service-act.ts',
   // A scanner token that is revoked is 401; pairing a revoked scanner from the console is a conflict.

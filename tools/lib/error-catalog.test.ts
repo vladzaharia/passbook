@@ -15,6 +15,7 @@ const COMMON: Record<string, number> = {
   IDEMPOTENCY_KEY_REUSED: 422,
   IDENTITY_RUN_INCOMPLETE: 502,
   IDP_REFUSED: 409,
+  KIOSK_SETTINGS_INVALID: 409,
   OPERATION_NOT_RETRYABLE: 404,
   SCANNER_REVOKED: 401,
   SCANNING_SESSION_CLOSED: 403,
@@ -32,6 +33,7 @@ const TIES: Record<string, number[]> = {
   ADDON_NOT_FOUND: [404, 422],
   ADDON_REQUIRED: [409, 422],
   EMAIL_TAKEN: [403, 409],
+  KIOSK_SETTINGS_INVALID: [409, 422],
   OPERATION_NOT_RETRYABLE: [404, 409],
   SCANNER_REVOKED: [401, 409],
   SCANNING_SESSION_CLOSED: [403, 409],
@@ -46,7 +48,7 @@ describe('error catalog statuses', () => {
 
   it('shows a multi-status code with its most common raise site', () => {
     expect(Object.fromEntries(multi.map((c) => [c.code, c.statuses[0]]))).toEqual(COMMON);
-    expect(multi).toHaveLength(17);
+    expect(multi).toHaveLength(18);
   });
 
   it('carries the tied set where raise sites tie', () => {
