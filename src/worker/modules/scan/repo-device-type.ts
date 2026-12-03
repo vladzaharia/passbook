@@ -24,7 +24,7 @@ export interface TypeSwitchWrite {
   /** False for a same-type layout or kiosk-settings change: no history row, so no side effects. */
   record: boolean;
   kind: string;
-  /** The class of staff device ends its staff binding when the role changes. */
+  /** A change of trust class always ends the staff binding, whatever the earlier read saw. */
   unbind: boolean;
   /** `settings` JSON when a kiosk body is saved; absent leaves it. */
   settings: string | undefined;

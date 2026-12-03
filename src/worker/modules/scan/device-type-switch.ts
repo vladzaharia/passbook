@@ -202,7 +202,7 @@ export async function switchDeviceType(
       to,
       record: from !== to,
       kind: device.kind,
-      unbind: classOf(from) !== classOf(to) && scanner.staffId !== null,
+      unbind: classOf(from) !== classOf(to),
       settings:
         input.kiosk === undefined || to !== 'kiosk'
           ? undefined
