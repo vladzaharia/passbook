@@ -61,9 +61,9 @@ describe('kiosk api', () => {
     await a.cancelHelp('h1');
     await a.help('h1');
     const seen = s.calls.map((c) => `${c.method} ${c.path}`);
-    // The device-type switch (T3, T4) is not wired in the kiosk client yet.
-    const device = KIOSK_ALLOWED_ENDPOINTS.filter((e) => !e.path.startsWith('/scan/device'));
-    for (const e of device)
+    // The device type and capability calls belong to the shared scan shell, not the kiosk client.
+    const shell = new Set(['/scan/device/type', '/scan/device']);
+    for (const e of KIOSK_ALLOWED_ENDPOINTS.filter((x) => !shell.has(x.path)))
       expect(
         seen.some((p) => new RegExp(`^${e.method} ${e.path.replace('{id}', '[^/]+')}$`).test(p)),
         `${e.method} ${e.path}`,

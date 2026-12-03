@@ -1,11 +1,25 @@
 {
   "id": "fixture-signature",
   "name": "Fixture",
-  "fits": { "kinds": ["admission"], "blueprints": ["fixture-blueprint"] },
+  "fits": {
+    "kinds": ["admission"],
+    "blueprints": ["fixture-blueprint"]
+  },
   "offers": ["fixture-alternate"],
-  "defaultFor": [{ "kind": "admission", "format": "card-landscape" }],
+  "defaultFor": [
+    {
+      "kind": "admission",
+      "format": "card-landscape"
+    }
+  ],
   "rank": 10,
-  "options": [{ "id": "band", "values": ["wide", "thin"], "default": "wide" }],
+  "options": [
+    {
+      "id": "band",
+      "values": ["wide", "thin"],
+      "default": "wide"
+    }
+  ],
   "formats": {
     "card-landscape": {
       "front": {
@@ -15,61 +29,179 @@
             "type": "fill",
             "role": "bg",
             "bleed": true,
-            "box": { "l": 0, "t": 0, "r": 0, "b": 0 }
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
           },
           {
             "id": "tile",
             "type": "motif",
             "motif": "rosette",
             "z": -1,
-            "repeat": { "gap": 2, "angle": 15, "opacity": 0.15 },
-            "box": { "l": 0, "t": 0, "r": 0, "b": 0 }
+            "repeat": {
+              "gap": 2,
+              "angle": 15,
+              "opacity": 0.15
+            },
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
           },
           {
             "id": "title",
             "type": "text",
-            "bind": { "role": "title" },
+            "bind": {
+              "role": "title"
+            },
             "font": "bold",
             "size": [13, 8],
             "colour": "fg",
             "lines": 2,
-            "box": { "l": 4, "t": 4, "w": 40, "h": 10 }
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 40,
+              "h": 10
+            }
           },
           {
             "id": "band",
             "type": "fill",
             "role": "accent",
-            "when": { "option": "band", "in": ["wide"] },
-            "box": { "l": 0, "w": 12, "t": 0, "b": 0 }
+            "when": {
+              "option": "band",
+              "in": ["wide"]
+            },
+            "box": {
+              "l": 0,
+              "w": 12,
+              "t": 0,
+              "b": 0
+            }
           },
           {
             "id": "code",
             "type": "code",
             "symbology": "qr",
-            "box": { "r": 4, "w": 34, "b": 4, "h": 34 }
+            "box": {
+              "r": 4,
+              "w": 34,
+              "b": 4,
+              "h": 34
+            }
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 28,
+                "t": 16,
+                "w": 18,
+                "h": 10
+              }
+            ],
+            "base": 8,
+            "max": 10
           }
-        ]
+        ],
+        "regions": {
+          "details": "none",
+          "stub": "none",
+          "info": "none",
+          "foot": "none",
+          "cutout": "none"
+        }
       },
       "back": {
         "slots": [
           {
             "id": "terms",
             "type": "text",
-            "bind": { "role": "terms" },
+            "bind": {
+              "role": "terms"
+            },
             "font": "regular",
             "size": [8, 7],
             "colour": "ink",
             "lines": 6,
-            "box": { "l": 4, "t": 4, "r": 4, "h": 30 }
+            "box": {
+              "l": 4,
+              "t": 4,
+              "r": 4,
+              "h": 30
+            }
           },
           {
             "id": "site",
             "type": "barcode",
             "symbology": "qr",
             "link": "org-site",
-            "box": { "r": 4, "w": 14, "b": 4, "h": 14 }
+            "box": {
+              "r": 4,
+              "w": 14,
+              "b": 4,
+              "h": 14
+            }
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 35,
+                "w": 28,
+                "h": 8
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-info",
+            "type": "region",
+            "region": "info",
+            "boxes": [
+              {
+                "l": 34,
+                "t": 35,
+                "w": 30,
+                "h": 8
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 44,
+                "w": 60,
+                "h": 6
+              }
+            ],
+            "base": 8,
+            "max": 10
           }
-        ]
+        ],
+        "regions": {
+          "lead": "none",
+          "stub": "details",
+          "cutout": "none"
+        }
       },
       "solo": {
         "slots": [
@@ -77,31 +209,103 @@
             "id": "bg",
             "type": "fill",
             "role": "paper",
-            "box": { "l": 0, "t": 0, "r": 0, "b": 0 }
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
           },
           {
             "id": "title",
             "type": "text",
-            "bind": { "role": "title" },
+            "bind": {
+              "role": "title"
+            },
             "font": "bold",
             "size": [13, 8],
             "colour": "ink",
-            "box": { "l": 4, "t": 4, "w": 40, "h": 10 }
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 40,
+              "h": 10
+            }
           },
           {
             "id": "code",
             "type": "code",
             "symbology": "qr",
-            "box": { "r": 4, "w": 30, "t": 4, "h": 30 }
+            "box": {
+              "r": 4,
+              "w": 30,
+              "t": 4,
+              "h": 30
+            }
           },
           {
             "id": "typed",
             "type": "typed",
             "lines": 2,
             "size": 8,
-            "box": { "r": 4, "w": 36, "b": 4, "h": 10 }
+            "box": {
+              "r": 4,
+              "w": 36,
+              "b": 4,
+              "h": 10
+            }
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 15,
+                "w": 40,
+                "h": 8
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 24,
+                "w": 40,
+                "h": 12
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 38,
+                "w": 38,
+                "h": 6
+              }
+            ],
+            "base": 8,
+            "max": 10
           }
-        ]
+        ],
+        "regions": {
+          "stub": "details",
+          "info": "details",
+          "cutout": "none"
+        }
       }
     },
     "half": {
@@ -110,17 +314,29 @@
           {
             "id": "title",
             "type": "text",
-            "bind": { "role": "title" },
+            "bind": {
+              "role": "title"
+            },
             "font": "bold",
             "size": [30, 13],
             "colour": "ink",
-            "box": { "l": 10, "t": 10, "w": 120, "h": 20 }
+            "box": {
+              "l": 10,
+              "t": 10,
+              "w": 120,
+              "h": 20
+            }
           },
           {
             "id": "code",
             "type": "code",
             "symbology": "qr",
-            "box": { "r": 10, "w": 44, "b": 10, "h": 44 }
+            "box": {
+              "r": 10,
+              "w": 44,
+              "b": 10,
+              "h": 44
+            }
           },
           {
             "id": "uses",
@@ -129,12 +345,88 @@
             "rows": 2,
             "state": {
               "from": "uses",
-              "styles": { "filled": { "fill": "accent" }, "off": { "stroke": "ink" } }
+              "styles": {
+                "filled": {
+                  "fill": "accent"
+                },
+                "off": {
+                  "stroke": "ink"
+                }
+              }
             },
             "label": "at-print",
-            "box": { "l": 10, "t": 40, "w": 60, "h": 24 }
+            "box": {
+              "l": 10,
+              "t": 40,
+              "w": 60,
+              "h": 24
+            }
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 10,
+                "t": 31,
+                "w": 120,
+                "h": 8
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 76,
+                "t": 40,
+                "w": 70,
+                "h": 50
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-info",
+            "type": "region",
+            "region": "info",
+            "boxes": [
+              {
+                "l": 10,
+                "t": 94,
+                "w": 140,
+                "h": 20
+              }
+            ],
+            "base": 8,
+            "max": 10
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 10,
+                "t": 116,
+                "w": 140,
+                "h": 14
+              }
+            ],
+            "base": 8,
+            "max": 10
           }
-        ]
+        ],
+        "regions": {
+          "stub": "none",
+          "cutout": "none"
+        }
       }
     }
   }

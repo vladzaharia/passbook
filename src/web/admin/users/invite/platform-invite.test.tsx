@@ -17,6 +17,14 @@ const user = {
 };
 const status = (connected: boolean) => ({
   connected,
+  state: connected ? 'ok' : 'absent',
+  transport: 'service_binding',
+  layout: 'v2',
+  origin: null,
+  setupBlock: [],
+  issues: [],
+  signup: null,
+  client: null,
   mode: 'live',
   frozen: false,
   keyExpiresAt: null,

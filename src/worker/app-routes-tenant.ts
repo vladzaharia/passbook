@@ -83,6 +83,7 @@ import { cliPlatformRoutes, cliRoutes } from './modules/workbench/cli-routes.ts'
 import { workbenchRoutes } from './modules/workbench/routes.ts';
 import { requestLogRoutes } from './modules/workbench/routes-logs.ts';
 import { resolveRoutes, workbenchReadRoutes } from './modules/workbench/routes-read.ts';
+import { zapierRoutes } from './modules/zapier/routes.ts';
 import type { AppBindings } from './platform/context.ts';
 
 type Mount = readonly [path: string, routes: Hono<AppBindings>];
@@ -147,6 +148,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/links', linksRoutes],
     ['/api/v1/connectors', connectorsRoutes],
     ['/api/v1/webhook-endpoints', webhookEndpointsRoutes],
+    ['/api/v1/zapier', zapierRoutes],
     ['/api/v1/events', eventFeedRoutes],
     ['/api/v1/identities', identityRevokeRoutes],
     ['/api/v1/identities', identitiesRoutes],

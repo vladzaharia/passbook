@@ -37,7 +37,7 @@ const seg = encodeURIComponent;
  * function: same credential, CSRF, retries and typed answers. Lookup, code and confirm never auto-retry:
  * each send can spend a guess from the device's budget or a single-use handle. Paths are relative to `/api/v1/scan`.
  */
-export function createKioskApi(api: Pick<ScanApi, 'request' | 'staffNewPin'>) {
+export function createKioskApi(api: Pick<ScanApi, 'request'>) {
   const { request } = api;
   return {
     config: (call?: Call) => request('GET', '/kiosk/config', KioskConfigSchema, undefined, call),
@@ -83,7 +83,6 @@ export function createKioskApi(api: Pick<ScanApi, 'request' | 'staffNewPin'>) {
     /** The staff PIN session on the shared route: a kiosk is answered with who is in and when it ends, never the session. */
     staffSignIn: (body: { pin: string }, call?: Call) =>
       request('POST', '/staff', KioskStaffSessionSchema, body, { ...call, retry: false }),
-    staffNewPin: api.staffNewPin,
     staffSignOut: (call?: Call) =>
       request('DELETE', '/staff', KioskStaffSessionSchema, undefined, call),
     staffLookup: (body: Body<typeof KioskStaffLookupSchema>, call?: Call) =>

@@ -95,7 +95,7 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
     'DELETE /scan/staff': () => staff.staffSignOut(),
     ...handlers,
   };
-  const api = createKioskApi({ request, staffNewPin: vi.fn() } as never);
+  const api = createKioskApi({ request } as never);
   return {
     api,
     request,

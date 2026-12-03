@@ -15,6 +15,8 @@ export const CHILD_NEVER: readonly ApiScope[] = [
   'api-keys:write',
   'scans:write',
   ...CREDENTIAL_SCOPES,
+  // Bound to one connection when minted: a child cannot be.
+  'zapier:hooks',
   // These act as the key's creator, and a child has none.
   ...TEMPLATE_ACT_AS_SCOPES,
   // A key never mints a Platform key, and a service key never holds a platform scope.

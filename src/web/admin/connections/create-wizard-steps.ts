@@ -5,11 +5,24 @@ export type SecretOrigin = 'provider' | 'passbook';
 
 export const PASSBOOK_STEPS = [
   { id: 'connector', title: 'Source' },
-  { id: 'config', title: 'Setup' },
+  { id: 'config', title: 'Connect' },
+  { id: 'objects', title: 'Objects' },
   { id: 'mapping', title: 'Mapping' },
+  { id: 'rules', title: 'Sync rules' },
   { id: 'lifecycle', title: 'Issuing' },
   { id: 'review', title: 'Review' },
 ] as const;
+
+/** Index of each step in the rail, so no code counts steps by hand. */
+export const STEP = {
+  source: 0,
+  connect: 1,
+  objects: 2,
+  mapping: 3,
+  rules: 4,
+  issuing: 5,
+  review: 6,
+} as const;
 
 type ProviderStepId = 'connect' | 'secret' | 'test';
 
@@ -60,3 +73,13 @@ export function railSteps({
   }));
   return [...first, ...second];
 }
+
+/** The primary button: Next until Review, then what Create will do. */
+export const nextLabelOf = (step: number, failed: boolean, noMappings: boolean): string =>
+  step < STEP.review
+    ? 'Next'
+    : failed
+      ? 'Try again'
+      : noMappings
+        ? 'Create without mappings'
+        : 'Create';

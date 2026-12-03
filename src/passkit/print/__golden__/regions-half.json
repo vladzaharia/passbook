@@ -1,0 +1,310 @@
+{
+  "pages": [
+    {
+      "wMm": 210,
+      "hMm": 148,
+      "face": "front",
+      "items": [
+        {
+          "type": "text",
+          "x": 10,
+          "baseline": 16.209,
+          "width": 101.508,
+          "size": 7.761,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Harbour Lights: Night Two",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 10,
+          "baseline": 41.976,
+          "width": 12.937,
+          "size": 2.469,
+          "color": "#db3643",
+          "letterSpacing": 0.198,
+          "runs": [
+            {
+              "text": "AT PRINT",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 10,
+          "y": 43.269,
+          "w": 12,
+          "h": 10.365,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 22,
+          "y": 43.269,
+          "w": 12,
+          "h": 10.365,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 34,
+          "y": 43.269,
+          "w": 12,
+          "h": 10.365,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 46,
+          "y": 43.269,
+          "w": 12,
+          "h": 10.365,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 58,
+          "y": 43.269,
+          "w": 12,
+          "h": 10.365,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 10,
+          "y": 53.635,
+          "w": 12,
+          "h": 10.365,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 22,
+          "y": 53.635,
+          "w": 12,
+          "h": 10.365,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 34,
+          "y": 53.635,
+          "w": 12,
+          "h": 10.365,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 46,
+          "y": 53.635,
+          "w": 12,
+          "h": 10.365,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "rect",
+          "x": 58,
+          "y": 53.635,
+          "w": 12,
+          "h": 10.365,
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "text",
+          "x": 10,
+          "baseline": 33.258,
+          "width": 6.703,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Lead",
+              "face": "Rubik-SemiBold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 10,
+          "baseline": 38.298,
+          "width": 28.569,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Kept as the design left it.",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 76,
+          "baseline": 42.822,
+          "width": 12.04,
+          "size": 3.528,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Details",
+              "face": "Rubik-SemiBold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 76,
+          "baseline": 48.003,
+          "width": 28.569,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Kept as the design left it.",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 10,
+          "baseline": 96.822,
+          "width": 6.96,
+          "size": 3.528,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Info",
+              "face": "Rubik-SemiBold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 10,
+          "baseline": 102.003,
+          "width": 28.569,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Kept as the design left it.",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 10,
+          "baseline": 118.822,
+          "width": 7.969,
+          "size": 3.528,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Foot",
+              "face": "Rubik-SemiBold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 10,
+          "baseline": 124.003,
+          "width": 28.569,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Kept as the design left it.",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 157.057,
+          "y": 95.081,
+          "w": 41.91,
+          "h": 41.91,
+          "fill": "#ffffff"
+        },
+        {
+          "type": "code",
+          "x": 162.137,
+          "y": 100.161,
+          "w": 31.75,
+          "h": 31.75,
+          "drawing": "qr",
+          "module": 1.27,
+          "role": "door"
+        }
+      ]
+    }
+  ],
+  "lossy": false,
+  "fit": [
+    {
+      "slot": "r-lead",
+      "block": "leh",
+      "event": "shrunk",
+      "face": "front",
+      "size": "half",
+      "pt": 8
+    }
+  ]
+}
