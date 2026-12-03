@@ -119,6 +119,14 @@ describe('a second factor', () => {
     );
   });
 
+  it('a Door asks a staff check of a Basic tag unless the session says none', async () => {
+    const { tag } = await bound();
+    const d = await f.door();
+    expect(await door.post(d, '/resolve', tag)).toMatchObject(headsUp('check_required'));
+    const open = await f.door({ tags: { confirmBasic: 'none' } });
+    expect(await door.post(open, '/resolve', tag)).toMatchObject(ready);
+  });
+
   it('a type that asks for a manager needs a PIN, or a signed-in Manager', async () => {
     const vip = await addType(f, { confirm: 'manager' });
     const { tag } = await bound(vip);

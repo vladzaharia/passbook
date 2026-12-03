@@ -231902,6 +231902,10 @@
         },
         "description": "Makes a new pairing code. It replaces any live one.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "APP_SESSION_SCOPE",
@@ -231923,6 +231927,7 @@
           "SCANNER_REVOKED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_MODE_LIVE_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -232083,6 +232088,10 @@
         },
         "description": "Makes a till token, shown once. It replaces the old one.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
@@ -232103,6 +232112,7 @@
           "SCANNER_REVOKED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_MODE_LIVE_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -232111,6 +232121,12 @@
     },
     "/api/v1/scanners/{id}/pair-here": {
       "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Make this browser the scanner",
         "tags": [
           "scanners"
@@ -232230,12 +232246,11 @@
           "sdk": false,
           "reason": "Binds the calling browser or the signed-in admin as a scanner device."
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "APP_SESSION_SCOPE",
           "CONSOLE_ACCESS_REQUIRED",
@@ -232251,6 +232266,7 @@
           "SCANNER_REVOKED",
           "SCANNING_SESSION_NOT_FOUND",
           "SCAN_MODE_LIVE_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -241454,6 +241470,10 @@
         },
         "description": "Creates a staff member and reveals their PIN once.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
@@ -241475,6 +241495,7 @@
           "SCAN_STAFF_NOT_FOUND",
           "STAFF_NAME_TAKEN",
           "STAFF_PIN_TAKEN",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -241677,6 +241698,10 @@
         },
         "description": "Replaces a staff PIN and reveals the new one once.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
@@ -241694,6 +241719,7 @@
           "SANDBOX_TEST_ONLY",
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_NOT_FOUND",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"

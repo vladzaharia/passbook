@@ -22,7 +22,8 @@ export type SunRefusalCode =
   | 'TAG_SUN_VERIFY'
   | 'TAG_SUN_REPLAY'
   | 'TAG_SUN_VERSION'
-  | 'TAG_SUN_ROW';
+  | 'TAG_SUN_ROW'
+  | 'TAG_SUN_UID_MISMATCH';
 
 /** A read the plugin verified: the tag's identity in this org and mode, and the counter and key that proved it. */
 export type SunProof = TagIdentity &
@@ -104,6 +105,17 @@ export async function verifySunTap(
     // Said only once the MAC holds: an unproven slug learns nothing about the org's other mode.
     if (keyset.mode !== mode)
       return refuse('TAG_SUN_MODE', mode === 'live' ? 'test_pass' : 'live_pass');
+    // A relayed URL is a bearer credential: the tag the reader touched must be the one that signed it.
+    // A random-ID tag reports a fresh UID per read, so `uidRandom` is exempt; a typed UID has no URL.
+    if (
+      read.uid !== undefined &&
+      read.uidRandom !== true &&
+      read.source !== 'keyboard' &&
+      read.uid.toLowerCase() !== verified.read.uid.toLowerCase()
+    ) {
+      ctx.log.warn('scan.tag_sun_uid_mismatch', { orgId, code: 'TAG_SUN_UID_MISMATCH' });
+      return refuse('TAG_SUN_UID_MISMATCH');
+    }
     const { ref, hint } = await tagRef(ctx.env, orgId, mode, verified.read.uid);
     return {
       ok: true,
