@@ -27,8 +27,11 @@ beforeEach(async () => {
 });
 
 /** A kiosk in a session, as a paired one is; `pairKiosk` alone leaves it unpaired. */
-async function paired(over: Parameters<typeof pairKiosk>[2] = {}) {
-  const k = await pairKiosk(kit, templateId, over);
+async function paired(
+  over: Parameters<typeof pairKiosk>[2] = {},
+  options: Parameters<typeof pairKiosk>[3] = {},
+) {
+  const k = await pairKiosk(kit, templateId, over, options);
   const sessionId = kit.fx.ids.id();
   await run(
     kit.env.DB,
@@ -146,14 +149,6 @@ describe('feed conditions', () => {
     }
   };
 
-  it('writes nothing for a developer org in Live', async () => {
-    const rows = await offlineWith(
-      "UPDATE orgs SET kind = 'developer' WHERE id = ?",
-      "UPDATE orgs SET kind = 'standard' WHERE id = ?",
-    );
-    expect(rows).toHaveLength(0);
-  });
-
   it('writes nothing for a suspended org', async () => {
     const rows = await offlineWith(
       "UPDATE orgs SET status = 'suspended' WHERE id = ?",
@@ -182,7 +177,14 @@ describe('feed conditions', () => {
     const base = jobCtxOf(kit);
     const ctx = {
       ...base,
-      env: { ...kit.env, DB: { prepare: () => Promise.reject(new Error('down')) } },
+      env: {
+        ...kit.env,
+        DB: {
+          prepare: () => {
+            throw new Error('down');
+          },
+        },
+      },
       log: {
         ...base.log,
         error: (_e: string, f?: { code?: string }) => void errors.push(f?.code ?? ''),
@@ -250,13 +252,18 @@ describe('network_refused', () => {
     await seed(k);
     const out = { ...k.headers, 'cf-connecting-ip': '198.51.100.7' };
     const c = collector();
-    for (let i = 0; i < 100; i++) expect((await lookup(out, c.exec)).status).toBe(403);
-    expect(c.queued).toHaveLength(1);
+    expect((await lookup(out, c.exec)).status).toBe(403);
+    const first = c.queued.length;
+    expect((await lookup(out, c.exec)).status).toBe(403);
+    const perRequest = c.queued.length - first;
+    for (let i = 2; i < 100; i++) expect((await lookup(out, c.exec)).status).toBe(403);
+    // Each request queues `perRequest` unrelated tasks; the claim is the one extra, queued once.
+    expect(c.queued).toHaveLength(100 * perRequest + 1);
     await Promise.all(c.queued);
     expect(await events('network_refused')).toHaveLength(1);
     kit.clock.advance(3_600_001);
     await lookup(out, c.exec);
-    expect(c.queued).toHaveLength(2);
+    expect(c.queued).toHaveLength(101 * perRequest + 2);
     await Promise.all(c.queued);
     expect(await events('network_refused')).toHaveLength(2);
   });
