@@ -127,3 +127,21 @@ export async function staffBadgeStates(
   }
   return out;
 }
+
+/** The staff list items with their `badgeState` in this mode. */
+export async function withBadgeState<T extends { id: string }>(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  items: readonly T[],
+  now: number,
+): Promise<(T & { badgeState: BadgeState })[]> {
+  const states = await staffBadgeStates(
+    db,
+    orgId,
+    mode,
+    items.map((i) => i.id),
+    now,
+  );
+  return items.map((i) => ({ ...i, badgeState: states.get(i.id) ?? 'none' }));
+}

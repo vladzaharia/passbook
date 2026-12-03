@@ -10,6 +10,7 @@ import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
+import { badgeOnboardingState } from './badge-onboarding.ts';
 import { audited } from './repo-admin-grant.ts';
 import { addBadgePinClear, getBadgePin } from './repo-badge-pin.ts';
 import { addSetupCodesClear, countSetupCodes } from './repo-badge-setup.ts';
@@ -108,9 +109,21 @@ export async function listBadges(
   includeEnded: boolean,
 ): Promise<StaffBadge[]> {
   const { authority } = await authorized(ctx, auth, orgId, staffId, 'scanning:read');
-  const rows = await listStaffBadges(ctx.env.DB, orgId, staffId, { includeEnded });
+  const rows = (await listStaffBadges(ctx.env.DB, orgId, staffId, { includeEnded })).filter(
+    (r) => r.mode === authority.mode,
+  );
+  const states = await badgeOnboardingState(
+    ctx.env.DB,
+    orgId,
+    authority.mode,
+    rows.map((r) => r.id),
+    ctx.clock.now(),
+  );
   return Promise.all(
-    rows.filter((r) => r.mode === authority.mode).map((r) => withTags(ctx, orgId, r)),
+    rows.map(async (r) => {
+      const onboarding = states.get(r.id);
+      return { ...(await withTags(ctx, orgId, r)), ...(onboarding ? { onboarding } : {}) };
+    }),
   );
 }
 
@@ -124,7 +137,10 @@ export async function getBadge(
   const { authority } = await authorized(ctx, auth, orgId, staffId, 'scanning:read');
   const row = await findStaffBadge(ctx.env.DB, orgId, badgeId);
   if (!row || row.staffId !== staffId || row.mode !== authority.mode) throw badgeNotFound();
-  return withTags(ctx, orgId, row);
+  const onboarding = (
+    await badgeOnboardingState(ctx.env.DB, orgId, authority.mode, [badgeId], ctx.clock.now())
+  ).get(badgeId);
+  return { ...(await withTags(ctx, orgId, row)), ...(onboarding ? { onboarding } : {}) };
 }
 
 /** Ends an active link; sign-ins end. Ending only tightens, so scanning:manage and no step-up. */
