@@ -1,8 +1,8 @@
 import { MY_APPROVALS_COPY } from '../../shared/copy/my-approvals.ts';
-import { SCAN_BADGE_COPY } from '../../shared/copy/scan-badges.ts';
+import { BADGE_SETUP_COPY, SCAN_BADGE_COPY } from '../../shared/copy/scan-badges.ts';
 import { notice } from './org-closed.ts';
 
-export type BadgeNoticeKind = 'linked' | 'unlinked' | 'pin_reset' | 'pin_set' | 'override_not_me';
+export type BadgeNoticeKind = 'linked' | 'unlinked' | 'pin_reset' | 'pin_set' | 'pin_not_me' | 'override_not_me';
 
 const HOLDER: Record<
   BadgeNoticeKind,
@@ -25,6 +25,11 @@ const HOLDER: Record<
     subject: 'Your badge PIN was reset',
     body: (_pass, org) =>
       `An admin at ${org} reset your badge PIN. Set a new one in your account to sign in at High.`,
+  },
+  // Stub for BO6: admins only, so no holder mail goes out.
+  pin_not_me: {
+    subject: 'Your badge PIN report was received',
+    body: (_pass, org) => `We told the admins at ${org}.`,
   },
   pin_set: {
     subject: 'Your badge PIN was set',
@@ -51,6 +56,11 @@ const ADMIN: Record<BadgeNoticeKind, { subject: string; body: (staff: string) =>
   pin_reset: {
     subject: 'Badge PIN reset',
     body: (staff) => `The badge PIN of ${staff} was reset. They are signed out of every scanner.`,
+  },
+  // Stub for BO6: the copy is the contract's.
+  pin_not_me: {
+    subject: 'Badge PIN reported as not theirs',
+    body: (staff) => BADGE_SETUP_COPY.notMeLine.replace('{name}', staff),
   },
   pin_set: {
     subject: 'Badge PIN set',
