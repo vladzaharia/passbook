@@ -13,7 +13,7 @@ import { agreementById, currentVersions } from '../scan-agreements/repo.ts';
 import { kioskSettingsOf } from './lookup-gate.ts';
 
 /** The words a guest signs now: each agreement of this org and mode with a published version, never an archived one. */
-async function agreementTexts(
+export async function agreementTexts(
   ctx: ServiceContext,
   actor: ScanActor,
   ids: readonly string[],
