@@ -1,4 +1,4 @@
-import { MoreHorizontal, Plus, RotateCcw } from 'lucide-react';
+import { LayoutTemplate, MoreHorizontal, Plus, RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { Block, BlockKind, BlockRegion, RegionList } from '@/passkit/print/blocks/schema.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
@@ -137,12 +137,14 @@ export function PrintRegionPanel(p: RegionPanelProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="min-w-56">
             <DropdownMenuItem disabled={!!p.resetReason} onSelect={() => p.onReset('baseline')}>
+              <RotateCcw aria-hidden />
               {COPY.reset}
               {p.resetReason ? (
                 <span className="ml-auto pl-3 text-xs text-fg-muted">{p.resetReason}</span>
               ) : null}
             </DropdownMenuItem>
             <DropdownMenuItem disabled={!!p.resetReason} onSelect={() => p.onReset('design')}>
+              <LayoutTemplate aria-hidden />
               {COPY.useDesign}
             </DropdownMenuItem>
           </DropdownMenuContent>
