@@ -6,7 +6,7 @@ import { Badge, Button, Card, ListRows } from '@/web/ui/index.ts';
 import { AreaHeader } from './area-header.tsx';
 import { CustomerArea } from './customer-area.tsx';
 import { FeatureRow } from './feature-row.tsx';
-import { type InclusionItem, isIncluded } from './item.ts';
+import { expandOptions, type InclusionItem, isIncluded, itemId } from './item.ts';
 
 export interface InclusionsProps {
   items: readonly InclusionItem[];
@@ -38,7 +38,7 @@ export function InclusionsByArea({ items, mode, renderAction, included, footer }
     return (
       <div className="flex flex-col gap-3">
         {groups.map(({ title, all }) => {
-          const rows = all.filter((i) => isIncluded(i));
+          const rows = expandOptions(all).filter((i) => isIncluded(i));
           if (rows.length === 0) return null;
           return (
             <CustomerArea
@@ -95,9 +95,9 @@ export function InclusionsByArea({ items, mode, renderAction, included, footer }
                 className="border-t border-border px-4 py-3 sm:pl-13"
               >
                 <ListRows label={title}>
-                  {all.map((item) => (
+                  {expandOptions(all).map((item) => (
                     <FeatureRow
-                      key={item.key}
+                      key={itemId(item)}
                       item={item}
                       group={title}
                       pills

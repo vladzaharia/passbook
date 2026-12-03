@@ -166,3 +166,41 @@ export function writeOption(
   if (to.state === 'limited') return [...rest, ...(to.recipes ?? []).map((r) => `${type}/${r}`)];
   return entries.includes(type) || entries.includes(`${type}/*`) ? entries : [...rest, type];
 }
+
+export interface OptionRow {
+  line: OptionLine;
+  read: OptionRead;
+}
+
+/**
+ * The option rows a value shows, for a reader who only sees what is in force; undefined for a feature that
+ * is not split. With All connectors on the per-type rows add nothing, so they drop; otherwise All connectors does.
+ */
+export function optionRows(
+  key: string,
+  value: EntitlementValue | undefined,
+): OptionRow[] | undefined {
+  const rows = optionLines(key)?.map((line) => ({ line, read: readOption(line, value) }));
+  if (!rows || key !== 'connectors') return rows;
+  const all = rows.some((r) => r.line.connector === '*' && r.read.state === 'on');
+  return rows.filter((r) => (r.line.connector === '*') === all);
+}
+
+export interface OptionChange {
+  line: OptionLine;
+  from: string;
+  to: string;
+}
+
+/** The options whose state differs between two values, in display order; empty when none does or the feature is not split. */
+export function changedOptions(
+  key: string,
+  before: EntitlementValue | undefined,
+  after: EntitlementValue | undefined,
+): OptionChange[] {
+  return (optionLines(key) ?? []).flatMap((line) => {
+    const from = readOption(line, before);
+    const to = readOption(line, after);
+    return sameRead(from, to) ? [] : [{ line, from: optionText(from), to: optionText(to) }];
+  });
+}
