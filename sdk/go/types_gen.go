@@ -15888,6 +15888,16 @@ type PlatformOrgsRetrieveResponseCounts struct {
 
 type PlatformOrgsRetrieveResult = PlatformOrgsRetrieveResponse
 
+type PlatformOrgsSecurityNoticeCreateParams struct {
+	Subject string `json:"subject"`
+	Body    string `json:"body"`
+}
+
+type PlatformOrgsSecurityNoticeCreateResponse struct {
+	Sent   int64 `json:"sent"`
+	Failed int64 `json:"failed"`
+}
+
 type PlatformOrgsSetStatusBody = PlatformOrgsSetStatusParams
 
 type PlatformOrgsSetStatusParams struct {

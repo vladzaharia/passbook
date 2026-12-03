@@ -13082,6 +13082,16 @@ export type PlatformOrgsRetrieveResponse = {
   } | null;
 };
 
+export type PlatformOrgsSecurityNoticeCreateParams = {
+  subject: string;
+  body: string;
+};
+
+export type PlatformOrgsSecurityNoticeCreateResponse = {
+  sent: number;
+  failed: number;
+};
+
 export type PlatformOrgsSetStatusParams = {
   status: "active" | "suspended";
 };

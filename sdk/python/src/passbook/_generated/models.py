@@ -2211,6 +2211,8 @@ __all__ = [
     "PlatformOrgsRetrieveResponse",
     "PlatformOrgsRetrieveResponseCounts",
     "PlatformOrgsRetrieveResult",
+    "PlatformOrgsSecurityNoticeCreateParams",
+    "PlatformOrgsSecurityNoticeCreateResponse",
     "PlatformOrgsSetStatusBody",
     "PlatformOrgsSetStatusParams",
     "PlatformOrgsSetStatusResponse",
@@ -16478,6 +16480,14 @@ class PlatformOrgsRetrieveResponseCounts(_Model):
     connections: int
     apiKeys: int
     members: int | None = None
+
+class PlatformOrgsSecurityNoticeCreateParams(_Model):
+    subject: str
+    body: str
+
+class PlatformOrgsSecurityNoticeCreateResponse(_Model):
+    sent: int
+    failed: int
 
 class PlatformOrgsSetStatusParams(_Model):
     status: _Literal["active", "suspended"] | str
