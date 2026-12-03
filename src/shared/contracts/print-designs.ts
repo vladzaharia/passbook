@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
   Block,
+  BlockKindName,
   BlockRegionName,
   MAX_BLOCKS_PER_REGION,
 } from '../../passkit/print/blocks/schema.ts';
@@ -122,6 +123,11 @@ export const PrintDesignDetailSchema = PrintDesignSummarySchema.extend({
   baseline: z.partialRecord(BlockRegionName, z.array(Block)),
   /** With `size`: the face each drawn region sits on as the template prints it; a block moves only within a face. */
   regionFaces: z.partialRecord(BlockRegionName, z.enum(['front', 'back', 'solo'])),
+  /** With `size`: what each drawn region takes on that face: the block kinds its slot allows and how many blocks it holds (a `keep` block may pass the cap). Block ops refuse beyond both. */
+  regionRules: z.partialRecord(
+    BlockRegionName,
+    z.object({ allow: z.array(BlockKindName), cap: z.number().int().min(1) }),
+  ),
 });
 export type PrintDesignDetail = z.infer<typeof PrintDesignDetailSchema>;
 

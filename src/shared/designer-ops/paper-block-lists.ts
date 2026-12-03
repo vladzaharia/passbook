@@ -1,3 +1,4 @@
+import { blockTexts } from '@/passkit/print/blocks/kinds.ts';
 import {
   MAX_CODES_PER_FACE,
   MAX_IMAGES_PER_FACE,
@@ -21,6 +22,13 @@ export type Baselines = Partial<Record<BlockRegion, readonly BlockT[]>>;
 /** The face each region is drawn on, for the template's size and options: the design detail's `regionFaces`. */
 export type RegionFaces = Partial<Record<BlockRegion, string>>;
 
+/** What a region takes on the face it is drawn on: the kinds its slot allows and its block cap (the design detail's `regionRules`). */
+export interface RegionRule {
+  allow: readonly BlockT['kind'][];
+  cap: number;
+}
+export type RegionRules = Partial<Record<BlockRegion, RegionRule>>;
+
 /** A refused block op: the message names the limit, `code` is stable for the UI and the API. */
 export type BlockOpCode =
   | 'BLOCK_REGION_FULL'
@@ -31,6 +39,7 @@ export type BlockOpCode =
   | 'BLOCK_ID_TAKEN'
   | 'BLOCK_CROSS_FACE'
   | 'PAPER_BLOCK_REGION'
+  | 'PAPER_BLOCK_CODE'
   | 'PAPER_BASELINE_UNKNOWN'
   | 'PAPER_BASELINE_LIVE'
   | 'PAPER_BASELINE_FULL'
@@ -46,15 +55,14 @@ export class BlockOpError extends Error {
   }
 }
 
-const textOf = (b: Dict): string | undefined => (typeof b.text === 'string' ? b.text : undefined);
-
 export function checkBlock(b: unknown): BlockT {
   const parsed = Block.safeParse(b);
   if (!parsed.success)
     throw new BlockOpError('BLOCK_INVALID', parsed.error.issues[0]?.message ?? 'Invalid block.');
-  const text = textOf(parsed.data as Dict);
-  const problem = text === undefined ? null : textProblem(text);
-  if (problem) throw new BlockOpError('BLOCK_INVALID', problem);
+  for (const { text } of blockTexts(parsed.data)) {
+    const problem = textProblem(text);
+    if (problem) throw new BlockOpError('BLOCK_INVALID', problem);
+  }
   return parsed.data;
 }
 
@@ -142,19 +150,34 @@ export function checkKeep(
   }
 }
 
-/** A block lands only in a region the design draws and whose stock takes its kind. */
+/**
+ * A block lands only in a region the design draws whose slot takes its kind. Refused with the codes
+ * save reports: `PAPER_BLOCK_CODE` for a code, `PAPER_BLOCK_REGION` otherwise. Without `rules` the
+ * stock decides.
+ */
 export function checkAdmit(
   region: BlockRegion,
   kind: BlockT['kind'],
   drawn: ReadonlySet<BlockRegion> | undefined,
   faces: RegionFaces,
   strip: boolean,
+  rules?: RegionRules,
 ): void {
   if (drawn && !drawn.has(region))
     throw new BlockOpError('PAPER_BLOCK_REGION', `This design does not draw ${region}.`);
   const stock = faces[region] === 'solo' ? 'card-solo' : strip ? 'strip' : 'page';
-  if (!allowedKinds(region, stock).includes(kind))
-    throw new BlockOpError('BLOCK_INVALID', `${region} takes no ${kind}.`);
+  const takes = rules?.[region]?.allow ?? allowedKinds(region, stock);
+  if (takes.includes(kind)) return;
+  if (kind === 'code')
+    throw new BlockOpError('PAPER_BLOCK_CODE', 'A code does not go on this face.');
+  throw new BlockOpError('PAPER_BLOCK_REGION', `${region} takes no ${kind}.`);
+}
+
+/** A region holds its slot's cap of blocks (a card front's `lead`: 3); a `keep` block may pass it, as in fitting. */
+export function checkCap(lists: Lists, region: BlockRegion, rules?: RegionRules): void {
+  const cap = rules?.[region]?.cap;
+  if (cap !== undefined && (lists[region]?.blocks.filter((b) => !b.keep).length ?? 0) > cap)
+    throw new BlockOpError('BLOCK_REGION_FULL', `At most ${cap} blocks here.`);
 }
 
 export const refused = (r: { ok: false; code: string; message: string }) =>

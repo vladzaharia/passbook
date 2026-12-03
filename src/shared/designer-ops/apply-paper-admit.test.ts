@@ -40,7 +40,7 @@ describe('adds follow what save accepts', () => {
     const some = { lead: [{ id: 'lead-base', kind: 'note', text: 'x' }] } as never;
     expect(code(() => go(d, add('foot', note('n1')), cardFaces, some))).toBe('PAPER_BLOCK_REGION');
     expect(code(() => go(d, add('cutout', { id: 'c1', kind: 'code', link: 'org-site' })))).toBe(
-      'BLOCK_INVALID',
+      'PAPER_BLOCK_CODE',
     );
     let full = d;
     for (let i = 0; i < 7; i++) full = go(full, add('info', note(`f${i}`)));
@@ -49,7 +49,7 @@ describe('adds follow what save accepts', () => {
   it('refuses a code on a solo face, a second code and a third image on a face', () => {
     const d = withPaper({ size: 'cr80' });
     const c = (id: string) => ({ id, kind: 'code', link: 'org-site' });
-    expect(code(() => go(d, add('details', c('c1')), soloFaces))).toBe('BLOCK_INVALID');
+    expect(code(() => go(d, add('details', c('c1')), soloFaces))).toBe('PAPER_BLOCK_CODE');
     const one = go(d, add('details', c('c1')));
     expect(code(() => go(one, add('info', c('c2'))))).toBe('BLOCK_INVALID');
     expect(code(() => go(one, add('lead', c('c2'))))).toBeNull();

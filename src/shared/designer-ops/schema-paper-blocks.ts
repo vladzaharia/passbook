@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BLOCK_SIZES, Block, BlockRegionName, EMPHASIS } from '@/passkit/print/blocks/schema.ts';
+import { Block, BlockRegionName } from '@/passkit/print/blocks/schema.ts';
 import { Id } from '@/passkit/print/schema-base.ts';
 
 type NewBlockT = DistributiveOmitId<Block> & { id?: string | undefined };
@@ -11,21 +11,26 @@ const NewBlock = z.discriminatedUnion(
   Block.options.map((o) => o.safeExtend({ id: Id.optional() } as never)) as never,
 ) as unknown as z.ZodType<NewBlockT, NewBlockT>;
 
-/** Fields of a block an edit may change; `null` removes one. Kind and id never change. */
-const Patch = z.strictObject({
-  text: z.string().nullable().optional(),
-  title: z.string().nullable().optional(),
-  label: z.string().nullable().optional(),
-  size: z.enum(BLOCK_SIZES).nullable().optional(),
-  align: z.enum(['left', 'center', 'right']).nullable().optional(),
-  emphasis: z.enum(EMPHASIS).nullable().optional(),
-  lines: z.number().nullable().optional(),
-  weight: z
-    .union([z.literal(1), z.literal(2)])
-    .nullable()
-    .optional(),
-  keep: z.literal(true).nullable().optional(),
-});
+const FIXED = new Set(['id', 'kind', 'from', 'fromHash']);
+
+/**
+ * Fields of a block an edit may change: every field any kind's own schema declares, read off those
+ * schemas (a key two kinds type differently takes both). `null` removes one. Kind, id and the baseline
+ * tags never change. The merged block is then checked by its kind's schema, which refuses a field it lacks.
+ */
+const Patch = (() => {
+  const byKey = new Map<string, Set<z.ZodType>>();
+  for (const o of Block.options)
+    for (const [k, v] of Object.entries(o.shape as Record<string, z.ZodType>))
+      if (!FIXED.has(k)) byKey.set(k, (byKey.get(k) ?? new Set()).add(v));
+  const shape: Record<string, z.ZodType> = {};
+  for (const [k, set] of byKey) {
+    const [first, ...more] = [...set];
+    const one = more.length === 0 ? (first as z.ZodType) : z.union([first, ...more] as never);
+    shape[k] = one.nullable().optional();
+  }
+  return z.strictObject(shape);
+})();
 
 export const PaperBlockSchemas = {
   'paper-block-add': z.strictObject({

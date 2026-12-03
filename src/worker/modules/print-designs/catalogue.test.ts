@@ -175,3 +175,22 @@ describe('print design preview', () => {
     expect((await post({ design: SIGNATURE.id, size: 'cr80', extra: 1 })).status).toBe(422);
   });
 });
+
+describe('print design region rules', () => {
+  it("sends each region's allowed kinds and cap on the printed face", async () => {
+    const { kit } = await pdfKit();
+    registry.push(EXTRAS);
+    const res = await kit
+      .api(`${base(kit.org.id)}/${EXTRAS.id}?size=cr80`, { headers: kit.auth.admin() })
+      .finally(() => registry.pop());
+    const body = (await res.json()) as {
+      regionRules: Record<string, { allow: string[]; cap: number }>;
+      regionFaces: Record<string, string>;
+    };
+    const details = body.regionRules.details;
+    expect(details?.cap).toBe(8);
+    expect(details?.allow).toContain('note');
+    expect(details?.allow).toContain('code');
+    expect(Object.keys(body.regionRules)).toEqual(Object.keys(body.regionFaces));
+  });
+});

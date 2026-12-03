@@ -2630,6 +2630,13 @@ __all__ = [
     "PrintDesignsRetrieveResponseDefaultForItem",
     "PrintDesignsRetrieveResponseOptionsItem",
     "PrintDesignsRetrieveResponseRegionFaces",
+    "PrintDesignsRetrieveResponseRegionRules",
+    "PrintDesignsRetrieveResponseRegionRulesCutout",
+    "PrintDesignsRetrieveResponseRegionRulesDetails",
+    "PrintDesignsRetrieveResponseRegionRulesFoot",
+    "PrintDesignsRetrieveResponseRegionRulesInfo",
+    "PrintDesignsRetrieveResponseRegionRulesLead",
+    "PrintDesignsRetrieveResponseRegionRulesStub",
     "PrintDesignsRetrieveResponseSlotsItem",
     "PrintDesignsRetrieveResult",
     "PrintJobsCreateBody",
@@ -18502,6 +18509,7 @@ class PrintDesignsRetrieveResponse(_Model):
     slots: _List[PrintDesignsRetrieveResponseSlotsItem]
     baseline: PrintDesignsRetrieveResponseBaseline
     regionFaces: PrintDesignsRetrieveResponseRegionFaces
+    regionRules: PrintDesignsRetrieveResponseRegionRules
 
 class PrintDesignsRetrieveResponseBaseline(_Model):
     lead: _List[PrintDesignsRetrieveResponseBaselineLeadItem1 | PrintDesignsRetrieveResponseBaselineLeadItem2 | PrintDesignsRetrieveResponseBaselineLeadItem3 | PrintDesignsRetrieveResponseBaselineLeadItem4 | PrintDesignsRetrieveResponseBaselineLeadItem5 | PrintDesignsRetrieveResponseBaselineLeadItem6 | PrintDesignsRetrieveResponseBaselineLeadItem7 | PrintDesignsRetrieveResponseBaselineLeadItem8 | PrintDesignsRetrieveResponseBaselineLeadItem9 | PrintDesignsRetrieveResponseBaselineLeadItem10 | PrintDesignsRetrieveResponseBaselineLeadItem11 | PrintDesignsRetrieveResponseBaselineLeadItem12] | None = None
@@ -19295,6 +19303,38 @@ class PrintDesignsRetrieveResponseRegionFaces(_Model):
     info: _Literal["front", "back", "solo"] | str | None = None
     cutout: _Literal["front", "back", "solo"] | str | None = None
     foot: _Literal["front", "back", "solo"] | str | None = None
+
+class PrintDesignsRetrieveResponseRegionRules(_Model):
+    lead: PrintDesignsRetrieveResponseRegionRulesLead | None = None
+    details: PrintDesignsRetrieveResponseRegionRulesDetails | None = None
+    stub: PrintDesignsRetrieveResponseRegionRulesStub | None = None
+    info: PrintDesignsRetrieveResponseRegionRulesInfo | None = None
+    cutout: PrintDesignsRetrieveResponseRegionRulesCutout | None = None
+    foot: PrintDesignsRetrieveResponseRegionRulesFoot | None = None
+
+class PrintDesignsRetrieveResponseRegionRulesCutout(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesDetails(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesFoot(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesInfo(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesLead(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
+
+class PrintDesignsRetrieveResponseRegionRulesStub(_Model):
+    allow: _List[_Literal["heading", "note", "field", "divider", "spacer", "list", "chips", "columns", "terms", "logo", "image", "code"] | str]
+    cap: int
 
 class PrintDesignsRetrieveResponseSlotsItem(_Model):
     id: str

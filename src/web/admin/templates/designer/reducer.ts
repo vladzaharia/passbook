@@ -1,6 +1,10 @@
 import { applyOpWith } from '@/shared/designer-ops/apply.ts';
 import { uniqueKey } from '@/shared/designer-ops/apply-fields.ts';
-import type { Baselines, RegionFaces } from '@/shared/designer-ops/apply-paper-blocks.ts';
+import type {
+  Baselines,
+  RegionFaces,
+  RegionRules,
+} from '@/shared/designer-ops/apply-paper-blocks.ts';
 import { allKeys, type DesignDoc, type Selection } from '@/shared/designer-ops/doc.ts';
 import { assetsPayload } from '@/shared/designer-ops/images.ts';
 import type { Op } from '@/shared/designer-ops/types.ts';
@@ -29,6 +33,7 @@ export type Action =
       at?: number;
       baselines?: Baselines;
       faces?: RegionFaces;
+      rules?: RegionRules;
     }
   | { type: 'undo' }
   | { type: 'redo' }
@@ -55,7 +60,11 @@ export function designerReducer(state: DesignerState, action: Action): DesignerS
       let op = action.op;
       // The key of a new field is fixed here, so replaying the op gives the same document.
       if (op.op === 'field-add' && !op.key) op = { ...op, key: uniqueKey(state.doc.passJson) };
-      const doc = applyOpWith(state.doc, op, { baselines: action.baselines, faces: action.faces });
+      const doc = applyOpWith(state.doc, op, {
+        baselines: action.baselines,
+        faces: action.faces,
+        rules: action.rules,
+      });
       if (doc === state.doc) return state;
       const at = action.at ?? 0;
       const joins =

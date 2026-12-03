@@ -18372,6 +18372,7 @@ type PrintDesignsRetrieveResponse struct {
 	Slots       []PrintDesignsRetrieveResponseSlotsItem      `json:"slots"`
 	Baseline    PrintDesignsRetrieveResponseBaseline         `json:"baseline"`
 	RegionFaces PrintDesignsRetrieveResponseRegionFaces      `json:"regionFaces"`
+	RegionRules PrintDesignsRetrieveResponseRegionRules      `json:"regionRules"`
 }
 
 type PrintDesignsRetrieveResponseBaseline struct {
@@ -19253,6 +19254,45 @@ type PrintDesignsRetrieveResponseRegionFaces struct {
 	Info    *string `json:"info,omitempty"`
 	Cutout  *string `json:"cutout,omitempty"`
 	Foot    *string `json:"foot,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseRegionRules struct {
+	Lead    *PrintDesignsRetrieveResponseRegionRulesLead    `json:"lead,omitempty"`
+	Details *PrintDesignsRetrieveResponseRegionRulesDetails `json:"details,omitempty"`
+	Stub    *PrintDesignsRetrieveResponseRegionRulesStub    `json:"stub,omitempty"`
+	Info    *PrintDesignsRetrieveResponseRegionRulesInfo    `json:"info,omitempty"`
+	Cutout  *PrintDesignsRetrieveResponseRegionRulesCutout  `json:"cutout,omitempty"`
+	Foot    *PrintDesignsRetrieveResponseRegionRulesFoot    `json:"foot,omitempty"`
+}
+
+type PrintDesignsRetrieveResponseRegionRulesCutout struct {
+	Allow []string `json:"allow"`
+	Cap   int64    `json:"cap"`
+}
+
+type PrintDesignsRetrieveResponseRegionRulesDetails struct {
+	Allow []string `json:"allow"`
+	Cap   int64    `json:"cap"`
+}
+
+type PrintDesignsRetrieveResponseRegionRulesFoot struct {
+	Allow []string `json:"allow"`
+	Cap   int64    `json:"cap"`
+}
+
+type PrintDesignsRetrieveResponseRegionRulesInfo struct {
+	Allow []string `json:"allow"`
+	Cap   int64    `json:"cap"`
+}
+
+type PrintDesignsRetrieveResponseRegionRulesLead struct {
+	Allow []string `json:"allow"`
+	Cap   int64    `json:"cap"`
+}
+
+type PrintDesignsRetrieveResponseRegionRulesStub struct {
+	Allow []string `json:"allow"`
+	Cap   int64    `json:"cap"`
 }
 
 type PrintDesignsRetrieveResponseSlotsItem struct {

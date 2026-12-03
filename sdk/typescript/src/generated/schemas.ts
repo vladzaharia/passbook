@@ -15668,6 +15668,32 @@ export type PrintDesignsRetrieveResponse = {
     cutout?: "front" | "back" | "solo";
     foot?: "front" | "back" | "solo";
   };
+  regionRules: {
+    lead?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    details?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    stub?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    info?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    cutout?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    foot?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+  };
 };
 
 export type PrintJobsCreateParams = {

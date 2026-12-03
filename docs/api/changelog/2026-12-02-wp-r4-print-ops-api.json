@@ -10,6 +10,14 @@
       "note": "The design detail lists which face each region prints on, for the ops that move a block."
     },
     {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.regionRules: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.regionRules: field added",
+      "note": "The design detail lists, for each region it prints, the block kinds its slot allows and its block cap, which the block ops enforce."
+    },
+    {
       "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} optional parameter query:faces added",
       "class": "additive",
       "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",

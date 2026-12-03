@@ -29,6 +29,7 @@ import {
   BlockOpError,
   checkAdmit,
   checkBlock,
+  checkCap,
   checkInvariant,
   checkKeep,
   counted,
@@ -38,6 +39,7 @@ import {
   type Lists,
   locate,
   type RegionFaces,
+  type RegionRules,
   refused,
   reservedIds,
 } from '@/shared/designer-ops/paper-block-lists.ts';
@@ -48,6 +50,8 @@ export {
   type BlockOpCode,
   BlockOpError,
   type RegionFaces,
+  type RegionRule,
+  type RegionRules,
 } from '@/shared/designer-ops/paper-block-lists.ts';
 
 function apply(
@@ -57,10 +61,11 @@ function apply(
   baselines: Baselines,
   faces: RegionFaces,
   strip: boolean,
+  rules?: RegionRules,
 ): void {
   switch (o.op) {
     case 'paper-block-add': {
-      checkAdmit(o.region, o.block.kind, drawn, faces, strip);
+      checkAdmit(o.region, o.block.kind, drawn, faces, strip, rules);
       const list = lists[o.region] ?? { blocks: [] };
       lists[o.region] = list;
       if (list.blocks.length >= MAX_BLOCKS_PER_REGION)
@@ -97,6 +102,7 @@ function apply(
           own as BlockT,
         );
       }
+      checkCap(lists, o.region, rules);
       checkKeep(lists, drawn, faces);
       return;
     }
@@ -129,7 +135,7 @@ function apply(
       return;
     }
     default:
-      applyRegionOp(lists, o, drawn, baselines, faces, strip);
+      applyRegionOp(lists, o, drawn, baselines, faces, strip, rules);
   }
 }
 
@@ -191,6 +197,7 @@ export function applyPaperBlockOp(
   o: PaperBlockOp,
   baselines: Baselines = {},
   faces: RegionFaces = {},
+  rules?: RegionRules,
 ): DesignDoc {
   const next = copy(doc);
   const old = next.manifest.paper;
@@ -220,6 +227,7 @@ export function applyPaperBlockOp(
     baselines,
     faces,
     PAPER_SPECS[paper.size as PaperSize]?.layout === 'strip',
+    rules,
   );
   checkInvariant(lists, baselines);
   if (Object.keys(lists).length > 0) paper.blocks = { ...blocks, regions: lists };
