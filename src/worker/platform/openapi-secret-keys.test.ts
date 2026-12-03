@@ -1,79 +1,146 @@
 import { describe, expect, it } from 'vitest';
 import { fakeAuth } from '../../../test/helpers/index.ts';
-import type { Doc } from '../../../tools/lib/openapi-diff.ts';
 import { createApp } from '../app.ts';
 import { buildOpenApiDocument } from './openapi-document.ts';
+import { KNOWN_LEAKS } from './openapi-secret-allowlist.ts';
+import { ISSUED } from './openapi-secret-allowlist-issued.ts';
+import { PUBLIC } from './openapi-secret-allowlist-public.ts';
 
-const SECRETISH = /pin|code|secret|hash|mac|token|key|setup/i;
+type Json = Record<string, unknown>;
+type Hit = { key: string; sig: string; at: string; op: string };
 
-/** Response keys that look like credentials and are safe, with the reason. */
-const ONCE = 'issued once in the response that creates it; a replay answers null or omits it';
-const ALLOWED: Record<string, string> = {
-  badgePinSet: 'boolean: whether a personal badge PIN exists',
-  code: 'error, status or reason code; one-time codes have their own names (setupCode, deviceCode)',
-  csrfToken: 'the caller own session CSRF token, as the session read has always returned it',
-  deviceCode: `CLI sign-in poll secret, ${ONCE}`,
-  idempotencyKey: 'boolean on developer logs: whether the call sent a header',
-  key: 'a config or catalog key, or the API key create response (shown once)',
-  keyCallAt: 'timestamp',
-  keyId: 'id of a key, not the key',
-  keys: 'count or a list of key summaries (id, name, prefix)',
-  keysExpiring: 'count of Test keys that expire soon',
-  pin: `staff PIN, ${ONCE}`,
-  pinSet: 'boolean: whether a personal PIN exists',
-  pinSetAt: 'timestamp of the first set',
-  previousKey: 'id and name of the replaced key, no secret',
-  publicKey: 'a push or signing public key, public by design',
-  reasonCode: 'help request reason code',
-  requestHash: 'hash of a help request, not of a secret',
-  sandboxKey: 'boolean: whether the sandbox made a key',
-  secret: `new Test key secret, ${ONCE}`,
-  secretPrefix: 'the visible start of a key; the rest is never stored',
-  setup: `object holding setupCode and its expiry, ${ONCE}`,
-  setupCode: `badge setup code, ${ONCE}`,
-  setupCodeExpiresAt: 'timestamp only, never the code',
-  setupExpiresAt: 'timestamp only',
-  setupId: 'id of a scanner setup',
-  setupUrl: `invitation setup link, ${ONCE}`,
-  token: `CLI test token (${ONCE}), the bundle snapshot token on /me/passes, or a try-token`,
-  tokenId: 'id of a token, not the token',
-  turnstileSiteKey: 'public Turnstile site key, public by design',
-  userCode: 'CLI sign-in code the person types; short-lived and not a credential alone',
+const ALLOWED = [...ISSUED, ...PUBLIC];
+const WORDS = new Set(
+  'pin pins code codes secret secrets hash hashes mac token tokens key keys setup password passcode'.split(
+    ' ',
+  ),
+);
+const SUBSCHEMAS = ['allOf', 'anyOf', 'oneOf', 'prefixItems'] as const;
+const MAX_DEPTH = 40;
+
+const doc = buildOpenApiDocument(createApp({ stores: fakeAuth().stores })) as unknown as Json;
+const schemas = ((doc.components as Json)?.schemas ?? {}) as Record<string, Json>;
+
+/** camelCase words, so `mapping`, `keyboard`, `pinned` and `barcode` do not match. */
+const words = (k: string): string[] =>
+  (k.match(/[A-Z]?[a-z0-9]+|[A-Z]+(?![a-z])/g) ?? []).map((w) => w.toLowerCase());
+
+const resolve = (s: unknown): Json => {
+  let cur = (s ?? {}) as Json;
+  for (let i = 0; i < MAX_DEPTH && typeof cur.$ref === 'string'; i++)
+    cur = schemas[cur.$ref.split('/').pop() as string] ?? {};
+  return cur;
 };
 
-const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
-
-function responseSchemas(doc: Doc): unknown[] {
-  const out: unknown[] = [];
-  for (const item of Object.values(doc.paths ?? {}))
-    for (const m of METHODS) {
-      const op = item[m] as { responses?: Record<string, unknown> } | undefined;
-      out.push(...Object.values(op?.responses ?? {}));
-    }
-  return out;
+/** Type of a property schema with null dropped; an enum counts as `enum`. */
+function sig(s: unknown, depth = 0): string {
+  const r = resolve(s);
+  if (r.enum || r.const !== undefined) return 'enum';
+  const parts = new Set<string>();
+  for (const k of SUBSCHEMAS)
+    if (Array.isArray(r[k]) && depth < 8)
+      for (const m of r[k] as unknown[]) parts.add(sig(m, depth + 1));
+  for (const t of ([] as unknown[]).concat(r.type ?? [])) parts.add(String(t));
+  parts.delete('null');
+  return [...parts].sort().join('|') || '?';
 }
 
-function keys(node: unknown, out: Set<string>): void {
-  if (Array.isArray(node)) for (const n of node) keys(n, out);
-  else if (node && typeof node === 'object')
-    for (const [k, v] of Object.entries(node)) {
-      if (k === 'properties' && v && typeof v === 'object')
-        for (const p of Object.keys(v)) out.add(p);
-      keys(v, out);
-    }
+const reached = new Map<string, Set<string>>();
+const hits: Hit[] = [];
+let responses = 0;
+
+function walk(node: unknown, op: string, at: string, via: string[]): void {
+  if (!node || typeof node !== 'object' || via.length > MAX_DEPTH) return;
+  const n = node as Json;
+  if (typeof n.$ref === 'string') {
+    if (via.includes(n.$ref)) return;
+    walk(schemas[n.$ref.split('/').pop() as string], op, at, [...via, n.$ref]);
+    return;
+  }
+  for (const [p, v] of Object.entries((n.properties ?? {}) as Json)) {
+    reached.get(op)?.add(p);
+    if (words(p).some((w) => WORDS.has(w))) hits.push({ key: p, sig: sig(v), at, op });
+    walk(v, op, p, via);
+  }
+  walk(n.items, op, at, via);
+  if (n.additionalProperties && typeof n.additionalProperties === 'object')
+    walk(n.additionalProperties, op, at, via);
+  for (const k of SUBSCHEMAS)
+    if (Array.isArray(n[k])) for (const m of n[k] as unknown[]) walk(m, op, at, via);
 }
 
-describe('no credential-looking key in any response schema', () => {
-  const doc = buildOpenApiDocument(createApp({ stores: fakeAuth().stores })) as Doc;
-  const found = new Set<string>();
-  for (const res of responseSchemas(doc)) keys(res, found);
+for (const item of Object.values((doc.paths ?? {}) as Record<string, Json>))
+  for (const m of ['get', 'post', 'put', 'patch', 'delete']) {
+    const o = item[m] as Json | undefined;
+    if (!o) continue;
+    const op = String(o.operationId);
+    reached.set(op, new Set());
+    for (const [status, r] of Object.entries((o.responses ?? {}) as Json)) {
+      if (!status.startsWith('2')) continue;
+      responses++;
+      for (const media of Object.values(((r as Json).content ?? {}) as Json))
+        walk((media as Json).schema, op, '', []);
+    }
+  }
 
-  it('every matching key is allowlisted with a reason', () => {
-    const bad = [...found].filter((k) => SECRETISH.test(k) && !(k in ALLOWED)).sort();
-    expect(bad).toEqual([]);
+const allowed = (h: Hit): boolean =>
+  ALLOWED.some(
+    (a) =>
+      a.key === h.key &&
+      a.types.includes(h.sig) &&
+      (a.operationIds === 'any' || a.operationIds.includes(h.op)) &&
+      (!a.at || a.at.includes(h.at)),
+  );
+const leaks = (h: Hit): boolean =>
+  KNOWN_LEAKS.some((l) => l.key === h.key && l.operationId === h.op);
+
+describe('credential-looking keys in 2xx responses', () => {
+  it('walks every operation, following $ref', () => {
+    expect(responses).toBeGreaterThan(800);
   });
 
-  it('keeps no stale allowlist entries', () => {
-    expect(Object.keys(ALLOWED).filter((k) => !found.has(k))).toEqual([]);
+  it('reaches keys behind $ref (canaries)', () => {
+    const all = (op: string) => reached.get(op) ?? new Set<string>();
+    expect(all('scan-staff.getScanStaffByIdBadgesPreview')).toContain('holderEmailMasked');
+    for (const k of ['badgeState', 'pinLockedToday'])
+      expect(all('scan-staff.getScanStaff')).toContain(k);
+    expect(all('scan-staff.getScanStaffByIdBadges')).toContain('onboarding');
+    expect(all('me.getMeBadges')).toContain('setupCodeExpiresAt');
+  });
+
+  it('every hit is allowed for its operation, type and place', () => {
+    const bad = hits
+      .filter((h) => !allowed(h) && !leaks(h))
+      .map((h) => `${h.key} (${h.sig}) at "${h.at}" in ${h.op}`);
+    expect([...new Set(bad)].sort()).toEqual([]);
+  });
+
+  it('keeps no stale entry', () => {
+    const stale = ALLOWED.filter(
+      (a) =>
+        !hits.some(
+          (h) =>
+            a.key === h.key &&
+            a.types.includes(h.sig) &&
+            (a.operationIds === 'any' || a.operationIds.includes(h.op)) &&
+            (!a.at || a.at.includes(h.at)),
+        ),
+    ).map((a) => `${a.key}: ${a.reason}`);
+    expect(stale).toEqual([]);
+  });
+
+  it('names an operation for every entry that carries a one-time secret', () => {
+    const anyString = ALLOWED.filter(
+      (a) => a.operationIds === 'any' && a.types.some((t) => /string|object|array|\?/.test(t)),
+    ).filter((a) => !a.metadata);
+    expect(anyString.map((a) => a.key)).toEqual([]);
+  });
+
+  it('lists every known leak that still shows in the document', () => {
+    for (const l of KNOWN_LEAKS)
+      expect(
+        hits.some((h) => h.key === l.key && h.op === l.operationId),
+        `${l.operationId} ${l.key} is gone: remove it from KNOWN_LEAKS`,
+      ).toBe(true);
   });
 });

@@ -34,7 +34,7 @@ interface Cap {
 
 const windowOf = (now: number, size: number) => now - (now % size);
 
-function caps(s: PortalPinSubject, now: number): Cap[] {
+function caps(s: PortalPinSubject): Cap[] {
   const user: Cap = { key: portalUserKey(s.userId), size: HOUR, cap: PORTAL_PIN_MISSES_PER_USER };
   const sub = { orgId: s.orgId, scannerId: PORTAL_DEVICE, staffId: s.staffId };
   return [
@@ -62,7 +62,7 @@ export async function reservePortalPinAttempt(
   s: PortalPinSubject,
   now: number,
 ): Promise<{ reserved: boolean; retryAfterMs: number }> {
-  const list = caps(s, now);
+  const list = caps(s);
   const all = list.map((c) => under(c, now));
   const first = { sql: all.map((a) => a.sql).join(' AND '), params: all.flatMap((a) => a.params) };
   // The first counter moves only under every cap; each later one only when the one before it just moved.
@@ -92,7 +92,7 @@ export async function releasePortalPinAttempt(
   now: number,
 ): Promise<void> {
   await db.batch(
-    caps(s, now).map((c) => {
+    caps(s).map((c) => {
       const w = windowOf(now, c.size);
       return bumpIfStmt(
         db,
