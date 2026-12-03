@@ -39,6 +39,7 @@ const STARTERS = [
   ['staff-badge', ['generic', 'posterGeneric']],
   ['visitor-pass', ['generic', 'posterGeneric']],
   ['guest-pass', ['generic', 'posterGeneric']],
+  ['id-card', ['generic', 'posterGeneric']],
 ] as const;
 
 // One baked env per file (test storage is per file); each starter gets its own test so the
