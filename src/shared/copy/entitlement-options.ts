@@ -1,4 +1,6 @@
 import type { PassStyle } from '@/passkit/types.ts';
+import type { EntitlementKey } from '@/shared/contracts/entitlements.ts';
+import { ENTITLEMENT_LABEL } from './entitlements/labels.ts';
 
 /** Level options by feature key and level name. */
 export const LEVEL_OPTION_LABEL: Readonly<Record<string, Readonly<Record<string, string>>>> = {
@@ -24,3 +26,15 @@ export const OPTION_LOCK_TEXT = {
   base: 'always on',
   all: 'included in All connectors',
 } as const;
+
+/** The heading of a split feature when its option lines follow; the block list reads by what it leaves allowed. */
+export const OPTION_FEATURE_LABEL: Readonly<Partial<Record<EntitlementKey, string>>> = {
+  nfc: ENTITLEMENT_LABEL.nfc,
+  'scanning.rules': ENTITLEMENT_LABEL['scanning.rules'],
+  api: ENTITLEMENT_LABEL.api,
+  'templates.stylesBlocked': 'Pass styles',
+  connectors: ENTITLEMENT_LABEL.connectors,
+};
+
+export const ALL_STYLES_TEXT = 'All';
+export const NO_OPTIONS_TEXT = 'None';

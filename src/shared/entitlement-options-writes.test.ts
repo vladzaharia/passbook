@@ -18,7 +18,9 @@ const off = { state: 'off' as const };
 
 describe('pass styles', () => {
   it('has a line and a label for every pass style', () => {
-    expect(optionLines('templates.stylesBlocked')?.map((l) => l.style)).toEqual([...PASS_STYLES]);
+    expect(optionLines('templates.stylesBlocked')?.map((l) => l.style)).toEqual(
+      [...PASS_STYLES].sort((a, b) => PASS_STYLE_LABEL[a].localeCompare(PASS_STYLE_LABEL[b])),
+    );
     for (const s of PASS_STYLES) expect(PASS_STYLE_LABEL[s]).toBeTruthy();
     expect(PASS_STYLE_LABEL.posterGeneric).toBe('Poster passes');
   });
@@ -36,11 +38,14 @@ describe('pass styles', () => {
     }
   });
 
-  it('reads and clears style/* and style/... entries as blocking', () => {
+  it('reads and clears exactly the entries the server matches', () => {
     const l = line('templates.stylesBlocked', 'coupon');
     expect(readOption(l, ['coupon/*']).state).toBe('off');
-    expect(readOption(l, ['coupon/x']).state).toBe('off');
-    expect(writeOption(l, ['generic', 'coupon/*', 'coupon/x', 'coupon'], on)).toEqual(['generic']);
+    expect(readOption(l, ['coupon/x']).state).toBe('on');
+    expect(writeOption(l, ['generic', 'coupon/*', 'coupon/x', 'coupon'], on)).toEqual([
+      'generic',
+      'coupon/x',
+    ]);
   });
 
   it('blocks by appending and keeps the order', () => {

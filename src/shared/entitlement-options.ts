@@ -1,4 +1,5 @@
 import { PASS_STYLES } from '@/passkit/types.ts';
+import { listMatches } from '@/shared/contracts/entitlements/registry.ts';
 import {
   type EntitlementKey,
   type EntitlementValue,
@@ -7,10 +8,14 @@ import {
 import { CONNECTOR_NAME, connectorName } from '@/shared/copy/connectors.ts';
 import {
   ALL_CONNECTORS_LABEL,
+  ALL_STYLES_TEXT,
   LEVEL_OPTION_LABEL,
+  NO_OPTIONS_TEXT,
+  OPTION_FEATURE_LABEL,
   OPTION_LOCK_TEXT,
   PASS_STYLE_LABEL,
 } from '@/shared/copy/entitlement-options.ts';
+import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 
 /** A feature whose one value bundles several options is shown as one line per option. */
 export const OPTION_KEYS = [
@@ -66,7 +71,7 @@ export function optionLines(key: string): OptionLine[] | undefined {
       key,
       style,
       label: PASS_STYLE_LABEL[style as keyof typeof PASS_STYLE_LABEL] ?? style,
-    }));
+    })).sort((a, b) => a.label.localeCompare(b.label));
   if (key === 'connectors')
     return [
       { id: `${key}#*`, key, connector: '*', label: ALL_CONNECTORS_LABEL },
@@ -101,9 +106,12 @@ const typeOf = (entry: string): string => entry.split('/')[0] ?? entry;
 const levelAt = (key: EntitlementKey, value: EntitlementValue | undefined): number =>
   typeof value === 'string' ? levelsOf(key).indexOf(value) : -1;
 
-/** Whether a block-list entry blocks the style: `*`, the style, `style/*` or any `style/...`. */
-const blocks = (entry: string, style: string): boolean =>
-  entry === '*' || entry === style || entry.startsWith(`${style}/`);
+/** Whether a block-list entry blocks the style: the server's own match (`*`, the style, `style/*`). */
+const blocks = (entry: string, style: string): boolean => listMatches(style).includes(entry);
+
+/** The heading of a feature: for a split feature the one that fits its option lines. */
+export const featureLabel = (key: EntitlementKey): string =>
+  OPTION_FEATURE_LABEL[key] ?? ENTITLEMENT_LABEL[key];
 
 /** An option's state in a feature's value. */
 export function readOption(line: OptionLine, value: EntitlementValue | undefined): OptionRead {
@@ -120,7 +128,7 @@ export function readOption(line: OptionLine, value: EntitlementValue | undefined
   if (line.connector === '*') return { state: all ? 'on' : 'off', recipes: [] };
   const type = line.connector ?? '';
   if (all) return { state: 'on', recipes: [], locked: 'all' };
-  if (entries.includes(type) || entries.includes(`${type}/*`)) return { state: 'on', recipes: [] };
+  if (listMatches(type).some((m) => entries.includes(m))) return { state: 'on', recipes: [] };
   const recipes = entries
     .filter((e) => e.startsWith(`${type}/`))
     .map((e) => e.slice(type.length + 1));
@@ -202,6 +210,10 @@ export function writeOption(
   ];
 }
 
+/** A connector type in words, for a type this build has no name for. */
+export const words = (id: string): string =>
+  id.charAt(0).toUpperCase() + id.slice(1).replace(/[-_]+/g, ' ');
+
 export interface OptionRow {
   line: OptionLine;
   read: OptionRead;
@@ -215,8 +227,29 @@ export function optionRows(
   key: string,
   value: EntitlementValue | undefined,
 ): OptionRow[] | undefined {
-  const rows = optionLines(key)?.map((line) => ({ line, read: readOption(line, value) }));
-  if (!rows || key !== 'connectors') return rows;
+  const lines = optionLines(key);
+  if (!lines) return undefined;
+  const unknown =
+    key === 'connectors'
+      ? [
+          ...new Set(
+            list(value)
+              .filter((e) => e !== '*')
+              .map(typeOf),
+          ),
+        ]
+          .filter((type) => !TYPES.includes(type))
+          .map(
+            (type): OptionLine => ({
+              id: `connectors#${type}`,
+              key: 'connectors',
+              connector: type,
+              label: words(type),
+            }),
+          )
+      : [];
+  const rows = [...lines, ...unknown].map((line) => ({ line, read: readOption(line, value) }));
+  if (key !== 'connectors') return rows;
   const all = rows.some((r) => r.line.connector === '*' && r.read.state === 'on');
   return rows.filter((r) => (r.line.connector === '*') === all);
 }
@@ -240,6 +273,35 @@ export function changedOptions(
   });
 }
 
+/** Whether two values of a split feature mean the same; for the block list, no value and [] both block nothing. */
+export function sameOptionValue(
+  key: string,
+  a: EntitlementValue | undefined,
+  b: EntitlementValue | undefined,
+): boolean {
+  const norm = (v: EntitlementValue | undefined) =>
+    key === 'templates.stylesBlocked' && v === undefined ? [] : v;
+  return sameValue(norm(a), norm(b));
+}
+
+/** The entries of a value as written, for a change that moves no option line: "None" when empty. */
+export const rawEntries = (value: EntitlementValue | undefined): string =>
+  list(value).length ? list(value).join(', ') : NO_OPTIONS_TEXT;
+
+/**
+ * How a split feature's change reads when no option line moved (a type this build lacks, `shopify` to
+ * `shopify/*`): the raw entries both sides. Undefined when the values mean the same, such as a reorder.
+ */
+export function rawChange(
+  key: string,
+  before: EntitlementValue | undefined,
+  after: EntitlementValue | undefined,
+): { from: string; to: string } | undefined {
+  return sameOptionValue(key, before, after)
+    ? undefined
+    : { from: rawEntries(before), to: rawEntries(after) };
+}
+
 /** What a value of a split feature has on, in words: the option labels, "None" when nothing is. Undefined for other features. */
 export function optionSummary(
   key: string,
@@ -252,5 +314,6 @@ export function optionSummary(
     .map((r) =>
       r.read.state === 'limited' ? `${r.line.label} (${r.read.recipes.join(', ')})` : r.line.label,
     );
-  return on.length ? on.join(', ') : 'None';
+  if (key === 'templates.stylesBlocked' && on.length === rows.length) return ALL_STYLES_TEXT;
+  return on.length ? on.join(', ') : NO_OPTIONS_TEXT;
 }
