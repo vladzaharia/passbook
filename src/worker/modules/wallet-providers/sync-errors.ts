@@ -1,4 +1,5 @@
 import { GoogleWalletError } from './google-errors.ts';
+import { MAX_REVOKE_RATE_LIMIT_MS } from './repo-instance-claim-sql.ts';
 import { WalletRuntimeError } from './runtime.ts';
 import { SamsungNotificationError } from './samsung.ts';
 
@@ -23,11 +24,14 @@ export const MAX_WALLET_SYNC_ATTEMPTS = 8;
 export const MAX_SAMSUNG_SYNC_ATTEMPTS = 3;
 const MAX_RETRY_MS = 300_000;
 
-function retryDelay(attempt: number, requested?: number): number {
-  const exponential = Math.min(MAX_RETRY_MS, 1_000 * 2 ** Math.max(0, attempt - 1));
+function retryDelay(attempt: number, requested?: number, maxMs = MAX_RETRY_MS): number {
+  const exponential =
+    attempt >= MAX_WALLET_SYNC_ATTEMPTS && maxMs > MAX_RETRY_MS
+      ? maxMs
+      : Math.min(maxMs, 1_000 * 2 ** Math.max(0, attempt - 1));
   // A provider hint can lengthen the backoff but never shorten it.
   return requested !== undefined && Number.isFinite(requested)
-    ? Math.min(MAX_RETRY_MS, Math.max(exponential, requested))
+    ? Math.min(maxMs, Math.max(exponential, requested))
     : exponential;
 }
 
@@ -46,6 +50,7 @@ export function classifyWalletSyncFailure(
   provider: 'google' | 'samsung',
   attempt: number,
   error: unknown,
+  operationKind?: string,
 ): WalletSyncFailure {
   const limit = provider === 'samsung' ? MAX_SAMSUNG_SYNC_ATTEMPTS : MAX_WALLET_SYNC_ATTEMPTS;
   const canRetry = Number.isSafeInteger(attempt) && attempt >= 1 && attempt < limit;
@@ -89,6 +94,14 @@ export function classifyWalletSyncFailure(
         disposition: canRetry ? 'retry' : 'failed',
         status,
         retryAfterMs: canRetry ? retryDelay(attempt) : null,
+      };
+    }
+    if (error.code === 'rate_limited' && operationKind === 'revoke') {
+      return {
+        reason: 'rate_limited',
+        disposition: 'retry',
+        status,
+        retryAfterMs: retryDelay(attempt, error.retryAfterMs, MAX_REVOKE_RATE_LIMIT_MS),
       };
     }
     if (error.code === 'rate_limited') {

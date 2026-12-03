@@ -67,7 +67,21 @@ describe('wallet credential status', () => {
 
     await record(platform.id, 1, null);
     expect((await statusOf())[0]).toMatchObject({ state: 'verified', detail: null });
-    expect(await statusOf()).toHaveLength(1);
+    expect((await statusOf()).map((r) => r.id)).toEqual([
+      'wallet-credentials',
+      'wallet-key-rotation',
+    ]);
+    expect((await statusOf())[1]).toMatchObject({
+      state: 'degraded',
+      detail: "Rotation uses the Wallet service account's own key.",
+    });
+    const withRotator = await checkWalletCredentials(
+      createServiceContext(
+        { ...k.env, GOOGLE_KEY_ROTATOR_CREDENTIALS: '{}' },
+        { clock: new ManualClock(now()) },
+      ),
+    );
+    expect(withRotator).toHaveLength(1);
     expect((await statusOf(now() + 3 * 86_400_000))[0]).toMatchObject({ state: 'degraded' });
   });
 

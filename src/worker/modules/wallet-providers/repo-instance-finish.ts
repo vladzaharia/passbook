@@ -5,6 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { WalletOperationState, WalletProviderResult } from './instance-types.ts';
 import {
   type Claim,
+  MAX_REVOKE_RATE_LIMIT_MS,
   PART_CURRENT,
   PART_CURRENT_OPERATION,
   PART_SCOPE,
@@ -147,6 +148,33 @@ export async function finishOperation(
       ],
     ),
   );
+  // `attempts` stops at 8, where the UPDATE above ends the operation `failed`. A rate-limited revoke is never
+  // terminal: it waits the hour at most and is claimed again; the revoke sweep owns the long tail.
+  if (p.result.kind === 'failure' && reason === 'rate_limited' && retryable && p.attempt >= 8)
+    g.include(
+      writePart(
+        `WITH ${PART_CURRENT_OPERATION}
+      UPDATE wallet_provider_instance_operations AS op
+      SET state = 'retry', next_attempt_at = ?, completed_at = NULL
+      FROM current_operation proven
+      WHERE op.id = proven.id AND proven.is_current = 1 AND op.id = ? AND op.instance_id = ? AND op.version = ?
+        AND op.attempts = ? AND op.claim_hash = ? AND op.state = 'failed' AND op.kind = 'revoke'
+        AND op.last_result_at = ?
+        AND EXISTS (SELECT 1 FROM wallet_provider_instances i WHERE ${PART_SCOPE}) AND {grant}
+      RETURNING id`,
+        [
+          ...cte,
+          p.now + MAX_REVOKE_RATE_LIMIT_MS,
+          p.operationId,
+          p.instanceId,
+          p.version,
+          p.attempt,
+          p.hash,
+          p.now,
+          ...partScope(p),
+        ],
+      ),
+    );
   if (success)
     g.include(
       writePart(

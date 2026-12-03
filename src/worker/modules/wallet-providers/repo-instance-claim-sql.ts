@@ -36,4 +36,6 @@ export const PART_CURRENT_OPERATION = `scoped_operation AS MATERIALIZED (
     JOIN wallet_provider_instances i ON i.id = op.instance_id
     WHERE (i.org_id = {org} AND i.mode = {mode})
   )`;
+/** A rate-limited revoke keeps backing off up to this; the revoke sweep owns the long tail. */
+export const MAX_REVOKE_RATE_LIMIT_MS = 3_600_000;
 export const RETRY_DELAY = `MIN(300000, MAX(1000 * (1 << MIN(op.attempts - 1, 8)), ?))`;

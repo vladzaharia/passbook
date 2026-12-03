@@ -107,6 +107,42 @@ async function stranded() {
 }
 
 describe('stranded revoke sweep', () => {
+  it('keeps a rate-limited revoke retrying past eight attempts with an hour at most', async () => {
+    const { f, db, instanceId } = await stranded();
+    const op = await first<{ id: string }>(
+      db,
+      "SELECT id FROM wallet_provider_instance_operations WHERE instance_id = ? AND kind = 'revoke' ORDER BY version DESC LIMIT 1",
+      [instanceId],
+    );
+    await run(
+      db,
+      "UPDATE wallet_provider_instance_operations SET state = 'retry', attempts = 8, completed_at = NULL WHERE id = ?",
+      [op?.id ?? ''],
+    );
+    const target = { ...(await desired(f, instanceId)), claimHandle: newWalletClaimHandle() };
+    const ctx = jobCtxOf(f.kit);
+    const now = f.kit.clock.now();
+    expect(await claimWalletOperation(ctx, { ...target, now })).toBe('claimed');
+    expect(
+      await completeWalletOperation(ctx, {
+        ...target,
+        now,
+        result: {
+          kind: 'failure',
+          reason: 'rate_limited',
+          retryable: true,
+          retryAfterMs: 3_600_000,
+        },
+      } as never),
+    ).toBe('retry');
+    const row = await first<{ state: string; next: number }>(
+      db,
+      'SELECT state, next_attempt_at AS next FROM wallet_provider_instance_operations WHERE id = ?',
+      [op?.id ?? ''],
+    );
+    expect(row).toEqual({ state: 'retry', next: now + 3_600_000 });
+  });
+
   it('re-sends a failed revoke as a new operation when due, once per round', async () => {
     const { f, instanceId, t0 } = await stranded();
     const s = sweeper(f);

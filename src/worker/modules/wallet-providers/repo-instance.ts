@@ -149,7 +149,7 @@ export async function listDueOperations(
       FROM wallet_provider_instance_operations op
       JOIN wallet_provider_instances i ON i.id = op.instance_id
         AND i.desired_operation_id = op.id AND i.desired_version = op.version
-      WHERE op.state IN ('pending', 'retry') AND op.attempts < 8
+      WHERE op.state IN ('pending', 'retry') AND (op.attempts < 8 OR op.kind = 'revoke')
         AND (op.next_attempt_at IS NULL OR op.next_attempt_at <= ?) ${afterId === null ? '' : 'AND op.id > ?'}
         AND NOT EXISTS (SELECT 1 FROM wallet_provider_instance_operations busy
           WHERE busy.instance_id = i.id AND busy.state IN ('claimed', 'uncertain'))
