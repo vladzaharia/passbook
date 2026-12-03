@@ -151,7 +151,7 @@ describe('portrait-frame on the product sample', () => {
   const input = (
     size: (typeof SIZES)[number],
     faces: 'both' | 'front',
-    ink = 'colour' as const,
+    ink: 'colour' | 'mono' = 'colour',
   ) => {
     const base = inputFor(PF, size, { faces, ink });
     const content = sampleContent();
