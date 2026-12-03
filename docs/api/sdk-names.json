@@ -1403,6 +1403,10 @@
     "resource": "platform.orgs.personalLabels",
     "method": "list"
   },
+  "orgs.postPlatformOrgsByIdSecurityNotice": {
+    "resource": "platform.orgs.securityNotice",
+    "method": "create"
+  },
   "orgs.patchOrgsById": {
     "resource": "orgs",
     "method": "update"

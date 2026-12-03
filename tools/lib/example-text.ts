@@ -158,6 +158,8 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
       'Insurance claim after a fall on 12 November.',
     ],
     note: ['Pilot pricing through March.', 'Two extra scanners for the league season.'],
+    // The security notice an admin sends an org's admins.
+    body: ['We contained the incident at 10:00. Rotate your API keys today.'],
     // print-designs: the baseline blocks a design ships in each region.
     text: [
       'Northwind Climbing',

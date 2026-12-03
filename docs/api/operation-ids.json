@@ -349,6 +349,7 @@
   "orgs.patchOrgsById",
   "orgs.postOrgs",
   "orgs.postOrgsByIdStatus",
+  "orgs.postPlatformOrgsByIdSecurityNotice",
   "orgs.putOrgsByIdBrandingBySlot",
   "pass-imports.deletePassImportsById",
   "pass-imports.deletePassImportsMappings",

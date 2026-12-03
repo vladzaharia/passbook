@@ -5175,6 +5175,10 @@
     "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED"
   ],
+  "orgs post /orgs/{id}/security-notice": [
+    "ORG_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
   "orgs post /{id}/status": [
     "FORBIDDEN",
     "MISSING_SCOPE",
