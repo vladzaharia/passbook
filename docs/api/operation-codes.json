@@ -10719,6 +10719,34 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "scan-staff post /{id}/badges/{badgeId}/invite": [
+    "BADGE_NOT_FOUND",
+    "BADGE_READY",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_MODE_LIVE_ONLY",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_STAFF_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-staff post /{id}/badges/{badgeId}/review/dismiss": [
+    "BADGE_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_STAFF_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "scan-staff post /{id}/badges/{badgeId}/setup-code": [
     "BADGE_NOT_FOUND",
     "BADGE_PIN_ALREADY_SET",
