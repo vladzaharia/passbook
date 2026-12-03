@@ -1,7 +1,10 @@
+import { fileURLToPath } from 'node:url';
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
 import { defineConfig } from 'vitest/config';
 import { createFixtureIdentity } from './src/passkit/testing/fixture-identity.ts';
+import { rerunTriggers } from './tools/vitest-triggers.ts';
 
+const root = fileURLToPath(new URL('.', import.meta.url)).replace(/\/$/, '');
 const alias = {
   '@': new URL('./src', import.meta.url).pathname,
   '@passbook/sdk': new URL('./sdk/typescript/src/index.ts', import.meta.url).pathname,
@@ -16,20 +19,7 @@ export default defineConfig({
   test: {
     // Replaces vitest's default (package.json, vitest/vite config); keep those. Files outside the import graph that
     // can change any test's result, so `--changed` and `related` run everything when one of them changes.
-    forceRerunTriggers: [
-      '**/package.json',
-      '**/package-lock.json',
-      '**/{vitest,vite}.config.*',
-      'test/setup/**',
-      'migrations/**',
-      // Generated TS and test/helpers are imported, so the import graph covers them. These are read through fs or globbed.
-      'src/generated/**/*.css',
-      'src/generated/{print-designs,print-metrics,wallet-capabilities}.ts',
-      'docs/developers/snippets/generated/**',
-      'public/fonts/**',
-      'wrangler.jsonc',
-      'worker-configuration.d.ts',
-    ],
+    forceRerunTriggers: rerunTriggers(root),
     projects: [
       {
         extends: true,
