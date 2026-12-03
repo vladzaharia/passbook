@@ -1853,6 +1853,10 @@
     "resource": "platform.idp.setup",
     "method": "retrieve"
   },
+  "polaris-setup.postPlatformIdpScimTokenRevoke": {
+    "resource": "platform.idp.scimToken",
+    "method": "revoke"
+  },
   "polaris-setup.postPlatformIdpScimTokenRotate": {
     "resource": "platform.idp.scimToken",
     "method": "rotate"

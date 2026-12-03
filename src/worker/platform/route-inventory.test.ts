@@ -565,6 +565,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/platform/idp/freeze',
   // P1: clearing the breaker is a decision about what tripped it.
   'POST /api/v1/platform/idp/scim-breaker/clear',
+  // P1: emergency revoke of the SCIM token; rotating gives Polaris ID the next one.
+  'POST /api/v1/platform/idp/scim-token/revoke',
   // P3: releasing a legal hold lets a purge run.
   'POST /api/v1/platform/orgs/:orgId/retention/holds/:holdId/release',
   // P2/P3: PLATFORM_ADMIN_PURPOSES, SQL-fenced to a platform session.

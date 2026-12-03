@@ -1,4 +1,6 @@
 import { batch, first, run, stmt } from '../../platform/db.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
+import type { AuditEntry } from '../audit/types.ts';
 
 /** SCIM receiver bearer tokens. Only the SHA-256 (hex) of a token is stored. */
 export interface ScimTokenRow {
@@ -86,3 +88,31 @@ export const retireStalePending = (db: D1Database, before: number, now: number) 
 
 export const purgeRetired = (db: D1Database, before: number) =>
   run(db, "DELETE FROM idp_scim_tokens WHERE state = 'retired' AND retired_at < ?", [before]);
+
+/**
+ * Retires the active token `id` and writes its audit row in one batch; the row lands only if this call retired it.
+ * Returns whether it did.
+ */
+export async function retireActive(
+  db: D1Database,
+  ctx: Parameters<typeof auditStmtWhere>[1],
+  id: string,
+  now: number,
+  audit: AuditEntry,
+): Promise<boolean> {
+  const results = await batch(db, [
+    stmt(
+      db,
+      "UPDATE idp_scim_tokens SET state = 'retired', retired_at = ? WHERE id = ? AND state = 'active'",
+      [now, id],
+    ),
+    auditStmtWhere(
+      db,
+      ctx,
+      audit,
+      "EXISTS (SELECT 1 FROM idp_scim_tokens WHERE id = ? AND state = 'retired' AND retired_at = ?)",
+      [id, now],
+    ),
+  ]);
+  return (results[0]?.meta.changes ?? 0) > 0;
+}

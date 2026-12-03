@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 import {
+  RevokeScimSchema,
   RotateScimSchema,
   SetupStatusSchema,
   StartSetupSchema,
@@ -12,6 +13,7 @@ import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { callerOf, startRotate, startSetup } from './ops-start.ts';
+import { retireActiveScimToken } from './scim-tokens.ts';
 import { readSetup } from './setup-read.ts';
 
 const TAG = 'polaris setup';
@@ -122,5 +124,27 @@ register(
     );
     c.header('location', `/api/v1/operations/${operation.id}`);
     return c.json({ operation }, 202);
+  },
+);
+
+register(
+  idpSetupRoutes,
+  TAG,
+  {
+    method: 'post',
+    path: '/idp/scim-token/revoke',
+    summary:
+      'Emergency stop: retire the active SCIM token now. A person signed in with Polaris ID only, never a key. Rotate afterwards to give Polaris ID a new one.',
+    operationId: 'polaris-setup.postPlatformIdpScimTokenRevoke',
+    response: RevokeScimSchema,
+    auth: {
+      platform: 'platform:settings',
+      signIn: 'oidc',
+      stepUp: { maxAgeSec: STEP_UP_SECONDS },
+    },
+  },
+  async (c) => {
+    const { actor } = callerOf(c, 'platform:settings');
+    return c.json({ revoked: await retireActiveScimToken(serviceContext(c), actor) });
   },
 );

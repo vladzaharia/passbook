@@ -73,3 +73,6 @@ export type StartSetup = z.infer<typeof StartSetupSchema>;
 
 /** `POST /platform/idp/scim-token/rotate`. */
 export const RotateScimSchema = z.strictObject({ dryRun: z.boolean().default(true) });
+
+/** `POST /platform/idp/scim-token/revoke`: whether an active token was retired. */
+export const RevokeScimSchema = z.strictObject({ revoked: z.boolean() });

@@ -60,6 +60,14 @@ async function endAccess(
   const managers = new Map<string, Awaited<ReturnType<typeof managerFor>>>();
   for (const id of ids) if (!managers.has(id)) managers.set(id, await managerFor(id));
   const managerOfOrg = (id: string) => managers.get(id) as Awaited<ReturnType<typeof managerFor>>;
+  // Disabling first revokes every session and marks the user for the drain, which takes the roles away: a failure
+  // below leaves a user who cannot sign in, and a repeat finishes the rest.
+  await setUserStatus(
+    ctx,
+    { userId: auth.userId, sessionId: auth.sessionId },
+    plan.userId,
+    'disabled',
+  );
   for (const m of plan.memberships) {
     const manager = managerOfOrg(m.org.id);
     try {
@@ -104,13 +112,6 @@ async function endAccess(
     await closeSandbox(ctx, plan.sandboxOrgId, undefined, 'admin');
     await endSandboxDevicePasses(ctx, plan.sandboxOrgId);
   }
-  // Disabling revokes every session and marks the user for the drain, which takes the roles away.
-  await setUserStatus(
-    ctx,
-    { userId: auth.userId, sessionId: auth.sessionId },
-    plan.userId,
-    'disabled',
-  );
 }
 
 /**

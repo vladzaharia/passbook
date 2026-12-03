@@ -11,6 +11,7 @@ import {
   hashScimToken,
   mintScimToken,
   PENDING_WINDOW_MS,
+  retireActiveScimToken,
 } from './scim-tokens.ts';
 
 const status = (s: Awaited<ReturnType<typeof scimRig>>, token: string) =>
@@ -74,6 +75,26 @@ describe('SCIM receiver: D1 tokens', () => {
     expect((await stateOf(a.token))?.state).toBe('retired');
     expect(await activateScimToken(s.r.ctx, a.id)).toBe(false);
     expect(await activateScimToken(s.r.ctx, b.id)).toBe(true);
+  });
+
+  it('revokes the active token at once and audits it in the same batch', async () => {
+    const s = await scimRig();
+    const { id, token } = await mintScimToken(s.r.ctx, 'actor-1');
+    await activateScimToken(s.r.ctx, id);
+    const actor = { actorType: 'user', actorId: 'admin-1' } as Parameters<
+      typeof retireActiveScimToken
+    >[1];
+    expect(await retireActiveScimToken(s.r.ctx, actor)).toBe(true);
+    expect((await stateOf(token))?.state).toBe('retired');
+    const audit = await all<{ actor_id: string; target_id: string }>(
+      env.DB,
+      "SELECT actor_id, target_id FROM audit_log WHERE action = 'idp.scim_token_revoked'",
+    );
+    expect(audit).toEqual([{ actor_id: 'admin-1', target_id: 'scim_token' }]);
+    expect(await retireActiveScimToken(s.r.ctx, actor)).toBe(false);
+    expect(
+      await all(env.DB, "SELECT 1 FROM audit_log WHERE action = 'idp.scim_token_revoked'"),
+    ).toHaveLength(1);
   });
 
   it('writes last_auth_at at most once a minute', async () => {

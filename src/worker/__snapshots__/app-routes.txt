@@ -769,6 +769,8 @@ POST /api/v1/platform/idp/scim-token/rotate
 POST /api/v1/platform/idp/scim-token/rotate
 POST /api/v1/platform/idp/scim-token/rotate
 POST /api/v1/platform/idp/scim-token/rotate
+POST /api/v1/platform/idp/scim-token/revoke
+POST /api/v1/platform/idp/scim-token/revoke
 ALL /api/v1/platform/*
 ALL /api/v1/platform/*
 GET /api/v1/platform/idp

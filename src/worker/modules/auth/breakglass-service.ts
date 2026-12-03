@@ -22,9 +22,7 @@ export async function signInBreakglass(
   const linked = await repo.findIdentity(ctx.env.DB, BREAKGLASS_PROVIDER, BREAKGLASS_PROVIDER);
   let userId = linked?.user_id;
   if (!userId) {
-    const user =
-      (await repo.findUserByPrimaryEmail(ctx.env.DB, BREAKGLASS_EMAIL)) ??
-      (await createUser(ctx, BREAKGLASS_EMAIL, 'Break-glass admin'));
+    const user = await createUser(ctx, BREAKGLASS_EMAIL, 'Break-glass admin');
     await repo.insertIdentity(ctx.env.DB, {
       provider: BREAKGLASS_PROVIDER,
       subject: BREAKGLASS_PROVIDER,

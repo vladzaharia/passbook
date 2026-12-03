@@ -458,6 +458,7 @@
   "polaris-platform.getPlatformIdpDrift",
   "polaris-platform.postPlatformIdpFreeze",
   "polaris-setup.getPlatformIdpSetup",
+  "polaris-setup.postPlatformIdpScimTokenRevoke",
   "polaris-setup.postPlatformIdpScimTokenRotate",
   "polaris-setup.postPlatformIdpSetup",
   "print-designs.getOrgsByOrgIdPrintDesigns",
