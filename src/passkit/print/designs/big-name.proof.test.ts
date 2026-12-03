@@ -228,4 +228,43 @@ describe('big-name on the product sample', () => {
       }
     }
   });
+
+  it.each(SIZES)(
+    "%s: the hero's descenders clear the seam bar on the front and the solo face",
+    (size) => {
+      for (const name of ['Alex Morgan', 'Jay Pyle Quigg']) {
+        for (const faces of ['both', 'front'] as const) {
+          const base = input(size, faces);
+          const scene = layoutScene({
+            ...base,
+            content: { ...base.content, roles: { ...base.content.roles, holder: name } },
+          });
+          const items = (scene.pages[0]?.items ?? []) as unknown as {
+            type: string;
+            y: number;
+            w: number;
+            h: number;
+            baseline: number;
+            size: number;
+            runs: { text: string }[];
+          }[];
+          const seam = items.find((i) => i.type === 'rect' && Math.abs(i.h - 1.6) < 0.01);
+          const hero = items
+            .filter((i) => i.type === 'text')
+            .reduce((a, b) => (b.size > a.size ? b : a));
+          expect(seam, `${size} ${faces}: no seam bar`).toBeDefined();
+          // Rubik's descenders reach about 0.25 em under the baseline; the last hero line must stay 0.5 mm clear.
+          const lastBaseline = Math.max(
+            ...items
+              .filter((i) => i.type === 'text' && i.size === hero.size)
+              .map((i) => i.baseline),
+          );
+          expect(
+            lastBaseline + 0.25 * hero.size,
+            `${size} ${faces} "${name}": descender reaches the seam`,
+          ).toBeLessThanOrEqual((seam?.y ?? 0) - 0.5);
+        }
+      }
+    },
+  );
 });
