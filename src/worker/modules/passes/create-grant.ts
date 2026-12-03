@@ -154,7 +154,8 @@ export function createGrant(
         ...checks,
       ],
       codes: CREATE_CODES,
-      tables: CREATE_TABLES,
+      // The mark keeps the typed address from ever attaching to an account (see create-records).
+      tables: [...CREATE_TABLES, 'join_marks'],
     });
   return grant(ctx, {
     purpose: 'org_mode.pass.create',

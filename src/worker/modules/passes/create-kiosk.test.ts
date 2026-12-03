@@ -7,9 +7,12 @@ import {
 } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { resumeVerifiedHolderAttachments } from '../holders/transfer-jobs.ts';
 import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
+import { listMyPasses } from '../me/repo.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
+import { branchIds } from '../users/repo-user-passes.ts';
 import { createPassIdempotent } from './create.ts';
 import type { CreateParams } from './create-types.ts';
 
@@ -208,6 +211,34 @@ describe('kiosk issuance and accounts', () => {
     );
     expect(attached?.n).toBe(0);
   });
+
+  it('stays unattached through the minute sweep, My passes and the admin list', async () => {
+    const k = await pairKiosk(kit, templateId);
+    const user = await makeUser(kit.fx);
+    const created = await createPassIdempotent(
+      kit.ctx,
+      await params(k, { holderEmail: user.primaryEmail }),
+      kit.fx.ids.token(12),
+    );
+    const id = (created as { id: string }).id;
+    const mark = await first(kit.env.DB, 'SELECT 1 FROM join_marks WHERE pass_id = ?', [id]);
+    expect(mark).not.toBeNull();
+    kit.clock.advance(1_000);
+    await resumeVerifiedHolderAttachments(jobCtxOf(kit));
+    const owner = () =>
+      first<{ owner_user_id: string | null }>(
+        kit.env.DB,
+        'SELECT owner_user_id FROM passes WHERE id = ?',
+        [id],
+      );
+    expect((await owner())?.owner_user_id).toBeNull();
+    expect(
+      (await branchIds(kit.env.DB, 'waiting', user.primaryEmail, '~', 50, user.id)).ids,
+    ).not.toContain(id);
+    await run(kit.env.DB, "UPDATE passes SET status = 'voided' WHERE id = ?", [id]);
+    const mine = await listMyPasses(kit.env.DB, user.id, undefined, 50);
+    expect(mine.map((p) => p.id)).not.toContain(id);
+  });
 });
 
 describe('kiosk idempotency keys', () => {
@@ -266,19 +297,15 @@ describe('kiosk idempotency keys', () => {
 });
 
 describe('kiosk walk-in entitlement', () => {
-  it('needs scanning.kioskWalkIn in Live', async () => {
-    const k = await pairKiosk(kit, templateId);
-    await setLimit(kit.env.DB, kit.org.id, 'scanning.kioskWalkIn', 0);
-    await refused(await params(k));
-    await setLimit(kit.env.DB, kit.org.id, 'scanning.kioskWalkIn', 1);
-    await createPassIdempotent(kit.ctx, await params(k), undefined);
-  });
-
-  it('is waived in Test mode', async () => {
-    const k = await pairKiosk(kit, templateId, {}, { mode: 'test' });
+  it('refuses a Live org without scanning.kioskWalkIn and allows the same org in Test', async () => {
+    const live = await pairKiosk(kit, templateId);
+    const test = await pairKiosk(kit, templateId, {}, { mode: 'test' });
     await setLimit(kit.env.DB, kit.org.id, 'scanning.kioskWalkIn', 0);
     try {
-      await createPassIdempotent(kit.ctx, await params(k, { mode: 'test' }), undefined);
+      await refused(await params(live));
+      await createPassIdempotent(kit.ctx, await params(test, { mode: 'test' }), undefined);
+      await setLimit(kit.env.DB, kit.org.id, 'scanning.kioskWalkIn', 1);
+      await createPassIdempotent(kit.ctx, await params(live), undefined);
     } finally {
       await setLimit(kit.env.DB, kit.org.id, 'scanning.kioskWalkIn', 1);
     }

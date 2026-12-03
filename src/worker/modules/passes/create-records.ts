@@ -73,16 +73,16 @@ export async function addCreateStatements(
       ],
       { from: { table: 'passes', where: { id: row.id }, copy: { pass_id: 'id' } } },
     );
-  if (join)
+  // A kiosk walk-in's address is typed at a device, as unverified as a joiner's: the same mark keeps every
+  // attach path (sign-in, the minute sweep, My passes, the admin list) off it.
+  const marked = join !== null || row.execution.kind === 'kiosk';
+  if (marked)
     g.insertSelect('join_marks', ['created_at'], [row.now], {
       from: { table: 'passes', where: { id: row.id }, copy: { pass_id: 'id' } },
     });
   // The caps count this row: a pass without it would escape them. The mark is what keeps the attach safe.
-  if (join)
-    g.assert('stale', [
-      exists('join_issues', { pass_id: row.id }),
-      exists('join_marks', { pass_id: row.id }),
-    ]);
+  if (join) g.assert('stale', [exists('join_issues', { pass_id: row.id })]);
+  if (marked) g.assert('stale', [exists('join_marks', { pass_id: row.id })]);
   const entry = {
     at: row.now,
     orgId: row.orgId,
