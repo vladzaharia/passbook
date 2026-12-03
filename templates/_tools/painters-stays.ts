@@ -9,7 +9,7 @@ const q = (c: Rgb): Rgb => [q4(c[0]), q4(c[1]), q4(c[2])];
 const step = (a: number) => Math.round(a * 4) / 4;
 const px = (c: Rgb) => [...q(c), 255] as [number, number, number, number];
 
-// ---------- Monthly pass: cobalt night, a moon waxing through its phases on an orbit of day ticks ----------
+// ---------- Monthly pass: cobalt night, a crescent moon on its orbit of day ticks, above the plate ----------
 export const monthlyArt: Painter = (x, y, W, H, s) => {
   const v = y / H;
   let c = mixRgb(hex('#0A1342'), hex('#1D3ABA'), smooth(0.04, 0.5, v));
@@ -17,8 +17,7 @@ export const monthlyArt: Painter = (x, y, W, H, s) => {
   const cx = W * 0.5;
   const cy = H * 0.5;
   const r = Math.hypot(x - cx, y - cy);
-  // Orbit rings.
-  for (const [rr, a] of [[96, 0.5], [128, 0.3], [158, 0.18]] as const)
+  for (const [rr, a] of [[128, 0.4], [158, 0.22]] as const)
     c = over(c, hex('#CFE0FF'), step(cov(Math.abs(r - rr) - 0.6, s)) * a);
   // 30 day ticks on the outer ring; the first twenty are lit.
   const ang = Math.atan2(y - cy, x - cx);
@@ -26,16 +25,13 @@ export const monthlyArt: Painter = (x, y, W, H, s) => {
   const da = (day / 30) * Math.PI * 2 - Math.PI / 2;
   const dot = circle(x, y, cx + Math.cos(da) * 158, cy + Math.sin(da) * 158, 3.2);
   c = over(c, hex('#CFE0FF'), step(cov(dot, s)) * (day < 20 ? 0.95 : 0.3));
-  // The moon, three quarters lit: a disc with a shadow disc pulled across it.
-  const moon = circle(x, y, cx, cy, 62);
-  const glow = clamp(1 - Math.max(moon, 0) / 70) ** 2;
-  c = over(c, hex('#6F8DFF'), step(glow) * 0.35);
-  const lit = Math.max(moon, -circle(x, y, cx - 52, cy - 8, 58));
+  // The moon sits on the inner orbit, above the plate: a disc with a shadow disc pulled across it.
+  const my = cy - 128 + 4;
+  const moon = circle(x, y, cx, my, 38);
+  c = over(c, hex('#6F8DFF'), step(clamp(1 - Math.max(moon, 0) / 60) ** 2) * 0.45);
+  const lit = Math.max(moon, -circle(x, y, cx - 30, my - 4, 34));
   c = over(c, hex('#0E1A5E'), step(cov(moon, s)) * 0.9);
   c = over(c, hex('#E8F0FF'), step(cov(lit, s)));
-  c = over(c, hex('#C0D2FF'), step(cov(circle(x, y, cx + 22, cy + 18, 9), s)) * step(cov(moon + 1, s)) * 0.7);
-  c = over(c, hex('#C0D2FF'), step(cov(circle(x, y, cx + 34, cy - 26, 5), s)) * step(cov(moon + 1, s)) * 0.7);
-  // Stars.
   const gx = Math.floor(x / 16);
   const gy = Math.floor(y / 16);
   if (hash(gx + 2, gy + 9) > 0.8 && r > 175)
@@ -43,33 +39,29 @@ export const monthlyArt: Painter = (x, y, W, H, s) => {
   return px(c);
 };
 
-// ---------- Day pass: a banded sun over water, sky blue to deep navy ----------
+// ---------- Day pass: a banded sun rising on the horizon right above the plate, water beside it ----------
 export const dayArt: Painter = (x, y, W, H, s) => {
   const v = y / H;
-  let c = mixRgb(hex('#031B33'), hex('#03528E'), smooth(0.04, 0.5, v));
-  c = mixRgb(c, hex('#1C86C8'), smooth(0.4, 0.64, v) * 0.7);
-  const horizon = H * 0.62;
+  let c = mixRgb(hex('#031B33'), hex('#03528E'), smooth(0.04, 0.3, v));
+  c = mixRgb(c, hex('#1C86C8'), smooth(0.14, 0.3, v) * 0.8);
+  const horizon = H * 0.3;
   const cx = W * 0.5;
-  const cy = H * 0.52;
-  const R = 92;
-  const sun = circle(x, y, cx, cy, R);
-  c = over(c, hex('#FFD27A'), step(clamp(1 - Math.max(sun, 0) / 90) ** 2) * 0.4);
-  // The sun is cut by bands that thicken toward the horizon.
-  const t = clamp((y - (cy - R)) / (horizon - (cy - R)));
-  const period = 18;
-  const gapW = 2 + t * 9;
-  const cut = ((y - (cy - R)) % period) < gapW && t > 0.18 ? 1 : 0;
+  const R = 74;
+  const sun = circle(x, y, cx, horizon, R);
+  c = over(c, hex('#FFD27A'), step(clamp(1 - Math.max(sun, 0) / 80) ** 2) * 0.45);
+  const t = clamp((y - (horizon - R)) / R);
+  const period = 14;
+  const gapW = 1.5 + t * 6;
+  const cut = ((y - (horizon - R)) % period) < gapW && t > 0.2 ? 1 : 0;
   const sunMix = mixRgb(hex('#FFF0C2'), hex('#FF9B61'), t);
   c = over(c, sunMix, step(cov(Math.max(sun, y - horizon), s)) * (1 - cut));
-  // Water: horizontal glints and a dark foot.
   if (y > horizon) {
-    const d = (y - horizon) / (H - horizon);
+    const d = clamp((y - horizon) / (H * 0.6));
     c = mixRgb(c, hex('#04345C'), 0.55 + d * 0.3);
     const row = Math.floor((y - horizon) / 7);
-    const half = 70 * (1 - d) * hash(row, 3) + 6;
-    const glint = (y - horizon) % 7 < 1.6 && Math.abs(x - cx) < half;
-    if (glint) c = over(c, hex('#FFD9A0'), 0.55 * (1 - d));
-    c = mixRgb(c, hex('#031B33'), smooth(0.78, 0.96, v));
+    const half = 150 * (1 - d) * hash(row, 3) + 10;
+    if ((y - horizon) % 7 < 1.6 && Math.abs(x - cx) < half && Math.abs(x - cx) > 40) c = over(c, hex('#FFD9A0'), 0.5 * (1 - d));
+    c = mixRgb(c, hex('#031B33'), smooth(0.7, 0.95, v));
   }
   c = over(c, hex('#BFE4FB'), step(cov(Math.abs(y - horizon) - 0.7, s)) * 0.5);
   return px(c);
