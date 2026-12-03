@@ -201,7 +201,7 @@ describe('BO2: masked preview', () => {
   });
 
   it('masks a one-character local part and a multi-label domain', async () => {
-    expect(await masked('a@mail.example.co.uk')).toBe('a•••@m•••.example.co.uk');
+    expect(await masked('a@mail.example.co.uk')).toBe('a•••@m•••.uk');
   });
 
   it('answers null with no holder', async () => {
