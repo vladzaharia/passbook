@@ -4,15 +4,12 @@ import type { BlockLists } from '@/passkit/print/blocks/schema.ts';
 import type { FitEvent } from '@/passkit/print/blocks/types.ts';
 import { layoutScene } from '@/passkit/print/layout.ts';
 import { printContext, resolveId } from '@/passkit/print/registry.ts';
+import { SAMPLE_CODE, sampleContent } from '@/passkit/print/sample-content.ts';
 import type { PrintMotif } from '@/passkit/print/schema.ts';
 import { formatOf, isCard } from '@/passkit/print/schema-base.ts';
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
 import { PRINT_STOCK_COPY as STOCK } from '@/shared/copy/print-stock.ts';
 import { toSvg } from '@/shared/pass-view/barcode-svg.ts';
-import {
-  SAMPLE_CODE,
-  sampleContent,
-} from '../../../../worker/modules/print-designs/preview-sample.ts';
 import { drawPaperCode } from '../../../paper/drawing.ts';
 import { SceneSvg } from '../../../paper/scene-svg.tsx';
 import type { PrintLook } from './print-look.ts';
