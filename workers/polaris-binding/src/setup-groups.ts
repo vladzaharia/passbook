@@ -10,7 +10,7 @@ import type { PlaceResult, RolePlacement, RoleState, SetupRpc } from './setup-ty
 import type { Shared } from './shared.ts';
 import { invalidateHealth } from './store.ts';
 import { recordRoleGroup } from './store-groups.ts';
-import { type Role, WRITABLE_ROLES, type WritableRole } from './types.ts';
+import { type Role, WRITABLE_ROLES } from './types.ts';
 
 /** A writable role's existing group may be adopted only when no other app trusts it. */
 export function adoptable(g: GroupDto, clientId: string): boolean {
@@ -25,7 +25,8 @@ export interface Plan {
   roles: Record<string, RoleState>;
   /** Existing groups to record: protected ones, and adopted writable ones. */
   record: { role: Role; id: string; name: string; protected: boolean }[];
-  create: { role: WritableRole; name: string; friendlyName: string }[];
+  /** `key` is the record key: the role, or `<role>:<name>` for the protected `users` group. */
+  create: { role: Role; key: string; name: string; friendlyName: string }[];
 }
 
 const RANK: RoleState[] = ['configured', 'placed', 'adopt', 'create', 'in_use', 'missing'];
@@ -44,7 +45,12 @@ export async function planRoles(s: Shared, req: Req, registry: Registry): Promis
     const id = await exactHit(s.r, req, u.name);
     if (id === null) {
       set(u.role, 'create');
-      plan.create.push({ role: u.role, name: u.name, friendlyName: u.friendlyName });
+      plan.create.push({
+        role: u.role,
+        key: u.role,
+        name: u.name,
+        friendlyName: u.friendlyName,
+      });
       continue;
     }
     const res = await req('GET', s.r.group(id));
@@ -64,6 +70,25 @@ export async function planRoles(s: Shared, req: Req, registry: Registry): Promis
     set(u.role, 'adopt');
     plan.record.push({ role: u.role, id, name: u.name, protected: true });
   }
+  // Only `users`: with none of its names present, make the first prefixed one. Never the admin group.
+  const prefix = s.env.GROUP_PREFIX;
+  const taken = new Set(
+    registry.unplacedProtected.filter((u) => u.role !== 'users').map((u) => u.name),
+  );
+  if (plan.roles.users === 'missing') {
+    const u = registry.unplacedProtected.find(
+      (x) => x.role === 'users' && x.name.startsWith(prefix) && !/admin/i.test(x.name),
+    );
+    if (u && !taken.has(u.name)) {
+      plan.roles.users = 'create';
+      plan.create.push({
+        role: 'users',
+        key: `users:${u.name}`,
+        name: u.name,
+        friendlyName: u.friendlyName,
+      });
+    }
+  }
   return plan;
 }
 
@@ -78,8 +103,8 @@ const PLACEMENT: Record<RoleState, RolePlacement> = {
 
 /**
  * Turns configured group names into the ids the binding protects (platform admins) or manages (console,
- * developer). Names come from deploy config only. Protected groups are found, never created; a writable
- * one is created, or adopted only when nothing else depends on it. A record never changes after.
+ * developer). Names come from deploy config only. Protected groups are found and never written; only a missing `users` group is
+ * created. A writable one is created, or adopted only when nothing else depends on it. A record never changes after.
  */
 export function setupGroupsApi(s: Shared): Pick<SetupRpc, 'placeRoleGroups'> {
   const { db, deps } = s;
@@ -113,7 +138,7 @@ export function setupGroupsApi(s: Shared): Pick<SetupRpc, 'placeRoleGroups'> {
               ref,
               at: deps.now(),
             });
-          for (const g of plan.create) await createRoleGroup(s, req, g.role, g, ref);
+          for (const g of plan.create) await createRoleGroup(s, req, g.key, g, ref);
           await invalidateHealth(db);
           return { roles, dryRun: false };
         },

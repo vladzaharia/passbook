@@ -85,6 +85,8 @@ export interface Custom {
 export interface UnplacedProtected {
   role: Role;
   name: string;
+  /** Used only when `placeRoleGroups` creates the `users` group. */
+  friendlyName: string;
 }
 
 export interface Registry {
@@ -281,7 +283,9 @@ export function parseRegistry(env: BindingEnv): {
       names.push(v.name);
       const noId = v.id === undefined || v.id === null || v.id === '';
       if (noId && isProtected) {
-        unplacedProtected.push({ role: role as Role, name: v.name });
+        const friendly = typeof v.friendlyName === 'string' ? v.friendlyName : v.name;
+        if (friendly.length < 2 || friendly.length > 50) return bad('env_groups');
+        unplacedProtected.push({ role: role as Role, name: v.name, friendlyName: friendly });
         continue;
       }
       if (noId) {

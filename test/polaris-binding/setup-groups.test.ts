@@ -213,3 +213,87 @@ describe.each(['v2', 'admin'] as const)('placeRoleGroups (%s layout)', (layout) 
     ).rejects.toThrow();
   });
 });
+
+describe('placeRoleGroups creates the users group', () => {
+  const usersNames = (names: string[]) =>
+    JSON.stringify({
+      console: { name: 'passbook_console' },
+      developer: { name: 'passbook_developers' },
+      platform_admin: [{ name: 'passbook_platform_admins', protected: true }],
+      users: names.map((name) => ({
+        name,
+        ...(name === 'passbook_users' ? { friendlyName: 'PassBook users' } : {}),
+        protected: true,
+      })),
+    });
+  const withUsers = (names: string[], gone = true) => {
+    const h = setupCimd('v2', { names: true, patch: { GROUPS: usersNames(names) } });
+    if (gone) h.pocket.s.missing.add('g-users');
+    return h;
+  };
+  const usersKey = 'users:passbook_users';
+
+  it('plans, creates once, records it protected, and a second run changes nothing', async () => {
+    const h = withUsers(['wallet_users', 'passbook_users']);
+    const dry = await h.api.placeRoleGroups({ ...run('d1'), dryRun: true });
+    expect(dry.roles.users).toBe('created');
+    expect(writes(h)).toEqual([]);
+    const res = await h.api.placeRoleGroups(run('c1'));
+    expect(res.roles.users).toBe('created');
+    expect(writes(h).filter((w) => w.startsWith('POST'))).toHaveLength(1);
+    const row = (await rows('idp_groups')).find((g) => g.key === usersKey);
+    expect(row).toMatchObject({
+      kind: 'role',
+      state: 'live',
+      name: 'passbook_users',
+      created_by_binding: 1,
+    });
+    expect(h.pocket.s.meta.get(String(row?.group_id))?.friendly).toBe('PassBook users');
+    const before = writes(h).length;
+    h.clock.now += 61_000;
+    const again = await h.api.placeRoleGroups(run('c2'));
+    expect(again.roles.users).toBe('already');
+    expect(writes(h)).toHaveLength(before);
+  });
+
+  it('never makes the users group writable for members', async () => {
+    const h = withUsers(['passbook_users']);
+    await h.api.placeRoleGroups(run('c1'));
+    h.pocket.addUser('u1');
+    await expect(
+      h.api.apply('u1', { add: ['users' as never] }, setupCtx({ ref: 'm1' })),
+    ).rejects.toThrow(/^IDP_REFUSED/);
+    const hostile = h.api.updateGroup as unknown as (...a: unknown[]) => Promise<unknown>;
+    await expect(hostile('users', { friendlyName: 'Name' }, setupCtx())).rejects.toThrow(
+      /^IDP_REFUSED/,
+    );
+  });
+
+  it('adopts an existing alternative name and creates nothing', async () => {
+    const h = withUsers(['wallet_users', 'passbook_users'], false);
+    h.pocket.addGroup('g-wallet-users', 'wallet_users');
+    h.pocket.s.missing.add('g-users');
+    const res = await h.api.placeRoleGroups(run());
+    expect(res.roles.users).toBe('recorded');
+    expect(writes(h)).toEqual([]);
+    expect((await rows('idp_groups')).some((g) => g.key === usersKey)).toBe(false);
+  });
+
+  it('stays missing when no configured name has the prefix', async () => {
+    const h = withUsers(['wallet_users']);
+    const res = await h.api.placeRoleGroups(run());
+    expect(res.roles.users).toBe('missing');
+    expect(writes(h)).toEqual([]);
+  });
+
+  it('never creates the platform admin group', async () => {
+    const h = withUsers(['passbook_users'], false);
+    h.pocket.s.missing.add('g-admins');
+    const res = await h.api.placeRoleGroups(run());
+    expect(res.roles.platform_admin).toBe('missing');
+    expect(writes(h).some((w) => w.includes('passbook_platform_admins'))).toBe(false);
+    expect((await rows('idp_groups')).some((g) => String(g.key).startsWith('platform_admin'))).toBe(
+      false,
+    );
+  });
+});

@@ -4,7 +4,7 @@ import { sameSet } from './policy.ts';
 import type { Routes } from './routes.ts';
 import type { Shared } from './shared.ts';
 import { abandonIntent, insertIntent, setGroupLive } from './store-groups.ts';
-import { IdpError, type WritableRole } from './types.ts';
+import { IdpError } from './types.ts';
 
 /** Codes that mean the POST did not land: the pending intent is abandoned at once. */
 const DEFINITE = ['IDP_CONFLICT', 'IDP_AUTH', 'IDP_NOT_FOUND', 'IDP_FROZEN', 'IDP_MISCONFIGURED'];
@@ -35,25 +35,25 @@ export async function postGroup(
 }
 
 /**
- * Makes a configured role group: intent, POST, read back, then the PassBook client allowed on it (union, never
+ * Makes a configured role group (key: the role, or `<role>:<name>` for the protected `users` group): intent, POST, read back, then the PassBook client allowed on it (union, never
  * replace: the client must allow the group or its members could not sign in), read back, live.
  */
 export async function createRoleGroup(
   s: Shared,
   req: Req,
-  role: WritableRole,
+  key: string,
   want: { name: string; friendlyName: string },
   ref: string,
 ): Promise<void> {
   await insertIntent(s.db, {
-    key: role,
+    key,
     kind: 'role',
     name: want.name,
     friendly: want.friendlyName,
     ref,
     at: s.deps.now(),
   });
-  const g = await postGroup(s, req, role, want.name, want.friendlyName);
+  const g = await postGroup(s, req, key, want.name, want.friendlyName);
   const clients = [...new Set([...g.clients, s.env.PASSBOOK_CLIENT_ID])];
   const put = await req('PUT', s.r.groupClients(g.id), { oidcClientIds: clients });
   if (!ok(put)) throw failure(put);
@@ -61,5 +61,5 @@ export async function createRoleGroup(
   if (!ok(back)) throw failure(back);
   if (!sameSet(parseGroup(back.body).clients, clients))
     throw new IdpError('IDP_DRIFT', 'The group clients did not come back as written.');
-  await setGroupLive(s.db, role, g.id);
+  await setGroupLive(s.db, key, g.id);
 }
