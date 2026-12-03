@@ -45,6 +45,11 @@ export const PAPER_WORDS = {
     ['name'],
     (p) => `Block ${p.name} does not fit this region. It draws nothing.`,
   ),
+  PAPER_BLOCK_CODE: named(
+    'A printed code links to the org site, and the org has none.',
+    ['name'],
+    (p) => `The org has no site, so code ${p.name} prints blank.`,
+  ),
   PAPER_SHEET: 'A home sheet applies to card and strip sizes only.',
   PAPER_INPUT: named(
     'A printed field names an input the template does not have.',
