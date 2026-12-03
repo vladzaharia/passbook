@@ -68,7 +68,9 @@ function setup(
     '/api/v1/connections/c1/zapier-key': (url: URL, init?: RequestInit) => {
       log(url, init);
       if (!init?.method || init.method === 'GET')
-        return keys[0] ? json(keys[0]) : problem(404, 'NOT_FOUND', 'This connection has no key.');
+        return keys[0]
+          ? json(keys[0])
+          : problem(404, 'CONNECTION_KEY_NOT_FOUND', 'This connection has no key.');
       return json({ ...key({ id: 'k2' }), secret: 'pb_live_shown_once' }, 201);
     },
     '/api/v1/connections/c1/zapier-hooks/we1': (url: URL, init?: RequestInit) => {
@@ -88,8 +90,9 @@ const open = (
   as = manager,
   endpoints?: WebhookEndpointDto[],
   extra: Record<string, FetchHandler> = {},
+  path = '/admin/connections/c1?tab=zaps',
 ) =>
-  renderApp('/admin/connections/c1?tab=zaps', {
+  renderApp(path, {
     session: 'admin',
     memberships: [as],
     selectedOrg: ORG.id,
@@ -155,9 +158,6 @@ describe('Zaps tab', () => {
     expect(within(dialog).getByText(/Turn each Zap off and on/)).toBeVisible();
     await user.click(within(dialog).getByRole('button', { name: 'Make key' }));
     expect(await screen.findByRole('button', { name: 'Copy API key' })).toBeVisible();
-    expect(
-      screen.getByText('Turn each Zap off and on in Zapier to subscribe it again.'),
-    ).toBeVisible();
     expect(calls).toContainEqual(
       expect.objectContaining({ method: 'POST', path: '/api/v1/connections/c1/zapier-key' }),
     );
@@ -182,6 +182,20 @@ describe('Zaps tab', () => {
     expect(await screen.findByText('Copy the key')).toBeVisible();
     expect(screen.getByText('Add PassBook to a Zap')).toBeVisible();
     expect(screen.getByText('Pick a trigger')).toBeVisible();
+  });
+
+  it('opens on the Zaps tab when the URL names none', async () => {
+    await open([], manager, undefined, {}, '/admin/connections/c1');
+    expect(await screen.findByRole('table', { name: 'Zaps' })).toBeVisible();
+  });
+
+  it('shows a deleted connection as an error, not as "No key"', async () => {
+    await open([], manager, undefined, {
+      '/api/v1/connections/c1/zapier-key': () =>
+        problem(404, 'CONNECTION_NOT_FOUND', 'Connection not found.'),
+    });
+    expect(await screen.findByText('The key not found')).toBeVisible();
+    expect(screen.queryByText('No key')).toBeNull();
   });
 
   it('renders a refused key read as an error, not as "No key"', async () => {

@@ -25,7 +25,7 @@ export const zapierSetup = SetupGuideSchema.parse({
       side: 'passbook',
       title: 'Copy the key',
       parts: [
-        { t: 'text', text: 'Make the key on the connection. It is shown once.' },
+        { t: 'text', text: 'Shown once.' },
         { t: 'field', label: 'Key', copy: 'secret' },
       ],
     },

@@ -10,15 +10,17 @@ export function deleteZapConfirm(event: string): ConfirmCopy {
   };
 }
 
-/** Reconnecting Zapier: a new key, and the old one stops working. */
-export function reconnectZapierConfirm(): ConfirmCopy {
-  return {
-    title: 'Make a new key?',
-    confirmLabel: 'Make key',
-    description:
-      'The old key stops working and disabled hooks are removed. Turn each Zap off and on in Zapier to subscribe it again.',
-    typed: false,
-  };
+/** Making the first key, or reconnecting: a new key, and the old one stops working. */
+export function reconnectZapierConfirm(hasKey: boolean): ConfirmCopy {
+  return hasKey
+    ? {
+        title: 'Make a new key?',
+        confirmLabel: 'Make key',
+        description:
+          'The old key stops working and disabled hooks are removed. Turn each Zap off and on in Zapier to subscribe it again.',
+        typed: false,
+      }
+    : { title: 'Make a key?', confirmLabel: 'Make key', description: 'Shown once.', typed: false };
 }
 
 /** Revoking the Zapier key: its Zaps stop getting events at once. */

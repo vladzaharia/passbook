@@ -40,7 +40,7 @@ export function useZapierKey(connectionId: string) {
           { signal },
         );
       } catch (error) {
-        if (error instanceof ApiError && error.status === 404) return null;
+        if (error instanceof ApiError && error.code === 'CONNECTION_KEY_NOT_FOUND') return null;
         throw error;
       }
     },

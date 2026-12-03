@@ -38,17 +38,15 @@ export function ZapierKeyCard({
       <CardHeader title="Key" />
       <CardBody className="flex flex-col gap-4">
         {secret ? (
-          <>
-            <SecretReveal
-              fields={[{ label: 'API key', value: secret, copyLabel: 'Copy API key' }]}
-              savedLabel="I saved the key"
-              onDone={() => {
-                setSecret(undefined);
-                reconnect.reset();
-              }}
-            />
-            <p className="text-sm text-fg-muted">{ZAPIER_COPY.reconnectDone}</p>
-          </>
+          <SecretReveal
+            fields={[{ label: 'API key', value: secret, copyLabel: 'Copy API key' }]}
+            savedLabel="I saved the key"
+            onDone={() => {
+              setSecret(undefined);
+              reconnect.reset();
+              if (current) toast.info(ZAPIER_COPY.reconnectDone);
+            }}
+          />
         ) : key.isPending ? (
           <Skeleton className="h-16 w-full" />
         ) : key.isError ? (
@@ -93,7 +91,7 @@ export function ZapierKeyCard({
       <ConfirmDialog
         open={asking === 'reconnect'}
         onOpenChange={(o) => !o && setAsking(undefined)}
-        {...reconnectZapierConfirm()}
+        {...reconnectZapierConfirm(Boolean(current))}
         onConfirm={async () => {
           const minted = await reconnect.mutateAsync();
           if (minted.secret) setSecret(minted.secret);
