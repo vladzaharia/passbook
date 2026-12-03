@@ -89,6 +89,8 @@ export interface SceneCode<D = unknown> extends SceneBox {
   module: number;
   /** The door code or the second code. */
   role: 'door' | 'second';
+  /** The light modules are the ground under the code: the pens draw no white box behind the symbol. */
+  clear?: true;
 }
 
 export interface SceneLine {
@@ -147,6 +149,8 @@ export interface Scene<D = unknown> {
   undrawn?: string[];
   /** Blocks fitting changed or could not fit (03 3.6). */
   fit?: FitEvent[];
+  /** Codes whose `well` or `none` ground was refused at draw and drawn on the plate (`print.ground.fallback`). */
+  groundFallback?: { slot: string; reasons: string[] }[];
 }
 
 /** A Code 128 drawing strokes its bars; a QR or Data Matrix fills square modules. */

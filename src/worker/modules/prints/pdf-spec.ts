@@ -80,6 +80,8 @@ export function specPlan(
   try {
     const made = specScene(pass, sheet, spec, zone);
     if ('refused' in made) return refuse(made.refused);
+    for (const g of made.scene.groundFallback ?? [])
+      ctx.log.warn('prints.ground_fallback', { code: 'PRINT_GROUND_FALLBACK', slot: g.slot });
     return {
       scene: made.scene,
       sources: imageRefs(sheet) as Map<string, ImageSource>,
