@@ -38,7 +38,10 @@ export async function signIn(c: Context<AppBindings>) {
   }
   const email = strictEmail(input.email);
   const next = safeNext(input.next);
-  if (email && (await withinDiscoverCap(ctx, email))) {
+  const withinCap = email ? await withinDiscoverCap(ctx, email, ip) : false;
+  if (email && !withinCap)
+    ctx.log.warn('auth.sign_in.discover_capped', { code: 'SIGN_IN_DISCOVER_CAPPED' });
+  if (email && withinCap) {
     const found = await discoverSignIn(ctx, email, next);
     if (found.method !== 'email') {
       ctx.log.info('auth.sign_in.discovered', {

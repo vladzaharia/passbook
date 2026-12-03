@@ -2,13 +2,16 @@ import { z } from 'zod';
 import { EmailSchema } from './common.ts';
 import { MagicPreferSchema } from './session.ts';
 
-/** A path the server built for the browser to follow: under /auth/, same origin, never absolute. */
+/**
+ * A path the server built for the browser to follow: the Polaris or an org SSO start route, with at
+ * most a percent-encoded `next`. Never absolute, never anything else under /auth/.
+ */
 export const SameOriginAuthPath = z
   .string()
   .max(1024)
-  .refine(
-    (value) => value.startsWith('/auth/') && !value.includes('//') && !value.includes('\\'),
-    'Not a same-origin /auth/ path.',
+  .regex(
+    /^\/auth\/(oidc|org-sso\/[a-z0-9-]+)\/start(\?next=[A-Za-z0-9%._~!*'()-]*)?$/,
+    'Not a sign-in start path.',
   );
 
 export const SignInRequestSchema = z.object({
