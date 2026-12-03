@@ -231,6 +231,14 @@ jobs:
           check https://wallet.plrs.im/ 308
           exit $fail
 
+      # `wrangler versions upload` may not apply tail_consumers, and a producer without it logs to nobody: read the live script settings.
+      - name: Alerts tail check
+        if: steps.deploy.outcome == 'success' && always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/deploy-workers.ts tails wallet polaris-binding apple-provisioner
+
       - name: Summary
         if: always() && steps.order.outputs.run == 'true'
         env:
