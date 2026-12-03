@@ -460,6 +460,40 @@ describe('createScanApi', () => {
       expect(stepUpState().phase).toBe('idle');
     });
 
+    it('the retry sends the token the refreshed session holds', async () => {
+      const outcome = ScanOutcomeSchema.parse(fixtureOutcome('ok'));
+      let token = 'old';
+      const sent: Array<string | undefined> = [];
+      let first = true;
+      const api = createScanApi({
+        fetch: (async (_url: string, init: RequestInit) => {
+          sent.push(header(init, 'x-csrf-token'));
+          if (first) {
+            first = false;
+            return stepUp();
+          }
+          return json(outcome);
+        }) as unknown as typeof fetch,
+        csrf: () => token,
+        refreshConfig: async () => {
+          token = 'new';
+        },
+      });
+      await expect(api.act(body)).rejects.toMatchObject({ code: 'STEP_UP_REQUIRED' });
+      setStepUpPhase('confirmed');
+      await runStepUpRetry();
+      expect(sent).toEqual(['old', 'new']);
+    });
+
+    it('a call marked retry false opens the sheet with no retry', async () => {
+      const { api } = setup(stepUp);
+      await expect(api.act(body, { retry: false })).rejects.toMatchObject({
+        code: 'STEP_UP_REQUIRED',
+      });
+      expect(stepUpState().phase).toBe('asked');
+      expect(stepUpState().retry).toBeUndefined();
+    });
+
     it('a sensitive call opens the sheet with no retry', async () => {
       const { api } = setup(stepUp);
       await expect(api.staffStepUp({ pin: '4821' })).rejects.toMatchObject({
