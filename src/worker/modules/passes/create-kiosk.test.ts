@@ -201,3 +201,58 @@ describe('kiosk issuance and accounts', () => {
     expect(attached?.n).toBe(0);
   });
 });
+
+describe('kiosk idempotency keys', () => {
+  const idOf = (x: unknown) => (x as { id: string }).id;
+  const keyRows = (key: string) =>
+    all<{ key: string; resource_id: string }>(
+      kit.env.DB,
+      'SELECT key, resource_id FROM idempotency_keys WHERE org_id = ? AND key LIKE ?',
+      [kit.org.id, `%${key}`],
+    );
+
+  it("never returns another principal's pass for the same key and body", async () => {
+    const k = await pairKiosk(kit, templateId);
+    const other = await pairKiosk(kit, templateId);
+    const key = kit.fx.ids.token(12);
+    const base = await params(k);
+    const { source: _s, execution: _e, actor: _a, ...rest } = base;
+    const tenantPass = await createPassIdempotent(
+      jobCtxOf(kit),
+      {
+        ...rest,
+        source: 'manual',
+        execution: { kind: 'system' },
+        actor: { type: 'system', id: null },
+      },
+      key,
+    );
+    const mine = await createPassIdempotent(kit.ctx, base, key);
+    expect(idOf(mine)).not.toBe(idOf(tenantPass));
+    const theirs = await createPassIdempotent(kit.ctx, await params(other), key);
+    expect(idOf(theirs)).not.toBe(idOf(mine));
+    // Its own retry still replays.
+    expect(idOf(await createPassIdempotent(kit.ctx, base, key))).toBe(idOf(mine));
+  });
+
+  it("keeps the other kinds' stored key as sent, and namespaces the kiosk's", async () => {
+    const k = await pairKiosk(kit, templateId);
+    const key = kit.fx.ids.token(12);
+    const base = await params(k);
+    const { source: _s, execution: _e, actor: _a, ...rest } = base;
+    await createPassIdempotent(
+      jobCtxOf(kit),
+      {
+        ...rest,
+        source: 'manual',
+        execution: { kind: 'system' },
+        actor: { type: 'system', id: null },
+      },
+      key,
+    );
+    await createPassIdempotent(kit.ctx, base, key);
+    expect((await keyRows(key)).map((r) => r.key).sort()).toEqual(
+      [key, `kiosk:${k.id}:${key}`].sort(),
+    );
+  });
+});
