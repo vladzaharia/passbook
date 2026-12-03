@@ -13458,6 +13458,14 @@
             ],
             "minimum": 0
           },
+          "ownerConnectionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
           "createdAt": {
             "type": "integer",
             "minimum": 0
@@ -13482,6 +13490,7 @@
           "lastStatus",
           "secretCreatedAt",
           "previousSecretExpiresAt",
+          "ownerConnectionId",
           "createdAt"
         ]
       },
@@ -32705,6 +32714,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32758,6 +32771,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -32832,6 +32849,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32893,6 +32914,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32925,6 +32950,529 @@
                       "required": [
                         "id",
                         "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "spacer"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "list"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "bring",
+                            "items",
+                            "help",
+                            "sessions",
+                            "stops",
+                            "extras"
+                          ]
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "minItems": 1,
+                          "maxItems": 12
+                        },
+                        "style": {
+                          "type": "string",
+                          "enum": [
+                            "bullet",
+                            "check",
+                            "number",
+                            "plain"
+                          ]
+                        },
+                        "max": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 12
+                        },
+                        "columns": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            }
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "chips"
+                          ]
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "minItems": 1,
+                          "maxItems": 8
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "columns"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "pairs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 2,
+                          "maxItems": 8
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "fields"
+                          ]
+                        },
+                        "columns": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                3
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                4
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "auto"
+                              ]
+                            }
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "terms"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "logo"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "image"
+                          ]
+                        },
+                        "slot": {
+                          "type": "string",
+                          "enum": [
+                            "print-image-1",
+                            "print-image-2",
+                            "print-image-3",
+                            "print-image-4"
+                          ]
+                        },
+                        "fit": {
+                          "type": "string",
+                          "enum": [
+                            "contain",
+                            "cover"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "slot"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "code"
+                          ]
+                        },
+                        "link": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "org-site"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                }
+                              },
+                              "required": [
+                                "field"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "symbology": {
+                          "type": "string",
+                          "enum": [
+                            "qr"
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "link"
                       ],
                       "additionalProperties": false
                     }
@@ -32946,6 +33494,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32999,6 +33551,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33073,6 +33629,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33134,6 +33694,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33166,6 +33730,529 @@
                       "required": [
                         "id",
                         "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "spacer"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "list"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "bring",
+                            "items",
+                            "help",
+                            "sessions",
+                            "stops",
+                            "extras"
+                          ]
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "minItems": 1,
+                          "maxItems": 12
+                        },
+                        "style": {
+                          "type": "string",
+                          "enum": [
+                            "bullet",
+                            "check",
+                            "number",
+                            "plain"
+                          ]
+                        },
+                        "max": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 12
+                        },
+                        "columns": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            }
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "chips"
+                          ]
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "minItems": 1,
+                          "maxItems": 8
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "columns"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "pairs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 2,
+                          "maxItems": 8
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "fields"
+                          ]
+                        },
+                        "columns": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                3
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                4
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "auto"
+                              ]
+                            }
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "terms"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "logo"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "image"
+                          ]
+                        },
+                        "slot": {
+                          "type": "string",
+                          "enum": [
+                            "print-image-1",
+                            "print-image-2",
+                            "print-image-3",
+                            "print-image-4"
+                          ]
+                        },
+                        "fit": {
+                          "type": "string",
+                          "enum": [
+                            "contain",
+                            "cover"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "slot"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "code"
+                          ]
+                        },
+                        "link": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "org-site"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                }
+                              },
+                              "required": [
+                                "field"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "symbology": {
+                          "type": "string",
+                          "enum": [
+                            "qr"
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "link"
                       ],
                       "additionalProperties": false
                     }
@@ -33187,6 +34274,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33240,6 +34331,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33314,6 +34409,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33375,6 +34474,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33407,6 +34510,529 @@
                       "required": [
                         "id",
                         "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "spacer"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "list"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "bring",
+                            "items",
+                            "help",
+                            "sessions",
+                            "stops",
+                            "extras"
+                          ]
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "minItems": 1,
+                          "maxItems": 12
+                        },
+                        "style": {
+                          "type": "string",
+                          "enum": [
+                            "bullet",
+                            "check",
+                            "number",
+                            "plain"
+                          ]
+                        },
+                        "max": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 12
+                        },
+                        "columns": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            }
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "chips"
+                          ]
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "minItems": 1,
+                          "maxItems": 8
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "columns"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "pairs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 2,
+                          "maxItems": 8
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "fields"
+                          ]
+                        },
+                        "columns": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                3
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                4
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "auto"
+                              ]
+                            }
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "terms"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "logo"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "image"
+                          ]
+                        },
+                        "slot": {
+                          "type": "string",
+                          "enum": [
+                            "print-image-1",
+                            "print-image-2",
+                            "print-image-3",
+                            "print-image-4"
+                          ]
+                        },
+                        "fit": {
+                          "type": "string",
+                          "enum": [
+                            "contain",
+                            "cover"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "slot"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "code"
+                          ]
+                        },
+                        "link": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "org-site"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                }
+                              },
+                              "required": [
+                                "field"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "symbology": {
+                          "type": "string",
+                          "enum": [
+                            "qr"
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "link"
                       ],
                       "additionalProperties": false
                     }
@@ -33428,6 +35054,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33481,6 +35111,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33555,6 +35189,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33616,6 +35254,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33648,6 +35290,529 @@
                       "required": [
                         "id",
                         "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "spacer"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "list"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "bring",
+                            "items",
+                            "help",
+                            "sessions",
+                            "stops",
+                            "extras"
+                          ]
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "minItems": 1,
+                          "maxItems": 12
+                        },
+                        "style": {
+                          "type": "string",
+                          "enum": [
+                            "bullet",
+                            "check",
+                            "number",
+                            "plain"
+                          ]
+                        },
+                        "max": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 12
+                        },
+                        "columns": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            }
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "chips"
+                          ]
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "minItems": 1,
+                          "maxItems": 8
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "columns"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "pairs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 2,
+                          "maxItems": 8
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "fields"
+                          ]
+                        },
+                        "columns": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                3
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                4
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "auto"
+                              ]
+                            }
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "terms"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "logo"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "image"
+                          ]
+                        },
+                        "slot": {
+                          "type": "string",
+                          "enum": [
+                            "print-image-1",
+                            "print-image-2",
+                            "print-image-3",
+                            "print-image-4"
+                          ]
+                        },
+                        "fit": {
+                          "type": "string",
+                          "enum": [
+                            "contain",
+                            "cover"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "slot"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "code"
+                          ]
+                        },
+                        "link": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "org-site"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                }
+                              },
+                              "required": [
+                                "field"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "symbology": {
+                          "type": "string",
+                          "enum": [
+                            "qr"
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "link"
                       ],
                       "additionalProperties": false
                     }
@@ -33669,6 +35834,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33722,6 +35891,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33796,6 +35969,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33857,6 +36034,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33889,6 +36070,529 @@
                       "required": [
                         "id",
                         "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "spacer"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "list"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "bring",
+                            "items",
+                            "help",
+                            "sessions",
+                            "stops",
+                            "extras"
+                          ]
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "minItems": 1,
+                          "maxItems": 12
+                        },
+                        "style": {
+                          "type": "string",
+                          "enum": [
+                            "bullet",
+                            "check",
+                            "number",
+                            "plain"
+                          ]
+                        },
+                        "max": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 12
+                        },
+                        "columns": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            }
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "chips"
+                          ]
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "minItems": 1,
+                          "maxItems": 8
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "columns"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "pairs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 2,
+                          "maxItems": 8
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "fields"
+                          ]
+                        },
+                        "columns": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                3
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                4
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "auto"
+                              ]
+                            }
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "terms"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "logo"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "image"
+                          ]
+                        },
+                        "slot": {
+                          "type": "string",
+                          "enum": [
+                            "print-image-1",
+                            "print-image-2",
+                            "print-image-3",
+                            "print-image-4"
+                          ]
+                        },
+                        "fit": {
+                          "type": "string",
+                          "enum": [
+                            "contain",
+                            "cover"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "slot"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "code"
+                          ]
+                        },
+                        "link": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "org-site"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                }
+                              },
+                              "required": [
+                                "field"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "symbology": {
+                          "type": "string",
+                          "enum": [
+                            "qr"
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "link"
                       ],
                       "additionalProperties": false
                     }
@@ -33910,6 +36614,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33963,6 +36671,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34037,6 +36749,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34098,6 +36814,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34130,6 +36850,529 @@
                       "required": [
                         "id",
                         "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "spacer"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "list"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "role": {
+                          "type": "string",
+                          "enum": [
+                            "bring",
+                            "items",
+                            "help",
+                            "sessions",
+                            "stops",
+                            "extras"
+                          ]
+                        },
+                        "lines": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                          },
+                          "minItems": 1,
+                          "maxItems": 12
+                        },
+                        "style": {
+                          "type": "string",
+                          "enum": [
+                            "bullet",
+                            "check",
+                            "number",
+                            "plain"
+                          ]
+                        },
+                        "max": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 12
+                        },
+                        "columns": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            }
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "chips"
+                          ]
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                          },
+                          "minItems": 1,
+                          "maxItems": 8
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "items"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "columns"
+                          ]
+                        },
+                        "title": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        },
+                        "pairs": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              },
+                              "text": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500
+                              }
+                            },
+                            "required": [
+                              "label",
+                              "text"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 2,
+                          "maxItems": 8
+                        },
+                        "source": {
+                          "type": "string",
+                          "enum": [
+                            "fields"
+                          ]
+                        },
+                        "columns": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                1
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                2
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                3
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                4
+                              ]
+                            },
+                            {
+                              "type": "string",
+                              "enum": [
+                                "auto"
+                              ]
+                            }
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "xs",
+                            "s",
+                            "m",
+                            "l",
+                            "xl"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "terms"
+                          ]
+                        },
+                        "text": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 500
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "logo"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "image"
+                          ]
+                        },
+                        "slot": {
+                          "type": "string",
+                          "enum": [
+                            "print-image-1",
+                            "print-image-2",
+                            "print-image-3",
+                            "print-image-4"
+                          ]
+                        },
+                        "fit": {
+                          "type": "string",
+                          "enum": [
+                            "contain",
+                            "cover"
+                          ]
+                        },
+                        "height": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m",
+                            "l"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "slot"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "from": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
+                        "keep": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "code"
+                          ]
+                        },
+                        "link": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "enum": [
+                                "org-site"
+                              ]
+                            },
+                            {
+                              "type": "object",
+                              "properties": {
+                                "field": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 64
+                                }
+                              },
+                              "required": [
+                                "field"
+                              ],
+                              "additionalProperties": false
+                            }
+                          ]
+                        },
+                        "symbology": {
+                          "type": "string",
+                          "enum": [
+                            "qr"
+                          ]
+                        },
+                        "size": {
+                          "type": "string",
+                          "enum": [
+                            "s",
+                            "m"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "link"
                       ],
                       "additionalProperties": false
                     }
@@ -92281,6 +95524,150 @@
           "queued"
         ]
       },
+      "ZapierRetrieveCurrentResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "orgName": {
+            "type": "string"
+          },
+          "connectionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          }
+        },
+        "required": [
+          "orgId",
+          "orgName",
+          "connectionId",
+          "mode"
+        ]
+      },
+      "ZapierHooksCreateParams": {
+        "type": "object",
+        "properties": {
+          "hookUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri"
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "pass.issued",
+              "pass.updated",
+              "pass.voided",
+              "pass.unvoided",
+              "pass.removed",
+              "pass.restored",
+              "pass.replaced",
+              "pass.installed",
+              "pass.uninstalled",
+              "pass.scanned",
+              "pass.scan_refused",
+              "pass.scan_undone",
+              "pass.channels_changed",
+              "pass.printed",
+              "pass.print_voided",
+              "push.failed",
+              "email.failed",
+              "connection.run_failed",
+              "connection.health_changed",
+              "connection.conflict",
+              "connection.op_failed",
+              "help_request.opened",
+              "help_request.escalated",
+              "help_request.resolved",
+              "help_request.expired",
+              "scanner.status_changed",
+              "scanner.type_changed"
+            ]
+          },
+          "templateIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "hookUrl",
+          "event"
+        ]
+      },
+      "ZapierHooksCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "pass.issued",
+              "pass.updated",
+              "pass.voided",
+              "pass.unvoided",
+              "pass.removed",
+              "pass.restored",
+              "pass.replaced",
+              "pass.installed",
+              "pass.uninstalled",
+              "pass.scanned",
+              "pass.scan_refused",
+              "pass.scan_undone",
+              "pass.channels_changed",
+              "pass.printed",
+              "pass.print_voided",
+              "push.failed",
+              "email.failed",
+              "connection.run_failed",
+              "connection.health_changed",
+              "connection.conflict",
+              "connection.op_failed",
+              "help_request.opened",
+              "help_request.escalated",
+              "help_request.resolved",
+              "help_request.expired",
+              "scanner.status_changed",
+              "scanner.type_changed"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "event",
+          "createdAt"
+        ]
+      },
+      "ZapierSamplesRetrieveResponse": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        }
+      },
       "EventsListDeliveriesResponse": {
         "type": "object",
         "properties": {
@@ -139845,6 +143232,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -139856,6 +143244,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -139867,6 +143256,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -139878,6 +143268,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -139889,6 +143280,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -139900,6 +143292,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -187609,6 +191002,104 @@
         ]
       }
     },
+    "/api/v1/connections/{id}/zapier-hooks/{hookId}": {
+      "delete": {
+        "summary": "Remove one hook of a Zapier connection; its Zap stops getting events",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "hookId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.deleteConnectionsByIdZapierHooksByHookId",
+        "x-sdk": {
+          "resource": "connections.zapierHooks",
+          "method": "delete"
+        },
+        "description": "Removes one hook of a Zapier connection; its Zap stops getting events. Needs connections:write and integrations:manage; a session also needs a recent sign-in.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
+          "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_ENDPOINT_LIMIT",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "STEP_UP_REQUIRED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WEBHOOK_ENDPOINT_LIMIT",
+          "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/connections/{id}/setup": {
       "get": {
         "summary": "A webhook connection's setup guide with its URL filled in; never the secret",
@@ -192873,6 +196364,27 @@
             "required": false,
             "name": "cursor",
             "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "none"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              ],
+              "default": "none"
+            },
+            "required": false,
+            "name": "owner",
+            "in": "query"
           }
         ],
         "responses": {
@@ -192909,6 +196421,7 @@
                       "lastStatus": 200,
                       "secretCreatedAt": 1794362400000,
                       "previousSecretExpiresAt": null,
+                      "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                       "createdAt": 1794362400000
                     }
                   ],
@@ -193034,6 +196547,7 @@
                     "lastStatus": null,
                     "secretCreatedAt": 1795572000000,
                     "previousSecretExpiresAt": null,
+                    "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                     "createdAt": 1795572000000
                   },
                   "secret": "whsec_demo_northwind_37b294"
@@ -193286,6 +196800,7 @@
                   "lastStatus": 200,
                   "secretCreatedAt": 1794362400000,
                   "previousSecretExpiresAt": null,
+                  "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                   "createdAt": 1794362400000
                 }
               }
@@ -193404,6 +196919,7 @@
                   "lastStatus": 200,
                   "secretCreatedAt": 1794362400000,
                   "previousSecretExpiresAt": null,
+                  "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                   "createdAt": 1794362400000
                 }
               }
@@ -193474,6 +196990,7 @@
           "VALIDATION",
           "WEBHOOK_ENDPOINT_LIMIT",
           "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "WEBHOOK_ENDPOINT_OWNED",
           "WORKBENCH_TEST_ONLY"
         ]
       },
@@ -193565,6 +197082,7 @@
           "VALIDATION",
           "WEBHOOK_ENDPOINT_LIMIT",
           "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "WEBHOOK_ENDPOINT_OWNED",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -193676,6 +197194,7 @@
           "VALIDATION",
           "WEBHOOK_ENDPOINT_LIMIT",
           "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "WEBHOOK_ENDPOINT_OWNED",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -193792,6 +197311,7 @@
           "VALIDATION",
           "WEBHOOK_ENDPOINT_LIMIT",
           "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "WEBHOOK_ENDPOINT_OWNED",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -193849,6 +197369,7 @@
                     "lastStatus": null,
                     "secretCreatedAt": 1795572000000,
                     "previousSecretExpiresAt": null,
+                    "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                     "createdAt": 1795572000000
                   },
                   "secret": "whsec_demo_northwind_37b294"
@@ -195045,6 +198566,366 @@
           "WEBHOOK_ENDPOINT_LIMIT",
           "WEBHOOK_ENDPOINT_NOT_FOUND",
           "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/zapier/me": {
+      "get": {
+        "summary": "The organization, mode and connection of this Zapier key",
+        "tags": [
+          "zapier"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZapierRetrieveCurrentResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "orgName": "Northwind Climbing",
+                  "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                  "mode": "live"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "zapier.getZapierMe",
+        "x-sdk": {
+          "resource": "zapier",
+          "method": "retrieveCurrent"
+        },
+        "description": "Returns the organization, mode and connection this Zapier key is bound to. The Zap uses it to test the connection.",
+        "security": [
+          {
+            "apiKey": [
+              "zapier:hooks"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "ZAPIER_KEY_UNBOUND"
+        ]
+      }
+    },
+    "/api/v1/zapier/hooks": {
+      "post": {
+        "summary": "Subscribe a Zap: an endpoint this connection owns",
+        "tags": [
+          "zapier"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZapierHooksCreateParams"
+              },
+              "example": {
+                "hookUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+                "event": "pass.issued",
+                "templateIds": [
+                  "0193a1b2-7c00-7000-8000-0000000000b1"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZapierHooksCreateResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-cf7f09355d29",
+                  "event": "pass.issued",
+                  "createdAt": 1794362400000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "zapier.postZapierHooks",
+        "x-sdk": {
+          "resource": "zapier.hooks",
+          "method": "create"
+        },
+        "description": "Subscribes a Zap: creates a webhook endpoint owned by this connection. `hookUrl` must be a Zapier hook URL. Up to 100 hooks per connection.",
+        "security": [
+          {
+            "apiKey": [
+              "zapier:hooks"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "ORG_ACCESS_CHANGED",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_ENDPOINT_LIMIT",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_RELEASE_CHANGED",
+          "UNAUTHENTICATED",
+          "UNKNOWN_TEMPLATE",
+          "UNSAFE_URL",
+          "VALIDATION",
+          "WEBHOOK_ENDPOINT_LIMIT",
+          "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "ZAPIER_HOOK_HOST",
+          "ZAPIER_HOOK_LIMIT",
+          "ZAPIER_KEY_UNBOUND"
+        ]
+      }
+    },
+    "/api/v1/zapier/hooks/{id}": {
+      "delete": {
+        "summary": "Unsubscribe a Zap (204 for an id this connection does not own)",
+        "tags": [
+          "zapier"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "zapier.deleteZapierHooksById",
+        "x-sdk": {
+          "resource": "zapier.hooks",
+          "method": "delete"
+        },
+        "description": "Unsubscribes a Zap: removes the hook. Answers 204 also for an id this connection does not own.",
+        "security": [
+          {
+            "apiKey": [
+              "zapier:hooks"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_ENDPOINT_LIMIT",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_RELEASE_CHANGED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WEBHOOK_ENDPOINT_LIMIT",
+          "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "ZAPIER_KEY_UNBOUND"
+        ]
+      }
+    },
+    "/api/v1/zapier/samples/{event}": {
+      "get": {
+        "summary": "A sample event, as the Zap trigger reads it (perform-list and sample data)",
+        "tags": [
+          "zapier"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pass.issued",
+                "pass.updated",
+                "pass.voided",
+                "pass.unvoided",
+                "pass.removed",
+                "pass.restored",
+                "pass.replaced",
+                "pass.installed",
+                "pass.uninstalled",
+                "pass.scanned",
+                "pass.scan_refused",
+                "pass.scan_undone",
+                "pass.channels_changed",
+                "pass.printed",
+                "pass.print_voided",
+                "push.failed",
+                "email.failed",
+                "connection.run_failed",
+                "connection.health_changed",
+                "connection.conflict",
+                "connection.op_failed",
+                "help_request.opened",
+                "help_request.escalated",
+                "help_request.resolved",
+                "help_request.expired",
+                "scanner.status_changed",
+                "scanner.type_changed"
+              ]
+            },
+            "required": true,
+            "name": "event",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZapierSamplesRetrieveResponse"
+                },
+                "example": [
+                  {
+                    "id": "0193a1b2-7c00-7000-8000-000000000033",
+                    "type": "pass.issued",
+                    "apiVersion": "2026-12-01",
+                    "createdAt": 1795570380000,
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "mode": "live",
+                    "pass": {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "externalId": "booking_8841",
+                      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1"
+                    },
+                    "data": {
+                      "version": 1,
+                      "source": "api"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "zapier.getZapierSamplesByEvent",
+        "x-sdk": {
+          "resource": "zapier.samples",
+          "method": "retrieve"
+        },
+        "description": "Returns a sample event of this type, shaped as the Zap trigger reads it.",
+        "security": [
+          {
+            "apiKey": [
+              "zapier:hooks"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "ZAPIER_KEY_UNBOUND"
         ]
       }
     },

@@ -1619,6 +1619,9 @@ GET /api/v1/connections/summary
 POST /api/v1/connections/:id/zapier-key
 POST /api/v1/connections/:id/zapier-key
 POST /api/v1/connections/:id/zapier-key
+DELETE /api/v1/connections/:id/zapier-hooks/:hookId
+DELETE /api/v1/connections/:id/zapier-hooks/:hookId
+DELETE /api/v1/connections/:id/zapier-hooks/:hookId
 GET /api/v1/connections/:id/setup
 GET /api/v1/connections/:id/setup
 POST /api/v1/connections/:id/backfill
@@ -1798,6 +1801,16 @@ POST /api/v1/webhook-endpoints/:id/replay
 POST /api/v1/webhook-endpoints/:id/replay
 POST /api/v1/webhook-endpoints/:id/replay
 POST /api/v1/webhook-endpoints/:id/replay
+ALL /api/v1/zapier/*
+ALL /api/v1/zapier/*
+GET /api/v1/zapier/me
+POST /api/v1/zapier/hooks
+POST /api/v1/zapier/hooks
+POST /api/v1/zapier/hooks
+DELETE /api/v1/zapier/hooks/:id
+DELETE /api/v1/zapier/hooks/:id
+GET /api/v1/zapier/samples/:event
+GET /api/v1/zapier/samples/:event
 ALL /api/v1/events/*
 ALL /api/v1/events/*
 GET /api/v1/events

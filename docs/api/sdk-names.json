@@ -441,6 +441,10 @@
     "resource": "connections",
     "method": "revokePreviousWebhookSecret"
   },
+  "connections.deleteConnectionsByIdZapierHooksByHookId": {
+    "resource": "connections.zapierHooks",
+    "method": "delete"
+  },
   "connections.deleteConnectionsUploadsByFileId": {
     "resource": "connections.uploads",
     "method": "delete"
@@ -3665,9 +3669,21 @@
     "resource": "connections",
     "method": "createZapierKey"
   },
-  "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
-    "resource": "scanningSessions.devices",
-    "method": "setType"
+  "zapier.deleteZapierHooksById": {
+    "resource": "zapier.hooks",
+    "method": "delete"
+  },
+  "zapier.getZapierMe": {
+    "resource": "zapier",
+    "method": "retrieveCurrent"
+  },
+  "zapier.getZapierSamplesByEvent": {
+    "resource": "zapier.samples",
+    "method": "retrieve"
+  },
+  "zapier.postZapierHooks": {
+    "resource": "zapier.hooks",
+    "method": "create"
   },
   "scan.getScanKioskConfig": {
     "resource": "terminal.kiosk",
@@ -3686,6 +3702,10 @@
     "method": "submitHeartbeat",
     "sdk": false,
     "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdClearPinLock": {
+    "resource": "scanningSessions.devices",
+    "method": "clearPinLock"
   },
   "scan.postScanKioskStaffAdmit": {
     "resource": "terminal.kiosk",
@@ -3711,8 +3731,8 @@
     "sdk": false,
     "reason": "Kiosk device protocol; needs a paired kiosk session."
   },
-  "scanners.postScanningSessionsByIdDevicesByDeviceIdClearPinLock": {
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
     "resource": "scanningSessions.devices",
-    "method": "clearPinLock"
+    "method": "setType"
   }
 }

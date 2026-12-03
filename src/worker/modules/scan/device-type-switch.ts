@@ -215,7 +215,7 @@ function refusalOf(error: AppError): Result['refusal'] {
   if (!code) return null;
   return {
     code,
-    ...(error.reason === 'no-input' ? { reason: 'no-input' as const } : {}),
+    ...(error.removedReason === 'no-input' ? { reason: 'no-input' as const } : {}),
     ...(error.feature && /^scanning\.(desk|display|selfCheckIn)$/.test(error.feature)
       ? { plan: error.feature as 'scanning.desk' | 'scanning.display' | 'scanning.selfCheckIn' }
       : {}),

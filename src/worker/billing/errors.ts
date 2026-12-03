@@ -22,7 +22,7 @@ export type ProviderRejectReason = 'NO_PORTAL' | 'INVOICE_PAID' | 'CUSTOMER_GONE
 
 /** Permanent, and our input is wrong: the outbox row goes dead at once. */
 export class ProviderRejected extends UpstreamError {
-  override readonly reason: ProviderRejectReason;
+  readonly reason: ProviderRejectReason;
   constructor(
     reason: ProviderRejectReason,
     message = 'The billing provider rejected the request.',

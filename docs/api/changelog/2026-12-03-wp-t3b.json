@@ -1,6 +1,14 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "changes": [
+    {
+      "key": "DELETE /api/v1/scan/staff 200|0.workspace.device.overrides.display: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.workspace.device.overrides.display: field added",
+      "note": "Device overrides now carry the display arrangement."
+    },
     {
       "key": "GET /api/v1/events/{id}/deliveries 200.items[].type: enum value \"scanner.type_changed\" added",
       "class": "notable",
@@ -98,6 +106,14 @@
       "note": "New webhook event scanner.type_changed, sent when an admin switches a device type."
     },
     {
+      "key": "GET /api/v1/zapier/samples/{event} param path:event: enum value \"scanner.type_changed\" added",
+      "class": "additive",
+      "operationId": "zapier.getZapierSamplesByEvent",
+      "op": "GET /api/v1/zapier/samples/{event}",
+      "change": "param path:event: enum value \"scanner.type_changed\" added",
+      "note": "New webhook event scanner.type_changed, sent when an admin switches a device type."
+    },
+    {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].overrides.display: field added",
       "class": "additive",
       "operationId": "scanners.patchScanningSessionsById",
@@ -138,6 +154,14 @@
       "note": "New webhook event scanner.type_changed, sent when an admin switches a device type."
     },
     {
+      "key": "POST /api/v1/scan/device 200|0.device.overrides.display: field added",
+      "class": "additive",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200|0.device.overrides.display: field added",
+      "note": "Device overrides now carry the display arrangement."
+    },
+    {
       "key": "POST /api/v1/scan/pair 200.workspace.device.overrides.display: field added",
       "class": "additive",
       "operationId": "scan.postScanPair",
@@ -151,6 +175,14 @@
       "operationId": "scan.postScanRole",
       "op": "POST /api/v1/scan/role",
       "change": "200.workspace.device.overrides.display: field added",
+      "note": "Device overrides now carry the display arrangement."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.workspace.device.overrides.display: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.workspace.device.overrides.display: field added",
       "note": "Device overrides now carry the display arrangement."
     },
     {
@@ -263,6 +295,22 @@
       "operationId": "webhooks.postWebhookEndpointsCapture",
       "op": "POST /api/v1/webhook-endpoints/capture",
       "change": "body.eventTypes[]: enum value \"scanner.type_changed\" added",
+      "note": "New webhook event scanner.type_changed, sent when an admin switches a device type."
+    },
+    {
+      "key": "POST /api/v1/zapier/hooks 201.event: enum value \"scanner.type_changed\" added",
+      "class": "notable",
+      "operationId": "zapier.postZapierHooks",
+      "op": "POST /api/v1/zapier/hooks",
+      "change": "201.event: enum value \"scanner.type_changed\" added",
+      "note": "New webhook event scanner.type_changed, sent when an admin switches a device type."
+    },
+    {
+      "key": "POST /api/v1/zapier/hooks body.event: enum value \"scanner.type_changed\" added",
+      "class": "additive",
+      "operationId": "zapier.postZapierHooks",
+      "op": "POST /api/v1/zapier/hooks",
+      "change": "body.event: enum value \"scanner.type_changed\" added",
       "note": "New webhook event scanner.type_changed, sent when an admin switches a device type."
     }
   ]

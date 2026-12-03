@@ -34,9 +34,16 @@ export function scannerExpired(row: ScannerRow, now: number): boolean {
 }
 
 /** The refusals for a scanner that was removed or has lapsed. */
-export function assertScannerUsable(row: ScannerRow, now: number): void {
+export async function assertScannerUsable(
+  db: D1Database,
+  row: ScannerRow,
+  now: number,
+): Promise<void> {
+  // The reason is read only here, on the refusal: a revoked scanner is never served from the cache.
   if (row.revokedAt !== null)
-    throw new UnauthenticatedError('This scanner was removed.', 'SCANNER_REVOKED');
+    throw new UnauthenticatedError('This scanner was removed.', 'SCANNER_REVOKED', {
+      reason: (await readRevokedReason(db, row.id)) === 'unpaired' ? 'unpaired' : 'removed',
+    });
   if (scannerExpired(row, now))
     throw new UnauthenticatedError('This scanner needs to be paired again.', 'SCANNER_EXPIRED');
 }
@@ -64,11 +71,7 @@ export function createScannerStore(env: AppEnv, clock: Clock = systemClock): Sca
       const row = reads?.scanner;
       if (!reads || !row?.tokenHash || !(await safeEqual(hash, row.tokenHash))) return null;
       if (transport === 'bearer' ? row.kind !== 'terminal' : row.kind === 'terminal') return null;
-      if (row.revokedAt !== null)
-        throw new UnauthenticatedError('This scanner was removed.', 'SCANNER_REVOKED', {
-          reason: (await readRevokedReason(env.DB, row.id)) === 'unpaired' ? 'unpaired' : 'removed',
-        });
-      assertScannerUsable(row, now);
+      await assertScannerUsable(env.DB, row, now);
       const contact = meta?.contact !== false;
       if (
         !cached &&
