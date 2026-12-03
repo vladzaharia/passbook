@@ -1,3 +1,5 @@
+import { IdpError } from './types.ts';
+
 export interface GroupRow {
   key: string;
   kind: 'role' | 'custom' | 'adopted';
@@ -39,13 +41,47 @@ export async function insertIntent(
     .run();
 }
 
-export async function setGroupLive(db: D1Database, key: string, groupId: string): Promise<void> {
+/** An abandoned role intent taken up again: same key, name and friendly name, so the row stays as it was written. */
+export async function reviveIntent(db: D1Database, key: string, ref: string): Promise<void> {
   await db
+    .prepare(
+      "UPDATE idp_groups SET state = 'pending', ref = ? WHERE key = ? AND state = 'abandoned' AND kind = 'role'",
+    )
+    .bind(ref, key)
+    .run();
+}
+
+/**
+ * The row a key already has, ready for its group: an abandoned role intent is revived. `null` when the key is free;
+ * a conflict when the row is another group's, pending (another call holds it), live, or not a role intent.
+ */
+export async function takeIntent(
+  db: D1Database,
+  want: { key: string; name: string; friendly: string | null; ref: string },
+): Promise<GroupRow | null> {
+  const row = (await listGroupRows(db)).find((x) => x.key === want.key) ?? null;
+  if (!row) return null;
+  if (
+    row.name !== want.name ||
+    (want.friendly !== null && row.friendlyName !== want.friendly) ||
+    row.kind !== 'role' ||
+    row.state !== 'abandoned'
+  )
+    throw new IdpError('IDP_CONFLICT', 'This group key is already recorded.');
+  await reviveIntent(db, want.key, want.ref);
+  return row;
+}
+
+/** Marks the intent live; a row that is not pending is a conflict, never a silent no-op. */
+export async function setGroupLive(db: D1Database, key: string, groupId: string): Promise<void> {
+  const res = await db
     .prepare(
       "UPDATE idp_groups SET state = 'live', group_id = ? WHERE key = ? AND state = 'pending'",
     )
     .bind(groupId, key)
     .run();
+  if (res.meta.changes !== 1)
+    throw new IdpError('IDP_CONFLICT', 'The group intent was not pending.');
 }
 
 export async function abandonIntent(db: D1Database, key: string): Promise<void> {

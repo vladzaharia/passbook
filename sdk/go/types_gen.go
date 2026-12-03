@@ -14428,10 +14428,13 @@ type PlatformIdpSetupRetrieveResponseItemsItem struct {
 }
 
 type PlatformIdpSetupRetrieveResponseItemsItemRowsItem struct {
-	Key   string  `json:"key"`
-	State string  `json:"state"`
-	From  *string `json:"from,omitempty"`
-	To    *string `json:"to,omitempty"`
+	Key    string  `json:"key"`
+	State  string  `json:"state"`
+	From   *string `json:"from,omitempty"`
+	To     *string `json:"to,omitempty"`
+	Name   *string `json:"name,omitempty"`
+	Action *string `json:"action,omitempty"`
+	Reason *string `json:"reason,omitempty"`
 }
 
 type PlatformIdpSetupRetrieveResult = PlatformIdpSetupRetrieveResponse

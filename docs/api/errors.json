@@ -3715,6 +3715,15 @@
       ]
     },
     {
+      "code": "IDP_SETUP_GROUP_RENAME",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_SETUP_LAYOUT",
       "statuses": [
         409
