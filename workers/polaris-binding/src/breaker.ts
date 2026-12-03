@@ -8,8 +8,14 @@ export const MAX_DISABLES = 5;
 export const MAX_DELETES = 1;
 const WINDOW = 600_000;
 const HOUR = 3_600_000;
+type Use = { removals: number; disables: number; deletes: number };
+type Limits = Use;
 /** All runs together, per 10-minute window: a new `ref` per run does not buy a new per-run budget. */
-const BURST = { removals: 2 * MAX_REMOVALS, disables: 2 * MAX_DISABLES, deletes: 20 * MAX_DELETES };
+const BURST: Limits = {
+  removals: 2 * MAX_REMOVALS,
+  disables: 2 * MAX_DISABLES,
+  deletes: 20 * MAX_DELETES,
+};
 /**
  * Per hour on the same shared rows, so a steady drip just under the burst cap still trips: the fixed 10-minute
  * windows bound rate only over one window. Removals and disables allow 4 bursts' worth of an hour's six windows.
@@ -17,15 +23,41 @@ const BURST = { removals: 2 * MAX_REMOVALS, disables: 2 * MAX_DISABLES, deletes:
  * several groups) deletes dozens, so their caps sit far above that (20 per window, 60 per hour) and refuse
  * rather than freeze: an empty-group delete is not the account-stripping the freeze guards against.
  */
-const HOURLY = {
+const HOURLY: Limits = {
   removals: 4 * MAX_REMOVALS,
   disables: 4 * MAX_DISABLES,
   deletes: 60 * MAX_DELETES,
 };
 const KEEP = 24 * HOUR;
 
-type Use = { removals: number; disables: number; deletes: number };
-type Limits = Use;
+/** The shared caps: owner settings, defaulting to the numbers above. */
+export interface SharedCaps {
+  burst: Limits;
+  hourly: Limits;
+}
+export const DEFAULT_CAPS: SharedCaps = { burst: BURST, hourly: HOURLY };
+
+const CAP_VARS = [
+  ['burst', 'removals', 'BREAKER_BURST_REMOVALS'],
+  ['burst', 'disables', 'BREAKER_BURST_DISABLES'],
+  ['burst', 'deletes', 'BREAKER_BURST_DELETES'],
+  ['hourly', 'removals', 'BREAKER_HOURLY_REMOVALS'],
+  ['hourly', 'disables', 'BREAKER_HOURLY_DISABLES'],
+  ['hourly', 'deletes', 'BREAKER_HOURLY_DELETES'],
+] as const;
+
+/** Unset keeps the default. A value that is not a whole number from 1 to 100000 is unsafe config, never "no limit". */
+export function parseCaps(env: Record<string, unknown>, reasons: Set<string>): SharedCaps {
+  const caps: SharedCaps = { burst: { ...BURST }, hourly: { ...HOURLY } };
+  for (const [tier, kind, name] of CAP_VARS) {
+    const raw = env[name];
+    if (raw === undefined) continue;
+    const n = typeof raw === 'string' && /^[0-9]{1,6}$/.test(raw.trim()) ? Number(raw) : Number.NaN;
+    if (!Number.isInteger(n) || n < 1 || n > 100_000) reasons.add('env_breaker');
+    else caps[tier][kind] = n;
+  }
+  return caps;
+}
 
 /** One conditional update: the counters move only while every one stays within its limit. */
 async function take(
@@ -64,13 +96,14 @@ async function give(db: D1Database, key: string, use: Use): Promise<void> {
  * budget (10 minutes, then an hour, all runs together) is checked first and refunded when the per-run limit then
  * refuses, so a run that stops does not use up the shared budget twice. Past the per-run limit the run stops with
  * `IDP_BREAKER`. Past a shared limit many runs together are stripping accounts, so the binding is frozen too: only
- * the owner thaws it. A call that only deletes groups is refused without a freeze.
+ * the owner thaws it (not in a dry run, which refuses and alerts only). A call that only deletes groups is refused without a freeze.
  */
 export async function claim(
   db: D1Database,
   meta: Meta,
   use: { removals?: number; disables?: number; deletes?: number },
   at: number,
+  opts: { caps: SharedCaps; dry: boolean },
 ): Promise<void> {
   const u: Use = {
     removals: use.removals ?? 0,
@@ -83,8 +116,8 @@ export async function claim(
   const key = meta.ref ?? `window:${meta.method}:${window}`;
   const perRun = { removals: MAX_REMOVALS, disables: MAX_DISABLES, deletes: MAX_DELETES };
   const shared: [string, Limits][] = [
-    [`all:${window}`, BURST],
-    [`all:h:${Math.floor(at / HOUR)}`, HOURLY],
+    [`all:${window}`, opts.caps.burst],
+    [`all:h:${Math.floor(at / HOUR)}`, opts.caps.hourly],
   ];
   const taken: string[] = [];
   const refund = async () => {
@@ -101,7 +134,8 @@ export async function claim(
     }
     await refund();
     if (u.removals === 0 && u.disables === 0) return trip(db, meta, at, 'shared');
-    await writeFreeze(db, 'breaker_global', meta.actor ?? 'system:binding', at);
+    // A dry run counts and alerts but never freezes.
+    if (!opts.dry) await writeFreeze(db, 'breaker_global', meta.actor ?? 'system:binding', at);
     return trip(db, meta, at, 'frozen');
   }
   if (!(await take(db, key, u, perRun, at))) {

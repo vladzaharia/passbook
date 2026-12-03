@@ -89,6 +89,7 @@ export const ISSUE_COPY: Record<string, string> = {
   env_custom_limit: `The custom group limit is invalid.${DEPLOY}`,
   env_adopt: `The adopt setting is invalid.${DEPLOY}`,
   env_claim_keys: `The claim keys are invalid.${DEPLOY}`,
+  env_breaker: `A breaker cap is invalid.${DEPLOY}`,
 };
 
 /** One issue's sentence: the code's text with the role named by its label. */

@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:test';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { claim } from '../../workers/polaris-binding/src/breaker.ts';
+import { claim as claimWith, DEFAULT_CAPS } from '../../workers/polaris-binding/src/breaker.ts';
 import { meta } from '../../workers/polaris-binding/src/ledger.ts';
 import {
   captureLogs,
@@ -15,6 +15,14 @@ import {
 } from './harness.ts';
 
 beforeEach(resetLedger);
+
+const claim = (
+  db: D1Database,
+  m: ReturnType<typeof meta>,
+  use: { removals?: number; disables?: number; deletes?: number },
+  at: number,
+  dry = false,
+) => claimWith(db, m, use, at, { caps: DEFAULT_CAPS, dry });
 
 async function many(n: number, group = 'g-dev') {
   const s = setup();
@@ -220,5 +228,39 @@ describe('breaker', () => {
     const refs = (await rows('idp_breaker')).map((r) => String(r.ref));
     expect(refs.filter((r) => r.startsWith('all:'))).toHaveLength(2);
     expect(refs).toContain('old');
+  });
+
+  it('a dry run over the shared cap counts, ledgers and alerts but never freezes', async () => {
+    const logs = await captureLogs(async () => {
+      for (const ref of ['a', 'b'])
+        await claim(env.DB, meta('apply', { ref }), { removals: 25 }, NOW, true);
+      await expect(
+        claim(env.DB, meta('apply', { ref: 'c' }), { removals: 1 }, NOW, true),
+      ).rejects.toThrow(/^IDP_BREAKER/);
+    });
+    expect(await rows('idp_freezes')).toEqual([]);
+    expect(
+      logs.lines.some((l) => l.includes('binding.breaker') && l.includes('"global":true')),
+    ).toBe(true);
+    expect((await ledger()).filter((r) => r.phase === 'breaker')).toHaveLength(1);
+  });
+
+  it('configured caps replace the defaults, and a malformed value is unsafe config', async () => {
+    const caps = { burst: { removals: 3, disables: 1, deletes: 1 }, hourly: DEFAULT_CAPS.hourly };
+    await claimWith(env.DB, meta('apply', { ref: 'x' }), { removals: 3 }, NOW, {
+      caps,
+      dry: false,
+    });
+    await expect(
+      claimWith(env.DB, meta('apply', { ref: 'y' }), { removals: 1 }, NOW, { caps, dry: false }),
+    ).rejects.toThrow(/^IDP_BREAKER/);
+    expect(await rows('idp_freezes')).toMatchObject([{ reason: 'breaker_global' }]);
+    for (const bad of ['', '0', '-1', '1.5', 'abc', '1e3', '100001'])
+      expect((await setup('v2', { BREAKER_HOURLY_REMOVALS: bad }).api.health()).unsafe).toContain(
+        'env_breaker',
+      );
+    expect((await setup('v2', { BREAKER_BURST_DELETES: '30' }).api.health()).unsafe).not.toContain(
+      'env_breaker',
+    );
   });
 });

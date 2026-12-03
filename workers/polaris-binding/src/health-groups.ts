@@ -1,3 +1,4 @@
+import { parseClaims } from './claims.ts';
 import { alert } from './ledger.ts';
 import { failure, ok, type Req } from './pocket-http.ts';
 import { HEALTH_TTL } from './policy.ts';
@@ -63,12 +64,12 @@ export async function settlePending(db: D1Database, r: Routes, req: Req): Promis
       friendlyName?: unknown;
       users?: unknown;
       allowedOidcClients?: unknown;
-      customClaims?: unknown;
     } | null;
     // The binding's own fresh group has no custom claims.
+    // A body without a claim list is an upstream fault, not an empty group.
+    const claims = parseClaims(full.body);
     const empty =
-      Array.isArray(g?.customClaims) &&
-      g.customClaims.length === 0 &&
+      claims.length === 0 &&
       Array.isArray(g?.users) &&
       g.users.length === 0 &&
       Array.isArray(g.allowedOidcClients) &&

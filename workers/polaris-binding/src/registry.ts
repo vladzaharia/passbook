@@ -1,4 +1,5 @@
 import { ALIASES_KEY, parseAliases } from './aliases.ts';
+import { parseCaps, type SharedCaps } from './breaker.ts';
 import { listedKeyOk } from './claims.ts';
 import {
   type BindingEnv,
@@ -118,6 +119,7 @@ export interface Settings {
   /** Adopted groups the owner listed: key to id. */
   adopt: { key: string; id: string }[];
   claimKeys: string[];
+  breaker: SharedCaps;
 }
 
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -228,7 +230,13 @@ function parseSettings(
   } catch {
     reasons.add('env_claim_keys');
   }
-  return { customPrefix, customLimit: limit, adopt, claimKeys };
+  return {
+    customPrefix,
+    customLimit: limit,
+    adopt,
+    claimKeys,
+    breaker: parseCaps(env as unknown as Record<string, unknown>, reasons),
+  };
 }
 
 /**

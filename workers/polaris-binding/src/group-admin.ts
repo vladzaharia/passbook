@@ -214,7 +214,7 @@ export function groupAdminApi(s: Shared): GroupAdminApi {
       const m0 = ctxMeta('deleteGroup', c);
       const k = await call.guard(m0, () => assertGroupKey(key));
       const m = { ...m0, target: `g:${k}`, delta: 'delete_group' };
-      await gate.requireWrite(m);
+      const { settings } = await gate.requireWrite(m);
       const row = (await listGroupRows(db)).find((x) => x.key === k);
       // Only a custom group the binding made. A delete that stopped half way (`deleting`) may be retried.
       const retry = row?.state === 'deleting';
@@ -245,7 +245,7 @@ export function groupAdminApi(s: Shared): GroupAdminApi {
               await noteCall(db, 'dry_run', m, deps.now(), 'dry_run');
               return { dryRun: true as const };
             }
-            await claim(db, m, { deletes: 1 }, deps.now());
+            await claim(db, m, { deletes: 1 }, deps.now(), { caps: settings.breaker, dry });
             sent = true;
             const del = await req('DELETE', r.group(id));
             if (del.status !== 404 && !ok(del)) throw failure(del);
