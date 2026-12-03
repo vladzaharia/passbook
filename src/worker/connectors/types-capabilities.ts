@@ -11,6 +11,8 @@ export interface ReadCapabilities {
   upload?: true;
   /** Objects the reads cover, named as in `write.objects`; required with any read flag. */
   objects?: readonly string[];
+  /** `list` can be limited to a time range (`ListWindow`); only such a connector is given one. */
+  window?: true;
 }
 
 export type WriteOpKind = 'create' | 'update' | 'delete';

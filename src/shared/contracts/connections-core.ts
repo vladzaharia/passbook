@@ -87,6 +87,8 @@ export const ConnectorInfoSchema = z.object({
         upload: Bool,
         /** Objects read, named as in `write.objects`. */
         objects: z.array(z.string()).optional(),
+        /** `list` can be limited to a time range, which backfill needs. */
+        window: z.boolean().optional(),
       })
       .default(NO_READ),
     /** Upstream objects written, with the ops on each. */

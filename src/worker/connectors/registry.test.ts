@@ -49,6 +49,17 @@ describe('connector registry webhook reference metadata', () => {
   });
 });
 
+describe('read.window', () => {
+  it('is declared by demo alone among the built-ins, and only with a pull method', () => {
+    const windowed = connectors.list().filter((d) => d.capabilities.read?.window);
+    expect(windowed.map((d) => d.type)).toEqual(['demo']);
+    for (const d of windowed) {
+      expect(d.capabilities.read?.list).toBe(true);
+      expect(d.listChanges).toBeTypeOf('function');
+    }
+  });
+});
+
 describe('built-in capability declarations', () => {
   it('every built-in names the objects it reads, all in its catalog', () => {
     for (const d of [csvUrl, demo, fileUpload, httpJson, webhookPush]) {
@@ -77,7 +88,7 @@ describe('built-in capability declarations', () => {
       [
         'demo',
         {
-          read: { fetch: true, list: true, delta: true, objects: ['records'] },
+          read: { fetch: true, list: true, delta: true, window: true, objects: ['records'] },
           auth: 'none',
           poll: true,
           delta: true,
