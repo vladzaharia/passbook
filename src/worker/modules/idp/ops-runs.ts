@@ -119,7 +119,7 @@ export function gateStop(gate: Exclude<GateResult, { ok: true }>): AppError {
           409,
           'Set up is blocked. Fix the blocked item on the Set up tab.',
         )
-      : new AppError('IDP_SETUP_REQUIRED', 409, 'Finish Set up first.');
+      : new AppError('IDP_SETUP_REQUIRED', 409, 'Polaris ID needs Set up. Run Set up, then retry.');
   return notReady();
 }
 

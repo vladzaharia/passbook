@@ -3,7 +3,7 @@ import { defineOperationKind, type OperationStepDef } from '../define.ts';
 /** What each stop says: what happened and what to do, by error code. */
 const errors = {
   IDP_NOT_READY: 'Polaris ID did not answer. Retry in a few minutes.',
-  IDP_SETUP_REQUIRED: 'Finish Set up first.',
+  IDP_SETUP_REQUIRED: 'Polaris ID needs Set up. Run Set up, then retry.',
   IDP_SETUP_BLOCKED: 'Set up is blocked. Fix the blocked item on the Set up tab.',
   IDP_UNAVAILABLE: 'Polaris ID is not reachable. Retry in a few minutes.',
   IDP_SYNC_BUSY: 'Another Polaris ID sync is still running. Retry in a few minutes.',

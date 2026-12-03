@@ -26,7 +26,7 @@ export const idpOffboard = defineOperationKind({
   errors: {
     IDP_OFFBOARD_INCOMPLETE: 'PassBook access did not end. Offboard the user again.',
     IDP_NOT_READY: 'Polaris ID did not answer. Retry in a few minutes.',
-    IDP_SETUP_REQUIRED: 'Finish Set up first.',
+    IDP_SETUP_REQUIRED: 'Polaris ID needs Set up. Run Set up, then retry.',
     IDP_SETUP_BLOCKED: 'Set up is blocked. Fix the blocked item on the Set up tab.',
     IDP_FROZEN: 'Polaris ID changes are paused. Ask the PassBook owner.',
     IDP_UNAVAILABLE: 'Polaris ID is not reachable. Retry in a few minutes.',

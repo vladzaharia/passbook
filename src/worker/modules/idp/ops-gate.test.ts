@@ -63,7 +63,7 @@ describe('a check that cannot start', () => {
       reportUnsafe(['role_unplaced:platform_admin']);
     });
     expect(error).toMatchObject({ code: 'IDP_SETUP_REQUIRED', step: 'connect' });
-    expect(text('IDP_SETUP_REQUIRED')).toBe('Finish Set up first.');
+    expect(text('IDP_SETUP_REQUIRED')).toBe('Polaris ID needs Set up. Run Set up, then retry.');
   });
 
   it('points at the blocked item when Set up cannot fix it', async () => {
