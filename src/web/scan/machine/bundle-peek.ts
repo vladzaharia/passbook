@@ -6,6 +6,7 @@
  * events, these sit beside the frozen `types.ts`.
  */
 import type { ScanInput } from '../input/types.ts';
+import { SCAN_TIMING } from '../timing.ts';
 import type { MachineEvent } from './access-events.ts';
 import { groupAction } from './group-view.ts';
 import type { MachineState, Out } from './internal.ts';
@@ -36,15 +37,34 @@ export const wantsPeek = (s: MachineState, o: ScanOutcome): boolean =>
   !o.group &&
   o.scanId !== null;
 
-/** The bundle arrived for the verdict on screen: show it, and hold the verdict while people are left. */
+/**
+ * The bundle arrived. For the verdict on screen: show it, and hold the verdict while people are left.
+ * For a scan already closed or replaced: attach it to its recent row, never reopening a verdict.
+ */
 export function bundleKnown(s: MachineState, ev: BundleEvent, now: number): Out {
   const l = s.loop;
-  if (l.s !== 'verdict' || l.outcome.scanId !== ev.scanId || l.outcome.bundle) return same(s);
+  const attach = (outcome: ScanOutcome | null): MachineState['recent'] =>
+    s.recent.map((r) =>
+      r.scanId === ev.scanId && !r.outcome.bundle
+        ? { ...r, outcome: outcome ?? { ...r.outcome, bundle: ev.bundle } }
+        : r,
+    );
+  if (l.s !== 'verdict' || l.outcome.scanId !== ev.scanId) {
+    const recent = attach(null);
+    return recent.some((r, i) => r !== s.recent[i]) ? out({ ...s, recent }) : same(s);
+  }
+  if (l.outcome.bundle) return same(s);
   const outcome = { ...l.outcome, bundle: ev.bundle };
   const wait = groupAction(outcome) && l.closeAt !== null;
+  // No one left to check in: the hold the peek stretched goes back to the plain one.
+  const closeAt = wait
+    ? Math.max(l.closeAt ?? 0, now + GROUP_HOLD)
+    : l.closeAt === null
+      ? null
+      : Math.max(l.since + SCAN_TIMING.OK_HOLD, Math.min(l.closeAt, now));
   return out({
     ...s,
-    loop: { ...l, outcome, closeAt: wait ? Math.max(l.closeAt ?? 0, now + GROUP_HOLD) : l.closeAt },
-    recent: s.recent.map((r) => (r.scanId === ev.scanId ? { ...r, outcome } : r)),
+    loop: { ...l, outcome, closeAt },
+    recent: attach(outcome),
   });
 }
