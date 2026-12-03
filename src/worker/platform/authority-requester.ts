@@ -1,5 +1,7 @@
 // The data-request requester: a signed-in person filing or withdrawing their own request in one org.
+import { exists, type GrantCond, tenantSql } from './authority-cond.ts';
 import { AuthorityError } from './authority-error.ts';
+import type { InsertJoinedOptions } from './authority-joined.ts';
 import type { GrantScope, Principal } from './authority-principal.ts';
 import type { SqlValue } from './db.ts';
 
@@ -52,7 +54,8 @@ export function requesterBind(
   { principal: p, target }: { principal: Principal; target?: string | undefined },
   table: string,
   named: Record<string, unknown>,
-  changed: string[] = [],
+  set?: Record<string, unknown>,
+  inc: string[] = [],
 ): void {
   if (p.kind !== 'requester') return;
   const t = table.toLowerCase();
@@ -62,6 +65,60 @@ export function requesterBind(
   }
   if (t !== 'data_requests' || named.id !== target || named.user_id !== p.userId)
     throw override('A requester writes its own request: id is the target and user_id is the user.');
-  if (changed.some((c) => ['id', 'user_id', 'org_id'].includes(c)))
-    throw override('A requester withdraw changes no key column.');
+  if (set === undefined) return;
+  // An update is a withdraw: those columns only, so state, phase and the erase lease stay the service's.
+  const changed = [...Object.keys(set), ...inc];
+  if (set.state !== 'withdrawn' || changed.some((c) => !WITHDRAW_COLUMNS.includes(c)))
+    throw override(
+      `A requester withdraw sets state to withdrawn and only ${WITHDRAW_COLUMNS.join(', ')}.`,
+    );
+}
+
+const WITHDRAW_COLUMNS = [
+  'state',
+  'closed_at',
+  'closed_by',
+  'contact_email',
+  'note',
+  'row_version',
+];
+const PASS_COLUMNS = ['pass_ref', 'pass_id', 'scrub_id', 'fence'];
+
+/**
+ * A requester's pass rows: only the filing columns, under a request this grant (or the person) owns, and
+ * every pass named is in the grant's org and the person's own, as `matchPasses` reads it. The checks
+ * are asserts the grant runs before the insert (after the request insert), so a miss refuses the whole batch.
+ */
+export function requesterPassConds(
+  input: { principal: Principal; target?: string | undefined },
+  table: string,
+  options: InsertJoinedOptions,
+): GrantCond[] {
+  const p = input.principal;
+  if (p.kind !== 'requester') return [];
+  requesterBind(input, table, options.parents);
+  if (options.columns.some((c) => !PASS_COLUMNS.includes(c)))
+    throw override(`A requester's pass rows set only ${PASS_COLUMNS.join(', ')}.`);
+  const rows = options.rows ?? [options.values ?? []];
+  const ids = new Set<string>();
+  for (const [i, c] of options.columns.entries())
+    if (c === 'pass_id' || c === 'scrub_id')
+      for (const row of rows) {
+        const v = row[i];
+        if (typeof v === 'string') ids.add(v);
+        else if (v !== null && v !== undefined) throw override('A requester names passes by id.');
+      }
+  const list = [...ids];
+  const when: GrantCond[] = [
+    exists('data_requests', { id: input.target ?? '', user_id: p.userId }),
+  ];
+  if (list.length > 0)
+    when.push(
+      tenantSql(
+        `(SELECT COUNT(*) FROM passes x WHERE x.org_id = {org} AND x.id IN (${list.map(() => '?').join(', ')})
+          AND (x.owner_user_id = ? OR x.holder_email IN (SELECT email FROM user_emails WHERE user_id = ?))) = ?`,
+        [...list, p.userId, p.userId, list.length],
+      ),
+    );
+  return when;
 }

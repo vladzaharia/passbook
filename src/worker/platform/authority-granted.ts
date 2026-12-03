@@ -185,7 +185,7 @@ export function scopeOf(input: GrantInput): GrantScope {
   )
     throw new AuthorityError(
       'GRANT_BAD_PRINCIPAL',
-      'A membership, scanner or join link cannot hold a platform grant.',
+      'A membership, scanner, join link or requester cannot hold a platform grant.',
     );
   if (p.kind === 'holder') assertHolderGrant(scope, p, input);
   assertJoinGrant(scope, p, input);

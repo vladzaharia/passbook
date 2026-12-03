@@ -28,7 +28,7 @@ import { personalOrgInsert, personalOrgOnlyInserts } from './authority-personal.
 import { joinLedgerRow, joinOnlyInserts, pinOf } from './authority-pin.ts';
 import type { GrantScope, Principal } from './authority-principal.ts';
 import { assertReceipt, type ReceiptStatement } from './authority-receipt.ts';
-import { requesterBind, requesterGuard, rowOf } from './authority-requester.ts';
+import { requesterBind, requesterGuard, requesterPassConds, rowOf } from './authority-requester.ts';
 import { keyMayJoin, keyMayRow, keyMayWrite } from './authority-restrict.ts';
 import { updateColumnRefusal, upsertColumnRefusal } from './authority-restricted.ts';
 import {
@@ -138,7 +138,7 @@ export class Grant {
 
   update(table: string, options: WriteOptions): GrantedStatement {
     this.#refuse(updateColumnRefusal(table, this.purpose, options));
-    requesterBind(this.#input, table, options.where, Object.keys(options.set ?? {}));
+    requesterBind(this.#input, table, options.where, options.set, options.inc);
     return this.#write('updating', keyMayRow(table), table, (t, pin, keyed) =>
       tagged(buildUpdate(this.id, this.scope, t, options, pin, keyed), options.tag),
     );
@@ -197,7 +197,8 @@ export class Grant {
 
   /** Insert an org-less child under parents in the tenant; the parent rows supply its foreign keys. */
   insertJoined(table: string, options: InsertJoinedOptions): GrantedStatement {
-    requesterBind(this.#input, table, options.parents);
+    const conds = requesterPassConds(this.#input, table, options);
+    if (conds.length > 0) this.assert('lineage', conds);
     return this.#write(
       'inserting children',
       keyMayWrite(table.toLowerCase()),

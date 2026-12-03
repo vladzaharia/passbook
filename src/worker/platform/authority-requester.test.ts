@@ -1,17 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { makeOrg, makeSession, makeUser } from '../../../test/helpers/index.ts';
+import { makeOrg, makePass, makeSession, makeUser } from '../../../test/helpers/index.ts';
 import { grant } from './authority.ts';
 import { codeOf, db, refusal } from './authority-ext-fixtures.ts';
 import { scopeOf } from './authority-granted.ts';
 import type { Principal } from './authority-principal.ts';
+import { authorityPredicate } from './authority-read.ts';
 import { REQUESTER_PURPOSE, REQUESTER_TABLES } from './authority-requester.ts';
 import { setupGrant } from './authority-test-fixtures.ts';
-import { first, run } from './db.ts';
+import { all, first, run } from './db.ts';
 import { sha256Hex } from './ids.ts';
 
 async function seed(label: string) {
   const x = await setupGrant(label);
   const hash = await sha256Hex(x.s.session.cookieValue);
+  const own = (
+    await makePass(x.s.f, {
+      orgId: x.s.org.id,
+      template: x.s.template.resolved,
+      ownerUserId: x.s.user.id,
+      persist: false,
+    })
+  ).id;
   const requester = (over: Partial<Extract<Principal, { kind: 'requester' }>> = {}): Principal => ({
     kind: 'requester',
     userId: x.s.user.id,
@@ -32,7 +41,7 @@ async function seed(label: string) {
       ['id', 'user_id', 'kind', 'state', 'created_at', 'due_at', 'row_version', 'subject_key'],
       [id, userId, 'export', 'open', 1, 2, 0, `sk-${id}`],
     );
-  return { x, hash, requester, mine, file };
+  return { x, hash, requester, mine, file, own };
 }
 const row = (id: string) =>
   first<{ org_id: string; user_id: string; state: string }>(
@@ -41,19 +50,29 @@ const row = (id: string) =>
     [id],
   );
 
+const passRows = async (id: string) =>
+  (
+    await all<{ pass_id: string }>(
+      db,
+      'SELECT pass_id FROM data_request_passes WHERE request_id = ? ORDER BY pass_id',
+      [id],
+    )
+  ).map((r) => r.pass_id);
+
 describe('requester grant', () => {
   it('files for the session user in the principal org, and withdraws its own request', async () => {
-    const { x, mine, file } = await seed('rq-basic');
+    const { x, mine, file, own } = await seed('rq-basic');
     const id = x.s.f.ids.id();
     const g = mine(id);
     file(g, id);
     g.insertJoined('data_request_passes', {
       parents: { request_id: id },
       columns: ['pass_ref', 'pass_id', 'scrub_id'],
-      rows: [['ref', x.s.pass.id, x.s.pass.id]],
+      rows: [['ref', own, own]],
     });
     await g.commit();
     expect(await row(id)).toEqual({ org_id: x.s.org.id, user_id: x.s.user.id, state: 'open' });
+    expect(await passRows(id)).toEqual([own]);
     const w = mine(id);
     const u = w.update('data_requests', {
       set: { state: 'withdrawn' },
@@ -191,7 +210,7 @@ describe('requester grant', () => {
     ]);
     const dead = mine(id);
     file(dead, id);
-    expect((await refusal(dead.commit()))?.code).toBeDefined();
+    expect((await refusal(dead.commit()))?.code).toBe('ACTOR_CHANGED');
     expect(await row(id)).toBeNull();
 
     const live = await makeSession(x.s.f, { userId: x.s.user.id });
@@ -205,5 +224,114 @@ describe('requester grant', () => {
     file(g, id);
     await g.commit();
     expect((await row(id))?.org_id).toBe(elsewhere.id);
+  });
+
+  const fileWith = (g: ReturnType<typeof grant>, id: string, passes: string[]) =>
+    g.insertJoined('data_request_passes', {
+      parents: { request_id: id },
+      columns: ['pass_ref', 'pass_id', 'scrub_id', 'fence'],
+      rows: passes.map((p) => [`ref-${p}`, p, p, 'f']),
+    });
+
+  it("does not add pass rows to another user's request, nor to none", async () => {
+    const { x, mine, own } = await seed('rq-victim-passes');
+    const victim = await makeUser(x.s.f);
+    const id = x.s.f.ids.id();
+    await run(
+      db,
+      "INSERT INTO data_requests (id, org_id, user_id, kind, state, subject_key, created_at, due_at, row_version) VALUES (?, ?, ?, 'export', 'open', ?, 1, 2, 0)",
+      [id, x.s.org.id, victim.id, `sk-${id}`],
+    );
+    const g = mine(id);
+    fileWith(g, id, [own]);
+    expect((await refusal(g.commit()))?.code).toBe('LINEAGE_CHANGED');
+    expect(await passRows(id)).toEqual([]);
+    const none = x.s.f.ids.id();
+    const h = mine(none);
+    fileWith(h, none, [own]);
+    expect((await refusal(h.commit()))?.code).toBe('LINEAGE_CHANGED');
+    expect(await passRows(none)).toEqual([]);
+  });
+
+  it("queues only the person's own passes in the grant's org", async () => {
+    const { x, mine, file, own } = await seed('rq-own-passes');
+    const id = x.s.f.ids.id();
+    const g = mine(id);
+    file(g, id);
+    fileWith(g, id, [x.s.pass.id]);
+    expect((await refusal(g.commit()))?.code).toBe('LINEAGE_CHANGED');
+    expect(await passRows(id)).toEqual([]);
+    expect(await row(id)).toBeNull();
+    const mixed = mine(id);
+    file(mixed, id);
+    fileWith(mixed, id, [own, x.s.pass.id]);
+    expect((await refusal(mixed.commit()))?.code).toBe('LINEAGE_CHANGED');
+    expect(await passRows(id)).toEqual([]);
+
+    const elsewhere = await makeOrg(x.s.f);
+    const away = x.s.f.ids.id();
+    const hash = await sha256Hex(x.s.session.cookieValue);
+    const h = mine(away, {
+      kind: 'requester',
+      userId: x.s.user.id,
+      sessionIdHash: hash,
+      orgId: elsewhere.id,
+    });
+    file(h, away);
+    fileWith(h, away, [own]);
+    expect((await refusal(h.commit()))?.code).toBe('LINEAGE_CHANGED');
+    expect(await passRows(away)).toEqual([]);
+  });
+
+  it('writes the filing columns only, and a withdraw only withdraws', async () => {
+    const { x, mine } = await seed('rq-columns');
+    const id = x.s.f.ids.id();
+    const g = mine(id);
+    expect(
+      codeOf(() =>
+        g.insertJoined('data_request_passes', {
+          parents: { request_id: id },
+          columns: ['pass_ref', 'phase'],
+          rows: [['r', 'scrubbed']],
+        }),
+      ),
+    ).toBe('GRANT_SCOPE_OVERRIDE');
+    const where = { id, user_id: x.s.user.id };
+    const bad = (opts: Omit<Parameters<typeof g.update>[1], 'where'>) =>
+      codeOf(() => g.update('data_requests', { where, ...opts }));
+    expect(bad({ set: { state: 'erasing' } })).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(bad({ set: { state: 'withdrawn', phase: 'passes' } })).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(bad({ set: { state: 'withdrawn', erase_lease_until: 9 } })).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(bad({ set: { state: 'withdrawn' }, inc: ['user_id'] })).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(bad({ set: { state: 'withdrawn' }, inc: ['id'] })).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(bad({ set: { state: 'withdrawn' }, inc: ['row_version'] })).toBeNull();
+  });
+
+  it('refuses an inactive user, a deleted org, and the parts it does not hold', async () => {
+    const { x, mine, file } = await seed('rq-states');
+    const id = x.s.f.ids.id();
+    await run(db, "UPDATE users SET status = 'disabled' WHERE id = ?", [x.s.user.id]);
+    const off = mine(id);
+    file(off, id);
+    expect((await refusal(off.commit()))?.code).toBe('ACTOR_CHANGED');
+    await run(db, "UPDATE users SET status = 'active' WHERE id = ?", [x.s.user.id]);
+    await run(db, "UPDATE orgs SET status = 'deleted' WHERE id = ?", [x.s.org.id]);
+    const gone = mine(id);
+    file(gone, id);
+    expect(await refusal(gone.commit())).not.toBeNull();
+    expect(await row(id)).toBeNull();
+
+    const g = mine(id);
+    for (const call of [
+      () => g.include(),
+      () => g.joined('data_request_passes', { via: 'request_id', where: {} } as never),
+      () => g.spendHelpGrant({} as never),
+    ])
+      expect(codeOf(call)).toBe('GRANT_SCOPE_OVERRIDE');
+  });
+
+  it('is never a read fence', async () => {
+    const { requester } = await seed('rq-read');
+    expect(() => authorityPredicate(requester(), { scope: 'org', now: 1 })).toThrow(/requester/);
   });
 });
