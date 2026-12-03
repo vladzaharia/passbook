@@ -52,6 +52,8 @@ export interface TestHarness {
   oidc: MockOidc;
   clock: ManualClock;
   turnstileOk: { value: boolean };
+  /** The widget action siteverify reports; a route that checks another action sets it. */
+  turnstileAction: { value: string };
   /** Sends a request through the real app and settles any waitUntil work before returning. */
   call(
     path: string,
@@ -92,6 +94,7 @@ export async function harness(
     now: () => clock.now(),
   });
   const turnstileOk = { value: true };
+  const turnstileAction = { value: 'magic_request' };
   const env = await makeEnv({
     OIDC_ISSUER: ISSUER,
     OIDC_CLIENT_ID: CLIENT_ID,
@@ -121,7 +124,7 @@ export async function harness(
       return Response.json({
         success: turnstileOk.value && body.get('response') === 'ok',
         hostname: new URL(env.PUBLIC_BASE_URL).hostname,
-        action: 'magic_request',
+        action: turnstileAction.value,
       });
     }
     throw new Error(`unexpected fetch ${url}`);
@@ -141,6 +144,7 @@ export async function harness(
     oidc,
     clock,
     turnstileOk,
+    turnstileAction,
     restore: () => installed.restore(),
     async call(path, init = {}) {
       const { cookies, json, bare, ...rest } = init;

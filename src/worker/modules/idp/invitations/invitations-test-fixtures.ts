@@ -6,6 +6,7 @@ import {
 import { makeSession, makeUser } from '../../../../../test/helpers/index.ts';
 import type { OrgRole } from '../../../../shared/contracts/org-membership.ts';
 import { INVITE_PREFIX } from '../../../../shared/invitation-link.ts';
+import { TURNSTILE_INVITE_ACTION } from '../../../../shared/turnstile.ts';
 import { all, first, run } from '../../../platform/db.ts';
 import { sha256Hex } from '../../../platform/ids.ts';
 import * as kit from '../../api-keys/test-kit.ts';
@@ -31,6 +32,7 @@ export async function rig(options: Parameters<typeof createFakeIdp>[0] = {}): Pr
   const idp = createFakeIdp({ now: () => kit.h.clock.now(), tokenPrefix: tag, ...options });
   installFakeIdp(kit.h.env, idp);
   kit.h.env.TURNSTILE_SECRET = TURNSTILE_TEST_SECRET;
+  kit.h.turnstileAction.value = TURNSTILE_INVITE_ACTION;
   // Sign-in reads the console group by this name; the fake binding's console group is `passbook_console`.
   kit.h.env.OIDC_ADMIN_GROUP = 'passbook_console';
   return {

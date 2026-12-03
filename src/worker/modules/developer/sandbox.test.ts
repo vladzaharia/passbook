@@ -10,6 +10,7 @@ import {
   SANDBOX_QUOTA_COPY,
   sandboxQuota,
 } from '../../../shared/copy/developer.ts';
+import { TURNSTILE_SANDBOX_ACTION } from '../../../shared/turnstile.ts';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import { all, first, run } from '../../platform/db.ts';
@@ -17,6 +18,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
+import { siteverifyPass } from '../auth/turnstile-test-stub.ts';
 import { type BlueprintKit, blueprintKit } from '../templates/blueprint-test-fixtures.ts';
 import { dailyDeveloperSandbox, SANDBOX_IDLE_MS } from './jobs.ts';
 import { checkPreviewLink } from './preview-link.ts';
@@ -47,7 +49,7 @@ beforeAll(async () => {
   vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = new Request(input, init).url;
     if (url.startsWith('https://challenges.cloudflare.com/'))
-      return Response.json({ success: siteverify.ok });
+      return siteverifyPass(TURNSTILE_SANDBOX_ACTION, siteverify.ok);
     return realFetch(input, init);
   });
 });
