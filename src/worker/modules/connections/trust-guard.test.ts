@@ -73,4 +73,22 @@ describe('a key that changes what a connection trusts', () => {
       'CONNECTION_CREDENTIAL_SCOPE_REQUIRED',
     );
   });
+
+  it('needs the credential scope to disconnect a vendor', async () => {
+    const made = await createDemo(kit);
+    const path = `/api/v1/connections/${made.id}/oauth/revoke`;
+    await expectProblem(
+      await request(['connections:write'], 'POST', path, {}),
+      403,
+      'CONNECTION_CREDENTIAL_SCOPE_REQUIRED',
+    );
+    const allowed = await request(
+      ['connections:write', 'connections:credentials'],
+      'POST',
+      path,
+      {},
+    );
+    // Past the guard: the demo connector has no OAuth, so the handler refuses on its own terms.
+    expect(allowed.status).not.toBe(403);
+  });
 });

@@ -19,7 +19,7 @@ const touchesTrust = async (c: Parameters<typeof peekBody>[0]) => {
  * A key has no step-up, so a call that changes trust asks for the credential scope instead: `connections:write`
  * alone edits names, mappings and schedules. A person is asked for the step-up.
  */
-function requireCredentialScope(when: (c: Context<AppBindings>) => Promise<boolean>) {
+export function requireCredentialScope(when: (c: Context<AppBindings>) => Promise<boolean>) {
   return async (c: Context<AppBindings>, next: () => Promise<void>) => {
     const auth = c.var.auth;
     if (
