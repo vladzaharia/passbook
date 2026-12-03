@@ -13,6 +13,7 @@ import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { PT } from '../layout-types.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { PrintDesign } from '../schema.ts';
+import { expectDoorDots, expectNoTruncation } from './proof-checks.ts';
 
 const seen = new Set<FaceFit>();
 vi.mock('../blocks/fit-face.ts', async (original) => {
@@ -191,6 +192,23 @@ describe('portrait-frame on the product sample', () => {
       return [i, ...(inner ? texts(inner) : [])];
     });
   const drawn = (i: Item) => (i.runs ?? []).map((r) => r.text).join('');
+
+  it.each(SIZES)('%s: no sample face is truncated and the QR keeps its dots', (size) => {
+    for (const faces of ['both', 'front'] as const) {
+      const scene = layoutScene(input(size, faces));
+      expectNoTruncation(scene, `${size} ${faces}`);
+      if (faces === 'both') expectDoorDots(PF, size, scene, `${size} ${faces}`);
+    }
+  });
+
+  it('the rotated brand kicker on the portrait back wraps without an ellipsis on worst-case content', () => {
+    const base = inputFor(PF, 'cr80p', { faces: 'both' });
+    const scene = layoutScene({ ...base, content: worstContent(SAMPLE_FIELD_KEYS) });
+    const back = scene.pages.find((p) => p.face === 'back');
+    const kicker = texts(back?.items ?? []).filter((t) => /^WWMM/.test(drawn(t)));
+    expect(kicker.length).toBeGreaterThan(0);
+    for (const t of kicker) expect(drawn(t)).not.toMatch(/…/);
+  });
 
   it.each(SIZES)('%s: every face draws the brand once, from the brand role', (size) => {
     for (const faces of ['both', 'front'] as const) {

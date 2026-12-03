@@ -25,6 +25,22 @@
             }
           },
           {
+            "id": "chip",
+            "type": "fill",
+            "role": "paper",
+            "radius": 1.76,
+            "stroke": {
+              "width": 0.4,
+              "role": "ink"
+            },
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
+            }
+          },
+          {
             "id": "logo",
             "type": "logo",
             "box": {
@@ -196,6 +212,22 @@
             }
           },
           {
+            "id": "chip",
+            "type": "fill",
+            "role": "paper",
+            "radius": 1.76,
+            "stroke": {
+              "width": 0.4,
+              "role": "ink"
+            },
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
+            }
+          },
+          {
             "id": "logo",
             "type": "logo",
             "box": {
@@ -341,6 +373,22 @@
               "t": 0,
               "r": 0,
               "b": 0
+            }
+          },
+          {
+            "id": "chip",
+            "type": "fill",
+            "role": "paper",
+            "radius": 1.76,
+            "stroke": {
+              "width": 0.4,
+              "role": "ink"
+            },
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
             }
           },
           {
@@ -560,6 +608,22 @@
             }
           },
           {
+            "id": "chip",
+            "type": "fill",
+            "role": "paper",
+            "radius": 1.76,
+            "stroke": {
+              "width": 0.4,
+              "role": "ink"
+            },
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
+            }
+          },
+          {
             "id": "logo",
             "type": "logo",
             "box": {
@@ -734,6 +798,22 @@
             }
           },
           {
+            "id": "chip",
+            "type": "fill",
+            "role": "paper",
+            "radius": 1.76,
+            "stroke": {
+              "width": 0.4,
+              "role": "ink"
+            },
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
+            }
+          },
+          {
             "id": "logo",
             "type": "logo",
             "box": {
@@ -753,12 +833,12 @@
             "font": "bold",
             "size": [7, 6],
             "colour": "ink",
-            "lines": 1,
+            "lines": 3,
             "box": {
-              "l": 44.4,
+              "l": 42.4,
               "t": 4,
-              "w": 5.6,
-              "h": 59.1
+              "w": 8.6,
+              "h": 70.5
             },
             "case": "upper",
             "ls": 0.06,
@@ -880,6 +960,22 @@
               "t": 0,
               "r": 0,
               "b": 0
+            }
+          },
+          {
+            "id": "chip",
+            "type": "fill",
+            "role": "paper",
+            "radius": 1.76,
+            "stroke": {
+              "width": 0.4,
+              "role": "ink"
+            },
+            "box": {
+              "l": 4,
+              "t": 4,
+              "w": 8,
+              "h": 8
             }
           },
           {

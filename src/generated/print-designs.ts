@@ -1835,6 +1835,22 @@ const REGISTRY: {
                 "bleed": true
               },
               {
+                "id": "chip",
+                "box": {
+                  "l": 4,
+                  "t": 4,
+                  "w": 8,
+                  "h": 8
+                },
+                "type": "fill",
+                "role": "paper",
+                "radius": 1.76,
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                }
+              },
+              {
                 "id": "logo",
                 "box": {
                   "l": 4,
@@ -2026,6 +2042,22 @@ const REGISTRY: {
                 "bleed": true
               },
               {
+                "id": "chip",
+                "box": {
+                  "l": 4,
+                  "t": 4,
+                  "w": 8,
+                  "h": 8
+                },
+                "type": "fill",
+                "role": "paper",
+                "radius": 1.76,
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                }
+              },
+              {
                 "id": "logo",
                 "box": {
                   "l": 4,
@@ -2039,10 +2071,10 @@ const REGISTRY: {
               {
                 "id": "kicker",
                 "box": {
-                  "l": 44.4,
+                  "l": 42.4,
                   "t": 4,
-                  "w": 5.6,
-                  "h": 59.1
+                  "w": 8.6,
+                  "h": 70.5
                 },
                 "type": "text",
                 "bind": {
@@ -2053,7 +2085,7 @@ const REGISTRY: {
                   7,
                   6
                 ],
-                "lines": 1,
+                "lines": 3,
                 "case": "upper",
                 "ls": 0.06,
                 "align": "center",
@@ -2197,6 +2229,22 @@ const REGISTRY: {
                 "type": "fill",
                 "role": "paper",
                 "bleed": true
+              },
+              {
+                "id": "chip",
+                "box": {
+                  "l": 4,
+                  "t": 4,
+                  "w": 8,
+                  "h": 8
+                },
+                "type": "fill",
+                "role": "paper",
+                "radius": 1.76,
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                }
               },
               {
                 "id": "logo",
@@ -2448,6 +2496,22 @@ const REGISTRY: {
                 "bleed": true
               },
               {
+                "id": "chip",
+                "box": {
+                  "l": 4,
+                  "t": 4,
+                  "w": 8,
+                  "h": 8
+                },
+                "type": "fill",
+                "role": "paper",
+                "radius": 1.76,
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                }
+              },
+              {
                 "id": "logo",
                 "box": {
                   "l": 4,
@@ -2637,6 +2701,22 @@ const REGISTRY: {
                 "bleed": true
               },
               {
+                "id": "chip",
+                "box": {
+                  "l": 4,
+                  "t": 4,
+                  "w": 8,
+                  "h": 8
+                },
+                "type": "fill",
+                "role": "paper",
+                "radius": 1.76,
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                }
+              },
+              {
                 "id": "logo",
                 "box": {
                   "l": 4,
@@ -2807,6 +2887,22 @@ const REGISTRY: {
                 "type": "fill",
                 "role": "paper",
                 "bleed": true
+              },
+              {
+                "id": "chip",
+                "box": {
+                  "l": 4,
+                  "t": 4,
+                  "w": 8,
+                  "h": 8
+                },
+                "type": "fill",
+                "role": "paper",
+                "radius": 1.76,
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                }
               },
               {
                 "id": "logo",
@@ -7015,4 +7111,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","chip","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","chip","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","chip","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};
