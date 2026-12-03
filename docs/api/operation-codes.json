@@ -4033,6 +4033,10 @@
     "APPROVAL_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
+  "me post /badges/{staffId}/not-me": [
+    "BADGE_NOT_FOUND",
+    "FORBIDDEN"
+  ],
   "me post /emails": [
     "EMAIL_INVALID",
     "UNAUTHENTICATED"
@@ -4137,7 +4141,9 @@
     "PIN_INVALID",
     "PIN_LOCKED",
     "PIN_WEAK",
-    "SETUP_CODE_INVALID"
+    "SETUP_CODE_EXPIRED",
+    "SETUP_CODE_INVALID",
+    "STEP_UP_REQUIRED"
   ],
   "message-rules delete /{id}": [
     "CONSOLE_ACCESS_REQUIRED",

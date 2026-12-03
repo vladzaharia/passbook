@@ -81,6 +81,10 @@ PUT /api/v1/me/badges/:staffId/pin
 PUT /api/v1/me/badges/:staffId/pin
 PUT /api/v1/me/badges/:staffId/pin
 PUT /api/v1/me/badges/:staffId/pin
+POST /api/v1/me/badges/:staffId/not-me
+POST /api/v1/me/badges/:staffId/not-me
+POST /api/v1/me/badges/:staffId/not-me
+POST /api/v1/me/badges/:staffId/not-me
 POST /api/v1/me/emails
 POST /api/v1/me/emails
 POST /api/v1/me/emails

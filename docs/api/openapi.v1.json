@@ -130886,14 +130886,22 @@
                       "enum": [
                         true
                       ]
+                    },
+                    "dryRun": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
                     }
                   },
                   "required": [
                     "ok"
-                  ]
+                  ],
+                  "additionalProperties": false
                 },
                 "example": {
-                  "ok": true
+                  "ok": true,
+                  "dryRun": true
                 }
               }
             }
@@ -130934,6 +130942,130 @@
           "PIN_WEAK",
           "RATE_LIMITED",
           "SETUP_CODE_INVALID",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/me/badges/{staffId}/not-me": {
+      "post": {
+        "summary": "Report a badge PIN that was not mine",
+        "tags": [
+          "me"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "staffId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "badgeId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "badgeId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "badgeId": "0193a1b2-7c00-7000-8000-2c635534441b"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.postMeBadgesByStaffIdNotMe",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "BADGE_CHANGED",
+          "BADGE_NOT_FOUND",
+          "BADGE_TEST_MODE",
+          "BUNDLE_EMPTY",
+          "BUNDLE_SNAPSHOT_INVALID",
+          "BUNDLE_TOO_LARGE",
+          "EMAIL_CONFIRMATION_REQUIRED",
+          "EMAIL_INVALID",
+          "EMAIL_NOT_FOUND",
+          "EMAIL_RATE_LIMITED",
+          "FORBIDDEN",
+          "HOLDER_TRANSFER_PENDING",
+          "IDP_SIGN_IN_REQUIRED",
+          "LAST_EMAIL",
+          "NOT_FOUND",
+          "NO_RECIPIENT",
+          "OPERATION_RUNNING",
+          "PASS_CHANGING",
+          "PASS_CREDENTIAL_FIXED",
+          "PASS_FILE_MISSING",
+          "PASS_NOT_FOUND",
+          "PASS_VOIDED",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "PIN_WEAK",
+          "PRIMARY_EMAIL",
+          "RATE_LIMITED",
+          "REMOVAL_NOT_FOUND",
+          "SESSION_NOT_FOUND",
+          "SETUP_CODE_INVALID",
+          "TAG_LENT",
+          "TAG_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]

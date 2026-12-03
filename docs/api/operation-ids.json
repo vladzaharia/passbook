@@ -261,6 +261,7 @@
   "me.getMeSessions",
   "me.getScannerApps",
   "me.postMeApprovalsByIdNotMe",
+  "me.postMeBadgesByStaffIdNotMe",
   "me.postMeEmails",
   "me.postMeEmailsByEmailPrimary",
   "me.postMePassesByIdLostPhone",
