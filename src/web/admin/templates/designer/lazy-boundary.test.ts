@@ -80,6 +80,10 @@ describe('designer lazy boundaries', () => {
     'passkit/print/check.ts',
     'passkit/print/blocks/layout.ts',
     'passkit/print/blocks/admit.ts',
+    // The issue words (issue-rows.tsx) load with the first issue; the scan copy is not needed to fill a template line (scan-line.ts).
+    'web/admin/templates/designer/issue-rows.tsx',
+    'shared/copy/issues.ts',
+    'shared/copy/scan.ts',
     'web/workbench/design/code-panels.tsx',
     'web/workbench/design/sample-json.tsx',
     'web/workbench/playground/snippets.ts',
