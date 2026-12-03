@@ -1,0 +1,69 @@
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
+import { describe, expect, it } from 'vitest';
+import type { EntitlementKey, EntitlementValue } from '@/shared/contracts/entitlements.ts';
+import { installDomShims } from '@/web/lib/test-utils.tsx';
+import { draftOf, ValueField, valueFromDraft } from './value-field.tsx';
+
+installDomShims();
+
+let saved: EntitlementValue | undefined;
+function Harness({ k, initial }: { k: EntitlementKey; initial: EntitlementValue }) {
+  const [draft, setDraft] = useState(() => draftOf(k, initial));
+  const parsed = valueFromDraft(k, draft);
+  saved = 'value' in parsed ? parsed.value : undefined;
+  return <ValueField featureKey={k} draft={draft} onChange={setDraft} />;
+}
+const box = (name: string) => screen.getByRole('checkbox', { name });
+
+describe('option lines in the value field', () => {
+  it('toggles Secure NFC tags to secure and Basic back to off', async () => {
+    render(<Harness k="nfc" initial="basic" />);
+    expect(box('Basic NFC tags')).toBeChecked();
+    await userEvent.click(box('Secure NFC tags'));
+    expect(saved).toBe('secure');
+    await userEvent.click(box('Secure NFC tags'));
+    await userEvent.click(box('Basic NFC tags'));
+    expect(saved).toBe('off');
+  });
+
+  it('locks the base line of scanning rules', () => {
+    render(<Harness k="scanning.rules" initial="basic" />);
+    expect(box('Check-in')).toBeChecked();
+    expect(box('Check-in')).toBeDisabled();
+  });
+
+  it('a pass style toggle edits the block list and keeps unknown entries', async () => {
+    render(<Harness k="templates.stylesBlocked" initial={['coupon', 'future']} />);
+    expect(box('Coupons')).not.toBeChecked();
+    await userEvent.click(box('Boarding passes'));
+    expect(saved).toEqual(['coupon', 'future', 'boardingPass']);
+    await userEvent.click(box('Coupons'));
+    expect(saved).toEqual(['future', 'boardingPass']);
+  });
+
+  it('All connectors locks the type lines', async () => {
+    render(<Harness k="connectors" initial={['*']} />);
+    expect(box('All connectors')).toBeChecked();
+    const type = screen.getAllByRole('checkbox').find((c) => c !== box('All connectors'));
+    expect(type).toBeChecked();
+    expect(type).toBeDisabled();
+    await userEvent.click(box('All connectors'));
+    expect(saved).not.toContain('*');
+  });
+
+  it('Limited keeps recipes and unknown entries', async () => {
+    render(<Harness k="connectors" initial={['future', 'shopify']} />);
+    const row = box('Shopify');
+    expect(row).toBeChecked();
+    const limited = screen.getAllByRole('checkbox', { name: 'Limited' })[0];
+    if (!limited) throw new Error('no Limited box');
+    await userEvent.click(limited);
+    await userEvent.type(
+      screen.getByRole('textbox', { name: 'Shopify recipes' }),
+      'orders, refunds',
+    );
+    expect(saved).toEqual(['future', 'shopify/orders', 'shopify/refunds']);
+  });
+});
