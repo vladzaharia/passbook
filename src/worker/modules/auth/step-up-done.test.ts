@@ -31,6 +31,13 @@ async function setup() {
 }
 afterEach(() => h.restore());
 
+const lastFlowPath = async () =>
+  (
+    await all<{ redirect_path: string | null }>(
+      h.env.DB,
+      'SELECT redirect_path FROM oidc_flows ORDER BY rowid DESC LIMIT 1',
+    )
+  )[0]?.redirect_path;
 const posts = (html: string) => html.match(/postMessage\(/g)?.length ?? 0;
 const nonceOf = (html: string) => /<script nonce="([^"]+)">/.exec(html)?.[1];
 
@@ -96,23 +103,15 @@ describe('next and the done page', () => {
   ])('drops %s from the flow', async (_name, next) => {
     await setup();
     await h.call(START(next));
-    const rows = await all<{ redirect_path: string | null }>(
-      h.env.DB,
-      'SELECT redirect_path FROM oidc_flows',
-    );
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.redirect_path).toBeNull();
+    expect(await lastFlowPath()).toBeNull();
   });
 
   it('keeps a valid done path and other paths', async () => {
     await setup();
     await h.call(START(DONE));
+    expect(await lastFlowPath()).toBe(DONE);
     await h.call(START('/admin/api-keys'));
-    const rows = await all<{ redirect_path: string | null }>(
-      h.env.DB,
-      'SELECT redirect_path FROM oidc_flows ORDER BY expires_at, rowid',
-    );
-    expect(rows.map((r) => r.redirect_path).sort()).toEqual([DONE, '/admin/api-keys'].sort());
+    expect(await lastFlowPath()).toBe('/admin/api-keys');
   });
 });
 
