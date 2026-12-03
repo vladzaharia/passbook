@@ -41,6 +41,8 @@ export interface NewStatement {
   now: number;
   /** Named only on a platform grant, which supplies no `org_id` of its own. */
   orgId?: string;
+  /** The balance changes, when the caller nets them (a reissue); else what the rating spends. */
+  credits?: readonly CreditChange[] | undefined;
 }
 
 /**
@@ -108,7 +110,7 @@ export function insertStatement(
   );
   const gate = [...when, exists('billing_statements', { id: s.id, revision: 0 })];
   addLines(g, s.id, 0, s.result.lines, s.covers, newId, gate, s.orgId);
-  reserveCredits(g, creditsSpent(s.result), s.now, gate, s.orgId);
+  reserveCredits(g, s.credits ?? creditsSpent(s.result), s.now, gate, s.orgId);
   insertApplications(g, {
     statementId: s.id,
     revision: 0,

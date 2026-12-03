@@ -1,3 +1,4 @@
+import type { StatementResult } from '../../../shared/billing/rate/rate-statement.ts';
 import { idem } from '../../billing/idem.ts';
 import type { Actor } from '../../platform/actor.ts';
 import { grant } from '../../platform/authority.ts';
@@ -8,7 +9,12 @@ import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
-import { type CreditChange, voidApplications } from './repo-credit-ledger.ts';
+import {
+  type CreditChange,
+  creditsApplied,
+  creditsSpent,
+  voidApplications,
+} from './repo-credit-ledger.ts';
 import { insertStatement, type NewStatement } from './repo-statement-write.ts';
 import { factKey } from './statement-facts.ts';
 
@@ -104,7 +110,13 @@ function insertAction(
  * The void steps: the compare-and-set to `void`, the applications reversed and the credits given back, the provider
  * void queued, and the `void` action row. Returns the new revision.
  */
-function voidSteps(g: Grant, ctx: Pick<ServiceContext, 'ids'>, v: VoidStep, admin: Actor): number {
+function voidSteps(
+  g: Grant,
+  ctx: Pick<ServiceContext, 'ids'>,
+  v: VoidStep,
+  admin: Actor,
+  keepBalance = false,
+): number {
   const next = v.revision + 1;
   g.update('billing_statements', {
     set: { status: 'void', settled_at: v.now },
@@ -120,6 +132,7 @@ function voidSteps(g: Grant, ctx: Pick<ServiceContext, 'ids'>, v: VoidStep, admi
     now: v.now,
     gate,
     orgId: v.orgId,
+    keepBalance,
   });
   if (v.provider) {
     const key = idem.invoiceVoid(v.id);
@@ -182,6 +195,20 @@ export async function commitVoid(
   await g.commit();
 }
 
+/**
+ * The give-back and the new spend as one change per credit: a compare-and-set reads the balance before the batch, so
+ * two writes to one credit cannot be chained. A held credit ends at what it was given back less what the new
+ * statement applies of it.
+ */
+function netCredits(giveBack: readonly CreditChange[], result: StatementResult): CreditChange[] {
+  const applied = creditsApplied(result);
+  const held = new Set(giveBack.map((c) => c.id));
+  return [
+    ...giveBack.map((c) => ({ ...c, to: c.to - (applied.get(c.id) ?? 0) })),
+    ...creditsSpent(result).filter((c) => !held.has(c.id)),
+  ].filter((c) => c.from !== c.to);
+}
+
 export interface Reissue {
   /** The source: void already (`void` is null) or voided in the same batch. */
   void: VoidStep | null;
@@ -212,8 +239,9 @@ export async function commitReissue(
     target: r.orgId,
     codes: LINEAGE,
   });
-  const revision = r.void ? voidSteps(g, ctx, r.void, admin) : r.revision;
-  insertStatement(g, { ...r.replacement, orgId: r.orgId }, () => ctx.ids.id());
+  const revision = r.void ? voidSteps(g, ctx, r.void, admin, true) : r.revision;
+  const credits = r.void ? netCredits(r.void.giveBack, r.replacement.result) : undefined;
+  insertStatement(g, { ...r.replacement, orgId: r.orgId, credits }, () => ctx.ids.id());
   insertAction(
     g,
     ctx,

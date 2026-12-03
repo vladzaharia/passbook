@@ -127,6 +127,8 @@ export function voidApplications(
     now: number;
     gate: GrantCond[];
     orgId?: string;
+    /** The caller writes the balances itself (one net change per credit): nothing is given back here. */
+    keepBalance?: boolean;
   },
 ): void {
   const reverse = (creditId: string, amount: number | undefined, guard: GrantCond) =>
@@ -146,7 +148,7 @@ export function voidApplications(
     reverse(c.id, c.to - c.from, exists('billing_credits', { id: c.id, revoked_at: null }));
   for (const id of v.revoked ?? [])
     reverse(id, undefined, exists('billing_credits', { id, revoked_at: isNotNull() }));
-  reserveCredits(g, v.giveBack, v.now, v.gate, v.orgId);
+  if (!v.keepBalance) reserveCredits(g, v.giveBack, v.now, v.gate, v.orgId);
   g.assert(
     'stale',
     [notExists('billing_credit_applications', { statement_id: v.statementId, state: 'applied' })],
