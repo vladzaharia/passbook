@@ -38,4 +38,24 @@ describe('device gone', () => {
     await expect(api.config()).rejects.toBeInstanceOf(ScanApiError);
     expect(onGone).toHaveBeenCalledTimes(1);
   });
+
+  it('tells again when a call works in between and the device then goes', async () => {
+    const onGone = vi.fn();
+    let gone = true;
+    const api = guardKioskApi(
+      {
+        config: async () => {
+          if (gone) throw err(401, 'SCANNER_REVOKED');
+          return {};
+        },
+      } as unknown as KioskApi,
+      onGone,
+    );
+    await expect(api.config()).rejects.toBeInstanceOf(ScanApiError);
+    gone = false;
+    await api.config();
+    gone = true;
+    await expect(api.config()).rejects.toBeInstanceOf(ScanApiError);
+    expect(onGone).toHaveBeenCalledTimes(2);
+  });
 });

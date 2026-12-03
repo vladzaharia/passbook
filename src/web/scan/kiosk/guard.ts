@@ -15,7 +15,9 @@ export function guardKioskApi(api: KioskApi, onGone: () => void): KioskApi {
       name,
       async (...args: unknown[]) => {
         try {
-          return await (fn as (...a: unknown[]) => unknown)(...args);
+          const result = await (fn as (...a: unknown[]) => unknown)(...args);
+          told = false;
+          return result;
         } catch (error) {
           if (deviceGone(error) && !told) {
             told = true;

@@ -165,7 +165,11 @@ describe('a device that is no longer paired', () => {
     const gone = () => {
       throw new ScanApiError({ status: 401, code: 'SCANNER_REVOKED', detail: 'x' });
     };
-    const s = setup({ 'POST /scan/kiosk/heartbeat': gone, 'GET /scan/kiosk/live': gone });
+    const s = setup({
+      'POST /scan/kiosk/heartbeat': gone,
+      'GET /scan/kiosk/live': gone,
+      'GET /scan/kiosk/roster': gone,
+    });
     await s.controller.start();
     await s.clock.advance(31_000);
     expect(s.onExit).toHaveBeenCalledTimes(1);

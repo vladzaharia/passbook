@@ -133,10 +133,14 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
         (error: unknown) => env.report('kiosk.handoff_revoke_failed', error),
       );
     case 'staffSignOut':
-      return api.staffSignOut().then(
-        () => undefined,
-        (error: unknown) => env.report('kiosk.staff_sign_out_failed', error),
-      );
+      // One retry; after that the server's own idle limit ends the session.
+      return api
+        .staffSignOut()
+        .catch(() => api.staffSignOut())
+        .then(
+          () => undefined,
+          (error: unknown) => env.report('kiosk.staff_sign_out_failed', error),
+        );
     case 'staffSignIn':
       try {
         const session = await api.staffSignIn({ pin: fx.pin });

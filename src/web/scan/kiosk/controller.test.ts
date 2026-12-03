@@ -287,7 +287,7 @@ describe('failures that are not a dead connection', () => {
     await clock.advance(0);
     expect(controller.getState().net.online).toBe(true);
     status = 0;
-    await clock.advance(30_000);
+    await clock.advance(60_000);
     expect(controller.getState().net.online).toBe(false);
     expect(reported).toContain('kiosk.heartbeat_failed');
     controller.stop();
