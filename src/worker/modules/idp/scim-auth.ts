@@ -31,8 +31,8 @@ export function resetScimTokenCache(): void {
 type Verdict = { off: true } | { off: false; hit: ScimTokenRow | 'secret' | null };
 
 /**
- * Which credential the bearer proves. A D1 token that is active makes the `SCIM_BEARER_TOKEN` secret inert; a
- * pending one is accepted for its window. With no active token the secret (32 characters or more) still works.
+ * Which credential the bearer proves. A D1 token that is or ever was active makes the `SCIM_BEARER_TOKEN` secret inert, so a revoke never reopens it; a
+ * pending one is accepted for its window. With no token ever active the secret (32 characters or more) still works.
  */
 async function judge(
   s: Snapshot,
@@ -41,7 +41,7 @@ async function judge(
   now: number,
 ): Promise<Verdict> {
   const pending = s.pending && now - s.pending.created_at < PENDING_WINDOW_MS ? s.pending : null;
-  const secretUsable = !s.active && !!secret && secret.length >= MIN_TOKEN;
+  const secretUsable = !s.active && !s.everActive && !!secret && secret.length >= MIN_TOKEN;
   if (!s.active && !pending && !secretUsable) return { off: true };
   if (token === null) return { off: false, hit: null };
   const hash = await sha256Hex(token);

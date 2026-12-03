@@ -86,33 +86,47 @@ export const retireStalePending = (db: D1Database, before: number, now: number) 
     [now, before],
   );
 
+/** Removes old retired rows but keeps the latest activated one, the marker that makes the env secret inert. */
 export const purgeRetired = (db: D1Database, before: number) =>
-  run(db, "DELETE FROM idp_scim_tokens WHERE state = 'retired' AND retired_at < ?", [before]);
+  run(
+    db,
+    `DELETE FROM idp_scim_tokens WHERE state = 'retired' AND retired_at < ? AND id NOT IN (
+       SELECT id FROM idp_scim_tokens WHERE activated_at IS NOT NULL ORDER BY activated_at DESC LIMIT 1)`,
+    [before],
+  );
 
 /**
- * Retires the active token `id` and writes its audit row in one batch; the row lands only if this call retired it.
- * Returns whether it did.
+ * Retires every live token (`ids`: the active one and the pending one) and writes the audit row in one batch;
+ * the row lands only if this call retired one. Returns whether it did.
  */
-export async function retireActive(
+export async function retireLive(
   db: D1Database,
   ctx: Parameters<typeof auditStmtWhere>[1],
-  id: string,
+  ids: string[],
   now: number,
   audit: AuditEntry,
 ): Promise<boolean> {
+  const marks = ids.map(() => '?').join(', ');
   const results = await batch(db, [
     stmt(
       db,
-      "UPDATE idp_scim_tokens SET state = 'retired', retired_at = ? WHERE id = ? AND state = 'active'",
-      [now, id],
+      `UPDATE idp_scim_tokens SET state = 'retired', retired_at = ? WHERE id IN (${marks}) AND state IN ('active', 'pending')`,
+      [now, ...ids],
     ),
     auditStmtWhere(
       db,
       ctx,
       audit,
-      "EXISTS (SELECT 1 FROM idp_scim_tokens WHERE id = ? AND state = 'retired' AND retired_at = ?)",
-      [id, now],
+      `EXISTS (SELECT 1 FROM idp_scim_tokens WHERE id IN (${marks}) AND state = 'retired' AND retired_at = ?)`,
+      [...ids, now],
     ),
   ]);
   return (results[0]?.meta.changes ?? 0) > 0;
 }
+
+/** True once any token has been made active: from then on the `SCIM_BEARER_TOKEN` secret is never valid again. */
+export const everActivated = async (db: D1Database): Promise<boolean> =>
+  (await first<{ n: number }>(
+    db,
+    'SELECT 1 AS n FROM idp_scim_tokens WHERE activated_at IS NOT NULL LIMIT 1',
+  )) !== null;

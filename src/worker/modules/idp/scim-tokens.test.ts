@@ -97,6 +97,27 @@ describe('SCIM receiver: D1 tokens', () => {
     ).toHaveLength(1);
   });
 
+  it('a revoke also retires the pending token, so a rotation in flight cannot reopen SCIM, and the env secret stays off', async () => {
+    const s = await scimRig();
+    const a = await mintScimToken(s.r.ctx, 'actor-1');
+    await activateScimToken(s.r.ctx, a.id);
+    const b = await mintScimToken(s.r.ctx, 'actor-1');
+    const actor = { actorType: 'user', actorId: 'admin-1' } as Parameters<
+      typeof retireActiveScimToken
+    >[1];
+    expect(await retireActiveScimToken(s.r.ctx, actor)).toBe(true);
+    expect(await activateScimToken(s.r.ctx, b.id)).toBe(false);
+    s.r.f.clock.advance(6_000);
+    expect(await status(s, a.token)).toBe(404);
+    expect(await status(s, b.token)).toBe(404);
+    expect(await status(s, TOKEN)).toBe(404);
+    const audit = await all<{ detail: string }>(
+      env.DB,
+      "SELECT detail FROM audit_log WHERE action = 'idp.scim_token_revoked' AND detail LIKE '%\"retired\":2%'",
+    );
+    expect(audit).toHaveLength(1);
+  });
+
   it('writes last_auth_at at most once a minute', async () => {
     const s = await scimRig();
     const { id, token } = await mintScimToken(s.r.ctx, 'actor-1');

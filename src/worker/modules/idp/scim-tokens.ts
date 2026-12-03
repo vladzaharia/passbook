@@ -5,8 +5,9 @@ import {
   activeToken,
   flipToActive,
   insertPending,
+  pendingToken,
   purgeRetired,
-  retireActive,
+  retireLive,
   retireStalePending,
 } from './repo-scim-tokens.ts';
 import { dropScimTokenCache } from './scim-cache.ts';
@@ -58,19 +59,24 @@ export async function dailyScimTokens(ctx: ServiceContext): Promise<void> {
 }
 
 /**
- * Emergency revoke: retires the active token at once, with its audit row in the same batch. False when none is
- * active. This isolate forgets its cached rows; others refuse the token within 5 s.
+ * Emergency revoke: retires the active token and the pending one at once, with the audit row in the same batch.
+ * An in-flight rotation then cannot flip its token: it is no longer pending. False when none was live. This
+ * isolate forgets its cached rows; others refuse the tokens within 5 s. The env secret stays inert afterwards.
  */
 export async function retireActiveScimToken(ctx: ServiceContext, actor: Actor): Promise<boolean> {
-  const active = await activeToken(ctx.env.DB);
-  if (!active) return false;
-  const revoked = await retireActive(ctx.env.DB, ctx, active.id, ctx.clock.now(), {
+  const live = [await activeToken(ctx.env.DB), await pendingToken(ctx.env.DB)].filter(
+    (t) => t !== null,
+  );
+  if (live.length === 0) return false;
+  const ids = live.map((t) => t.id);
+  const revoked = await retireLive(ctx.env.DB, ctx, ids, ctx.clock.now(), {
     actorType: actor.actorType,
     actorId: actor.actorId,
     action: 'idp.scim_token_revoked',
     targetType: 'idp',
     targetId: 'scim_token',
-    detail: { tokenId: active.id },
+    // The audit redactor drops identifiers of this length, so the row carries the count; target_id names the token kind.
+    detail: { retired: ids.length },
   });
   dropScimTokenCache();
   return revoked;
