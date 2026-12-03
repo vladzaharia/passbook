@@ -12,7 +12,7 @@ export async function walletSyncHasWork(db: D1Database, now: number): Promise<bo
       EXISTS (SELECT 1 FROM wallet_provider_instance_dirty WHERE next_attempt_at <= ?)
       OR EXISTS (SELECT 1 FROM wallet_provider_instance_operations
         WHERE (state = 'claimed' AND claim_expires_at <= ?)
-          OR (state IN ('pending', 'retry') AND (attempts < 8 OR kind = 'revoke')
+          OR (state IN ('pending', 'retry') AND attempts < 8
             AND (next_attempt_at IS NULL OR next_attempt_at <= ?)))
       OR EXISTS (SELECT 1 FROM wallet_provider_instances
         WHERE lifecycle = 'revoked' AND retirement_next_attempt_at <= ?)`,

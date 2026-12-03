@@ -107,7 +107,10 @@ async function stranded() {
 }
 
 describe('stranded revoke sweep', () => {
-  it('keeps a rate-limited revoke retrying past eight attempts with an hour at most', async () => {
+  it.each([
+    [1, 'retry', 3_600_000],
+    [8, 'failed', null],
+  ] as const)('a rate-limited revoke at attempt %i ends %s', async (attempts, expected, wait) => {
     const { f, db, instanceId } = await stranded();
     const op = await first<{ id: string }>(
       db,
@@ -116,8 +119,8 @@ describe('stranded revoke sweep', () => {
     );
     await run(
       db,
-      "UPDATE wallet_provider_instance_operations SET state = 'retry', attempts = 8, completed_at = NULL WHERE id = ?",
-      [op?.id ?? ''],
+      "UPDATE wallet_provider_instance_operations SET state = 'retry', attempts = ?, completed_at = NULL WHERE id = ?",
+      [attempts - 1, op?.id ?? ''],
     );
     const target = { ...(await desired(f, instanceId)), claimHandle: newWalletClaimHandle() };
     const ctx = jobCtxOf(f.kit);
@@ -134,13 +137,13 @@ describe('stranded revoke sweep', () => {
           retryAfterMs: 3_600_000,
         },
       } as never),
-    ).toBe('retry');
-    const row = await first<{ state: string; next: number }>(
+    ).toBe(expected);
+    const row = await first<{ state: string; next: number | null }>(
       db,
       'SELECT state, next_attempt_at AS next FROM wallet_provider_instance_operations WHERE id = ?',
       [op?.id ?? ''],
     );
-    expect(row).toEqual({ state: 'retry', next: now + 3_600_000 });
+    expect(row).toEqual({ state: expected, next: wait === null ? null : now + wait });
   });
 
   it('re-sends a failed revoke as a new operation when due, once per round', async () => {

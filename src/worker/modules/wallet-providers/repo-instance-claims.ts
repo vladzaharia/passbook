@@ -39,9 +39,9 @@ export async function claimOperation(ctx: ServiceContext, p: Claim): Promise<Wal
   g.include(
     writePart(
       `UPDATE wallet_provider_instance_operations AS op
-      SET state = 'claimed', attempts = MIN(attempts + 1, 8), claim_hash = ?, claim_expires_at = ?,
+      SET state = 'claimed', attempts = attempts + 1, claim_hash = ?, claim_expires_at = ?,
         last_attempt_at = ?, next_attempt_at = NULL
-      WHERE op.instance_id = ? AND op.version = ? AND op.state IN ('pending', 'retry') AND (op.attempts < 8 OR op.kind = 'revoke')
+      WHERE op.instance_id = ? AND op.version = ? AND op.state IN ('pending', 'retry') AND op.attempts < 8
         AND (op.next_attempt_at IS NULL OR op.next_attempt_at <= ?)
         AND NOT EXISTS (SELECT 1 FROM wallet_provider_instance_operations busy
           WHERE busy.instance_id = op.instance_id AND busy.state IN ('claimed', 'uncertain'))

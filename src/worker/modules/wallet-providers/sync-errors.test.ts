@@ -21,17 +21,18 @@ describe('wallet sync failure policy', () => {
     });
   });
 
-  it('keeps a rate-limited revoke retrying with a delay capped at an hour', () => {
-    const error = new GoogleWalletError('rate_limited', 'object PUT', 429);
-    expect(classifyWalletSyncFailure('google', 12, error, 'revoke')).toMatchObject({
+  it('lets a rate-limited revoke wait an hour, within the attempt limit', () => {
+    const error = new GoogleWalletError('rate_limited', 'object PUT', 429, 3_600_000);
+    expect(classifyWalletSyncFailure('google', 3, error, 'revoke')).toMatchObject({
       disposition: 'retry',
       retryAfterMs: 3_600_000,
     });
-    expect(classifyWalletSyncFailure('google', 40, error, 'revoke')).toMatchObject({
-      disposition: 'retry',
-      retryAfterMs: 3_600_000,
-    });
-    expect(classifyWalletSyncFailure('google', 8, error, 'upsert').disposition).toBe('failed');
+    expect(classifyWalletSyncFailure('google', 3, error, 'upsert').retryAfterMs).toBe(300_000);
+    expect(classifyWalletSyncFailure('google', 8, error, 'revoke').disposition).toBe('failed');
+    for (const attempt of [0, Number.NaN, 1e9])
+      expect(classifyWalletSyncFailure('google', attempt, error, 'revoke').disposition).toBe(
+        'failed',
+      );
   });
 
   it('bounds Samsung attempts independently and caps a provider retry delay', () => {

@@ -14,9 +14,18 @@ const RotatorSchema = z.strictObject({
   privateKeyPem: z.string().min(1).max(32768),
 });
 
-/** True when `GOOGLE_KEY_ROTATOR_CREDENTIALS` holds a rotator identity. */
+function parseRotator(raw: string): z.infer<typeof RotatorSchema> | null {
+  try {
+    return RotatorSchema.parse(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+/** True when `GOOGLE_KEY_ROTATOR_CREDENTIALS` holds a well-formed rotator identity. */
 export function hasKeyRotator(env: object): boolean {
-  return Boolean(envString(env, 'GOOGLE_KEY_ROTATOR_CREDENTIALS')?.trim());
+  const raw = envString(env, 'GOOGLE_KEY_ROTATOR_CREDENTIALS')?.trim();
+  return Boolean(raw && parseRotator(raw));
 }
 
 /**
@@ -30,10 +39,8 @@ export async function iamToken(
   const raw = envString(ctx.env, 'GOOGLE_KEY_ROTATOR_CREDENTIALS')?.trim();
   let signer: GoogleWalletCredentials = credentials;
   if (raw) {
-    let parsed: z.infer<typeof RotatorSchema>;
-    try {
-      parsed = RotatorSchema.parse(JSON.parse(raw));
-    } catch {
+    const parsed = parseRotator(raw);
+    if (!parsed) {
       ctx.log.error('wallet.key_rotator_invalid', { code: 'WALLET_KEY_ROTATOR_INVALID' });
       throw new UnavailableError('The key rotator credential is invalid.');
     }

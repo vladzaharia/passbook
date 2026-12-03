@@ -15,6 +15,10 @@ import {
 import { type Kit, kit } from '../wallet-providers/wallet-wa1b-test-fixtures.ts';
 import { checkWalletCredentials } from './checks-wallet.ts';
 
+const ROTATOR = JSON.stringify({
+  serviceAccountEmail: 'rotator@example-project.iam.gserviceaccount.com',
+  privateKeyPem: 'pem',
+});
 let k: Kit;
 beforeAll(async () => {
   k = await kit();
@@ -77,11 +81,18 @@ describe('wallet credential status', () => {
     });
     const withRotator = await checkWalletCredentials(
       createServiceContext(
-        { ...k.env, GOOGLE_KEY_ROTATOR_CREDENTIALS: '{}' },
+        { ...k.env, GOOGLE_KEY_ROTATOR_CREDENTIALS: ROTATOR },
         { clock: new ManualClock(now()) },
       ),
     );
     expect(withRotator).toHaveLength(1);
+    const malformed = await checkWalletCredentials(
+      createServiceContext(
+        { ...k.env, GOOGLE_KEY_ROTATOR_CREDENTIALS: '{}' },
+        { clock: new ManualClock(now()) },
+      ),
+    );
+    expect(malformed.map((r) => r.id)).toContain('wallet-key-rotation');
     expect((await statusOf(now() + 3 * 86_400_000))[0]).toMatchObject({ state: 'degraded' });
   });
 
