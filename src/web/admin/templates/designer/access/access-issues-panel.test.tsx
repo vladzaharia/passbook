@@ -9,7 +9,7 @@ import { Issues } from '../issues.tsx';
 import { initialState } from '../reducer.ts';
 
 describe('Issues for the Access section', () => {
-  it('names the section, not the internal plan id', () => {
+  it('names the section, not the internal plan id', async () => {
     const doc = applyOp(sampleDoc(), { op: 'access-enable' });
     render(
       <DesignerProvider
@@ -40,7 +40,7 @@ describe('Issues for the Access section', () => {
         </TooltipProvider>
       </DesignerProvider>,
     );
-    expect(screen.getByText('Member has no zones.')).toBeInTheDocument();
+    expect(await screen.findByText('Member has no zones.')).toBeInTheDocument();
     expect(screen.getByText('Access')).toBeInTheDocument();
     expect(screen.queryByText(/Access: /)).not.toBeInTheDocument();
   });
