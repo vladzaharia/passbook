@@ -107,13 +107,12 @@ function PrintArtRow({ slot }: { slot: PrintArtSlot }) {
   );
 }
 
-/** Print-only art: kept with the template, never in the pass. Sponsors stay folded until one is set. */
-export function PrintArtSection() {
+/** Print-only art: kept with the template, never in the pass. Sponsors stay folded until one is set. `flat` drops the outer fold (the outline's Images disclosure holds it). */
+export function PrintArtSection({ flat = false }: { flat?: boolean }) {
   const { doc } = useDesigner();
   const sponsors = SPONSORS.some((slot) => doc.assets.some((a) => isSlotImage(a, slot)));
-  return (
-    <details open className="grid gap-2">
-      <summary className={SUMMARY}>Print</summary>
+  const body = (
+    <>
       <ul className="grid gap-2" aria-label="Print images">
         {FIRST.map((slot) => (
           <PrintArtRow key={slot} slot={slot} />
@@ -127,6 +126,13 @@ export function PrintArtSection() {
           ))}
         </ul>
       </details>
+    </>
+  );
+  if (flat) return <div className="grid gap-2">{body}</div>;
+  return (
+    <details open className="grid gap-2">
+      <summary className={SUMMARY}>Print</summary>
+      {body}
     </details>
   );
 }

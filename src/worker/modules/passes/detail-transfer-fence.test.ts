@@ -179,7 +179,7 @@ describe('pass detail transfer disclosure fences', () => {
       noDisclosure(body, secrets);
     }
     const unauthorized = await request(`/passes/${pass.id}`, auth.user());
-    await expectProblem(unauthorized, 403, 'FORBIDDEN');
+    await expectProblem(unauthorized, 404, 'PASS_NOT_FOUND');
     noDisclosure(await unauthorized.text(), [...secrets, 'PASS_TRANSFER_PENDING']);
     const listed = await request(`/passes?orgId=${encodeURIComponent(pass.orgId)}&limit=200`);
     expect(listed.status).toBe(200);
@@ -321,7 +321,7 @@ describe('pass detail transfer disclosure fences', () => {
       PassDetailSchema.parse(await (await request(`/passes/${pass.id}`)).json()).reissueRequired,
     ).toBe(true);
     const unauthorized = await request(`/passes/${pass.id}`, auth.user());
-    await expectProblem(unauthorized, 403, 'FORBIDDEN');
+    await expectProblem(unauthorized, 404, 'PASS_NOT_FOUND');
     expect(await unauthorized.text()).not.toContain('reissueRequired');
     const raced = await withRace(
       detailFence,

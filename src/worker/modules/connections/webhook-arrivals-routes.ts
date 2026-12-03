@@ -4,12 +4,10 @@ import {
   ArrivalListSchema,
   IdParamSchema,
 } from '../../../shared/contracts/index.ts';
-import { modeOf } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
-import { NotFoundError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { authorizeStoredConnection } from './access.ts';
+import { assertLive, authorizeStoredConnection } from './access.ts';
 import * as service from './service.ts';
 import { connectionArrivals } from './webhook-arrivals.ts';
 
@@ -27,9 +25,7 @@ export function registerWebhookArrivalRoutes(router: OpenAPIHono<AppBindings>): 
       response: ArrivalListSchema,
     },
     async (c) => {
-      if (modeOf(c.var.auth) !== 'live') {
-        throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
-      }
+      assertLive(c.var.auth);
       const ctx = serviceContext(c);
       const { id } = c.req.valid('param');
       const connection = await service.requireConnection(ctx, id);

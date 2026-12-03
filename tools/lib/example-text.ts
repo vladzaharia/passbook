@@ -101,6 +101,8 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
   },
   passes: {
     'remove.message': ['Your day pass was replaced by a monthly membership.'],
+    // me/routes-approvals.ts: what a Manager adds to "Not me".
+    'approval.note': ['I was not at the door at that time.'],
     // passes/bulk-service.ts: the reason a ticket was left out of a print run.
     'skipped.reason': ['Paper is off for Quickstart ticket'],
     // modules/data-requests: a holder's own words on a request.
@@ -160,6 +162,8 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
       'Insurance claim after a fall on 12 November.',
     ],
     note: ['Pilot pricing through March.', 'Two extra scanners for the league season.'],
+    // The security notice an admin sends an org's admins.
+    body: ['We contained the incident at 10:00. Rotate your API keys today.'],
     // print-designs: the baseline blocks a design ships in each region.
     text: [
       'Northwind Climbing',
@@ -175,6 +179,8 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
     message: [
       "Apple passes sign with PassBook's shared ID.",
       'Annual price is not ten times the monthly price.',
+      // print-designs fit: a save-time block issue (passkit/template/paper-block-issues.ts).
+      'Terms did not fit and cannot be cut.',
     ],
     // An operation's current line and a waiting step's words (shared/operations/text.ts).
     'operation.text': ['Removing Test passes · 4 of 12'],

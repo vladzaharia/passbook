@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/passes/bulk-print/{jobId} 200.parts[].fit: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesBulkPrintByJobId",
+      "op": "GET /api/v1/passes/bulk-print/{jobId}",
+      "change": "200.parts[].fit: field added",
+      "note": "A part reports counts of blocks fitting dropped, ellipsized, left undrawn or moved, and up to 20 passes that lost one."
+    }
+  ]
+}

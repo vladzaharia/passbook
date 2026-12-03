@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "POST /api/v1/platform/alerts/test new operation",
+      "class": "additive",
+      "operationId": "status.postPlatformAlertsTest",
+      "op": "POST /api/v1/platform/alerts/test",
+      "change": "new operation",
+      "note": "New: send a test alert to the alert recipients. Platform admin session with a recent sign-in; keys are refused."
+    }
+  ]
+}

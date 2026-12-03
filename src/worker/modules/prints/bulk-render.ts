@@ -5,9 +5,10 @@
  */
 import { PDFDocument } from 'pdf-lib';
 import type { Scene, SceneItem } from '../../../passkit/print/scene.ts';
-import type { PrintFace } from '../../../shared/contracts/prints.ts';
+import type { BulkPrintFit, PrintFace } from '../../../shared/contracts/prints.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
+import { fitSummary } from './bulk-fit.ts';
 import type { PartImage } from './bulk-parts.ts';
 import { pixelsOf } from './bulk-parts.ts';
 import type { PrintPageModel } from './page.ts';
@@ -45,6 +46,7 @@ export interface RenderedPart {
   /** Pages each ticket drew, in order. */
   perTicket: number[];
   lossy: boolean;
+  fit?: BulkPrintFit | undefined;
 }
 
 /** Gives each image ref of a ticket's scene its own name, so two tickets' `logo` stay two images. */
@@ -99,6 +101,9 @@ export async function renderPart(
       planned.push(null);
     } else planned.push(laid);
   }
+  const fit = fitSummary(
+    tickets.map((t, i) => ({ passId: t.pass.id, fit: planned[i]?.scene.fit })),
+  );
   const kindOf = (d: Drawn | null) => (d ? (d.mono ? 'mono' : 'colour') : 'legacy');
   const runs: { drawn: (Drawn | null)[]; from: number }[] = [];
   planned.forEach((d, i) => {
@@ -151,7 +156,7 @@ export async function renderPart(
   }
   const perTicket = chunks.flatMap((c) => c.perTicket);
   const [only] = chunks;
-  if (chunks.length === 1 && only) return { bytes: only.bytes, perTicket, lossy };
+  if (chunks.length === 1 && only) return { bytes: only.bytes, perTicket, lossy, fit };
   const doc = await PDFDocument.create({ updateMetadata: false });
   for (const c of chunks)
     for (const page of await doc.copyPages(
@@ -159,7 +164,7 @@ export async function renderPart(
       Array.from({ length: c.perTicket.reduce((a, b) => a + b, 0) }, (_, i) => i),
     ))
       doc.addPage(page);
-  return { bytes: await doc.save(), perTicket, lossy };
+  return { bytes: await doc.save(), perTicket, lossy, fit };
 }
 
 /** The same pages with the tickets last to first (each ticket's own pages keep their order). */

@@ -153,6 +153,12 @@
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
+  "auth.getAuthStepUpDone": {
+    "resource": "auth",
+    "method": "retrieveStepUpDonePage",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
   "auth.getAuthOidcCallback": {
     "resource": "auth.oidc",
     "method": "callback",
@@ -168,6 +174,12 @@
   "auth.getAuthOidcStart": {
     "resource": "auth.oidc",
     "method": "start",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.getAuthSignInContinue": {
+    "resource": "auth",
+    "method": "resumeSignIn",
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
@@ -204,6 +216,12 @@
   "auth.postAuthNativeExchange": {
     "resource": "auth.native",
     "method": "create",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.postAuthSignIn": {
+    "resource": "auth",
+    "method": "signIn",
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
@@ -1045,6 +1063,18 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMeApprovals": {
+    "resource": "me.approvals",
+    "method": "list",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.getMeApprovalsById": {
+    "resource": "me.approvals",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.getMeEmails": {
     "resource": "me.emails",
     "method": "list",
@@ -1102,6 +1132,12 @@
   "me.postMeDataRequestsByIdWithdraw": {
     "resource": "me.dataRequests",
     "method": "withdraw",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.postMeApprovalsByIdNotMe": {
+    "resource": "me.approvals",
+    "method": "revoke",
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
@@ -1464,6 +1500,10 @@
   "orgs.getPlatformPersonalOrgLabels": {
     "resource": "platform.orgs.personalLabels",
     "method": "list"
+  },
+  "orgs.postPlatformOrgsByIdSecurityNotice": {
+    "resource": "platform.orgs.securityNotice",
+    "method": "create"
   },
   "orgs.patchOrgsById": {
     "resource": "orgs",
@@ -1934,6 +1974,10 @@
   "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf": {
     "resource": "printDesigns",
     "method": "downloadCalibrationPdf"
+  },
+  "print-designs.postOrgsByOrgIdPrintDesignsFit": {
+    "resource": "printDesigns",
+    "method": "checkFit"
   },
   "print-designs.postOrgsByOrgIdPrintDesignsPreview": {
     "resource": "printDesigns",
@@ -2533,6 +2577,18 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanApprovalsOverride": {
+    "resource": "terminal.overrides",
+    "method": "openOverride",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanApprovalsOverrideById": {
+    "resource": "terminal.overrides",
+    "method": "confirmOverride",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanHelp": {
     "resource": "terminal.help",
     "method": "requestHelp",
@@ -2934,6 +2990,10 @@
   "status.getStatusWorkflows": {
     "resource": "platform.status",
     "method": "listWorkflowRuns"
+  },
+  "status.postPlatformAlertsTest": {
+    "resource": "platform.alerts",
+    "method": "sendTest"
   },
   "status.postStatusIncidents": {
     "resource": "platform.status",
@@ -3744,6 +3804,10 @@
   "connectors.getConnectorsByTypeObjects": {
     "resource": "connectors.objects",
     "method": "list"
+  },
+  "connections.getConnectionsByIdZapierKey": {
+    "resource": "connections",
+    "method": "retrieveZapierKey"
   },
   "connections.postConnectionsByIdZapierKey": {
     "resource": "connections",

@@ -20,28 +20,28 @@ import type { HeldHolder } from './act-held-holder.ts';
 import { StaleScanAuthority } from './act-override.ts';
 import { pendingCap } from './act-value-guard.ts';
 import { assertPassStill, fillsCard, passChanged } from './act-value-mutate.ts';
+import { CODES, type Planned, VALUE_TABLES } from './act-value-plan.ts';
 import { finishValueResult, publishedPassJson } from './act-value-result.ts';
-import {
-  addValueStatements,
-  gateUnchanged,
-  type ValueScan,
-  type ValueStatements,
-} from './act-value-statements.ts';
+import { addValueStatements, gateUnchanged, type ValueScan } from './act-value-statements.ts';
 import { historyPlan } from './card.ts';
-import { type CountsPlan, localDayStart, planCommitCounts } from './counts.ts';
+import { localDayStart, planCommitCounts } from './counts.ts';
 import { appliedAmount, ScanEffectStop, type ValueEffect, valueEffect } from './effects-value.ts';
 import type { ScanActor } from './guard.ts';
 import type { LedgerFacts } from './ledger.ts';
 import type * as gates from './repo-gates.ts';
 import type { Candidate } from './repo-lookup.ts';
 import { filledSinceRedeem } from './repo-scan-amount.ts';
-import { dailyAmountCheck, doneOkPredicate, effectiveReleaseCheck } from './repo-scan-checks.ts';
+import {
+  dailyAmountCheck,
+  doneOkPredicate,
+  effectiveReleaseCheck,
+  type SpecHold,
+} from './repo-scan-checks.ts';
 import type { Found } from './resolve.ts';
 import { afterReads } from './scan-capture.ts';
 import { displayRequiresHistory } from './scan-display-history.ts';
 import type { StopAuthority } from './scan-stop-authority.ts';
-import type { ScanApprover } from './scan-write-grant.ts';
-import { SCAN_COMMIT_TABLES, scanWriteGrant } from './scan-write-grant.ts';
+import { type ScanApprover, scanWriteGrant } from './scan-write-grant.ts';
 import type { PinReservation } from './staff-pin.ts';
 
 export interface ValueInput {
@@ -58,23 +58,8 @@ export interface ValueInput {
   originalCandidate: Candidate | null;
   facts: Omit<LedgerFacts, 'outcome' | 'reason'>;
   approver: ScanApprover | null;
+  specHold?: SpecHold;
   onFailureCommitted(): void;
-}
-
-const VALUE_TABLES = [...SCAN_COMMIT_TABLES, 'passes'];
-const CODES = {
-  retention: 'SCAN_DAILY_LIMIT',
-  stale: 'PASS_CONFLICT',
-  lineage: 'PASS_CONFLICT',
-  release: 'TEMPLATE_RELEASE_CONFLICT',
-} as const;
-
-/** One batch's worth of what the answer needs: the statements, the counts and the display reads. */
-interface Planned {
-  statements: ValueStatements;
-  counts: CountsPlan;
-  bound: ReturnType<Awaited<ReturnType<typeof historyPlan>>['bind']> | null;
-  reads: ReturnType<typeof afterReads>;
 }
 
 const json = (value: Json) => JSON.stringify(value);
@@ -139,7 +124,11 @@ export async function commitValue(i: ValueInput): Promise<ScanOutcome> {
       credentialRefs: claim.credentialTombstoneRefs,
       checks: [
         ...passChecks,
-        effectiveReleaseCheck(found.pass.id, found.liveCandidate?.templateSnapshot?.raw),
+        effectiveReleaseCheck(
+          found.pass.id,
+          found.liveCandidate?.templateSnapshot?.raw,
+          i.specHold,
+        ),
         ...dailyLimit(),
       ],
       tables: VALUE_TABLES,

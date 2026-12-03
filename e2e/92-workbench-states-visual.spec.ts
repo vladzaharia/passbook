@@ -80,7 +80,7 @@ test.describe('signed out', () => {
   test('a tool shows the one sign-in state', async ({ page }) => {
     await page.goto('/workbench/console');
     await expect(text(page, 'Sign in to use the Workbench')).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Sign in with Polaris ID' }).first()).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Sign in', exact: true }).first()).toBeVisible();
     for (const link of await page.getByRole('link', { name: /^Sign in/ }).all()) {
       if (await link.isVisible())
         expect((await link.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(43.5);

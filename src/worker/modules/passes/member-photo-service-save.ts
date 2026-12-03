@@ -1,6 +1,7 @@
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
+import type { AuditEntry } from '../audit/types.ts';
 import {
   advanceImageWrite,
   assertImageWriteCurrent,
@@ -33,6 +34,23 @@ async function cleanAfterFailure(
   }
 }
 
+/** The photo audit commits with the write, so a restore after a failed publish says the change was undone. */
+async function auditRestore(ctx: ServiceContext, audit: AuditEntry) {
+  try {
+    await recordAudit(ctx, {
+      ...audit,
+      action: 'pass.photo.restore',
+      detail: { reason: 'publish_failed' },
+    });
+  } catch (error) {
+    ctx.log.error('pass.photo_restore_audit_failed', {
+      passId: audit.targetId,
+      code: 'MEMBER_PHOTO_RESTORE_AUDIT_FAILED',
+      error,
+    });
+  }
+}
+
 export async function saveMemberPhoto(
   ctx: ServiceContext,
   actor: Actor,
@@ -44,6 +62,16 @@ export async function saveMemberPhoto(
   writer?: GrantedWriter,
 ) {
   const { pass } = initial;
+  const audit = {
+    orgId: pass.orgId,
+    actorType: actor.type,
+    actorId: actor.id,
+    action: next ? 'pass.photo.put' : 'pass.photo.delete',
+    targetType: 'pass',
+    targetId: pass.id,
+    detail: { includeInPass: next?.include_in_pass === 1 },
+  };
+  const granted = Boolean(authority || writer);
   const uploaded = next && next.r2_key !== previous?.r2_key ? next : null;
   let staged: ImageMutationResult;
   try {
@@ -56,6 +84,7 @@ export async function saveMemberPhoto(
       authority || writer
         ? await replaceMemberPhotoGranted(ctx, next, previous?.version ?? null, {
             ...guard,
+            audit,
             ...(authority ? { authority } : {}),
             ...(writer ? { writer } : {}),
           })
@@ -90,7 +119,10 @@ export async function saveMemberPhoto(
             now: ctx.clock.now(),
           },
         );
-        if (restored.saved) await cleanAfterFailure(ctx, next, restored.candidateId);
+        if (restored.saved) {
+          await cleanAfterFailure(ctx, next, restored.candidateId);
+          if (granted) await auditRestore(ctx, audit);
+        }
       } catch (restoreError) {
         ctx.log.error('pass.photo_restore_failed', {
           passId: pass.id,
@@ -170,8 +202,10 @@ export async function saveMemberPhoto(
           ...(staged.candidateId === null ? {} : { candidateId: staged.candidateId }),
         },
       );
-      if (restored.saved) await cleanAfterFailure(ctx, next, restored.candidateId);
-      else
+      if (restored.saved) {
+        await cleanAfterFailure(ctx, next, restored.candidateId);
+        if (granted) await auditRestore(ctx, audit);
+      } else
         ctx.log.error('pass.photo_restore_failed', {
           passId: pass.id,
           code: 'MEMBER_PHOTO_RESTORE_FAILED',
@@ -189,14 +223,6 @@ export async function saveMemberPhoto(
     throw error;
   }
   if (previous) await clean(ctx, previous, staged.candidateId);
-  await recordAudit(ctx, {
-    orgId: pass.orgId,
-    actorType: actor.type,
-    actorId: actor.id,
-    action: next ? 'pass.photo.put' : 'pass.photo.delete',
-    targetType: 'pass',
-    targetId: pass.id,
-    detail: { includeInPass: next?.include_in_pass === 1 },
-  });
+  if (!granted) await recordAudit(ctx, audit);
   return memberPhotoDto(ctx, pass, next);
 }

@@ -97,7 +97,9 @@ describe('landing after Polaris ID', () => {
       tamperCallback: (u) => u.searchParams.set('error', 'access_denied'),
     });
     expect(res.status).toBe(400);
-    expect(hrefs(await res.text())).toContain(loginNext('/passes/3'));
+    expect(hrefs(await res.text())).toContain(
+      `/login?use=email&next=${encodeURIComponent('/passes/3')}`,
+    );
   });
 
   it('keeps next through the no-access page', async () => {
@@ -107,12 +109,12 @@ describe('landing after Polaris ID', () => {
     );
     const html = await (await h.call(res.headers.get('location') ?? '')).text();
     const links = hrefs(html);
-    expect(links).toContain(`/login?focus=email&next=${encodeURIComponent('/admin/passes')}`);
+    expect(links).toContain(`/login?use=email&next=${encodeURIComponent('/admin/passes')}`);
     expect(links).toContain(
       `/auth/oidc/start?prompt=login&next=${encodeURIComponent('/admin/passes')}`,
     );
     const unsafe = hrefs(await (await h.call('/auth/no-access?next=//evil.example')).text());
-    expect(unsafe).toContain('/login?focus=email');
+    expect(unsafe).toContain('/login?use=email');
     expect(unsafe.some((l) => l.includes('evil'))).toBe(false);
   });
 });

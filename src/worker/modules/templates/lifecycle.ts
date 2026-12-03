@@ -8,6 +8,7 @@ import {
   resolveCurrentTemplate,
   restoreTemplate,
 } from './mutations.ts';
+import { withoutFamily } from './package/manifest-identity.ts';
 import { createTemplateRegistry } from './registry.ts';
 import { detail, loadTemplate } from './service.ts';
 
@@ -40,12 +41,12 @@ export async function templatePackage(
   const row = await loadTemplate(ctx, auth, id, orgId);
   const registry = createTemplateRegistry(ctx.env, { ctx });
   const template = await resolveCurrentTemplate(ctx, registry, row);
-  // Neither key may be uploaded: the org is set at upload, and only built-ins can be blueprints.
+  // None of these may be uploaded: the org is set at upload; only built-ins are blueprints or carry a family.
   const {
     org: _org,
     blueprint: _blueprint,
     ...manifest
-  } = template.manifest as typeof template.manifest & { org?: unknown };
+  } = withoutFamily(template.manifest) as typeof template.manifest & { org?: unknown };
   const text = (value: unknown) => new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
   const files: Record<string, Uint8Array> = {
     'pass.json': text(template.passJson),

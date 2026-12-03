@@ -31,7 +31,7 @@ function PhoneCard({ pass }: { pass: PassSummaryDto }) {
       </div>
       {detail.data ? (
         <PreviewQr
-          url={detail.data.downloadUrl}
+          url={detail.data.downloadUrl ?? ''}
           alt={WB_PASSES.phone.qrAlt(title)}
           open={WB_PASSES.phone.open}
         />

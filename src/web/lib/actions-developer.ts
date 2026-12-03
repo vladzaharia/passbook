@@ -1,4 +1,5 @@
 import {
+  Bell,
   CircleCheck,
   Gauge,
   type LucideIcon,
@@ -18,6 +19,7 @@ const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone 
 
 /** Developer sandbox events and the public status incident notes (platform admin writes). */
 export const DEVELOPER_ACTIONS = {
+  'alerts.test': a('Test alert sent', Bell, 'neutral'),
   'status.incident.open': a('Incident note opened', Pause, 'warning'),
   'status.incident.resolve': a('Incident note resolved', CircleCheck, 'success'),
   'developer_sandbox.close': a('Developer sandbox closed', Pause, 'warning'),

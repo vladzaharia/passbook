@@ -93,19 +93,23 @@ const failed = (c: Call) => c.status >= 300;
 /** Refusals the guide itself shows and the test expects. */
 const EXPECTED: Record<string, string[]> = { 'bulk-import': ['IMPORT_BUSY'] };
 
+const STORED_CONNECTIONS = new Set(['links-and-external-ids']);
+
 describe('guides', () => {
   const files = Object.entries(guideText).map(([path, text]) => ({
     path,
     doc: parseGuide(expandSetupDirective(text), path),
   }));
 
-  it('has the seventeen guides', () => {
-    expect(files.length).toBe(17);
+  it('has the twenty guides', () => {
+    expect(files.length).toBe(20);
   });
 
   for (const { path, doc } of files) {
     const steps = stepsOf(doc.blocks);
     if (doc.meta.status === 'soon') continue;
+    // Stored connections have no Test environment: guide-outcomes-connections.test.ts runs these in a live organization.
+    if (STORED_CONNECTIONS.has(doc.meta.id)) continue;
 
     it(`${doc.meta.id}: every step runs in test mode`, async () => {
       const world = await snippetWorld(await kit(), { kind: 'developer' });

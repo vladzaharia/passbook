@@ -4,9 +4,10 @@ import {
   PassEventListQuerySchema,
   PassEventListSchema,
 } from '../../../shared/contracts/index.ts';
-import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
+import { NotFoundError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { authOf, type C, passScopeOf, svc, tenantAuthorityOf } from '../passes/http.ts';
+import { hideForeign } from '../passes/pass-access.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import type { PassScope } from '../passes/scope.ts';
 import { listPassDevices } from './devices.ts';
@@ -18,13 +19,7 @@ async function authorizePassRead(c: C, id: string): Promise<PassScope> {
   const scope = passScopeOf(c);
   const pass = await getPass(ctx.env.DB, id, scope);
   if (!pass) throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
-  try {
-    await tenantAuthorityOf(ctx, authOf(c), pass.orgId, 'passes:read');
-  } catch (error) {
-    if (error instanceof ForbiddenError)
-      throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
-    throw error;
-  }
+  await hideForeign(() => tenantAuthorityOf(ctx, authOf(c), pass.orgId, 'passes:read'));
   return { ...scope, orgId: pass.orgId };
 }
 

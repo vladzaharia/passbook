@@ -75,6 +75,18 @@ node tools/apple-provisioner-seed.ts
 node tools/apple-provisioner-seed.ts --apply --remote
 ```
 
+## Thaw revoking
+
+Owner only. The provisioner freezes revoking after 2 revokes in 7 days, expired certificates included, and logs `provisioner.revoke_frozen`. `expired = 1` is only a label on a row. Find out why before thawing: read the ledger, and check that both revokes were yours. A failed revoke may be finished in the developer portal.
+
+```sh name=freeze-check confirm=no
+npx wrangler d1 execute apple-provisioner --config workers/apple-provisioner/wrangler.jsonc --remote --command "SELECT * FROM asc_freeze; SELECT * FROM asc_revocations ORDER BY at DESC LIMIT 5"
+```
+
+```sh name=thaw confirm="Clear the revoke freeze on the apple-provisioner production database?"
+npx wrangler d1 execute apple-provisioner --config workers/apple-provisioner/wrangler.jsonc --remote --command "DELETE FROM asc_freeze"
+```
+
 ## Platform certificates are manual
 
 The provisioner never orders or revokes for `pass.im.plrs.wallet`, `pass.mobile.passbook.wallet` or any identifier outside `pass.mobile.passbook.<handle>`. Order and renew those yourself in the developer portal (or Xcode) and upload the result as `SIGNER_PLATFORM_*`: [[Platform Certificate Renewal]].

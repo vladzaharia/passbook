@@ -73,7 +73,7 @@ export function PrintColours({
   return (
     <div className="flex flex-col gap-3">
       <SegmentedControl
-        label={COPY.step.colours}
+        label={COPY.section.colours}
         value={mode}
         options={[
           { value: 'pass', label: COPY.palettePass },

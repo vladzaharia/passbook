@@ -59,7 +59,7 @@ const definition: ConnectorDefinition<Config, Secrets> = {
   objects: RECORDS_OBJECT,
   order: 10,
   capabilities: declareCapabilities({
-    read: { fetch: true, list: true, delta: true },
+    read: { fetch: true, list: true, delta: true, objects: ['records'] },
     inbound: { webhook: 'manual' },
     auth: 'secret',
   }),

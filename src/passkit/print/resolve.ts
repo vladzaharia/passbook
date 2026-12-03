@@ -2,9 +2,11 @@
  * `extends`: a design inherits palette, options, mono, punch and formats from its base. Formats merge
  * per format, then per face; a frame's slots merge by id over the base's, and `drop` removes some.
  * A child that declares a region (a slot, an alias or none) replaces the base's declaration of it, of
- * any kind, and the base's baseline for it. Identity (id, aliases, name, fits, offers, defaultFor,
+ * any kind, and the base's baseline for it. A child that declares `baselineFrom` or `baseline` replaces
+ * the base's `baselineFrom`; one that declares neither keeps it, minus the regions it redrew. Identity (id, aliases, name, fits, offers, defaultFor,
  * rank) is never inherited.
  */
+import type { BlockRegion } from './blocks/schema.ts';
 import type { FormatSpec, Frame, PrintDesign } from './schema.ts';
 import { FORMATS } from './schema-base.ts';
 
@@ -46,14 +48,26 @@ function mergeFrame(
   const regions = Object.fromEntries(
     Object.entries({ ...base?.regions, ...child.regions }).filter(([r]) => !ownSlotRegions.has(r)),
   );
+  // A child `baselineFrom` replaces the base's baseline whole; inline `baseline` replaces its `baselineFrom`.
+  const replacesBase = child.baselineFrom !== undefined;
   const baseline = Object.fromEntries(
-    Object.entries({ ...base?.baseline, ...child.baseline }).filter(
+    Object.entries({ ...(replacesBase ? {} : base?.baseline), ...child.baseline }).filter(
       ([r]) => child.baseline?.[r as keyof typeof child.baseline] || !redeclared.has(r),
     ),
   );
+  const inherited = child.baseline === undefined ? base?.baselineFrom : undefined;
+  const baselineFrom =
+    child.baselineFrom ??
+    (inherited && redeclared.size > 0
+      ? {
+          ...inherited,
+          skip: [...new Set([...(inherited.skip ?? []), ...redeclared])] as BlockRegion[],
+        }
+      : inherited);
   return {
     slots,
     ...(parts ? { parts } : {}),
+    ...(baselineFrom ? { baselineFrom } : {}),
     ...(punch === undefined ? {} : { punch }),
     ...(Object.keys(regions).length > 0 ? { regions } : {}),
     ...(Object.keys(baseline).length > 0 ? { baseline } : {}),

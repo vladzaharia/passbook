@@ -263,6 +263,12 @@
     "fix": "Check the resource in Apple Developer, then send the request again.",
     "retryable": false
   },
+  "ASC_FROZEN": {
+    "title": "Apple provisioner revoking frozen",
+    "when": "Two certificate revokes in 7 days froze revoking on the Apple provisioner.",
+    "fix": "Ask the owner to check the revoke ledger and thaw the provisioner.",
+    "retryable": false
+  },
   "ASC_NOT_FOUND": {
     "title": "Apple resource not found",
     "when": "Apple has no such resource.",
@@ -1207,8 +1213,8 @@
   },
   "IDENTITY_REISSUE_PENDING": {
     "title": "Reissue pending",
-    "when": "The identity's passes are not reissued yet and 72 hours have not passed since the renewal.",
-    "fix": "Reissue the identity's passes or wait 72 hours, then send the request again.",
+    "when": "Fewer than 7 days have passed since the renewal.",
+    "fix": "Wait until 7 days after the renewal, then send the request again.",
     "retryable": true
   },
   "IDENTITY_RETIRED": {
@@ -1319,6 +1325,12 @@
     "fix": "Upload the file again with POST /api/v1/pass-imports.",
     "retryable": false
   },
+  "IMPORT_FILE_TOO_LARGE": {
+    "title": "Import file too large",
+    "when": "The file is larger than 2 MB.",
+    "fix": "Split it into smaller files and upload each one.",
+    "retryable": false
+  },
   "IMPORT_FILE_GONE": {
     "title": "Import file gone",
     "when": "The file is gone.",
@@ -1348,6 +1360,12 @@
     "when": "The pass id reserved for an import row is already used by another pass.",
     "fix": "Check the import again with POST /api/v1/pass-imports/{id}/check, then commit.",
     "retryable": false
+  },
+  "IMPORT_MAPPINGS_CHANGED": {
+    "title": "Saved mappings changed",
+    "when": "Another request changed the template's saved import mappings between your read and your save.",
+    "fix": "Read the mappings again with GET /api/v1/pass-imports/mappings and repeat the save.",
+    "retryable": true
   },
   "IMPORT_MAPPINGS_FULL": {
     "title": "Too many saved mappings",
@@ -2126,7 +2144,7 @@
   "RATE_LIMITED": {
     "title": "Rate limited",
     "when": "The key went over its request limit.",
-    "fix": "Wait for Retry-After seconds, then retry. Back off on repeats.",
+    "fix": "Wait for Retry-After seconds, then retry. Back off on repeats. For a guest code, ask an org admin when the daily cap is reached.",
     "retryable": true
   },
   "RECEIPT_NOT_FOUND": {
@@ -5273,6 +5291,36 @@
     "fix": "Use another badge, or relink it in the staff list.",
     "retryable": false
   },
+  "APPROVAL_LEVEL": {
+    "title": "Approval level too low",
+    "when": "The approver's sign-in level is below what the action needs.",
+    "fix": "Use an in-person override: a manager presents a badge at the device.",
+    "retryable": false
+  },
+  "APPROVAL_NOT_FOUND": {
+    "title": "Approval not found",
+    "when": "No approval with this id belongs to the signed-in person.",
+    "fix": "List approvals at GET /api/v1/me/approvals and use an id from it.",
+    "retryable": false
+  },
+  "BADGE_PASS_DISOWNED": {
+    "title": "Badge reported as not theirs",
+    "when": "The holder reported an approval made with this pass as not theirs, and the pass still has the same code.",
+    "fix": "Rotate the pass code, then link the pass again.",
+    "retryable": false
+  },
+  "OVERRIDE_FACTOR": {
+    "title": "Badge too weak for an override",
+    "when": "The organization requires a rolling code or a secure tag for overrides, or the hourly allowance for static badges is used up.",
+    "fix": "Present a rolling code or a secure tag.",
+    "retryable": false
+  },
+  "OVERRIDE_LIMIT": {
+    "title": "Too many overrides",
+    "when": "The manager has used the organization's hourly override budget.",
+    "fix": "Wait until the hour passes, or raise scan.overrideBudgetPerHour in the organization's settings.",
+    "retryable": true
+  },
   "LEVEL_TOO_LOW": {
     "title": "Sign-in level too low",
     "when": "The session's assurance level is below what this action needs.",
@@ -5321,46 +5369,28 @@
     "fix": "Create the key from the Zapier connection in PassBook.",
     "retryable": false
   },
-  "DATA_REQUEST_DUPLICATE": {
-    "title": "Request already open",
-    "when": "An open request of this kind already exists for the same person.",
-    "fix": "Read it with GET /api/v1/data-requests and act on that one, or withdraw it first.",
+  "BADGE_LINKED_ADMIN_ONLY": {
+    "title": "Admin only",
+    "when": "The pass is a staff badge. Its link is resent or replaced only by an organization admin who just signed in with Polaris ID, not by a key, a holder or the scanning app.",
+    "fix": "Ask an organization admin to resend the pass from the admin console.",
     "retryable": false
   },
-  "DATA_REQUEST_NOT_FOUND": {
-    "title": "Request not found",
-    "when": "No data request with this id exists in the organization.",
-    "fix": "List requests with GET /api/v1/data-requests and use an id from the list.",
+  "BADGE_LINK_USED": {
+    "title": "Link already used",
+    "when": "The pass is a staff badge and its link was already opened once. Each link works one time.",
+    "fix": "Ask an organization admin for a new link.",
     "retryable": false
   },
-  "DATA_REQUEST_NO_PASSES": {
-    "title": "No passes match",
-    "when": "No pass in the organization matches the email, pass ids or external ids named.",
-    "fix": "Check the identifiers against GET /api/v1/passes, then send the request again.",
+  "CONNECTION_KEY_NOT_FOUND": {
+    "title": "Connection has no key",
+    "when": "The connection has no key of its own to show.",
+    "fix": "Create the connection's key first, then read it again.",
     "retryable": false
   },
-  "DATA_REQUEST_STALE": {
-    "title": "Request changed",
-    "when": "The request changed after rowVersion was read.",
-    "fix": "Read it again with GET /api/v1/data-requests/{id} and send its current rowVersion.",
-    "retryable": false
-  },
-  "DATA_REQUEST_STATE": {
-    "title": "Request not open",
-    "when": "The request is no longer in a state that allows this action.",
-    "fix": "Read it with GET /api/v1/data-requests/{id}; a closed request takes no further action.",
-    "retryable": false
-  },
-  "DATA_REQUEST_EXTENDED": {
-    "title": "Already extended",
-    "when": "The request already used its one extension.",
-    "fix": "Leave the due date as it is; a request is extended once.",
-    "retryable": false
-  },
-  "DATA_REQUEST_NO_RECEIPT": {
-    "title": "No receipt yet",
-    "when": "The erasure has not finished, so no receipt exists.",
-    "fix": "Read the request until its state is done, then fetch the receipt again.",
+  "CONNECTION_SYNC_RUNNING": {
+    "title": "Sync already running",
+    "when": "A sync or backfill is already running on this connection; one runs at a time.",
+    "fix": "Wait for the run to finish, then start again. Read it with GET /api/v1/operations/{id}.",
     "retryable": true
   }
 }

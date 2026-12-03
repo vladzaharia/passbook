@@ -198,7 +198,7 @@ verify on a device.
 | NFC identity | AS: NFC on existing `pass.im.plrs.wallet`; UA: always a new DB identity | Ask Apple for the existing ID; a new ID works too | `db-resolver.ts:69` already applies the row flag to the platform identity; existing passes gain NFC by reissue |
 | Audit actor | AA, AS: rebuild with `scanner`; UA: reuse `device` | Rebuild | `device` means Apple devices; no table references `audit_log`, and no later migration touches it (checked) |
 | Ledger kinds | AS: `scan.rejected` + `data.outcome`; UA: new `scan.heads_up` | Add `scan.heads_up`, `scan.checked_out`, `scan.undone`; group `scans` | Tone and filters by kind, not by data |
-| Blueprints | AS: keep store card and generic barcodes; UA: all to scan code | Event ticket, coupon, generic → `{{pass.scanCode}}`; store card keeps `{{cardNumber}}` + `scan.lookup` | Tills read card numbers; the rest want unguessable codes |
+| Blueprints | AS: keep store card and generic barcodes; UA: all to scan code | Event ticket, coupon, generic → `{{pass.scanCode}}`; store card keeps `{{cardNumber}}` + `scan.lookup` (superseded: every blueprint now uses the scan code, the ID card included; Credential keeps the issuer's verify link) | Tills read card numbers; the rest want unguessable codes |
 | Heartbeat | UA: `POST /scan/heartbeat` | The idle `GET /scan/stats` poll touches `last_seen_at` | One call |
 | Milestones | AS: `hundred/all_in`; BM: `count/all_in/reward` | `count`, `all_in`, `reward`, all decided server-side | One source with the counter |
 | Scans retention | AS: 400; UA: 396 | 396 days | 13 months spans a yearly event |

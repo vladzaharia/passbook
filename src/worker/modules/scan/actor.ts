@@ -137,8 +137,7 @@ export interface ScanActor {
   role: ScanRole | null;
   staff: BoundStaff | null;
   settings: ScannerSettings;
-  /** "Front door", or "Admin console". */
-  name: string;
+  name: string; // "Front door", or "Admin console"
   /** A bearer terminal: its role, no staff, no approvals. */
   terminal: boolean;
   /** Set when an org-bound `scans:write` key acts as this terminal; its role is the terminal's own, never above Desk (`roleWithoutSignIn`). */
@@ -151,8 +150,9 @@ export interface ScanActor {
   watchCover?: WatchCover | null;
   scanningSession?: { id: string; status: 'active' | 'paused' | 'ended'; updatedAt: number };
   platformSessionId?: string;
-  /** When the admin's platform session last signed in (ms); the decision step-up reads it. */
+  /** The admin's platform session: last sign-in (ms) and method; the decision step-up reads them. */
   authTime?: number | null;
+  amr?: string;
   /** Keyed proof of the scanner credential's original CSRF secret. */
   scannerCsrfProof?: string | null;
   /** Original credential-reference keyset commitment, when credential evidence is observed. */

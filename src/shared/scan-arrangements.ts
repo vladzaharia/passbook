@@ -3,7 +3,7 @@
  * `ROLES`; the resolver reads both and names neither, so adding one needs no code change here.
  */
 
-import { CONSOLE_MIN_WIDTH } from './scan-surfaces.ts';
+import { CONSOLE_MIN_HEIGHT, CONSOLE_MIN_WIDTH } from './scan-surfaces.ts';
 
 export interface Size {
   width?: number;
@@ -29,7 +29,7 @@ export const ROLES = {
   operator: {
     interactive: true,
     needs: 'operator',
-    min: { width: CONSOLE_MIN_WIDTH, height: 480 },
+    min: { width: CONSOLE_MIN_WIDTH, height: CONSOLE_MIN_HEIGHT },
     fallback: 'scanner',
     /** The Console is not hinge-aware: flip this to let `span` data take effect. */
     spansHinge: false,

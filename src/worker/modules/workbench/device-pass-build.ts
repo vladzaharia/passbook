@@ -9,6 +9,7 @@ import { AppError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { parseStoredPassJson } from '../passes/detail.ts';
+import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { applyRemoval } from '../passes/remove-build.ts';
 import type { Pass } from '../passes/repo.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
@@ -46,6 +47,8 @@ export async function buildDevicePass(
 ): Promise<{ bytes: Uint8Array; hash: string }> {
   // Defense in depth: the tenant and mode fences already hold this.
   if (source.mode !== 'test' || source.orgId !== row.org_id) throw new NotFoundError();
+  // A linked badge pass's file is the link's one use: no copy of it is signed for a device.
+  await guardLinkedOutlet(ctx, source, 'refuse', () => new NotFoundError());
   const identity = await deviceTestIdentity(ctx);
   const raw = await passJsonAtVersion(ctx.env.DB, source.id, source.version);
   if (!raw) throw new NotFoundError('The pass has no stored version.', 'PASS_VERSION_MISSING');

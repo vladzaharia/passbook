@@ -1,9 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { makeOrg } from '../../../../test/helpers/index.ts';
+import { makeOrg, makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { PassCheckInSchema } from '../../../shared/contracts/check-in.ts';
 import { createApp } from '../../app.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+import { grantKitMembership } from './apple-release-test-fixtures.ts';
 import { setupTenantTestAuth, type TenantTestAuth } from './tenant-test-fixtures.ts';
 
 const ORIGIN = 'https://wallet.test';
@@ -54,9 +55,25 @@ describe('pass check-in configuration', () => {
     });
   });
 
+  it('hides a foreign pass as missing but keeps 403 for a reader without operate', async () => {
+    const pass = await dated();
+    const reader = await makeUser(kit.fx);
+    const session = await makeSession(kit.fx, { userId: reader.id });
+    await grantKitMembership(kit, kit.org.id, reader.id, ['read_only']);
+    const headers = { ...session.headers, origin: ORIGIN };
+    await expectProblem(await put(pass.id, {}, headers), 403, 'FORBIDDEN');
+    const stranger = await makeSession(kit.fx, { userId: (await makeUser(kit.fx)).id });
+    await expectProblem(
+      await put(pass.id, {}, { ...stranger.headers, origin: ORIGIN }),
+      404,
+      'PASS_NOT_FOUND',
+    );
+    expect((await put(pass.id, {})).status).toBe(200);
+  });
+
   it('enforces membership, organization and mode for policy writes', async () => {
     const pass = await dated();
-    await expectProblem(await put(pass.id, { mode: 'single' }, auth.user()), 403, 'FORBIDDEN');
+    await expectProblem(await put(pass.id, { mode: 'single' }, auth.user()), 404, 'PASS_NOT_FOUND');
     const other = await makeOrg(kit.fx);
     const key = await auth.apiKey({ orgId: other.id, scopes: ['passes:write'] });
     await expectProblem(await put(pass.id, {}, key), 404, 'PASS_NOT_FOUND');
