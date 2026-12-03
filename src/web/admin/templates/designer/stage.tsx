@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo } from 'react';
-import { resolvePaper } from '@/passkit/template/paper.ts';
+import { resolvePaper } from '@/passkit/template/paper-schema.ts';
 import {
   CHANNELS,
   type ChannelStatus,
