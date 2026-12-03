@@ -37,7 +37,7 @@ export async function requireTenantPassRead(
   }
 }
 
-/** A pass in an org the caller is not a member of reads as missing, like an unknown id; a missing capability keeps its 403. */
+/** A pass in an org the caller is not a member of reads as missing, like an unknown id; a missing capability keeps its 403 on writes; on reads it is 404 too, as both refusals share FORBIDDEN. */
 export async function hideForeign<T>(check: () => Promise<T>): Promise<T> {
   try {
     return await check();
