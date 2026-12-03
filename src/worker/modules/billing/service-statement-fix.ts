@@ -12,15 +12,13 @@ import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { accountProvider } from './repo-accounts.ts';
 import { periodRow } from './repo-periods.ts';
+import { commitReissue, commitVoid, type VoidStep } from './repo-statement-fix.ts';
 import {
-  commitReissue,
-  commitVoid,
   heldCreditState,
   isReplaced,
   lastLineRevision,
   nextReissue,
-  type VoidStep,
-} from './repo-statement-fix.ts';
+} from './repo-statement-fix-reads.ts';
 import { adjustmentsOf, creditsHeldBy, creditsRemaining } from './repo-statement-input.ts';
 import type { StatementCovers } from './repo-statement-lines.ts';
 import type { NewStatement } from './repo-statement-write.ts';
