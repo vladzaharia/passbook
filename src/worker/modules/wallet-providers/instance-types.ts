@@ -141,6 +141,8 @@ export type WalletProviderResult =
       reason: Exclude<WalletReasonCode, 'ok' | 'not_issued'>;
       retryable: boolean;
       retryAfterMs?: number;
+      /** Google's raw rate limit hint (a rate_limited failure); it alone sets how long the breaker stays open. */
+      rateLimitHintMs?: number;
       httpStatus?: number;
       rawBody?: Uint8Array;
     };

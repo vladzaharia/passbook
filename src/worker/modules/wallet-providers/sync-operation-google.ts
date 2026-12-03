@@ -270,6 +270,9 @@ export async function runGoogleWalletProviderOperation(
       reason: failure.reason,
       retryable: failure.disposition === 'retry',
       ...(failure.retryAfterMs === null ? {} : { retryAfterMs: failure.retryAfterMs }),
+      ...(failure.rateLimitHintMs === undefined
+        ? {}
+        : { rateLimitHintMs: failure.rateLimitHintMs }),
       ...(failure.status === null ? {} : { httpStatus: failure.status }),
     });
   }
