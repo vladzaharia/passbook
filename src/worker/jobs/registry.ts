@@ -6,6 +6,7 @@ import { handleCapabilityChange } from '../modules/channels/capability.ts';
 import { handleEntitlementApply } from '../modules/channels/entitlement-apply.ts';
 import { handleAppleBump, handleReplaceCode } from '../modules/channels/jobs.ts';
 import { handleConnectionWebhook, handlePassRefresh } from '../modules/connections/jobs.ts';
+import { handleDataRequestErase } from '../modules/data-requests/jobs.ts';
 import { handleEmailSend, handlePushDeliver } from '../modules/delivery/jobs.ts';
 import { handleJoinResend } from '../modules/join/jobs.ts';
 import { handleKioskLookupBackfill } from '../modules/kiosk/jobs.ts';
@@ -51,6 +52,7 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'message_rule.check': handleMessageRuleCheck,
   'pass.holder_mail': handleHolderMail,
   'retention.notice': handleRetentionNotice,
+  'data_request.erase': handleDataRequestErase,
   'pass.refresh': handlePassRefresh,
   'connection.webhook': handleConnectionWebhook,
   'webhook.deliver': handleWebhookDeliver,
@@ -94,6 +96,8 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'pass.holder_mail':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'retention.notice':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'data_request.erase':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'pass.refresh':
       return JOB_HANDLERS[job.kind](job, ctx);

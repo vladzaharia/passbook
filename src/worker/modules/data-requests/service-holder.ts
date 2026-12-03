@@ -100,8 +100,10 @@ export async function createMyDataRequest(
     passes: ids.length,
     by: 'holder',
   });
-  if (erasure)
+  if (erasure) {
     await audit(ctx, userId, body.orgId, id, 'approve', { kind: 'erasure', passes: ids.length });
+    await ctx.env.JOBS.send({ kind: 'data_request.erase', requestId: id });
+  }
   return toMine((await getMine(ctx.env.DB, userId, id)) as MineRow);
 }
 

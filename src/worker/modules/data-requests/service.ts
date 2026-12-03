@@ -200,6 +200,7 @@ export async function approveDataRequest(
   const passes = known.size + added.length;
   if (row.kind === 'erasure') {
     await approveGrant(ctx, a, id, rowVersion, { kind: 'erasure', passes }).commit();
+    await ctx.env.JOBS.send({ kind: 'data_request.erase', requestId: id });
   } else {
     const key = await writeSubjectExport(ctx, a.orgId, id, await snapshotPassIds(ctx.env.DB, id));
     await exportDoneGrant(ctx, a, id, rowVersion, key, { kind: 'export', passes }).commit();

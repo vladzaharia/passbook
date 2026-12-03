@@ -1,0 +1,140 @@
+import { type Grant, jobGrant } from '../../platform/authority.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
+import type { PreparedReceipt } from '../retention/receipt-service.ts';
+import type { ErasePhase } from './repo-erase.ts';
+
+const CODES = { lineage: 'DATA_REQUEST_STALE', stale: 'DATA_REQUEST_STALE' } as const;
+
+/** The erase job's grant: held in the request's org, limited to the request and its pass snapshot. */
+function eraseGrant(ctx: ServiceContext, orgId: string, requestId: string, step: string): Grant {
+  return jobGrant(ctx, {
+    job: 'data-request-erase',
+    purpose: `org.job.data_request.${step}`,
+    orgId,
+    target: requestId,
+    codes: CODES,
+    tables: ['data_requests', 'data_request_passes'],
+  });
+}
+
+const audit = (
+  g: Grant,
+  ctx: ServiceContext,
+  orgId: string,
+  requestId: string,
+  action: string,
+  detail: Record<string, unknown>,
+) =>
+  grantedAudit(g, ctx, {
+    orgId,
+    actorType: 'system',
+    actorId: null,
+    action: `data_request.${action}`,
+    targetType: 'data_request',
+    targetId: requestId,
+    detail,
+  });
+
+/** Moves one snapshot row to the next phase; a row another run already moved stays as it is. */
+export async function markPass(
+  ctx: ServiceContext,
+  orgId: string,
+  requestId: string,
+  ref: string,
+  from: ErasePhase,
+  to: ErasePhase,
+  extra: { purgedAt?: number; counts?: { from: string | null; to: string } } = {},
+): Promise<void> {
+  const g = eraseGrant(ctx, orgId, requestId, 'mark');
+  g.joined('data_request_passes', {
+    where: { request_id: requestId, pass_ref: ref, phase: from },
+    set: { phase: to, ...(extra.purgedAt === undefined ? {} : { purged_at: extra.purgedAt }) },
+  });
+  // The running total moves only if nobody else changed it; a lost race undercounts files, never passes.
+  if (extra.counts)
+    g.update('data_requests', {
+      set: { erased_counts: extra.counts.to },
+      where: { id: requestId, erased_counts: extra.counts.from },
+    });
+  await g.commit();
+}
+
+/** A held pass defers the request; the passes not under the hold went through. */
+export async function holdRequest(
+  ctx: ServiceContext,
+  orgId: string,
+  requestId: string,
+  detail: Record<string, unknown>,
+): Promise<boolean> {
+  const g = eraseGrant(ctx, orgId, requestId, 'hold');
+  g.update('data_requests', {
+    set: { state: 'on_hold' },
+    inc: ['row_version'],
+    where: { id: requestId, state: 'erasing' },
+  });
+  audit(g, ctx, orgId, requestId, 'hold', detail);
+  const [result] = await g.commit();
+  return (result?.meta.changes ?? 0) === 1;
+}
+
+export async function resumeRequest(
+  ctx: ServiceContext,
+  orgId: string,
+  requestId: string,
+): Promise<boolean> {
+  const g = eraseGrant(ctx, orgId, requestId, 'resume');
+  g.update('data_requests', {
+    set: { state: 'erasing' },
+    inc: ['row_version'],
+    where: { id: requestId, state: 'on_hold' },
+  });
+  audit(g, ctx, orgId, requestId, 'resume', {});
+  const [result] = await g.commit();
+  return (result?.meta.changes ?? 0) === 1;
+}
+
+/** The request enters its last phase: the receipt is next. */
+export async function enterReceipt(
+  ctx: ServiceContext,
+  orgId: string,
+  requestId: string,
+): Promise<void> {
+  const g = eraseGrant(ctx, orgId, requestId, 'phase');
+  g.update('data_requests', {
+    set: { phase: 'receipt' },
+    where: { id: requestId, state: 'erasing', phase: 'passes' },
+  });
+  await g.commit();
+}
+
+/**
+ * `erasing` to `done` in one batch with the receipt: the receipt row runs first and the flip only follows it,
+ * so a request is never done without its receipt, nor receipted twice. The email and note go with the close.
+ */
+export async function finishRequest(
+  ctx: ServiceContext,
+  orgId: string,
+  requestId: string,
+  receipt: PreparedReceipt['stmt'],
+  counts: string,
+  detail: Record<string, unknown>,
+): Promise<boolean> {
+  const g = eraseGrant(ctx, orgId, requestId, 'done');
+  g.update('data_requests', {
+    set: {
+      state: 'done',
+      closed_at: ctx.clock.now(),
+      closed_by: 'system',
+      contact_email: null,
+      note: null,
+      erased_counts: counts,
+    },
+    inc: ['row_version'],
+    where: { id: requestId, state: 'erasing', phase: 'receipt' },
+    require: 'one',
+  });
+  audit(g, ctx, orgId, requestId, 'done', detail);
+  const [result] = await g.commitAfter(receipt);
+  return (result?.meta.changes ?? 0) === 1;
+}
