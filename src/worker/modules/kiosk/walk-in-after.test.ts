@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { setLimit } from '../../../../test/helpers/index.ts';
 import { all, run } from '../../platform/db.ts';
+import { ConflictError } from '../../platform/errors.ts';
 import { walkInSeams } from './walk-in.ts';
 import { setupWalkIn } from './walk-in-test-fixtures.ts';
 
@@ -50,6 +52,33 @@ describe.each([
     expect(await state()).toEqual(before);
     expect((await post(fx.body())).status).toBe(200);
     expect(await spent()).toBe(2);
+  });
+});
+
+describe('a throw out of createPassIdempotent after the pass committed', () => {
+  it('is settled: see_desk, the slot stays spent, the check-in is written and a replay writes nothing', async () => {
+    const paired = await fx.pair([], {}, { handoff: 'email' });
+    const db = fx.kit.env.DB;
+    const prepare = db.prepare.bind(db);
+    // The mail enqueue refuses after the batch: a cancelled intent is a 409 DELIVERY_STALE for the caller.
+    const spy = vi.spyOn(db, 'prepare').mockImplementation((sql: string) => {
+      if (/FROM pass_issuance_deliveries WHERE pass_id/.test(sql))
+        throw new ConflictError('stale', 'DELIVERY_STALE');
+      return prepare(sql);
+    });
+    const b = fx.body({ acceptances: [] });
+    const res = await post(b, paired);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(SEE_DESK);
+    spy.mockRestore();
+    const [passes, , , scans] = [...(await state()), await fx.count('scans')];
+    expect(passes).toBe(1);
+    expect(scans).toBeGreaterThan(0);
+    expect(await spent()).toBe(1);
+    const before = await state();
+    expect(await (await post(b, paired)).json()).toEqual(SEE_DESK);
+    expect(await state()).toEqual(before);
+    expect(await spent()).toBe(1);
   });
 });
 
@@ -121,9 +150,13 @@ describe('what the walk-in must not leak', () => {
       "CREATE TRIGGER fail_after BEFORE INSERT ON scans BEGIN SELECT RAISE(ABORT, 'boom'); END",
     );
     await post(fx.body());
+    await run(fx.kit.env.DB, 'DROP TRIGGER fail_after');
+    await setLimit(fx.kit.env.DB, fx.kit.org.id, 'passes.issuePaused', 1);
+    await post(fx.body());
     const text = JSON.stringify(sinks.flatMap((s) => s.mock.calls));
     expect(text).toContain('kiosk.walk_in.signature_store_failed');
     expect(text).toContain('kiosk.walk_in.post_commit_failed');
+    expect(text).toContain('kiosk.walk_in.refused');
     for (const secret of ['Zelda', 'Quartermain', 'example.com'])
       expect(text).not.toContain(secret);
   });

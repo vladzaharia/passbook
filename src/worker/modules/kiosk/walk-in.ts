@@ -17,6 +17,7 @@ import { kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
 import { orgTemplateIds } from './repo-refs.ts';
 import { acceptanceStmts } from './repo-walk-in.ts';
 import { refundWalkIn, reserveWalkIn } from './walk-in-caps.ts';
+import { committedWalkInPass } from './walk-in-committed.ts';
 import { walkInInput } from './walk-in-pass.ts';
 import { dropSignatures, storeAcceptances } from './walk-in-signatures.ts';
 import { checkWalkIn, type WalkInSettings } from './walk-in-validity.ts';
@@ -105,10 +106,12 @@ async function walkIn(
     throw new AppError('KIOSK_WALK_IN_CAPPED', 429, 'Too many walk-ins. See the desk.');
   const keys: string[] = [];
   const emails = settings.handoff !== 'qr';
-  let checked: Awaited<ReturnType<typeof checkWalkIn>>;
-  let hostName: string | null;
-  let rows: Awaited<ReturnType<typeof storeAcceptances>>;
+  // Assigned before createPassIdempotent runs, the only call a committed pass can throw from.
+  let checked!: Awaited<ReturnType<typeof checkWalkIn>>;
+  let hostName!: string | null;
+  let rows!: Awaited<ReturnType<typeof storeAcceptances>>;
   let pass: { id: string };
+  let thrown = false;
   try {
     checked = await checkWalkIn(ctx, actor, settings, body);
     const release = await effectiveApiRelease(ctx, {
@@ -146,15 +149,28 @@ async function walkIn(
       { serverResolvedRelease: true },
     );
   } catch (error) {
-    // No pass exists: the slot goes back and the key is released so a retry can run.
-    await refundWalkIn(ctx, actor.orgId, scannerId, reserved);
-    await dropSignatures(ctx, actor.orgId, scannerId, keys);
-    // A plan or overage refusal is the desk's to settle, not a retry for the guest.
-    if (error instanceof AppError && error.status === 403 && error.code !== 'KIOSK_ONLY') {
-      ctx.log.warn('kiosk.walk_in.refused', { orgId: actor.orgId, scannerId, code: error.code });
-      return SEE_DESK;
+    const existing = await committedWalkInPass(ctx, actor.orgId, scannerId, body.idempotencyKey);
+    if (existing) {
+      // The pass committed and a later step threw (the mail enqueue, the detail read): settled, not refused.
+      ctx.log.error('kiosk.walk_in.post_create_failed', {
+        orgId: actor.orgId,
+        scannerId,
+        code: 'KIOSK_WALK_IN_POST_CREATE',
+        cause: error instanceof Error ? error.name : 'unknown',
+      });
+      pass = existing;
+      thrown = true;
+    } else {
+      // No pass exists: the slot goes back and the key is released so a retry can run.
+      await refundWalkIn(ctx, actor.orgId, scannerId, reserved);
+      await dropSignatures(ctx, actor.orgId, scannerId, keys);
+      // A plan or overage refusal is the desk's to settle, not a retry for the guest.
+      if (error instanceof AppError && error.status === 403 && error.code !== 'KIOSK_ONLY') {
+        ctx.log.warn('kiosk.walk_in.refused', { orgId: actor.orgId, scannerId, code: error.code });
+        return SEE_DESK;
+      }
+      throw error;
     }
-    throw error;
   }
   // The pass exists (and may be emailed): from here the answer is settled, the slot stays spent.
   try {
@@ -175,7 +191,7 @@ async function walkIn(
         ),
       );
     keys.length = 0;
-    if (!(await actFor(ctx, actor, pass.id, false, 'kiosk_walk_in'))) return SEE_DESK;
+    if (!(await actFor(ctx, actor, pass.id, false, 'kiosk_walk_in')) || thrown) return SEE_DESK;
   } catch (error) {
     ctx.log.error('kiosk.walk_in.post_commit_failed', {
       orgId: actor.orgId,

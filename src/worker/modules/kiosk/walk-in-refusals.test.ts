@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeOrg, setLimit } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { recoverIssuanceDeliveries } from '../delivery/issuance-intent.ts';
+import { handleEmailSend } from '../delivery/jobs.ts';
 import { insertHost } from './repo-hosts.ts';
 import { setupWalkIn } from './walk-in-test-fixtures.ts';
 
@@ -101,9 +104,21 @@ describe('issuing refused', () => {
 describe('Test mode', () => {
   it('works without the entitlement', async () => {
     await setLimit(fx.kit.env.DB, fx.kit.org.id, 'scanning.kioskWalkIn', 0);
-    const test = await fx.pair([], { mode: 'test' });
+    const test = await fx.pair([], { mode: 'test' }, { handoff: 'email' });
     const res = await post(fx.body({ acceptances: [] }), test);
     expect(res.status, await res.clone().text()).toBe(200);
     expect((await res.json()) as { screen: string }).toMatchObject({ screen: 'welcome' });
+    const ctx = jobCtxOf(fx.kit);
+    await recoverIssuanceDeliveries(ctx);
+    const queued = await all<{ id: string }>(
+      fx.kit.env.DB,
+      "SELECT id FROM outbox WHERE kind = 'email'",
+    );
+    for (const q of queued) await handleEmailSend({ kind: 'email.send', outboxId: q.id }, ctx);
+    const captured = await all<{ recipient: string }>(
+      fx.kit.env.DB,
+      'SELECT recipient FROM captured_emails',
+    );
+    expect(captured.map((c) => c.recipient)).toEqual(['zelda.q@example.com']);
   });
 });
