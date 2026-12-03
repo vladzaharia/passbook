@@ -215,7 +215,9 @@ describe('data-page code ground', () => {
 
   it('the ruled field is a motif slot behind the content', () => {
     for (const f of facesOf(DATA_PAGE)) {
-      const field = (f.frame.slots ?? []).find((s) => s.id === 'field');
+      const field = (f.frame.slots ?? []).find(
+        (s) => s.id.startsWith('rule-') && s.type === 'motif',
+      );
       expect(field, `${f.size}/${f.face}: no field`).toBeDefined();
     }
   });
