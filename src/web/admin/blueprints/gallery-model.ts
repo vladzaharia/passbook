@@ -62,7 +62,10 @@ export function entriesOf(items: readonly Summary[]): Entry[] {
   const families = new Map<string, Entry>();
   return sorted.flatMap((b): Entry[] => {
     const family = b.family;
-    if (!family) return [{ id: b.id, title: b.name, group: groupOf(b), variants: [{ label: b.name, blueprint: b }] }];
+    if (!family)
+      return [
+        { id: b.id, title: b.name, group: groupOf(b), variants: [{ label: b.name, blueprint: b }] },
+      ];
     const label = b.variant ?? b.name;
     const known = families.get(family.id);
     if (known) {

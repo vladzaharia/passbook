@@ -14,7 +14,8 @@ const members = readdirSync(ROOT)
   .filter((m) => m.family);
 
 describe('blueprint families', () => {
-  const byFamily = Map.groupBy(members, (m) => m.family?.id);
+  const byFamily = new Map<string | undefined, typeof members>();
+  for (const m of members) byFamily.set(m.family?.id, [...(byFamily.get(m.family?.id) ?? []), m]);
 
   it('names the three families', () => {
     expect([...byFamily.keys()].sort()).toEqual(['access', 'events', 'travel']);

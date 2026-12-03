@@ -32,9 +32,23 @@ const bp = (slug: string, name: string, over: Record<string, unknown> = {}) =>
     passCount: 0,
     ...over,
   });
+const fam = (id: string, label: string, variant: string) => ({
+  family: { id, label },
+  variant,
+});
+const staff = (over: Record<string, unknown> = {}) =>
+  bp('staff-badge', 'Staff badge', {
+    group: 'get-in',
+    ...fam('access', 'Access', 'Staff'),
+    ...over,
+  });
 const CATALOG = [
   bp('event-ticket', 'Event ticket', { group: 'get-in', aliases: ['concert'] }),
-  bp('access-card', 'Access card', { group: 'get-in', aliases: ['gym'] }),
+  bp('access-card', 'Access card', {
+    group: 'get-in',
+    aliases: ['gym'],
+    ...fam('access', 'Access', 'Member'),
+  }),
   bp('stamp-card', 'Stamp card', { group: 'save-spend', aliases: ['punch card'] }),
   bp('store-card', 'Balance card', { group: 'save-spend', aliases: ['gift'] }),
   bp('generic', 'Membership card', { group: 'membership-id', aliases: ['library'] }),
@@ -127,35 +141,34 @@ describe('gallery groups and search', () => {
     expect(await screen.findByText('No blueprints match')).toBeInTheDocument();
   });
 
-  it('puts the Staff badge behind the Access card once it exists', async () => {
+  it('puts the Staff badge behind the Access tile', async () => {
     const user = userEvent.setup();
     await renderApp('/admin/blueprints', {
       session: 'admin',
       ...access,
-      handlers: catalog([
-        ...CATALOG,
-        bp('staff-badge', 'Staff badge', { group: 'get-in', aliases: ['employee'] }),
-      ]),
+      handlers: catalog([...CATALOG, staff({ aliases: ['employee'] })]),
     });
-    expect(await screen.findByRole('link', { name: 'Access card' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Staff badge' })).toBeNull();
-    const choice = screen.getByRole('radiogroup', { name: 'Access card for' });
+    expect(await screen.findByRole('link', { name: 'Access, Access card' })).toHaveTextContent(
+      'Access',
+    );
+    expect(screen.queryByRole('link', { name: /Staff badge/ })).toBeNull();
+    const choice = screen.getByRole('radiogroup', { name: 'Access variant' });
     await user.click(within(choice).getByRole('radio', { name: 'Staff' }));
-    expect(screen.getByRole('link', { name: 'Staff badge' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Access, Staff badge' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Use Staff badge' })).toBeInTheDocument();
     // The alias of either one finds the tile.
     await user.type(screen.getByRole('searchbox', { name: 'Search blueprints' }), 'employee');
-    expect(screen.getByRole('link', { name: 'Staff badge' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Access, Staff badge' })).toBeInTheDocument();
   });
 
-  it('keeps the Member / Staff choice above the tile cover and Use carries the choice', async () => {
+  it('keeps the variant choice above the tile cover and Use carries the choice', async () => {
     const user = userEvent.setup();
     await renderApp('/admin/blueprints', {
       session: 'admin',
       ...access,
-      handlers: catalog([...CATALOG, bp('staff-badge', 'Staff badge', { group: 'get-in' })]),
+      handlers: catalog([...CATALOG, staff()]),
     });
-    const choice = await screen.findByRole('radiogroup', { name: 'Access card for' });
+    const choice = await screen.findByRole('radiogroup', { name: 'Access variant' });
     // jsdom has no layout: the stage must sit above the link's ::after cover and pass clicks through.
     const stage = choice.closest('.bp-stage');
     expect(stage).toHaveClass('z-10', 'pointer-events-none');
@@ -172,14 +185,72 @@ describe('gallery groups and search', () => {
     expect(screen.queryByRole('button', { name: 'Use Access card' })).toBeNull();
   });
 
-  it('shows the Access card alone while there is no Staff badge', async () => {
+  it('shows a blueprint without a family alone', async () => {
     await renderApp('/admin/blueprints', {
       session: 'admin',
       ...access,
-      handlers: catalog(CATALOG),
+      handlers: catalog(CATALOG.filter((b) => b.id !== 'baked:starter-access-card')),
     });
-    await screen.findByRole('link', { name: 'Access card' });
-    expect(screen.queryByRole('radiogroup', { name: 'Access card for' })).toBeNull();
+    await screen.findByRole('link', { name: 'Event ticket' });
+    expect(screen.queryByRole('radiogroup', { name: / variant/ })).toBeNull();
+  });
+
+  it('switches two, three and six variants: segments up to four, a select beyond', async () => {
+    const user = userEvent.setup();
+    const travel = [
+      bp('boarding-pass', 'Boarding pass', {
+        group: 'get-in',
+        ...fam('travel', 'Travel', 'Flight'),
+      }),
+      bp('transit-ticket', 'Transit ticket', {
+        group: 'get-in',
+        ...fam('travel', 'Travel', 'Transit'),
+      }),
+    ];
+    const events = [
+      bp('event-ticket', 'Event ticket', { group: 'get-in', ...fam('events', 'Events', 'Event') }),
+      bp('multi-day-pass', 'Multi-day pass', {
+        group: 'get-in',
+        ...fam('events', 'Events', 'Multi-day'),
+      }),
+      bp('timed-ticket', 'Timed ticket', { group: 'get-in', ...fam('events', 'Events', 'Timed') }),
+    ];
+    const six = [
+      ['access-card', 'Access card', 'Member'],
+      ['staff-badge', 'Staff badge', 'Staff'],
+      ['monthly-pass', 'Monthly pass', 'Monthly'],
+      ['day-pass', 'Day pass', 'Day'],
+      ['guest-pass', 'Guest pass', 'Guest'],
+      ['visitor-pass', 'Visitor pass', 'Visitor'],
+    ].map(([s, n, v]) =>
+      bp(s as string, n as string, { group: 'get-in', ...fam('access', 'Access', v as string) }),
+    );
+    await renderApp('/admin/blueprints', {
+      session: 'admin',
+      ...access,
+      handlers: catalog([...travel, ...events, ...six]),
+    });
+    await screen.findByRole('list', { name: 'Get people in' });
+    expect(
+      screen.getAllByRole('listitem').filter((li) => li.classList.contains('bp-tile')),
+    ).toHaveLength(3);
+
+    const flights = screen.getByRole('radiogroup', { name: 'Travel variant' });
+    expect(within(flights).getAllByRole('radio')).toHaveLength(2);
+    await user.click(within(flights).getByRole('radio', { name: 'Transit' }));
+    expect(screen.getByRole('button', { name: 'Use Transit ticket' })).toBeInTheDocument();
+
+    const timed = screen.getByRole('radiogroup', { name: 'Events variant' });
+    expect(within(timed).getAllByRole('radio')).toHaveLength(3);
+    await user.click(within(timed).getByRole('radio', { name: 'Timed' }));
+    expect(screen.getByRole('button', { name: 'Use Timed ticket' })).toBeInTheDocument();
+
+    expect(screen.queryByRole('radiogroup', { name: 'Access variant' })).toBeNull();
+    await user.click(screen.getByRole('combobox', { name: /Access variant/ }));
+    expect(screen.getAllByRole('option')).toHaveLength(6);
+    await user.click(screen.getByRole('option', { name: 'Visitor' }));
+    expect(screen.getByRole('button', { name: 'Use Visitor pass' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Access, Visitor pass' })).toBeInTheDocument();
   });
 });
 
@@ -414,7 +485,7 @@ describe.each(COMBOS)('axe at %i, %s theme', (width, theme) => {
     const { container } = await renderApp('/admin/blueprints', {
       session: 'admin',
       ...access,
-      handlers: catalog([...CATALOG, bp('staff-badge', 'Staff badge', { group: 'get-in' })]),
+      handlers: catalog([...CATALOG, staff()]),
     });
     await screen.findByRole('list', { name: 'Get people in' });
     expect((await axe(container)).violations).toEqual([]);

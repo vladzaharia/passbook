@@ -276,11 +276,8 @@ export interface TemplateManifest {
     status?: Expr;
     search?: string[];
     icon?: string;
-    /** A blueprint's gallery group. Additive and optional, so the schema version stays 1. */
     group?: BlueprintGroup;
-    /** Words the gallery search also matches ("gift", "punch card"). */
     aliases?: string[];
-    /** A blueprint family: members share one gallery tile; `variant` is this member's label on it. */
     family?: { id: string; label: string };
     variant?: string;
   };
