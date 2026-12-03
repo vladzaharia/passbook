@@ -1,6 +1,7 @@
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
+import type { AuditEntry } from '../audit/types.ts';
 import {
   advanceImageWrite,
   assertImageWriteCurrent,
@@ -30,6 +31,23 @@ async function cleanAfterFailure(
     await clean(ctx, row, candidateId);
   } catch (error) {
     ctx.log.warn('pass.image_cleanup_failed', { code: 'PASS_IMAGE_CLEANUP_FAILED', error });
+  }
+}
+
+/** The photo audit commits with the write, so a restore after a failed publish says the change was undone. */
+async function auditRestore(ctx: ServiceContext, audit: AuditEntry) {
+  try {
+    await recordAudit(ctx, {
+      ...audit,
+      action: 'pass.photo.restore',
+      detail: { reason: 'publish_failed' },
+    });
+  } catch (error) {
+    ctx.log.error('pass.photo_restore_audit_failed', {
+      passId: audit.targetId,
+      code: 'MEMBER_PHOTO_RESTORE_AUDIT_FAILED',
+      error,
+    });
   }
 }
 
@@ -101,7 +119,10 @@ export async function saveMemberPhoto(
             now: ctx.clock.now(),
           },
         );
-        if (restored.saved) await cleanAfterFailure(ctx, next, restored.candidateId);
+        if (restored.saved) {
+          await cleanAfterFailure(ctx, next, restored.candidateId);
+          if (granted) await auditRestore(ctx, audit);
+        }
       } catch (restoreError) {
         ctx.log.error('pass.photo_restore_failed', {
           passId: pass.id,
@@ -181,8 +202,10 @@ export async function saveMemberPhoto(
           ...(staged.candidateId === null ? {} : { candidateId: staged.candidateId }),
         },
       );
-      if (restored.saved) await cleanAfterFailure(ctx, next, restored.candidateId);
-      else
+      if (restored.saved) {
+        await cleanAfterFailure(ctx, next, restored.candidateId);
+        if (granted) await auditRestore(ctx, audit);
+      } else
         ctx.log.error('pass.photo_restore_failed', {
           passId: pass.id,
           code: 'MEMBER_PHOTO_RESTORE_FAILED',

@@ -82,7 +82,14 @@ export async function rememberPlan(
       await writeMappings(ctx, a, templateId, { saved: m.saved, last: rest }, raw);
       return;
     } catch (error) {
-      if (!(error instanceof ConflictError) || attempt > 0) throw error;
+      if (!(error instanceof ConflictError)) throw error;
+      if (attempt > 0) {
+        ctx.log.warn('pass_import.plan_not_remembered', {
+          orgId: a.orgId,
+          code: 'IMPORT_MAPPINGS_CHANGED',
+        });
+        return;
+      }
     }
   }
 }

@@ -1349,6 +1349,12 @@
     "fix": "Check the import again with POST /api/v1/pass-imports/{id}/check, then commit.",
     "retryable": false
   },
+  "IMPORT_MAPPINGS_CHANGED": {
+    "title": "Saved mappings changed",
+    "when": "Another request changed the template's saved import mappings between your read and your save.",
+    "fix": "Read the mappings again with GET /api/v1/pass-imports/mappings and repeat the save.",
+    "retryable": true
+  },
   "IMPORT_MAPPINGS_FULL": {
     "title": "Too many saved mappings",
     "when": "The template already has 20 saved import mappings and the request names a new one.",
