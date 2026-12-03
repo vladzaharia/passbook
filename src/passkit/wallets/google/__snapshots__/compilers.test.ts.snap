@@ -2732,12 +2732,6 @@ exports[`Google compilers over every starter and baked template > starter-creden
       "support": "text",
     },
     {
-      "capability": "field.primary",
-      "message": "Carried as a text module.",
-      "path": "primaryFields.holder-poster",
-      "support": "text",
-    },
-    {
       "capability": "field.secondary",
       "message": "Carried as a text module.",
       "path": "secondaryFields.until",
@@ -2766,6 +2760,12 @@ exports[`Google compilers over every starter and baked template > starter-creden
       "message": "Written out in English: Google has no date style.",
       "path": "auxiliaryFields.issued",
       "support": "difference",
+    },
+    {
+      "capability": "field.additionalInfo",
+      "message": "Carried as a text module.",
+      "path": "additionalInfoFields.holder-poster",
+      "support": "text",
     },
     {
       "capability": "field.additionalInfo",
@@ -2894,11 +2894,6 @@ exports[`Google compilers over every starter and baked template > starter-creden
         "id": "primaryFields.credential-poster",
       },
       {
-        "body": "Ana Rivera",
-        "header": "Holder",
-        "id": "primaryFields.holder-poster",
-      },
-      {
         "body": "Mar 15, 2028",
         "header": "Valid until",
         "id": "secondaryFields.until",
@@ -2912,6 +2907,11 @@ exports[`Google compilers over every starter and baked template > starter-creden
         "body": "Mar 15, 2026",
         "header": "Issued",
         "id": "auxiliaryFields.issued",
+      },
+      {
+        "body": "Ana Rivera",
+        "header": "Holder",
+        "id": "additionalInfoFields.holder-poster",
       },
       {
         "body": "77310",
@@ -2984,12 +2984,6 @@ exports[`Google compilers over every starter and baked template > starter-creden
       "support": "text",
     },
     {
-      "capability": "field.primary",
-      "message": "Carried as a text module.",
-      "path": "primaryFields.holder-poster",
-      "support": "text",
-    },
-    {
       "capability": "field.secondary",
       "message": "Carried as a text module.",
       "path": "secondaryFields.until",
@@ -3018,6 +3012,12 @@ exports[`Google compilers over every starter and baked template > starter-creden
       "message": "Written out in English: Google has no date style.",
       "path": "auxiliaryFields.issued",
       "support": "difference",
+    },
+    {
+      "capability": "field.additionalInfo",
+      "message": "Carried as a text module.",
+      "path": "additionalInfoFields.holder-poster",
+      "support": "text",
     },
     {
       "capability": "field.additionalInfo",
@@ -3135,11 +3135,6 @@ exports[`Google compilers over every starter and baked template > starter-creden
         "id": "primaryFields.credential-poster",
       },
       {
-        "body": "Ana Rivera",
-        "header": "Holder",
-        "id": "primaryFields.holder-poster",
-      },
-      {
         "body": "Mar 15, 2028",
         "header": "Valid until",
         "id": "secondaryFields.until",
@@ -3153,6 +3148,11 @@ exports[`Google compilers over every starter and baked template > starter-creden
         "body": "Mar 15, 2026",
         "header": "Issued",
         "id": "auxiliaryFields.issued",
+      },
+      {
+        "body": "Ana Rivera",
+        "header": "Holder",
+        "id": "additionalInfoFields.holder-poster",
       },
       {
         "body": "77310",
@@ -8436,7 +8436,7 @@ exports[`Google compilers over every starter and baked template > starter-staff-
         "uri": "https://img.example/w/i/wallets-google-hero-png",
       },
     },
-    "hexBackgroundColor": "#e2e8ee",
+    "hexBackgroundColor": "#182028",
     "logo": {
       "contentDescription": {
         "defaultValue": {
@@ -8623,7 +8623,7 @@ exports[`Google compilers over every starter and baked template > starter-staff-
         "uri": "https://img.example/w/i/artwork-3x-png",
       },
     },
-    "hexBackgroundColor": "#e2e8ee",
+    "hexBackgroundColor": "#182028",
     "state": "ACTIVE",
     "subheader": {
       "defaultValue": {
@@ -10692,7 +10692,7 @@ exports[`Google compilers over every starter and baked template > starter-visito
         "uri": "https://img.example/w/i/wallets-google-hero-png",
       },
     },
-    "hexBackgroundColor": "#facc15",
+    "hexBackgroundColor": "#2a1c06",
     "logo": {
       "contentDescription": {
         "defaultValue": {
@@ -10944,7 +10944,7 @@ exports[`Google compilers over every starter and baked template > starter-visito
         "uri": "https://img.example/w/i/artwork-3x-png",
       },
     },
-    "hexBackgroundColor": "#facc15",
+    "hexBackgroundColor": "#2a1c06",
     "state": "ACTIVE",
     "subheader": {
       "defaultValue": {
