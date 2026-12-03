@@ -79,27 +79,32 @@ export const openHandoff = async (db: D1Database, id: string, now: number): Prom
   )) !== null;
 
 /** Handoffs of this kiosk opened after `since`, oldest first. */
-export const openedSince = (db: D1Database, scannerId: string, since: number, limit: number) =>
+/** A position in the merged event order: time, then id. An empty id means "everything at this time". */
+export interface Position {
+  at: number;
+  id: string;
+}
+
+export const openedSince = (db: D1Database, scannerId: string, since: Position, limit: number) =>
   all<{ id: string; at: number }>(
     db,
     `SELECT id, opened_at AS at FROM scan_kiosk_handoffs
-     WHERE scanner_id = ? AND opened_at > ? ORDER BY opened_at, id LIMIT ?`,
-    [scannerId, since, limit],
+     WHERE scanner_id = ? AND (opened_at > ? OR (opened_at = ? AND id > ?)) ORDER BY opened_at, id LIMIT ?`,
+    [scannerId, since.at, since.at, since.id, limit],
   );
 
 /** The kiosk's own help requests that changed after `since`: raised, claimed, decided or used. */
 export const helpChangedSince = (
   db: D1Database,
   scanner: { id: string; orgId: string; mode: Mode },
-  since: number,
+  since: Position,
   limit: number,
 ) =>
   all<{ id: string; at: number }>(
     db,
-    `SELECT id, MAX(raised_at, COALESCE(claimed_at, 0), COALESCE(decided_at, 0), COALESCE(used_at, 0)) AS at
-     FROM scan_help_requests
-     WHERE requester_scanner_id = ? AND org_id = ? AND mode = ?
-       AND MAX(raised_at, COALESCE(claimed_at, 0), COALESCE(decided_at, 0), COALESCE(used_at, 0)) > ?
-     ORDER BY at, id LIMIT ?`,
-    [scanner.id, scanner.orgId, scanner.mode, since, limit],
+    `SELECT id, at FROM (
+       SELECT id, MAX(raised_at, COALESCE(claimed_at, 0), COALESCE(decided_at, 0), COALESCE(used_at, 0)) AS at
+       FROM scan_help_requests WHERE requester_scanner_id = ? AND org_id = ? AND mode = ?
+     ) WHERE at > ? OR (at = ? AND id > ?) ORDER BY at, id LIMIT ?`,
+    [scanner.id, scanner.orgId, scanner.mode, since.at, since.at, since.id, limit],
   );
