@@ -11,22 +11,22 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
+import { refuseCapped } from './approver-cap.ts';
 import { scanActorChecks, scanPrincipal } from './authority-checks.ts';
 import { badgeCommitGrant } from './badge-commit.ts';
 import { checkLevel, pinNeeded } from './badge-level.ts';
 import { resolveBadgeRead } from './badge-resolve.ts';
-import { refuseCapped } from './approver-cap.ts';
 import { verifyOverridePin } from './override-pin.ts';
 import { limitPerDevice, overrideNotAccepted } from './override-start.ts';
+import { approverGrantsSince, getOverride, type OverrideRow } from './repo-override.ts';
 import {
   advanceOverride,
   confirmCheck,
   OVERRIDE_TABLES,
   type OverrideAdvance,
 } from './repo-override-grant.ts';
-import { approverGrantsSince, getOverride, type OverrideRow } from './repo-override.ts';
-import { ROLE_RANK } from './rules.ts';
 import { getStaff } from './repo-staff.ts';
+import { ROLE_RANK } from './rules.ts';
 
 export type OverrideConfirm = z.infer<typeof OverrideConfirmSchema>;
 export type OverrideGrant = z.infer<typeof OverrideGrantSchema>;
@@ -132,7 +132,7 @@ async function confirmRead(
     to: toPin ? 'pin' : 'granted',
     approverStaffId: approver.id,
     approverBadgeId: resolved.badgeId,
-    approverAuthEpoch: approver.authEpoch,
+    approverAuthEpoch: approver.authEpoch ?? 0,
     factor: resolved.factor,
     pinExpiresAt: toPin ? now + BADGE_LIMITS.challengeMs : null,
     pinKind: toPin ? null : 'none',
@@ -170,7 +170,11 @@ async function confirmRead(
   return toPin
     ? {
         kind: 'pin',
-        body: { code: 'BADGE_PIN_REQUIRED', challenge: row.id, expiresAt: advance.pinExpiresAt ?? 0 },
+        body: {
+          code: 'BADGE_PIN_REQUIRED',
+          challenge: row.id,
+          expiresAt: advance.pinExpiresAt ?? 0,
+        },
       }
     : { kind: 'granted', grant: { overrideId: row.id, expiresAt: now + BADGE_LIMITS.grantMs } };
 }
@@ -199,7 +203,11 @@ async function confirmPin(
     (row.pinExpiresAt ?? 0) <= now
   )
     throw challengeInvalid();
-  await verifyOverridePin(ctx, { orgId: actor.orgId, scannerId, staffId: row.approverStaffId }, pin);
+  await verifyOverridePin(
+    ctx,
+    { orgId: actor.orgId, scannerId, staffId: row.approverStaffId },
+    pin,
+  );
   const policyRead = await readBadgePolicy(ctx, actor.orgId);
   const level = checkLevel({ factor: row.factor, pin: 'personal' }, 'approve', policyRead.policy);
   if (!level.ok) throw overrideNotAccepted();

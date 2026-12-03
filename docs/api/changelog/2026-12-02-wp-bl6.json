@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/approvals/override new operation",
+      "class": "additive",
+      "operationId": "scan.postScanApprovalsOverride",
+      "op": "POST /api/v1/scan/approvals/override",
+      "change": "new operation",
+      "note": "A scanner opens an in-person override for an action and gets a summary a Manager reads before badging in."
+    },
+    {
+      "key": "POST /api/v1/scan/approvals/override/{id} new operation",
+      "class": "additive",
+      "operationId": "scan.postScanApprovalsOverrideById",
+      "op": "POST /api/v1/scan/approvals/override/{id}",
+      "change": "new operation",
+      "note": "The Manager presents a badge, then a PIN if the level needs one, and the scanner gets a single-use grant bound to that summary."
+    }
+  ]
+}

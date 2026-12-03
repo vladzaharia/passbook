@@ -876,6 +876,15 @@
       ]
     },
     {
+      "code": "BADGE_CHALLENGE_INVALID",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_LIMIT",
       "statuses": [
         409
@@ -888,6 +897,15 @@
       "code": "BADGE_LINK_LOST",
       "statuses": [
         409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_NOT_ACCEPTED",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"
@@ -5209,6 +5227,24 @@
       ]
     },
     {
+      "code": "OVERRIDE_FACTOR",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "OVERRIDE_LIMIT",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "OVER_NEW_LIMIT",
       "statuses": [
         409
@@ -5547,6 +5583,15 @@
       "code": "PIN_INVALID",
       "statuses": [
         400
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PIN_LOCKED",
+      "statuses": [
+        429
       ],
       "modules": [
         "scan"

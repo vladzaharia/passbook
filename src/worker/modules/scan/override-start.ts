@@ -5,13 +5,13 @@ import {
   type OverrideStartSchema,
   type OverrideSummarySchema,
 } from '../../../shared/contracts/scan-badges.ts';
-import { ForbiddenError, RateLimitedError } from '../../platform/errors.ts';
 import { bump } from '../../platform/counters.ts';
+import { ForbiddenError, RateLimitedError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
-import { type HelpFacts, deriveHelpFacts } from './help-raise-facts.ts';
+import { deriveHelpFacts, type HelpFacts } from './help-raise-facts.ts';
 import { holderNameOf, insertOverride } from './repo-override.ts';
 
 export type OverrideSummary = z.infer<typeof OverrideSummarySchema>;
@@ -39,8 +39,7 @@ export async function limitPerDevice(
   const window = BADGE_LIMITS.readsWindowMs;
   const start = now - (now % window);
   const used = await bump(ctx.env.DB, `${kind}:${scannerId}`, start);
-  if (used > cap)
-    throw new RateLimitedError(Math.max(1, Math.ceil((start + window - now) / 1000)));
+  if (used > cap) throw new RateLimitedError(Math.max(1, Math.ceil((start + window - now) / 1000)));
 }
 
 /** What the Manager is shown, built from the facts the server re-derived and nothing the device named. */

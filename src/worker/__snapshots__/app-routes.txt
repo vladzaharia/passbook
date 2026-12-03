@@ -2214,6 +2214,15 @@ POST /api/v1/scan/help/:id/cancel
 POST /api/v1/scan/help/:id/cancel
 POST /api/v1/scan/help/:id/cancel
 POST /api/v1/scan/help/:id/cancel
+ALL /api/v1/scan/approvals/override
+ALL /api/v1/scan/approvals/override/*
+POST /api/v1/scan/approvals/override
+POST /api/v1/scan/approvals/override
+POST /api/v1/scan/approvals/override
+POST /api/v1/scan/approvals/override/:id
+POST /api/v1/scan/approvals/override/:id
+POST /api/v1/scan/approvals/override/:id
+POST /api/v1/scan/approvals/override/:id
 ALL /api/v1/scan/kiosk/lookup
 ALL /api/v1/scan/kiosk/code
 ALL /api/v1/scan/kiosk/confirm

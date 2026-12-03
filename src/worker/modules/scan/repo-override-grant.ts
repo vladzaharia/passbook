@@ -87,7 +87,12 @@ export interface OverrideSpend {
  * unchanged, and the requester's device still paired. Reason `lineage`: BL6b maps it to
  * `APPROVAL_GRANT_INVALID`.
  */
-export const overrideCheck = (orgId: string, mode: string, s: OverrideSpend, now: number): Check => ({
+export const overrideCheck = (
+  orgId: string,
+  mode: string,
+  s: OverrideSpend,
+  now: number,
+): Check => ({
   reason: 'lineage',
   ok: (b) => `EXISTS (SELECT 1 FROM scan_overrides o
     JOIN scanners d ON d.id = o.scanner_id AND d.org_id = o.org_id

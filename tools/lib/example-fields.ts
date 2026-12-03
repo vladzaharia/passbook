@@ -61,6 +61,9 @@ const RULES: Rule[] = [
   [/^scans?\./, /\.members\[\d+\]\.refusedReason$/, OMIT],
   // A help request carries a request hash and a scan reason only when it answers a refused or locked act (scan/help-raise-facts.ts).
   [/^scan(ners)?\.\w+ScanHelp/, /(^|\.)(requestHash|reasonCode)$/, null],
+  // An override summary names a reason only for a held scan; its challenge is the override's id.
+  [/^scan\.postScanApprovalsOverride$/, /^\.summary\.reason$/, null],
+  [/^scan\.postScanApprovalsOverride$/, /^\.challenge$/, IDS.zone],
   // A check-in moves no value: a scan record's `value` is for value actions (add, take, set).
   [/^scans?\./, /\.items\[\d+\]\.value$/, null],
   [ANY, /\.byReason\[\d+\]\.reason$/, nth(['already_done', 'expired', 'no_balance'])],

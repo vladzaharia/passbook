@@ -566,6 +566,8 @@
   "scan.getScanTagEnrollmentsPending",
   "scan.patchScanPassesByPassIdNotesByNoteId",
   "scan.postScanActions",
+  "scan.postScanApprovalsOverride",
+  "scan.postScanApprovalsOverrideById",
   "scan.postScanBatch",
   "scan.postScanDevice",
   "scan.postScanDeviceDiagnostics",
