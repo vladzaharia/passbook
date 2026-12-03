@@ -246,6 +246,6 @@ export async function linkBadge(
   return {
     ...badgeDto(row),
     tags,
-    ...(setup ? shownOnce(setup) : { setupCode: null, setupExpiresAt: now }),
+    ...(setup ? shownOnce(setup) : { setupCode: null, setupExpiresAt: null }),
   };
 }
