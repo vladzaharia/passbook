@@ -6,13 +6,13 @@ import {
   type BlockRegion,
   MAX_BLOCKS_PER_REGION,
 } from '@/passkit/print/blocks/schema.ts';
-import type { FitEvent } from '@/passkit/print/blocks/types.ts';
 import { type PaperSize, stockOf } from '@/passkit/template/paper-sizes.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { regionView } from '@/shared/designer-ops/apply-paper-blocks.ts';
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
 import { resetRegionConfirm } from '../../../lib/confirms-print.ts';
 import { ConfirmDialog, SegmentedControl } from '../../../ui/index.ts';
+import type { FitNote } from './print-outline-fit.ts';
 import {
   addReason,
   discardedBy,
@@ -43,28 +43,12 @@ export interface OutlineActions {
   remove: (id: string) => void;
 }
 
-export interface FitNote {
-  block: string;
-  text: string;
-  badge?: string;
-  tone: 'warning' | 'danger';
-}
-
 const focusTarget = (key: string) =>
   requestAnimationFrame(() =>
     requestAnimationFrame(() =>
       document.querySelector<HTMLElement>(`[data-target="${CSS.escape(key)}"]`)?.focus(),
     ),
   );
-
-export function fitNotes(events: readonly FitEvent[]): FitNote[] {
-  return events.map((e) => ({
-    block: e.block,
-    text: COPY.fit[e.event],
-    badge: COPY.fitBadge[e.event],
-    tone: 'warning',
-  }));
-}
 
 /** The regions of one face, each with its blocks, add palette, move and reset. */
 export function PrintOutline({
