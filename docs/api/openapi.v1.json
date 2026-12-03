@@ -28558,6 +28558,18 @@
           },
           "badgePinSet": {
             "type": "boolean"
+          },
+          "badgeState": {
+            "type": "string",
+            "enum": [
+              "none",
+              "invited",
+              "claimed",
+              "pin_set",
+              "ready",
+              "code_expired",
+              "review"
+            ]
           }
         },
         "required": [
@@ -62584,7 +62596,8 @@
             "default": false
           },
           "personal": {
-            "type": "boolean"
+            "type": "boolean",
+            "default": false
           },
           "org": {
             "oneOf": [
@@ -121219,6 +121232,99 @@
                     "additionalProperties": false
                   },
                   "maxItems": 50
+                },
+                "onboarding": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "invited",
+                        "claimed",
+                        "pin_set",
+                        "ready",
+                        "code_expired",
+                        "review"
+                      ]
+                    },
+                    "invitedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "inviteCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "claimedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "pinSetAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "wallet": {
+                      "type": "object",
+                      "properties": {
+                        "devices": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "takeovers": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "google": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "devices",
+                        "takeovers",
+                        "google"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "firstSignInAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "setupExpiresAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "review": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "invitedAt",
+                    "inviteCount",
+                    "claimedAt",
+                    "pinSetAt",
+                    "wallet",
+                    "firstSignInAt",
+                    "setupExpiresAt",
+                    "review"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -121357,6 +121463,99 @@
               "additionalProperties": false
             },
             "maxItems": 50
+          },
+          "onboarding": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "invited",
+                  "claimed",
+                  "pin_set",
+                  "ready",
+                  "code_expired",
+                  "review"
+                ]
+              },
+              "invitedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "inviteCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "claimedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "pinSetAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "wallet": {
+                "type": "object",
+                "properties": {
+                  "devices": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "takeovers": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "google": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "devices",
+                  "takeovers",
+                  "google"
+                ],
+                "additionalProperties": false
+              },
+              "firstSignInAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "setupExpiresAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "review": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "state",
+              "invitedAt",
+              "inviteCount",
+              "claimedAt",
+              "pinSetAt",
+              "wallet",
+              "firstSignInAt",
+              "setupExpiresAt",
+              "review"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -121432,6 +121631,17 @@
               "additionalProperties": false
             },
             "maxItems": 50
+          },
+          "holderEmailMasked": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 80,
+            "pattern": "^[^@•]?•••@[^@•]?•••(\\.[A-Za-z0-9-]+)?$"
+          },
+          "holderMismatch": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -135239,6 +135449,9 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "BADGE_CHANGED",
+          "BADGE_NOT_FOUND",
+          "BADGE_TEST_MODE",
           "BUNDLE_EMPTY",
           "BUNDLE_SNAPSHOT_INVALID",
           "BUNDLE_TOO_LARGE",
@@ -135258,10 +135471,14 @@
           "PASS_FILE_MISSING",
           "PASS_NOT_FOUND",
           "PASS_VOIDED",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "PIN_WEAK",
           "PRIMARY_EMAIL",
           "RATE_LIMITED",
           "REMOVAL_NOT_FOUND",
           "SESSION_NOT_FOUND",
+          "SETUP_CODE_INVALID",
           "TAG_LENT",
           "TAG_NOT_FOUND",
           "UNAUTHENTICATED",
@@ -136430,6 +136647,310 @@
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
           "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/me/badges": {
+      "get": {
+        "summary": "My staff badges",
+        "tags": [
+          "me"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "badgeId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "staffId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "orgName": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "door",
+                              "desk",
+                              "manager"
+                            ]
+                          },
+                          "passId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "pinSet": {
+                            "type": "boolean"
+                          },
+                          "active": {
+                            "type": "boolean"
+                          },
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "live",
+                              "test"
+                            ]
+                          },
+                          "onboarding": {
+                            "type": "object",
+                            "properties": {
+                              "next": {
+                                "type": "string",
+                                "enum": [
+                                  "claim",
+                                  "pin",
+                                  "wallet",
+                                  "done"
+                                ]
+                              },
+                              "setupCodeExpiresAt": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ],
+                                "minimum": 0
+                              },
+                              "hasTag": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "next",
+                              "setupCodeExpiresAt",
+                              "hasTag"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "badgeId",
+                          "staffId",
+                          "orgName",
+                          "role",
+                          "passId",
+                          "pinSet",
+                          "active"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 50
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "badgeId": "0193a1b2-7c00-7000-8000-3c9602d64d3b",
+                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                      "orgName": "Northwind Climbing",
+                      "role": "door",
+                      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "pinSet": false,
+                      "active": true,
+                      "mode": "live",
+                      "onboarding": {
+                        "next": "done",
+                        "setupCodeExpiresAt": 1795570500000,
+                        "hasTag": true
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.getMeBadges",
+        "x-sdk": {
+          "resource": "me.badges",
+          "method": "list",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/me/badges/{staffId}/pin": {
+      "put": {
+        "summary": "Set or change my badge PIN",
+        "tags": [
+          "me"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "staffId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "badgeId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "setupCode": {
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      "pin": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                      }
+                    },
+                    "required": [
+                      "badgeId",
+                      "setupCode",
+                      "pin"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "current": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                      },
+                      "pin": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                      }
+                    },
+                    "required": [
+                      "current",
+                      "pin"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "example": {
+                "badgeId": "0193a1b2-7c00-7000-8000-26203c16ecef",
+                "setupCode": "7KCM-4XHF",
+                "pin": "303548"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.putMeBadgesByStaffIdPin",
+        "x-sdk": {
+          "resource": "me.badges",
+          "method": "setPin",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "BADGE_CHANGED",
+          "BADGE_NOT_FOUND",
+          "BADGE_TEST_MODE",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "PIN_WEAK",
+          "RATE_LIMITED",
+          "SETUP_CODE_INVALID",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -223732,6 +224253,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -223739,6 +224261,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -224172,6 +224696,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -224179,6 +224704,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -224615,6 +225142,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -224622,6 +225150,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -224979,6 +225509,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -224986,6 +225517,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -225684,6 +226217,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -225691,6 +226225,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -226055,6 +226591,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -226062,6 +226599,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -236612,6 +237151,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -236619,6 +237159,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -236935,6 +237477,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -236942,6 +237485,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -245837,6 +246382,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -245844,6 +246390,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -246142,6 +246690,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -246149,6 +246698,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -246447,6 +246998,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -246454,6 +247006,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -251000,6 +251554,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -251007,6 +251562,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -251286,6 +251843,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -251293,6 +251851,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -252193,6 +252753,110 @@
                         "additionalProperties": false
                       },
                       "maxItems": 50
+                    },
+                    "onboarding": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "invited",
+                            "claimed",
+                            "pin_set",
+                            "ready",
+                            "code_expired",
+                            "review"
+                          ]
+                        },
+                        "invitedAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "inviteCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "claimedAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "pinSetAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "wallet": {
+                          "type": "object",
+                          "properties": {
+                            "devices": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "takeovers": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "google": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "devices",
+                            "takeovers",
+                            "google"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "firstSignInAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "setupExpiresAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "review": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "invitedAt",
+                        "inviteCount",
+                        "claimedAt",
+                        "pinSetAt",
+                        "wallet",
+                        "firstSignInAt",
+                        "setupExpiresAt",
+                        "review"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "setupCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
+                    },
+                    "setupExpiresAt": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   },
                   "required": [
@@ -252204,7 +252868,9 @@
                     "createdByUserId",
                     "createdAt",
                     "endedAt",
-                    "endCause"
+                    "endCause",
+                    "setupCode",
+                    "setupExpiresAt"
                   ],
                   "additionalProperties": false
                 },
@@ -252228,7 +252894,24 @@
                         "id": "0193a1b2-7c00-7000-8000-c96eb3e3195b"
                       }
                     }
-                  ]
+                  ],
+                  "onboarding": {
+                    "state": "ready",
+                    "invitedAt": 1795570500000,
+                    "inviteCount": 18,
+                    "claimedAt": 1795570500000,
+                    "pinSetAt": 1795570500000,
+                    "wallet": {
+                      "devices": 4,
+                      "takeovers": 6,
+                      "google": false
+                    },
+                    "firstSignInAt": 1795570500000,
+                    "setupExpiresAt": 1795570500000,
+                    "review": false
+                  },
+                  "setupCode": "7KCM-4XHF",
+                  "setupExpiresAt": 1795570500000
                 }
               }
             }
@@ -252258,14 +252941,19 @@
           "conditional": false
         },
         "x-codes": [
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
           "BADGE_TAGS_CHANGED",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -252352,7 +253040,22 @@
                             "id": "0193a1b2-7c00-7000-8000-c173bf9985cf"
                           }
                         }
-                      ]
+                      ],
+                      "onboarding": {
+                        "state": "ready",
+                        "invitedAt": 1795570500000,
+                        "inviteCount": 18,
+                        "claimedAt": 1795570500000,
+                        "pinSetAt": 1795570500000,
+                        "wallet": {
+                          "devices": 4,
+                          "takeovers": 6,
+                          "google": false
+                        },
+                        "firstSignInAt": 1795570500000,
+                        "setupExpiresAt": 1795570500000,
+                        "review": false
+                      }
                     }
                   ]
                 }
@@ -252561,6 +253264,99 @@
                         "additionalProperties": false
                       },
                       "maxItems": 50
+                    },
+                    "onboarding": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "invited",
+                            "claimed",
+                            "pin_set",
+                            "ready",
+                            "code_expired",
+                            "review"
+                          ]
+                        },
+                        "invitedAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "inviteCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "claimedAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "pinSetAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "wallet": {
+                          "type": "object",
+                          "properties": {
+                            "devices": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "takeovers": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "google": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "devices",
+                            "takeovers",
+                            "google"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "firstSignInAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "setupExpiresAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "review": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "invitedAt",
+                        "inviteCount",
+                        "claimedAt",
+                        "pinSetAt",
+                        "wallet",
+                        "firstSignInAt",
+                        "setupExpiresAt",
+                        "review"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -252596,7 +253392,22 @@
                         "id": "0193a1b2-7c00-7000-8000-24b708a794ce"
                       }
                     }
-                  ]
+                  ],
+                  "onboarding": {
+                    "state": "ready",
+                    "invitedAt": 1795570500000,
+                    "inviteCount": 18,
+                    "claimedAt": 1795570500000,
+                    "pinSetAt": 1795570500000,
+                    "wallet": {
+                      "devices": 4,
+                      "takeovers": 6,
+                      "google": false
+                    },
+                    "firstSignInAt": 1795570500000,
+                    "setupExpiresAt": 1795570500000,
+                    "review": false
+                  }
                 }
               }
             }
@@ -252703,7 +253514,22 @@
                         "id": "0193a1b2-7c00-7000-8000-1658e083da9d"
                       }
                     }
-                  ]
+                  ],
+                  "onboarding": {
+                    "state": "ready",
+                    "invitedAt": 1795570500000,
+                    "inviteCount": 18,
+                    "claimedAt": 1795570500000,
+                    "pinSetAt": 1795570500000,
+                    "wallet": {
+                      "devices": 4,
+                      "takeovers": 6,
+                      "google": false
+                    },
+                    "firstSignInAt": 1795570500000,
+                    "setupExpiresAt": 1795570500000,
+                    "review": false
+                  }
                 }
               }
             }
@@ -252781,6 +253607,27 @@
             "x-platform-only": true
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "badgeId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "badgeId": "0193a1b2-7c00-7000-8000-943f3783f68e"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Success",
@@ -252794,6 +253641,27 @@
                       "enum": [
                         false
                       ]
+                    },
+                    "setup": {
+                      "type": "object",
+                      "properties": {
+                        "setupCode": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
+                        },
+                        "setupExpiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "setupCode",
+                        "setupExpiresAt"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -252802,7 +253670,11 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "badgePinSet": false
+                  "badgePinSet": false,
+                  "setup": {
+                    "setupCode": "7KCM-4XHF",
+                    "setupExpiresAt": 1795570500000
+                  }
                 }
               }
             }
@@ -252832,8 +253704,135 @@
           "conditional": false
         },
         "x-codes": [
+          "BADGE_NOT_FOUND",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_NOT_FOUND",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/{id}/badges/{badgeId}/setup-code": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Issue a new setup code for a badge; the old code stops working",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "badgeId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "setupCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
+                    },
+                    "setupExpiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "setupCode",
+                    "setupExpiresAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "setupCode": "7KCM-4XHF",
+                  "setupExpiresAt": 1795570500000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode",
+        "x-sdk": {
+          "resource": "scanStaff.badges",
+          "method": "newSetupCode",
+          "sdk": false,
+          "reason": "A setup code is a sign-in credential: an org admin with a recent sign-in issues it, never a key."
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "BADGE_NOT_FOUND",
+          "BADGE_PIN_ALREADY_SET",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -252927,7 +253926,9 @@
                         "id": "0193a1b2-7c00-7000-8000-aeb9bf7df3c2"
                       }
                     }
-                  ]
+                  ],
+                  "holderEmailMasked": "s•••@e•••.com",
+                  "holderMismatch": false
                 }
               }
             }
@@ -253970,6 +254971,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -253977,6 +254979,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -254256,6 +255260,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -254263,6 +255268,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",

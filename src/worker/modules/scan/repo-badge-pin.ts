@@ -1,4 +1,5 @@
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
+import type { GrantCond } from '../../platform/authority-cond.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { first } from '../../platform/db.ts';
 
@@ -45,6 +46,7 @@ export const addBadgePinSet = (
     macVersion: number;
     now: number;
     previousSetAt: number | null;
+    when?: GrantCond[];
   },
 ): GrantedStatement => {
   if (!Number.isInteger(input.macVersion)) throw new TypeError('Badge PIN needs a macVersion.');
@@ -57,6 +59,7 @@ export const addBadgePinSet = (
     },
     where: { id: input.staffId },
     require: 'one',
+    ...(input.when ? { when: input.when, returning: ['id'] } : {}),
   });
 };
 
