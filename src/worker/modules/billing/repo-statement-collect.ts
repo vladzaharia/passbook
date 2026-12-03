@@ -1,16 +1,16 @@
 import { COLLECTION_STEPS } from '../../../shared/billing/statement-machine.ts';
 import type { Actor } from '../../platform/actor.ts';
 import { grant } from '../../platform/authority.ts';
-import { exists, notExists } from '../../platform/authority-cond.ts';
+import { exists, type GrantCond, notExists } from '../../platform/authority-cond.ts';
 import { inList, lt } from '../../platform/authority-expr.ts';
+import type { Grant } from '../../platform/authority-grant.ts';
 import { BILLING_STATEMENT_COLLECT_PURPOSE } from '../../platform/authority-restricted/billing-collection.ts';
 import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import { customerRef } from './repo-outbox-load.ts';
-import { type Collect, writeEffect } from './repo-statement-collect-rows.ts';
-import type { Scalar } from './repo-statement-lines.ts';
+import { type Collect, insertAction, writeEffect } from './repo-statement-collect-rows.ts';
 import { factKey } from './statement-facts.ts';
 
 /** What the collection step reads of the provider side: the remote ids and where the invoice mirror stands. */
@@ -49,6 +49,16 @@ export interface PaymentRow {
 }
 
 /** The statement's payment, with what is already refunded against it. */
+/** The statement a payment (not a refund or failure) belongs to. */
+export const paymentStatementId = async (db: D1Database, orgId: string, paymentId: string) =>
+  (
+    await first<{ statement_id: string }>(
+      db,
+      "SELECT statement_id FROM billing_payments WHERE id = ? AND org_id = ? AND kind = 'payment'",
+      [paymentId, orgId],
+    )
+  )?.statement_id ?? null;
+
 export const paymentOf = (db: D1Database, orgId: string, sid: string, paymentId: string) =>
   first<PaymentRow>(
     db,
@@ -82,26 +92,83 @@ const factOf = (c: Collect): string => {
   }
 };
 
-const ACTION_COLUMNS = [
-  'org_id',
-  'id',
-  'statement_id',
-  'action',
-  'fact_key',
-  'from_status',
-  'to_status',
-  'from_revision',
-  'to_revision',
-  'total_minor',
-  'amount_minor',
-  'reason',
-  'note',
-  'source',
-  'actor_kind',
-  'actor_id',
-  'inbound_event_id',
-  'created_at',
-];
+/**
+ * The statement-side rows of one collection fact, for the admin batch and the webhook apply alike: the action row
+ * (once per fact key), the effect row, and the statement step. Returns the gate every later write of the batch uses.
+ * `hold` is the caller's own guard (the apply job's lease). Only an admin batch makes a lost step an error.
+ */
+export function writeCollect(
+  g: Grant,
+  ctx: Pick<ServiceContext, 'ids'>,
+  c: Collect,
+  fact: string,
+  by: Actor | 'webhook' | 'poll',
+  hold: GrantCond[],
+): GrantCond {
+  const step = COLLECTION_STEPS[c.event.type];
+  const next = c.revision + (step.bumps ? 1 : 0);
+  const e = c.effect;
+  const at = {
+    org_id: c.orgId,
+    id: c.sid,
+    status: inList([...step.from]),
+    revision: c.revision,
+  };
+  insertAction(
+    g,
+    ctx,
+    {
+      orgId: c.orgId,
+      sid: c.sid,
+      action: step.action,
+      fact,
+      from: c.status,
+      to: step.to,
+      revision: c.revision,
+      toRevision: next,
+      totalMinor: c.totalMinor,
+      amountMinor:
+        e.kind === 'payment' || e.kind === 'refund'
+          ? e.amountMinor
+          : e.kind === 'failure' || e.kind === 'write_off'
+            ? c.totalMinor
+            : null,
+      reason:
+        e.kind === 'failure' || e.kind === 'write_off' || e.kind === 'refund' ? e.reason : null,
+      note: e.kind === 'write_off' || e.kind === 'refund' ? (e.note ?? null) : null,
+      by,
+      eventId: c.eventId,
+      now: c.now,
+    },
+    [
+      exists('billing_statements', at),
+      notExists('billing_statement_actions', {
+        org_id: c.orgId,
+        statement_id: c.sid,
+        fact_key: fact,
+      }),
+      ...hold,
+    ],
+  );
+  const gate = exists('billing_statement_actions', {
+    org_id: c.orgId,
+    statement_id: c.sid,
+    inbound_event_id: c.eventId,
+  });
+  writeEffect(g, ctx, c, [gate]);
+  if (step.bumps || step.to !== c.status) {
+    const set: Record<string, string | number> = { status: step.to };
+    if (step.to === 'paid' || step.to === 'uncollectible') set.settled_at = c.now;
+    g.update('billing_statements', {
+      set,
+      ...(step.bumps ? { inc: ['revision'] } : {}),
+      where: at,
+      ...(typeof by === 'string' ? {} : { require: 'one' as const }),
+      when: [gate],
+    });
+  }
+  return gate;
+}
 
 /**
  * An admin's collection fact, applied in the request's own batch: the action row, the effect rows, the statement
@@ -117,7 +184,6 @@ export async function commitCollect(
 ): Promise<number> {
   const step = COLLECTION_STEPS[c.event.type];
   const next = c.revision + (step.bumps ? 1 : 0);
-  const to = step.to;
   const g = grant(ctx, {
     purpose: BILLING_STATEMENT_COLLECT_PURPOSE,
     principal: admin.principal,
@@ -138,51 +204,7 @@ export async function commitCollect(
       fact_key: fact,
     }),
   ]);
-  const e = c.effect;
-  const amount = e.kind === 'payment' || e.kind === 'refund' ? e.amountMinor : null;
-  const reason =
-    e.kind === 'failure' || e.kind === 'write_off' || e.kind === 'refund' ? e.reason : null;
-  const note = e.kind === 'write_off' || e.kind === 'refund' ? (e.note ?? null) : null;
-  const vals: Scalar[] = [
-    c.orgId,
-    ctx.ids.id(),
-    c.sid,
-    step.action,
-    fact,
-    c.status,
-    to,
-    c.revision,
-    next,
-    c.totalMinor,
-    amount ?? (e.kind === 'failure' || e.kind === 'write_off' ? c.totalMinor : null),
-    reason,
-    note,
-    'admin',
-    admin.actorType,
-    admin.actorId,
-    c.eventId,
-    c.now,
-  ];
-  g.insertSelect('billing_statement_actions', ACTION_COLUMNS, vals, {});
-  const gate: [ReturnType<typeof exists>] = [
-    exists('billing_statement_actions', {
-      org_id: c.orgId,
-      statement_id: c.sid,
-      inbound_event_id: c.eventId,
-    }),
-  ];
-  writeEffect(g, ctx, c, gate);
-  if (step.bumps || to !== c.status) {
-    const set: Record<string, string | number> = { status: to };
-    if (to === 'paid' || to === 'uncollectible') set.settled_at = c.now;
-    g.update('billing_statements', {
-      set,
-      ...(step.bumps ? { inc: ['revision'] } : {}),
-      where: { org_id: c.orgId, id: c.sid, status: inList([...step.from]), revision: c.revision },
-      require: 'one',
-      when: gate,
-    });
-  }
+  const gate = writeCollect(g, ctx, c, fact, admin, []);
   if (step.rank) {
     const status = REMOTE_STATUS[c.event.type as keyof typeof REMOTE_STATUS];
     g.update('billing_provider_refs', {
@@ -200,7 +222,7 @@ export async function commitCollect(
         status_rank: lt(step.rank.below),
       },
       require: 'one',
-      when: gate,
+      when: [gate],
     });
   }
   g.insertSelect(
@@ -239,7 +261,7 @@ export async function commitCollect(
       admin.actorType,
       admin.actorId,
     ],
-    { when: gate },
+    { when: [gate] },
   );
   grantedAudit(g, ctx, audit);
   await g.commit();

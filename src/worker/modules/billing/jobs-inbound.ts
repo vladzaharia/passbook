@@ -3,6 +3,7 @@ import type { JobOf } from '../../jobs/types.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { type InboundPlan, planInvoiceEvent, planRefund } from './inbound-effects.ts';
 import {
   claimInbound,
   customerOrg,
@@ -18,6 +19,7 @@ import {
   releaseInbound,
   targetRef,
 } from './repo-inbound.ts';
+import { statementRow } from './repo-statements.ts';
 
 const RANK: Record<string, { rank: number; status: string }> = {
   'invoice.finalized': { rank: 10, status: 'open' },
@@ -31,6 +33,7 @@ interface Decision {
   end: InboundEnd;
   orgId: string | null;
   mirror: RefMirror | null;
+  plan?: InboundPlan | null;
 }
 
 /** The pure part of an apply: what the event means for the refs as they are now. */
@@ -43,29 +46,48 @@ async function decide(ctx: ServiceContext, row: InboundRow): Promise<Decision> {
     mirror: null,
   });
   if (!orgId) return unmatched('BILLING_CUSTOMER_UNKNOWN');
+  if (row.type === 'payment.refunded') {
+    const payment = row.remote_object_id
+      ? await targetRef(db, row.provider, 'payment', row.remote_object_id)
+      : null;
+    if (!payment || payment.org_id !== orgId) return unmatched('BILLING_REF_UNKNOWN');
+    const p = await planRefund(ctx, row, orgId, payment.local_id);
+    return 'plan' in p
+      ? { end: { state: 'applied', code: null }, orgId, mirror: null, plan: p.plan }
+      : { end: p.end, orgId, mirror: null };
+  }
   const effect = RANK[row.type];
   if (!effect) {
-    // S2a mirrors invoices only: refunds and customer deletion wait for S2b's handlers.
+    // Customer deletion has no handler: the event is logged and nothing changes.
     return unmatched('BILLING_EVENT_UNHANDLED');
   }
   const ref = row.remote_object_id
     ? await targetRef(db, row.provider, 'invoice', row.remote_object_id)
     : null;
   if (!ref || ref.org_id !== orgId) return unmatched('BILLING_REF_UNKNOWN');
-  if (effect.rank > ref.status_rank)
-    return {
-      end: { state: 'applied', code: null },
+  // A repeated failure is a new fact at the same rank: its fact key tells a replay from another attempt.
+  const again =
+    row.type === 'invoice.payment_failed' &&
+    effect.rank === ref.status_rank &&
+    ref.remote_status === effect.status;
+  if (effect.rank > ref.status_rank || again) {
+    const mirror: RefMirror = {
+      provider: row.provider,
+      entity: 'invoice',
+      remoteId: row.remote_object_id as string,
       orgId,
-      mirror: {
-        provider: row.provider,
-        entity: 'invoice',
-        remoteId: row.remote_object_id as string,
-        orgId,
-        status: effect.status,
-        rank: effect.rank,
-        at: row.occurred_at,
-      },
+      status: effect.status,
+      rank: effect.rank,
+      at: row.occurred_at,
     };
+    const applied: InboundEnd = { state: 'applied', code: null };
+    // A ref whose local id is no statement keeps the S2a behaviour: the mirror only.
+    const st = await statementRow(db, orgId, ref.local_id);
+    if (!st) return { end: applied, orgId, mirror };
+    const p = planInvoiceEvent(ctx, row, st);
+    if ('plan' in p) return { end: applied, orgId, mirror, plan: p.plan };
+    return { end: p.end, orgId, mirror: p.mirror ? mirror : null };
+  }
   if (effect.rank === ref.status_rank && ref.remote_status !== effect.status) {
     ctx.log.error('billing.inbound_conflict', {
       code: 'BILLING_INBOUND_CONFLICT',
@@ -108,8 +130,16 @@ export async function applyInboundEvent(
   try {
     const d = await decide(ctx, claimed);
     return (
-      (await finishInbound(ctx, claimed, token, d.end, d.orgId, d.mirror, ctx.clock.now())) ??
-      'lease_lost'
+      (await finishInbound(
+        ctx,
+        claimed,
+        token,
+        d.end,
+        d.orgId,
+        d.mirror,
+        ctx.clock.now(),
+        d.plan,
+      )) ?? 'lease_lost'
     );
   } catch (error) {
     const code =

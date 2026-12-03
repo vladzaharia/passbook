@@ -1,7 +1,8 @@
 import type { COLLECTION_STEPS } from '../../../shared/billing/statement-machine.ts';
 import type { BillingInboundEvent } from '../../../shared/contracts/billing-provider.ts';
 import type { StatementStatus } from '../../../shared/contracts/billing-statements.ts';
-import type { exists } from '../../platform/authority-cond.ts';
+import type { Actor } from '../../platform/actor.ts';
+import type { exists, GrantCond } from '../../platform/authority-cond.ts';
 import type { Grant } from '../../platform/authority-grant.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Scalar } from './repo-statement-lines.ts';
@@ -9,7 +10,16 @@ import type { Scalar } from './repo-statement-lines.ts';
 /** The one row an admin fact writes, beside its action row. */
 export type Effect =
   | { kind: 'invoice'; number: string; dueOn: string; dueAt: number }
-  | { kind: 'payment'; id: string; amountMinor: number; on: string; at: number; reference?: string }
+  | {
+      kind: 'payment';
+      id: string;
+      amountMinor: number;
+      on: string;
+      at: number;
+      reference?: string;
+      /** The collector's own payment id; an admin payment has none and takes `man_pay_<id>`. */
+      remoteId?: string;
+    }
   | { kind: 'failure'; id: string; reason: string; on: string; at: number }
   | { kind: 'write_off'; id: string; reason: string; note?: string }
   | {
@@ -22,6 +32,7 @@ export type Effect =
       reason: string;
       reference?: string;
       note?: string;
+      remoteId?: string;
     };
 
 export interface Collect {
@@ -131,7 +142,7 @@ export function writeEffect(
       payment(
         'payment',
         e.amountMinor,
-        `man_pay_${e.id}`,
+        e.remoteId ?? `man_pay_${e.id}`,
         null,
         e.on,
         e.at,
@@ -159,7 +170,7 @@ export function writeEffect(
           c.provider,
           'payment',
           e.id,
-          `man_pay_${e.id}`,
+          e.remoteId ?? `man_pay_${e.id}`,
           'paid',
           30,
           0,
@@ -179,7 +190,7 @@ export function writeEffect(
       payment(
         'refund',
         e.amountMinor,
-        `man_ref_${e.id}`,
+        e.remoteId ?? `man_ref_${e.id}`,
         e.paymentId,
         e.on,
         e.at,
@@ -187,4 +198,75 @@ export function writeEffect(
         e.reference ?? null,
       );
   }
+}
+
+const ACTION_COLUMNS = [
+  'org_id',
+  'id',
+  'statement_id',
+  'action',
+  'fact_key',
+  'from_status',
+  'to_status',
+  'from_revision',
+  'to_revision',
+  'total_minor',
+  'amount_minor',
+  'reason',
+  'note',
+  'source',
+  'actor_kind',
+  'actor_id',
+  'inbound_event_id',
+  'created_at',
+];
+
+export interface ActionInput {
+  orgId: string;
+  sid: string;
+  action: string;
+  fact: string;
+  from: string;
+  to: string;
+  revision: number;
+  toRevision: number;
+  totalMinor: number;
+  amountMinor: number | null;
+  reason: string | null;
+  note: string | null;
+  /** The admin, or the provider source of a webhook or poll event. */
+  by: Actor | 'webhook' | 'poll';
+  eventId: string;
+  now: number;
+}
+
+/** The fact's action row: what every other write of the fact is gated on. */
+export function insertAction(
+  g: Grant,
+  ctx: Pick<ServiceContext, 'ids'>,
+  a: ActionInput,
+  when: GrantCond[],
+) {
+  const admin = typeof a.by === 'string' ? null : a.by;
+  const vals: Scalar[] = [
+    a.orgId,
+    ctx.ids.id(),
+    a.sid,
+    a.action,
+    a.fact,
+    a.from,
+    a.to,
+    a.revision,
+    a.toRevision,
+    a.totalMinor,
+    a.amountMinor,
+    a.reason,
+    a.note,
+    admin ? 'admin' : (a.by as string),
+    admin?.actorType ?? null,
+    admin?.actorId ?? null,
+    a.eventId,
+    a.now,
+  ];
+  g.insertSelect('billing_statement_actions', ACTION_COLUMNS, vals, { when });
 }
