@@ -643,6 +643,15 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "billing get /billing/linkage": [],
+  "billing get /billing/quotes": [
+    "INVALID_CURSOR"
+  ],
+  "billing get /billing/quotes/{id}": [
+    "QUOTE_NOT_FOUND"
+  ],
+  "billing get /orgs/{id}/billing/credits": [
+    "ORG_NOT_FOUND"
+  ],
   "billing get /orgs/{id}/billing/overlay": [
     "OVERLAY_NOT_FOUND"
   ],
@@ -738,6 +747,26 @@
     "USAGE_PERIOD_NOT_FOUND",
     "WORKBENCH_TEST_ONLY"
   ],
+  "billing patch /billing/quotes/{id}": [
+    "CATALOG_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REUSED",
+    "MISSING_SCOPE",
+    "ORG_INACTIVE",
+    "ORG_NOT_FOUND",
+    "ORG_PERSONAL",
+    "PLAN_ORG_KIND_MISMATCH",
+    "QUOTE_BELOW_FLOOR",
+    "QUOTE_CHANGED",
+    "QUOTE_EXPIRED",
+    "QUOTE_EXPIRY_INVALID",
+    "QUOTE_MARGIN_TOO_LOW",
+    "QUOTE_NOT_DRAFT",
+    "QUOTE_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
   "billing post /billing/linkage/{id}/combine": [
     "FORBIDDEN",
     "LINKAGE_ALREADY_DECIDED",
@@ -752,6 +781,101 @@
     "LINKAGE_NOT_FOUND",
     "LINKAGE_PAYER_NOT_IN_FINDING",
     "MISSING_SCOPE",
+    "UNAUTHENTICATED"
+  ],
+  "billing post /billing/quotes": [
+    "CATALOG_NOT_FOUND",
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REUSED",
+    "MISSING_SCOPE",
+    "ORG_INACTIVE",
+    "ORG_NOT_FOUND",
+    "ORG_PERSONAL",
+    "PLAN_ORG_KIND_MISMATCH",
+    "QUOTE_BELOW_FLOOR",
+    "QUOTE_CHANGED",
+    "QUOTE_EXPIRY_INVALID",
+    "QUOTE_MARGIN_TOO_LOW",
+    "QUOTE_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
+  "billing post /billing/quotes/estimate": [
+    "CATALOG_NOT_FOUND"
+  ],
+  "billing post /billing/quotes/{id}/accept": [
+    "ADDON_NOT_FOUND",
+    "BILLING_CHANGED",
+    "CATALOG_NOT_FOUND",
+    "CATALOG_PLAN_MISSING",
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "IDEMPOTENCY_KEY_REUSED",
+    "MISSING_SCOPE",
+    "ORG_INACTIVE",
+    "ORG_NOT_FOUND",
+    "ORG_PERSONAL",
+    "OVERLAY_BELOW_FLOOR",
+    "OVERLAY_NOT_FOUND",
+    "OVERLAY_VALUE_INVALID",
+    "PLAN_ORG_KIND_MISMATCH",
+    "QUOTE_BELOW_FLOOR",
+    "QUOTE_CHANGED",
+    "QUOTE_EXPIRED",
+    "QUOTE_MARGIN_TOO_LOW",
+    "QUOTE_NOT_FOUND",
+    "QUOTE_NOT_OPEN",
+    "QUOTE_ORG_MISMATCH",
+    "QUOTE_STALE",
+    "UNAUTHENTICATED"
+  ],
+  "billing post /billing/quotes/{id}/expire": [
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REUSED",
+    "MISSING_SCOPE",
+    "QUOTE_CHANGED",
+    "QUOTE_NOT_FOUND",
+    "QUOTE_NOT_OPEN",
+    "UNAUTHENTICATED"
+  ],
+  "billing post /billing/quotes/{id}/send": [
+    "CATALOG_NOT_FOUND",
+    "CATALOG_PLAN_MISSING",
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REUSED",
+    "MISSING_SCOPE",
+    "ORG_INACTIVE",
+    "ORG_NOT_FOUND",
+    "ORG_PERSONAL",
+    "PLAN_ORG_KIND_MISMATCH",
+    "QUOTE_BELOW_FLOOR",
+    "QUOTE_CHANGED",
+    "QUOTE_EXPIRED",
+    "QUOTE_MARGIN_TOO_LOW",
+    "QUOTE_NOT_DRAFT",
+    "QUOTE_NOT_FOUND",
+    "QUOTE_STALE",
+    "UNAUTHENTICATED"
+  ],
+  "billing post /orgs/{id}/billing/credits": [
+    "BILLING_ACCOUNT_CLOSED",
+    "CREDIT_CURRENCY",
+    "CREDIT_EXPIRY_RANGE",
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "IDEMPOTENCY_KEY_REUSED",
+    "MISSING_SCOPE",
+    "ORG_NOT_FOUND",
+    "ORG_PERSONAL",
     "UNAUTHENTICATED"
   ],
   "billing post /orgs/{id}/billing/event-passes/{pid}/start": [
@@ -3363,6 +3487,9 @@
     "VALIDATION",
     "WALLET_PROJECTION_UNSUPPORTED",
     "WORKBENCH_TEST_ONLY"
+  ],
+  "hooks post /{provider}": [
+    "UNSAFE_URL"
   ],
   "identities delete /{id}": [
     "IDENTITY_IN_USE",

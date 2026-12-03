@@ -110,7 +110,7 @@ export interface ScannerStore {
   resolve(
     token: string,
     transport: 'cookie' | 'bearer',
-    meta?: { ipPrefix: string | null; contact?: boolean },
+    meta?: { ipPrefix: string | null; contact?: boolean; fresh?: boolean },
   ): Promise<ScannerAuth | null>;
 }
 
