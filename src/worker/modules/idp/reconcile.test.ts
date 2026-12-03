@@ -7,7 +7,7 @@ import { idpClient } from './client.ts';
 import { drainIdp, reconcileIdp } from './jobs.ts';
 import { reconcile } from './reconcile.ts';
 import { markDirty } from './repo-dirty.ts';
-import { insertGrant, liveGrantOf } from './repo-role-grants.ts';
+import { insertGrant, liveGrantOf, revokeGrant } from './repo-role-grants.ts';
 import type { RunEnv } from './run-env.ts';
 import {
   auditActions,
@@ -186,21 +186,42 @@ describe('reconcile: putting the drain to work', () => {
 });
 
 describe('reconcile: platform admins', () => {
-  it('ends the grant of a granted admin the owner took out of the group, and never re-adds it', async () => {
-    const r = await rig();
-    const p = await person(r.f, { lastRoles: ['admin', 'user', 'developer', 'console'] });
-    r.fake.addAccount(p.subject);
-    adminGroup(r);
-    await insertGrant(env.DB, {
-      id: `grant-${p.id}`,
-      userId: p.id,
+  const endAllAdminGrants = async () => {
+    const held = await all<{ user_id: string }>(
+      env.DB,
+      "SELECT user_id FROM platform_role_grants WHERE role = 'platform_admin' AND revoked_at IS NULL",
+    );
+    for (const g of held)
+      await revokeGrant(env.DB, {
+        userId: g.user_id,
+        role: 'platform_admin',
+        by: g.user_id,
+        now: 2,
+      });
+  };
+  const grantAdmin = (userId: string) =>
+    insertGrant(env.DB, {
+      id: `grant-${userId}`,
+      userId,
       role: 'platform_admin',
-      grantedBy: p.id,
+      grantedBy: userId,
       now: 1,
     });
+
+  it('ends a non-last grant of a granted admin the owner took out of the group, and never re-adds it', async () => {
+    await endAllAdminGrants();
+    const r = await rig();
+    const p = await person(r.f, { lastRoles: ['admin', 'user', 'developer', 'console'] });
+    const keeper = await person(r.f);
+    r.fake.addAccount(p.subject);
+    adminGroup(r);
+    r.fake.addAccount(keeper.subject, { roles: ['platform_admin'], isAdmin: true });
+    await grantAdmin(p.id);
+    await grantAdmin(keeper.id);
     await clearMarks();
     await reconcileIdp(r.ctx);
     expect(await liveGrantOf(env.DB, p.id, 'platform_admin')).toBeNull();
+    expect(await liveGrantOf(env.DB, keeper.id, 'platform_admin')).not.toBeNull();
     expect(await auditActions(p.id)).toContain('idp.platform_admin_ended');
     await run(env.DB, 'UPDATE users SET last_roles = ? WHERE id = ?', [
       JSON.stringify(['admin', 'user']),
@@ -208,6 +229,55 @@ describe('reconcile: platform admins', () => {
     ]);
     await reconcileIdp(r.ctx);
     expect(await liveGrantOf(env.DB, p.id, 'platform_admin')).toBeNull();
+  });
+
+  it('keeps the last grant when the owner reads the person as gone, and records drift', async () => {
+    await endAllAdminGrants();
+    const r = await rig();
+    const p = await person(r.f, { lastRoles: ['admin', 'user'] });
+    r.fake.addAccount(p.subject);
+    adminGroup(r);
+    await grantAdmin(p.id);
+    await clearMarks();
+    await reconcileIdp(r.ctx);
+    expect(await liveGrantOf(env.DB, p.id, 'platform_admin')).not.toBeNull();
+    expect(await driftKinds(p.subject)).toContain('admin_changed:console');
+  });
+
+  it('keeps a grant through a dry run and through a failed snapshot', async () => {
+    await endAllAdminGrants();
+    for (const mode of ['dry_run', 'live'] as const) {
+      const r = await rig(mode === 'dry_run' ? { mode } : {});
+      const p = await person(r.f, { lastRoles: ['admin', 'user'] });
+      const keeper = await person(r.f);
+      r.fake.addAccount(p.subject);
+      adminGroup(r);
+      await grantAdmin(p.id);
+      await grantAdmin(keeper.id);
+      await clearMarks();
+      if (mode === 'live') r.fake.failNext('IDP_UPSTREAM', 'snapshot');
+      await reconcileIdp(r.ctx);
+      expect(await liveGrantOf(env.DB, p.id, 'platform_admin')).not.toBeNull();
+      await endAllAdminGrants();
+    }
+  });
+
+  it('ends a non-last grant for a person who already has open drift', async () => {
+    await endAllAdminGrants();
+    const r = await rig();
+    const p = await person(r.f, { lastRoles: ['admin', 'user'] });
+    const keeper = await person(r.f);
+    r.fake.addAccount(p.subject);
+    adminGroup(r);
+    r.fake.addAccount(keeper.subject, { roles: ['platform_admin'], isAdmin: true });
+    await clearMarks();
+    await reconcileIdp(r.ctx);
+    expect(await driftKinds(p.subject)).toContain('admin_changed:console');
+    await grantAdmin(p.id);
+    await grantAdmin(keeper.id);
+    await reconcileIdp(r.ctx);
+    expect(await liveGrantOf(env.DB, p.id, 'platform_admin')).toBeNull();
+    expect(await liveGrantOf(env.DB, keeper.id, 'platform_admin')).not.toBeNull();
   });
 
   it('ends the admin sessions of someone the owner took out of the group', async () => {

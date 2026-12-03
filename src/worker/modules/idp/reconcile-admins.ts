@@ -1,6 +1,6 @@
 import { auditEffect, endSessions, noteDrift, type Who } from './effects.ts';
 import { type DriftRow, resolveDrift } from './repo-drift.ts';
-import { revokeGrant } from './repo-role-grants.ts';
+import { countLiveGrants, liveAdminGrantSubjects, revokeGrant } from './repo-role-grants.ts';
 import { linkedAdmins } from './repo-sync.ts';
 import type { RunEnv } from './run-env.ts';
 
@@ -14,9 +14,20 @@ const LINKED_ADMIN_CAP = 1000;
  * People whose last sign-in was as platform admin and none of whose Polaris ID accounts is still in the admin
  * group: their admin sessions end. A person is judged by all their subjects, and a person already reported stays
  * out of the count until they sign in again (their `last_roles` then no longer names admin, which closes the
- * report), and their `platform_admin` grant ends with the sessions (reason `idp_removed`). An empty or missing group revokes nothing; more than a handful newly gone are reported, not revoked.
+ * report).
+ * An empty or missing group revokes nothing; more than a handful newly gone are reported, not revoked.
  */
 export async function retireAdmins(
+  env: RunEnv,
+  admins: ReadonlySet<string>,
+  groupSeen: boolean,
+  open: readonly DriftRow[],
+): Promise<void> {
+  await retireSessions(env, admins, groupSeen, open);
+  await retireAdminGrants(env, admins, groupSeen);
+}
+
+async function retireSessions(
   env: RunEnv,
   admins: ReadonlySet<string>,
   groupSeen: boolean,
@@ -50,10 +61,51 @@ export async function retireAdmins(
     // The admin group carries the console role, so the difference is filed under it. In a storm it is still
     // reported, so these people drop out of the next count; only the revoking waits for a person.
     await noteDrift(ctx, env.runId, who, 'console', 'admin_changed');
-    if (env.dry || storm) continue;
-    await endSessions(ctx, who, 'admin', 'admin_removed');
-    // The person's own id ends the grant (the table has no system actor); never re-added by a reconcile.
-    if (await revokeGrant(db, { userId, role: 'platform_admin', by: userId, now: ctx.clock.now() }))
+    if (!env.dry && !storm) await endSessions(ctx, who, 'admin', 'admin_removed');
+  }
+}
+
+/**
+ * Ends the `platform_admin` grant of everyone who holds one, none of whose Polaris ID accounts is in the admin
+ * group, on a snapshot that positively holds the group (never a dry run, a failed read or an empty group). The last
+ * live grant is never ended and more than a handful at once are a feed fault: both are reported as a difference
+ * and a stable error code. A person already reported is judged all the same. The person's own id is the revoker
+ * (the table has no system actor); nothing here adds a grant back.
+ */
+async function retireAdminGrants(
+  env: RunEnv,
+  admins: ReadonlySet<string>,
+  groupSeen: boolean,
+): Promise<void> {
+  const { ctx } = env;
+  const db = ctx.env.DB;
+  if (env.dry || !groupSeen || admins.size === 0) return;
+  const held = await liveAdminGrantSubjects(db, LINKED_ADMIN_CAP + 1);
+  if (held.length > LINKED_ADMIN_CAP) {
+    ctx.log.error('idp.reconcile.admins_truncated', { code: 'IDP_ADMINS_TRUNCATED' });
+    return;
+  }
+  const byUser = new Map<string, string[]>();
+  for (const h of held) byUser.set(h.user_id, [...(byUser.get(h.user_id) ?? []), h.subject]);
+  const gone = [...byUser].filter(([, subjects]) => !subjects.some((s) => admins.has(s)));
+  if (gone.length === 0) return;
+  let remaining = await countLiveGrants(db, 'platform_admin');
+  const storm = gone.length > ADMIN_BREAKER;
+  if (storm)
+    ctx.log.error('idp.reconcile.admin_breaker', { code: 'IDP_BREAKER', count: gone.length });
+  for (const [userId, subjects] of gone) {
+    const who: Who = { subject: subjects[0] ?? '', userId };
+    if (storm || remaining <= 1) {
+      if (!storm)
+        ctx.log.error('idp.reconcile.last_admin_grant', { code: 'IDP_LAST_ADMIN', userId });
+      await noteDrift(ctx, env.runId, who, 'console', 'admin_changed');
+      continue;
+    }
+    if (
+      await revokeGrant(db, { userId, role: 'platform_admin', by: userId, now: ctx.clock.now() })
+    ) {
+      remaining--;
       await auditEffect(ctx, 'idp.platform_admin_ended', who, { reason: 'idp_removed' });
+    }
   }
 }
