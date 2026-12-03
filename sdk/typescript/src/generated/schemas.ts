@@ -9697,6 +9697,10 @@ export type PassesVersionsDiffResponse = {
   }>;
 };
 
+export type PlatformAlertsSendTestResponse = {
+  ok: true;
+};
+
 export type PlatformAppleCallsListResponse = {
   items: Array<{
     id: number;

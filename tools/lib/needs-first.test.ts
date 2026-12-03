@@ -10,6 +10,12 @@ const base = {
 };
 
 describe('firstDeployReasons', () => {
+  it('lists an added tail consumer', () => {
+    expect(firstDeployReasons(base, { ...base, tail_consumers: [{ service: 'alerts' }] })).toEqual([
+      'tail consumer alerts',
+    ]);
+  });
+
   it('is empty when nothing is added', () => {
     expect(firstDeployReasons(base, { ...base, workflows: [] })).toEqual([]);
   });

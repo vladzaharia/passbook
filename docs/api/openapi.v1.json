@@ -60177,6 +60177,20 @@
           "ok"
         ]
       },
+      "PlatformAlertsSendTestResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
       "PlatformIdpCheckParams": {
         "type": "object",
         "properties": {
@@ -162464,6 +162478,63 @@
         ]
       }
     },
+    "/api/v1/platform/alerts/test": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:status",
+        "summary": "Send a test alert to the alert recipients",
+        "tags": [
+          "status"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAlertsSendTestResponse"
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "status.postPlatformAlertsTest",
+        "x-sdk": {
+          "resource": "platform.alerts",
+          "method": "sendTest"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
     "/api/v1/platform/idp/reconcile": {
       "post": {
         "security": [
@@ -178680,6 +178751,7 @@
           "MATCH_NEEDS_TEMPLATE",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "ORG_SCOPE_TOO_WIDE",
@@ -179042,6 +179114,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "RATE_LIMITED",
@@ -179360,6 +179433,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "RATE_LIMITED",
@@ -179462,6 +179536,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "RATE_LIMITED",
@@ -179756,6 +179831,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -180324,6 +180400,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_CONFLICT",
           "PASS_CONNECTION_MISMATCH",
@@ -180433,6 +180510,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -180533,6 +180611,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -180613,6 +180692,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_CONFLICT",
           "PASS_CONNECTION_MISMATCH",
@@ -180700,6 +180780,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -180904,6 +180985,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -181017,6 +181099,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -181367,6 +181450,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -181712,6 +181796,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -182180,6 +182265,7 @@
           "MEMBER_PHOTO_NOT_FOUND",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -182370,6 +182456,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -182482,6 +182569,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -182708,6 +182796,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -183877,6 +183966,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -184806,6 +184896,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -185017,6 +185108,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "PASS_NOT_FOUND",
@@ -185121,6 +185213,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_NOT_FOUND",
           "PASS_NOT_FOUND",
@@ -185217,6 +185310,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "PRINT_NOT_FOUND",
@@ -185303,6 +185397,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -185388,6 +185483,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -186023,6 +186119,7 @@
           "MISSING_SCOPE",
           "MODE_MISMATCH",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -186326,6 +186423,7 @@
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
+          "IMPORT_MAPPINGS_CHANGED",
           "IMPORT_MAPPINGS_FULL",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
@@ -186425,6 +186523,7 @@
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
+          "IMPORT_MAPPINGS_CHANGED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "MODE_LIVE_REQUIRED",
@@ -186874,7 +186973,9 @@
           "IDP_SIGN_IN_REQUIRED",
           "IMPORT_COLUMN_MISSING",
           "IMPORT_FILE_GONE",
+          "IMPORT_FILE_TOO_LARGE",
           "IMPORT_HEADER_TOO_LONG",
+          "IMPORT_MAPPINGS_CHANGED",
           "IMPORT_NOT_FOUND",
           "IMPORT_PLAN_INVALID",
           "INVALID_API_KEY",
@@ -187436,6 +187537,7 @@
           "IDENTITY_RETIRED",
           "IDP_SIGN_IN_REQUIRED",
           "IMPORT_FILE_GONE",
+          "IMPORT_FILE_TOO_LARGE",
           "IMPORT_HEADER_TOO_LONG",
           "IMPORT_NOT_FOUND",
           "INVALID_API_KEY",
@@ -187842,7 +187944,9 @@
           "IMPORT_COLUMN_MISSING",
           "IMPORT_EXPIRED",
           "IMPORT_FILE_GONE",
+          "IMPORT_FILE_TOO_LARGE",
           "IMPORT_HEADER_TOO_LONG",
+          "IMPORT_MAPPINGS_CHANGED",
           "IMPORT_NOT_FOUND",
           "IMPORT_PLAN_INVALID",
           "IMPORT_STATE",
@@ -193049,6 +193153,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
@@ -207206,6 +207311,7 @@
           "INVALID_API_KEY",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",

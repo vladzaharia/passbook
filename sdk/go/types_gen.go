@@ -11434,6 +11434,10 @@ type PassesVersionsRetrieveResult = PassDetail
 
 type PassesVoidResult = PassSummary
 
+type PlatformAlertsSendTestResponse struct {
+	Ok bool `json:"ok"`
+}
+
 type PlatformAppleCallsListQuery struct {
 	Since *int64 `json:"since,omitempty"`
 }

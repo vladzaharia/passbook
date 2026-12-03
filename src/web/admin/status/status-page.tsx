@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { useSession } from '@/web/lib/session.ts';
+import { isStepUp } from '@/web/lib/step-up.ts';
 import { Card, CardHeader, PageHeader, SkeletonRows, StateView, toast } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgList } from '../orgs/queries.ts';
@@ -6,13 +8,15 @@ import { ComponentRow } from './component-row.tsx';
 import { dataItems } from './data-items.ts';
 import { groupComponents, problems, splitColumns } from './groups.ts';
 import { Incidents } from './incidents.tsx';
-import { sortBySeverity, useRecheck, useStatus } from './queries.ts';
+import { sortBySeverity, useRecheck, useSendTestAlert, useStatus } from './queries.ts';
 import { Summary } from './summary.tsx';
 import { WorkflowRuns } from './workflow-runs.tsx';
 
 export function StatusPage() {
   const status = useStatus();
   const recheck = useRecheck();
+  const testAlert = useSendTestAlert();
+  const { isAdmin } = useSession();
   const [checks, setChecks] = useState(0);
   const orgs = useOrgList();
   const orgName = (id: string | null) => orgs.data?.items.find((o) => o.id === id)?.name;
@@ -22,6 +26,13 @@ export function StatusPage() {
     recheck.mutate(undefined, {
       onSuccess: () => setChecks((n) => n + 1),
       onError: (cause) => toast.error(cause, 'Could not recheck'),
+    });
+  const onTestAlert = () =>
+    testAlert.mutate(undefined, {
+      onSuccess: () => toast.success('Test alert sent'),
+      onError: (cause) => {
+        if (!isStepUp(cause)) toast.error(cause, 'Could not send test alert');
+      },
     });
   return (
     <>
@@ -38,6 +49,8 @@ export function StatusPage() {
             checks={checks}
             rechecking={recheck.isPending}
             onRecheck={onRecheck}
+            onTestAlert={isAdmin ? onTestAlert : undefined}
+            testingAlert={testAlert.isPending}
           />
           <section aria-labelledby="dependencies-title" className="flex flex-col gap-3">
             <h2 id="dependencies-title" className="text-lg font-semibold text-fg-strong">

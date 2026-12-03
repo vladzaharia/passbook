@@ -316,6 +316,25 @@ describe('L26: a CLI token stops', () => {
     expect(res.status, await res.clone().text()).toBe(200);
     expect(await res.json()).toMatchObject({ revoked: 1 });
     await dead(a.token);
+    const rows = await all<{ actor_id: string; target_type: string }>(
+      t.db,
+      "SELECT actor_id, target_type FROM audit_log WHERE action = 'cli_token.revoked' AND target_id = ? AND detail LIKE '%kill_switch%'",
+      [a.tokenId],
+    );
+    expect(rows).toEqual([{ actor_id: admin.id, target_type: 'api_key' }]);
+    const again = await t.call(
+      'POST',
+      '/platform/cli-tokens/revoke',
+      { ...session.headers, ...BROWSER },
+      { orgId: m.orgId },
+    );
+    expect(await again.json()).toMatchObject({ revoked: 0 });
+    const empty = await first<{ n: number }>(
+      t.db,
+      "SELECT count(*) AS n FROM audit_log WHERE action = 'cli_token.revoked' AND target_type = 'cli_token' AND actor_id = ? AND detail LIKE '%\"count\":0%'",
+      [admin.id],
+    );
+    expect(empty?.n).toBe(1);
   });
 
   it('the sixth live token of a person ends the oldest', async () => {

@@ -34,7 +34,7 @@ export function registerViewRoutes(passesRoutes: ReturnType<typeof createRouter>
       const ctx = svc(c);
       const orgId = orgOf(c, c.req.valid('query').orgId);
       await requireTenantPassRead(ctx, authOf(c), orgId);
-      return c.json(await readPassViews(ctx.env.DB, orgId, passScopeOf(c).mode));
+      return c.json(await readPassViews(ctx.env.DB, orgId, passScopeOf(c).mode, ctx.log));
     },
   );
 
@@ -58,7 +58,7 @@ export function registerViewRoutes(passesRoutes: ReturnType<typeof createRouter>
         !(await writePassViews(ctx.env.DB, orgId, mode, body.items, body.revision, ctx.clock.now()))
       )
         throw new ConflictError('The views changed. Reload and try again.', 'VIEWS_CHANGED');
-      return c.json(await readPassViews(ctx.env.DB, orgId, mode));
+      return c.json(await readPassViews(ctx.env.DB, orgId, mode, ctx.log));
     },
   );
 }

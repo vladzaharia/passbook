@@ -4,7 +4,7 @@ import { bump } from '../../platform/counters.ts';
 import { RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { progressOf } from '../operations/progress.ts';
-import { assertNewCodeAllowed, countNewCode } from '../passes/new-code.ts';
+import { reserveNewCode } from '../passes/new-code.ts';
 import { publishPass } from '../passes/publish.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { noticeHolder, rotateCode } from './replace.ts';
@@ -118,8 +118,15 @@ async function replaceOne(
 
 /** A bulk rotation counts against the pass's New code limit (the job retries when it is spent). */
 async function rotateOnce(ctx: ServiceContext, passId: string, key: string) {
-  await assertNewCodeAllowed(ctx, passId);
-  const result = await rotateCode(ctx, passId, key);
-  if (result === 'rotated') await countNewCode(ctx, passId);
+  const refund = await reserveNewCode(ctx, passId);
+  let result: Awaited<ReturnType<typeof rotateCode>>;
+  try {
+    result = await rotateCode(ctx, passId, key);
+  } catch (error) {
+    // The job retries under the same key, so a rotation that did commit is reported as 'already'.
+    await refund();
+    throw error;
+  }
+  if (result !== 'rotated') await refund();
   return result;
 }

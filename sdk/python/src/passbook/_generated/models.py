@@ -1561,6 +1561,7 @@ __all__ = [
     "PassesVersionsDiffResult",
     "PassesVersionsRetrieveResult",
     "PassesVoidResult",
+    "PlatformAlertsSendTestResponse",
     "PlatformAppleCallsListResponse",
     "PlatformAppleCallsListResponseItemsItem",
     "PlatformAppleCallsListResult",
@@ -12857,6 +12858,9 @@ class PassesVersionsDiffResponseChangesItem(_Model):
     path: str
     from_: _Any | None = _Field(default=None, alias="from")
     to: _Any | None = None
+
+class PlatformAlertsSendTestResponse(_Model):
+    ok: _Literal[True]
 
 class PlatformAppleCallsListResponse(_Model):
     items: _List[PlatformAppleCallsListResponseItemsItem]

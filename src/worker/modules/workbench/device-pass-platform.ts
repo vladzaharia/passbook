@@ -11,19 +11,15 @@ export async function voidAllOf(
   admin: SessionAuth,
   userId: string,
 ): Promise<number> {
-  const ended = await endDevicePassesOf(ctx.env.DB, userId, 'platform', ctx.clock.now());
-  for (const row of ended) {
-    await recordAudit(ctx, {
-      orgId: row.org_id,
-      actorType: 'user',
-      actorId: admin.userId,
-      action: 'device_pass.voided',
-      targetType: 'device_pass',
-      targetId: row.id,
-      detail: { reason: 'platform' },
-    });
-    ctx.waitUntil(pushDevicePass(ctx, row.id));
-  }
+  const ended = await endDevicePassesOf(
+    ctx.env.DB,
+    ctx,
+    userId,
+    admin.userId,
+    'platform',
+    ctx.clock.now(),
+  );
+  for (const row of ended) ctx.waitUntil(pushDevicePass(ctx, row.id));
   return ended.length;
 }
 

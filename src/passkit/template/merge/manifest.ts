@@ -109,11 +109,18 @@ const ours: Rule = (_cx, _path, _b, o) => o;
 
 /** `name` is the fork's own. Keys outside the table merge atomically by key. */
 export function mergeManifest(cx: Cx, b: unknown, o: unknown, t: unknown): Json {
-  const [mb, mo, mt] = [b, o, t].map((v) => (isObj(v as Json) ? v : {})) as [Obj, Obj, Obj];
+  const [mb, mo, mt] = [b, o, t].map((v) => (isObj(v as Json) ? v : Object.create(null))) as [
+    Obj,
+    Obj,
+    Obj,
+  ];
   const keys = new Set([...Object.keys(mo), ...Object.keys(mt), ...Object.keys(mb)]);
   const merged = new Map<string, Json>();
   for (const k of keys) {
-    const rule = k === 'name' ? ours : (MANIFEST[k] ?? under(k, other));
+    const rule =
+      k === 'name'
+        ? ours
+        : ((Object.hasOwn(MANIFEST, k) ? MANIFEST[k] : undefined) ?? under(k, other));
     const v = rule(cx, [], mb[k], mo[k], mt[k]);
     if (v !== undefined) merged.set(k, v);
   }

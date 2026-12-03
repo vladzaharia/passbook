@@ -309,6 +309,24 @@
       ]
     },
     {
+      "code": "ALERTS_SYNC_FAILED",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "ALERTS_UNAVAILABLE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
       "code": "ALREADY_PERSONALIZED",
       "statuses": [
         409
@@ -4012,6 +4030,15 @@
       ]
     },
     {
+      "code": "IMPORT_FILE_TOO_LARGE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "IMPORT_HAS_ERRORS",
       "statuses": [
         409
@@ -4040,6 +4067,15 @@
     },
     {
       "code": "IMPORT_ID_TAKEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "IMPORT_MAPPINGS_CHANGED",
       "statuses": [
         409
       ],

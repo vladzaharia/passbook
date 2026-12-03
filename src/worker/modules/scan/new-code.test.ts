@@ -159,9 +159,11 @@ describe('New code', () => {
     const pass = await kit.pass();
     for (let i = 0; i <= NEW_CODES_PER_HOUR; i++)
       await expect(rotate(pass.id)).rejects.toMatchObject({ code: 'NEW_CODE_UNSUPPORTED' });
-    const counted = await all(kit.env.DB, 'SELECT 1 FROM counters WHERE key = ?', [
-      `passes:newcode:${pass.id}`,
-    ]);
+    const counted = await all(
+      kit.env.DB,
+      'SELECT count FROM counters WHERE key = ? AND count > 0',
+      [`passes:newcode:${pass.id}`],
+    );
     expect(counted).toEqual([]);
   });
 
@@ -214,6 +216,24 @@ describe('New code', () => {
     const pass = await kit.scanPass(tpl);
     for (let i = 0; i < NEW_CODES_PER_HOUR; i++) await rotate(pass.id);
     await expect(rotate(pass.id)).rejects.toBeInstanceOf(RateLimitedError);
+  });
+
+  it('lets only the limit through when new codes arrive in parallel, and counts each success', async () => {
+    const pass = await kit.scanPass(tpl);
+    const results = await Promise.allSettled(
+      Array.from({ length: NEW_CODES_PER_HOUR + 3 }, () => rotate(pass.id)),
+    );
+    const ok = results.filter((r) => r.status === 'fulfilled').length;
+    expect(ok).toBe(NEW_CODES_PER_HOUR);
+    const rejected = results.filter((r) => r.status === 'rejected');
+    for (const r of rejected)
+      expect((r as PromiseRejectedResult).reason).toBeInstanceOf(RateLimitedError);
+    const counted = await first<{ count: number }>(
+      kit.env.DB,
+      'SELECT count FROM counters WHERE key = ?',
+      [`passes:newcode:${pass.id}`],
+    );
+    expect(counted?.count).toBe(NEW_CODES_PER_HOUR);
   });
 
   it('refuses a template whose barcode is not the scan code', async () => {
