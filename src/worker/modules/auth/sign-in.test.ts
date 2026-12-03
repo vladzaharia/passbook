@@ -94,7 +94,7 @@ describe('POST /auth/sign-in', () => {
     const disabled = await linkPolaris(['wallet_admins'], 'disabled');
     const noRole = await linkPolaris(['some_other_group']);
     const capped = await staff();
-    const shapes = [];
+    const shapes: string[] = [];
     for (const email of [addr(), holder, disabled, noRole])
       shapes.push(await shape(await signIn(email)));
     // The cap counts per address: the 11th request for one address falls back, it is not a 429.
