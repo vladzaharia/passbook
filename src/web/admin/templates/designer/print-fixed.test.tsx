@@ -69,7 +69,7 @@ describe('fixed group', () => {
 
   it('says why the switches are off at the edit cap', () => {
     const edits = Object.fromEntries(
-      Array.from({ length: 16 }, (_, i) => [`s${i}`, { hide: true }]),
+      Array.from({ length: 16 }, (_, i) => [`s${i}`, { hide: true as const }]),
     );
     const many = Array.from({ length: 16 }, (_, i) => slot(`s${i}`, 'text', 'front', null, i));
     render(

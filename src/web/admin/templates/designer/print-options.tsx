@@ -34,7 +34,7 @@ export function PrintOptions({
           {(c) => (
             <Select
               {...c}
-              className="w-full sm:w-64"
+              className="w-full"
               options={o.values.map((v) => ({ value: v, label: COPY.option(v) }))}
               value={chosen?.[o.id] ?? o.default}
               onValueChange={(v) => onEdit({ options: { ...chosen, [o.id]: v } })}

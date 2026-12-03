@@ -55,7 +55,7 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
             options={KINDS}
             value={saved.kind ?? AUTO}
             onValueChange={(v) => onEdit({ kind: v === AUTO ? null : (v as PaperKind) })}
-            className="w-full sm:w-64"
+            className="w-full"
           />
         )}
       </FormField>
@@ -77,7 +77,7 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
               )}
               value={!saved.sheet || saved.sheet === 'letter' ? OWN : saved.sheet}
               onValueChange={(v) => onEdit({ sheet: v === OWN ? null : (v as PaperSheet) })}
-              className="w-full sm:w-64"
+              className="w-full"
             />
           )}
         </FormField>

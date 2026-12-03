@@ -8,9 +8,9 @@ import { paperSizeLabel } from './paper-size-label.ts';
 import { usePrintDesign } from './print-design-api.ts';
 import { usePaperDesignSwitch } from './print-design-switch.tsx';
 import { PrintDesignPicker } from './print-designs.tsx';
+import { isDrawable, NoPreview } from './print-drawable.tsx';
 import type { PrintLook } from './print-look.ts';
 import { PrintReview, type PrintStep } from './print-review.tsx';
-import { isDrawable, NoPreview } from './print-drawable.tsx';
 import { PrintScene } from './print-scene.tsx';
 
 type Dict = Record<string, unknown>;
