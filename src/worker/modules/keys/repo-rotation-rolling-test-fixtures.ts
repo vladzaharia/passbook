@@ -16,8 +16,8 @@ export async function seedRolling(
   await run(
     db,
     `INSERT INTO pass_rolling (pass_id, org_id, mode, kek_version, iv, wrapped_dek, ciphertext, key_version, handle_ref, interval_s, created_at)
-     SELECT id, org_id, mode, ?, ?, ?, ?, 1, 'h1:rotation', 600, ? FROM passes WHERE id = ?`,
-    [e.kekVersion, e.iv, e.wrappedDek, e.ciphertext, now, passId],
+     SELECT id, org_id, mode, ?, ?, ?, ?, 1, ?, 600, ? FROM passes WHERE id = ?`,
+    [e.kekVersion, e.iv, e.wrappedDek, e.ciphertext, `h1:rotation:${passId}`, now, passId],
   );
   return { table: 'pass_rolling', id: passId, org, kind: KIND, text: TEXT };
 }

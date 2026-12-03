@@ -11,7 +11,7 @@ CREATE TABLE pass_rolling (
   iv BLOB NOT NULL,
   wrapped_dek BLOB NOT NULL,
   ciphertext BLOB NOT NULL,
-  key_version INTEGER NOT NULL CHECK (key_version > 0),
+  key_version INTEGER NOT NULL CHECK (key_version > 0), -- the KEK/MAC root version the master derives under
   handle_ref TEXT NOT NULL UNIQUE CHECK (handle_ref LIKE 'h1:%'),
   interval_s INTEGER NOT NULL CHECK (interval_s IN (60, 300, 600, 1800)),
   created_at INTEGER NOT NULL,
@@ -30,9 +30,10 @@ BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
 CREATE TRIGGER pass_rolling_fixed BEFORE UPDATE OF pass_id, org_id, mode, created_at ON pass_rolling
 WHEN NEW.pass_id IS NOT OLD.pass_id OR NEW.org_id IS NOT OLD.org_id OR NEW.mode IS NOT OLD.mode OR NEW.created_at IS NOT OLD.created_at
 BEGIN SELECT RAISE(ABORT, 'pass_rolling identity is immutable'); END;
--- A new seed (new ciphertext) starts every channel's marks over; a rewrap keeps the ciphertext and keeps them.
-CREATE TRIGGER pass_rolling_seed_resets_marks AFTER UPDATE OF ciphertext ON pass_rolling
-WHEN NEW.ciphertext IS NOT OLD.ciphertext
+-- A new seed (a new handle_ref) starts every channel's marks over. A rewrap or reseal re-encrypts the same seed
+-- (new ciphertext, same handle_ref) and keeps them.
+CREATE TRIGGER pass_rolling_seed_resets_marks AFTER UPDATE OF handle_ref ON pass_rolling
+WHEN NEW.handle_ref IS NOT OLD.handle_ref
 BEGIN DELETE FROM pass_rolling_marks WHERE pass_id = NEW.pass_id; END;
 
 CREATE TABLE pass_rolling_marks (
