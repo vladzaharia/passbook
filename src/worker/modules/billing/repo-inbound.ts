@@ -209,6 +209,19 @@ export async function finishInbound(
         }),
       ],
     ]);
+  // The statement moved after decide read it (a void, say) and no event took the fact: the payment must show.
+  if (plan)
+    outcomes.push([
+      conflict,
+      [
+        notExists('billing_statements', {
+          org_id: plan.orgId,
+          id: plan.sid,
+          status: plan.statement.status,
+          revision: plan.statement.revision,
+        }),
+      ],
+    ]);
   outcomes.push([{ state: 'stale', code: null }, []]);
   // Each later statement only matches while the event is still `applying`, so exactly one of them lands.
   for (const [e, when] of outcomes)
