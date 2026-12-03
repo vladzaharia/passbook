@@ -1,19 +1,19 @@
-import type {
-  StatementLine,
-  StatementResult,
-} from '../../../shared/billing/rate/rate-statement.ts';
+import type { StatementResult } from '../../../shared/billing/rate/rate-statement.ts';
 import type { StatementKind } from '../../../shared/contracts/billing-statements.ts';
 import { jobGrant } from '../../platform/authority.ts';
 import { exists, type GrantCond } from '../../platform/authority-cond.ts';
 import type { Grant } from '../../platform/authority-grant.ts';
 import { BILLING_PERIOD_JOB_PURPOSE } from '../../platform/authority-restricted/billing-statements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-
-/** The days a line covers: advance fees the next period, the rest the period of the statement. */
-export interface StatementCovers {
-  arrears: readonly [number, number];
-  advance: readonly [number, number];
-}
+import {
+  type CreditChange,
+  creditsSpent,
+  insertApplications,
+  reserveCredits,
+  reverseApplications,
+} from './repo-credit-ledger.ts';
+import { addLines, type StatementCovers } from './repo-statement-lines.ts';
+import { factKey } from './statement-facts.ts';
 
 export interface NewStatement {
   id: string;
@@ -33,137 +33,6 @@ export interface NewStatement {
   now: number;
   /** Named only on a platform grant, which supplies no `org_id` of its own. */
   orgId?: string;
-}
-
-const LINE_COLUMNS = [
-  'id',
-  'statement_id',
-  'statement_revision',
-  'position',
-  'kind',
-  'timing',
-  'plan_id',
-  'to_plan_id',
-  'addon_id',
-  'meter',
-  'size_id',
-  'quantity',
-  'unit_minor',
-  'amount_minor',
-  'covers_start_ms',
-  'covers_end_ms',
-  'source_kind',
-  'source_id',
-  'source_revision',
-];
-
-type Scalar = string | number | null;
-
-/** A priced line's amount per unit, when it divides evenly; a rounded or mixed line has none. */
-const unitOf = (l: StatementLine): number | null => {
-  const q = l.kind === 'adjustment' ? undefined : l.quantity;
-  return q && q > 0 && l.amountMinor % q === 0 ? l.amountMinor / q : null;
-};
-
-const lineValues = (
-  statementId: string,
-  revision: number,
-  position: number,
-  id: string,
-  l: StatementLine,
-  covers: StatementCovers,
-): Scalar[] => {
-  const span = l.timing === 'advance' ? covers.advance : covers.arrears;
-  const rate = l.kind === 'adjustment' ? null : l;
-  const adjustment = l.kind === 'adjustment' ? l : null;
-  const creditId = rate?.creditId;
-  const source: [Scalar, Scalar, Scalar] = adjustment
-    ? ['statement', adjustment.sourceId, adjustment.sourceRevision]
-    : creditId
-      ? ['credit', creditId, null]
-      : [null, null, null];
-  return [
-    id,
-    statementId,
-    revision,
-    position,
-    l.kind,
-    l.timing,
-    l.plan ?? null,
-    rate?.to ?? null,
-    l.addonId ?? null,
-    l.meter ?? null,
-    rate?.size ?? null,
-    rate?.quantity ?? null,
-    unitOf(l),
-    l.amountMinor,
-    span[0],
-    span[1],
-    ...source,
-  ];
-};
-
-/** Adds the lines of one revision, each only while `gate` holds: a lost CAS leaves none of them behind. */
-function addLines(
-  g: Grant,
-  statementId: string,
-  revision: number,
-  lines: readonly StatementLine[],
-  covers: StatementCovers,
-  newId: () => string,
-  gate: GrantCond[],
-  orgId?: string,
-): void {
-  lines.forEach((l, position) => {
-    const values = lineValues(statementId, revision, position, newId(), l, covers);
-    g.insertSelect(
-      'billing_statement_lines',
-      orgId ? [...LINE_COLUMNS, 'org_id'] : LINE_COLUMNS,
-      orgId ? [...values, orgId] : values,
-      { when: gate },
-    );
-  });
-}
-
-export interface CreditChange {
-  id: string;
-  /** What the credit has in the table now: the compare-and-set value. */
-  from: number;
-  to: number;
-}
-
-/**
- * Moves each credit from what the rater read to what it leaves (M1). The update matches only while the credit still
- * holds `from`, one row exactly, so a statement that lost a race for the same credit aborts its whole batch
- * (`STATEMENT_CONFLICT`) and the retry reads again. The table's check keeps a balance between zero and the credit.
- */
-function reserveCredits(
-  g: Grant,
-  changes: readonly CreditChange[],
-  now: number,
-  gate: GrantCond[],
-  orgId?: string,
-): void {
-  for (const c of changes)
-    g.update('billing_credits', {
-      set: { remaining_minor: c.to, updated_at: now },
-      where: { id: c.id, remaining_minor: c.from, ...(orgId ? { org_id: orgId } : {}) },
-      require: 'one',
-      when: gate,
-    });
-}
-
-/** What a new statement's credit lines spend: each credit's balance read (spent plus left) down to what is left. */
-function creditsSpent(result: StatementResult): CreditChange[] {
-  const used = new Map<string, number>();
-  for (const l of result.lines)
-    if (l.kind === 'credit' && l.creditId)
-      used.set(l.creditId, (used.get(l.creditId) ?? 0) - l.amountMinor);
-  const left = new Map(result.evidence.creditsLeft.map((c) => [c.id, c.amountMinor]));
-  return [...used].map(([id, spent]) => {
-    const rest = left.get(id) ?? 0;
-    return { id, from: spent + rest, to: rest };
-  });
 }
 
 /**
@@ -232,6 +101,15 @@ export function insertStatement(
   const gate = [...when, exists('billing_statements', { id: s.id, revision: 0 })];
   addLines(g, s.id, 0, s.result.lines, s.covers, newId, gate, s.orgId);
   reserveCredits(g, creditsSpent(s.result), s.now, gate, s.orgId);
+  insertApplications(g, {
+    statementId: s.id,
+    revision: 0,
+    result: s.result,
+    now: s.now,
+    gate,
+    newId,
+    orgId: s.orgId,
+  });
 }
 
 export interface Rerate {
@@ -249,6 +127,8 @@ export interface Rerate {
   credits?: readonly CreditChange[];
   /** Name `org_id` in the writes: only on a platform grant, which supplies none of its own. */
   named?: boolean;
+  /** The admin who asked for it; without one the action row's source is `system`. */
+  actor?: { kind: 'user' | 'api_key'; id: string };
 }
 
 /**
@@ -282,12 +162,77 @@ export function rerateStatement(g: Grant, r: Rerate, newId: () => string): numbe
   });
   const gate = [exists('billing_statements', { id: r.id, revision: next })];
   addLines(g, r.id, next, r.result.lines, r.covers, newId, gate, r.named ? r.orgId : undefined);
-  reserveCredits(g, r.credits ?? [], r.now, gate, r.named ? r.orgId : undefined);
+  const named = r.named ? r.orgId : undefined;
+  reserveCredits(g, r.credits ?? [], r.now, gate, named);
+  reverseApplications(g, {
+    statementId: r.id,
+    revision: r.revision,
+    by: 'rerate',
+    now: r.now,
+    gate,
+    orgId: named,
+  });
+  insertApplications(g, {
+    statementId: r.id,
+    revision: next,
+    result: r.result,
+    now: r.now,
+    gate,
+    newId,
+    orgId: named,
+  });
+  insertRerateAction(g, r, next, gate, newId());
   g.delete('billing_statement_lines', {
     where: { statement_id: r.id, statement_revision: r.revision },
     when: gate,
   });
   return next;
+}
+
+/** The `rerate` action row: its fact key is the new revision, so a repeat of the same re-rate writes nothing. */
+function insertRerateAction(
+  g: Grant,
+  r: Rerate,
+  next: number,
+  gate: GrantCond[],
+  id: string,
+): void {
+  const cols = [
+    'id',
+    'statement_id',
+    'action',
+    'fact_key',
+    'from_status',
+    'to_status',
+    'from_revision',
+    'to_revision',
+    'total_minor',
+    'source',
+    'actor_kind',
+    'actor_id',
+    'created_at',
+  ];
+  const vals: Scalar[] = [
+    id,
+    r.id,
+    'rerate',
+    factKey.rerate(next),
+    'rated',
+    'rated',
+    r.revision,
+    next,
+    r.result.total,
+    r.actor ? 'admin' : 'system',
+    r.actor?.kind ?? null,
+    r.actor?.id ?? null,
+    r.now,
+  ];
+  g.insertSelect(
+    'billing_statement_actions',
+    r.named ? [...cols, 'org_id'] : cols,
+    r.named ? [...vals, r.orgId] : vals,
+    { when: gate },
+  );
 }
 
 /** The job path's re-rate (the period close): its own `org.job.billing_period` grant, committed here. */
@@ -300,7 +245,13 @@ export async function rerateStatementJob(
     purpose: BILLING_PERIOD_JOB_PURPOSE,
     job: 'billing-period',
     orgId: r.orgId,
-    tables: ['billing_statements', 'billing_statement_lines', 'billing_credits'],
+    tables: [
+      'billing_statements',
+      'billing_statement_lines',
+      'billing_credits',
+      'billing_credit_applications',
+      'billing_statement_actions',
+    ],
     inactiveOk: true,
     codes: { lineage: 'STATEMENT_CONFLICT' },
   });

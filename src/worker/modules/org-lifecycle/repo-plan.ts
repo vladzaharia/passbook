@@ -150,6 +150,17 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   },
   // Statements and lines stay as money records; only a statement's free-text note goes.
   { table: 'billing_statements', where: 'org_id = ?1 AND note IS NOT NULL', scrub: 'note = NULL' },
+  // Payments keep their amounts and ids; the free-text reference goes. Action notes go the same way.
+  {
+    table: 'billing_payments',
+    where: 'org_id = ?1 AND reference IS NOT NULL',
+    scrub: 'reference = NULL',
+  },
+  {
+    table: 'billing_statement_actions',
+    where: 'org_id = ?1 AND note IS NOT NULL',
+    scrub: 'note = NULL',
+  },
   inOrg('billing_accounts'),
   inOrg('data_requests'),
   inOrg('retention_floors'),
@@ -219,6 +230,10 @@ export const PURGE_KEEP: Readonly<Record<string, string>> = {
   billing_credits: MONEY_RECORD,
   billing_statements: `${MONEY_RECORD}; its note is scrubbed`,
   billing_statement_lines: `${MONEY_RECORD}; lines hold no free text`,
+  billing_credit_applications: MONEY_RECORD,
+  billing_invoices: MONEY_RECORD,
+  billing_payments: `${MONEY_RECORD}; its reference is scrubbed`,
+  billing_statement_actions: `${MONEY_RECORD}; its note is scrubbed`,
   wallet_google_issuers:
     'an issuer claim is permanent: no reuse after a purge without proof of ownership',
   org_entitlements:

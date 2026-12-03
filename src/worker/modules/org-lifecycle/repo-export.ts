@@ -154,6 +154,15 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'billing_statement_lines',
     'id, statement_id, statement_revision, position, kind, timing, plan_id, addon_id, meter, quantity, unit_minor, amount_minor, covers_start_ms, covers_end_ms, source_kind, source_id, source_revision',
   ),
+  inOrg('billing_invoices', 'statement_id, number, due_on, due_at, total_minor, finalized_at'),
+  inOrg(
+    'billing_payments',
+    'id, statement_id, kind, amount_minor, currency, refunds_payment_id, occurred_on, occurred_at',
+  ),
+  inOrg(
+    'billing_credit_applications',
+    'id, credit_id, statement_id, statement_revision, amount_minor, state, applied_at, reversed_at, reversed_by',
+  ),
   inOrg('billing_overage', 'cap_minor, alerts, updated_at'),
   inOrg(
     'billing_subscriptions',

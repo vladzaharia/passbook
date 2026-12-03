@@ -128,11 +128,7 @@ describe('assembled restricted tables', () => {
         'platform.job.billing_outbox',
         ACTORS[1],
       ],
-      billing_inbound_events: [
-        'platform.job.billing_inbound_ingest',
-        APPLY,
-        ACTORS[2],
-      ],
+      billing_inbound_events: ['platform.job.billing_inbound_ingest', APPLY, ACTORS[2]],
       event_passes: ['org.billing.event_pass', 'platform.billing.event_pass_start'],
       event_pass_bindings: ['org.billing.event_pass'],
       nfc_tag_keysets: KEYSET,

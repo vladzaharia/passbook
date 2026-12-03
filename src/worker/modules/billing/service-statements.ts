@@ -9,6 +9,7 @@ import {
 import type { RateLine } from '../../../shared/billing/rate/types.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import type { CreditChange } from './repo-credit-ledger.ts';
 import { periodRow } from './repo-periods.ts';
 import {
   adjustmentsOf,
@@ -17,7 +18,7 @@ import {
   linesAtRevision,
   type StoredLine,
 } from './repo-statement-input.ts';
-import type { CreditChange, StatementCovers } from './repo-statement-write.ts';
+import type { StatementCovers } from './repo-statement-lines.ts';
 import { rerateStatementJob } from './repo-statement-write.ts';
 import { statementRow } from './repo-statements.ts';
 import {

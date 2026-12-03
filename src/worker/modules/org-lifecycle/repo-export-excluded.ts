@@ -17,6 +17,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   billing_overage_alerts: BOOKKEEPING,
   billing_periods: BOOKKEEPING,
   billing_provider_refs: BOOKKEEPING,
+  billing_statement_actions: BOOKKEEPING,
   branding_gc_queue: BOOKKEEPING,
   broadcast_targets: BOOKKEEPING,
   bundle_remac_marks: BOOKKEEPING,

@@ -41,6 +41,7 @@ export async function writeClose(ctx: ServiceContext, orgId: string, c: CloseWri
       'billing_statement_lines',
       'billing_subscriptions',
       'billing_credits',
+      'billing_credit_applications',
     ],
     inactiveOk: true,
     codes: { lineage: 'STATEMENT_CONFLICT' },

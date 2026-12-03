@@ -173,7 +173,12 @@ describe('credits are reserved when a statement is rated (M1)', () => {
       purpose: BILLING_PERIOD_JOB_PURPOSE,
       job: 'billing-period',
       orgId,
-      tables: ['billing_statements', 'billing_statement_lines', 'billing_credits'],
+      tables: [
+        'billing_statements',
+        'billing_statement_lines',
+        'billing_credits',
+        'billing_credit_applications',
+      ],
       inactiveOk: true,
       codes: { lineage: 'STATEMENT_CONFLICT' },
     });

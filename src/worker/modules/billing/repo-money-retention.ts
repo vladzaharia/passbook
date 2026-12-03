@@ -5,11 +5,22 @@ import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 
 /**
- * The money tables in the order their rows can go: what points at a statement first, then the statements, then
- * the credits. S2b adds its tables (credit applications, payments, manual invoices) where they belong, with the
- * grant layer's closed-org allowlist; a table that is not in both is not deleted.
+ * The money tables in the order their rows can go: the action log, the applications and payments (refunds before
+ * the payments they refund), invoices and lines, then the statements, then the credits. A table that is not in both
+ * this list and the grant layer's closed-org allowlist is not deleted.
  */
-const MONEY_TABLES = ['billing_statement_lines', 'billing_statements', 'billing_credits'] as const;
+const MONEY_TABLES = [
+  'billing_statement_actions',
+  'billing_credit_applications',
+  'billing_payments',
+  'billing_invoices',
+  'billing_statement_lines',
+  'billing_statements',
+  'billing_credits',
+] as const;
+
+/** The column that is set on every row of a table, to say "all of them"; invoices are keyed by their statement. */
+const ALL_ROWS: Record<string, string> = { billing_invoices: 'statement_id' };
 
 export interface MoneyOrg {
   id: string;
@@ -54,6 +65,8 @@ export async function deleteMoneyRows(ctx: ServiceContext, orgId: string): Promi
     closedOk: true,
     tables: [...MONEY_TABLES],
   });
-  for (const table of MONEY_TABLES) g.delete(table, { where: { id: isNotNull() } });
+  g.delete('billing_payments', { where: { kind: 'refund' } });
+  for (const table of MONEY_TABLES)
+    g.delete(table, { where: { [ALL_ROWS[table] ?? 'id']: isNotNull() } });
   await g.commit();
 }
