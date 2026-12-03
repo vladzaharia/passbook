@@ -15,9 +15,10 @@ import { PrintBlockRow, type RunOp } from './print-block-row.tsx';
 import type { Manifest, Option } from './scan/scan-fields.tsx';
 import { OutlineSection } from './shared/outline/outline-ui.tsx';
 
-const KINDS: readonly BlockKind[] = ['heading', 'note', 'field', 'divider'];
+/** The kinds the designer adds; the others are shown and moved, not edited here. */
+const KINDS = ['heading', 'note', 'field', 'divider'] as const satisfies readonly BlockKind[];
 
-const NEW: Record<BlockKind, Record<string, unknown>> = {
+const NEW: Record<(typeof KINDS)[number], Record<string, unknown>> = {
   heading: { kind: 'heading', text: 'Heading' },
   note: { kind: 'note', text: 'Note' },
   field: { kind: 'field', label: 'Label', text: 'Value' },

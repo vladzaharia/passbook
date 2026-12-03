@@ -13,7 +13,7 @@ type DistributiveOmitId<T> = T extends unknown ? Omit<T, 'id'> : never;
 /** A block to add: the stored shape with the id optional; the op assigns one when absent. */
 const NewBlock = z.discriminatedUnion(
   'kind',
-  Block.options.map((o) => o.extend({ id: Id.optional() })) as never,
+  Block.options.map((o) => o.safeExtend({ id: Id.optional() } as never)) as never,
 ) as unknown as z.ZodType<NewBlockT, NewBlockT>;
 
 /** Fields of a block an edit may change; `null` removes one. Kind and id never change. */
