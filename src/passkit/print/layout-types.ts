@@ -1,5 +1,6 @@
 /** Inputs and the per-face context of the layout engine (01 2.5). */
 import type { PaperSize } from '../template/paper-sizes.ts';
+import type { BindScope } from './blocks/bind.ts';
 import type { BlockLists } from './blocks/schema.ts';
 import type { FitEvent } from './blocks/types.ts';
 import type { Rect } from './box.ts';
@@ -82,6 +83,8 @@ export interface LayoutInput<D = unknown> {
   labels?: Readonly<Record<string, string>>;
   /** The org's saved block lists by region; a region without one draws the design's own (03 3.7). */
   blocks?: BlockLists;
+  /** What the template can bind, when the caller knows it; else the content's own fields. */
+  bind?: BindScope;
 }
 
 export interface FaceCtx<D = unknown> {

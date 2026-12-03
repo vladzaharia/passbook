@@ -33,8 +33,7 @@
         "id": "seat",
         "kind": "field",
         "label": "Seat",
-        "text": "{{pass.seat}}",
-        "keep": true
+        "text": "{{pass.seat}}"
       },
       {
         "id": "room",
@@ -46,7 +45,8 @@
         "id": "holder",
         "kind": "field",
         "label": "Name",
-        "text": "{{holder.name}}"
+        "text": "{{holder.name}}",
+        "keep": true
       },
       {
         "id": "sessions",

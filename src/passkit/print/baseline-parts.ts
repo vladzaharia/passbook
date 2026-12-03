@@ -3,6 +3,7 @@
  * and resolved at gen time into the plain `baseline` the engine reads. Never imported at runtime.
  */
 
+import { z } from 'zod';
 import { blockTexts } from './blocks/kinds.ts';
 import {
   allowedKinds,
@@ -11,10 +12,23 @@ import {
   REGION_CELLS,
   type RegionStock,
 } from './blocks/regions.ts';
-import { BLOCK_REGIONS, type Block, type BlockRegion, MAX_KEEP } from './blocks/schema.ts';
+import {
+  BLOCK_REGIONS,
+  Block,
+  type BlockRegion,
+  BlockRegionName,
+  MAX_KEEP,
+} from './blocks/schema.ts';
 import { textProblem } from './blocks/scope.ts';
-import type { BaselinePart, Frame, PrintDesign } from './schema.ts';
-import { FORMATS } from './schema-base.ts';
+import type { Frame, PrintDesign, PrintPart } from './schema.ts';
+import { FORMATS, Id } from './schema-base.ts';
+
+/** A family's default block lists, one per region (03 3.7): `parts/baseline-<family>.json`. Gen and tests only. */
+export const BaselinePartSchema = z.strictObject({
+  id: Id,
+  regions: z.partialRecord(BlockRegionName, z.array(Block).min(1).max(8)),
+});
+export type BaselinePart = z.output<typeof BaselinePartSchema>;
 
 const STOCKS = Object.keys(REGION_CELLS) as RegionStock[];
 const OWN_BOX = new Set(['box', 'perf', 'optional']);
@@ -52,8 +66,15 @@ export function checkBaselinePart(part: BaselinePart): string[] {
 }
 
 /** The frame's regions that draw in boxes of their own: where a part's blocks can land. */
-function ownBoxRegions(frame: Frame): Set<BlockRegion> {
-  return new Set((frame.slots ?? []).flatMap((s) => (s.type === 'region' ? [s.region] : [])));
+function ownBoxRegions(
+  frame: Frame,
+  layoutParts: ReadonlyMap<string, PrintPart>,
+): Set<BlockRegion> {
+  const slots = [
+    ...(frame.slots ?? []),
+    ...(frame.parts ?? []).flatMap((u) => layoutParts.get(u.part)?.slots ?? []),
+  ];
+  return new Set(slots.flatMap((s) => (s.type === 'region' ? [s.region] : [])));
 }
 
 /**
@@ -64,6 +85,7 @@ function ownBoxRegions(frame: Frame): Set<BlockRegion> {
 export function expandFrame(
   frame: Frame,
   parts: ReadonlyMap<string, BaselinePart>,
+  layoutParts: ReadonlyMap<string, PrintPart>,
   at: string,
   problems: string[],
 ): Frame {
@@ -78,12 +100,13 @@ export function expandFrame(
   for (const id of from.drop ?? [])
     if (!partIds.has(id)) problems.push(`${at}: drops ${id}, which ${from.part} does not have`);
   const dropped = new Set(from.drop ?? []);
-  const drawn = ownBoxRegions(frame);
+  const drawn = ownBoxRegions(frame, layoutParts);
+  const skipped = new Set(from.skip ?? []);
   const baseline: Partial<Record<BlockRegion, Block[]>> = {};
   for (const r of BLOCK_REGIONS) {
     const own = frame.baseline?.[r] ?? [];
     const ownById = new Map(own.map((b) => [b.id, b]));
-    const base = drawn.has(r) ? (part.regions[r] ?? []) : [];
+    const base = drawn.has(r) && !skipped.has(r) ? (part.regions[r] ?? []) : [];
     const used = new Set<string>();
     const list = [
       ...base
@@ -103,6 +126,7 @@ export function expandFrame(
 export function expandBaselineParts(
   design: PrintDesign,
   parts: ReadonlyMap<string, BaselinePart>,
+  layoutParts: ReadonlyMap<string, PrintPart>,
   problems: string[],
 ): PrintDesign {
   const out = structuredClone(design);
@@ -111,12 +135,19 @@ export function expandBaselineParts(
     if (!spec) continue;
     for (const face of ['front', 'back', 'solo'] as const) {
       const f = spec[face];
-      if (f) spec[face] = expandFrame(f, parts, `${design.id}.${format}.${face}`, problems);
+      if (f)
+        spec[face] = expandFrame(f, parts, layoutParts, `${design.id}.${format}.${face}`, problems);
     }
     for (const [size, f] of Object.entries(spec.sizes ?? {})) {
       const key = size as keyof NonNullable<typeof spec.sizes>;
       if (f && spec.sizes)
-        spec.sizes[key] = expandFrame(f, parts, `${design.id}.${format}.sizes.${size}`, problems);
+        spec.sizes[key] = expandFrame(
+          f,
+          parts,
+          layoutParts,
+          `${design.id}.${format}.sizes.${size}`,
+          problems,
+        );
     }
   }
   return out;

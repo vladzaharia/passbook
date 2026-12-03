@@ -4,13 +4,16 @@
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import type { z } from 'zod';
-import { checkBaselinePart, expandBaselineParts } from '../src/passkit/print/baseline-parts.ts';
+import {
+  type BaselinePart,
+  BaselinePartSchema,
+  checkBaselinePart,
+  expandBaselineParts,
+} from '../src/passkit/print/baseline-parts.ts';
 import { checkDesign } from '../src/passkit/print/check.ts';
 import { facesOf } from '../src/passkit/print/frames.ts';
 import { resolveDesigns } from '../src/passkit/print/resolve.ts';
 import {
-  type BaselinePart,
-  BaselinePartSchema,
   type PrintDesign,
   PrintDesignSchema,
   type PrintMotif,
@@ -160,7 +163,9 @@ export function collectPrintDesigns(roots: PrintRoots = ROOTS, base = root): Pri
   for (const i of resolved.issues) errors.push(`${i.at}: ${i.code} ${i.detail}`);
   const partMap = new Map(parts.flatMap((p) => [p.id, ...p.aliases].map((n) => [n, p] as const)));
   const ctx = { motifs: new Set(motifNames.keys()), parts: partMap };
-  const designs = sorted(resolved.designs.map((d) => expandBaselineParts(d, baselines, errors)));
+  const designs = sorted(
+    resolved.designs.map((d) => expandBaselineParts(d, baselines, partMap, errors)),
+  );
   for (const d of designs)
     for (const i of checkDesign(d, ctx)) {
       if (i.severity === 'warning') console.warn(`print design ${d.id}: ${i.code} ${i.detail}`);

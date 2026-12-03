@@ -11,7 +11,7 @@
       {
         "id": "time",
         "kind": "field",
-        "label": "Departs",
+        "label": "Time",
         "text": "{{event.start|time}}",
         "keep": true
       },
@@ -19,8 +19,7 @@
         "id": "gate",
         "kind": "field",
         "label": "Gate",
-        "text": "{{fields.gate}}",
-        "keep": true
+        "text": "{{fields.gate}}"
       }
     ],
     "details": [
@@ -28,14 +27,14 @@
         "id": "seat",
         "kind": "field",
         "label": "Seat",
-        "text": "{{pass.seat}}",
-        "keep": true
+        "text": "{{pass.seat}}"
       },
       {
         "id": "holder",
         "kind": "field",
         "label": "Name",
-        "text": "{{holder.name}}"
+        "text": "{{holder.name}}",
+        "keep": true
       },
       {
         "id": "arrives",
@@ -71,7 +70,7 @@
       {
         "id": "stub-time",
         "kind": "field",
-        "label": "Departs",
+        "label": "Time",
         "text": "{{event.start|time}}"
       }
     ],

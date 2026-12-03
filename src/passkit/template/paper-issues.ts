@@ -1,6 +1,7 @@
 /** Static checks for the `paper` block (see paper.ts). */
 import type { z } from 'zod';
 import { PRINT_DESIGNS } from '../../generated/print-designs.ts';
+import { passFieldKeys } from '../print/blocks/bind.ts';
 import type { PrintNeed } from '../print/roles.ts';
 import type { PrintDesign } from '../print/schema.ts';
 import type { Expr, PassJson, TemplateManifest, ValidationIssue } from '../types.ts';
@@ -146,15 +147,7 @@ export function paperManifestIssues(
   if (paper.terms !== undefined) checkExprAt(paper.terms, 'paper.terms');
   if (paper.bring !== undefined) checkExprAt(paper.bring, 'paper.bring');
 
-  const known = new Set<string>();
-  if (options.passJson && typeof options.passJson === 'object') {
-    for (const dict of Object.values(options.passJson as Record<string, unknown>)) {
-      if (!dict || typeof dict !== 'object' || Array.isArray(dict)) continue;
-      for (const list of Object.values(dict as Record<string, unknown>))
-        if (Array.isArray(list))
-          for (const f of list) known.add(String((f as { key?: unknown } | null)?.key));
-    }
-  }
+  const known = passFieldKeys(options.passJson);
   const bindings = Array.isArray(manifest.bindings) ? manifest.bindings : [];
   const pass = (options.passJson ?? {}) as PassJson;
   const doorValues = new Set(

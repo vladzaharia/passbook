@@ -1,12 +1,19 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { checkBaselinePart, expandBaselineParts } from './baseline-parts.ts';
+import {
+  type BaselinePart,
+  BaselinePartSchema,
+  checkBaselinePart,
+  expandBaselineParts,
+} from './baseline-parts.ts';
+import { blockTexts } from './blocks/kinds.ts';
 import { BLOCK_REGIONS } from './blocks/schema.ts';
+import { textProblem } from './blocks/scope.ts';
 import fixturePart from './fixtures/parts/baseline-fixture.json' with { type: 'json' };
 import { layoutScene } from './layout.ts';
-import { inputFor, REGIONS } from './layout-fixtures.ts';
-import { type BaselinePart, BaselinePartSchema, type PrintDesign } from './schema.ts';
+import { inputFor, PARTS, REGIONS } from './layout-fixtures.ts';
+import type { PrintDesign } from './schema.ts';
 
 const dir = join(import.meta.dirname, 'parts');
 const FAMILIES = ['identity', 'admission', 'journeys', 'commerce', 'membership'];
@@ -23,9 +30,9 @@ const withFrom = (from: object): PrintDesign => {
   (front as { baselineFrom?: object }).baselineFrom = from;
   return d;
 };
-const expand = (d: PrintDesign, p = parts) => {
+const expand = (d: PrintDesign, p = parts, layout = PARTS) => {
   const problems: string[] = [];
-  return { design: expandBaselineParts(d, p, problems), problems };
+  return { design: expandBaselineParts(d, p, layout, problems), problems };
 };
 
 describe('baseline part files', () => {
@@ -41,27 +48,49 @@ describe('baseline part files', () => {
     expect(checkBaselinePart(load(`baseline-${f}`))).toEqual([]);
   });
 
-  it.each(FAMILIES)('%s keeps a card front lead to three blocks and sets keep on the lead', (f) => {
+  it.each(FAMILIES)('%s keeps a card front lead to three blocks and the foot to terms', (f) => {
     const p = load(`baseline-${f}`);
     expect(p.regions.lead?.length).toBeLessThanOrEqual(3);
     expect(p.regions.foot?.map((b) => b.id)).toEqual(['terms']);
   });
 
-  it('uses one kind for one id across families', () => {
-    const kinds = new Map<string, string>();
+  it.each(FAMILIES)('%s keeps at most two blocks, holder among them', (f) => {
+    const kept = BLOCK_REGIONS.flatMap((r) => load(`baseline-${f}`).regions[r] ?? []).filter(
+      (b) => b.keep,
+    );
+    expect(kept.length).toBeLessThanOrEqual(2);
+    expect(kept.map((b) => b.id)).toContain('holder');
+  });
+
+  it('keeps the holder block in every family and valid-until where the family has one', () => {
+    for (const f of ['identity', 'membership', 'commerce'])
+      expect(
+        BLOCK_REGIONS.flatMap((r) => load(`baseline-${f}`).regions[r] ?? []).find(
+          (b) => b.id === 'valid',
+        ),
+      ).toMatchObject({ keep: true });
+  });
+
+  it('gives one id one kind, one binding and one keep flag across families', () => {
+    const seen = new Map<string, string>();
     for (const f of FAMILIES)
       for (const r of BLOCK_REGIONS)
         for (const b of load(`baseline-${f}`).regions[r] ?? []) {
-          expect(kinds.get(b.id) ?? b.kind, b.id).toBe(b.kind);
-          kinds.set(b.id, b.kind);
+          const shape = JSON.stringify([b.kind, 'text' in b ? b.text : null, b.keep ?? false]);
+          expect(seen.get(b.id) ?? shape, `${f}: ${b.id}`).toBe(shape);
+          seen.set(b.id, shape);
         }
   });
 
-  it('never binds the clock, elapsed time or a bar', () => {
-    for (const f of FAMILIES) {
-      const text = readFileSync(join(dir, `baseline-${f}.json`), 'utf8');
-      expect(text).not.toMatch(/now|ago|duration|elapsed|progress|countdown|utc/i);
-    }
+  it('binds no clock, elapsed time, scan value or bar', () => {
+    for (const f of FAMILIES)
+      for (const r of BLOCK_REGIONS)
+        for (const b of load(`baseline-${f}`).regions[r] ?? [])
+          for (const { text } of blockTexts(b)) {
+            expect(textProblem(text), `${f} ${b.id}`).toBeNull();
+            expect(text, `${f} ${b.id}`).not.toMatch(/\{\{\s*(now|scan|duration|elapsed)/);
+            expect(text, `${f} ${b.id}`).not.toMatch(/\|\s*(ago|since|until|left|elapsed)/);
+          }
   });
 });
 

@@ -40,8 +40,7 @@
         "id": "zone",
         "kind": "field",
         "label": "Zone",
-        "text": "{{fields.zone}}",
-        "keep": true
+        "text": "{{fields.zone}}"
       },
       {
         "id": "fields",

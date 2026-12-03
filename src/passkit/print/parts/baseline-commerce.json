@@ -13,7 +13,8 @@
         "id": "holder",
         "kind": "field",
         "label": "Name",
-        "text": "{{holder.name}}"
+        "text": "{{holder.name}}",
+        "keep": true
       },
       {
         "id": "venue",
