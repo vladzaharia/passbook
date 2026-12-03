@@ -124659,6 +124659,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "ASSET_SLOT",
+          "BADGE_LINK_USED",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
@@ -125528,6 +125529,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "ASSET_SLOT",
+          "BADGE_LINK_USED",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
@@ -168660,6 +168662,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "BADGE_LINK_USED",
           "CONNECTION_ORG",
           "CONSOLE_ACCESS_REQUIRED",
           "CREATE_STALE",
@@ -169514,6 +169517,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "ASSET_SLOT",
+          "BADGE_LINK_USED",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
@@ -169841,6 +169845,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "BADGE_LINK_USED",
           "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
@@ -170080,6 +170085,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "ASSET_SLOT",
+          "BADGE_LINK_USED",
           "CONNECTION_ORG",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
@@ -170662,6 +170668,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "ASSET_SLOT",
+          "BADGE_LINK_USED",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
@@ -172672,6 +172679,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "BADGE_LINK_USED",
           "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
@@ -172909,6 +172917,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "BADGE_LINK_USED",
           "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
@@ -174084,6 +174093,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "BADGE_LINK_USED",
           "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
@@ -174424,6 +174434,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "BADGE_LINK_USED",
           "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
@@ -184488,6 +184499,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "BADGE_LINK_USED",
           "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
@@ -248092,6 +248104,7 @@
         "security": [],
         "x-public": true,
         "x-codes": [
+          "BADGE_LINK_USED",
           "BUNDLE_EMPTY",
           "BUNDLE_TOO_LARGE",
           "IDENTITY_BRAND_MISMATCH",
@@ -248160,6 +248173,7 @@
         "security": [],
         "x-public": true,
         "x-codes": [
+          "BADGE_LINK_USED",
           "CHANNEL_OFF",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
@@ -248239,6 +248253,7 @@
         "security": [],
         "x-public": true,
         "x-codes": [
+          "BADGE_LINK_USED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -248311,6 +248326,7 @@
         "security": [],
         "x-public": true,
         "x-codes": [
+          "BADGE_LINK_USED",
           "CHANNEL_OFF",
           "LINK_NOT_FOUND",
           "NOT_FOUND",
@@ -248531,6 +248547,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_SLOT",
+          "BADGE_LINK_USED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -248920,6 +248937,7 @@
         "security": [],
         "x-public": true,
         "x-codes": [
+          "BADGE_LINK_USED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -248980,6 +248998,7 @@
         "security": [],
         "x-public": true,
         "x-codes": [
+          "BADGE_LINK_USED",
           "CHANNEL_OFF",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
@@ -249037,6 +249056,7 @@
         "security": [],
         "x-public": true,
         "x-codes": [
+          "BADGE_LINK_USED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
