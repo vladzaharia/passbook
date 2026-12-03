@@ -716,6 +716,15 @@
       ]
     },
     {
+      "code": "ASC_FROZEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "identities"
+      ]
+    },
+    {
       "code": "ASC_NOT_FOUND",
       "statuses": [
         404

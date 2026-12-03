@@ -245,7 +245,7 @@ describe('revoke freeze and daily cap', () => {
         reason: 'revokes_7d',
       });
       clock.now += 30 * DAY;
-      await expect(api.revokeCertificate('A', 'compromised')).rejects.toThrow(/frozen/);
+      await expect(api.revokeCertificate('A', 'compromised')).rejects.toThrow(/^ASC_FROZEN: /);
       expect(seen.filter((s) => s.method === 'DELETE')).toHaveLength(2);
       await env.DB.prepare('DELETE FROM asc_freeze').run();
       await api.revokeCertificate('C', 'compromised');

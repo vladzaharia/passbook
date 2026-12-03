@@ -1,7 +1,14 @@
 import { failure, type Req } from './asc-http.ts';
 import { certificate, ID, many, type Resource } from './asc-resources.ts';
-import { type Allowed, hasSettledReplacement, isFrozen, takeRevokeSlot } from './ledger.ts';
+import {
+  type Allowed,
+  hasSettledReplacement,
+  isFrozen,
+  releaseRevokeSlot,
+  takeRevokeSlot,
+} from './ledger.ts';
 import { assertRevokeReason, OWNER_REVOKE, refuse } from './policy.ts';
+import { AscError } from './types.ts';
 
 export interface RevokeDeps {
   db: D1Database;
@@ -17,11 +24,17 @@ export interface RevokeDeps {
     target: string | null,
     runId: string | undefined,
     fn: (req: Req) => Promise<T>,
+    expired?: boolean,
   ) => Promise<T>;
   certificateOwner: (
     req: Req,
     certAscId: string,
   ) => Promise<Allowed & { ascId: string; cert: Resource }>;
+}
+
+/** Stable code: the owner must clear `asc_freeze` before any revoke. */
+function frozen(): never {
+  throw new AscError('ASC_FROZEN', 'Revoking is frozen; the owner must clear it.');
 }
 
 /** Revokes a superseded certificate: never the newest, never a platform one, only with a settled replacement. */
@@ -34,7 +47,7 @@ export async function revokeCertificate(
   await guard('revokeCertificate', certAscId, runId, async () => {
     assertRevokeReason(reason);
     if (!ID.test(certAscId)) refuse('Invalid certificate id.');
-    if (await isFrozen(db)) refuse('Revoking is frozen; the owner must clear it.');
+    if (await isFrozen(db)) frozen();
   });
   // The owner lookup is its own ledgered call, so a refused lookup never uses the hourly revoke slot.
   const owner = await ledgered('revokeCertificate.read', certAscId, runId, async (req) => {
@@ -52,12 +65,23 @@ export async function revokeCertificate(
     if (!newer) refuse('Refusing to revoke the newest certificate of a pass type.');
     if (!(await hasSettledReplacement(db, found.ascId, certAscId, now(), mine.expiresAt)))
       refuse('A replacement must be active and 7 days old before a revoke.');
-    return found.ascId;
+    return { ascId: found.ascId, expired: mine.expiresAt !== null && mine.expiresAt <= now() };
   });
-  await ledgered('revokeCertificate', certAscId, runId, async (req) => {
-    if (!(await takeRevokeSlot(db, certAscId, owner, now())))
-      refuse('This pass type already had a revoke in the last 7 days, or revoking is frozen.');
-    const res = await req('DELETE', `/v1/certificates/${certAscId}`);
-    if (res.status !== 204 && res.status !== 200) throw failure(res);
-  });
+  await ledgered(
+    'revokeCertificate',
+    certAscId,
+    runId,
+    async (req) => {
+      if (!(await takeRevokeSlot(db, certAscId, owner.ascId, now(), owner.expired))) {
+        if (await isFrozen(db)) frozen();
+        refuse('This pass type already had a revoke in the last 7 days.');
+      }
+      const res = await req('DELETE', `/v1/certificates/${certAscId}`);
+      if (res.status === 204 || res.status === 200 || res.status === 404) return; // 404: already revoked
+      // A definite 4xx revoked nothing: give the slot back so a retry is not refused. 5xx keeps it.
+      if (res.status >= 400 && res.status < 500) await releaseRevokeSlot(db, certAscId, now());
+      throw failure(res);
+    },
+    owner.expired,
+  );
 }

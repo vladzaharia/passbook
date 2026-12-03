@@ -78,6 +78,7 @@ export type ErrorCode =
   | 'ASC_CERT_DER_MISSING'
   | 'ASC_CERT_MISSING'
   | 'ASC_CONFLICT'
+  | 'ASC_FROZEN'
   | 'ASC_NOT_FOUND'
   | 'ASC_PASS_TYPE_MISSING'
   | 'ASC_REFUSED'
