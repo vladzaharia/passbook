@@ -41,6 +41,16 @@ export function passFieldKeys(passJson: unknown): Set<string> {
   return known;
 }
 
+/** The scope a template document gives its baseline: its print fields and the pass field keys it declares. */
+export function paperBindScope(paper: unknown, passJson: unknown): BindScope {
+  const printed = (paper as { fields?: unknown } | null | undefined)?.fields;
+  const known = passFieldKeys(passJson);
+  return {
+    printedFields: Array.isArray(printed) ? printed.length : 0,
+    ...(known.size > 0 ? { knownFields: known } : {}),
+  };
+}
+
 /** Why the block binds something this template does not have, or null. */
 export function bindProblem(scope: BindScope, b: Block): string | null {
   if (b.kind === 'columns' && b.source === 'fields' && !scope.printedFields)

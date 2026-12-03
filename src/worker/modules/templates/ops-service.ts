@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import { passFieldKeys } from '../../../passkit/print/blocks/bind.ts';
+import { paperBindScope } from '../../../passkit/print/blocks/bind.ts';
 import type { ApplyOpsResponse, ApplyOpsSchema, Json } from '../../../shared/contracts/index.ts';
 import { applyOpWith } from '../../../shared/designer-ops/apply.ts';
 import { type DesignDoc, type DraftAsset, styleOf } from '../../../shared/designer-ops/doc.ts';
@@ -177,12 +177,7 @@ function baselinesFor(doc: DesignDoc): Baselines {
       'PRINT_DESIGN_REQUIRED',
     );
   // Throws NotFoundError (PRINT_DESIGN_NOT_FOUND) for an unknown design.
-  const printed = (doc.manifest.paper as { fields?: unknown[] }).fields;
-  const known = passFieldKeys(doc.passJson);
-  const bind = {
-    printedFields: Array.isArray(printed) ? printed.length : 0,
-    ...(known.size > 0 ? { knownFields: known } : {}),
-  };
+  const bind = paperBindScope(doc.manifest.paper, doc.passJson);
   return getDesign(paper.design, paper.size as Parameters<typeof getDesign>[1], undefined, bind)
     .baseline;
 }

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { baselineForTemplate, paperBindScope } from '@/passkit/print/blocks/bind.ts';
 import type { Block, BlockLists, BlockRegion } from '@/passkit/print/blocks/schema.ts';
 import { textProblem } from '@/passkit/print/blocks/scope.ts';
 import type { FitEvent } from '@/passkit/print/blocks/types.ts';
@@ -67,7 +68,20 @@ export function PrintMode({
   const card = stockOf(size) === 'card';
   const region: BlockRegion = regionOf(card);
   const detail = usePrintDesign(orgId, designId, size);
-  const baselines = detail.data?.baseline;
+  const fetched = detail.data?.baseline;
+  // The same filter the draw path and the server's ops use, over the document being edited.
+  const scope = useMemo(
+    () => paperBindScope(doc.manifest.paper, doc.passJson),
+    [doc.manifest.paper, doc.passJson],
+  );
+  const baselines = useMemo(
+    () =>
+      fetched &&
+      (Object.fromEntries(
+        Object.entries(fetched).map(([r, list]) => [r, baselineForTemplate(list ?? [], scope)]),
+      ) as typeof fetched),
+    [fetched, scope],
+  );
   const known = useMemo(() => baselines ?? {}, [baselines]);
   const view = regionView(paper, region, known);
   const stored = dict(dict(paper.blocks).regions) as Record<
