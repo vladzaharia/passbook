@@ -999,7 +999,7 @@
   },
   "me.getMeApprovalsById": {
     "resource": "me.approvals",
-    "method": "get",
+    "method": "retrieve",
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },

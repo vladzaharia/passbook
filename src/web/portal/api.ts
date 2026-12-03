@@ -9,7 +9,7 @@ import {
   RemovePassStartedSchema,
   ResendResponseSchema,
 } from '@/shared/contracts/me.ts';
-import { MyApprovalSchema, MyApprovalsSchema } from '@/shared/contracts/my-approvals.ts';
+import { MyApprovalSchema } from '@/shared/contracts/my-approvals.ts';
 import { api, PAGE_FETCH_TIMEOUT_MS } from '../lib/api.ts';
 
 export const myPassesKey = ['me', 'passes'] as const;
@@ -80,11 +80,6 @@ export const revokeSession = (id: string) =>
 
 export const reportTagLost = (id: string) =>
   api.post(`/api/v1/me/tags/${encodeURIComponent(id)}/lost`, OkSchema);
-
-export const myApprovalsQuery = queryOptions({
-  queryKey: myApprovalsKey,
-  queryFn: ({ signal }) => api.get('/api/v1/me/approvals', MyApprovalsSchema, { signal }),
-});
 
 export const myApprovalQuery = (id: string) =>
   queryOptions({
