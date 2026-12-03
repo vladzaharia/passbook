@@ -145,7 +145,13 @@ describe('ci reuse verdict', () => {
   it('never counts another workflow, even one named ci', () => {
     expect(decide(input([run({ path: '.github/workflows/other.yml' })])).reuse).toBe(false);
     expect(decide(input([run({ path: '.github/workflows/ci.yml.bak' })])).reuse).toBe(false);
-    expect(decide(input([run({ path: `${CI_WORKFLOW_PATH}@refs/heads/main` })])).reuse).toBe(true);
+    const ref = (path: string, headBranch = 'main') =>
+      decide(input([run({ path, headBranch })])).reuse;
+    expect(ref(`${CI_WORKFLOW_PATH}@refs/heads/main`)).toBe(true);
+    expect(ref(`${CI_WORKFLOW_PATH}@main`)).toBe(true);
+    // A sibling file whose name starts with ci.yml@ is another workflow.
+    expect(ref('.github/workflows/ci.yml@x.yml')).toBe(false);
+    expect(ref(`${CI_WORKFLOW_PATH}@refs/heads/other`)).toBe(false);
   });
 
   it('never counts a pull_request run, whatever its head sha', () => {
@@ -248,7 +254,10 @@ describe('deployRunProblem', () => {
   it('accepts a successful ci.yml push run for the sha', () => {
     expect(deployRunProblem(ok, 'abc')).toBeNull();
     expect(
-      deployRunProblem({ ...ok, path: `${CI_WORKFLOW_PATH}@refs/heads/main` }, 'abc'),
+      deployRunProblem(
+        { ...ok, path: `${CI_WORKFLOW_PATH}@refs/heads/main`, head_branch: 'main' },
+        'abc',
+      ),
     ).toBeNull();
   });
   it('rejects another sha, a red run, another workflow and a non-push event', () => {
@@ -258,6 +267,9 @@ describe('deployRunProblem', () => {
       /not \.github/,
     );
     expect(deployRunProblem({ ...ok, path: undefined }, 'abc')).not.toBeNull();
+    expect(
+      deployRunProblem({ ...ok, path: '.github/workflows/ci.yml@x.yml' }, 'abc'),
+    ).not.toBeNull();
     expect(deployRunProblem({ ...ok, event: 'pull_request' }, 'abc')).toMatch(/not a push/);
   });
 });

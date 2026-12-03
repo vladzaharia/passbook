@@ -39,6 +39,7 @@ export interface VerdictRun {
   status: string;
   conclusion: string | null;
   headSha: string;
+  headBranch?: string | null;
   headRepository: string | null;
   /** Latest attempt of the run; status and conclusion describe that attempt. */
   runAttempt: number;
@@ -67,8 +68,14 @@ export interface Verdict {
 }
 
 const no = (reason: string): Verdict => ({ reuse: false, reason });
-const isCiWorkflow = (path: string) =>
-  path === CI_WORKFLOW_PATH || path.startsWith(`${CI_WORKFLOW_PATH}@`);
+/** The exact file, or the API's `<path>@<ref>` form where the ref is the run's own branch or sha: never a sibling such as `ci.yml@x.yml`. */
+const isCiWorkflow = (path: string, refs: (string | null | undefined)[] = []) =>
+  path === CI_WORKFLOW_PATH ||
+  refs.some(
+    (ref) =>
+      !!ref &&
+      (path === `${CI_WORKFLOW_PATH}@${ref}` || path === `${CI_WORKFLOW_PATH}@refs/heads/${ref}`),
+  );
 const legNames = (family: string, size: number) =>
   size === 1 ? [family] : Array.from({ length: size }, (_, i) => `${family} (${i + 1})`);
 
@@ -97,7 +104,12 @@ export function decide(input: VerdictInput): Verdict {
     .filter((r) => r.id !== input.currentRunId && r.headSha === r.sha)
     // Never a fork, never another workflow (the name alone proves nothing), and only push runs: a pull_request run
     // checks out refs/pull/N/merge with that ref's own ci.yml, so it says nothing about the tree of its head sha.
-    .filter((r) => r.headRepository === input.repo && isCiWorkflow(r.path) && r.event === 'push');
+    .filter(
+      (r) =>
+        r.headRepository === input.repo &&
+        isCiWorkflow(r.path, [r.headBranch, r.headSha]) &&
+        r.event === 'push',
+    );
   if (runs.length === 0) return no('no ci run from this repository on a matching tree');
   if (runs.some((r) => r.status !== 'completed'))
     return no('a ci run on a matching tree is not finished');
@@ -151,7 +163,7 @@ export function resolveVerdict(deps: Deps, env: { repo: string; runId: number })
           'api',
           `repos/${env.repo}/actions/runs?head_sha=${sha}&per_page=100`,
           '--jq',
-          '{total: .total_count, runs: [.workflow_runs[] | {id, name, path, event, status, conclusion, headSha: .head_sha, headRepository: .head_repository.full_name, runAttempt: .run_attempt}]}',
+          '{total: .total_count, runs: [.workflow_runs[] | {id, name, path, event, status, conclusion, headSha: .head_sha, headBranch: .head_branch, headRepository: .head_repository.full_name, runAttempt: .run_attempt}]}',
         ]),
       ) as { total: number; runs: Omit<VerdictRun, 'jobs' | 'jobsAttempt'>[] };
       if (listed.total > listed.runs.length)
@@ -161,7 +173,7 @@ export function resolveVerdict(deps: Deps, env: { repo: string; runId: number })
           r.status === 'completed' &&
           r.conclusion === 'success' &&
           r.event === 'push' &&
-          isCiWorkflow(r.path) &&
+          isCiWorkflow(r.path, [r.headBranch, r.headSha]) &&
           r.headRepository === env.repo;
         if (!settled) return { ...r, jobs: null, jobsAttempt: null };
         const out = deps.gh([
@@ -187,6 +199,7 @@ export function resolveVerdict(deps: Deps, env: { repo: string; runId: number })
 
 export interface DeployRun {
   head_sha?: string;
+  head_branch?: string | null;
   conclusion?: string | null;
   path?: string;
   event?: string;
@@ -196,7 +209,7 @@ export interface DeployRun {
 export function deployRunProblem(run: DeployRun, sha: string): string | null {
   if (run.head_sha !== sha) return `ci run is not for ${sha}`;
   if (run.conclusion !== 'success') return 'ci run did not succeed';
-  if (!isCiWorkflow(run.path ?? ''))
+  if (!isCiWorkflow(run.path ?? '', [run.head_branch, run.head_sha]))
     return `run is workflow ${run.path ?? 'unknown'}, not ${CI_WORKFLOW_PATH}`;
   if (run.event !== 'push') return `ci run is a ${run.event ?? 'unknown'} run, not a push`;
   return null;
