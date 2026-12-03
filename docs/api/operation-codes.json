@@ -4176,7 +4176,7 @@
     "PIN_INVALID",
     "PIN_LOCKED",
     "PIN_WEAK",
-    "STEP_UP_REQUIRED"
+    "SETUP_CODE_INVALID"
   ],
   "message-rules delete /{id}": [
     "CONSOLE_ACCESS_REQUIRED",

@@ -28558,6 +28558,18 @@
           },
           "badgePinSet": {
             "type": "boolean"
+          },
+          "badgeState": {
+            "type": "string",
+            "enum": [
+              "none",
+              "invited",
+              "claimed",
+              "pin_set",
+              "ready",
+              "code_expired",
+              "review"
+            ]
           }
         },
         "required": [
@@ -121220,6 +121232,99 @@
                     "additionalProperties": false
                   },
                   "maxItems": 50
+                },
+                "onboarding": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "invited",
+                        "claimed",
+                        "pin_set",
+                        "ready",
+                        "code_expired",
+                        "review"
+                      ]
+                    },
+                    "invitedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "inviteCount": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "claimedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "pinSetAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "wallet": {
+                      "type": "object",
+                      "properties": {
+                        "devices": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "takeovers": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "google": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "devices",
+                        "takeovers",
+                        "google"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "firstSignInAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "setupExpiresAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "review": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "state",
+                    "invitedAt",
+                    "inviteCount",
+                    "claimedAt",
+                    "pinSetAt",
+                    "wallet",
+                    "firstSignInAt",
+                    "setupExpiresAt",
+                    "review"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -121358,6 +121463,99 @@
               "additionalProperties": false
             },
             "maxItems": 50
+          },
+          "onboarding": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "invited",
+                  "claimed",
+                  "pin_set",
+                  "ready",
+                  "code_expired",
+                  "review"
+                ]
+              },
+              "invitedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "inviteCount": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "claimedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "pinSetAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "wallet": {
+                "type": "object",
+                "properties": {
+                  "devices": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "takeovers": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "google": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "devices",
+                  "takeovers",
+                  "google"
+                ],
+                "additionalProperties": false
+              },
+              "firstSignInAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "setupExpiresAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "review": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "state",
+              "invitedAt",
+              "inviteCount",
+              "claimedAt",
+              "pinSetAt",
+              "wallet",
+              "firstSignInAt",
+              "setupExpiresAt",
+              "review"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -121433,6 +121631,17 @@
               "additionalProperties": false
             },
             "maxItems": 50
+          },
+          "holderEmailMasked": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 80,
+            "pattern": "^[^@•]?•••@[^@•]?•••(\\.[A-Za-z0-9-]+)*$"
+          },
+          "holderMismatch": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -135269,7 +135478,7 @@
           "RATE_LIMITED",
           "REMOVAL_NOT_FOUND",
           "SESSION_NOT_FOUND",
-          "STEP_UP_REQUIRED",
+          "SETUP_CODE_INVALID",
           "TAG_LENT",
           "TAG_NOT_FOUND",
           "UNAUTHENTICATED",
@@ -136462,6 +136671,11 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "badgeId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
                           "staffId": {
                             "type": "string",
                             "minLength": 1,
@@ -136488,9 +136702,47 @@
                           },
                           "active": {
                             "type": "boolean"
+                          },
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "live",
+                              "test"
+                            ]
+                          },
+                          "onboarding": {
+                            "type": "object",
+                            "properties": {
+                              "next": {
+                                "type": "string",
+                                "enum": [
+                                  "claim",
+                                  "pin",
+                                  "wallet",
+                                  "done"
+                                ]
+                              },
+                              "setupCodeExpiresAt": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ],
+                                "minimum": 0
+                              },
+                              "hasTag": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "next",
+                              "setupCodeExpiresAt",
+                              "hasTag"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
+                          "badgeId",
                           "staffId",
                           "orgName",
                           "role",
@@ -136511,12 +136763,19 @@
                 "example": {
                   "items": [
                     {
+                      "badgeId": "0193a1b2-7c00-7000-8000-3c9602d64d3b",
                       "staffId": "0193a1b2-7c00-7000-8000-000000000022",
                       "orgName": "Northwind Climbing",
                       "role": "door",
                       "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                       "pinSet": false,
-                      "active": true
+                      "active": true,
+                      "mode": "live",
+                      "onboarding": {
+                        "next": "done",
+                        "setupCodeExpiresAt": 1795570500000,
+                        "hasTag": true
+                      }
                     }
                   ]
                 }
@@ -136578,25 +136837,54 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "current": {
-                    "type": "string",
-                    "pattern": "^\\d{6}$"
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "badgeId": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "setupCode": {
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      "pin": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                      }
+                    },
+                    "required": [
+                      "badgeId",
+                      "setupCode",
+                      "pin"
+                    ],
+                    "additionalProperties": false
                   },
-                  "pin": {
-                    "type": "string",
-                    "pattern": "^\\d{6}$"
+                  {
+                    "type": "object",
+                    "properties": {
+                      "current": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                      },
+                      "pin": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                      }
+                    },
+                    "required": [
+                      "current",
+                      "pin"
+                    ],
+                    "additionalProperties": false
                   }
-                },
-                "required": [
-                  "current",
-                  "pin"
-                ],
-                "additionalProperties": false
+                ]
               },
               "example": {
-                "current": "505720",
+                "badgeId": "0193a1b2-7c00-7000-8000-26203c16ecef",
+                "setupCode": "7KCM-4XHF",
                 "pin": "303548"
               }
             }
@@ -136662,7 +136950,7 @@
           "PIN_LOCKED",
           "PIN_WEAK",
           "RATE_LIMITED",
-          "STEP_UP_REQUIRED",
+          "SETUP_CODE_INVALID",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -252372,6 +252660,99 @@
                         "additionalProperties": false
                       },
                       "maxItems": 50
+                    },
+                    "onboarding": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "invited",
+                            "claimed",
+                            "pin_set",
+                            "ready",
+                            "code_expired",
+                            "review"
+                          ]
+                        },
+                        "invitedAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "inviteCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "claimedAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "pinSetAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "wallet": {
+                          "type": "object",
+                          "properties": {
+                            "devices": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "takeovers": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "google": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "devices",
+                            "takeovers",
+                            "google"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "firstSignInAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "setupExpiresAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "review": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "invitedAt",
+                        "inviteCount",
+                        "claimedAt",
+                        "pinSetAt",
+                        "wallet",
+                        "firstSignInAt",
+                        "setupExpiresAt",
+                        "review"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -252407,7 +252788,22 @@
                         "id": "0193a1b2-7c00-7000-8000-c96eb3e3195b"
                       }
                     }
-                  ]
+                  ],
+                  "onboarding": {
+                    "state": "ready",
+                    "invitedAt": 1795570500000,
+                    "inviteCount": 18,
+                    "claimedAt": 1795570500000,
+                    "pinSetAt": 1795570500000,
+                    "wallet": {
+                      "devices": 4,
+                      "takeovers": 6,
+                      "google": false
+                    },
+                    "firstSignInAt": 1795570500000,
+                    "setupExpiresAt": 1795570500000,
+                    "review": false
+                  }
                 }
               }
             }
@@ -252531,7 +252927,22 @@
                             "id": "0193a1b2-7c00-7000-8000-c173bf9985cf"
                           }
                         }
-                      ]
+                      ],
+                      "onboarding": {
+                        "state": "ready",
+                        "invitedAt": 1795570500000,
+                        "inviteCount": 18,
+                        "claimedAt": 1795570500000,
+                        "pinSetAt": 1795570500000,
+                        "wallet": {
+                          "devices": 4,
+                          "takeovers": 6,
+                          "google": false
+                        },
+                        "firstSignInAt": 1795570500000,
+                        "setupExpiresAt": 1795570500000,
+                        "review": false
+                      }
                     }
                   ]
                 }
@@ -252740,6 +253151,99 @@
                         "additionalProperties": false
                       },
                       "maxItems": 50
+                    },
+                    "onboarding": {
+                      "type": "object",
+                      "properties": {
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "invited",
+                            "claimed",
+                            "pin_set",
+                            "ready",
+                            "code_expired",
+                            "review"
+                          ]
+                        },
+                        "invitedAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "inviteCount": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "claimedAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "pinSetAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "wallet": {
+                          "type": "object",
+                          "properties": {
+                            "devices": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "takeovers": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "google": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "devices",
+                            "takeovers",
+                            "google"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "firstSignInAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "setupExpiresAt": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "review": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "state",
+                        "invitedAt",
+                        "inviteCount",
+                        "claimedAt",
+                        "pinSetAt",
+                        "wallet",
+                        "firstSignInAt",
+                        "setupExpiresAt",
+                        "review"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -252775,7 +253279,22 @@
                         "id": "0193a1b2-7c00-7000-8000-24b708a794ce"
                       }
                     }
-                  ]
+                  ],
+                  "onboarding": {
+                    "state": "ready",
+                    "invitedAt": 1795570500000,
+                    "inviteCount": 18,
+                    "claimedAt": 1795570500000,
+                    "pinSetAt": 1795570500000,
+                    "wallet": {
+                      "devices": 4,
+                      "takeovers": 6,
+                      "google": false
+                    },
+                    "firstSignInAt": 1795570500000,
+                    "setupExpiresAt": 1795570500000,
+                    "review": false
+                  }
                 }
               }
             }
@@ -252882,7 +253401,22 @@
                         "id": "0193a1b2-7c00-7000-8000-1658e083da9d"
                       }
                     }
-                  ]
+                  ],
+                  "onboarding": {
+                    "state": "ready",
+                    "invitedAt": 1795570500000,
+                    "inviteCount": 18,
+                    "claimedAt": 1795570500000,
+                    "pinSetAt": 1795570500000,
+                    "wallet": {
+                      "devices": 4,
+                      "takeovers": 6,
+                      "google": false
+                    },
+                    "firstSignInAt": 1795570500000,
+                    "setupExpiresAt": 1795570500000,
+                    "review": false
+                  }
                 }
               }
             }
@@ -252973,6 +253507,27 @@
                       "enum": [
                         false
                       ]
+                    },
+                    "setup": {
+                      "type": "object",
+                      "properties": {
+                        "setupCode": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
+                        },
+                        "setupExpiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "setupCode",
+                        "setupExpiresAt"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -252981,7 +253536,11 @@
                   "additionalProperties": false
                 },
                 "example": {
-                  "badgePinSet": false
+                  "badgePinSet": false,
+                  "setup": {
+                    "setupCode": "7KCM-4XHF",
+                    "setupExpiresAt": 1795570500000
+                  }
                 }
               }
             }
@@ -253106,7 +253665,9 @@
                         "id": "0193a1b2-7c00-7000-8000-aeb9bf7df3c2"
                       }
                     }
-                  ]
+                  ],
+                  "holderEmailMasked": "s•••@e•••.com",
+                  "holderMismatch": false
                 }
               }
             }

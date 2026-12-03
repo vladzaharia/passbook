@@ -18282,6 +18282,7 @@ export type ScanStaff = {
   } | null;
   badges?: number;
   badgePinSet?: boolean;
+  badgeState?: "none" | "invited" | "claimed" | "pin_set" | "ready" | "code_expired" | "review";
 };
 
 export type ScanStaffBadgesListResponse = {
@@ -18304,6 +18305,21 @@ export type ScanStaffBadgesListResponse = {
         id: string;
       };
     }>;
+    onboarding?: {
+      state: "none" | "invited" | "claimed" | "pin_set" | "ready" | "code_expired" | "review";
+      invitedAt: number | null;
+      inviteCount: number;
+      claimedAt: number | null;
+      pinSetAt: number | null;
+      wallet: {
+        devices: number;
+        takeovers: number;
+        google: boolean;
+      };
+      firstSignInAt: number | null;
+      setupExpiresAt: number | null;
+      review: boolean;
+    };
   }>;
 };
 
@@ -18318,6 +18334,8 @@ export type ScanStaffBadgesPreviewResponse = {
       id: string;
     };
   }>;
+  holderEmailMasked?: string | null;
+  holderMismatch?: boolean;
 };
 
 export type ScanStaffBadgesRetrieveResponse = {
@@ -18339,6 +18357,21 @@ export type ScanStaffBadgesRetrieveResponse = {
       id: string;
     };
   }>;
+  onboarding?: {
+    state: "none" | "invited" | "claimed" | "pin_set" | "ready" | "code_expired" | "review";
+    invitedAt: number | null;
+    inviteCount: number;
+    claimedAt: number | null;
+    pinSetAt: number | null;
+    wallet: {
+      devices: number;
+      takeovers: number;
+      google: boolean;
+    };
+    firstSignInAt: number | null;
+    setupExpiresAt: number | null;
+    review: boolean;
+  };
 };
 
 export type ScanStaffCreateParams = {

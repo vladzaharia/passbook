@@ -26,11 +26,12 @@ async function setup() {
   const pass = (ownerUserId: string | null) =>
     makePass(f, { orgId: org.id, template: template.resolved, ownerUserId });
   const link = async (staffId: string, passId: string, ended = false) => {
+    const id = f.ids.id();
     await run(
       h.env.DB,
       `INSERT INTO scan_staff_badges (id, org_id, staff_id, pass_id, mode, created_by_user_id, created_at)
        VALUES (?, ?, ?, ?, 'live', NULL, ?)`,
-      [f.ids.id(), org.id, staffId, passId, h.clock.now()],
+      [id, org.id, staffId, passId, h.clock.now()],
     );
     if (ended)
       await run(
@@ -38,6 +39,7 @@ async function setup() {
         `UPDATE scan_staff_badges SET ended_at = ?, end_cause = 'unlinked' WHERE staff_id = ? AND pass_id = ?`,
         [h.clock.now() + 1, staffId, passId],
       );
+    return id;
   };
   return { f, user, session, org, pass, link };
 }
@@ -49,7 +51,7 @@ describe('GET /me/badges', () => {
     const { f, user, session, org, pass, link } = await setup();
     const staff = await makeScanStaff(f, { orgId: org.id, role: 'manager' });
     const own = await pass(user.id);
-    await link(staff.id, own.id);
+    const badgeId = await link(staff.id, own.id);
     const res = await mine(session.headers);
     expect(res.status).toBe(200);
     expect(res.headers.get('cache-control')).toContain('no-store');
@@ -57,6 +59,7 @@ describe('GET /me/badges', () => {
     expect(body).toEqual({
       items: [
         {
+          badgeId,
           staffId: staff.id,
           orgName: 'Acme',
           role: 'manager',
