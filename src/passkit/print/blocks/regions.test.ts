@@ -11,8 +11,21 @@ import {
 import { BLOCK_KINDS, BLOCK_REGIONS } from './schema.ts';
 
 describe('region policy', () => {
-  it('names the four block kinds in one place', () => {
-    expect(BLOCK_KINDS).toEqual(['heading', 'note', 'field', 'divider']);
+  it('names the block kinds in one place', () => {
+    expect(BLOCK_KINDS).toEqual([
+      'heading',
+      'note',
+      'field',
+      'divider',
+      'spacer',
+      'list',
+      'chips',
+      'columns',
+      'terms',
+      'logo',
+      'image',
+      'code',
+    ]);
     expect(allowedKinds('details', 'half')).toEqual(BLOCK_KINDS);
   });
 
