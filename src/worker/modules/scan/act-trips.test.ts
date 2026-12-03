@@ -4,6 +4,7 @@ import { putPassCheckIn } from '../passes/check-in.ts';
 import { putMemberPhoto } from '../passes/member-photo.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { makePng } from '../templates/package/fixtures.ts';
+import { specStats } from './act-spec-reads.ts';
 import { act, CHECK_IN, kit, out, setupActionFixture, tpl } from './act-test-fixtures.ts';
 import { codeOf, key } from './test-kit.ts';
 
@@ -42,7 +43,7 @@ async function tripsOf(headers: Record<string, string>, run: () => Promise<unkno
     calls.length = 0;
     clearSettingsCache(counted.db);
     await run();
-    return { trips: counted.count() - guard, calls };
+    return { trips: counted.count() - guard, total: counted.count(), calls };
   } finally {
     Object.assign(kit.env, { DB: original });
   }
@@ -51,6 +52,38 @@ async function tripsOf(headers: Record<string, string>, run: () => Promise<unkno
 const heads = (calls: string[]) => `\n${calls.join('\n')}`;
 
 describe('scan write round trips (design 4.7)', () => {
+  it('a check-in that the claim batch pre-read takes two (claim, commit)', async () => {
+    const scanner = await kit.scanner({ templateIds: [tpl] });
+    const pass = await kit.scanPass(tpl);
+    const before = { ...specStats };
+    const seen = await tripsOf(scanner.headers, async () => {
+      expect((await out(await act(scanner.headers, codeOf(pass)))).kind).toBe('ok');
+    });
+    expect(seen.total, heads(seen.calls)).toBe(2);
+    expect([specStats.hit - before.hit, specStats.miss - before.miss]).toEqual([1, 0]);
+  });
+
+  it('a check-in whose speculation misses takes three (claim, preflight, commit)', async () => {
+    const shown = await kit.scanTemplate('Spec miss trips', {
+      actions: [{ ...CHECK_IN, repeat: 'always' }],
+      display: {
+        v: 1,
+        header: { title: 'Visit' },
+        panels: [
+          { id: 'p', rows: [{ id: 'r', type: 'history', source: 'scans', show: ['action'] }] },
+        ],
+      },
+    });
+    const scanner = await kit.scanner({ templateIds: [shown] });
+    const pass = await kit.scanPass(shown);
+    const before = { ...specStats };
+    const seen = await tripsOf(scanner.headers, async () => {
+      expect((await out(await act(scanner.headers, codeOf(pass)))).kind).toBe('ok');
+    });
+    expect(seen.total, heads(seen.calls)).toBe(3);
+    expect([specStats.hit - before.hit, specStats.miss - before.miss]).toEqual([0, 1]);
+  });
+
   it('a cold check-in with history and photo takes at most four', async () => {
     const templateId = await kit.scanTemplate('Cold visit history trips', {
       actions: [{ ...CHECK_IN, repeat: 'always' }],

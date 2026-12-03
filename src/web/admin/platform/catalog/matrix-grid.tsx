@@ -15,7 +15,10 @@ import './matrix.css';
 
 export interface CellRef {
   plan: string;
+  /** The feature's key; an option line edits its feature's value. */
   key: string;
+  /** The row: the key, or the option line's id. */
+  line: string;
 }
 
 export interface MatrixGridProps {
@@ -151,7 +154,7 @@ export function MatrixGrid(p: MatrixGridProps) {
                       const rowAt = r;
                       const icon = rowIconFor(row.key, area.title);
                       return (
-                        <div role="row" key={row.key} className="mx-row mx-feature">
+                        <div role="row" key={row.id} className="mx-row mx-feature">
                           <div role="rowheader" className="mx-sticky mx-feature-head">
                             <span className="flex h-full min-h-11 items-center gap-2 px-3 text-sm text-fg">
                               {icon ? (
@@ -165,7 +168,7 @@ export function MatrixGrid(p: MatrixGridProps) {
                           {p.plans.map((pl, col) => {
                             const cell = row.cells.find((c) => c.plan === pl.id);
                             if (!cell) return null;
-                            const ref: CellRef = { plan: pl.id, key: row.key };
+                            const ref: CellRef = { plan: pl.id, key: row.key, line: row.id };
                             return (
                               <MatrixCellView
                                 key={pl.id}
@@ -174,7 +177,7 @@ export function MatrixGrid(p: MatrixGridProps) {
                                 plan={pl}
                                 issues={p.issues.get(cellId(pl.id, row.key)) ?? []}
                                 readOnly={p.readOnly}
-                                editing={p.editing?.plan === pl.id && p.editing.key === row.key}
+                                editing={p.editing?.plan === pl.id && p.editing.line === row.id}
                                 stop={nav.stop(rowAt, col)}
                                 onOpen={() => p.onEdit(ref)}
                                 onClose={() => p.onEdit(null)}

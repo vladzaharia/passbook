@@ -122,7 +122,15 @@ describe('connectorInfo', () => {
       import: false,
       snapshot: false,
       upload: false,
-      read: { fetch: true, list: true, delta: true, import: false, upload: false },
+      read: {
+        fetch: true,
+        list: true,
+        delta: true,
+        import: false,
+        upload: false,
+        objects: ['records'],
+        window: false,
+      },
       write: { objects: {} },
       inbound: { webhook: 'manual' },
       outbound: { events: [] },
@@ -146,5 +154,18 @@ describe('connectorInfo', () => {
     for (const def of [csvUrl, demo, httpJson, webhookPush]) {
       expect(ConnectorInfoSchema.safeParse(connectorInfo(def)).success).toBe(true);
     }
+  });
+});
+
+describe('toDto mapping', () => {
+  it('keeps direction and master, and omits them when absent', async () => {
+    const row = await webhookRow();
+    const mapping = {
+      email: { from: 'a', direction: 'both' as const, master: 'platform' as const },
+      name: { from: 'b' },
+    };
+    const dto = toDto(kit.env, { ...row, mapping }, NO_ARRIVALS);
+    expect(dto.mapping).toEqual(mapping);
+    expect(Object.keys(dto.mapping?.name ?? {})).toEqual(['from']);
   });
 });

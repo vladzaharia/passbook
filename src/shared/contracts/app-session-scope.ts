@@ -110,6 +110,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/scan/sw.js',
   '/sitemap.xml',
   '/t',
+  '/u',
   '/w',
   '/wallet',
 ];

@@ -20,6 +20,7 @@ import { idpSetupRoutes } from './modules/idp/routes-setup.ts';
 import { orgClosedRoutes } from './modules/org-lifecycle/routes.ts';
 import { platformEntitlementsRoutes } from './modules/orgs/routes-entitlements.ts';
 import { platformPersonalLabelsRoutes } from './modules/orgs/routes-personal-labels.ts';
+import { platformSecurityNoticeRoutes } from './modules/orgs/routes-security-notice.ts';
 import { identityMoveRoutes } from './modules/passes/routes-identity-moves.ts';
 import { retentionPlatformRoutes } from './modules/retention/routes.ts';
 import { retentionPlatformReleaseRoutes } from './modules/retention/routes-platform-release.ts';
@@ -65,6 +66,7 @@ export const platformMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/platform', platformEntitlementsRoutes],
     ['/api/v1/platform', usagePlatformRoutes],
     ['/api/v1/platform', platformPersonalLabelsRoutes],
+    ['/api/v1/platform', platformSecurityNoticeRoutes],
     ['/api/v1/platform', retentionPlatformRoutes],
     ['/api/v1/platform', orgClosedRoutes],
   ],

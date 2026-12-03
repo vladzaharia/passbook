@@ -10,6 +10,7 @@ export const CONNECTOR_NAME = {
   tickettailor: 'Ticket Tailor',
   'webhook-push': 'Webhook push',
   woocommerce: 'WooCommerce',
+  zapier: 'Zapier',
 } as const satisfies Readonly<Record<string, string>>;
 
 /** A connector type's name, or undefined for a type this build does not know. */

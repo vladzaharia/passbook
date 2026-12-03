@@ -1,7 +1,8 @@
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import { all, run } from '../../platform/db.ts';
 
 export async function clearScannerFixtureState(db: D1Database) {
-  await run(db, 'DELETE FROM audit_log');
+  await editAuditLog(db, 'DELETE FROM audit_log');
   await run(db, 'DELETE FROM counters');
 }
 

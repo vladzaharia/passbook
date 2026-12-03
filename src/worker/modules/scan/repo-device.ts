@@ -41,10 +41,10 @@ export interface ScannerRow {
   staffConfirmedAt: number | null;
   /** The binding lasts until then, or null for `staffSince` + the default. */
   staffUntil: number | null;
-  /** What the binding was made with (`0468`); null for a PIN binding. */
+  /** What the binding was made with (`0472`); null for a PIN binding. */
   staffVia: string | null;
   staffBadgeId: string | null;
-  /** The pass's generations at bind (`0468`); a move ends the binding. */
+  /** The pass's generations at bind (`0472`); a move ends the binding. */
   staffBadgeCredentialGeneration: number | null;
   staffBadgeLifecycleGeneration: number | null;
   staffLevel: AssuranceLevel | null;

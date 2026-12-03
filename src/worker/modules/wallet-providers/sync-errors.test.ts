@@ -21,6 +21,20 @@ describe('wallet sync failure policy', () => {
     });
   });
 
+  it('lets a rate-limited revoke wait an hour, within the attempt limit', () => {
+    const error = new GoogleWalletError('rate_limited', 'object PUT', 429, 3_600_000);
+    expect(classifyWalletSyncFailure('google', 3, error, 'revoke')).toMatchObject({
+      disposition: 'retry',
+      retryAfterMs: 3_600_000,
+    });
+    expect(classifyWalletSyncFailure('google', 3, error, 'upsert').retryAfterMs).toBe(300_000);
+    expect(classifyWalletSyncFailure('google', 8, error, 'revoke').disposition).toBe('failed');
+    for (const attempt of [0, Number.NaN, 1e9])
+      expect(classifyWalletSyncFailure('google', attempt, error, 'revoke').disposition).toBe(
+        'failed',
+      );
+  });
+
   it('bounds Samsung attempts independently and caps a provider retry delay', () => {
     const error = new SamsungNotificationError({
       kind: 'rate_limit',

@@ -81,6 +81,13 @@ export function HostedCard({
   const locked = lock !== undefined && lock.until > lock.now;
   const overlay = size === 'sheet' || size === 'dialog';
   const Heading = overlay ? 'h2' : 'h1';
+  // In an overlay the title sits in the band beside the art, level with it.
+  const titleInBand = overlay && !!scene;
+  const heading = (
+    <Heading tabIndex={Root === 'div' ? -1 : undefined}>
+      {locked ? 'Too many tries' : title}
+    </Heading>
+  );
   const line = locked ? lockoutLine(lock.until, lock.now, lock.timeZone) : lineError;
   return (
     <Root
@@ -92,7 +99,7 @@ export function HostedCard({
     >
       {brand || scene ? (
         <div className="band">
-          <div className="brand">{brand}</div>
+          <div className="brand">{titleInBand ? heading : brand}</div>
           <div className="scene" aria-hidden="true">
             {scene}
           </div>
@@ -101,9 +108,7 @@ export function HostedCard({
       <section className="card" data-state={state}>
         <div className="body">
           <div>
-            <Heading tabIndex={Root === 'div' ? -1 : undefined}>
-              {locked ? 'Too many tries' : title}
-            </Heading>
+            {titleInBand ? null : heading}
             {line ? (
               <p
                 // Remounts per message, so a new error replays the shake.

@@ -103,6 +103,19 @@ describe('an admin removes one hook of a Zapier connection', () => {
     expect(await removed(hookId)).toHaveLength(0);
   });
 
+  it('is Live only: a Test admin gets CONNECTION_NOT_FOUND and the hook stays', async () => {
+    const testAdmin = await w.api.member(['org_admin'], { mode: 'test' });
+    await expectProblem(
+      await w.api.call('DELETE', path(connectionId, hookId), undefined, testAdmin),
+      404,
+      'CONNECTION_NOT_FOUND',
+    );
+    expect(await hookRow(db(), hookId)).toMatchObject({ status: 'active' });
+    expect((await w.api.call('DELETE', path(connectionId, hookId), undefined, admin)).status).toBe(
+      204,
+    );
+  });
+
   it('does not reach an endpoint no connection owns', async () => {
     const plain = (await w.api.call('POST', BASE, { orgId: w.orgId, ...GOOD }, admin)).json.endpoint
       .id as string;

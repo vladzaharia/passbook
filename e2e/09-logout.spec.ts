@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { apiAs, createPass, uid } from './helpers/api.ts';
 import { signInAs } from './helpers/auth.ts';
+import { continueWithEmail } from './helpers/holder.ts';
 import { nextSignInMail, snapshotMail } from './helpers/mail.ts';
 import { readSeed } from './helpers/seed.ts';
 import { stubTurnstile } from './helpers/turnstile.ts';
@@ -40,8 +41,7 @@ test('portal user signs out', async ({ page }) => {
 
   const before = snapshotMail();
   await page.goto('/login');
-  await page.getByLabel('Email').fill(email);
-  await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+  await continueWithEmail(page, email);
   const mail = await nextSignInMail(before);
   await page.goto(mail.link);
   await page.getByRole('button', { name: 'Sign in' }).click();

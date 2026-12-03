@@ -2,6 +2,12 @@ import { expect, type Page } from '@playwright/test';
 import { nextSignInMail, snapshotMail } from './mail.ts';
 import { stubTurnstile } from './turnstile.ts';
 
+/** Types the address on the login card and continues to the code face. */
+export async function continueWithEmail(page: Page, email: string) {
+  await page.getByLabel('Email').fill(email);
+  await page.getByRole('button', { name: 'Continue' }).click();
+}
+
 /** Signs a holder in through the emailed magic link and lands on the portal. */
 export async function signInHolder(page: Page, email: string) {
   await stubTurnstile(page);
@@ -12,8 +18,7 @@ export async function signInHolder(page: Page, email: string) {
     .poll(
       async () => {
         await page.goto('/login');
-        await page.getByLabel('Email').fill(email);
-        await page.getByRole('button', { name: 'Email me a sign-in link' }).click();
+        await continueWithEmail(page, email);
         await sent.or(page.getByText('Too many requests')).waitFor();
         return sent.isVisible();
       },

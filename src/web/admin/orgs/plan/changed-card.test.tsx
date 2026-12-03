@@ -38,6 +38,15 @@ const many = (n: number): ChangedRow[] =>
 const props = { timeZone: 'UTC', onEdit: vi.fn(), onReset: vi.fn(), now: NOW };
 
 describe('ChangedCard', () => {
+  it('shows one line per changed option, not the bundled value', () => {
+    const nfc: ChangedRow = { ...row, key: 'nfc', planValue: 'basic', value: 'secure' };
+    render(<ChangedCard rows={[nfc]} {...props} />);
+    const r = document.querySelector('[data-row-id="nfc"]') as HTMLElement;
+    expect(within(r).getByText('Secure NFC tags')).toBeTruthy();
+    expect(within(r).queryByText('Basic NFC tags')).toBeNull();
+    expect(r.querySelector('s')?.textContent).toBe('Off');
+  });
+
   it('shows the designed empty state with the plan name and a zero count', () => {
     render(<ChangedCard rows={[]} {...props} planName="Season Pass" />);
     expect(screen.getByText('Nothing changed for this org.')).toBeTruthy();
@@ -194,5 +203,37 @@ describe('ChangedCard', () => {
     await userEvent.click(reset);
     expect(onEdit).not.toHaveBeenCalled();
     expect(onReset).not.toHaveBeenCalled();
+  });
+
+  it('prints the raw entries when no line moved, nothing for a reorder', () => {
+    const conn = (planValue: string[], value: string[]): ChangedRow => ({
+      ...row,
+      key: 'connectors',
+      planValue,
+      value,
+    });
+    const { unmount } = render(
+      <ChangedCard rows={[conn(['demo'], ['demo', 'mystery'])]} {...props} />,
+    );
+    const r = document.querySelector('[data-row-id="connectors"]') as HTMLElement;
+    expect(r.querySelector('s')?.textContent).toBe('demo');
+    expect(r.textContent).toContain('demo, mystery');
+    unmount();
+    render(<ChangedCard rows={[conn(['a', 'b'], ['b', 'a'])]} {...props} />);
+    const same = document.querySelector('[data-row-id="connectors"]') as HTMLElement;
+    expect(same.querySelector('s')).toBeNull();
+  });
+
+  it('heads the block list Pass styles with the allowed ones', () => {
+    const styles: ChangedRow = {
+      ...row,
+      key: 'templates.stylesBlocked',
+      planValue: [],
+      value: ['coupon'],
+    };
+    render(<ChangedCard rows={[styles]} {...props} />);
+    const r = document.querySelector('[data-row-id="templates.stylesBlocked"]') as HTMLElement;
+    expect(within(r).getByText('Pass styles')).toBeTruthy();
+    expect(within(r).queryByText('Blocked pass styles')).toBeNull();
   });
 });

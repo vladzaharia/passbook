@@ -36,6 +36,28 @@ export async function templateVisibleToOrg(
   return row !== null;
 }
 
+function parseFamily(raw: unknown): unknown {
+  if (typeof raw !== 'string') return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Optional `display.family` and `display.variant`, kept only when well formed. */
+export function familyOf(
+  family: unknown,
+  variant: unknown,
+): { family?: { id: string; label: string }; variant?: string } {
+  const f = family as { id?: unknown; label?: unknown } | null | undefined;
+  if (typeof f?.id !== 'string' || typeof f.label !== 'string') return {};
+  return {
+    family: { id: f.id, label: f.label },
+    ...(typeof variant === 'string' ? { variant } : {}),
+  };
+}
+
 /** json_extract hands an array back as JSON text. */
 function aliasList(raw: unknown): string[] {
   if (typeof raw !== 'string') return [];
@@ -55,6 +77,8 @@ export interface ListedTemplate extends TemplateRow {
   /** `display.group` and `display.aliases` of the version shown. */
   group: string | null;
   aliases: string[];
+  family?: { id: string; label: string };
+  variant?: string;
   fromBlueprint: { id: string; name: string } | null;
   /** A Live review request for the newest version is waiting for a peer. */
   openReview: boolean;
@@ -103,6 +127,8 @@ export async function listTemplates(db: D1Database, f: ListFilter): Promise<List
       icon: unknown;
       grp: unknown;
       aliases: unknown;
+      fam: unknown;
+      variant: unknown;
       from_name: string | null;
       open_review: number;
     }
@@ -119,6 +145,10 @@ export async function listTemplates(db: D1Database, f: ListFilter): Promise<List
          WHERE v.template_id = t.id AND v.version = t.active_version) AS grp,
        (SELECT json_extract(v.manifest, '$.display.aliases') FROM template_versions v
          WHERE v.template_id = t.id AND v.version = t.active_version) AS aliases,
+       (SELECT json_extract(v.manifest, '$.display.family') FROM template_versions v
+         WHERE v.template_id = t.id AND v.version = t.active_version) AS fam,
+       (SELECT json_extract(v.manifest, '$.display.variant') FROM template_versions v
+         WHERE v.template_id = t.id AND v.version = t.active_version) AS variant,
        (SELECT b.name FROM templates b WHERE b.id = t.source_blueprint) AS from_name,
        ${OPEN_REVIEW_SQL} AS open_review
      FROM templates t WHERE ${where.join(' AND ')}
@@ -132,6 +162,7 @@ export async function listTemplates(db: D1Database, f: ListFilter): Promise<List
     icon: typeof r.icon === 'string' ? r.icon : null,
     group: typeof r.grp === 'string' ? r.grp : null,
     aliases: aliasList(r.aliases),
+    ...familyOf(parseFamily(r.fam), r.variant),
     fromBlueprint:
       r.source_blueprint && r.from_name ? { id: r.source_blueprint, name: r.from_name } : null,
     openReview: r.open_review === 1,

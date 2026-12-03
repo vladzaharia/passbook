@@ -62,6 +62,7 @@ export const liveActorSchema = z.strictObject({
     .optional(),
   platformSessionId: z.string().min(1).optional(),
   authTime: z.number().int().nullable().optional(),
+  amr: z.string().optional(),
   tenantAuthority: z
     .strictObject({
       kind: z.literal('session'),

@@ -65,3 +65,9 @@ export function failure(res: AscResponse): AscError {
   if (res.status === 409) return new AscError('ASC_CONFLICT', tail);
   return new AscError('ASC_UPSTREAM', tail);
 }
+
+export type Req = (
+  method: 'GET' | 'POST' | 'DELETE',
+  path: string,
+  payload?: unknown,
+) => Promise<AscResponse>;
