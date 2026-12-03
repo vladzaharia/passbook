@@ -20,7 +20,7 @@ jobs:
     # A land/* pull request is skipped whole (lane, secrets, gate and so everything after lane): its push run is the sweep's verdict.
     if: ${{ !github.event.pull_request.draft && !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'land/') && github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: read
       actions: read # lists runs and jobs of this repository
