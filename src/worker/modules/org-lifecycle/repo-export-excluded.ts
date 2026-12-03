@@ -141,6 +141,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   scan_retention_event_transitions: BOOKKEEPING,
   scan_retention_proofs: BOOKKEEPING,
   scan_session_changes: BOOKKEEPING,
+  scanner_type_changes: BOOKKEEPING,
   scan_staff_badges:
     'makes a pass a staff sign-in badge, like the staff PIN the archive leaves out: link the badge again',
   scan_staff_badge_tags: 'the tags a staff badge link accepted: link the badge again',
