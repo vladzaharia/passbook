@@ -2,8 +2,15 @@ import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SessionResponse } from '@/shared/contracts/session.ts';
 import { SandboxOperations } from '../../developers/ui/sandbox-operation.tsx';
-import { dismissStepUp, runStepUpRetry, setStepUpPhase, stepUpState } from '../../lib/step-up.ts';
+import {
+  dismissStepUp,
+  runStepUpRetry,
+  setStepUpPhase,
+  setStepUpSession,
+  stepUpState,
+} from '../../lib/step-up.ts';
 import {
   DEC_2,
   fixtureOperation,
@@ -21,6 +28,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   assign.mockReset();
   dismissStepUp();
+  setStepUpSession(null);
 });
 
 const stubLocation = (hash = '') =>
@@ -206,6 +214,9 @@ describe('Start over and Delete sandbox', () => {
       'POST /developer/sandbox/key': json(201, { key: { secret: 'pbp_test_new' } }),
     });
     const onMade = vi.fn();
+    // A step-up sign-in changed the token since the page loaded: the key mint must send the new one.
+    const session = { authenticated: true, csrfToken: 'fresh' } as unknown as SessionResponse;
+    setStepUpSession({ read: () => session, refetch: async () => session });
     render(<Host onMade={onMade} />);
     await userEvent.click(screen.getByRole('button', { name: /Start over/ }));
     await userEvent.click(
@@ -224,6 +235,8 @@ describe('Start over and Delete sandbox', () => {
     expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe(
       '/api/v1/developer/sandbox/recreate',
     );
+    const mint = fetchMock.mock.calls.find(([url]) => String(url).endsWith('/sandbox/key'));
+    expect(new Headers(mint?.[1]?.headers).get('x-csrf-token')).toBe('fresh');
   });
 
   it('shows the server sentence when it refuses, such as the daily limit', async () => {

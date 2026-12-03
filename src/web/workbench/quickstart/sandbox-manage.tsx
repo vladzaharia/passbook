@@ -138,7 +138,7 @@ export function SandboxManage({
       if (done.kind !== 'sandbox.recreate') return;
       const made = sandboxOfOperation(done);
       if (!made) return;
-      void mintKey(csrf)
+      void mintKey(freshCsrf(csrf))
         .catch(() => null)
         .then((secret) => {
           history.replaceState(null, '', QS_PATH);
