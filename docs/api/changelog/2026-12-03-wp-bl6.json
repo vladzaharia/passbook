@@ -10,6 +10,14 @@
       "note": "The holder lists overrides approved with their badge."
     },
     {
+      "key": "GET /api/v1/me/approvals/{id} new operation",
+      "class": "additive",
+      "operationId": "me.getMeApprovalsById",
+      "op": "GET /api/v1/me/approvals/{id}",
+      "change": "new operation",
+      "note": "The holder reads one override approved with their badge by id; another holder's id is 404."
+    },
+    {
       "key": "POST /api/v1/me/approvals/{id}/not-me new operation",
       "class": "additive",
       "operationId": "me.postMeApprovalsByIdNotMe",

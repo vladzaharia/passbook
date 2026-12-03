@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { MY_APPROVALS_COPY as COPY } from '@/shared/copy/my-approvals.ts';
 import { SCAN_BADGE_COPY } from '@/shared/copy/scan-badges.ts';
+import { ApiError } from '../lib/errors.ts';
 import { formatDateTime } from '../lib/format.ts';
 import {
   Badge,
@@ -15,14 +16,14 @@ import {
   StateView,
   toast,
 } from '../ui/index.ts';
-import { disownApproval, myApprovalsKey, myApprovalsQuery } from './api.ts';
+import { disownApproval, myApprovalQuery, myApprovalsKey } from './api.ts';
 
 const TONE = { granted: 'accent', used: 'neutral', disowned: 'danger' } as const;
 
 /** One override approved with the person's badge, from the receipt mail: what, who asked, and Not me. */
 export function ApprovalPage({ overrideId }: { overrideId: string }) {
   const client = useQueryClient();
-  const query = useQuery(myApprovalsQuery);
+  const query = useQuery(myApprovalQuery(overrideId));
   const [asking, setAsking] = useState(false);
   const disown = useMutation({
     mutationFn: disownApproval,
@@ -32,17 +33,16 @@ export function ApprovalPage({ overrideId }: { overrideId: string }) {
     },
     onError: (e) => toast.error(e, 'Could not send'),
   });
-  const row = query.data?.items.find((r) => r.id === overrideId);
+  const row = query.data;
+  const notFound = query.error instanceof ApiError && query.error.status === 404;
   return (
     <>
       <PageHeader title={COPY.approvalsTitle} />
       {query.isPending ? <SkeletonRows rows={1} /> : null}
-      {query.isError ? (
+      {query.isError && !notFound ? (
         <QueryFailed error={query.error} subject="approval" onRetry={() => query.refetch()} />
       ) : null}
-      {query.data && !row ? (
-        <StateView state="empty" art="passes" title={COPY.approvalsEmpty} />
-      ) : null}
+      {notFound ? <StateView state="empty" art="passes" title={COPY.approvalsEmpty} /> : null}
       {row ? (
         <Card className="max-w-xl">
           <CardBody className="flex flex-col gap-3">

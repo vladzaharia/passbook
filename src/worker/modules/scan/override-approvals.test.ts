@@ -1,8 +1,8 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth, makeUser } from '../../../../test/helpers/index.ts';
-import { MyApprovalsSchema } from '../../../shared/contracts/my-approvals.ts';
+import { MyApprovalSchema, MyApprovalsSchema } from '../../../shared/contracts/my-approvals.ts';
 import { createApp } from '../../app.ts';
-import { first, run } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { bk, fixture, opened, setupOverrides } from './override-test-fixtures.ts';
 import { grantScanMembership, ORIGIN } from './test-kit.ts';
@@ -77,6 +77,33 @@ describe('N1: the holder lists the approvals made with their badge', () => {
       await (await call((await fixture()).owner.id, '')).json(),
     );
     expect(other.items.find((i) => i.id === id)).toBeUndefined();
+  });
+
+  it('opens one approval by id, however old, and another holder gets 404', async () => {
+    captureMail();
+    const f = await fixture();
+    const id = await granted(f);
+    const cols = (
+      await all<{ name: string }>(bk.db, "SELECT name FROM pragma_table_info('scan_overrides')")
+    )
+      .map((c) => c.name)
+      .filter((n) => n !== 'id' && n !== 'granted_at');
+    const list = cols.join(', ');
+    for (let i = 0; i < 101; i++) {
+      await run(
+        bk.db,
+        `INSERT INTO scan_overrides (id, granted_at, ${list}) SELECT ?, granted_at + ?, ${list} FROM scan_overrides WHERE id = ?`,
+        [`later-${i}`, 1000 + i, id],
+      );
+    }
+    const { call } = meApi();
+    const listed = MyApprovalsSchema.parse(await (await call(f.owner.id, '')).json());
+    expect(listed.items.find((i) => i.id === id)).toBeUndefined();
+    const res = await call(f.owner.id, `/${id}`);
+    expect(res.status, await res.clone().text()).toBe(200);
+    expect(MyApprovalSchema.parse(await res.json())).toMatchObject({ id, state: 'granted' });
+    const other = await call((await fixture()).owner.id, `/${id}`);
+    expect(other.status).toBe(404);
   });
 
   it('the receipt mail links to the approval page and names the requester', async () => {

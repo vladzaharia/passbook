@@ -3931,6 +3931,10 @@
   "me get /approvals": [
     "UNAUTHENTICATED"
   ],
+  "me get /approvals/{id}": [
+    "APPROVAL_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
   "me get /emails": [
     "UNAUTHENTICATED"
   ],

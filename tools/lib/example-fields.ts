@@ -74,6 +74,8 @@ const RULES: Rule[] = [
   // An approval the holder sees: what was approved, who asked (scan/approvals-list.ts).
   [/^me\.getMeApprovals$/, /\.items\[\d+\]\.summary$/, 'Refund approved'],
   [/^me\.getMeApprovals$/, /\.items\[\d+\]\.requester$/, 'Sam K.'],
+  [/^me\.getMeApprovalsById$/, /^\.summary$/, 'Refund approved'],
+  [/^me\.getMeApprovalsById$/, /^\.requester$/, 'Sam K.'],
   // A check-in moves no value: a scan record's `value` is for value actions (add, take, set).
   [/^scans?\./, /\.items\[\d+\]\.value$/, null],
   [ANY, /\.byReason\[\d+\]\.reason$/, nth(['already_done', 'expired', 'no_balance'])],

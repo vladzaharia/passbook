@@ -42,6 +42,7 @@ export async function approvalsOfOwner(
   db: D1Database,
   userId: string,
   limit: number,
+  id?: string,
 ): Promise<ApprovalRow[]> {
   const rows = await all<{
     id: string;
@@ -59,9 +60,9 @@ export async function approvalsOfOwner(
      JOIN passes p ON p.id = b.pass_id
      JOIN scanners sc ON sc.id = o.scanner_id
      JOIN scan_staff rs ON rs.id = o.requester_staff_id
-     WHERE p.owner_user_id = ? AND o.granted_at IS NOT NULL
+     WHERE p.owner_user_id = ? AND o.granted_at IS NOT NULL AND (? IS NULL OR o.id = ?)
      ORDER BY o.granted_at DESC LIMIT ?`,
-    [userId, limit],
+    [userId, id ?? null, id ?? null, limit],
   );
   return rows.map((r) => ({
     id: r.id,

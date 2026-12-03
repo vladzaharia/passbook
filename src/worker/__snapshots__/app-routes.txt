@@ -64,6 +64,8 @@ POST /api/v1/me/passes/:id/lost-phone
 POST /api/v1/me/passes/:id/lost-phone/confirmation
 POST /api/v1/me/passes/:id/lost-phone/confirmation
 GET /api/v1/me/approvals
+GET /api/v1/me/approvals/:id
+GET /api/v1/me/approvals/:id
 POST /api/v1/me/approvals/:id/not-me
 POST /api/v1/me/approvals/:id/not-me
 POST /api/v1/me/approvals/:id/not-me

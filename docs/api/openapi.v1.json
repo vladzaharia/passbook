@@ -129247,6 +129247,109 @@
         ]
       }
     },
+    "/api/v1/me/approvals/{id}": {
+      "get": {
+        "summary": "One override approved with my badge",
+        "tags": [
+          "me"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "summary": {
+                      "type": "string"
+                    },
+                    "device": {
+                      "type": "string"
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "requester": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "granted",
+                        "used",
+                        "disowned"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "summary",
+                    "device",
+                    "at",
+                    "requester",
+                    "state"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-046256f4685a",
+                  "summary": "Refund approved",
+                  "device": "iPhone 15",
+                  "at": 1795570500000,
+                  "requester": "Sam K.",
+                  "state": "granted"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.getMeApprovalsById",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "APPROVAL_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/me/approvals/{id}/not-me": {
       "post": {
         "summary": "Say an approval made with my badge was not me",

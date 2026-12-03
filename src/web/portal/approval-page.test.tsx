@@ -26,7 +26,7 @@ describe('Approval page from the receipt mail', () => {
     const posted = vi.fn();
     await renderApp('/account/approvals/ov1', {
       handlers: {
-        '/api/v1/me/approvals': () => json({ items: [row(state)] }),
+        '/api/v1/me/approvals/ov1': () => json(row(state)),
         '/api/v1/me/approvals/ov1/not-me': () => {
           posted();
           state = 'disowned';
@@ -48,7 +48,10 @@ describe('Approval page from the receipt mail', () => {
 
   it('says so when the approval is not the holder own', async () => {
     await renderApp('/account/approvals/other', {
-      handlers: { '/api/v1/me/approvals': () => json({ items: [row('granted')] }) },
+      handlers: {
+        '/api/v1/me/approvals/other': () =>
+          json({ type: 'about:blank', title: 'Not found', status: 404 }, 404),
+      },
     });
     await waitFor(() => expect(screen.getByText(COPY.approvalsEmpty)).toBeInTheDocument());
     expect(screen.queryByText('Set tier to Gold')).toBeNull();

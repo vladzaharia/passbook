@@ -288,6 +288,7 @@ const HOLDER_ROUTES = [
   'DELETE /api/v1/me/sessions/:id',
   'GET /api/v1/developer/access',
   'GET /api/v1/me/approvals',
+  'GET /api/v1/me/approvals/:id',
   'GET /api/v1/me/emails',
   'GET /api/v1/me/pass-removals/:id',
   'GET /api/v1/me/passes',

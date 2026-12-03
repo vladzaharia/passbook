@@ -306,5 +306,15 @@
         }
       ]
     }
+  },
+  "me.getMeApprovalsById": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-046256f4685a",
+      "summary": "Refund approved",
+      "device": "iPhone 15",
+      "at": 1795570500000,
+      "requester": "Sam K.",
+      "state": "granted"
+    }
   }
 }
