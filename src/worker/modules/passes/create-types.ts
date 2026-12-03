@@ -25,7 +25,9 @@ export type PassIssuanceExecution =
   /** A bulk import's create: the starter is re-proved in the grant. `guard` refuses a live pass with that External ID. */
   | { kind: 'deferred'; starter: DeferredStarter; guard?: { externalId: string } }
   /** A public join link: the pass is pinned to the link's org and mode, owner NULL, caps in the grant. */
-  | { kind: 'join'; linkId: string; generation: number; orgDailyCap: number };
+  | { kind: 'join'; linkId: string; generation: number; orgDailyCap: number }
+  /** A paired kiosk's walk-in: the device is the principal, re-proved in the grant (live, kiosk role, not paused, epoch). */
+  | { kind: 'kiosk'; scannerId: string; credentialEpoch: number };
 
 export interface CreateParams {
   orgId: string;
@@ -44,7 +46,7 @@ export interface CreateParams {
   connectionId?: string | null;
   externalRef?: string | null;
   sendEmail?: boolean;
-  source: 'manual' | 'connection';
+  source: 'manual' | 'connection' | 'kiosk';
   /** Marks each input key with this source instead of `source` (an import's own fields). */
   fieldSource?: 'import';
   /** The mode explicitly reviewed by the caller (connection syncs are Live-only). */
