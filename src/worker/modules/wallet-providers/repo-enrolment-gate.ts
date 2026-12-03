@@ -25,6 +25,18 @@ export function findEnrolmentGateRow(
   );
 }
 
+export function findEnrolmentGateRowById(
+  db: D1Database,
+  accountId: string,
+): Promise<EnrolmentGateRow | null> {
+  return first<EnrolmentGateRow>(
+    db,
+    `SELECT credential_id, credential_source_id, enabled_at, platform_hold_at, revoked_at FROM wallet_provider_accounts
+     WHERE id = ?`,
+    [accountId],
+  );
+}
+
 const IDENT = /^[A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?$/;
 
 /** Whether the org's plan includes the provider's wallet (`wallet.<provider>`). No row denies. */

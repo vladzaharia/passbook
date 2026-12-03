@@ -1,0 +1,140 @@
+// E6-05: a release, a rollback, an approval and the system backfill stage nothing for a wallet that is off, held,
+// revoked or not in the org's plan; the same calls go through once it is open.
+import { afterEach, describe, expect, it } from 'vitest';
+import type { JobOf } from '../../jobs/types.ts';
+import { all, run } from '../../platform/db.ts';
+import { getLatestRelease } from '../templates/repo-releases.ts';
+import {
+  approveProjectionCandidate,
+  publishProjectionRelease,
+  rollbackProjectionRelease,
+} from './projection-service.ts';
+import { runSystemProjection } from './projection-system.ts';
+import {
+  candidateOf,
+  installV2Env,
+  jobCtx,
+  type Kit,
+  request,
+  S,
+  setup,
+} from './projection-v2-test-fixtures.ts';
+
+installV2Env();
+
+let reopen: (() => Promise<void>) | null = null;
+afterEach(async () => {
+  await reopen?.();
+  reopen = null;
+});
+
+/** The account table's own triggers forbid editing an enrolment without its event; a test sets the state directly. */
+async function setAccount(orgId: string, set: string): Promise<void> {
+  const db = S.env.DB;
+  const triggers = await all<{ name: string; sql: string }>(
+    db,
+    "SELECT name, sql FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'wallet_provider_accounts'",
+  );
+  for (const t of triggers) await run(db, `DROP TRIGGER "${t.name}"`);
+  try {
+    await run(db, `UPDATE wallet_provider_accounts SET ${set} WHERE org_id = ?`, [orgId]);
+  } finally {
+    for (const t of triggers) await run(db, t.sql);
+  }
+}
+
+const CLOSINGS = {
+  off: ['enabled_at = NULL', 'enabled_at = 1'],
+  held: ['platform_hold_at = 1', 'platform_hold_at = NULL'],
+  revoked: ['revoked_at = 1', 'revoked_at = NULL'],
+} as const;
+
+async function close(kit: Kit, how: keyof typeof CLOSINGS | 'unentitled') {
+  const db = S.env.DB;
+  if (how === 'unentitled') {
+    await run(
+      db,
+      "INSERT INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, 'wallet.google', '0', 1)",
+      [kit.orgId],
+    );
+    reopen = async () => {
+      await run(
+        db,
+        "DELETE FROM org_entitlement_overrides WHERE org_id = ? AND key = 'wallet.google'",
+        [kit.orgId],
+      );
+    };
+    return;
+  }
+  const [closed, open] = CLOSINGS[how];
+  await setAccount(kit.orgId, closed);
+  reopen = () => setAccount(kit.orgId, open);
+}
+
+const body = (kit: Kit, c: { id: string; candidateHash: string }) => ({
+  ...kit.scope,
+  candidateId: c.id,
+  candidateHash: c.candidateHash,
+});
+
+describe.each(['off', 'held', 'revoked', 'unentitled'] as const)('wallet %s', (how) => {
+  it('refuses to approve, release and roll back, then allows them once open', async () => {
+    const kit = await setup();
+    const candidate = await candidateOf(kit, request());
+    await close(kit, how);
+    const code = how === 'unentitled' ? 'FEATURE_NOT_INCLUDED' : 'WALLET_PROVIDER_DISABLED';
+    const approve = () =>
+      approveProjectionCandidate(kit.ctx, kit.reviewer, kit.templateId, candidate.id, {
+        ...kit.scope,
+        candidateHash: candidate.candidateHash,
+      });
+    await expect(approve()).rejects.toMatchObject({ code });
+    await expect(
+      publishProjectionRelease(kit.ctx, kit.author, kit.templateId, {
+        ...body(kit, candidate),
+        approvalId: 'x',
+        expectedGeneration: 0,
+      }),
+    ).rejects.toMatchObject({ code });
+    await expect(
+      rollbackProjectionRelease(kit.ctx, kit.author, kit.templateId, {
+        ...kit.scope,
+        releaseId: 'x',
+        candidateHash: candidate.candidateHash,
+        expectedGeneration: 2,
+        reason: 'test',
+      }),
+    ).rejects.toMatchObject({ code });
+    expect(
+      await getLatestRelease(S.env.DB, { ...kit.scope, templateId: kit.templateId }),
+    ).toBeNull();
+
+    await reopen?.();
+    reopen = null;
+    const approval = await approve();
+    const release = await publishProjectionRelease(kit.ctx, kit.author, kit.templateId, {
+      ...body(kit, candidate),
+      approvalId: approval.id,
+      expectedGeneration: 0,
+    });
+    expect(release.generation).toBe(1);
+  });
+
+  it('skips the system backfill job instead of staging a release', async () => {
+    const kit = await setup();
+    await close(kit, how);
+    const job: JobOf<'wallet.projection_system'> = {
+      kind: 'wallet.projection_system',
+      orgId: kit.orgId,
+      mode: 'live',
+      templateId: kit.templateId,
+      sourceReleaseId: kit.sourceId,
+      version: kit.version,
+      provider: 'google',
+    };
+    await expect(runSystemProjection(jobCtx(kit.ctx), job)).resolves.toBeUndefined();
+    expect(
+      await getLatestRelease(S.env.DB, { ...kit.scope, templateId: kit.templateId }),
+    ).toBeNull();
+  });
+});

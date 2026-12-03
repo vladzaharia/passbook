@@ -28,8 +28,12 @@ import {
   storeReleaseArt,
 } from './projection-service-support.ts';
 import { isSystemAuthored, type ProjectionAuthority } from './projection-system-authority.ts';
-import { WalletProviderDisabledError, walletEnrolmentIssues } from './provider-policy.ts';
-import { findEnrolmentGateRow, walletEntitled } from './repo-enrolment-gate.ts';
+import {
+  WalletProviderDisabledError,
+  walletEnrolmentIssues,
+  walletOrgDisabledReason,
+} from './provider-policy.ts';
+import { findEnrolmentGateRowById } from './repo-enrolment-gate.ts';
 import { writeProjectionRelease } from './repo-projection-release-write.ts';
 import type { ProjectionCandidate, ProjectionScope } from './repo-projection-store.ts';
 import { ensureSamsungCard } from './samsung-verification.ts';
@@ -40,14 +44,22 @@ import { ensureSamsungCard } from './samsung-verification.ts';
  */
 export const CARD_STATE_MARGIN_MS = 60_000;
 
-/** A release or its approval stages nothing for a wallet the org's plan lacks, or whose enrolment is off, revoked or held. */
-export async function assertWalletOpen(db: D1Database, scope: ProjectionScope): Promise<void> {
-  if (!(await walletEntitled(db, scope.provider, scope.orgId))) {
+/**
+ * A release or its approval stages nothing for a wallet the org's plan lacks, or whose enrolment is off, revoked
+ * or held. `accountId` is the candidate's own enrolment: a brand account held or off on its own stops it too.
+ */
+export async function assertWalletOpen(
+  db: D1Database,
+  scope: ProjectionScope,
+  accountId?: string | null,
+): Promise<void> {
+  const reason = await walletOrgDisabledReason(db, scope.provider, scope.orgId, scope.mode);
+  if (reason === 'not_included') {
     const feature = `wallet.${scope.provider}` as const;
     throw new FeatureNotIncludedError(feature, featureNotIncluded(feature));
   }
-  const row = await findEnrolmentGateRow(db, scope.provider, scope.orgId, scope.mode, null);
-  if (!walletEnrolmentIssues(row))
+  if (reason) throw new WalletProviderDisabledError(scope.provider, reason);
+  if (accountId && !walletEnrolmentIssues(await findEnrolmentGateRowById(db, accountId)))
     throw new WalletProviderDisabledError(scope.provider, 'not_enrolled');
 }
 
@@ -70,6 +82,7 @@ export async function publish(
   )
     throw changed();
   const db = ctx.env.DB;
+  await assertWalletOpen(db, scope, candidate.accountId);
   const head = await getLatestRelease(db, scope);
   if ((head?.generation ?? 0) !== expectedGeneration) throw changed();
   if (!publishableSchema(candidate.provider, candidate.projection.schema))
