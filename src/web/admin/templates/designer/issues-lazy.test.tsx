@@ -43,9 +43,10 @@ describe('Issues rows load on demand', () => {
   it('shows a placeholder, then the rows, and a click still moves focus to the part', async () => {
     const focusTarget = vi.fn();
     mount([issue], focusTarget);
-    expect(screen.getByRole('status', { busy: true })).toBeInTheDocument();
+    expect(document.querySelector('ul[aria-hidden]')).toBeInTheDocument();
+    expect(screen.getAllByRole('status')).toHaveLength(1);
     const row = await screen.findByRole('button', { name: /zones/i });
-    expect(screen.queryByRole('status', { busy: true })).not.toBeInTheDocument();
+    expect(document.querySelector('ul[aria-hidden]')).not.toBeInTheDocument();
     await userEvent.click(row);
     expect(focusTarget).toHaveBeenCalledOnce();
   });
@@ -53,6 +54,6 @@ describe('Issues rows load on demand', () => {
   it('never loads the rows for a clean draft', () => {
     mount([]);
     expect(screen.getByText('Ready to save.')).toBeInTheDocument();
-    expect(screen.queryByRole('status', { busy: true })).not.toBeInTheDocument();
+    expect(document.querySelector('ul[aria-hidden]')).not.toBeInTheDocument();
   });
 });

@@ -46,6 +46,7 @@ describe('Issues when the rows cannot load', () => {
   it('says what failed in place, never a skeleton', async () => {
     mount([issue]);
     expect(await screen.findByText(/Issues failed to load/)).toBeInTheDocument();
-    expect(screen.queryByRole('status', { busy: true })).not.toBeInTheDocument();
+    expect(document.querySelector('ul[aria-hidden]')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
   });
 });

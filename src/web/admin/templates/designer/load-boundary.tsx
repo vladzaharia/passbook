@@ -1,9 +1,9 @@
 import { Component, type ReactNode } from 'react';
-import { Callout } from '../../../ui/index.ts';
+import { Button, Callout } from '../../../ui/index.ts';
 
-/** A piece that loads on demand fails inside its own place: what failed and why. */
+/** A piece that loads on demand fails inside its own place, with a way to try again. */
 export class LoadBoundary extends Component<
-  { label: string; children: ReactNode },
+  { label: string; onRetry: () => void; children: ReactNode },
   { error: Error | null }
 > {
   override state: { error: Error | null } = { error: null };
@@ -11,11 +11,24 @@ export class LoadBoundary extends Component<
     return { error: error instanceof Error ? error : new Error(String(error)) };
   }
   override render() {
-    const { error } = this.state;
-    if (!error) return this.props.children;
+    if (!this.state.error) return this.props.children;
     return (
-      <Callout tone="danger">
-        {this.props.label} failed to load: {error.message}. Reload the page.
+      <Callout
+        tone="danger"
+        actions={
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              this.props.onRetry();
+              this.setState({ error: null });
+            }}
+          >
+            Try again
+          </Button>
+        }
+      >
+        {this.props.label} failed to load. Try again.
       </Callout>
     );
   }
