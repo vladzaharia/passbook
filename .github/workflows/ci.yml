@@ -11,8 +11,9 @@ permissions:
   contents: read
 
 concurrency:
-  # Adding any other label starts a run that skips every job; its own group keeps it from cancelling a real run.
-  group: ci-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'ci' && '-other-label' || '' }}
+  # A run that will skip every job (a PR without the `ci` label, or another label being added) gets its own group,
+  # so it cannot cancel a real run: a push and the label arriving together start one of each.
+  group: ci-${{ github.ref }}${{ github.event_name == 'pull_request' && (!contains(github.event.pull_request.labels.*.name, 'ci') || (github.event.action == 'labeled' && github.event.label.name != 'ci')) && '-skipped' || '' }}
   # Every main commit gets a full verdict (deploys pick a green one); PR pushes still cancel stale runs.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
