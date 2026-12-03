@@ -40,18 +40,13 @@
         {
           "pointer": "/Booking ID",
           "label": "Booking ID",
-          "samples": [
-            "B-2041",
-            "B-2038"
-          ],
+          "samples": ["B-2041", "B-2038"],
           "values": []
         },
         {
           "pointer": "/Plan",
           "label": "Plan",
-          "samples": [
-            "Day pass"
-          ],
+          "samples": ["Day pass"],
           "values": [
             {
               "value": "Day pass",
@@ -153,9 +148,7 @@
           "autoEmail": true,
           "onMissing": "keep",
           "voidWhen": [],
-          "objects": [
-            "records"
-          ],
+          "objects": ["records"],
           "webhookPrevUntil": null,
           "mode": "poll",
           "intervalSeconds": 900,
@@ -242,9 +235,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
-      "objects": [
-        "records"
-      ],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "poll",
       "intervalSeconds": 900,
@@ -310,9 +301,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
-      "objects": [
-        "records"
-      ],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "poll",
       "intervalSeconds": 900,
@@ -403,9 +392,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
-      "objects": [
-        "records"
-      ],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "poll",
       "intervalSeconds": 1800,
@@ -504,18 +491,13 @@
         {
           "pointer": "/Booking ID",
           "label": "Booking ID",
-          "samples": [
-            "B-2041",
-            "B-2038"
-          ],
+          "samples": ["B-2041", "B-2038"],
           "values": []
         },
         {
           "pointer": "/Plan",
           "label": "Plan",
-          "samples": [
-            "Day pass"
-          ],
+          "samples": ["Day pass"],
           "values": [
             {
               "value": "Day pass",
@@ -598,10 +580,7 @@
           "pointer": "/Holder email",
           "label": "Holder email",
           "type": "email",
-          "samples": [
-            "ada@example.com",
-            "grace@example.com"
-          ],
+          "samples": ["ada@example.com", "grace@example.com"],
           "blanks": 0,
           "duplicates": 0
         },
@@ -609,10 +588,7 @@
           "pointer": "/Name",
           "label": "Name",
           "type": "text",
-          "samples": [
-            "Ada Example",
-            "Grace Okafor"
-          ],
+          "samples": ["Ada Example", "Grace Okafor"],
           "blanks": 0,
           "duplicates": 0
         },
@@ -620,38 +596,19 @@
           "pointer": "/Member ID",
           "label": "Member ID",
           "type": "text",
-          "samples": [
-            "NW-1001",
-            "NW-1002"
-          ],
+          "samples": ["NW-1001", "NW-1002"],
           "blanks": 0,
           "duplicates": 0
         }
       ],
       "preview": {
-        "header": [
-          "Holder email",
-          "Name",
-          "Member ID"
-        ],
+        "header": ["Holder email", "Name", "Member ID"],
         "rows": [
-          [
-            "ada@example.com",
-            "Ada Example",
-            "NW-1001"
-          ],
-          [
-            "grace@example.com",
-            "Grace Okafor",
-            "NW-1002"
-          ]
+          ["ada@example.com", "Ada Example", "NW-1001"],
+          ["grace@example.com", "Grace Okafor", "NW-1002"]
         ]
       },
-      "idCandidates": [
-        "/Member ID",
-        "/Holder email",
-        "/Name"
-      ],
+      "idCandidates": ["/Member ID", "/Holder email", "/Name"],
       "createdAt": 1795572000000,
       "expiresAt": 1795654800000
     }
@@ -674,10 +631,7 @@
           "pointer": "/Holder email",
           "label": "Holder email",
           "type": "email",
-          "samples": [
-            "ada@example.com",
-            "grace@example.com"
-          ],
+          "samples": ["ada@example.com", "grace@example.com"],
           "blanks": 0,
           "duplicates": 0
         },
@@ -685,10 +639,7 @@
           "pointer": "/Name",
           "label": "Name",
           "type": "text",
-          "samples": [
-            "Ada Example",
-            "Grace Okafor"
-          ],
+          "samples": ["Ada Example", "Grace Okafor"],
           "blanks": 0,
           "duplicates": 0
         },
@@ -696,38 +647,19 @@
           "pointer": "/Member ID",
           "label": "Member ID",
           "type": "text",
-          "samples": [
-            "NW-1001",
-            "NW-1002"
-          ],
+          "samples": ["NW-1001", "NW-1002"],
           "blanks": 0,
           "duplicates": 0
         }
       ],
       "preview": {
-        "header": [
-          "Holder email",
-          "Name",
-          "Member ID"
-        ],
+        "header": ["Holder email", "Name", "Member ID"],
         "rows": [
-          [
-            "ada@example.com",
-            "Ada Example",
-            "NW-1001"
-          ],
-          [
-            "grace@example.com",
-            "Grace Okafor",
-            "NW-1002"
-          ]
+          ["ada@example.com", "Ada Example", "NW-1001"],
+          ["grace@example.com", "Grace Okafor", "NW-1002"]
         ]
       },
-      "idCandidates": [
-        "/Member ID",
-        "/Holder email",
-        "/Name"
-      ],
+      "idCandidates": ["/Member ID", "/Holder email", "/Name"],
       "createdAt": 1795572000000,
       "expiresAt": 1795654800000
     }
@@ -753,10 +685,7 @@
           "pointer": "/Holder email",
           "label": "Holder email",
           "type": "email",
-          "samples": [
-            "ada@example.com",
-            "grace@example.com"
-          ],
+          "samples": ["ada@example.com", "grace@example.com"],
           "blanks": 0,
           "duplicates": 0
         },
@@ -764,10 +693,7 @@
           "pointer": "/Name",
           "label": "Name",
           "type": "text",
-          "samples": [
-            "Ada Example",
-            "Grace Okafor"
-          ],
+          "samples": ["Ada Example", "Grace Okafor"],
           "blanks": 0,
           "duplicates": 0
         },
@@ -775,38 +701,19 @@
           "pointer": "/Member ID",
           "label": "Member ID",
           "type": "text",
-          "samples": [
-            "NW-1001",
-            "NW-1002"
-          ],
+          "samples": ["NW-1001", "NW-1002"],
           "blanks": 0,
           "duplicates": 0
         }
       ],
       "preview": {
-        "header": [
-          "Holder email",
-          "Name",
-          "Member ID"
-        ],
+        "header": ["Holder email", "Name", "Member ID"],
         "rows": [
-          [
-            "ada@example.com",
-            "Ada Example",
-            "NW-1001"
-          ],
-          [
-            "grace@example.com",
-            "Grace Okafor",
-            "NW-1002"
-          ]
+          ["ada@example.com", "Ada Example", "NW-1001"],
+          ["grace@example.com", "Grace Okafor", "NW-1002"]
         ]
       },
-      "idCandidates": [
-        "/Member ID",
-        "/Holder email",
-        "/Name"
-      ],
+      "idCandidates": ["/Member ID", "/Holder email", "/Name"],
       "createdAt": 1795572000000,
       "expiresAt": 1795654800000
     }
@@ -844,12 +751,8 @@
         "changed": 1,
         "removed": 0,
         "examples": {
-          "added": [
-            "NW-1006"
-          ],
-          "changed": [
-            "NW-1001"
-          ],
+          "added": ["NW-1006"],
+          "changed": ["NW-1001"],
           "removed": []
         }
       },
@@ -884,12 +787,8 @@
             "changed": 1,
             "removed": 0,
             "examples": {
-              "added": [
-                "NW-1006"
-              ],
-              "changed": [
-                "NW-1001"
-              ],
+              "added": ["NW-1006"],
+              "changed": ["NW-1001"],
               "removed": []
             }
           },
@@ -926,12 +825,8 @@
           "changed": 1,
           "removed": 0,
           "examples": {
-            "added": [
-              "NW-1006"
-            ],
-            "changed": [
-              "NW-1001"
-            ],
+            "added": ["NW-1006"],
+            "changed": ["NW-1001"],
             "removed": []
           }
         },
@@ -983,9 +878,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
-      "objects": [
-        "records"
-      ],
+      "objects": ["records"],
       "webhookPrevUntil": 1795658400000,
       "mode": "hybrid",
       "intervalSeconds": 900,
@@ -1041,9 +934,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
-      "objects": [
-        "records"
-      ],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "hybrid",
       "intervalSeconds": 900,
@@ -1196,40 +1087,28 @@
             "jsonPath": "$.data[*].id",
             "label": "id",
             "type": "text",
-            "samples": [
-              "cus_1001",
-              "cus_1002"
-            ]
+            "samples": ["cus_1001", "cus_1002"]
           },
           {
             "pointer": "/email",
             "jsonPath": "$.data[*].email",
             "label": "email",
             "type": "email",
-            "samples": [
-              "ada@example.com",
-              "grace@example.com"
-            ]
+            "samples": ["ada@example.com", "grace@example.com"]
           },
           {
             "pointer": "/name",
             "jsonPath": "$.data[*].name",
             "label": "name",
             "type": "text",
-            "samples": [
-              "Ada Example",
-              "Grace Okafor"
-            ]
+            "samples": ["Ada Example", "Grace Okafor"]
           },
           {
             "pointer": "/created",
             "jsonPath": "$.data[*].created",
             "label": "created",
             "type": "date",
-            "samples": [
-              "2026-02-03T10:00:00Z",
-              "2026-02-04T09:30:00Z"
-            ]
+            "samples": ["2026-02-03T10:00:00Z", "2026-02-04T09:30:00Z"]
           }
         ],
         "rateLimit": {
@@ -1342,40 +1221,28 @@
             "jsonPath": "$.data[*].id",
             "label": "id",
             "type": "text",
-            "samples": [
-              "cus_1001",
-              "cus_1002"
-            ]
+            "samples": ["cus_1001", "cus_1002"]
           },
           {
             "pointer": "/email",
             "jsonPath": "$.data[*].email",
             "label": "email",
             "type": "email",
-            "samples": [
-              "ada@example.com",
-              "grace@example.com"
-            ]
+            "samples": ["ada@example.com", "grace@example.com"]
           },
           {
             "pointer": "/name",
             "jsonPath": "$.data[*].name",
             "label": "name",
             "type": "text",
-            "samples": [
-              "Ada Example",
-              "Grace Okafor"
-            ]
+            "samples": ["Ada Example", "Grace Okafor"]
           },
           {
             "pointer": "/created",
             "jsonPath": "$.data[*].created",
             "label": "created",
             "type": "date",
-            "samples": [
-              "2026-02-03T10:00:00Z",
-              "2026-02-04T09:30:00Z"
-            ]
+            "samples": ["2026-02-03T10:00:00Z", "2026-02-04T09:30:00Z"]
           }
         ],
         "rateLimit": {
@@ -1441,12 +1308,7 @@
           "parts": [
             {
               "t": "path",
-              "items": [
-                "Settings",
-                "Notifications",
-                "Webhooks",
-                "Create webhook"
-              ]
+              "items": ["Settings", "Notifications", "Webhooks", "Create webhook"]
             },
             {
               "t": "field",
@@ -1703,9 +1565,7 @@
       "name": "Zapier: Order hooks",
       "prefix": "k3Qx9Zt2",
       "secretPrefix": "pb_test_k3Qx9Zt2",
-      "scopes": [
-        "zapier:hooks"
-      ],
+      "scopes": ["zapier:hooks"],
       "mode": "test",
       "createdBy": "0193a1b2-7c00-7000-8000-000000000011",
       "createdByName": "Sam Rivera",

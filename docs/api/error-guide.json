@@ -5332,5 +5332,17 @@
     "when": "The pass is a staff badge and its link was already opened once. Each link works one time.",
     "fix": "Ask an organization admin for a new link.",
     "retryable": false
+  },
+  "CONNECTION_KEY_NOT_FOUND": {
+    "title": "Connection has no key",
+    "when": "The connection has no key of its own to show.",
+    "fix": "Create the connection's key first, then read it again.",
+    "retryable": false
+  },
+  "CONNECTION_SYNC_RUNNING": {
+    "title": "Sync already running",
+    "when": "A sync or backfill is already running on this connection; one runs at a time.",
+    "fix": "Wait for the run to finish, then start again. Read it with GET /api/v1/operations/{id}.",
+    "retryable": true
   }
 }
