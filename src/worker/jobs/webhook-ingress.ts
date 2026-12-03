@@ -39,7 +39,8 @@ const TABLES = [
   'connection_inbox',
 ];
 
-const WEBHOOK_INGRESS_PURPOSES = ['org_mode.job.connection.webhook_ingress'] as const;
+const PURPOSE = 'org_mode.job.connection.webhook_ingress';
+const WEBHOOK_INGRESS_PURPOSES = [PURPOSE] as const;
 
 /**
  * The `system:` grant of a verified inbound webhook: fixed purpose, live, in the token's org, writing only
@@ -64,7 +65,7 @@ export function webhookIngressGrant(
   };
   return jobGrant(job, {
     job: 'connection-webhook',
-    purpose: 'org_mode.job.connection.webhook_ingress',
+    purpose: PURPOSE,
     orgId: token.orgId,
     mode: 'live',
     tables: TABLES,

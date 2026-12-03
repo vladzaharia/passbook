@@ -41,6 +41,9 @@ describe.each(Object.entries(FACTORIES))('%s job context', (name, make) => {
   beforeEach(() => {
     made.ctxs.length = 0;
   });
+  it('grants its own purpose', () => {
+    expect(make).not.toThrow(/may not use/);
+  });
   it.each(['org_mode.job.org.purge_void', 'platform.job.other'])('refuses %s', (purpose) => {
     try {
       make();

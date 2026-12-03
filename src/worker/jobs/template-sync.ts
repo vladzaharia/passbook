@@ -12,7 +12,8 @@ const CODES = {
   config: SYNC_CONFLICT,
 };
 
-const TEMPLATE_SYNC_PURPOSES = ['platform.job.template_sync'] as const;
+const PURPOSE = 'platform.job.template_sync';
+const TEMPLATE_SYNC_PURPOSES = [PURPOSE] as const;
 
 /**
  * The one `system:` grant a request may trigger: baked-template sync (idempotent, first use per isolate).
@@ -32,7 +33,7 @@ export function templateSyncGrant(ctx: ServiceContext, checks: Check[]): Grant {
   };
   return jobGrant(job, {
     job: 'template-sync',
-    purpose: 'platform.job.template_sync',
+    purpose: PURPOSE,
     codes: CODES,
     checks,
     tables: TEMPLATE_SYNC_TABLES,
