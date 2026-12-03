@@ -111,6 +111,10 @@ export function fakePocket(layout: Layout, clock: { now: number }) {
     extra: undefined as
       | ((method: string, path: string, body: unknown) => Response | undefined)
       | undefined,
+    /** Group ids Polaris ID reports as LDAP-synced. */
+    ldap: new Set<string>(),
+    /** Runs after a group PUT is stored (drift: change what the read-back sees). */
+    afterGroupPut: undefined as ((gid: string) => void) | undefined,
     /** Group ids Polaris ID answers 404 for. */
     missing: new Set<string>(),
     seen: [] as Seen[],
@@ -162,6 +166,7 @@ export function fakePocket(layout: Layout, clock: { now: number }) {
       const m = metaOf(gid);
       return {
         ...groupDto(gid, nameOf(gid), members(gid)),
+        ldapId: s.ldap.has(gid) ? 'ldap-1' : null,
         friendlyName: m.friendly,
         customClaims: m.claims,
         allowedOidcClients: m.clients.map((id) => ({ id })),
@@ -187,7 +192,7 @@ export function fakePocket(layout: Layout, clock: { now: number }) {
     }
     if (path === `${base}/user-groups` && method === 'POST') {
       const b = body as { name: string; friendlyName: string };
-      if ([...groups.entries()].some(([id, n]) => n === b.name && !s.missing.has(id)))
+      if ([...groups.keys()].some((id) => nameOf(id) === b.name && !s.missing.has(id)))
         return json({ error: 'in use' }, 409);
       const id = `g-new-${groups.size}`;
       groups.set(id, b.name);
@@ -198,8 +203,12 @@ export function fakePocket(layout: Layout, clock: { now: number }) {
       const gid = group[1] as string;
       if (!groups.has(gid)) return json({ error: 'not found' }, 404);
       const b = body as { name: string; friendlyName: string };
+      if ([...groups.keys()].some((id) => id !== gid && nameOf(id) === b.name))
+        return json({ error: 'in use' }, 409);
       groups.set(gid, b.name);
+      delete s.groupNames[gid];
       metaOf(gid).friendly = b.friendlyName;
+      s.afterGroupPut?.(gid);
       return json(dto(gid));
     }
     if (group && method === 'DELETE') {
