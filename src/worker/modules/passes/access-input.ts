@@ -5,6 +5,8 @@ import { type FieldIssue, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { activeZoneKeys } from './repo-access-zones.ts';
 
+const isSet = (v: unknown): boolean => v !== undefined && v !== null && v !== '';
+
 const time = (v: unknown): number | null => {
   const t = typeof v === 'string' ? Date.parse(v) : Number.NaN;
   return Number.isNaN(t) ? null : t;
@@ -33,15 +35,25 @@ export function accessInputIssues(
   const keys = (Array.isArray(extra) ? extra : [extra]).filter(
     (k): k is string => typeof k === 'string' && k !== '',
   );
-  if (names.zones !== undefined && keys.some((k) => !zoneKeys.has(k)))
+  const nonString = Array.isArray(extra)
+    ? extra.some((k) => isSet(k) && typeof k !== 'string')
+    : isSet(extra) && typeof extra !== 'string';
+  if (names.zones !== undefined && (nonString || keys.some((k) => !zoneKeys.has(k))))
     issues.push({
       path: names.zones,
       message: 'Choose zones that exist and are not archived.',
       code: 'ACCESS_ZONE_UNKNOWN',
     });
-  const from = names.from === undefined ? null : time(inputs[names.from]);
-  const until = names.until === undefined ? null : time(inputs[names.until]);
-  if (from !== null && until !== null && until <= from)
+  const rawFrom = names.from === undefined ? undefined : inputs[names.from];
+  const rawUntil = names.until === undefined ? undefined : inputs[names.until];
+  const from = time(rawFrom);
+  const until = time(rawUntil);
+  const unparsable = (raw: unknown, t: number | null) => isSet(raw) && t === null;
+  if (
+    (from !== null && until !== null && until <= from) ||
+    unparsable(rawFrom, from) ||
+    unparsable(rawUntil, until)
+  )
     issues.push({
       path: names.until ?? '',
       message: 'The end must be after the start.',

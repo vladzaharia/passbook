@@ -26,6 +26,16 @@ export function parseJsonArray<T>(
   return parsed.filter(accept);
 }
 
+/** Parses one stored JSON value; corrupt input yields `undefined` and a `json_column.corrupt` log naming the column, never the value. */
+export function parseJsonValue(raw: string, column: string, log: Logger = defaultLog): unknown {
+  try {
+    return JSON.parse(raw);
+  } catch {
+    log.warn('json_column.corrupt', { column, code: 'JSON_COLUMN_CORRUPT' });
+    return undefined;
+  }
+}
+
 export type StoredRole = 'admin' | 'user' | 'developer' | 'console' | 'personal';
 
 export const parseRoles = (raw: string, log?: Logger): StoredRole[] =>

@@ -1,9 +1,10 @@
-import type { PassJson } from '../../../passkit/types.ts';
+import type { PassJson, Personalization } from '../../../passkit/types.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { jobGrant } from '../../platform/authority.ts';
 import { rawCheck } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import { all } from '../../platform/db.ts';
+import { parseJsonValue } from '../../platform/json-column.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { CREATE_CODES, createRefusal } from './create-grant.ts';
 import { ensureCredentialRefKeyset } from './credential-keyset.ts';
@@ -68,7 +69,15 @@ export async function backfillScanKeys(
   );
   let written = 0;
   for (const row of rows) {
-    const passJson = row.pass_json ? (JSON.parse(row.pass_json) as PassJson) : null;
+    const passJson = row.pass_json
+      ? (parseJsonValue(row.pass_json, 'pass_versions.pass_json', ctx.log) as PassJson | undefined)
+      : null;
+    const personalization = parseJsonValue(
+      row.personalization,
+      'passes.personalization',
+      ctx.log,
+    ) as Personalization | undefined;
+    if (passJson === undefined || personalization === undefined) continue;
     const scanCode = row.scan_code === null ? mintScanCode() : null;
     const barcodeHash =
       row.barcode_hash === null && row.removed_at === null && passJson
@@ -76,7 +85,7 @@ export async function backfillScanKeys(
         : null;
     const value =
       row.lookup_hash === null && row.lookup_input
-        ? lookupValueOf(JSON.parse(row.personalization), row.lookup_input)
+        ? lookupValueOf(personalization, row.lookup_input)
         : null;
     const lookupHash = value === null ? null : await lookupHashOf(value);
     const refs = await credentialReferences(credentialEnv, row.org_id, row.mode, {
