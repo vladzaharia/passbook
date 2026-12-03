@@ -149,7 +149,9 @@ describe('ci reuse verdict', () => {
     const ref = (path: string, headBranch = 'main') =>
       decide(input([run({ path, headBranch })])).reuse;
     expect(ref(`${CI_WORKFLOW_PATH}@refs/heads/main`)).toBe(true);
-    expect(ref(`${CI_WORKFLOW_PATH}@main`)).toBe(true);
+    expect(ref(`${CI_WORKFLOW_PATH}@pr`)).toBe(true); // the sha form
+    expect(ref(`${CI_WORKFLOW_PATH}@main`)).toBe(false); // a bare branch collides with sibling files
+    expect(ref('.github/workflows/ci.yml@x.yml', 'x.yml')).toBe(false);
     // A sibling file whose name starts with ci.yml@ is another workflow.
     expect(ref('.github/workflows/ci.yml@x.yml')).toBe(false);
     expect(ref(`${CI_WORKFLOW_PATH}@refs/heads/other`)).toBe(false);
@@ -268,6 +270,12 @@ describe('deployRunProblem', () => {
       /not \.github/,
     );
     expect(deployRunProblem({ ...ok, path: undefined }, 'abc')).not.toBeNull();
+    expect(
+      deployRunProblem(
+        { ...ok, path: '.github/workflows/ci.yml@x.yml', head_branch: 'x.yml' },
+        'abc',
+      ),
+    ).not.toBeNull();
     expect(
       deployRunProblem({ ...ok, path: '.github/workflows/ci.yml@x.yml' }, 'abc'),
     ).not.toBeNull();

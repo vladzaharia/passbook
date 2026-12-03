@@ -68,14 +68,11 @@ export interface Verdict {
 }
 
 const no = (reason: string): Verdict => ({ reuse: false, reason });
-/** The exact file, or the API's `<path>@<ref>` form where the ref is the run's own branch or sha: never a sibling such as `ci.yml@x.yml`. */
-const isCiWorkflow = (path: string, refs: (string | null | undefined)[] = []) =>
+/** The exact file, or the API's `<path>@refs/heads/<branch>` / `<path>@<sha>` form: never a sibling such as `ci.yml@x.yml`. */
+const isCiWorkflow = (path: string, run: { branch?: string | null; sha?: string | null } = {}) =>
   path === CI_WORKFLOW_PATH ||
-  refs.some(
-    (ref) =>
-      !!ref &&
-      (path === `${CI_WORKFLOW_PATH}@${ref}` || path === `${CI_WORKFLOW_PATH}@refs/heads/${ref}`),
-  );
+  (!!run.branch && path === `${CI_WORKFLOW_PATH}@refs/heads/${run.branch}`) ||
+  (!!run.sha && path === `${CI_WORKFLOW_PATH}@${run.sha}`);
 const legNames = (family: string, size: number) =>
   size === 1 ? [family] : Array.from({ length: size }, (_, i) => `${family} (${i + 1})`);
 
@@ -107,7 +104,7 @@ export function decide(input: VerdictInput): Verdict {
     .filter(
       (r) =>
         r.headRepository === input.repo &&
-        isCiWorkflow(r.path, [r.headBranch, r.headSha]) &&
+        isCiWorkflow(r.path, { branch: r.headBranch, sha: r.headSha }) &&
         r.event === 'push',
     );
   if (runs.length === 0) return no('no ci run from this repository on a matching tree');
@@ -173,7 +170,7 @@ export function resolveVerdict(deps: Deps, env: { repo: string; runId: number })
           r.status === 'completed' &&
           r.conclusion === 'success' &&
           r.event === 'push' &&
-          isCiWorkflow(r.path, [r.headBranch, r.headSha]) &&
+          isCiWorkflow(r.path, { branch: r.headBranch, sha: r.headSha }) &&
           r.headRepository === env.repo;
         if (!settled) return { ...r, jobs: null, jobsAttempt: null };
         const out = deps.gh([
@@ -209,7 +206,7 @@ export interface DeployRun {
 export function deployRunProblem(run: DeployRun, sha: string): string | null {
   if (run.head_sha !== sha) return `ci run is not for ${sha}`;
   if (run.conclusion !== 'success') return 'ci run did not succeed';
-  if (!isCiWorkflow(run.path ?? '', [run.head_branch, run.head_sha]))
+  if (!isCiWorkflow(run.path ?? '', { branch: run.head_branch, sha: run.head_sha }))
     return `run is workflow ${run.path ?? 'unknown'}, not ${CI_WORKFLOW_PATH}`;
   if (run.event !== 'push') return `ci run is a ${run.event ?? 'unknown'} run, not a push`;
   return null;
