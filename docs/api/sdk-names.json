@@ -153,6 +153,12 @@
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
+  "auth.getAuthStepUpDone": {
+    "resource": "auth",
+    "method": "retrieveStepUpDonePage",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
   "auth.getAuthOidcCallback": {
     "resource": "auth.oidc",
     "method": "callback",

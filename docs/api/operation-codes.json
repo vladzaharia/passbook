@@ -548,6 +548,7 @@
     "NOT_FOUND"
   ],
   "auth get /oidc/start": [],
+  "auth get /step-up/done": [],
   "auth post /breakglass": [
     "BREAKGLASS_DISABLED",
     "EMAIL_CONFLICT",

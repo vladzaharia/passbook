@@ -122875,6 +122875,7 @@
           "SCAN_STAFF_CHANGED",
           "STALE",
           "STAMPS_ABOVE_MAX",
+          "STEP_UP_WRONG_ACCOUNT",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -123165,6 +123166,52 @@
         "x-public": true,
         "x-codes": [
           "RATE_LIMITED"
+        ]
+      }
+    },
+    "/auth/step-up/done": {
+      "get": {
+        "summary": "Step-up sign-in window finished (HTML; reports back to the opener)",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "auth.getAuthStepUpDone",
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "ACCOUNT_DISABLED",
+          "BREAKGLASS_DISABLED",
+          "EMAIL_CONFLICT",
+          "EMAIL_PROOF_SENT",
+          "EMAIL_TAKEN",
+          "LINK_INVALID",
+          "MAGIC_LINK_DISABLED",
+          "NATIVE_CODE_INVALID",
+          "NATIVE_LINK_FIRST",
+          "NATIVE_REQUEST_INVALID",
+          "NO_ACCESS",
+          "NO_EMAIL",
+          "OIDC_UNCONFIGURED",
+          "OIDC_UNREACHABLE",
+          "RATE_LIMITED",
+          "SESSION_REQUIRED",
+          "STEP_UP_WRONG_ACCOUNT",
+          "TURNSTILE_FAILED"
         ]
       }
     },
