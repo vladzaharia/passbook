@@ -20,6 +20,7 @@ const run = (over: Partial<VerdictRun> = {}): VerdictRun => ({
   id: 10,
   name: 'ci',
   path: CI_WORKFLOW_PATH,
+  event: 'push',
   status: 'completed',
   conclusion: 'success',
   headSha: 'pr',
@@ -94,6 +95,12 @@ describe('ci reuse verdict', () => {
     expect(decide(input([run({ path: `${CI_WORKFLOW_PATH}@refs/heads/main` })])).reuse).toBe(true);
   });
 
+  it('never counts a pull_request run, whatever its head sha', () => {
+    for (const event of ['pull_request', 'pull_request_target', 'workflow_dispatch', 'schedule']) {
+      expect(decide(input([run({ event })])).reuse).toBe(false);
+    }
+  });
+
   it('counts only the latest attempt', () => {
     // Attempt 1 passed, attempt 2 failed: the run reports the latest conclusion.
     expect(
@@ -133,6 +140,7 @@ describe('resolveVerdict', () => {
               id: 10,
               name: 'ci',
               path: CI_WORKFLOW_PATH,
+              event: 'push',
               status: 'completed',
               conclusion: 'success',
               headSha: 'pr',

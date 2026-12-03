@@ -31,6 +31,7 @@ export interface VerdictRun {
   id: number;
   name: string;
   path: string;
+  event: string;
   status: string;
   conclusion: string | null;
   headSha: string;
@@ -82,8 +83,9 @@ export function decide(input: VerdictInput): Verdict {
   const runs = matching
     .flatMap((c) => c.runs.map((r) => ({ ...r, sha: c.sha })))
     .filter((r) => r.id !== input.currentRunId && r.headSha === r.sha)
-    // Never a fork, and never a workflow other than this repo's own ci.yml (the name alone proves nothing).
-    .filter((r) => r.headRepository === input.repo && isCiWorkflow(r.path));
+    // Never a fork, never another workflow (the name alone proves nothing), and only push runs: a pull_request run
+    // checks out refs/pull/N/merge with that ref's own ci.yml, so it says nothing about the tree of its head sha.
+    .filter((r) => r.headRepository === input.repo && isCiWorkflow(r.path) && r.event === 'push');
   if (runs.length === 0) return no('no ci run from this repository on a matching tree');
   if (runs.some((r) => r.status !== 'completed'))
     return no('a ci run on a matching tree is not finished');
@@ -136,7 +138,7 @@ export function resolveVerdict(deps: Deps, env: { repo: string; runId: number })
           'api',
           `repos/${env.repo}/actions/runs?head_sha=${sha}&per_page=100`,
           '--jq',
-          '{total: .total_count, runs: [.workflow_runs[] | {id, name, path, status, conclusion, headSha: .head_sha, headRepository: .head_repository.full_name, runAttempt: .run_attempt}]}',
+          '{total: .total_count, runs: [.workflow_runs[] | {id, name, path, event, status, conclusion, headSha: .head_sha, headRepository: .head_repository.full_name, runAttempt: .run_attempt}]}',
         ]),
       ) as { total: number; runs: Omit<VerdictRun, 'jobs' | 'jobsAttempt'>[] };
       if (listed.total > listed.runs.length)
@@ -145,6 +147,7 @@ export function resolveVerdict(deps: Deps, env: { repo: string; runId: number })
         const settled =
           r.status === 'completed' &&
           r.conclusion === 'success' &&
+          r.event === 'push' &&
           isCiWorkflow(r.path) &&
           r.headRepository === env.repo;
         if (!settled) return { ...r, jobs: null, jobsAttempt: null };
