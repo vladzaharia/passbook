@@ -1893,6 +1893,10 @@
     "resource": "platform.idp.setup",
     "method": "retrieve"
   },
+  "polaris-setup.postPlatformIdpScimTokenRevoke": {
+    "resource": "platform.idp.scimToken",
+    "method": "revoke"
+  },
   "polaris-setup.postPlatformIdpScimTokenRotate": {
     "resource": "platform.idp.scimToken",
     "method": "rotate"
@@ -3770,6 +3774,12 @@
   "scan.getScanKioskConfig": {
     "resource": "terminal.kiosk",
     "method": "retrieveConfig",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScan": {
+    "resource": "terminal.kiosk",
+    "method": "submitScan",
     "sdk": false,
     "reason": "Kiosk device protocol; needs a paired kiosk session."
   },

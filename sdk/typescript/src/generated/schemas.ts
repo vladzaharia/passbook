@@ -11995,6 +11995,10 @@ export type PlatformIdpScimBreakerClearResponse = {
   };
 };
 
+export type PlatformIdpScimTokenRevokeResponse = {
+  revoked: boolean;
+};
+
 export type PlatformIdpScimTokenRotateParams = {
   dryRun?: boolean;
 };

@@ -1981,6 +1981,7 @@ __all__ = [
     "PlatformIdpScimBreakerClearResponseOperation",
     "PlatformIdpScimBreakerClearResponseOperationStartedBy",
     "PlatformIdpScimBreakerClearResponseOperationStepsItem",
+    "PlatformIdpScimTokenRevokeResponse",
     "PlatformIdpScimTokenRotateBody",
     "PlatformIdpScimTokenRotateParams",
     "PlatformIdpScimTokenRotateResponse",
@@ -15260,6 +15261,9 @@ class PlatformIdpScimBreakerClearResponseOperationStepsItem(_Model):
     group: str | None
     startedAt: int | None
     finishedAt: int | None
+
+class PlatformIdpScimTokenRevokeResponse(_Model):
+    revoked: bool
 
 class PlatformIdpScimTokenRotateParams(_Model):
     dryRun: bool | None = None

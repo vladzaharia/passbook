@@ -13,6 +13,7 @@ import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { PT } from '../layout-types.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { PrintDesign } from '../schema.ts';
+import { type DoorDotsTable, expectDoorDots, expectNoTruncation } from './proof-checks.ts';
 
 const seen = new Set<FaceFit>();
 vi.mock('../blocks/fit-face.ts', async (original) => {
@@ -29,6 +30,11 @@ vi.mock('../blocks/fit-face.ts', async (original) => {
 
 const PF = PRINT_DESIGNS.find((d) => d.id === 'portrait-frame') as PrintDesign;
 const SIZES = ['cr80', 'cr80p'] as const;
+
+const PF_DOTS: DoorDotsTable = {
+  cr80: { back: 13, solo: 11 },
+  cr80p: { back: 13, solo: 10 },
+};
 const REGIONS = ['lead', 'details', 'info', 'foot'] as const;
 
 /** Eight heavy blocks per region at their limits; three keeps in all (the face limit). */
@@ -192,6 +198,23 @@ describe('portrait-frame on the product sample', () => {
     });
   const drawn = (i: Item) => (i.runs ?? []).map((r) => r.text).join('');
 
+  it.each(SIZES)('%s: no sample face is truncated and the QR keeps its dots', (size) => {
+    for (const faces of ['both', 'front'] as const) {
+      const scene = layoutScene(input(size, faces));
+      expectNoTruncation(scene, `${size} ${faces}`);
+      expectDoorDots(PF_DOTS, size, scene, `${size} ${faces}`);
+    }
+  });
+
+  it('the rotated brand kicker on the portrait back wraps without an ellipsis on worst-case content', () => {
+    const base = inputFor(PF, 'cr80p', { faces: 'both' });
+    const scene = layoutScene({ ...base, content: worstContent(SAMPLE_FIELD_KEYS) });
+    const back = scene.pages.find((p) => p.face === 'back');
+    const kicker = texts(back?.items ?? []).filter((t) => /^WWMM/.test(drawn(t)));
+    expect(kicker.length).toBeGreaterThan(0);
+    for (const t of kicker) expect(drawn(t)).not.toMatch(/…/);
+  });
+
   it.each(SIZES)('%s: every face draws the brand once, from the brand role', (size) => {
     for (const faces of ['both', 'front'] as const) {
       const scene = layoutScene(input(size, faces));
@@ -303,4 +326,15 @@ describe('portrait-frame photo', () => {
       }
     },
   );
+});
+
+describe('portrait-frame solo QR dots', () => {
+  it.each([
+    ['cr80', 11],
+    ['cr80p', 10],
+  ] as const)('%s solo draws the code at %i dots', (size, dots) => {
+    const frame = facesOf(PF).find((f) => f.size === size && f.face === 'solo');
+    const code = frame?.frame.slots?.find((s) => s.type === 'code');
+    expect(code?.type === 'code' ? code.dots : undefined).toBe(dots);
+  });
 });

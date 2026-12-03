@@ -211,6 +211,22 @@ describe('pending intents', () => {
   });
 });
 
+describe('pending intents: claims', () => {
+  it('a group body without a claim list is an upstream fault and the intent stays pending', async () => {
+    const s = setup();
+    s.pocket.s.failWith = { match: /^GET .*user-groups\/g-new/, status: 500 };
+    await expect(s.api.createGroup('landed', 'Landed it', ctx())).rejects.toThrow(/^IDP_UPSTREAM/);
+    s.pocket.s.failWith = {
+      match: /^GET .*user-groups\/g-new/,
+      status: 200,
+      body: { customClaims: null, users: [], allowedOidcClients: [] },
+    };
+    s.clock.now += 11 * 60_000;
+    await expect(s.api.health()).rejects.toThrow(/^IDP_UPSTREAM/);
+    expect(await rows('idp_groups')).toMatchObject([{ key: 'landed', state: 'pending' }]);
+  });
+});
+
 describe('role groups', () => {
   it('creates a configured role group, adds the PassBook client by union, and records it', async () => {
     const { api, pocket } = setup('v2', { GROUPS: SUPPORT });

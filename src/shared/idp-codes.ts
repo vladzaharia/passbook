@@ -34,6 +34,7 @@ export const IDP_HEALTH_CODES = [
   'env_custom_limit',
   'env_adopt',
   'env_claim_keys',
+  'env_breaker',
 ] as const;
 
 /** Why a setup run, or one of its items, stops. */

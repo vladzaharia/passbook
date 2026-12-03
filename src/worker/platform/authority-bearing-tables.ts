@@ -58,6 +58,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'pass_token_seals',
   'pass_auth_seals',
   'bundle_token_seals',
+  'connection_file_keys',
   'join_link_seals',
   'org_reply_to',
   // Usage counters (0250, 0251): every row names its org; none has a mode. connection_links (0249) is

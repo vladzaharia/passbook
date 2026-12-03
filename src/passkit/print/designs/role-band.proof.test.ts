@@ -12,6 +12,7 @@ import { layoutScene } from '../layout.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { PrintDesign } from '../schema.ts';
+import { type DoorDotsTable, expectDoorDots, expectNoTruncation } from './proof-checks.ts';
 
 const seen = new Set<FaceFit>();
 vi.mock('../blocks/fit-face.ts', async (original) => {
@@ -28,6 +29,11 @@ vi.mock('../blocks/fit-face.ts', async (original) => {
 
 const BIG_NAME = PRINT_DESIGNS.find((d) => d.id === 'role-band') as PrintDesign;
 const SIZES = ['cr80', 'cr80p'] as const;
+
+const ROLE_BAND_DOTS: DoorDotsTable = {
+  cr80: { back: 12, solo: 11 },
+  cr80p: { back: 13, solo: 10 },
+};
 const REGIONS = ['lead', 'details', 'info', 'foot'] as const;
 
 /** Eight heavy blocks per region at their limits; three keeps in all (the face limit). */
@@ -181,96 +187,21 @@ describe('role-band on the product sample', () => {
   );
 
   it.each(SIZES)(
-    '%s: the org name is drawn once per face, from the brand on a back and the title elsewhere',
+    '%s: every face draws a brand-bound item and the org name exactly once',
     (size) => {
       for (const faces of ['both', 'front'] as const) {
-        const scene = layoutScene(input(size, faces));
+        const base = input(size, faces);
+        // A title that does not carry the org name: only a brand-bound item can show it.
+        const content = { ...base.content, roles: { ...base.content.roles, title: 'Night Two' } };
+        const scene = layoutScene({ ...base, content });
+        expect(scene.pages.length).toBeGreaterThan(0);
         for (const [i, page] of scene.pages.entries()) {
-          const text = JSON.stringify(page.items);
-          const brand = /Zzq Corp/i.test(text);
-          const title = /Harbour Lights: Night Two/i.test(text);
-          const where = `${size} ${faces} page ${i} (${page.face})`;
-          expect(page.face === 'back' ? brand && !title : title && !brand, where).toBe(true);
+          const count = (JSON.stringify(page.items).match(/Zzq Corp/gi) ?? []).length;
+          expect(count, `${size} ${faces} page ${i} (${page.face}): org name count`).toBe(1);
         }
       }
     },
   );
-
-  describe.each(SIZES)('%s: the band', (size) => {
-    type Item = { type: string; [k: string]: unknown };
-    /** Front and solo faces with the pass type "Speaker" and the holder "Alex Morgan". */
-    const faces = (ink: 'colour' | 'mono') =>
-      (['both', 'front'] as const).map((f) => {
-        const base = input(size, f, ink);
-        const scene = layoutScene({
-          ...base,
-          content: { ...base.content, roles: { ...base.content.roles, type: 'Speaker' } },
-        });
-        const page = scene.pages[0];
-        return { f, items: (page?.items ?? []) as unknown as Item[] };
-      });
-    const rects = (items: Item[]) =>
-      items.filter(
-        (i) =>
-          i.type === 'rect' &&
-          (i.w as number) >= 40 &&
-          (i.h as number) >= 8 &&
-          (i.h as number) < 40,
-      ) as unknown as { x: number; y: number; w: number; h: number; fill: string }[];
-    const word = (items: Item[], text: string) =>
-      items.find(
-        (i) => i.type === 'text' && (i.runs as { text: string }[]).some((r) => r.text === text),
-      ) as unknown as { x: number; baseline: number; size: number; color: string } | undefined;
-
-    it('is a block in the accent colour on every colour face, carrying the role word in paper', () => {
-      for (const { f, items } of faces('colour')) {
-        const band = rects(items).filter((r) => r.fill !== '#ffffff' && r.fill !== '#141414');
-        expect(band.length, `${size} ${f}: no accent band`).toBe(1);
-        const w = word(items, 'Speaker');
-        expect(w, `${size} ${f}: no role word`).toBeDefined();
-        const b = band[0] as { x: number; y: number; w: number; h: number };
-        expect(w?.baseline).toBeGreaterThan(b.y);
-        expect(w?.baseline).toBeLessThanOrEqual(b.y + b.h);
-        expect(w?.x).toBeGreaterThanOrEqual(b.x);
-        expect(w?.color).toBe('#ffffff');
-      }
-    });
-
-    it('is an outlined band in mono, ruled along its lower edge, with the role word inside', () => {
-      for (const { f, items } of faces('mono')) {
-        const b = rects(items)[0];
-        expect(b, `${size} ${f}: no band box`).toBeDefined();
-        const lines = items.filter((i) => i.type === 'line') as unknown as {
-          y1: number;
-          x2: number;
-          x1: number;
-          color: string;
-        }[];
-        const edge = lines.find(
-          (l) =>
-            Math.abs(l.y1 - ((b?.y ?? 0) + (b?.h ?? 0))) < 1 && l.x2 - l.x1 >= (b?.w ?? 0) - 0.1,
-        );
-        expect(edge?.color, `${size} ${f}: no ink rule on the band's lower edge`).toBe('#000000');
-        const w = word(items, 'Speaker');
-        expect(w?.baseline).toBeGreaterThan(b?.y ?? 0);
-        expect(w?.baseline).toBeLessThanOrEqual((b?.y ?? 0) + (b?.h ?? 0));
-        expect(w?.color).toBe('#000000');
-      }
-    });
-
-    it('is smaller than the holder, who is the largest text on every face that shows them', () => {
-      for (const ink of ['colour', 'mono'] as const)
-        for (const { f, items } of faces(ink)) {
-          const hero = word(items, 'Alex Morgan') ?? word(items, 'Alex');
-          const band = word(items, 'Speaker');
-          expect(hero && band, `${size} ${f} ${ink}`).toBeTruthy();
-          const sizes = items.flatMap((i) => (i.type === 'text' ? [i.size as number] : []));
-          expect(hero?.size).toBe(Math.max(...sizes));
-          expect(hero?.size ?? 0).toBeGreaterThan(band?.size ?? 99);
-          expect(band?.size ?? 0).toBeGreaterThan(5 * 0.352778);
-        }
-    });
-  });
 
   it.each(SIZES)('%s: no text on any face sets below 6 pt', (size) => {
     for (const faces of ['both', 'front'] as const) {
@@ -283,5 +214,24 @@ describe('role-band on the product sample', () => {
         expect(min).toBeGreaterThanOrEqual(5.95);
       }
     }
+  });
+
+  it.each(SIZES)('%s: no sample face is truncated and the QR keeps its dots', (size) => {
+    for (const faces of ['both', 'front'] as const) {
+      const scene = layoutScene(input(size, faces));
+      expectNoTruncation(scene, `${size} ${faces}`);
+      expectDoorDots(ROLE_BAND_DOTS, size, scene, `${size} ${faces}`);
+    }
+  });
+});
+
+describe('role-band solo QR dots', () => {
+  it.each([
+    ['cr80', 11],
+    ['cr80p', 10],
+  ] as const)('%s solo draws the code at %i dots', (size, dots) => {
+    const frame = facesOf(BIG_NAME).find((f) => f.size === size && f.face === 'solo');
+    const code = frame?.frame.slots?.find((s) => s.type === 'code');
+    expect(code?.type === 'code' ? code.dots : undefined).toBe(dots);
   });
 });

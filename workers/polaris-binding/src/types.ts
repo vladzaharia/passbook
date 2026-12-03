@@ -51,6 +51,13 @@ export interface BindingEnv {
   ADOPT_GROUPS?: string;
   /** JSON list of exact claim keys outside `passbook_*` the binding may write. */
   CLAIM_KEYS?: string;
+  /** Shared breaker caps (all runs together): whole numbers, 10-minute and hourly, per kind. Defaults 50/10/20 and 100/20/60. */
+  BREAKER_BURST_REMOVALS?: string;
+  BREAKER_BURST_DISABLES?: string;
+  BREAKER_BURST_DELETES?: string;
+  BREAKER_HOURLY_REMOVALS?: string;
+  BREAKER_HOURLY_DISABLES?: string;
+  BREAKER_HOURLY_DELETES?: string;
 }
 
 export type Layout = 'v2' | 'admin';

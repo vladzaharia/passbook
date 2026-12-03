@@ -7,7 +7,7 @@ import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { lookup as staffLookup } from '../scan/lookup.ts';
-import { issueHandles } from './handles.ts';
+import { cancelAdmitOnAct, issueHandles } from './handles.ts';
 import { MAX_ROWS, serialTail } from './lookup.ts';
 import { requireSelfCheckIn } from './lookup-gate.ts';
 import { firstNameOf, lastNameOf } from './lookup-keys.ts';
@@ -34,6 +34,7 @@ export async function kioskStaffLookup(
 ): Promise<Result> {
   if (!actor.staff) throw new ForbiddenError('Sign in with a PIN first.', 'STAFF_SIGN_IN_REQUIRED');
   await requireSelfCheckIn(ctx, actor);
+  await cancelAdmitOnAct(ctx, actor);
   const found = await staffLookup(ctx, actor, body.q);
   const active = found.items.filter((i) => i.status === 'active').slice(0, MAX_ROWS);
   const passes = await passRowsByIds(
