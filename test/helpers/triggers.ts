@@ -91,5 +91,6 @@ export async function editAuditLog(
 ): Promise<{ changes: number }> {
   await db.prepare('DROP TRIGGER IF EXISTS audit_log_no_update').run();
   await db.prepare('DROP TRIGGER IF EXISTS audit_log_no_delete').run();
+  await db.prepare('DROP TRIGGER IF EXISTS audit_log_no_replace').run();
   return run(db, sql, params);
 }
