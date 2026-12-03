@@ -71,7 +71,7 @@ describe('kiosk settings on every device row', () => {
     const patch = await fx.call(
       'PATCH',
       `/scanning-sessions/${s.id}/devices/${k.id}`,
-      { name: 'Door 2' },
+      { name: 'Door 2', overrides: {} },
       admin,
     );
     expect(patch.status, await patch.clone().text()).toBe(200);
