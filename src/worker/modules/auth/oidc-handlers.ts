@@ -279,6 +279,11 @@ async function runCallback(c: Context<AppBindings>) {
       ...(typeof claims.auth_time === 'number' ? { authTime: claims.auth_time * 1000 } : {}),
     });
   }
+  if (flow.step_up_user_id && (await heldStepUpUser(c, ctx))?.userId !== flow.step_up_user_id) {
+    // Another tab changed who is signed in while this window was open: finishing would replace that session.
+    ctx.log.warn('auth.step_up_wrong_account', { code: 'STEP_UP_WRONG_ACCOUNT' });
+    return c.html(stepUpWrongAccountPage(c.var.nonce, next, requestTheme(c)), 403);
+  }
   const proofBinding = ctx.ids.token(32);
   try {
     const result = await signInOidc(

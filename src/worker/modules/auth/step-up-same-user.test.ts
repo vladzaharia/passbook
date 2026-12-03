@@ -123,6 +123,30 @@ describe('a step-up keeps the signed-in person', () => {
     expect(await sessions()).toEqual(before);
   });
 
+  it('refuses when the browser now holds another session than the one that started it', async () => {
+    await setup();
+    const jar: Jar = new Map();
+    const me = person();
+    await oidcSignIn(h, jar, me);
+    const start = await h.call(STEP_UP, { cookies: jar });
+    absorb(jar, start);
+    const second: Jar = new Map(jar);
+    const other = person();
+    await oidcSignIn(h, second, other);
+    const theirs = second.get(SID);
+    jar.set(SID, theirs ?? '');
+    const before = await sessions();
+    h.oidc.addUser(me);
+    const loc = new URL(start.headers.get('location') ?? '');
+    loc.searchParams.set('login_hint', me.sub);
+    const authz = await h.oidc.handle(new Request(loc.toString().replace(ISSUER, 'http://mock')));
+    const cb = new URL(authz.headers.get('location') ?? '');
+    const out = await h.call(`${cb.pathname}${cb.search}`, { cookies: jar });
+    expect(out.status).toBe(403);
+    expect(jar.get(SID)).toBe(theirs);
+    expect(await sessions()).toEqual(before);
+  });
+
   it('a step-up with no session is a plain sign-in', async () => {
     await setup();
     const jar: Jar = new Map();
