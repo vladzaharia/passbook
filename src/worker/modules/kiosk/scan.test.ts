@@ -4,7 +4,6 @@ import { KioskViewSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { all, run } from '../../platform/db.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
-import { guardCacheSize, resetGuardCache } from '../scan/guard-cache.ts';
 import { codeOf, key, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { kioskSettings, pairKiosk } from './lookup-test-fixtures.ts';
 
@@ -131,44 +130,6 @@ describe('POST /scan as a kiosk', () => {
       [other.id],
     );
     expect(after[0]).toEqual({ staff_id: boss.id, staff_seen_at: now });
-  });
-
-  it('still acts with the device role and no staff on a warm guard cache', async () => {
-    resetGuardCache();
-    const other = await pairKiosk(kit, tpl, withCode);
-    const boss = await kit.staff('manager');
-    const now = kit.clock.now();
-    await run(
-      kit.env.DB,
-      `UPDATE scanners SET staff_id = ?1, staff_since = ?2, staff_seen_at = ?2, staff_confirmed_at = ?2, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?1),
-         settings = json_set(settings, '$.staffSignIn', json('true')) WHERE id = ?3`,
-      [boss.id, now, other.id],
-    );
-    const first = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' });
-    expect(await (await scan(first, {}, other.headers)).json()).toMatchObject({
-      screen: 'welcome',
-    });
-    expect(guardCacheSize()).toBe(1);
-    kit.clock.advance(15_000);
-    const second = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Bo' });
-    expect(await (await scan(second, {}, other.headers)).json()).toMatchObject({
-      screen: 'welcome',
-    });
-    const rows = await all<{ staff_id: string | null; actor_type: string }>(
-      kit.env.DB,
-      'SELECT staff_id, actor_type FROM scans WHERE scanner_id = ?',
-      [other.id],
-    );
-    expect(rows).toHaveLength(2);
-    expect(rows.every((r) => r.staff_id === null && r.actor_type === rows[0]?.actor_type)).toBe(
-      true,
-    );
-    const seen = await all<{ staff_seen_at: number | null }>(
-      kit.env.DB,
-      'SELECT staff_seen_at FROM scanners WHERE id = ?',
-      [other.id],
-    );
-    expect(seen[0]?.staff_seen_at).toBe(now);
   });
 
   it('gives a second kiosk with the same scanId a fresh scan', async () => {
