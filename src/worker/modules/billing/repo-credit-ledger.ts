@@ -13,7 +13,7 @@ export interface CreditChange {
 /**
  * Moves each credit from what the rater read to what it leaves (M1). The update matches only while the credit still
  * holds `from`, one row exactly, so a statement that lost a race for the same credit aborts its whole batch
- * (`STATEMENT_CONFLICT`) and the retry reads again. The table's check keeps a balance between zero and the credit.
+ * (`STATEMENT_CONFLICT`) and the retry reads again. A revoked credit never moves: its balance stays 0. The table's check keeps a balance between zero and the credit.
  */
 export function reserveCredits(
   g: Grant,
@@ -25,7 +25,12 @@ export function reserveCredits(
   for (const c of changes)
     g.update('billing_credits', {
       set: { remaining_minor: c.to, updated_at: now },
-      where: { id: c.id, remaining_minor: c.from, ...(orgId ? { org_id: orgId } : {}) },
+      where: {
+        id: c.id,
+        remaining_minor: c.from,
+        revoked_at: null,
+        ...(orgId ? { org_id: orgId } : {}),
+      },
       require: 'one',
       when: gate,
     });

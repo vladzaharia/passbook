@@ -6,7 +6,7 @@ import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 import { periodOf } from '../usage/periods.ts';
 import { billableOrg, dueAfter, seedUsage, statementsOf } from './close-test-fixtures.ts';
-import { type CreditChange, voidApplications } from './repo-credit-ledger.ts';
+import { type CreditChange, reserveCredits, voidApplications } from './repo-credit-ledger.ts';
 import { creditsHeldBy } from './repo-statement-input.ts';
 import { closeOne } from './service-close.ts';
 import { rerate } from './service-statements.ts';
@@ -142,7 +142,7 @@ describe('the credit ledger keeps remaining = amount - applied (S2b D5)', () => 
     });
 
   /** A statement rated against one credit, then approved: the revision moves on while the application stays put. */
-  async function approved(month: string, id: string, amount = 50_000) {
+  async function approved(month: string, id: string, amount = 50_000, approve = true) {
     const orgId = await billableOrg(rk, periodOf(month, ZONE).startMs);
     const [p] = await seedUsage(rk, orgId, ZONE, month, 1, { emails: 20000 });
     await addCredit(orgId, id, amount);
@@ -150,11 +150,12 @@ describe('the credit ledger keeps remaining = amount - applied (S2b D5)', () => 
     expect(await closeOne(ctx(), orgId)).toBe('closed');
     const [s] = await statementsOf(rk, orgId);
     const statementId = s?.id ?? '';
-    await run(
-      db(),
-      "UPDATE billing_statements SET status = 'approved', revision = revision + 1 WHERE id = ?",
-      [statementId],
-    );
+    if (approve)
+      await run(
+        db(),
+        "UPDATE billing_statements SET status = 'approved', revision = revision + 1 WHERE id = ?",
+        [statementId],
+      );
     const held = await creditsHeldBy(db(), statementId);
     expect(held.get(id)).toBeGreaterThan(0);
     return { orgId, statementId, held };
@@ -317,5 +318,68 @@ describe('the credit ledger keeps remaining = amount - applied (S2b D5)', () => 
     await expect(g.commit()).rejects.toBeDefined();
     expect(await balance('cr-race')).toBe(0);
     expect(await appliedRows(statementId)).toBe(1);
+  });
+
+  it('a re-rate after a revoke reverses the old application and leaves the credit revoked at 0', async () => {
+    const { orgId, statementId } = await approved('2027-11', 'cr-rr', 10_000_000, false);
+    await addCredit(orgId, 'cr-rr-other', 10_000_000);
+    await revokeNow('cr-rr');
+    await run(db(), "UPDATE usage_daily SET quantity = 0 WHERE org_id = ? AND meter = 'emails'", [
+      orgId,
+    ]);
+    const rev =
+      (
+        await first<{ revision: number }>(
+          db(),
+          'SELECT revision FROM billing_statements WHERE id = ?',
+          [statementId],
+        )
+      )?.revision ?? 0;
+    expect(await rerate(ctx(), { orgId, statementId, revision: rev })).toMatchObject({
+      changed: true,
+    });
+    expect(await balance('cr-rr')).toBe(0);
+    expect(
+      (
+        await first<{ reversed_by: string }>(
+          db(),
+          "SELECT reversed_by FROM billing_credit_applications WHERE credit_id = 'cr-rr'",
+        )
+      )?.reversed_by,
+    ).toBe('rerate');
+    expect([...(await creditsHeldBy(db(), statementId)).keys()]).toEqual(['cr-rr-other']);
+    await expectInvariant(orgId, 'after rerate of revoked');
+  });
+
+  it('refuses a credit named in both lists and changes nothing', async () => {
+    const { orgId, statementId } = await approved('2027-12', 'cr-both', 10_000_000);
+    await revokeNow('cr-both');
+    await voided(statementId);
+    const g = moneyGrant(orgId);
+    voidApplications(g, {
+      statementId,
+      giveBack: [{ id: 'cr-both', from: 0, to: 100 }],
+      revoked: ['cr-both'],
+      now: rk.kit.clock.now(),
+      gate: [],
+    });
+    await expect(g.commit()).rejects.toBeDefined();
+    expect(await balance('cr-both')).toBe(0);
+    expect(await appliedRows(statementId)).toBe(1);
+  });
+
+  it('refuses a reserve on a credit revoked between the read and the commit', async () => {
+    const orgId = await billableOrg(rk, periodOf('2028-01', ZONE).startMs);
+    await addCredit(orgId, 'cr-res', 1_000);
+    const g = moneyGrant(orgId);
+    reserveCredits(g, [{ id: 'cr-res', from: 1_000, to: 400 }], 1, []);
+    await revokeNow('cr-res');
+    await run(db(), 'SELECT 1');
+    await expect(g.commit()).rejects.toBeDefined();
+    expect(await balance('cr-res')).toBe(0);
+    const zero = moneyGrant(orgId);
+    reserveCredits(zero, [{ id: 'cr-res', from: 0, to: 50 }], 1, []);
+    await expect(zero.commit()).rejects.toBeDefined();
+    expect(await balance('cr-res')).toBe(0);
   });
 });
