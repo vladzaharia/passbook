@@ -37,7 +37,12 @@ export function useSegmentLayout(enabled: boolean): Layout | undefined {
       setLayout(undefined);
       return;
     }
-    const update = () => setLayout(segmentLayout());
+    // A resize that moves nothing keeps the same object, so nothing re-renders.
+    const update = () =>
+      setLayout((prev) => {
+        const next = segmentLayout();
+        return JSON.stringify(next) === JSON.stringify(prev) ? prev : next;
+      });
     update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
