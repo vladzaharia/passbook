@@ -175,7 +175,6 @@ export function createScanApi(deps: ScanApiDeps) {
       }
       // Staff changed (role, PIN or access): drop the sign-in so the PIN prompt shows.
       else if (code === 'SCAN_STAFF_CHANGED') await dropStaffSignIn();
-      // The hours closed the session: reload it, so the Closed screen shows.
       else if (code === 'SCANNING_SESSION_CLOSED') void deps.refreshConfig?.();
     }
     const { res, data } = attempt;
@@ -192,6 +191,7 @@ export function createScanApi(deps: ScanApiDeps) {
             ...(problem.detail ? { detail: problem.detail } : {}),
             ...(problem.requestId ? { requestId: problem.requestId } : {}),
             ...(problem.fields ? { fields: problem.fields } : {}),
+            ...(problem.reason ? { reason: problem.reason } : {}),
           },
           wait,
         );
