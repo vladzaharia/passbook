@@ -65,7 +65,8 @@ export async function walkInInput(
   if (expiry) {
     const end = await visitEnd(ctx, actor);
     const zone = await readOrgTimeZone(ctx.env.DB, actor.orgId);
-    out[expiry.key] = expiry.format === 'date' ? localDate(end - 1, zone) : new Date(end).toISOString();
+    out[expiry.key] =
+      expiry.format === 'date' ? localDate(end - 1, zone) : new Date(end).toISOString();
   }
   return out;
 }

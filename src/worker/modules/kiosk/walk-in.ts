@@ -1,6 +1,6 @@
 import type { z } from 'zod';
-import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
 import { KioskViewSchema, type KioskWalkInSchema } from '../../../shared/contracts/scan-kiosk.ts';
+import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
 import { AppError, FeatureNotIncludedError } from '../../platform/errors.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
 import { withIdempotency } from '../../platform/idempotency.ts';
@@ -8,14 +8,14 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { createPassIdempotent } from '../passes/create.ts';
 import { effectiveApiRelease } from '../passes/create-release.ts';
 import { orgRetention } from '../retention/plan.ts';
-import { credentialEpochOf } from '../scan/scan-epochs.ts';
 import type { ScanActor } from '../scan/guard.ts';
-import { cancelAdmitOnAct } from './handles.ts';
+import { credentialEpochOfActor } from '../scan/scan-epochs.ts';
 import { actFor } from './confirm.ts';
+import { cancelAdmitOnAct } from './handles.ts';
 import { withFloor } from './lookup-floor.ts';
 import { kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
 import { orgTemplateIds } from './repo-refs.ts';
-import { acceptanceStmts } from './repo-walk-in.ts';
+import { type AcceptanceInsert, acceptanceStmts } from './repo-walk-in.ts';
 import { deleteSignatures, putSignature, type SignatureColumns } from './signature-store.ts';
 import { refundWalkIn, reserveWalkIn } from './walk-in-caps.ts';
 import { walkInInput } from './walk-in-pass.ts';
@@ -81,8 +81,15 @@ async function walkIn(
       mode: actor.mode,
     });
     const hostName = checked.host?.displayName ?? null;
-    const input = await walkInInput(ctx, actor, settings.templateId, release.version, body, hostName);
-    const rows: Parameters<typeof acceptanceStmts>[2] = [];
+    const input = await walkInInput(
+      ctx,
+      actor,
+      settings.templateId,
+      release.version,
+      body,
+      hostName,
+    );
+    const rows: AcceptanceInsert[] = [];
     for (const [i, a] of body.acceptances.entries()) {
       const id = ctx.ids.id();
       const png = checked.pngs[i];
@@ -127,7 +134,7 @@ async function walkIn(
         holderEmail: checked.email,
         source: 'kiosk',
         mode: actor.mode,
-        execution: { kind: 'kiosk', scannerId, credentialEpoch: credentialEpochOf(actor.scanner) },
+        execution: { kind: 'kiosk', scannerId, credentialEpoch: credentialEpochOfActor(actor) },
         actor: { type: 'scanner', id: scannerId },
         sendEmail: emails,
       },
@@ -135,20 +142,21 @@ async function walkIn(
       { serverResolvedRelease: true },
     );
     const days = await retentionDays(ctx, actor.orgId, kept);
-    await ctx.env.DB.batch(
-      acceptanceStmts(
-        ctx.env.DB,
-        {
-          orgId: actor.orgId,
-          mode: actor.mode,
-          passId: pass.id,
-          scannerId,
-          acceptedAt: ctx.clock.now(),
-          retentionDays: days,
-        },
-        rows,
-      ),
-    );
+    if (rows.length > 0)
+      await ctx.env.DB.batch(
+        acceptanceStmts(
+          ctx.env.DB,
+          {
+            orgId: actor.orgId,
+            mode: actor.mode,
+            passId: pass.id,
+            scannerId,
+            acceptedAt: ctx.clock.now(),
+            retentionDays: days,
+          },
+          rows,
+        ),
+      );
     keys.length = 0;
     const entered = await actFor(ctx, actor, pass.id, false, 'kiosk_walk_in');
     await issueWalkInHandoff(ctx, actor, pass.id);
