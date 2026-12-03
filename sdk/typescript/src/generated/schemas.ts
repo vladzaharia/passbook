@@ -8306,6 +8306,8 @@ export type PassScannedEvent = {
     override?: boolean;
     offline?: boolean;
     amount?: number;
+    via?: string | null;
+    hostId?: string | null;
   };
   requestId?: string;
   sample?: true;

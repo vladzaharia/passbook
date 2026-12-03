@@ -10,6 +10,7 @@ import type { ScanVia } from '../scan/repo-scans.ts';
 import { capturingContext } from '../scan/scan-capture.ts';
 import { cloneObservedScanActor } from '../scan/scanning-workspace-observation.ts';
 import { cancelAdmitOnAct, spendHandles } from './handles.ts';
+import { notifyHost } from './host-notice.ts';
 import { greetName } from './lookup.ts';
 import { withFloor } from './lookup-floor.ts';
 import { confirmOffered, kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
@@ -66,6 +67,34 @@ function approvalHolds(used: readonly UsedHandle[], body: Body): boolean {
   );
 }
 
+/** A guest-code arrival tells the pass's host; the answer is whether a mail was queued, never a reason. */
+async function tellHosts(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  used: readonly UsedHandle[],
+  done: readonly string[],
+): Promise<boolean | undefined> {
+  const scannerId = actor.scanner?.id;
+  if (!scannerId) return undefined;
+  let told: boolean | undefined;
+  for (const u of used) {
+    if (u.purpose !== 'code' || !done.includes(u.passId)) continue;
+    try {
+      const sent = await notifyHost(ctx, {
+        orgId: actor.orgId,
+        mode: actor.mode,
+        passId: u.passId,
+        scannerId,
+      });
+      if (sent) told = (told ?? false) || sent.notified;
+    } catch {
+      // The check-in stands; a failed notice is not the guest's to see.
+      ctx.log.error('kiosk.host_notice.failed', { orgId: actor.orgId, code: 'KIOSK_HOST_NOTICE' });
+    }
+  }
+  return told;
+}
+
 /** Confirm the people a guest chose: spends the handles, runs the act, answers a view with no reasons. */
 export function kioskConfirm(ctx: ServiceContext, actor: ScanActor, body: Body): Promise<View> {
   return withFloor(ctx, async () => {
@@ -109,7 +138,12 @@ export function kioskConfirm(ctx: ServiceContext, actor: ScanActor, body: Body):
     }
     const greeted = passes.find((p) => p.id === done[0]);
     if (!greeted) return SEE_DESK;
-    const view: View = { screen: leaving ? 'goodbye' : 'welcome', greet: greetName(greeted) };
+    const told = await tellHosts(ctx, actor, used, done);
+    const view: View = {
+      screen: leaving ? 'goodbye' : 'welcome',
+      greet: greetName(greeted),
+      ...(told === undefined ? {} : { hostNotified: told }),
+    };
     return done.length === used.length ? view : { ...view, screen: 'partial' };
   });
 }
