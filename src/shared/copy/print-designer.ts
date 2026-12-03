@@ -39,7 +39,8 @@ export const PRINT_DESIGNER_COPY = {
   bind: 'Shows',
   bindDefault: 'Design default',
   noSlots: 'Nothing fixed on this face.',
-  lockedSlot: (name: string) => `${name}, locked`,
+  editsFull: (n: number) =>
+    `Edit limit reached (${n}). Turn a slot back to its default to edit another.`,
   switchTitle: 'Change the design?',
   switchConfirm: 'Change design',
   switchKept: (n: number) => `Kept: ${n} ${n === 1 ? 'block' : 'blocks'} you added or edited.`,

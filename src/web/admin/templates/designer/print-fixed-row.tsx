@@ -16,8 +16,6 @@ const USE: Record<string, keyof typeof ROLE_USES> = {
   list: 'list',
   chips: 'list',
 };
-/** The code, its typed copy and the footer: never editable, whatever the design says. */
-const LOCKED_TYPES = new Set(['code', 'typed', 'credit', 'meta']);
 
 /** The roles a slot may be rebound to: those of the kinds its type reads. */
 export function rolesFor(type: string): string[] {
@@ -48,15 +46,13 @@ export function nextEdit(
   return Object.keys(next).length > 0 ? next : null;
 }
 
-export const isLocked = (s: Slot) => !s.editable || LOCKED_TYPES.has(s.type);
-
 function LabelField({
-  id,
+  name,
   edit,
   disabled,
   onChange,
 }: {
-  id: string;
+  name: string;
   edit: SlotEdit | undefined;
   disabled: boolean;
   onChange: (next: SlotEdit | null) => void;
@@ -70,7 +66,7 @@ function LabelField({
   return (
     <Input
       {...props}
-      aria-label={`${COPY.label} ${id}`}
+      aria-label={`${COPY.label} ${name}`}
       className="min-w-0 flex-1"
       disabled={disabled}
       placeholder={COPY.label}
@@ -95,7 +91,7 @@ export function FixedRow({
   onChange: (next: SlotEdit | null) => void;
 }) {
   const target = `print-design:fixed:${slot.id}`;
-  if (isLocked(slot)) {
+  if (slot.locked) {
     return (
       <li
         data-target={target}
@@ -103,24 +99,28 @@ export function FixedRow({
         className="flex min-h-9 items-center gap-2 py-2 text-sm text-fg-muted"
       >
         <Lock role="img" aria-label={COPY.locked} className="size-4 shrink-0" />
-        <span className="min-w-0 flex-1 truncate">{slot.id}</span>
+        <span className="min-w-0 flex-1 truncate">{slot.label}</span>
       </li>
     );
   }
   const roles = rolesFor(slot.type);
   const blocked = full && !edit;
-  const labelled = LABELLED.has(slot.type);
-  const bindable = roles.length > 0 && slot.bind !== null;
+  const labelled = slot.editable && LABELLED.has(slot.type);
+  const bindable = slot.editable && roles.length > 0 && slot.bind !== null;
   return (
     <li data-target={target} tabIndex={-1} className="flex flex-col gap-2 py-2">
       <div className="flex items-center gap-3">
-        <Switch
-          aria-label={`${COPY.show} ${slot.id}`}
-          checked={edit?.hide !== true}
-          disabled={blocked}
-          onCheckedChange={(on) => onChange(nextEdit(edit, on ? { unhide: true } : { hide: true }))}
-        />
-        <span className="min-w-0 flex-1 truncate text-sm text-fg-strong">{slot.id}</span>
+        {slot.hideable ? (
+          <Switch
+            aria-label={`${COPY.show} ${slot.label}`}
+            checked={edit?.hide !== true}
+            disabled={blocked}
+            onCheckedChange={(on) =>
+              onChange(nextEdit(edit, on ? { unhide: true } : { hide: true }))
+            }
+          />
+        ) : null}
+        <span className="min-w-0 flex-1 truncate text-sm text-fg-strong">{slot.label}</span>
       </div>
       {bindable || labelled ? (
         <div className="flex items-center gap-2">
@@ -136,7 +136,7 @@ export function FixedRow({
             />
           ) : null}
           {labelled ? (
-            <LabelField id={slot.id} edit={edit} disabled={blocked} onChange={onChange} />
+            <LabelField name={slot.label} edit={edit} disabled={blocked} onChange={onChange} />
           ) : null}
         </div>
       ) : null}

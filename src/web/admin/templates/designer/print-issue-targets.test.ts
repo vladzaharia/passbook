@@ -14,6 +14,14 @@ describe('print issue targets', () => {
     expect(at('PAPER_SLOT', 'paper.custom')).toEqual({ section: 'print-design', key: 'fixed' });
   });
 
+  it('sends a refused locked or decor slot to its row', () => {
+    for (const code of ['PAPER_SLOT_LOCKED', 'PAPER_SLOT_DECOR'])
+      expect(at(code, 'paper.custom.slots.footer')).toEqual({
+        section: 'print-design',
+        key: 'fixed:footer',
+      });
+  });
+
   it('sends options, colours and images to their disclosures', () => {
     expect(at('PAPER_OPTION', 'paper.custom.options.tone')?.key).toBe('options');
     expect(at('PAPER_COLOR', 'paper.palette')?.key).toBe('colours');
