@@ -12,6 +12,7 @@ type Doc = { paths: Record<string, Record<string, { 'x-feature'?: unknown }>> };
  */
 const FEATURE_ROUTES: Record<string, unknown> = {
   'post /api/v1/templates/uploads': 'templates.uploads',
+  'post /api/v1/scan/kiosk/walk-in': { key: 'scanning.kioskWalkIn', testWaived: true },
   'post /api/v1/scanning-sessions/setup': 'scanning.devices',
   'post /api/v1/templates/{id}/scan-setup': 'scanning.devices',
   'patch /api/v1/scan-events/{id}': 'scanning.devices',

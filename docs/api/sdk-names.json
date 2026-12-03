@@ -3557,6 +3557,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanKioskWalkIn": {
+    "resource": "terminal.kiosk",
+    "method": "walkIn",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanKioskLookup": {
     "resource": "terminal.kiosk",
     "method": "lookup",

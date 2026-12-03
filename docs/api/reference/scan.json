@@ -6199,5 +6199,51 @@
         "expiresAt": 1798790399999
       }
     }
+  },
+  "scan.postScanKioskWalkIn": {
+    "request": {
+      "details": {
+        "firstName": "Maya",
+        "lastName": "Okafor",
+        "email": "maya@example.com",
+        "phone": "+1 206 555 0142",
+        "company": "Northwind Studio",
+        "news": false
+      },
+      "acceptances": [
+        {
+          "versionId": "0193a1b2-7c00-7000-8000-5aa9827e3755",
+          "signerRole": "self",
+          "typedName": "Maya Okafor"
+        }
+      ],
+      "idempotencyKey": "walk-in-0193a1b2"
+    },
+    "response": {
+      "screen": "choose",
+      "greet": "Hi Ada",
+      "hostName": "Sam Rivera",
+      "maskedEmail": "s•••@e•••.com",
+      "card": {
+        "band": "in"
+      },
+      "reward": {
+        "ready": true
+      },
+      "rows": [
+        {
+          "handle": "northwind",
+          "firstName": "Sam",
+          "serialTail": "42"
+        }
+      ],
+      "room": 35,
+      "hostNotified": false,
+      "handoff": {
+        "id": "0193a1b2-7c00-7000-8000-9ab79548e666",
+        "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+        "expiresAt": 1798790399999
+      }
+    }
   }
 }

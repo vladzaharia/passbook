@@ -1158,6 +1158,24 @@ export const SEEDS: Record<string, unknown> = {
     brand: { accent: '#ffc400', mark: 'full' },
   },
   'message-rules.getMessageRulesByIdRuns response': { items: [RULE_RUN], nextCursor: null },
+  'scan.postScanKioskWalkIn request': {
+    details: {
+      firstName: 'Maya',
+      lastName: 'Okafor',
+      email: 'maya@example.com',
+      phone: '+1 206 555 0142',
+      company: 'Northwind Studio',
+      news: false,
+    },
+    acceptances: [
+      {
+        versionId: uuid('kiosk-walk-in-version'),
+        signerRole: 'self',
+        typedName: 'Maya Okafor',
+      },
+    ],
+    idempotencyKey: 'walk-in-0193a1b2',
+  },
   'message-rules.postMessageRulesByIdTest request': { passId: IDS.pass },
   'message-rules.postMessageRulesByIdTest response': {
     ...RULE_RUN,

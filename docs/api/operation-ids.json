@@ -585,6 +585,7 @@
   "scan.postScanKioskHeartbeat",
   "scan.postScanKioskLookup",
   "scan.postScanKioskStaffLookup",
+  "scan.postScanKioskWalkIn",
   "scan.postScanLookup",
   "scan.postScanMarkOut",
   "scan.postScanOverrides",

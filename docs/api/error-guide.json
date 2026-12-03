@@ -5164,5 +5164,35 @@
     "when": "The link was ended by another change before it could be read back.",
     "fix": "List the staff member's badges, then link again if it is missing.",
     "retryable": true
+  },
+  "KIOSK_WALK_IN_INVALID": {
+    "title": "Walk-in details refused",
+    "when": "The details, host or a signature did not pass the kiosk's checks.",
+    "fix": "Check the guest's details and sign again.",
+    "retryable": false
+  },
+  "KIOSK_AGREEMENT_STALE": {
+    "title": "Agreement changed",
+    "when": "An agreement was republished or removed while the guest was signing.",
+    "fix": "Reload the kiosk configuration and start the walk-in again.",
+    "retryable": false
+  },
+  "KIOSK_AGREEMENT_MISMATCH": {
+    "title": "Agreements do not match",
+    "when": "The acceptances do not fit the kiosk's agreements or the guardian rules.",
+    "fix": "Reload the kiosk configuration and accept each agreement as offered.",
+    "retryable": false
+  },
+  "KIOSK_WALK_IN_CAPPED": {
+    "title": "Too many walk-ins",
+    "when": "The kiosk reached its walk-in limit for now.",
+    "fix": "Send the guest to the desk; the limit renews every 10 minutes and each day.",
+    "retryable": true
+  },
+  "KIOSK_SIGNATURE_UNAVAILABLE": {
+    "title": "Signing unavailable",
+    "when": "The signature could not be stored, so no pass was issued.",
+    "fix": "Retry with the same Idempotency-Key.",
+    "retryable": true
   }
 }

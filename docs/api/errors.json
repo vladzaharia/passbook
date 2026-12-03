@@ -4335,6 +4335,15 @@
       ]
     },
     {
+      "code": "KIOSK_SIGNATURE_UNAVAILABLE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "KIOSK_STAFF_SIGN_IN_OFF",
       "statuses": [
         409
@@ -4345,6 +4354,15 @@
     },
     {
       "code": "KIOSK_TOO_MANY_LOOKUPS",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_WALK_IN_CAPPED",
       "statuses": [
         429
       ],
