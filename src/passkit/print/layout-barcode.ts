@@ -29,7 +29,8 @@ export function orgSiteLink(raw: string | undefined): string | undefined {
   } catch {
     return undefined;
   }
-  const clean = u.protocol === 'https:' && !u.username && !u.password && !u.search && !u.hash;
+  const clean =
+    u.protocol === 'https:' && !u.username && !u.password && !u.port && !u.search && !u.hash;
   return clean && !hasCapability(u.href) && !hasCapability(raw) ? u.href : undefined;
 }
 
