@@ -131,7 +131,7 @@ const WALLET_NAME: Record<WalletProvider, string> = {
 };
 
 export class WalletProviderDisabledError extends AppError {
-  override readonly reason: WalletProviderDisabledReason;
+  readonly reason: WalletProviderDisabledReason;
 
   constructor(provider: WalletProvider, reason: WalletProviderDisabledReason) {
     super('WALLET_PROVIDER_DISABLED', 403, `${WALLET_NAME[provider]} isn't released yet.`);
