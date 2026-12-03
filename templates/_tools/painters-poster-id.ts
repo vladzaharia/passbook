@@ -49,7 +49,7 @@ export const posterIdThumb: Painter = (x, y, W, H, s) => {
   c = over(c, hex('#4A6322'), cov(circle(x, y, W * 0.5, H * 0.46, W * 0.46), s) * 0.7);
   const ink = hex('#E7F7A8');
   c = over(c, ink, cov(circle(x, y, W / 2, H * 0.36, W * 0.17), s));
-  c = over(c, ink, cov(ellipse(x, y, W / 2, H * 0.86, W * 0.34, H * 0.3), s) * cov(y - H * 0.55, s));
-  c = over(c, CITRON, cov(y - H * 0.95, s));
+  c = over(c, ink, cov(ellipse(x, y, W / 2, H * 0.86, W * 0.34, H * 0.3), s) * cov(H * 0.55 - y, s));
+  c = over(c, CITRON, cov(H * 0.95 - y, s));
   return [...c, Math.round(tile(x, y, W, H, s) * 255)];
 };
