@@ -72,28 +72,31 @@ describe('plain-k', () => {
   });
 
   describe.each(SIZES)('%s: product sample', (size) => {
-    const input = (ink = 'colour' as const) => {
+    const input = (ink: 'colour' | 'mono' = 'colour') => {
       const base = inputFor(PK, size, { faces: 'front', ink });
       const content = sampleContent();
       return { ...base, content: { ...content, roles: { ...content.roles, brand: 'Zzq Corp' } } };
     };
 
-    it.each(['colour', 'mono'] as const)('draws the whole baseline, nothing dropped (%s)', (ink) => {
-      seen.clear();
-      const scene = layoutScene(input(ink));
-      const drawn = new Set<string>();
-      for (const fit of seen) {
-        const ids = fit.puts.map((p) => p.put.block.id);
-        expect(new Set(ids).size, 'a block drawn twice').toBe(ids.length);
-        expect(fit.events.filter((e) => e.event === 'dropped' || e.event === 'overflow')).toEqual(
-          [],
-        );
-        for (const id of ids) drawn.add(id);
-      }
-      expect((scene.fit ?? []).filter((e) => e.event === 'dropped')).toEqual([]);
-      for (const id of ['valid', 'venue', 'contact', 'terms'])
-        expect(drawn.has(id), `${id} not drawn`).toBe(true);
-    });
+    it.each(['colour', 'mono'] as const)(
+      'draws the whole baseline, nothing dropped (%s)',
+      (ink) => {
+        seen.clear();
+        const scene = layoutScene(input(ink));
+        const drawn = new Set<string>();
+        for (const fit of seen) {
+          const ids = fit.puts.map((p) => p.put.block.id);
+          expect(new Set(ids).size, 'a block drawn twice').toBe(ids.length);
+          expect(fit.events.filter((e) => e.event === 'dropped' || e.event === 'overflow')).toEqual(
+            [],
+          );
+          for (const id of ids) drawn.add(id);
+        }
+        expect((scene.fit ?? []).filter((e) => e.event === 'dropped')).toEqual([]);
+        for (const id of ['valid', 'venue', 'contact', 'terms'])
+          expect(drawn.has(id), `${id} not drawn`).toBe(true);
+      },
+    );
 
     it('prints the org name once and the brand slot carries it', () => {
       const scene = layoutScene(input());

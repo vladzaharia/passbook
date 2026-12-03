@@ -2,14 +2,7 @@
   "id": "plain-k",
   "name": "Plain K",
   "fits": {
-    "kinds": [
-      "badge",
-      "credential",
-      "membership",
-      "permit",
-      "coupon",
-      "admission"
-    ]
+    "kinds": ["badge", "credential", "membership", "permit", "coupon", "admission"]
   },
   "rank": 42,
   "punch": true,
@@ -120,10 +113,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              6
-            ],
+            "size": [8, 6],
             "colour": "ink",
             "lines": 2,
             "box": {
@@ -142,10 +132,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              17,
-              10
-            ],
+            "size": [17, 10],
             "colour": "ink",
             "lines": 1,
             "box": {
@@ -408,10 +395,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              6
-            ],
+            "size": [8, 6],
             "colour": "ink",
             "lines": 1,
             "box": {
@@ -430,10 +414,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              17,
-              10
-            ],
+            "size": [17, 10],
             "colour": "ink",
             "lines": 1,
             "box": {

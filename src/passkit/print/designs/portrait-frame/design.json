@@ -2,11 +2,7 @@
   "id": "portrait-frame",
   "name": "Portrait Frame",
   "fits": {
-    "kinds": [
-      "badge",
-      "credential",
-      "membership"
-    ]
+    "kinds": ["badge", "credential", "membership"]
   },
   "rank": 41,
   "punch": true,
@@ -105,10 +101,7 @@
               "role": "title"
             },
             "font": "medium",
-            "size": [
-              8,
-              6
-            ],
+            "size": [8, 6],
             "colour": "ink",
             "lines": 1,
             "box": {
@@ -127,10 +120,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              22,
-              13
-            ],
+            "size": [22, 13],
             "colour": "ink",
             "lines": 2,
             "box": {
@@ -173,9 +163,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "holder"
-          ]
+          "drop": ["holder"]
         },
         "baseline": {
           "lead": [
@@ -219,10 +207,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              6
-            ],
+            "size": [8, 6],
             "colour": "ink",
             "lines": 2,
             "box": {
@@ -335,12 +320,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "fields",
-            "company",
-            "zone",
-            "host"
-          ]
+          "drop": ["fields", "company", "zone", "host"]
         }
       },
       "solo": {
@@ -375,10 +355,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              6
-            ],
+            "size": [8, 6],
             "colour": "ink",
             "lines": 2,
             "box": {
@@ -458,10 +435,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              17,
-              10
-            ],
+            "size": [17, 10],
             "colour": "ink",
             "lines": 2,
             "box": {
@@ -558,14 +532,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "holder",
-            "host",
-            "fields",
-            "contact",
-            "company",
-            "zone"
-          ]
+          "drop": ["holder", "host", "fields", "contact", "company", "zone"]
         }
       }
     },
@@ -662,10 +629,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              6
-            ],
+            "size": [8, 6],
             "colour": "ink",
             "lines": 1,
             "box": {
@@ -685,10 +649,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              22,
-              13
-            ],
+            "size": [22, 13],
             "colour": "ink",
             "lines": 2,
             "box": {
@@ -727,9 +688,7 @@
             "base": 8,
             "max": 10,
             "gap": 2,
-            "align": [
-              "center"
-            ]
+            "align": ["center"]
           }
         ],
         "regions": {
@@ -741,9 +700,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "holder"
-          ]
+          "drop": ["holder"]
         },
         "baseline": {
           "lead": [
@@ -787,10 +744,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              7,
-              6
-            ],
+            "size": [7, 6],
             "colour": "ink",
             "lines": 1,
             "box": {
@@ -904,12 +858,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "fields",
-            "company",
-            "zone",
-            "host"
-          ]
+          "drop": ["fields", "company", "zone", "host"]
         }
       },
       "solo": {
@@ -1003,10 +952,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              6
-            ],
+            "size": [8, 6],
             "colour": "ink",
             "lines": 1,
             "box": {
@@ -1025,10 +971,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              13,
-              8
-            ],
+            "size": [13, 8],
             "colour": "ink",
             "lines": 2,
             "box": {
@@ -1121,14 +1064,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "holder",
-            "host",
-            "fields",
-            "contact",
-            "company",
-            "zone"
-          ]
+          "drop": ["holder", "host", "fields", "contact", "company", "zone"]
         }
       }
     }
