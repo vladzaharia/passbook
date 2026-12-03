@@ -15,6 +15,8 @@ import type { Face, Frame, PrintDesign, PrintMotif, PrintPart } from './schema.t
 export interface LayoutContent {
   roles: Readonly<Record<string, string | readonly string[] | undefined>>;
   fields?: Readonly<Record<string, string | readonly string[] | undefined>>;
+  /** The template's print fields (`paper.fields`) with their own labels: what `columns` reads. */
+  extras?: readonly { label?: string; text: string }[];
   /** Cell states by role, one token per cell or chip, row-major (`layout-state.ts`). */
   states?: Readonly<Record<string, readonly string[] | undefined>>;
   /** The org name: logo initials. */
@@ -94,6 +96,10 @@ export interface FaceCtx<D = unknown> {
   options: Readonly<Record<string, string>>;
   /** The frame's baseline block lists, drawn until the org saves one. */
   baseline?: Frame['baseline'];
+  /** The frame's region aliases and `none`s (03 3.2). */
+  regions?: Frame['regions'];
+  /** The region being laid out: block sizes are steps from its `base`, up to its `max` (03 3.3). */
+  scale?: { base: number; max: number };
   /** The face's slots by id, for stacks. */
   slots: ReadonlyMap<string, Placed>;
   /** Records a slot the guard emptied. */

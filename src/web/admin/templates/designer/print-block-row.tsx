@@ -81,7 +81,7 @@ export function PrintBlockRow({
           commit={(v) => v !== '' && set({ label: v })}
         />
       ) : null}
-      {block.kind !== 'divider' ? (
+      {block.kind === 'heading' || block.kind === 'note' || block.kind === 'field' ? (
         <StringField
           label={block.kind === 'field' ? COPY.bind : COPY.blockText}
           value={block.text}

@@ -1,0 +1,543 @@
+{
+  "pages": [
+    {
+      "wMm": 54,
+      "hMm": 85.6,
+      "face": "front",
+      "items": [
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 54,
+          "h": 85.6,
+          "fill": "#ffffff"
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 6.258,
+          "width": 36.912,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Harbour Lights: Night Two",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 17.976,
+          "width": 16.375,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Lead note one",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 21.945,
+          "width": 16.442,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Lead note two",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 16.256,
+          "y": 47.837,
+          "w": 33.528,
+          "h": 33.528,
+          "fill": "#ffffff"
+        },
+        {
+          "type": "code",
+          "x": 20.32,
+          "y": 51.901,
+          "w": 25.4,
+          "h": 25.4,
+          "drawing": "qr",
+          "module": 1.016,
+          "role": "door"
+        }
+      ]
+    },
+    {
+      "wMm": 54,
+      "hMm": 85.6,
+      "face": "back",
+      "items": [
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 6.258,
+          "width": 40.962,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Valid for one entry. No re-entry",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 9.644,
+          "width": 39.497,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "after 9 pm. Keep this card dry.",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 4,
+          "y": 26,
+          "w": 46,
+          "h": 3.717,
+          "fill": "#ffffff",
+          "radius": 0.8,
+          "stroke": {
+            "width": 0.4,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "text",
+          "x": 4.8,
+          "baseline": 28.493,
+          "width": 5.436,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Band",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 32.91,
+          "width": 7.62,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Accent",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 4,
+          "y": 35.574,
+          "w": 1.27,
+          "h": 1.27,
+          "fill": "#000000",
+          "radius": 0.635
+        },
+        {
+          "type": "text",
+          "x": 6.328,
+          "baseline": 36.527,
+          "width": 11.995,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Row 0 value",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 6.328,
+          "baseline": 39.243,
+          "width": 8.733,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "+11 more",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 4,
+          "y": 41.741,
+          "w": 1.27,
+          "h": 1.27,
+          "fill": "#000000",
+          "radius": 0.635
+        },
+        {
+          "type": "text",
+          "x": 6.328,
+          "baseline": 42.693,
+          "width": 11.995,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Row 0 value",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 4,
+          "y": 44.458,
+          "w": 1.27,
+          "h": 1.27,
+          "fill": "#000000",
+          "radius": 0.635
+        },
+        {
+          "type": "text",
+          "x": 6.328,
+          "baseline": 45.41,
+          "width": 11.557,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Row 1 value",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 4,
+          "y": 47.174,
+          "w": 1.27,
+          "h": 1.27,
+          "fill": "#000000",
+          "radius": 0.635
+        },
+        {
+          "type": "text",
+          "x": 6.328,
+          "baseline": 48.127,
+          "width": 11.894,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Row 2 value",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 4,
+          "y": 49.891,
+          "w": 1.27,
+          "h": 1.27,
+          "fill": "#000000",
+          "radius": 0.635
+        },
+        {
+          "type": "text",
+          "x": 6.328,
+          "baseline": 50.843,
+          "width": 11.923,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Row 3 value",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 6.328,
+          "baseline": 53.56,
+          "width": 8.268,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "+8 more",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 57.976,
+          "width": 40.363,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "alpha beta gamma delta alpha beta",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 60.939,
+          "width": 43.252,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "gamma delta alpha beta gamma delta",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 63.902,
+          "width": 40.363,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "alpha beta gamma delta alpha beta",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 4,
+          "baseline": 66.866,
+          "width": 44.776,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "gamma delta alpha beta gamma delta…",
+              "face": "Rubik-Regular"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "lossy": false,
+  "fit": [
+    {
+      "slot": "r-details",
+      "block": "d0",
+      "event": "shrunk",
+      "face": "back",
+      "size": "cr80p",
+      "pt": 6
+    },
+    {
+      "slot": "r-details",
+      "block": "da",
+      "event": "shrunk",
+      "face": "back",
+      "size": "cr80p",
+      "pt": 6
+    },
+    {
+      "slot": "r-details",
+      "block": "d1",
+      "event": "shrunk",
+      "face": "back",
+      "size": "cr80p",
+      "pt": 6
+    },
+    {
+      "slot": "r-details",
+      "block": "d1",
+      "event": "cut",
+      "face": "back",
+      "size": "cr80p",
+      "rows": 1
+    },
+    {
+      "slot": "r-details",
+      "block": "d4",
+      "face": "back",
+      "size": "cr80p",
+      "event": "moved",
+      "to": "r-info"
+    },
+    {
+      "slot": "r-details",
+      "block": "d3",
+      "face": "back",
+      "size": "cr80p",
+      "event": "moved",
+      "to": "r-info"
+    },
+    {
+      "slot": "r-details",
+      "block": "d2",
+      "face": "back",
+      "size": "cr80p",
+      "event": "moved",
+      "to": "r-info"
+    },
+    {
+      "slot": "r-info",
+      "block": "i1",
+      "event": "shrunk",
+      "face": "back",
+      "size": "cr80p",
+      "pt": 6
+    },
+    {
+      "slot": "r-info",
+      "block": "i1",
+      "event": "cut",
+      "face": "back",
+      "size": "cr80p",
+      "rows": 4
+    },
+    {
+      "slot": "r-info",
+      "block": "d4",
+      "face": "back",
+      "size": "cr80p",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-info",
+      "block": "d3",
+      "face": "back",
+      "size": "cr80p",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-info",
+      "block": "d2",
+      "face": "back",
+      "size": "cr80p",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-info",
+      "block": "i3",
+      "face": "back",
+      "size": "cr80p",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-info",
+      "block": "i2",
+      "face": "back",
+      "size": "cr80p",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-foot",
+      "block": "d4",
+      "face": "back",
+      "size": "cr80p",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "f2",
+      "face": "back",
+      "size": "cr80p",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "i3",
+      "face": "back",
+      "size": "cr80p",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "i2",
+      "face": "back",
+      "size": "cr80p",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "d3",
+      "face": "back",
+      "size": "cr80p",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "d2",
+      "face": "back",
+      "size": "cr80p",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "f3",
+      "face": "back",
+      "size": "cr80p",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "f1",
+      "event": "ellipsized",
+      "face": "back",
+      "size": "cr80p"
+    }
+  ]
+}
