@@ -16,6 +16,74 @@
       "altText": "77310"
     }
   ],
+  "posterGeneric": {
+    "headerFields": [
+      {
+        "key": "status-poster",
+        "label": "Status",
+        "value": "Active",
+        "changeMessage": "Your credential is now %@."
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "credential-poster",
+        "value": "CPR / AED Provider"
+      },
+      {
+        "key": "holder-poster",
+        "label": "Holder",
+        "value": "Ana Rivera"
+      }
+    ],
+    "footerFields": [
+      {
+        "key": "until-poster",
+        "label": "Valid until",
+        "value": "2028-03-15T00:00:00Z",
+        "dateStyle": "PKDateStyleMedium",
+        "timeStyle": "PKDateStyleNone",
+        "ignoresTimeZone": true
+      }
+    ],
+    "additionalInfoFields": [
+      {
+        "key": "number-poster",
+        "label": "Number",
+        "value": "77310"
+      },
+      {
+        "key": "issued-poster",
+        "label": "Issued",
+        "value": "2026-03-15T00:00:00Z",
+        "dateStyle": "PKDateStyleMedium",
+        "timeStyle": "PKDateStyleNone",
+        "ignoresTimeZone": true
+      }
+    ],
+    "backFields": [
+      {
+        "key": "note-poster",
+        "label": "Note",
+        "value": ""
+      },
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "Scan the code to check this credential. It's valid only while it shows Active."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ]
+  },
   "generic": {
     "headerFields": [
       {

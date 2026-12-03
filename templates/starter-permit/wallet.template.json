@@ -150,51 +150,75 @@
   "bindings": [
     {
       "to": {
-        "field": "zone"
+        "field": [
+          "zone-poster",
+          "zone"
+        ]
       },
       "value": "{{zone}}"
     },
     {
       "to": {
-        "field": "plate"
+        "field": [
+          "plate-poster",
+          "plate"
+        ]
       },
       "value": "{{plate}}"
     },
     {
       "to": {
-        "field": "until"
+        "field": [
+          "until-poster",
+          "until"
+        ]
       },
       "value": "{{validTo}}"
     },
     {
       "to": {
-        "field": "type"
+        "field": [
+          "type-poster",
+          "type"
+        ]
       },
       "value": "{{type}}"
     },
     {
       "to": {
-        "field": "bay"
+        "field": [
+          "bay-poster",
+          "bay"
+        ]
       },
       "value": "{{bay}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "vehicle"
+        "field": [
+          "vehicle-poster",
+          "vehicle"
+        ]
       },
       "value": "{{vehicle}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "holder"
+        "field": [
+          "holder-poster",
+          "holder"
+        ]
       },
       "value": "{{name}}"
     },
     {
       "to": {
-        "field": "status"
+        "field": [
+          "status-poster",
+          "status"
+        ]
       },
       "value": "{{status}}"
     },
@@ -206,7 +230,10 @@
     },
     {
       "to": {
-        "field": "note"
+        "field": [
+          "note-poster",
+          "note"
+        ]
       },
       "value": "{{note}}",
       "remove": {
@@ -216,14 +243,20 @@
     },
     {
       "to": {
-        "field": "site"
+        "field": [
+          "site-poster",
+          "site"
+        ]
       },
       "value": "{{website}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "site",
+        "field": [
+          "site-poster",
+          "site"
+        ],
         "prop": "attributedValue"
       },
       "value": "<a href=\"{{website|html}}\">{{website|html}}</a>",

@@ -472,8 +472,17 @@ exports[`fidelityReport over every starter and baked template > starter-coupon 1
 exports[`fidelityReport over every starter and baked template > starter-credential 1`] = `
 {
   "compilerRevision": 1,
-  "hash": "5f76ce33d38cdea6dc0d36efbe6daca5f617deab5e5d2b4f3d7e5cec140e19db",
+  "hash": "7141b41be46c268fd6e429f8b4d694ddbc21f2d8bcfae0d567818d463b6875ee",
   "items": [
+    {
+      "capability": "field.back",
+      "chosen": false,
+      "group": "holder",
+      "message": "pass-service-poster does not fit.",
+      "path": "backFields.pass-service-poster",
+      "severity": "omission",
+      "support": "omitted",
+    },
     {
       "capability": "sharing",
       "chosen": false,
@@ -493,10 +502,11 @@ exports[`fidelityReport over every starter and baked template > starter-credenti
       "support": "difference",
     },
   ],
-  "label": "Ready",
+  "label": "Ready with omissions (1)",
   "schema": 1,
   "status": {
-    "kind": "ready",
+    "count": 1,
+    "kind": "omissions",
   },
   "target": "samsung",
   "type": "loyalty",
@@ -583,8 +593,17 @@ exports[`fidelityReport over every starter and baked template > starter-event-ti
 exports[`fidelityReport over every starter and baked template > starter-generic 1`] = `
 {
   "compilerRevision": 1,
-  "hash": "5f76ce33d38cdea6dc0d36efbe6daca5f617deab5e5d2b4f3d7e5cec140e19db",
+  "hash": "7141b41be46c268fd6e429f8b4d694ddbc21f2d8bcfae0d567818d463b6875ee",
   "items": [
+    {
+      "capability": "field.back",
+      "chosen": false,
+      "group": "holder",
+      "message": "pass-service-poster does not fit.",
+      "path": "backFields.pass-service-poster",
+      "severity": "omission",
+      "support": "omitted",
+    },
     {
       "capability": "sharing",
       "chosen": false,
@@ -604,10 +623,11 @@ exports[`fidelityReport over every starter and baked template > starter-generic 
       "support": "difference",
     },
   ],
-  "label": "Ready",
+  "label": "Ready with omissions (1)",
   "schema": 1,
   "status": {
-    "kind": "ready",
+    "count": 1,
+    "kind": "omissions",
   },
   "target": "samsung",
   "type": "loyalty",
@@ -840,8 +860,35 @@ exports[`fidelityReport over every starter and baked template > starter-pack 1`]
 exports[`fidelityReport over every starter and baked template > starter-permit 1`] = `
 {
   "compilerRevision": 1,
-  "hash": "5f76ce33d38cdea6dc0d36efbe6daca5f617deab5e5d2b4f3d7e5cec140e19db",
+  "hash": "b000d3127c8a2c541ce447c42378b76b54ea8cf46501cc6d809846a7a944e0d3",
   "items": [
+    {
+      "capability": "field.back",
+      "chosen": false,
+      "group": "holder",
+      "message": "contact-poster does not fit.",
+      "path": "backFields.contact-poster",
+      "severity": "omission",
+      "support": "omitted",
+    },
+    {
+      "capability": "field.back",
+      "chosen": false,
+      "group": "holder",
+      "message": "pass-service-poster does not fit.",
+      "path": "backFields.pass-service-poster",
+      "severity": "omission",
+      "support": "omitted",
+    },
+    {
+      "capability": "field.back",
+      "chosen": false,
+      "group": "holder",
+      "message": "terms-poster does not fit.",
+      "path": "backFields.terms-poster",
+      "severity": "omission",
+      "support": "omitted",
+    },
     {
       "capability": "sharing",
       "chosen": false,
@@ -861,10 +908,11 @@ exports[`fidelityReport over every starter and baked template > starter-permit 1
       "support": "difference",
     },
   ],
-  "label": "Ready",
+  "label": "Ready with omissions (3)",
   "schema": 1,
   "status": {
-    "kind": "ready",
+    "count": 3,
+    "kind": "omissions",
   },
   "target": "samsung",
   "type": "loyalty",

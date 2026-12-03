@@ -399,10 +399,12 @@ exports[`samsung compiler over every starter and baked template > starter-creden
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#5c3a20",
+      "bgImage": "https://img.example/artwork@3x.png",
       "endDate": "1836691200000",
       "fontColor": "#faf0de",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Status: Active
+CPR / AED Provider
 Holder: Ana Rivera
 Valid until: Mar 15, 2028
 Number: 77310
@@ -422,8 +424,16 @@ Your credential is now Active.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.holder",
-    "field.header | text | headerFields.status",
+    "field.header | text | headerFields.status-poster",
     "field.secondary | text | secondaryFields.holder",
+    "field.additionalInfo | text | additionalInfoFields.number-poster",
+    "field.additionalInfo | text | additionalInfoFields.issued-poster",
+    "field.footer | text | footerFields.until-poster",
+    "field.back | text | backFields.terms-poster",
+    "messaging.notify | difference | headerFields.status-poster",
+    "field.header | text | headerFields.status",
+    "field.primary | text | primaryFields.credential-poster",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.until",
     "field.auxiliary | text | auxiliaryFields.number",
     "field.auxiliary | text | auxiliaryFields.issued",
@@ -564,10 +574,12 @@ exports[`samsung compiler over every starter and baked template > starter-generi
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#17346e",
+      "bgImage": "https://img.example/artwork@3x.png",
       "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Tier: Plus
 Status: Active
+Alex Morgan
 Since: Jan 1, 2026
 Guests left: 4
 Terms: Present the barcode when asked.
@@ -586,8 +598,16 @@ Your status is now Active.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.since",
+    "field.header | text | headerFields.tier-poster",
+    "field.additionalInfo | text | additionalInfoFields.status-poster",
+    "field.additionalInfo | text | additionalInfoFields.guests-poster",
+    "field.footer | text | footerFields.since-poster",
+    "field.back | text | backFields.terms-poster",
+    "messaging.notify | difference | headerFields.tier-poster",
+    "messaging.notify | difference | additionalInfoFields.status-poster",
     "field.header | text | headerFields.tier",
     "field.header | text | headerFields.status",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.since",
     "field.auxiliary | text | auxiliaryFields.guests",
     "field.back | text | backFields.terms",
@@ -919,10 +939,12 @@ exports[`samsung compiler over every starter and baked template > starter-permit
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#aa1c2c",
+      "bgImage": "https://img.example/artwork@3x.png",
       "endDate": "1924905600000",
       "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Zone: Zone C
+AB12 CDE
 Valid to: Dec 31, 2030
 Type: Monthly
 Bay: 14
@@ -943,7 +965,16 @@ Your permit is now Active.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.until",
+    "field.header | text | headerFields.zone-poster",
+    "field.additionalInfo | text | additionalInfoFields.type-poster",
+    "field.additionalInfo | text | additionalInfoFields.bay-poster",
+    "field.additionalInfo | text | additionalInfoFields.holder-poster",
+    "field.footer | text | footerFields.until-poster",
+    "field.back | text | backFields.status-poster",
+    "field.back | text | backFields.terms-poster",
+    "messaging.notify | difference | backFields.status-poster",
     "field.header | text | headerFields.zone",
+    "field.primary | text | primaryFields.plate-poster",
     "field.secondary | text | secondaryFields.until",
     "field.secondary | text | secondaryFields.type",
     "field.auxiliary | text | auxiliaryFields.bay",
