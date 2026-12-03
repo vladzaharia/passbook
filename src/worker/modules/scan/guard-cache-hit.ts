@@ -1,6 +1,6 @@
 import { safeEqual } from '../../platform/ids.ts';
 import { cacheEvict, type GuardCacheEntry } from './guard-cache.ts';
-import { scannerEpochsOf, type ScannerRow as ScanScannerRow } from './repo-device.ts';
+import { type ScannerRow as ScanScannerRow, scannerEpochsOf } from './repo-device.ts';
 import type { GuardReads } from './repo-guard.ts';
 import { hitStatements } from './repo-guard-hit.ts';
 import type { StaffRaw } from './repo-staff.ts';

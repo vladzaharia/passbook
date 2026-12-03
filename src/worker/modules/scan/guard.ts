@@ -84,7 +84,13 @@ export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<
   return createMiddleware(async (c, next) => {
     await establishActor(c, options);
     // Establishing is read-only (a redo re-runs it); the step-up idle stamp is written here, on hits and misses alike.
-    await nextStamping(c, next, serviceContext(c), scanActorOf(c).scanner ?? null, options.keepIdle);
+    await nextStamping(
+      c,
+      next,
+      serviceContext(c),
+      scanActorOf(c).scanner ?? null,
+      options.keepIdle,
+    );
   });
 }
 
