@@ -306,6 +306,31 @@ class PlatformMetricsResource:
         return self._core.request("GET", "/api/v1/metrics/platform/overview", query={"templateId": template_id, "range": range}, result=m.PlatformMetricsRetrieveOverviewResult, **opts)
 
 
+class PlatformOrgsCreditsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def create(
+        self,
+        id: str,
+        body: m.PlatformOrgsCreditsCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformOrgsCreditsCreateResult:
+        """Record a USD credit on an organization (Idempotency-Key) `POST /api/v1/platform/orgs/{id}/billing/credits`"""
+        return self._core.request("POST", f"/api/v1/platform/orgs/{_p(id)}/billing/credits", body=body, result=m.PlatformOrgsCreditsCreateResult, **opts)
+
+    def list(
+        self,
+        id: str,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.PlatformOrgsCreditsListItem]:
+        """List an organization's credits, newest first `GET /api/v1/platform/orgs/{id}/billing/credits`"""
+        return self._core.paginate("GET", f"/api/v1/platform/orgs/{_p(id)}/billing/credits", query={"cursor": cursor, "limit": limit}, result=m.PlatformOrgsCreditsListResult, cursor_param="cursor", **opts)
+
+
 class PlatformOrgsBillingResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -473,6 +498,7 @@ class PlatformOrgsPersonalLabelsResource:
 class PlatformOrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+        self.credits = PlatformOrgsCreditsResource(core)
         self.billing = PlatformOrgsBillingResource(core)
         self.entitlements = PlatformOrgsEntitlementsResource(core)
         self.plan = PlatformOrgsPlanResource(core)
@@ -618,10 +644,87 @@ class PlatformBillingLinkageResource:
         return self._core.request("POST", f"/api/v1/platform/billing/linkage/{_p(id)}/dismiss", result=m.PlatformBillingLinkageResolveDismissResult, **opts)
 
 
+class PlatformBillingQuotesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def accept(
+        self,
+        id: str,
+        body: m.PlatformBillingQuotesAcceptBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingQuotesAcceptResult:
+        """Accept a saved quote for an organization: its terms become the org's Enterprise overlay `POST /api/v1/platform/billing/quotes/{id}/accept`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/quotes/{_p(id)}/accept", body=body, result=m.PlatformBillingQuotesAcceptResult, **opts)
+
+    def end(
+        self,
+        id: str,
+        body: m.PlatformBillingQuotesEndBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingQuotesEndResult:
+        """End a draft or sent quote now `POST /api/v1/platform/billing/quotes/{id}/expire`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/quotes/{_p(id)}/expire", body=body, result=m.PlatformBillingQuotesEndResult, **opts)
+
+    def list(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        status: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.PlatformBillingQuotesListItem]:
+        """List saved Enterprise quotes, newest first `GET /api/v1/platform/billing/quotes`"""
+        return self._core.paginate("GET", "/api/v1/platform/billing/quotes", query={"cursor": cursor, "limit": limit, "status": status}, result=m.PlatformBillingQuotesListResult, cursor_param="cursor", **opts)
+
+    def preview(
+        self,
+        body: m.PlatformBillingQuotesPreviewBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingQuotesPreviewResult:
+        """Work out the floor, suggested and list-equivalent prices for Enterprise terms; saves nothing `POST /api/v1/platform/billing/quotes/estimate`"""
+        return self._core.request("POST", "/api/v1/platform/billing/quotes/estimate", body=body, result=m.PlatformBillingQuotesPreviewResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingQuotesRetrieveResult:
+        """Read a saved Enterprise quote `GET /api/v1/platform/billing/quotes/{id}`"""
+        return self._core.request("GET", f"/api/v1/platform/billing/quotes/{_p(id)}", result=m.PlatformBillingQuotesRetrieveResult, **opts)
+
+    def save(
+        self,
+        body: m.PlatformBillingQuotesSaveBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingQuotesSaveResult:
+        """Save an Enterprise quote as a draft; the server works out the figures `POST /api/v1/platform/billing/quotes`"""
+        return self._core.request("POST", "/api/v1/platform/billing/quotes", body=body, result=m.PlatformBillingQuotesSaveResult, **opts)
+
+    def send(
+        self,
+        id: str,
+        body: m.PlatformBillingQuotesSendBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingQuotesSendResult:
+        """Send a draft quote: its terms are fixed from then on `POST /api/v1/platform/billing/quotes/{id}/send`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/quotes/{_p(id)}/send", body=body, result=m.PlatformBillingQuotesSendResult, **opts)
+
+    def update(
+        self,
+        id: str,
+        body: m.PlatformBillingQuotesUpdateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingQuotesUpdateResult:
+        """Change a draft quote; the figures are worked out again `PATCH /api/v1/platform/billing/quotes/{id}`"""
+        return self._core.request("PATCH", f"/api/v1/platform/billing/quotes/{_p(id)}", body=body, result=m.PlatformBillingQuotesUpdateResult, **opts)
+
+
 class PlatformBillingResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.linkage = PlatformBillingLinkageResource(core)
+        self.quotes = PlatformBillingQuotesResource(core)
 
 
 class PlatformCatalogResource:
@@ -993,7 +1096,7 @@ class PlatformSettingsResource:
         body: m.PlatformSettingsUpdateBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformSettingsUpdateResult:
-        """Update the platform settings: a platform admin session (a sign-in setting, auth.* or oidc.*, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.* or oidc.* `PUT /api/v1/platform/settings`"""
+        """Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide or billing.costModel `PUT /api/v1/platform/settings`"""
         return self._core.request("PUT", "/api/v1/platform/settings", body=body, result=m.PlatformSettingsUpdateResult, **opts)
 
 
