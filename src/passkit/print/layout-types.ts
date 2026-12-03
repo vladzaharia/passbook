@@ -123,6 +123,8 @@ export interface Drawn<D = unknown> {
   top?: SceneItem<D>[];
   /** A region slot: where each drawn block sits, in page mm. Extra output; nothing draws from it. */
   blocks?: { id: string; rect: Rect }[];
+  /** Fills in items that depend on the face's drawn text, once every slot has drawn. */
+  after?: (texts: Rect[]) => void;
 }
 
 /** Slot drawers work on unknown drawings; only `code` places one, taken from the input. */

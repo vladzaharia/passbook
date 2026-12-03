@@ -253,6 +253,8 @@ const Motif = z.strictObject({
   mono: z.enum(['omit', 'stroke']).optional(),
   bleed: z.boolean().optional(),
   opacity: Unit.optional(),
+  /** A repeated line pattern is cut out around every drawn text item on the face; absent leaves it whole. */
+  clear: z.literal('text').optional(),
 });
 
 const Gauge = z.strictObject({
