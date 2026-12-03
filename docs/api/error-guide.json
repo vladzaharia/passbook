@@ -173,6 +173,12 @@
     "fix": "Make the key from the Zapier connection.",
     "retryable": false
   },
+  "APPROVAL_LEVEL": {
+    "title": "Approval level too low",
+    "when": "The responder's sign-in level is below what this action needs.",
+    "fix": "Approve in person at the requester's device.",
+    "retryable": false
+  },
   "BADGE_CHALLENGE_INVALID": {
     "title": "Badge challenge expired",
     "when": "The badge challenge was used, expired or does not match this device.",
