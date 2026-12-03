@@ -85,6 +85,22 @@ describe('key rotator credential', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
+  it.each([
+    [
+      'an email outside gserviceaccount.com',
+      { serviceAccountEmail: 'a@example.com', privateKeyPem: 'PEM' },
+    ],
+    ['a key that is not a PEM', { serviceAccountEmail: ROTATOR_SA, privateKeyPem: 'pem' }],
+  ])('refuses %s', async (_name, secret) => {
+    const body = {
+      ...secret,
+      privateKeyPem: secret.privateKeyPem === 'PEM' ? pem : secret.privateKeyPem,
+    };
+    const { ctx } = ctxOf(JSON.stringify(body));
+    await expect(iamToken(ctx, credentials())).rejects.toBeInstanceOf(UnavailableError);
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it('hasKeyRotator is true only for a well-formed secret', () => {
     const ok = JSON.stringify({ serviceAccountEmail: ROTATOR_SA, privateKeyPem: pem });
     expect(hasKeyRotator({ GOOGLE_KEY_ROTATOR_CREDENTIALS: ok })).toBe(true);

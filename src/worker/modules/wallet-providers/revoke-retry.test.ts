@@ -1,6 +1,7 @@
 // D10c-01: the real sweep against real rows. Nothing here mocks reconcile or picks a request key.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { all, first, run } from '../../platform/db.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import {
@@ -13,6 +14,7 @@ import { fixture } from './instance-test-fixtures.ts';
 import { reconcileWalletInstance } from './lifecycle.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
 import { readWalletHealthRows } from './repo-health.ts';
+import { openRateBreaker } from './repo-rate-breaker.ts';
 import { listStrandedRevokes } from './repo-revoke-retry.ts';
 import { MAX_REVOKE_RETRIES, sweepStrandedRevokes } from './revoke-retry.ts';
 
@@ -144,6 +146,52 @@ describe('stranded revoke sweep', () => {
       [op?.id ?? ''],
     );
     expect(row).toEqual({ state: expected, next: wait === null ? null : now + wait });
+  });
+
+  it('skips a revoke while its credential is rate limited and spends no round', async () => {
+    const { f, db, instanceId, t0 } = await stranded();
+    const account = (await first<{ id: string; source: string | null }>(
+      db,
+      `SELECT a.id, a.credential_source_id AS source FROM wallet_provider_accounts a
+      JOIN wallet_provider_instances i ON i.account_id = a.id WHERE i.id = ?`,
+      [instanceId],
+    )) ?? { id: '', source: null };
+    for (const name of [
+      'wallet_enrolments_source_guard',
+      'wallet_enrolments_switch_off',
+      'wallet_enrolments_step',
+    ])
+      await run(db, `DROP TRIGGER IF EXISTS ${name}`);
+    await run(
+      db,
+      `INSERT INTO wallet_credentials (id, scope, org_id, mode, provider, identity_hash, identity_hint,
+      created_at, updated_at) VALUES ('breaker-credential', 'org', ?, 'test', ?, ?, 'abcd', 1, 1)`,
+      [f.pass.orgId, f.scope.provider, await sha256Hex('breaker-credential')],
+    );
+    await run(
+      db,
+      `UPDATE wallet_provider_accounts SET credential_source_id = 'breaker-credential'
+      WHERE id = (SELECT account_id FROM wallet_provider_instances WHERE id = ?)`,
+      [instanceId],
+    );
+    await openRateBreaker(db, { instanceId, until: t0 + 2 * H });
+    const s = sweeper(f);
+    f.kit.clock.set(t0 + H);
+    expect(await listed(db, t0 + H, instanceId)).toHaveLength(0);
+    await s.sweep();
+    expect(await revokeOps(f, instanceId)).toHaveLength(1);
+
+    f.kit.clock.set(t0 + 2 * H);
+    expect(await listed(db, t0 + 2 * H, instanceId)).toHaveLength(1);
+    // The breaker has expired; put the account back on its fixture credential so the revoke can be built.
+    await run(db, 'UPDATE wallet_provider_accounts SET credential_source_id = ? WHERE id = ?', [
+      account.source,
+      account.id,
+    ]);
+    await s.sweep();
+    expect((await revokeOps(f, instanceId)).map((o) => o.state)).toEqual(['failed', 'pending']);
+    // The held sweep did not burn the first daily round.
+    expect(s.logs).toEqual([{ level: 'info', code: 'WALLET_REVOKE_RETRIED' }]);
   });
 
   it('re-sends a failed revoke as a new operation when due, once per round', async () => {

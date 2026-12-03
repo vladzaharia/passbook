@@ -1,5 +1,6 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type LatestCheck, latestChecks } from '../wallet-providers/repo-credential-checks.ts';
+import { countOpenBreakers } from '../wallet-providers/repo-rate-breaker.ts';
 import { hasKeyRotator } from '../wallet-providers/sa-key-access.ts';
 import { type Draft, type State, worst } from './checks.ts';
 
@@ -66,8 +67,21 @@ export async function checkWalletCredentials(ctx: ServiceContext): Promise<Draft
   const ownKeyRotation =
     !hasKeyRotator(ctx.env) &&
     rows.some((r) => r.c.provider === 'google' && r.c.scope === 'platform');
+  const limited = await countOpenBreakers(ctx.env.DB, now);
   return [
     summary,
+    ...(limited > 0
+      ? [
+          {
+            id: 'wallet-rate-limit',
+            kind: 'build',
+            label: 'Google Wallet rate limit',
+            state: 'degraded',
+            detail: 'Google is rate limiting; syncs resume when it clears.',
+            data: { credentials: limited },
+          } satisfies Draft,
+        ]
+      : []),
     ...bad.slice(0, 20).map(
       ({ c, state, detail }): Draft => ({
         id: `wallet-credential:${c.id}`,

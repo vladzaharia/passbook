@@ -16,6 +16,7 @@ import {
 import { instanceCheck } from './repo-instance-current.ts';
 import { pinnedKeysetSql } from './repo-keyset-pin.ts';
 import { commitWalletGrant, walletQueueGrant } from './repo-queue-grant.ts';
+import { openRateBreaker } from './repo-rate-breaker.ts';
 import { MAX_REVOKE_RATE_LIMIT_MS } from './retry-limits.ts';
 import { SAMSUNG_UNCONFIRMED_SERVE_MS } from './samsung-limits.ts';
 
@@ -173,6 +174,18 @@ export async function finishOperation(
       AND op.id = ? AND op.version = ? AND op.attempts = ? AND op.claim_hash = ?`,
     [...scope(p), p.operationId, p.version, p.attempt, p.hash],
   );
+  if (p.provider === 'google' && reason === 'rate_limited' && retryMs > 0) {
+    const opened = await openRateBreaker(db, {
+      instanceId: p.instanceId,
+      until: p.now + Math.min(retryMs, MAX_REVOKE_RATE_LIMIT_MS),
+    });
+    if (opened)
+      ctx.log.warn('wallet.rate_breaker_open', {
+        code: 'WALLET_RATE_BREAKER_OPEN',
+        credentialId: opened.id,
+        scope: opened.scope,
+      });
+  }
   if (stored?.state === 'failed' && stored.kind === 'revoke')
     ctx.log.error('wallet.revoke_failed', {
       code: 'WALLET_REVOKE_STRANDED',

@@ -7,6 +7,7 @@ import type {
 } from './instance-types.ts';
 import { walletOpReadCurrentSql } from './repo-instance-current.ts';
 import { pinnedKeysetSql } from './repo-keyset-pin.ts';
+import { breakerOpenSql } from './repo-rate-breaker.ts';
 
 export {
   insertDesiredOperation,
@@ -154,6 +155,7 @@ export async function listDueOperations(
         AND NOT EXISTS (SELECT 1 FROM wallet_provider_instance_operations busy
           WHERE busy.instance_id = i.id AND busy.state IN ('claimed', 'uncertain'))
         AND op.credential_keyset_commitment = ${pinnedKeysetSql}
+        AND NOT ${breakerOpenSql('i.id')}
     )
     SELECT ${OPERATION_COLUMNS} FROM due
     JOIN wallet_provider_instance_operations op ON op.id = due.id
@@ -164,7 +166,7 @@ export async function listDueOperations(
     -- Voids and removals before updates (Q5), and each org's turn in turn, so one org's reissue cannot hold up
     -- another org's operations.
     ORDER BY (op.kind = 'revoke') DESC, due.turn, op.id LIMIT ?`,
-    [now, ...(afterId === null ? [] : [afterId]), limit, limit],
+    [now, ...(afterId === null ? [] : [afterId]), now, limit, limit],
   );
 }
 export interface DirtyWalletInstance extends WalletScope {

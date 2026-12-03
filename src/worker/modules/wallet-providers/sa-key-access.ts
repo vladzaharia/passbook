@@ -10,8 +10,14 @@ import { managedDeps } from './google-managed-deps.ts';
 import { getGoogleAccessToken } from './google-oauth.ts';
 
 const RotatorSchema = z.strictObject({
-  serviceAccountEmail: z.string().min(1).max(254),
-  privateKeyPem: z.string().min(1).max(32768),
+  serviceAccountEmail: z
+    .string()
+    .max(254)
+    .regex(/^[A-Za-z0-9_.%+-]+@[A-Za-z0-9.-]+\.gserviceaccount\.com$/i),
+  privateKeyPem: z
+    .string()
+    .max(32768)
+    .regex(/^\s*-----BEGIN PRIVATE KEY-----\s+[A-Za-z0-9+/=\s]+?\s+-----END PRIVATE KEY-----\s*$/),
 });
 
 function parseRotator(raw: string): z.infer<typeof RotatorSchema> | null {

@@ -119,6 +119,13 @@ export async function completeWalletOperation(
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
   const op = await getOperation(ctx.env.DB, p);
   if (!op || op.attempts < 1) return null;
+  // Only a rate-limited revoke may be asked to wait an hour; the SQL clamps the rest, and a longer hint is malformed.
+  if (
+    result.kind === 'failure' &&
+    (result.retryAfterMs ?? 0) > 300_000 &&
+    !(result.reason === 'rate_limited' && op.kind === 'revoke')
+  )
+    return null;
   let raw: { id: string; eventHash: string; payloadHash: string; envelope: Envelope } | undefined;
   if (result.rawBody !== undefined) {
     const id = ctx.ids.id();

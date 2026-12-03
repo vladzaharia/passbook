@@ -17,7 +17,7 @@ import { checkWalletCredentials } from './checks-wallet.ts';
 
 const ROTATOR = JSON.stringify({
   serviceAccountEmail: 'rotator@example-project.iam.gserviceaccount.com',
-  privateKeyPem: 'pem',
+  privateKeyPem: '-----BEGIN PRIVATE KEY-----\nAAAA\n-----END PRIVATE KEY-----',
 });
 let k: Kit;
 beforeAll(async () => {
