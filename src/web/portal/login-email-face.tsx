@@ -73,7 +73,16 @@ export function EmailFace({
       scene.fail('slip');
       return setFieldError(INVALID_EMAIL);
     }
-    const result = direct ? await signIn.send(value) : await signIn.discover(value);
+    if (direct) {
+      const sent = await signIn.send(value);
+      if (sent.ok) return onSent(value);
+      if ('challenge' in sent) {
+        scene.fail('error');
+        return setError({ message: CHALLENGE_FAILED });
+      }
+      return fail(sent.error);
+    }
+    const result = await signIn.discover(value);
     if (!result.ok) {
       if ('challenge' in result) {
         scene.fail('error');
@@ -81,7 +90,6 @@ export function EmailFace({
       }
       return fail(result.error);
     }
-    if (direct || !('response' in result)) return onSent(value);
     const r = result.response;
     if (r.method === 'email') return onSent(value);
     if (r.method === 'redirect') {
