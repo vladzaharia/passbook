@@ -11,3 +11,10 @@ export const STEP_UP_NOT_FRESH_COPY = {
   message: "Polaris ID didn't ask you to sign in again. Try again.",
   retry: 'Try again',
 } as const;
+
+/** The callback page when another Polaris ID account answered a step-up. */
+export const STEP_UP_WRONG_ACCOUNT_COPY = {
+  title: 'Different account',
+  message: "Use the Polaris ID account you're signed in with.",
+  retry: 'Try again',
+} as const;
