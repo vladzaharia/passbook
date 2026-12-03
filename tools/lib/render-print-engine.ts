@@ -18,7 +18,7 @@ import type { Scene, SceneItem } from '../../src/passkit/print/scene.ts';
 import type { PrintDesign, PrintMotif } from '../../src/passkit/print/schema.ts';
 import { formatOf, isCard } from '../../src/passkit/print/schema-base.ts';
 import { toSvg } from '../../src/shared/pass-view/barcode-svg.ts';
-import { drawPaperCode } from '../../src/web/paper/drawing.ts';
+import { drawPaperCode, symbolOnly } from '../../src/web/paper/drawing.ts';
 import { PRINT_FONT_CSS } from '../../src/web/paper/scene-fonts.ts';
 import { SceneSvg } from '../../src/web/paper/scene-svg.tsx';
 import { type Combo, type PageFace, type PageReport, pastEdge } from './render-print-design.ts';
@@ -38,7 +38,14 @@ export function findDesign(id: string): PrintDesign {
 export const designFaces = (design: PrintDesign): { size: string; face: PageFace }[] =>
   facesOf(design).map((f) => ({ size: f.size, face: f.face as PageFace }));
 
-type Drawn = NonNullable<ReturnType<typeof drawPaperCode>>;
+type Drawn = ReturnType<typeof symbolOnly>['drawing'];
+
+/** SVG units per module of the sample code, to turn a viewBox width into modules. */
+const sampleUnit = (): number => {
+  const d = drawPaperCode(toSvg, 'qr', SAMPLE_CODE);
+  if (!d) throw new Error('The sample code could not be drawn.');
+  return d.symbol / d.modules;
+};
 
 /** The sample with a title that does not contain the org name, and no logo (the tool draws none). */
 export function plainContent(stock: 'card' | 'paper' = 'card'): LayoutContent {
@@ -82,7 +89,7 @@ export function sceneFor(
       draw: (sym) => {
         const d = drawPaperCode(toSvg, sym, SAMPLE_CODE);
         if (!d) throw new Error('The sample code could not be drawn.');
-        return { drawing: d, modules: d.modules };
+        return symbolOnly(d);
       },
     },
     ...(worst ? { links: { orgSite: WORST_ORG_SITE } } : {}),
@@ -134,7 +141,9 @@ export function measure(scene: Scene<Drawn>, page: number, name: string): PageRe
   let dots: number | null = null;
   let quiet: number | null = null;
   if (code?.type === 'code') {
-    dots = code.module / DOT_MM;
+    // What the drawn symbol measures: box width over the viewBox width in modules.
+    const vbW = Number((code.drawing as Drawn).viewBox.split(' ')[2]);
+    dots = code.w / (vbW / sampleUnit()) / DOT_MM;
     const tile = items
       .filter(
         (i) =>
@@ -149,6 +158,11 @@ export function measure(scene: Scene<Drawn>, page: number, name: string): PageRe
   }
   const events = (scene.fit ?? []).filter((e) => e.face === p?.face);
   const clipped = p ? pastEdge(p.items, p.wMm, p.hMm) : [];
+  if (code?.type === 'code' && dots !== null && Math.abs(dots - code.module / DOT_MM) > 0.01) {
+    clipped.push(
+      `code drawn at ${dots.toFixed(2)} dots, declared ${(code.module / DOT_MM).toFixed(2)}`,
+    );
+  }
   for (const e of events) if (e.event === 'overflow') clipped.push(`overflow ${e.block}`);
   return {
     name,
