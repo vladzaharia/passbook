@@ -6248,6 +6248,15 @@
       ]
     },
     {
+      "code": "PRINT_STAFF_ISSUED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "prints"
+      ]
+    },
+    {
       "code": "PRINT_STAFF_ONLY",
       "statuses": [
         403

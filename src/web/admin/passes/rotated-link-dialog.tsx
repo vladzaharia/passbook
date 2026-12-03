@@ -12,6 +12,7 @@ import { absoluteUrl, newKey } from './format.ts';
 export function RotatedLinkDialog({
   url: link,
   holderEmail,
+  mailed = false,
   sendEmail,
   mode,
   onClose,
@@ -19,6 +20,8 @@ export function RotatedLinkDialog({
   /** The new link; null while closed. */
   url: string | null;
   holderEmail: string | null;
+  /** The rotate already mailed the holder, so no second mail is offered. */
+  mailed?: boolean;
   /** Requests an email; the callback may use the supplied key for idempotency. */
   sendEmail: (key: string) => Promise<unknown>;
   /** Test-mode mail is held back after it is processed. */
@@ -37,7 +40,7 @@ export function RotatedLinkDialog({
         description="The old link no longer works."
         footer={
           <>
-            {holderEmail ? (
+            {holderEmail && !mailed ? (
               <Button
                 variant="outline"
                 iconStart={<ACTION_ICON.sendEmail aria-hidden />}
@@ -92,6 +95,9 @@ export function RotatedLinkDialog({
           </span>
           <CopyButton value={url} label="Copy link" />
         </div>
+        {holderEmail && mailed ? (
+          <p className="mt-3 text-sm text-fg-muted">Emailed to {holderEmail}</p>
+        ) : null}
       </DialogContent>
     </Dialog>
   );
@@ -107,6 +113,7 @@ export function RotateLink({
   description,
   rotate,
   holderEmail,
+  mailed = false,
   sendEmail,
   mode,
 }: {
@@ -116,6 +123,8 @@ export function RotateLink({
   /** Rotates and returns the new public link. */
   rotate: () => Promise<string>;
   holderEmail: string | null;
+  /** The rotate mails the holder itself. */
+  mailed?: boolean;
   sendEmail: (key: string) => Promise<unknown>;
   mode?: Mode;
 }) {
@@ -148,6 +157,7 @@ export function RotateLink({
       <RotatedLinkDialog
         url={url}
         holderEmail={holderEmail}
+        mailed={mailed}
         sendEmail={sendEmail}
         mode={mode}
         onClose={() => setUrl(null)}
