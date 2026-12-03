@@ -202,7 +202,7 @@ describe('scan-first on the product sample', () => {
 
   it.each(SIZES)('%s: the hero steps down for a long name', (size) => {
     const sizeOf = (holder: string) => {
-      const base = input(size, 'front');
+      const base = input(size, 'both');
       const scene = layoutScene({
         ...base,
         content: { ...base.content, roles: { ...base.content.roles, holder } },
@@ -272,20 +272,23 @@ describe('scan-first on the product sample', () => {
     expect(dotsOf(size, 'front')).toEqual([DOTS[size].front]);
   });
 
-  it.each(SIZES)('%s: the role is set whole on the front, long or short', (size) => {
-    for (const faces of ['both'] as const) {
+  it.each(SIZES)('%s: the role is set whole on every face that shows it, long or short', (size) => {
+    for (const faces of ['both', 'front'] as const) {
       for (const type of ['General admission', 'Technical crew, all stages']) {
         const base = input(size, faces);
         const scene = layoutScene({
           ...base,
           content: { ...base.content, roles: { ...base.content.roles, type } },
         });
-        const text = (scene.pages[0]?.items ?? [])
-          .flatMap((t) => (t.type === 'text' ? t.runs.map((r) => r.text) : []))
-          .join(' ');
-        for (const word of type.split(' '))
-          expect(text, `${size} ${faces}: ${type}`).toContain(word);
-        expect(text).not.toContain('\u2026');
+        for (const page of scene.pages) {
+          const text = page.items
+            .flatMap((t) => (t.type === 'text' ? t.runs.map((r) => r.text) : []))
+            .join(' ');
+          if (!text.includes('Alex')) continue;
+          for (const word of type.split(' '))
+            expect(text, `${size} ${faces} ${page.face}: ${type}`).toContain(word);
+          expect(text, `${size} ${faces} ${page.face}`).not.toContain('\u2026');
+        }
       }
     }
   });
