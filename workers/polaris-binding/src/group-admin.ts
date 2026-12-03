@@ -241,11 +241,11 @@ export function groupAdminApi(s: Shared): GroupAdminApi {
               throw new IdpError('IDP_CONFLICT', 'This group was renamed in Polaris ID.');
             if (g.users.length || g.clients.length || g.ldap)
               throw new IdpError('IDP_IN_USE', 'This group still has members or apps.');
-            await claim(db, m, { deletes: 1 }, deps.now());
             if (dry) {
               await noteCall(db, 'dry_run', m, deps.now(), 'dry_run');
               return { dryRun: true as const };
             }
+            await claim(db, m, { deletes: 1 }, deps.now());
             sent = true;
             const del = await req('DELETE', r.group(id));
             if (del.status !== 404 && !ok(del)) throw failure(del);
