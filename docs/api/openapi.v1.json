@@ -61621,6 +61621,18 @@
           "operation"
         ]
       },
+      "PlatformIdpScimTokenRevokeResponse": {
+        "type": "object",
+        "properties": {
+          "revoked": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "revoked"
+        ],
+        "additionalProperties": false
+      },
       "PlatformIdpRetrieveResponse": {
         "type": "object",
         "properties": {
@@ -133102,7 +133114,8 @@
         "x-public": true,
         "x-codes": [
           "BREAKGLASS_DISABLED",
-          "EMAIL_CONFLICT",
+          "BREAKGLASS_EMAIL_TAKEN",
+          "BREAKGLASS_UNLINKED",
           "NOT_FOUND",
           "RATE_LIMITED"
         ]
@@ -163175,6 +163188,64 @@
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/idp/scim-token/revoke": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:settings",
+        "summary": "Emergency stop: retire the active SCIM token now. A person signed in with Polaris ID only, never a key. Rotate afterwards to give Polaris ID a new one.",
+        "operationId": "polaris-setup.postPlatformIdpScimTokenRevoke",
+        "tags": [
+          "polaris-setup"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformIdpScimTokenRevokeResponse"
+                },
+                "example": {
+                  "revoked": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "platform.idp.scimToken",
+          "method": "revoke"
+        },
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED"
         ]
       }
     },

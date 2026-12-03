@@ -1,8 +1,8 @@
+import { batch } from '../../platform/db.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { emailPlatformAdmins } from '../identities/alerts.ts';
-import { createUser } from './account-claims.ts';
 import { breakglassFingerprint, startBreakglassEpoch } from './breakglass-live.ts';
 import * as repo from './repo.ts';
 import { bumpCounter } from './repo-magic.ts';
@@ -19,23 +19,34 @@ export async function signInBreakglass(
   ctx: ServiceContext,
   sign: SignInContext,
 ): Promise<SignInResult> {
-  const linked = await repo.findIdentity(ctx.env.DB, BREAKGLASS_PROVIDER, BREAKGLASS_PROVIDER);
-  let userId = linked?.user_id;
-  if (!userId) {
-    const user =
-      (await repo.findUserByPrimaryEmail(ctx.env.DB, BREAKGLASS_EMAIL)) ??
-      (await createUser(ctx, BREAKGLASS_EMAIL, 'Break-glass admin'));
-    await repo.insertIdentity(ctx.env.DB, {
-      provider: BREAKGLASS_PROVIDER,
-      subject: BREAKGLASS_PROVIDER,
-      userId: user.id,
-      emailClaim: null,
-      emailVerified: false,
-      groups: [],
-      now: ctx.clock.now(),
-    });
-    userId = user.id;
+  const db = ctx.env.DB;
+  let linked = await repo.findIdentity(db, BREAKGLASS_PROVIDER, BREAKGLASS_PROVIDER);
+  if (!linked) {
+    // The address must not belong to a user who is not the break-glass account: that user is never adopted.
+    if (await repo.findUserByPrimaryEmail(db, BREAKGLASS_EMAIL)) {
+      ctx.log.error('auth.breakglass_email_taken', { code: 'BREAKGLASS_EMAIL_TAKEN' });
+      throw new ForbiddenError('Break-glass sign-in is unavailable.', 'BREAKGLASS_EMAIL_TAKEN');
+    }
+    // One batch: a failure between the two writes cannot leave a user with no link.
+    const id = ctx.ids.id();
+    const now = ctx.clock.now();
+    await batch(db, [
+      repo.insertUserStmt(db, { id, name: 'Break-glass admin', email: BREAKGLASS_EMAIL, now }),
+      repo.insertIdentityStmt(db, {
+        provider: BREAKGLASS_PROVIDER,
+        subject: BREAKGLASS_PROVIDER,
+        userId: id,
+        emailClaim: null,
+        emailVerified: false,
+        groups: [],
+        now,
+      }),
+    ]);
+    linked = await repo.findIdentity(db, BREAKGLASS_PROVIDER, BREAKGLASS_PROVIDER);
   }
+  const userId = linked?.user_id;
+  if (!userId)
+    throw new ForbiddenError('Break-glass sign-in is unavailable.', 'BREAKGLASS_UNLINKED');
   const user = await repo.getUser(ctx.env.DB, userId);
   if (user?.status !== 'active') {
     throw new ForbiddenError('Break-glass sign-in is disabled.', 'BREAKGLASS_DISABLED');
