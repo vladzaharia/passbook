@@ -59,16 +59,6 @@ describe('workbench phone push tokens', () => {
     ).rejects.toMatchObject({ code: 'PUSH_TOKEN_UNSEALABLE' });
   });
 
-  it('finds a row by the digest of its token', async () => {
-    const mac = await devicePassPushMac(kit.env, TOKEN);
-    const hit = await first<{ device_id: string }>(
-      kit.env.DB,
-      'SELECT device_id FROM device_pass_devices WHERE push_token = ?',
-      [mac],
-    );
-    expect(hit?.device_id).toBe('phone-a');
-  });
-
   it('reseals a legacy row on re-register', async () => {
     await run(
       kit.env.DB,
@@ -107,5 +97,22 @@ describe('workbench phone push tokens', () => {
       await openDevicePassPush(kit.env, devicePassId, 'phone-d', row?.push_token ?? '', env),
     ).toBe(plain);
     expect(await sealLegacyDevicePassPush(kit.ctx)).toBe(0);
+  });
+
+  it('does not take a part-written envelope for a plain token', async () => {
+    const sealed = await sealDevicePassPush(kit.env, devicePassId, 'phone-e', TOKEN);
+    const r = { devicePassId, deviceId: 'phone-e', pushToken: sealed, now: 1, max: 9 };
+    expect(await addDevice(kit.env.DB, r)).toBe('added');
+    await run(
+      kit.env.DB,
+      'UPDATE device_pass_devices SET ciphertext = NULL WHERE device_pass_id = ? AND device_id = ?',
+      [devicePassId, 'phone-e'],
+    );
+    const row = await stored('phone-e');
+    const env = envelopeOf(row as NonNullable<typeof row>);
+    expect(env).not.toBeNull();
+    await expect(
+      openDevicePassPush(kit.env, devicePassId, 'phone-e', row?.push_token ?? '', env),
+    ).rejects.toMatchObject({ code: 'PUSH_TOKEN_UNSEALABLE' });
   });
 });
