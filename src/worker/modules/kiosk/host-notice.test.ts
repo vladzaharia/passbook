@@ -175,6 +175,21 @@ describe('caps', () => {
   });
 });
 
+describe('org ceiling', () => {
+  it('stops at 200 an hour across addresses, and resumes next hour', async () => {
+    const results: (boolean | undefined)[] = [];
+    for (let i = 0; i < 201; i++) {
+      const p = await guest({ tier: `h${i}@corp.test` });
+      results.push((await notifyHost(kit.ctx, ids(p.id)))?.notified);
+    }
+    expect(results.filter(Boolean)).toHaveLength(200);
+    expect(results[200]).toBe(false);
+    kit.clock.advance(HOUR);
+    const next = await guest({ tier: 'late@corp.test' });
+    expect((await notifyHost(kit.ctx, ids(next.id)))?.notified).toBe(true);
+  }, 120_000);
+});
+
 describe('a chosen host', () => {
   it('is mailed with the display first name', async () => {
     const pass = await guest({ tier: '' });
