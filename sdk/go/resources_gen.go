@@ -1912,6 +1912,15 @@ func newConnectionsOutboundResource(c *core) *ConnectionsOutboundResource {
 	}
 }
 
+// Retrieve Read the outbound sync rules and backlog `GET /api/v1/connections/{id}/outbound`
+func (r *ConnectionsOutboundResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsOutboundRetrieveResult, error) {
+	var out ConnectionsOutboundRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connections/" + pathEscape(id) + "/outbound"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Set Turn outbound sync on or off `PUT /api/v1/connections/{id}/outbound`
 func (r *ConnectionsOutboundResource) Set(ctx context.Context, id string, body *ConnectionsOutboundSetBody, opts ...RequestOption) (*ConnectionsOutboundSetResult, error) {
 	var out ConnectionsOutboundSetResult
@@ -2228,15 +2237,36 @@ func (r *ConnectorsRecipeSetupResource) Retrieve(ctx context.Context, recipe str
 	return &out, nil
 }
 
+type ConnectorsObjectsResource struct {
+	c *core
+}
+
+func newConnectorsObjectsResource(c *core) *ConnectorsObjectsResource {
+	return &ConnectorsObjectsResource{
+		c: c,
+	}
+}
+
+// List List what a connector type can sync `GET /api/v1/connectors/{type}/objects`
+func (r *ConnectorsObjectsResource) List(ctx context.Context, type_ string, opts ...RequestOption) (*ConnectorsObjectsListResult, error) {
+	var out ConnectorsObjectsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connectors/" + pathEscape(type_) + "/objects"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type ConnectorsResource struct {
 	c           *core
 	RecipeSetup *ConnectorsRecipeSetupResource
+	Objects     *ConnectorsObjectsResource
 }
 
 func newConnectorsResource(c *core) *ConnectorsResource {
 	return &ConnectorsResource{
 		c:           c,
 		RecipeSetup: newConnectorsRecipeSetupResource(c),
+		Objects:     newConnectorsObjectsResource(c),
 	}
 }
 

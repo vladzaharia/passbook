@@ -697,6 +697,12 @@ export const SEEDS: Record<string, unknown> = {
     lastSuccessAt: null,
     runs: [],
   },
+  'connections.getConnectionsByIdOutbound response': {
+    enabled: true,
+    deleteOnVoid: false,
+    pending: 2,
+    dead: 0,
+  },
   'connections.patchConnectionsById request': { intervalSeconds: 1800 },
   'connections.patchConnectionsById response': {
     ...CONNECTION,
@@ -843,6 +849,9 @@ export const SEEDS: Record<string, unknown> = {
   },
   'connectors.getConnectors response': { items: [CSV_CONNECTOR], nextCursor: null },
   'connectors.getConnectorsByType response': CSV_CONNECTOR,
+  'connectors.getConnectorsByTypeObjects response': {
+    items: [{ key: 'records', label: 'Records', required: true, scope: null }],
+  },
   'webhooks.patchWebhookEndpointsById response': {
     ...WEBHOOK_ENDPOINT,
     eventTypes: ['pass.issued', 'pass.scanned', 'pass.voided'],

@@ -75668,6 +75668,15 @@
                   },
                   "maxItems": 8
                 },
+                "objects": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "maxItems": 50
+                },
                 "webhookPrevUntil": {
                   "type": [
                     "integer",
@@ -75848,6 +75857,7 @@
                 "autoEmail",
                 "onMissing",
                 "voidWhen",
+                "objects",
                 "webhookPrevUntil",
                 "mode",
                 "intervalSeconds",
@@ -76036,6 +76046,21 @@
               ]
             },
             "maxItems": 8
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
+          },
+          "outbound": {
+            "type": "boolean"
+          },
+          "deleteOnVoid": {
+            "type": "boolean"
           },
           "mode": {
             "type": "string",
@@ -76236,6 +76261,15 @@
             },
             "maxItems": 8
           },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
+          },
           "webhookPrevUntil": {
             "type": [
               "integer",
@@ -76372,6 +76406,21 @@
             "type": "integer",
             "minimum": 0
           },
+          "outbound": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "deleteOnVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "enabled",
+              "deleteOnVoid"
+            ]
+          },
           "webhookSecret": {
             "type": "string"
           }
@@ -76392,6 +76441,7 @@
           "autoEmail",
           "onMissing",
           "voidWhen",
+          "objects",
           "webhookPrevUntil",
           "mode",
           "intervalSeconds",
@@ -78709,10 +78759,36 @@
           "updatedAt"
         ]
       },
+      "ConnectionsOutboundRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "deleteOnVoid": {
+            "type": "boolean"
+          },
+          "pending": {
+            "type": "integer"
+          },
+          "dead": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "enabled",
+          "deleteOnVoid",
+          "pending",
+          "dead"
+        ]
+      },
       "ConnectionsOutboundSetParams": {
         "type": "object",
         "properties": {
           "enabled": {
+            "type": "boolean"
+          },
+          "deleteOnVoid": {
             "type": "boolean"
           }
         },
@@ -78726,6 +78802,9 @@
           "enabled": {
             "type": "boolean"
           },
+          "deleteOnVoid": {
+            "type": "boolean"
+          },
           "pending": {
             "type": "integer"
           },
@@ -78735,6 +78814,7 @@
         },
         "required": [
           "enabled",
+          "deleteOnVoid",
           "pending",
           "dead"
         ]
@@ -80465,6 +80545,15 @@
             },
             "maxItems": 8
           },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
+          },
           "webhookPrevUntil": {
             "type": [
               "integer",
@@ -80807,6 +80896,7 @@
           "autoEmail",
           "onMissing",
           "voidWhen",
+          "objects",
           "webhookPrevUntil",
           "mode",
           "intervalSeconds",
@@ -80976,6 +81066,15 @@
               ]
             },
             "maxItems": 8
+          },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
           },
           "mode": {
             "type": "string",
@@ -81202,6 +81301,15 @@
             },
             "maxItems": 8
           },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
+          },
           "webhookPrevUntil": {
             "type": [
               "integer",
@@ -81338,6 +81446,21 @@
             "type": "integer",
             "minimum": 0
           },
+          "outbound": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "deleteOnVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "enabled",
+              "deleteOnVoid"
+            ]
+          },
           "webhookSecret": {
             "type": "string"
           }
@@ -81358,6 +81481,7 @@
           "autoEmail",
           "onMissing",
           "voidWhen",
+          "objects",
           "webhookPrevUntil",
           "mode",
           "intervalSeconds",
@@ -82102,6 +82226,15 @@
             },
             "maxItems": 8
           },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
+          },
           "webhookPrevUntil": {
             "type": [
               "integer",
@@ -82238,6 +82371,21 @@
             "type": "integer",
             "minimum": 0
           },
+          "outbound": {
+            "type": "object",
+            "properties": {
+              "enabled": {
+                "type": "boolean"
+              },
+              "deleteOnVoid": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "enabled",
+              "deleteOnVoid"
+            ]
+          },
           "webhookSecret": {
             "type": "string"
           }
@@ -82258,6 +82406,7 @@
           "autoEmail",
           "onMissing",
           "voidWhen",
+          "objects",
           "webhookPrevUntil",
           "mode",
           "intervalSeconds",
@@ -82441,6 +82590,15 @@
             },
             "maxItems": 8
           },
+          "objects": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 50
+          },
           "webhookPrevUntil": {
             "type": [
               "integer",
@@ -82594,6 +82752,7 @@
           "autoEmail",
           "onMissing",
           "voidWhen",
+          "objects",
           "webhookPrevUntil",
           "mode",
           "intervalSeconds",
@@ -82927,6 +83086,13 @@
                     "requestsPerMinute",
                     "timeoutMs"
                   ]
+                },
+                "oauthScopes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "default": []
                 },
                 "recipes": {
                   "type": "array",
@@ -83376,6 +83542,13 @@
               "timeoutMs"
             ]
           },
+          "oauthScopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "default": []
+          },
           "recipes": {
             "type": "array",
             "items": {
@@ -83578,6 +83751,45 @@
           "outputFields",
           "defaults",
           "entitled"
+        ]
+      },
+      "ConnectorsObjectsListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "label": {
+                  "type": "string"
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "scope": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "required",
+                "scope"
+              ]
+            }
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "ConnectorsRecipeSetupRetrieveResponse": {
@@ -176020,6 +176232,9 @@
                       "autoEmail": true,
                       "onMissing": "keep",
                       "voidWhen": [],
+                      "objects": [
+                        "records"
+                      ],
                       "webhookPrevUntil": null,
                       "mode": "poll",
                       "intervalSeconds": 900,
@@ -176174,6 +176389,9 @@
                   "autoEmail": true,
                   "onMissing": "keep",
                   "voidWhen": [],
+                  "objects": [
+                    "records"
+                  ],
                   "webhookPrevUntil": null,
                   "mode": "poll",
                   "intervalSeconds": 900,
@@ -178233,6 +178451,30 @@
             "required": false,
             "name": "externalId",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "tombstoned"
+              ]
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "primary",
+                "secondary"
+              ]
+            },
+            "required": false,
+            "name": "role",
+            "in": "query"
           }
         ],
         "responses": {
@@ -178752,6 +178994,85 @@
       }
     },
     "/api/v1/connections/{id}/outbound": {
+      "get": {
+        "summary": "Read the outbound sync rules and backlog",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsOutboundRetrieveResponse"
+                },
+                "example": {
+                  "enabled": true,
+                  "deleteOnVoid": false,
+                  "pending": 2,
+                  "dead": 0
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.getConnectionsByIdOutbound",
+        "x-sdk": {
+          "resource": "connections.outbound",
+          "method": "retrieve"
+        },
+        "description": "Reads whether outbound sync is on, whether a voided pass deletes the vendor record, and the backlog: pending and dead operations. Needs connections:read.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
       "put": {
         "summary": "Turn outbound sync on or off",
         "tags": [
@@ -178777,7 +179098,8 @@
                 "$ref": "#/components/schemas/ConnectionsOutboundSetParams"
               },
               "example": {
-                "enabled": true
+                "enabled": true,
+                "deleteOnVoid": false
               }
             }
           }
@@ -178792,6 +179114,7 @@
                 },
                 "example": {
                   "enabled": true,
+                  "deleteOnVoid": false,
                   "pending": 7,
                   "dead": 13
                 }
@@ -179724,6 +180047,9 @@
                   "autoEmail": true,
                   "onMissing": "keep",
                   "voidWhen": [],
+                  "objects": [
+                    "records"
+                  ],
                   "webhookPrevUntil": null,
                   "mode": "poll",
                   "intervalSeconds": 900,
@@ -179894,6 +180220,9 @@
                   "autoEmail": true,
                   "onMissing": "keep",
                   "voidWhen": [],
+                  "objects": [
+                    "records"
+                  ],
                   "webhookPrevUntil": null,
                   "mode": "poll",
                   "intervalSeconds": 1800,
@@ -180651,6 +180980,9 @@
                   "autoEmail": true,
                   "onMissing": "keep",
                   "voidWhen": [],
+                  "objects": [
+                    "records"
+                  ],
                   "webhookPrevUntil": 1795658400000,
                   "mode": "hybrid",
                   "intervalSeconds": 900,
@@ -180798,6 +181130,9 @@
                   "autoEmail": true,
                   "onMissing": "keep",
                   "voidWhen": [],
+                  "objects": [
+                    "records"
+                  ],
                   "webhookPrevUntil": null,
                   "mode": "hybrid",
                   "intervalSeconds": 900,
@@ -180927,6 +181262,30 @@
             },
             "required": false,
             "name": "externalId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "active",
+                "tombstoned"
+              ]
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "primary",
+                "secondary"
+              ]
+            },
+            "required": false,
+            "name": "role",
             "in": "query"
           },
           {
@@ -181249,6 +181608,101 @@
           "method": "retrieve"
         },
         "description": "One connector type with its settings.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTOR_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/connectors/{type}/objects": {
+      "get": {
+        "summary": "List what a connector type can sync",
+        "tags": [
+          "connectors"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "type",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectorsObjectsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "key": "records",
+                      "label": "Records",
+                      "required": true,
+                      "scope": null
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connectors.getConnectorsByTypeObjects",
+        "x-sdk": {
+          "resource": "connectors.objects",
+          "method": "list"
+        },
+        "description": "Lists the objects a connector type can sync. Required objects are always on; pass the others as objects when you create a connection.",
         "security": [
           {
             "apiKey": [

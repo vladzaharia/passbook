@@ -1762,6 +1762,17 @@
     "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
+  "connections get /{id}/outbound": [
+    "CONNECTION_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "connections get /{id}/runs": [
     "CONNECTION_NOT_FOUND",
     "CONSOLE_ACCESS_REQUIRED",
@@ -2450,6 +2461,7 @@
     "ORG_FORBIDDEN",
     "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
+    "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
   "connectors get /": [
@@ -2477,6 +2489,19 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "connectors get /{type}": [
+    "CONNECTOR_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "connectors get /{type}/objects": [
     "CONNECTOR_NOT_FOUND",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",

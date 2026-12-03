@@ -1855,6 +1855,9 @@ export type ConnectionsCreateParams = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects?: Array<string>;
+  outbound?: boolean;
+  deleteOnVoid?: boolean;
   mode?: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds?: number;
   maxConcurrency?: number;
@@ -1890,6 +1893,7 @@ export type ConnectionsCreateResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -1912,6 +1916,10 @@ export type ConnectionsCreateResponse = {
   webhookUrl: string | null;
   createdAt: number;
   updatedAt: number;
+  outbound?: {
+    enabled: boolean;
+    deleteOnVoid: boolean;
+  };
   webhookSecret?: string;
 };
 
@@ -2119,6 +2127,7 @@ export type ConnectionsListResponse = {
       op: "in" | "present";
       values?: Array<string | number | boolean>;
     }>;
+    objects: Array<string>;
     webhookPrevUntil: number | null;
     mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
     intervalSeconds: number | null;
@@ -2184,12 +2193,21 @@ export type ConnectionsOpsRetryResponse = {
   updatedAt: number;
 };
 
+export type ConnectionsOutboundRetrieveResponse = {
+  enabled: boolean;
+  deleteOnVoid: boolean;
+  pending: number;
+  dead: number;
+};
+
 export type ConnectionsOutboundSetParams = {
   enabled: boolean;
+  deleteOnVoid?: boolean;
 };
 
 export type ConnectionsOutboundSetResponse = {
   enabled: boolean;
+  deleteOnVoid: boolean;
   pending: number;
   dead: number;
 };
@@ -2464,6 +2482,7 @@ export type ConnectionsRetrieveResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -2563,6 +2582,7 @@ export type ConnectionsRevokePreviousWebhookSecretResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -2615,6 +2635,7 @@ export type ConnectionsRotateWebhookSecretResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -2637,6 +2658,10 @@ export type ConnectionsRotateWebhookSecretResponse = {
   webhookUrl: string | null;
   createdAt: number;
   updatedAt: number;
+  outbound?: {
+    enabled: boolean;
+    deleteOnVoid: boolean;
+  };
   webhookSecret?: string;
 };
 
@@ -2854,6 +2879,7 @@ export type ConnectionsUpdateParams = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects?: Array<string>;
   mode?: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds?: number;
   maxConcurrency?: number | null;
@@ -2890,6 +2916,7 @@ export type ConnectionsUpdateResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -2912,6 +2939,10 @@ export type ConnectionsUpdateResponse = {
   webhookUrl: string | null;
   createdAt: number;
   updatedAt: number;
+  outbound?: {
+    enabled: boolean;
+    deleteOnVoid: boolean;
+  };
   webhookSecret?: string;
 };
 
@@ -3103,6 +3134,7 @@ export type ConnectorsListResponse = {
       requestsPerMinute: number;
       timeoutMs: number;
     };
+    oauthScopes?: Array<string>;
     recipes?: Array<{
       id: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets";
       label: string;
@@ -3135,6 +3167,15 @@ export type ConnectorsListResponse = {
     entitled: boolean;
   }>;
   nextCursor: string | null;
+};
+
+export type ConnectorsObjectsListResponse = {
+  items: Array<{
+    key: string;
+    label: string;
+    required: boolean;
+    scope: string | null;
+  }>;
 };
 
 export type ConnectorsRecipeSetupRetrieveResponse = {
@@ -3250,6 +3291,7 @@ export type ConnectorsRetrieveResponse = {
     requestsPerMinute: number;
     timeoutMs: number;
   };
+  oauthScopes?: Array<string>;
   recipes?: Array<{
     id: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets";
     label: string;
