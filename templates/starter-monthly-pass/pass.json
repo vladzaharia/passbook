@@ -16,6 +16,76 @@
       "altText": "MEMBER-0001"
     }
   ],
+  "posterGeneric": {
+    "headerFields": [
+      {
+        "key": "plan-poster",
+        "label": "Pass",
+        "value": "Monthly"
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "holder-poster",
+        "value": "Alex Morgan"
+      }
+    ],
+    "footerFields": [
+      {
+        "key": "until-poster",
+        "label": "Paid through",
+        "value": "2030-01-01T00:00:00Z",
+        "dateStyle": "PKDateStyleMedium",
+        "timeStyle": "PKDateStyleNone",
+        "ignoresTimeZone": true
+      }
+    ],
+    "additionalInfoFields": [
+      {
+        "key": "member-poster",
+        "label": "Member",
+        "value": "MEMBER-0001"
+      },
+      {
+        "key": "guests-poster",
+        "label": "Guests left",
+        "value": 2
+      }
+    ],
+    "backFields": [
+      {
+        "key": "message-poster",
+        "label": "Message",
+        "value": "",
+        "changeMessage": "%@"
+      },
+      {
+        "key": "note-poster",
+        "label": "Note",
+        "value": ""
+      },
+      {
+        "key": "hours-poster",
+        "label": "Hours",
+        "value": "Any time, every day."
+      },
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "Show this pass at the door. It's for you only."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ]
+  },
   "generic": {
     "headerFields": [
       {

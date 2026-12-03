@@ -449,9 +449,11 @@ exports[`samsung compiler over every starter and baked template > starter-day-pa
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#03528e",
+      "bgImage": "https://img.example/artwork@3x.png",
       "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Pass: Day pass
+Sam Reed
 Pass ID: DAY-0001
 Hours: Until midnight on the day of the first visit.
 Terms: Good for one day, any number of entries. It's for you only.",
@@ -467,7 +469,12 @@ Terms: Good for one day, any number of entries. It's for you only.",
     "type | omitted | ",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
+    "field.header | text | headerFields.plan-poster",
+    "field.footer | text | footerFields.member-poster",
+    "field.back | text | backFields.hours-poster",
+    "field.back | text | backFields.terms-poster",
     "field.header | text | headerFields.plan",
+    "field.primary | text | primaryFields.holder-poster",
     "field.auxiliary | text | auxiliaryFields.member",
     "field.back | text | backFields.hours",
     "field.back | text | backFields.terms",
@@ -655,10 +662,12 @@ exports[`samsung compiler over every starter and baked template > starter-hotel-
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#3a2040",
+      "bgImage": "https://img.example/artwork@3x.png",
       "endDate": "1921518000000",
       "fontColor": "#faf3e6",
       "logoImage": "https://img.example/logo@3x.png",
-      "noticeDesc": "Check-in: Nov 18, 2030
+      "noticeDesc": "Ana Rivera
+Check-in: Nov 18, 2030
 Check-out: Nov 21, 2030
 Breakfast: Included
 Plate: 7ABC123
@@ -679,6 +688,14 @@ Terms: This pass does not open your room. Show it at breakfast, the spa and the 
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.in",
+    "field.additionalInfo | text | additionalInfoFields.out-poster",
+    "field.additionalInfo | text | additionalInfoFields.breakfast-poster",
+    "field.additionalInfo | text | additionalInfoFields.plate-poster",
+    "field.footer | text | footerFields.in-poster",
+    "field.back | text | backFields.wifi-poster",
+    "field.back | text | backFields.wifiPass-poster",
+    "field.back | text | backFields.terms-poster",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.in",
     "field.secondary | text | secondaryFields.out",
     "field.auxiliary | text | auxiliaryFields.breakfast",
@@ -751,10 +768,12 @@ exports[`samsung compiler over every starter and baked template > starter-monthl
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
       "bgColor": "#1d3aba",
+      "bgImage": "https://img.example/artwork@3x.png",
       "endDate": "1893456000000",
       "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Pass: Monthly
+Alex Morgan
 Paid through: Jan 1, 2030
 Member: MEMBER-0001
 Guests left: 2
@@ -773,7 +792,14 @@ Terms: Show this pass at the door. It's for you only.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.until",
+    "field.header | text | headerFields.plan-poster",
+    "field.additionalInfo | text | additionalInfoFields.member-poster",
+    "field.additionalInfo | text | additionalInfoFields.guests-poster",
+    "field.footer | text | footerFields.until-poster",
+    "field.back | text | backFields.hours-poster",
+    "field.back | text | backFields.terms-poster",
     "field.header | text | headerFields.plan",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.until",
     "field.auxiliary | text | auxiliaryFields.member",
     "field.auxiliary | text | auxiliaryFields.guests",

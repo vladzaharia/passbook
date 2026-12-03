@@ -602,13 +602,21 @@ exports[`resolveWalletView over every starter and baked template > starter-day-p
   "featured": [],
   "fields": [
     "headerFields.plan",
+    "headerFields.plan-poster",
     "primaryFields.holder",
+    "primaryFields.holder-poster",
     "auxiliaryFields.member",
+    "footerFields.member-poster",
     "backFields.message",
     "backFields.hours",
     "backFields.terms",
     "backFields.contact",
     "backFields.pass-service",
+    "backFields.message-poster",
+    "backFields.hours-poster",
+    "backFields.terms-poster",
+    "backFields.contact-poster",
+    "backFields.pass-service-poster",
   ],
   "flags": [
     true,
@@ -616,6 +624,10 @@ exports[`resolveWalletView over every starter and baked template > starter-day-p
     false,
   ],
   "images": {
+    "artwork": [
+      "artwork@3x.png",
+      "artwork@2x.png",
+    ],
     "icon": [
       "icon@3x.png",
       "icon@2x.png",
@@ -623,6 +635,10 @@ exports[`resolveWalletView over every starter and baked template > starter-day-p
     "logo": [
       "logo@3x.png",
       "logo@2x.png",
+    ],
+    "primaryLogo": [
+      "primaryLogo@3x.png",
+      "primaryLogo@2x.png",
     ],
     "thumbnail": [
       "thumbnail@3x.png",
@@ -632,6 +648,7 @@ exports[`resolveWalletView over every starter and baked template > starter-day-p
   "messaging": {
     "fields": [
       "backFields.message",
+      "backFields.message-poster",
     ],
     "input": "message",
   },
@@ -924,16 +941,27 @@ exports[`resolveWalletView over every starter and baked template > starter-hotel
   "featured": [],
   "fields": [
     "primaryFields.holder",
+    "primaryFields.holder-poster",
     "secondaryFields.in",
     "secondaryFields.out",
     "auxiliaryFields.breakfast",
     "auxiliaryFields.plate",
+    "additionalInfoFields.out-poster",
+    "additionalInfoFields.breakfast-poster",
+    "additionalInfoFields.plate-poster",
+    "footerFields.in-poster",
     "backFields.message",
     "backFields.wifi",
     "backFields.wifiPass",
     "backFields.terms",
     "backFields.contact",
     "backFields.pass-service",
+    "backFields.message-poster",
+    "backFields.wifi-poster",
+    "backFields.wifiPass-poster",
+    "backFields.terms-poster",
+    "backFields.contact-poster",
+    "backFields.pass-service-poster",
   ],
   "flags": [
     true,
@@ -941,6 +969,10 @@ exports[`resolveWalletView over every starter and baked template > starter-hotel
     false,
   ],
   "images": {
+    "artwork": [
+      "artwork@3x.png",
+      "artwork@2x.png",
+    ],
     "icon": [
       "icon@3x.png",
       "icon@2x.png",
@@ -948,6 +980,10 @@ exports[`resolveWalletView over every starter and baked template > starter-hotel
     "logo": [
       "logo@3x.png",
       "logo@2x.png",
+    ],
+    "primaryLogo": [
+      "primaryLogo@3x.png",
+      "primaryLogo@2x.png",
     ],
     "thumbnail": [
       "thumbnail@3x.png",
@@ -957,6 +993,7 @@ exports[`resolveWalletView over every starter and baked template > starter-hotel
   "messaging": {
     "fields": [
       "backFields.message",
+      "backFields.message-poster",
     ],
     "input": "message",
   },
@@ -1075,15 +1112,25 @@ exports[`resolveWalletView over every starter and baked template > starter-month
   "featured": [],
   "fields": [
     "headerFields.plan",
+    "headerFields.plan-poster",
     "primaryFields.holder",
+    "primaryFields.holder-poster",
     "secondaryFields.until",
     "auxiliaryFields.member",
     "auxiliaryFields.guests",
+    "additionalInfoFields.member-poster",
+    "additionalInfoFields.guests-poster",
+    "footerFields.until-poster",
     "backFields.message",
     "backFields.hours",
     "backFields.terms",
     "backFields.contact",
     "backFields.pass-service",
+    "backFields.message-poster",
+    "backFields.hours-poster",
+    "backFields.terms-poster",
+    "backFields.contact-poster",
+    "backFields.pass-service-poster",
   ],
   "flags": [
     true,
@@ -1091,6 +1138,10 @@ exports[`resolveWalletView over every starter and baked template > starter-month
     false,
   ],
   "images": {
+    "artwork": [
+      "artwork@3x.png",
+      "artwork@2x.png",
+    ],
     "icon": [
       "icon@3x.png",
       "icon@2x.png",
@@ -1098,6 +1149,10 @@ exports[`resolveWalletView over every starter and baked template > starter-month
     "logo": [
       "logo@3x.png",
       "logo@2x.png",
+    ],
+    "primaryLogo": [
+      "primaryLogo@3x.png",
+      "primaryLogo@2x.png",
     ],
     "thumbnail": [
       "thumbnail@3x.png",
@@ -1107,6 +1162,7 @@ exports[`resolveWalletView over every starter and baked template > starter-month
   "messaging": {
     "fields": [
       "backFields.message",
+      "backFields.message-poster",
     ],
     "input": "message",
   },

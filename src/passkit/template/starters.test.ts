@@ -125,14 +125,12 @@ describe.each(Object.entries(STYLE_OF))('%s', (slug, style) => {
       expect(images.filter((a) => a.slot === slot).map((a) => a.scale)).toEqual([2, 3]);
   });
 
-  it('keeps white header text at 4.5:1 on the artwork', async () => {
-    const { pkg } = await loadBaked(slug);
+  it('keeps the header text at 4.5:1 on the artwork', async () => {
+    const { pkg, template } = await loadBaked(slug);
+    const fg = parseColor(template.passJson.foregroundColor) ?? [255, 255, 255];
     for (const a of pkg.assets.filter((x) => x.slot === 'artwork')) {
       const map = decodePixels(pkg.bytes[a.name] as Uint8Array);
-      expect(
-        headerContrast(map as NonNullable<typeof map>, [255, 255, 255]),
-        a.name,
-      ).toBeGreaterThan(4.5);
+      expect(headerContrast(map as NonNullable<typeof map>, fg), a.name).toBeGreaterThan(4.5);
     }
   });
 
@@ -152,10 +150,9 @@ describe.each(Object.entries(STYLE_OF))('%s', (slug, style) => {
   it('keeps change messages to time-critical fields and never repeats free text', async () => {
     const { template } = await loadBaked(slug);
     // "%@" shows the whole new value: only the broadcast message field may do that.
-    const text = JSON.stringify(template.passJson).replace(
-      '{"key":"message","label":"Message","value":"","changeMessage":"%@"}',
-      '',
-    );
+    const text = JSON.stringify(template.passJson)
+      .replace('{"key":"message","label":"Message","value":"","changeMessage":"%@"}', '')
+      .replace('{"key":"message-poster","label":"Message","value":"","changeMessage":"%@"}', '');
     expect(text).not.toContain('"changeMessage":"%@"');
     const keys = Object.values((template.passJson[style] as object) ?? {})
       .flat()
@@ -225,6 +222,17 @@ describe('field coverage', () => {
     expect(poster.preferredStyleSchemes).toBeUndefined();
     expect(groups(poster, 'generic').length).toBeGreaterThan(0);
   });
+
+  it.each(['starter-monthly-pass', 'starter-day-pass', 'starter-hotel-stay'])(
+    '%s has a poster layout over its classic one',
+    async (slug) => {
+      const pass = (await build(slug, material)).passJson;
+      const poster = pass.posterGeneric as Record<string, PassField[]>;
+      expect(poster.primaryFields?.[0]?.label).toBeUndefined();
+      expect(groups(pass, 'generic').length).toBeGreaterThan(0);
+      expect(pass.preferredStyleSchemes).toBeUndefined();
+    },
+  );
 
   it('keeps field keys unique across the whole pass', async () => {
     for (const slug of Object.keys(STYLE_OF)) {
