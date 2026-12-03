@@ -46,6 +46,9 @@ ALL /api/v1/me/data-requests/*
 ALL /api/v1/me/data-requests/*
 ALL /api/v1/me/data-requests/*
 GET /api/v1/me/data-requests
+GET /api/v1/me/data-requests/orgs
+GET /api/v1/me/data-requests/:id/export
+GET /api/v1/me/data-requests/:id/export
 POST /api/v1/me/data-requests
 POST /api/v1/me/data-requests
 POST /api/v1/me/data-requests

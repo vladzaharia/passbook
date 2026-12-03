@@ -3499,6 +3499,7 @@ export type DataRequestsApproveResponse = {
     scrubbedRows: number;
   } | null;
   receiptId: string | null;
+  startsAt: number | null;
 };
 
 export type DataRequestsCreateParams = {
@@ -3533,6 +3534,7 @@ export type DataRequestsCreateResponse = {
     scrubbedRows: number;
   } | null;
   receiptId: string | null;
+  startsAt: number | null;
 };
 
 export type DataRequestsDeclineParams = {
@@ -3563,6 +3565,7 @@ export type DataRequestsDeclineResponse = {
     scrubbedRows: number;
   } | null;
   receiptId: string | null;
+  startsAt: number | null;
 };
 
 export type DataRequestsExtendParams = {
@@ -3593,6 +3596,7 @@ export type DataRequestsExtendResponse = {
     scrubbedRows: number;
   } | null;
   receiptId: string | null;
+  startsAt: number | null;
 };
 
 export type DataRequestsListResponse = {
@@ -3619,6 +3623,7 @@ export type DataRequestsListResponse = {
       scrubbedRows: number;
     } | null;
     receiptId: string | null;
+    startsAt: number | null;
   }>;
   nextCursor: string | null;
 };
@@ -3666,6 +3671,7 @@ export type DataRequestsRetrieveResponse = {
     scrubbedRows: number;
   } | null;
   receiptId: string | null;
+  startsAt: number | null;
 };
 
 export type DataRequestsWithdrawResponse = {
@@ -3691,6 +3697,7 @@ export type DataRequestsWithdrawResponse = {
     scrubbedRows: number;
   } | null;
   receiptId: string | null;
+  startsAt: number | null;
 };
 
 export type DeliveriesListResponse = {

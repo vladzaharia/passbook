@@ -4062,6 +4062,9 @@
   "me get /emails": [
     "UNAUTHENTICATED"
   ],
+  "me get /orgs": [
+    "UNAUTHENTICATED"
+  ],
   "me get /pass-removals/{id}": [
     "REMOVAL_NOT_FOUND",
     "UNAUTHENTICATED"
@@ -4122,6 +4125,10 @@
     "UNAUTHENTICATED"
   ],
   "me get /sessions": [
+    "UNAUTHENTICATED"
+  ],
+  "me get /{id}/export": [
+    "DATA_REQUEST_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
   "me post /": [

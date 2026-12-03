@@ -766,14 +766,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"dataRequests.list", "GET", "/api/v1/data-requests", false,
-		"", `{"items":[{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x"}],"nextCursor":"x"}`,
+		"", `{"items":[{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x","startsAt":0}],"nextCursor":"x"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.DataRequests.List(ctx, nil)
 		},
 	},
 	{
 		"dataRequests.create", "POST", "/api/v1/data-requests", false,
-		`{"kind":"export","verifiedBy":"in_person"}`, `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x"}`,
+		`{"kind":"export","verifiedBy":"in_person"}`, `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x","startsAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b DataRequestsCreateBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -784,14 +784,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"dataRequests.retrieve", "GET", "/api/v1/data-requests/id1", false,
-		"", `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x"}`,
+		"", `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x","startsAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.DataRequests.Retrieve(ctx, "id1")
 		},
 	},
 	{
 		"dataRequests.approve", "POST", "/api/v1/data-requests/id1/approve", false,
-		`{"rowVersion":0}`, `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x"}`,
+		`{"rowVersion":0}`, `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x","startsAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b DataRequestsApproveBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -802,7 +802,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"dataRequests.decline", "POST", "/api/v1/data-requests/id1/decline", false,
-		`{"reason":"legal_obligation","message":"x"}`, `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x"}`,
+		`{"reason":"legal_obligation","message":"x"}`, `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x","startsAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b DataRequestsDeclineBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -813,7 +813,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"dataRequests.extend", "POST", "/api/v1/data-requests/id1/extend", false,
-		`{"message":"x"}`, `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x"}`,
+		`{"message":"x"}`, `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x","startsAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b DataRequestsExtendBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -831,7 +831,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"dataRequests.withdraw", "POST", "/api/v1/data-requests/id1/withdraw", false,
-		"", `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x"}`,
+		"", `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x","startsAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.DataRequests.Withdraw(ctx, "id1")
 		},

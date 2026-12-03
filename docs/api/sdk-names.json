@@ -1033,6 +1033,18 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMeDataRequestsByIdExport": {
+    "resource": "me.dataRequests",
+    "method": "download",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.getMeDataRequestsOrgs": {
+    "resource": "me.dataRequests",
+    "method": "listOrgs",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.getMeEmails": {
     "resource": "me.emails",
     "method": "list",

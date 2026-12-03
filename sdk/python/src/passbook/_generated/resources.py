@@ -2253,7 +2253,7 @@ class DataRequestsResource:
         id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.DataRequestsWithdrawResult:
-        """Withdraw an open data request `POST /api/v1/data-requests/{id}/withdraw`"""
+        """Withdraw an open data request, or an erasure still inside its grace `POST /api/v1/data-requests/{id}/withdraw`"""
         return self._core.request("POST", f"/api/v1/data-requests/{_p(id)}/withdraw", result=m.DataRequestsWithdrawResult, **opts)
 
 

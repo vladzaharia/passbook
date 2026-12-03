@@ -43,7 +43,7 @@ export class DataRequestsResource {
     return this.core.request({ method: 'GET', path: `/api/v1/data-requests/${encodeURIComponent(id)}/receipt` }, options);
   }
 
-  /** Withdraw an open data request `POST /api/v1/data-requests/{id}/withdraw` */
+  /** Withdraw an open data request, or an erasure still inside its grace `POST /api/v1/data-requests/{id}/withdraw` */
   withdraw(id: string, options?: RequestOptions): Promise<DataRequestsWithdrawResult> {
     return this.core.request({ method: 'POST', path: `/api/v1/data-requests/${encodeURIComponent(id)}/withdraw` }, options);
   }

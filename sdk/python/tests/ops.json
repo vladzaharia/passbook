@@ -3739,7 +3739,8 @@
       "objects": 0,
       "scrubbedRows": 0
      },
-     "receiptId": "x"
+     "receiptId": "x",
+     "startsAt": 0
     }
    ],
    "nextCursor": "x"
@@ -3783,7 +3784,8 @@
     "objects": 0,
     "scrubbedRows": 0
    },
-   "receiptId": "x"
+   "receiptId": "x",
+   "startsAt": 0
   }
  },
  {
@@ -3826,7 +3828,8 @@
     "objects": 0,
     "scrubbedRows": 0
    },
-   "receiptId": "x"
+   "receiptId": "x",
+   "startsAt": 0
   }
  },
  {
@@ -3872,7 +3875,8 @@
     "objects": 0,
     "scrubbedRows": 0
    },
-   "receiptId": "x"
+   "receiptId": "x",
+   "startsAt": 0
   }
  },
  {
@@ -3919,7 +3923,8 @@
     "objects": 0,
     "scrubbedRows": 0
    },
-   "receiptId": "x"
+   "receiptId": "x",
+   "startsAt": 0
   }
  },
  {
@@ -3965,7 +3970,8 @@
     "objects": 0,
     "scrubbedRows": 0
    },
-   "receiptId": "x"
+   "receiptId": "x",
+   "startsAt": 0
   }
  },
  {
@@ -4046,7 +4052,8 @@
     "objects": 0,
     "scrubbedRows": 0
    },
-   "receiptId": "x"
+   "receiptId": "x",
+   "startsAt": 0
   }
  },
  {

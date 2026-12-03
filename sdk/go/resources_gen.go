@@ -2480,7 +2480,7 @@ func (r *DataRequestsResource) RetrieveReceipt(ctx context.Context, id string, o
 	return &out, nil
 }
 
-// Withdraw Withdraw an open data request `POST /api/v1/data-requests/{id}/withdraw`
+// Withdraw Withdraw an open data request, or an erasure still inside its grace `POST /api/v1/data-requests/{id}/withdraw`
 func (r *DataRequestsResource) Withdraw(ctx context.Context, id string, opts ...RequestOption) (*DataRequestsWithdrawResult, error) {
 	var out DataRequestsWithdrawResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/data-requests/" + pathEscape(id) + "/withdraw"}, &out, opts); err != nil {
