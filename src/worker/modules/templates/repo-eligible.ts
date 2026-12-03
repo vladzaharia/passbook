@@ -67,7 +67,7 @@ export async function listEligibleReleases(
   return {
     items: page.map(({ manifest, ...item }) => {
       const parsed = parseJsonValue(manifest, 'template_versions.manifest', log);
-      if (parsed === null || typeof parsed !== 'object')
+      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed))
         return { ...item, supportsCheckIn: false, rule: null };
       const m = parsed as TemplateManifest;
       return {

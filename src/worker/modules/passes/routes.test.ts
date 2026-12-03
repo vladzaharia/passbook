@@ -66,8 +66,8 @@ describe('authentication', () => {
     expect((await api('/passes')).status).toBe(401);
     await expectProblem(
       await api(`/passes/${pass.id}`, { headers: auth.user() }),
-      403,
-      'FORBIDDEN',
+      404,
+      'PASS_NOT_FOUND',
     );
     const wrongScope = await auth.apiKey({ orgId: kit.org.id, scopes: ['templates:read'] });
     await expectProblem(

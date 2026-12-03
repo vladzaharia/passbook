@@ -37,12 +37,15 @@ export async function requireTenantPassRead(
   }
 }
 
-/** A pass in an org the caller is not a member of reads as missing, like an unknown id. */
-async function hideForeign<T>(check: () => Promise<T>): Promise<T> {
+/** A pass in an org the caller is not a member of reads as missing, like an unknown id; a missing capability keeps its 403. */
+export async function hideForeign<T>(check: () => Promise<T>): Promise<T> {
   try {
     return await check();
   } catch (error) {
-    if (error instanceof ForbiddenError)
+    if (
+      error instanceof ForbiddenError &&
+      (error.code === 'FORBIDDEN' || error.code === 'ORG_FORBIDDEN')
+    )
       throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
     throw error;
   }
@@ -70,9 +73,8 @@ export async function tenantPassForWrite(
 ) {
   const pass = await getPass(ctx.env.DB, id, scope);
   if (!pass) throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
-  const authority = await hideForeign(() =>
-    tenantAuthorityOf(ctx, auth, pass.orgId, 'passes:operate'),
-  );
+  await hideForeign(() => requireTenantPassRead(ctx, auth, pass.orgId));
+  const authority = await tenantAuthorityOf(ctx, auth, pass.orgId, 'passes:operate');
   assertWritableMode(scope, pass.mode);
   return { pass, authority, scope: { ...scope, orgId: pass.orgId } };
 }

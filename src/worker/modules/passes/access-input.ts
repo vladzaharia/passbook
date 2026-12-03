@@ -49,11 +49,13 @@ export function accessInputIssues(
   const from = time(rawFrom);
   const until = time(rawUntil);
   const unparsable = (raw: unknown, t: number | null) => isSet(raw) && t === null;
-  if (
-    (from !== null && until !== null && until <= from) ||
-    unparsable(rawFrom, from) ||
-    unparsable(rawUntil, until)
-  )
+  if (unparsable(rawFrom, from))
+    issues.push({
+      path: names.from ?? '',
+      message: 'Enter a valid date and time.',
+      code: 'ACCESS_WINDOW',
+    });
+  if ((from !== null && until !== null && until <= from) || unparsable(rawUntil, until))
     issues.push({
       path: names.until ?? '',
       message: 'The end must be after the start.',
