@@ -1527,6 +1527,10 @@
     "resource": "passes.agreements",
     "method": "list"
   },
+  "passes.getPassesByIdAgreementsByAidSignature": {
+    "resource": "passes.agreements",
+    "method": "downloadSignature"
+  },
   "passes.getPassesByIdAssets": {
     "resource": "passes.assets",
     "method": "list"
