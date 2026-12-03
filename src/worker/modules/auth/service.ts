@@ -141,13 +141,14 @@ export function rolesFromGroups(
   const platform = has('OIDC_PLATFORM_ADMIN_GROUP') && pinOk;
   const developer = platform || has('OIDC_DEVELOPER_GROUP');
   const console = platform || has('OIDC_ADMIN_GROUP');
-  if (!(console || developer || has('OIDC_USER_GROUP'))) return [];
+  const personal = has('OIDC_PERSONAL_GROUP');
+  if (!(console || developer || personal || has('OIDC_USER_GROUP'))) return [];
   const roles: Role[] = [];
   if (platform) roles.push('admin');
   roles.push('user');
   if (developer) roles.push('developer');
   if (console) roles.push('console');
-  if (has('OIDC_PERSONAL_GROUP')) roles.push('personal');
+  if (personal) roles.push('personal');
   return roles;
 }
 
