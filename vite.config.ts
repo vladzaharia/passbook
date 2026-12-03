@@ -371,6 +371,8 @@ export default defineConfig(({ command }) => ({
                   ADMIN_SYNC_BUCKET_MS: '',
                   // Declared so the e2e vars file can set it (resolver-memo.ts); empty everywhere else.
                   WEBHOOK_TEST_DNS: '',
+                  // Declared so the e2e vars file can set it: the mock siteverify (turnstile.ts honours it only with the test secret).
+                  TURNSTILE_VERIFY_URL: '',
                   // The e2e release and the mock wallets it calls (e2e-release.ts, mock-endpoint.ts).
                   ...(e2eRelease ? { WALLET_E2E_RELEASE: '', WALLET_MOCK_PROVIDERS_URL: '' } : {}),
                 },

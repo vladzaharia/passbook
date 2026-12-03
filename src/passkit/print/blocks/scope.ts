@@ -58,6 +58,9 @@ export function textProblem(text: string): string | null {
       // A bare first segment that is not a root is a template input.
       if (KNOWN_ROOTS.has(split.root) && !PRINT_ROOTS.has(split.root))
         return `${split.root} is not available on paper.`;
+      // `fields[x]` picks its key from an input at render: no save-time key check could see it.
+      if (split.root === 'fields' && split.rest.some((t) => t.startsWith('[')))
+        return 'fields takes a plain key.';
       if (split.root === 'pass' && !PRINT_PASS_KEYS.has(split.rest[0] ?? ''))
         return `pass.${split.rest[0] ?? ''} is not available on paper.`;
     }
