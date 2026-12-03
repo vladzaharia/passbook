@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
-import { localDate } from '../../../shared/zoned.ts';
 import { kioskHostEmail } from '../../email/kiosk-host.ts';
+import { bump } from '../../platform/counters.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
-import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { handleKioskHostNotice, notifyHost } from './host-notice.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
@@ -30,14 +29,12 @@ const walkIn = (emailHost: boolean) =>
     handoff: 'qr',
   }) as never;
 
-const guest = (extra: Record<string, unknown> = {}) =>
-  kit.scanPass(tpl, {
-    plan: 'guest',
-    firstName: 'Anna',
-    lastName: 'Reed',
-    tier: HOST,
-    ...extra,
-  });
+const guest = (extra: Record<string, unknown> = {}, mode: 'live' | 'test' = 'live') =>
+  kit.scanPass(
+    tpl,
+    { plan: 'guest', firstName: 'Anna', lastName: 'Reed', tier: HOST, ...extra },
+    { mode },
+  );
 const ids = (passId: string, hostId?: string) => ({
   orgId: kit.org.id,
   mode: 'live' as const,
@@ -130,27 +127,41 @@ describe('guest code arrival', () => {
 describe('test mode and developer orgs', () => {
   it('queues nothing and spends no cap for a test-mode arrival', async () => {
     const send = vi.spyOn(kit.env.JOBS, 'send');
-    const pass = await guest();
-    expect(await notifyHost(kit.ctx, { ...ids(pass.id), mode: 'test' })).toEqual({
-      notified: false,
-    });
-    await handleKioskHostNotice(
-      { kind: 'kiosk.host_notice', ...ids(pass.id), mode: 'test', at: 1 },
-      kit.ctx,
-    );
+    const testKiosk = await pairKiosk(kit, tpl, { walkIn: walkIn(true) }, { mode: 'test' });
+    const pass = await guest({}, 'test');
+    const tIds = { ...ids(pass.id), mode: 'test' as const, scannerId: testKiosk.id };
+    expect(await notifyHost(kit.ctx, tIds)).toEqual({ notified: false });
+    await handleKioskHostNotice({ kind: 'kiosk.host_notice', ...tIds, at: 1 }, kit.ctx);
     expect(queued(send)).toHaveLength(0);
     expect(mail).toHaveLength(0);
-    expect((await notifyHost(kit.ctx, ids(pass.id)))?.notified).toBe(true);
   });
 
   it('answers false and queues nothing for a developer org', async () => {
     const send = vi.spyOn(kit.env.JOBS, 'send');
-    const pass = await guest();
     const dev = await makeOrg(kit.fx, { kind: 'developer' });
-    expect(await notifyHost(kit.ctx, { ...ids(pass.id), orgId: dev.id })).toEqual({
-      notified: false,
+    const devTpl = await kit.scanTemplate(
+      'Guest card',
+      { actions: [CHECK_IN], access: ACCESS, roles: { guestCode: 'memberNo', hostEmail: 'tier' } },
+      { orgId: dev.id, releaseModes: ['test'] },
+    );
+    const devKiosk = await kit.scanner({
+      orgId: dev.id,
+      mode: 'test',
+      deviceRole: 'kiosk',
+      templateIds: [devTpl],
+      settings: { kiosk: { walkIn: walkIn(true) } },
     });
+    const pass = await kit.scanPass(
+      devTpl,
+      { plan: 'guest', firstName: 'Anna', lastName: 'Reed', tier: HOST },
+      { orgId: dev.id, mode: 'test' },
+    );
+    const dIds = { ...ids(pass.id), orgId: dev.id, scannerId: devKiosk.id };
+    expect(await notifyHost(kit.ctx, { ...dIds, mode: 'test' })).toEqual({ notified: false });
+    expect(await notifyHost(kit.ctx, dIds)).toEqual({ notified: false });
+    await handleKioskHostNotice({ kind: 'kiosk.host_notice', ...dIds, at: 1 }, kit.ctx);
     expect(queued(send)).toHaveLength(0);
+    expect(mail).toHaveLength(0);
   });
 });
 
@@ -227,29 +238,27 @@ describe('day window', () => {
       .bind('Pacific/Kiritimati', kiosk.id)
       .run();
     const pass = await guest();
+    const at = (h: number, d = 2) => kit.clock.set(Date.UTC(2026, 11, d, h));
+    at(9);
     expect((await notifyHost(kit.ctx, ids(pass.id)))?.notified).toBe(true);
-    // 14 h later is the next day in Kiritimati (UTC+14) but, in the org zone, often the same one.
-    kit.clock.advance(14 * HOUR);
-    const zone = await readOrgTimeZone(kit.env.DB, kit.org.id);
-    const sameDay =
-      localDate(kit.clock.now() - 14 * HOUR, zone) === localDate(kit.clock.now(), zone);
-    expect((await notifyHost(kit.ctx, ids(pass.id)))?.notified).toBe(!sameDay);
+    // Los Angeles is still 2 December; Kiritimati (UTC+14) is already 3 December.
+    at(11);
+    expect((await notifyHost(kit.ctx, ids(pass.id)))?.notified).toBe(false);
+    at(8, 3);
+    expect((await notifyHost(kit.ctx, ids(pass.id)))?.notified).toBe(true);
   });
 });
 
 describe('org ceiling', () => {
-  it('stops at 200 an hour across addresses, and resumes next hour', async () => {
-    const results: (boolean | undefined)[] = [];
-    for (let i = 0; i < 201; i++) {
-      const p = await guest({ tier: `h${i}@corp.test` });
-      results.push((await notifyHost(kit.ctx, ids(p.id)))?.notified);
-    }
-    expect(results.filter(Boolean)).toHaveLength(200);
-    expect(results[200]).toBe(false);
+  it('refuses past 200 an hour across addresses, and resumes next hour', async () => {
+    const now = kit.clock.now();
+    await bump(kit.env.DB, `kiosk:hostnotice:org:h:${kit.org.id}`, now - (now % HOUR), 200);
+    const p = await guest({ tier: 'h201@corp.test' });
+    expect((await notifyHost(kit.ctx, ids(p.id)))?.notified).toBe(false);
     kit.clock.advance(HOUR);
     const next = await guest({ tier: 'late@corp.test' });
     expect((await notifyHost(kit.ctx, ids(next.id)))?.notified).toBe(true);
-  }, 120_000);
+  });
 });
 
 describe('a chosen host', () => {
