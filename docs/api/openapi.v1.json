@@ -212667,7 +212667,7 @@
         "operationId": "scan.postScanKioskWalkIn",
         "x-sdk": {
           "resource": "terminal.kiosk",
-          "method": "walkIn",
+          "method": "submitWalkIn",
           "sdk": false,
           "reason": "Scanner device protocol; needs a paired scanner session."
         },
@@ -212707,8 +212707,11 @@
           "INVALID_API_KEY",
           "INVALID_INPUT",
           "JOIN_NOT_READY",
+          "KIOSK_AGREEMENT_MISMATCH",
+          "KIOSK_AGREEMENT_STALE",
           "KIOSK_ONLY",
           "KIOSK_WALK_IN_CAPPED",
+          "KIOSK_WALK_IN_INVALID",
           "LINEAGE_CHANGED",
           "MODE_MISMATCH",
           "NEW_CODE_UNSUPPORTED",
