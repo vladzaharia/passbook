@@ -3844,5 +3844,9 @@
     "method": "consume",
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
+    "resource": "scanningSessions.devices",
+    "method": "setType"
   }
 }

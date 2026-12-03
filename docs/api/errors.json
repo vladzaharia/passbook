@@ -2308,6 +2308,15 @@
       ]
     },
     {
+      "code": "DEVICE_TYPE_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "DNS_UNAVAILABLE",
       "statuses": [
         503
@@ -4664,7 +4673,8 @@
         422
       ],
       "modules": [
-        "kiosk"
+        "kiosk",
+        "scan"
       ]
     },
     {
@@ -4674,6 +4684,15 @@
       ],
       "modules": [
         "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_SETTINGS_REQUIRED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {

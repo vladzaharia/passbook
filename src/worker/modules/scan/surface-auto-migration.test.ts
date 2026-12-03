@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import migration from '../../../../migrations/0473_scan_surface_auto.sql?raw';
+import migration from '../../../../migrations/0485_scan_surface_auto.sql?raw';
 import { all, run } from '../../platform/db.ts';
 import { type SessionLiveFixtures, sessionLiveFixtures } from './session-live-test-fixtures.ts';
 
