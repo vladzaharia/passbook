@@ -249,6 +249,7 @@ export async function applyChunk(
         state: 'skipped',
         result: null,
         code: 'HOLDER_ERASED',
+        blank: true,
       });
       continue;
     }

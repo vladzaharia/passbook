@@ -4,6 +4,7 @@ import { deleteOne, voidOne } from '../org-lifecycle/purge-pass.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { deleteObjects } from '../passes/repo-ops-retention.ts';
 import { softDeletePass } from '../passes/repo-pass-trusted.ts';
+import { dropPrintPdfs } from '../prints/pdf-drop.ts';
 import { isPassHeld } from '../retention/holds.ts';
 import { providerRetirementPending } from '../wallet-providers/repo-sync-retention.ts';
 import { markPass, markProvidersSlow, releasePass } from './erase-grants.ts';
@@ -100,6 +101,8 @@ export async function erasePass(
   if (!pass) {
     const staged = row.staged_keys ? (JSON.parse(row.staged_keys) as string[]) : [];
     if (staged.length > 0) await deleteObjects(ctx.env.BUCKET, staged);
+    const gone = row.scrub_id ?? row.pass_id;
+    if (gone) await dropPrintPdfs(ctx, { orgId, id: gone });
     await addObjects(ctx, req, tally, row, row.phase, staged.length);
     return 'done';
   }
@@ -137,12 +140,18 @@ export async function erasePass(
     phase = 'retired';
   }
   const current = (await loadPass(ctx.env.DB, orgId, pass.id)) ?? pass;
-  if (await moved(ctx, row, current)) return release(ctx, req, row, 'retired');
+  // Already voided and soft-deleted: a change of hands now no longer stops the erasure, it is logged.
+  if (await moved(ctx, row, current))
+    ctx.log.info('data_request.pass_moved', {
+      orgId,
+      requestId: id,
+      code: 'DATA_REQUEST_MOVED',
+    });
   // The files are named before the rows go: a run that stops between the two finds them here.
   const staged = [
     ...new Set([
       ...(await passObjectKeys(ctx.env.DB, current)),
-      ...(await signatureKeys(ctx.env.DB, pass.id)),
+      ...(await signatureKeys(ctx.env.DB, orgId, pass.id)),
     ]),
   ];
   await markPass(ctx, orgId, id, row.pass_ref, 'retired', 'retired', {

@@ -132,11 +132,12 @@ const entry = (
   detail,
 });
 
-/** Moves the request out of `open` or the open states. The email goes with the close. */
+/** Moves the request out of `open` or the open states. The email and the holder's note go with the close. */
 const CLOSE = (a: TenantPassWrite, now: number) => ({
   closed_at: now,
   closed_by: actorKey(a),
   contact_email: null,
+  note: null,
 });
 
 export function approveGrant(

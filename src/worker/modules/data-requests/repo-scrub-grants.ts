@@ -9,6 +9,7 @@ const CODES = { lineage: 'DATA_REQUEST_STALE', stale: 'DATA_REQUEST_STALE' } as 
 const IN = 20;
 
 const TABLES = [
+  'data_requests',
   'pass_import_rows',
   'connection_links',
   'bundles',
@@ -118,6 +119,7 @@ export async function scrubOutbox(
   rows: OutboxRow[],
 ): Promise<number> {
   const drop = rows.filter((r) => r.state === 'pending' || r.state === 'enqueued').map((r) => r.id);
+  // `findOutbox` reports a `processing` row stuck for an hour as `failed`.
   const clear = rows
     .filter((r) => ['sent', 'partial', 'failed', 'cancelled'].includes(r.state))
     .map((r) => r.id);
@@ -150,6 +152,22 @@ export async function deleteItems(
         where: { retention_id: i.retention_id, ordinal: i.ordinal },
         delete: true,
       });
+    n += total(await g.commit());
+  }
+  return n;
+}
+
+/** Forgets the export files' keys on finished requests; the files are removed by the caller. */
+export async function clearExports(
+  ctx: ServiceContext,
+  orgId: string,
+  target: string,
+  ids: string[],
+): Promise<number> {
+  let n = 0;
+  for (const part of chunk(ids, IN)) {
+    const g = scrubGrant(ctx, orgId, target, 'scrub_exports');
+    g.update('data_requests', { where: { id: inList(part) }, set: { export_key: null } });
     n += total(await g.commit());
   }
   return n;

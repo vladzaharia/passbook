@@ -13,6 +13,7 @@ import {
   resumeRequest,
 } from './erase-grants.ts';
 import { erasePass, type Outcome, parseCounts, type Tally } from './erase-passes.ts';
+import { expireExports } from './export.ts';
 import {
   eraseRequest,
   phaseCounts,
@@ -41,6 +42,7 @@ export async function handleDataRequestErase(
 /** Every few minutes: erasing requests that stopped early, and held ones whose holds are gone. */
 export async function sweepErasures(ctx: ServiceContext): Promise<void> {
   if (new Date(ctx.clock.now()).getUTCMinutes() % 15 !== 0) return;
+  await expireExports(ctx);
   for (const { id } of await sweepable(ctx.env.DB, SWEEP, ctx.clock.now()))
     await ctx.env.JOBS.send({ kind: 'data_request.erase', requestId: id });
 }
@@ -49,11 +51,12 @@ export async function sweepErasures(ctx: ServiceContext): Promise<void> {
 export async function runErase(ctx: ServiceContext, requestId: string, after = ''): Promise<void> {
   const req = await eraseRequest(ctx.env.DB, requestId);
   if (!req) return;
-  if (!(await claimLease(ctx, req.org_id, requestId))) return;
+  const lease = await claimLease(ctx, req.org_id, requestId);
+  if (lease === null) return;
   try {
     await runLeased(ctx, requestId, after);
   } finally {
-    await releaseLease(ctx, req.org_id, requestId);
+    await releaseLease(ctx, req.org_id, requestId, lease);
   }
 }
 

@@ -5,14 +5,14 @@ import { suppressHolder } from '../holders/repo-suppressions.ts';
 import { deleteObjects } from '../passes/repo-ops-retention.ts';
 import { enterPhase, markPass } from './erase-grants.ts';
 import { parseCounts } from './erase-passes.ts';
-import type { RequestRow } from './repo.ts';
+import { dropExports } from './export.ts';
+import { type RequestRow, subjectExports } from './repo.ts';
 import { eraseRequest } from './repo-erase.ts';
 import {
   accountEmails,
   changed,
   deleteCounters,
   deletedPasses,
-  deleteMagicLinks,
   deleteMatching,
   erasedIds,
   needleChunks,
@@ -37,6 +37,7 @@ import {
   scrubOutbox,
   scrubPassGuarded,
 } from './repo-scrub-grants.ts';
+import { subjectKeyOf } from './service.ts';
 
 const PAGE = 25;
 /** Passes one run scrubs; the rest goes to the next message. */
@@ -60,7 +61,7 @@ async function scrubPass(
   const id = row.scrub_id ?? row.pass_id;
   let rows = 0;
   if (id) {
-    const keys = await recoveryKeys(ctx.env.DB, id);
+    const keys = await recoveryKeys(ctx.env.DB, req.org_id, id);
     if (keys.length > 0) await deleteObjects(ctx.env.BUCKET, keys);
     rows += await changed(ctx.env.DB, passStatements(ctx.env.DB, req.org_id, id));
     rows += await scrubPassGuarded(ctx, req.org_id, req.id, id);
@@ -95,7 +96,7 @@ async function scrubSubject(ctx: ServiceContext, req: RequestRow): Promise<Step>
   const org = req.org_id;
   const contact = req.contact_email?.trim().toLowerCase() ?? null;
   const emails = [
-    ...new Set([...(contact ? [contact] : []), ...(await accountEmails(db, req.user_id, contact))]),
+    ...new Set([...(contact ? [contact] : []), ...(await accountEmails(db, req.user_id))]),
   ];
   for (const e of emails) await suppressHolder(ctx, org, e, req.id);
   const ids = await erasedIds(db, req.id);
@@ -133,11 +134,26 @@ async function scrubSubject(ctx: ServiceContext, req: RequestRow): Promise<Step>
         waiting: false,
       });
     }
-    add({ rows: await deleteMagicLinks(db, emails), waiting: false });
     add({
       rows: await deleteCounters(
         db,
+        org,
         await Promise.all(emails.map((e) => recipientKey(ctx.env, e))),
+      ),
+      waiting: false,
+    });
+    const subjects = await Promise.all(
+      emails.map((e) => subjectKeyOf(ctx.env, `${org}|email:${e}`)),
+    );
+    add({
+      rows: await dropExports(
+        ctx,
+        await subjectExports(
+          db,
+          org,
+          [...subjects, ...(req.subject_key ? [req.subject_key] : [])],
+          req.user_id,
+        ),
       ),
       waiting: false,
     });
@@ -147,7 +163,7 @@ async function scrubSubject(ctx: ServiceContext, req: RequestRow): Promise<Step>
     add(
       await drain(
         async () => {
-          return { rows: await findOutbox(db, org, part), locked: 0 };
+          return { rows: await findOutbox(db, org, part, ctx.clock.now()), locked: 0 };
         },
         (rows: { id: string; state: string }[]) => scrubOutbox(ctx, org, req.id, rows),
       ),

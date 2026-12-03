@@ -92,28 +92,33 @@ export async function releasePass(
 
 const LEASE_MS = 10 * 60_000;
 
-/** One run at a time: true when this run holds the request's lease. */
+/** One run at a time: the lease this run holds (its expiry), or null when another run has it. */
 export async function claimLease(
   ctx: ServiceContext,
   orgId: string,
   requestId: string,
-): Promise<boolean> {
+): Promise<number | null> {
   const now = ctx.clock.now();
   const g = eraseGrant(ctx, orgId, requestId, 'lease');
   const set = { erase_lease_until: now + LEASE_MS, erase_last_at: now };
   g.update('data_requests', { set, where: { id: requestId, erase_lease_until: null } });
   g.update('data_requests', { set, where: { id: requestId, erase_lease_until: lt(now) } });
   const results = await g.commit();
-  return results.some((r) => (r?.meta.changes ?? 0) === 1);
+  return results.some((r) => (r?.meta.changes ?? 0) === 1) ? set.erase_lease_until : null;
 }
 
+/** Clears this run's own lease only: one that expired and was claimed again belongs to the newer run. */
 export async function releaseLease(
   ctx: ServiceContext,
   orgId: string,
   requestId: string,
+  lease: number,
 ): Promise<void> {
   const g = eraseGrant(ctx, orgId, requestId, 'lease');
-  g.update('data_requests', { set: { erase_lease_until: null }, where: { id: requestId } });
+  g.update('data_requests', {
+    set: { erase_lease_until: null },
+    where: { id: requestId, erase_lease_until: lease },
+  });
   await g.commit();
 }
 

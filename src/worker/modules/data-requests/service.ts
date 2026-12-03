@@ -22,6 +22,7 @@ import {
   listRequests,
   matchPasses,
   OPEN_STATES,
+  overlapsOpen,
   passCounts,
   passOwners,
   type RequestRow,
@@ -61,8 +62,12 @@ export const ownerFence = (
   ownerUserId: string | null,
 ): Promise<string> => keyedDigest(env, FENCE, `${holderEmail ?? ''}|${ownerUserId ?? ''}`);
 
-export async function passRefs(env: { DB: D1Database }, ids: string[]): Promise<PassRef[]> {
-  const owners = await passOwners(env.DB, ids);
+export async function passRefs(
+  env: { DB: D1Database },
+  orgId: string,
+  ids: string[],
+): Promise<PassRef[]> {
+  const owners = await passOwners(env.DB, orgId, ids);
   return Promise.all(
     ids.map(async (id) => {
       const o = owners.get(id);
@@ -99,7 +104,7 @@ async function views(
 ): Promise<DataRequest[]> {
   const ids = rows.map((r) => r.id);
   const [counts, receipts] = await Promise.all([
-    passCounts(ctx.env.DB, ids),
+    passCounts(ctx.env.DB, orgId, ids),
     receiptIds(ctx.env.DB, orgId, ids),
   ]);
   const now = ctx.clock.now();
@@ -160,9 +165,21 @@ export async function createDataRequest(
   if (ids.length === 0)
     throw new NotFoundError('No passes match this person.', 'DATA_REQUEST_NO_PASSES');
   const named = JSON.stringify([...(body.passIds ?? []), ...(body.externalIds ?? [])].sort());
-  const subjectKey = await subjectKeyOf(ctx.env, email ? `email:${email}` : `ids:${named}`);
-  if (await findOpen(ctx.env.DB, a.orgId, subjectKey, body.kind)) throw duplicate();
-  const refs = await passRefs(ctx.env, ids);
+  const subjectKey = await subjectKeyOf(
+    ctx.env,
+    `${a.orgId}|${email ? `email:${email}` : `ids:${named}`}`,
+  );
+  const refs = await passRefs(ctx.env, a.orgId, ids);
+  if (
+    (await findOpen(ctx.env.DB, a.orgId, subjectKey, body.kind)) ||
+    (await overlapsOpen(
+      ctx.env.DB,
+      a.orgId,
+      body.kind,
+      refs.map((r) => r.ref),
+    ))
+  )
+    throw duplicate();
   const now = ctx.clock.now();
   const id = ctx.ids.id();
   const [head = [], ...rest] = chunk(refs, REF_CHUNK);
@@ -211,19 +228,24 @@ export async function approveDataRequest(
   const row = open(await getRequest(ctx.env.DB, a.orgId, id));
   if (row.row_version !== rowVersion)
     throw new ConflictError('The request changed. Reload and retry.', 'DATA_REQUEST_STALE');
-  const known = await existingRefs(ctx.env.DB, id);
+  const known = await existingRefs(ctx.env.DB, a.orgId, id);
   const fresh =
     row.user_id || row.contact_email
       ? await matchPasses(ctx.env.DB, a.orgId, { userId: row.user_id, email: row.contact_email })
       : [];
-  const added = (await passRefs(ctx.env, fresh)).filter((r) => !known.has(r.ref));
+  const added = (await passRefs(ctx.env, a.orgId, fresh)).filter((r) => !known.has(r.ref));
   await snapshot(ctx, a, id, added);
   const passes = known.size + added.length;
   if (row.kind === 'erasure') {
     await approveGrant(ctx, a, id, rowVersion, { kind: 'erasure', passes }).commit();
     await ctx.env.JOBS.send({ kind: 'data_request.erase', requestId: id });
   } else {
-    const key = await writeSubjectExport(ctx, a.orgId, id, await snapshotPassIds(ctx.env.DB, id));
+    const key = await writeSubjectExport(
+      ctx,
+      a.orgId,
+      id,
+      await snapshotPassIds(ctx.env.DB, a.orgId, id),
+    );
     await exportDoneGrant(ctx, a, id, rowVersion, key, { kind: 'export', passes }).commit();
   }
   return viewOne(ctx, a.orgId, id, true);

@@ -10,6 +10,7 @@ export type ErasePhase = 'pending' | 'voided' | 'retired' | 'deleted' | 'scrubbe
 export interface ErasePassRow {
   pass_ref: string;
   pass_id: string | null;
+  scrub_id: string | null;
   phase: ErasePhase;
   fence: string | null;
   staged_keys: string | null;
@@ -23,7 +24,7 @@ export const eraseRequest = (db: D1Database, id: string) =>
 export const unfinishedPasses = (db: D1Database, requestId: string, after: string, limit: number) =>
   all<ErasePassRow>(
     db,
-    `SELECT pass_ref, pass_id, phase, fence, staged_keys FROM data_request_passes
+    `SELECT pass_ref, pass_id, scrub_id, phase, fence, staged_keys FROM data_request_passes
      WHERE request_id = ? AND released_at IS NULL AND phase IN ('pending', 'voided', 'retired') AND pass_ref > ?
      ORDER BY pass_ref LIMIT ?`,
     [requestId, after, limit],
@@ -63,11 +64,15 @@ export async function loadPass(db: D1Database, orgId: string, id: string): Promi
 }
 
 /** Signature images of the pass's agreement acceptances: the rows cascade, the files do not. */
-export async function signatureKeys(db: D1Database, passId: string): Promise<string[]> {
+export async function signatureKeys(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<string[]> {
   const rows = await all<{ signature_key: string }>(
     db,
-    'SELECT signature_key FROM scan_agreement_acceptances WHERE pass_id = ? AND signature_key IS NOT NULL',
-    [passId],
+    'SELECT signature_key FROM scan_agreement_acceptances WHERE org_id = ? AND pass_id = ? AND signature_key IS NOT NULL',
+    [orgId, passId],
   );
   return rows.map((r) => r.signature_key);
 }

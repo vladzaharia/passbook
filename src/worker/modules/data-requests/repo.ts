@@ -58,15 +58,40 @@ export const findOpen = (db: D1Database, orgId: string, subjectKey: string, kind
     [orgId, subjectKey, kind],
   );
 
+/** True when any of the passes (by ref) is already in an open request of this kind: one erasure per pass at a time. */
+export async function overlapsOpen(
+  db: D1Database,
+  orgId: string,
+  kind: string,
+  refs: string[],
+): Promise<boolean> {
+  for (const part of chunk(refs, 90)) {
+    const row = await first<{ n: number }>(
+      db,
+      `SELECT 1 AS n FROM data_request_passes p JOIN data_requests r ON r.id = p.request_id
+       WHERE r.org_id = ? AND r.kind = ? AND r.state IN ('open', 'erasing', 'on_hold')
+         AND p.released_at IS NULL AND p.pass_ref IN (${placeholders(part.length)}) LIMIT 1`,
+      [orgId, kind, ...part],
+    );
+    if (row) return true;
+  }
+  return false;
+}
+
 /** Snapshot sizes per request. */
-export async function passCounts(db: D1Database, ids: string[]): Promise<Map<string, number>> {
+export async function passCounts(
+  db: D1Database,
+  orgId: string,
+  ids: string[],
+): Promise<Map<string, number>> {
   const out = new Map<string, number>();
   for (const part of chunk(ids)) {
     const rows = await all<{ request_id: string; n: number }>(
       db,
-      `SELECT request_id, COUNT(*) AS n FROM data_request_passes
-       WHERE request_id IN (${placeholders(part.length)}) GROUP BY request_id`,
-      part,
+      `SELECT p.request_id, COUNT(*) AS n FROM data_request_passes p
+       JOIN data_requests r ON r.id = p.request_id
+       WHERE r.org_id = ? AND p.request_id IN (${placeholders(part.length)}) GROUP BY p.request_id`,
+      [orgId, ...part],
     );
     for (const r of rows) out.set(r.request_id, r.n);
   }
@@ -92,23 +117,33 @@ export async function receiptIds(
   return out;
 }
 
-export const existingRefs = async (db: D1Database, requestId: string): Promise<Set<string>> =>
+export const existingRefs = async (
+  db: D1Database,
+  orgId: string,
+  requestId: string,
+): Promise<Set<string>> =>
   new Set(
     (
       await all<{ pass_ref: string }>(
         db,
-        'SELECT pass_ref FROM data_request_passes WHERE request_id = ?',
-        [requestId],
+        `SELECT p.pass_ref FROM data_request_passes p JOIN data_requests r ON r.id = p.request_id
+         WHERE r.org_id = ? AND p.request_id = ?`,
+        [orgId, requestId],
       )
     ).map((r) => r.pass_ref),
   );
 
-export const snapshotPassIds = async (db: D1Database, requestId: string): Promise<string[]> =>
+export const snapshotPassIds = async (
+  db: D1Database,
+  orgId: string,
+  requestId: string,
+): Promise<string[]> =>
   (
     await all<{ pass_id: string }>(
       db,
-      'SELECT pass_id FROM data_request_passes WHERE request_id = ? AND pass_id IS NOT NULL',
-      [requestId],
+      `SELECT p.pass_id FROM data_request_passes p JOIN data_requests r ON r.id = p.request_id
+       WHERE r.org_id = ? AND p.request_id = ? AND p.pass_id IS NOT NULL`,
+      [orgId, requestId],
     )
   ).map((r) => r.pass_id);
 
@@ -211,6 +246,7 @@ export function toDataRequest(
 /** Who holds each pass now: the inputs of its owner fence. */
 export async function passOwners(
   db: D1Database,
+  orgId: string,
   ids: string[],
 ): Promise<Map<string, { holder_email: string | null; owner_user_id: string | null }>> {
   const out = new Map<string, { holder_email: string | null; owner_user_id: string | null }>();
@@ -221,10 +257,48 @@ export async function passOwners(
       owner_user_id: string | null;
     }>(
       db,
-      `SELECT id, holder_email, owner_user_id FROM passes WHERE id IN (${placeholders(part.length)})`,
-      part,
+      `SELECT id, holder_email, owner_user_id FROM passes WHERE org_id = ? AND id IN (${placeholders(part.length)})`,
+      [orgId, ...part],
     );
     for (const r of rows) out.set(r.id, r);
   }
   return out;
+}
+
+export interface ExportRow {
+  id: string;
+  org_id: string;
+  export_key: string;
+}
+
+/** Finished exports older than the cutoff, across orgs: the sweep removes their files. */
+export const expiredExports = (db: D1Database, cutoff: number, limit: number) =>
+  all<ExportRow>(
+    db,
+    `SELECT id, org_id, export_key FROM data_requests
+     WHERE state = 'done' AND export_key IS NOT NULL AND closed_at < ? ORDER BY closed_at LIMIT ?`,
+    [cutoff, limit],
+  );
+
+/** The org's exports that hold the person's data: by the request's subject, the holder's user or any of its keys. */
+export async function subjectExports(
+  db: D1Database,
+  orgId: string,
+  subjectKeys: string[],
+  userId: string | null,
+): Promise<ExportRow[]> {
+  const rows: ExportRow[] = [];
+  for (const part of chunk(subjectKeys, 80)) {
+    const byUser = userId ? ' OR user_id = ?' : '';
+    rows.push(
+      ...(await all<ExportRow>(
+        db,
+        `SELECT id, org_id, export_key FROM data_requests
+         WHERE org_id = ? AND export_key IS NOT NULL
+           AND (subject_key IN (${placeholders(part.length)})${byUser})`,
+        [orgId, ...part, ...(userId ? [userId] : [])],
+      )),
+    );
+  }
+  return rows;
 }

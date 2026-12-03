@@ -9,7 +9,7 @@ import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { getOrgSettings } from '../settings/service.ts';
-import { findOpen, matchPasses } from './repo.ts';
+import { findOpen, matchPasses, overlapsOpen } from './repo.ts';
 import {
   getMine,
   insertHolderRequest,
@@ -22,6 +22,8 @@ import { passRefs, subjectKeyOf } from './service.ts';
 type My = z.infer<typeof MyDataRequestSchema>;
 
 const DAY = 86_400_000;
+/** An auto-approved erasure waits this long before the job may start; the holder can withdraw meanwhile. */
+export const ERASE_GRACE_MS = 15 * 60_000;
 const duplicate = () =>
   new ConflictError('You already have this request open.', 'DATA_REQUEST_DUPLICATE');
 
@@ -59,7 +61,10 @@ const audit = (
     detail,
   });
 
-/** An erasure the holder files for themself goes straight to `erasing` unless the org turned `privacy.erasureAutoApprove` off. */
+/**
+ * An erasure the holder files for themself goes to `erasing` unless the org turned `privacy.erasureAutoApprove`
+ * off, but the job waits out a short grace so a stolen sign-in link cannot erase at once.
+ */
 export async function createMyDataRequest(
   ctx: ServiceContext,
   userId: string,
@@ -68,8 +73,18 @@ export async function createMyDataRequest(
   const ids = await matchPasses(ctx.env.DB, body.orgId, { userId });
   if (ids.length === 0)
     throw new NotFoundError('You have no passes here.', 'DATA_REQUEST_NO_PASSES');
-  const subjectKey = await subjectKeyOf(ctx.env, `user:${userId}`);
-  if (await findOpen(ctx.env.DB, body.orgId, subjectKey, body.kind)) throw duplicate();
+  const subjectKey = await subjectKeyOf(ctx.env, `${body.orgId}|user:${userId}`);
+  const refs = await passRefs(ctx.env, body.orgId, ids);
+  if (
+    (await findOpen(ctx.env.DB, body.orgId, subjectKey, body.kind)) ||
+    (await overlapsOpen(
+      ctx.env.DB,
+      body.orgId,
+      body.kind,
+      refs.map((r) => r.ref),
+    ))
+  )
+    throw duplicate();
   const now = ctx.clock.now();
   const id = ctx.ids.id();
   const erasure =
@@ -88,8 +103,9 @@ export async function createMyDataRequest(
         now,
         dueAt: now + DATA_REQUEST_DUE_DAYS * DAY,
         subjectKey,
+        graceUntil: erasure ? now + ERASE_GRACE_MS : null,
       },
-      await passRefs(ctx.env, ids),
+      refs,
     );
   } catch (e) {
     if (classifyD1Error(e)?.kind === 'unique') throw duplicate();
@@ -102,7 +118,6 @@ export async function createMyDataRequest(
   });
   if (erasure) {
     await audit(ctx, userId, body.orgId, id, 'approve', { kind: 'erasure', passes: ids.length });
-    await ctx.env.JOBS.send({ kind: 'data_request.erase', requestId: id });
   }
   return toMine((await getMine(ctx.env.DB, userId, id)) as MineRow);
 }

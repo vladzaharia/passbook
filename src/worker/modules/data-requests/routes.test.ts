@@ -1,11 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeOrg, makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { setupTenantTestAuth, type TenantTestAuth } from '../passes/tenant-test-fixtures.ts';
 import { ACCESS, accessTemplate } from '../scan/access-test-fixtures.ts';
 import { kit, setupActionFixture } from '../scan/act-test-fixtures.ts';
 import { ORIGIN } from '../scan/test-kit.ts';
 import { clearSettingsCache } from '../settings/service.ts';
+import { runErase } from './jobs.ts';
 
 type Hdrs = Record<string, string>;
 let fake: TenantTestAuth;
@@ -221,7 +223,51 @@ describe('holder data requests', () => {
     const era = (await (
       await send('POST', '/me/data-requests', h, { orgId: kit.org.id, kind: 'erasure' })
     ).json()) as { id: string };
+    await kit.env.DB.prepare('UPDATE data_requests SET erase_lease_until = 1 WHERE id = ?')
+      .bind(era.id)
+      .run();
     expect((await send('POST', `/me/data-requests/${era.id}/withdraw`, h)).status).toBe(409);
+  });
+
+  it('runs a holder-filed erasure to done once the grace has passed, scrub included', async () => {
+    const h = await holder();
+    const era = (await (
+      await send('POST', '/me/data-requests', h, { orgId: kit.org.id, kind: 'erasure' })
+    ).json()) as { id: string };
+    await kit.env.DB.prepare('UPDATE data_requests SET erase_lease_until = 1 WHERE id = ?')
+      .bind(era.id)
+      .run();
+    await runErase(jobCtxOf(kit), era.id);
+    const done = await kit.env.DB.prepare(
+      'SELECT state, contact_email, note FROM data_requests WHERE id = ?',
+    )
+      .bind(era.id)
+      .first();
+    expect(done).toMatchObject({ state: 'done', note: null });
+    const marks = await kit.env.DB.prepare(
+      'SELECT phase FROM data_request_passes WHERE request_id = ?',
+    )
+      .bind(era.id)
+      .all<{ phase: string }>();
+    expect(marks.results.map((m) => m.phase)).toEqual(['scrubbed']);
+  });
+
+  it('withdraws an erasure inside its grace, and the job then does nothing', async () => {
+    const h = await holder();
+    const era = (await (
+      await send('POST', '/me/data-requests', h, { orgId: kit.org.id, kind: 'erasure' })
+    ).json()) as { id: string };
+    const row = await kit.env.DB.prepare(
+      'SELECT erase_lease_until AS l FROM data_requests WHERE id = ?',
+    )
+      .bind(era.id)
+      .first<{ l: number }>();
+    expect(row?.l ?? 0).toBeGreaterThan(kit.clock.now());
+    expect(kit.queue.sent.some((m) => (m as { requestId?: string }).requestId === era.id)).toBe(
+      false,
+    );
+    const res = await send('POST', `/me/data-requests/${era.id}/withdraw`, h);
+    expect(await res.json()).toMatchObject({ state: 'withdrawn' });
   });
 
   it('refuses a holder with no passes in the org, and another holder`s request id', async () => {

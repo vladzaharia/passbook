@@ -34,29 +34,56 @@ export async function erasedIds(db: D1Database, requestId: string): Promise<stri
   return rows.flatMap((r) => (r.id ? [r.id] : []));
 }
 
-/** Every address of the person's account (found by the request's user or its contact address), lower-cased. */
-export async function accountEmails(
-  db: D1Database,
-  userId: string | null,
-  contact: string | null,
-): Promise<string[]> {
-  const rows = await all<{ email: string }>(
-    db,
-    `SELECT email FROM user_emails
-     WHERE user_id = ? OR user_id IN (SELECT user_id FROM user_emails WHERE email = ?)`,
-    [userId, contact],
-  );
+/**
+ * Every address of the account a holder-filed request belongs to, lower-cased. An org-filed request has no
+ * user: it erases its own contact address and never reaches into the person's platform account.
+ */
+export async function accountEmails(db: D1Database, userId: string | null): Promise<string[]> {
+  if (!userId) return [];
+  const rows = await all<{ email: string }>(db, 'SELECT email FROM user_emails WHERE user_id = ?', [
+    userId,
+  ]);
   return rows.map((r) => r.email.toLowerCase());
 }
 
-/** `(instr(lower(a || b), ?) > 0 OR ...)` over the columns, one placeholder per lower-case needle. */
+/** What ends a token in stored text: whitespace, quotes, brackets and the separators of JSON, headers and URLs. */
+const BREAKS = [
+  ' ',
+  '"',
+  "'",
+  ',',
+  ';',
+  '&',
+  '=',
+  '<',
+  '>',
+  '/',
+  '\\',
+  '(',
+  ')',
+  '[',
+  ']',
+  '{',
+  '}',
+  ':',
+  '?',
+];
+const BREAK_CHARS = ['char(9)', 'char(10)', 'char(13)'];
+
+/**
+ * `EXISTS` over the columns joined and lower-cased with every break turned into `|`, matching whole tokens only:
+ * an erasure of `a@b.com` leaves `xa@b.com` and `a@b.com.au` alone. Needles come from `needleChunks`.
+ */
 export function containsAny(columns: string[], count: number): string {
-  const hay = `lower(${columns.map((c) => `coalesce(${c}, '')`).join(' || char(10) || ')})`;
-  return `(${Array.from({ length: count }, () => `instr(${hay}, ?) > 0`).join(' OR ')})`;
+  let hay = `lower('|' || ${columns.map((c) => `coalesce(${c}, '')`).join(" || '|' || ")} || '|')`;
+  for (const b of BREAK_CHARS) hay = `replace(${hay}, ${b}, '|')`;
+  for (const b of BREAKS) hay = `replace(${hay}, '${b.replaceAll("'", "''")}', '|')`;
+  return `EXISTS (SELECT 1 FROM (SELECT ${hay} AS h) WHERE ${Array.from({ length: count }, () => 'instr(h, ?) > 0').join(' OR ')})`;
 }
 
+/** Needles as whole tokens (`|needle|`), in groups a statement can bind. */
 export const needleChunks = (needles: string[]): string[][] =>
-  chunk([...new Set(needles.filter((n) => n !== ''))], NEEDLES);
+  chunk([...new Set(needles.filter((n) => n !== '').map((n) => `|${n}|`))], NEEDLES);
 
 /** Rows changed by a batch of statements. */
 export async function changed(db: D1Database, stmts: D1PreparedStatement[]): Promise<number> {
@@ -64,12 +91,21 @@ export async function changed(db: D1Database, stmts: D1PreparedStatement[]): Pro
   return (await batch(db, stmts)).reduce((n, r) => n + (r.meta.changes ?? 0), 0);
 }
 
+/** Tables keyed by a bare pass id carry no org: the id must belong to a pass this org's requests listed. */
+const inOrgSnapshot = (column: string) =>
+  `EXISTS (SELECT 1 FROM data_request_passes p JOIN data_requests r ON r.id = p.request_id
+     WHERE r.org_id = ? AND coalesce(p.scrub_id, p.pass_id) = ${column})`;
+
 /** The files a pass's transfer recoveries name: removed before the rows that name them. */
-export async function recoveryKeys(db: D1Database, passId: string): Promise<string[]> {
+export async function recoveryKeys(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<string[]> {
   const rows = await all<{ prior_key: string; next_key: string | null }>(
     db,
-    'SELECT prior_key, next_key FROM pass_transfer_asset_recoveries WHERE pass_id = ?',
-    [passId],
+    `SELECT prior_key, next_key FROM pass_transfer_asset_recoveries WHERE pass_id = ? AND ${inOrgSnapshot('pass_transfer_asset_recoveries.pass_id')}`,
+    [passId, orgId],
   );
   return [...new Set(rows.flatMap((r) => [r.prior_key, ...(r.next_key ? [r.next_key] : [])]))];
 }
@@ -96,8 +132,16 @@ export function passStatements(
       passId,
     ),
     one('DELETE FROM pass_guest_codes WHERE org_id = ? AND pass_id = ?', orgId, passId),
-    one('DELETE FROM pass_transfer_asset_recoveries WHERE pass_id = ?', passId),
-    one('DELETE FROM revisions WHERE pass_id = ?', passId),
+    one(
+      `DELETE FROM pass_transfer_asset_recoveries WHERE pass_id = ? AND ${inOrgSnapshot('pass_transfer_asset_recoveries.pass_id')}`,
+      passId,
+      orgId,
+    ),
+    one(
+      `DELETE FROM revisions WHERE pass_id = ? AND ${inOrgSnapshot('revisions.pass_id')}`,
+      passId,
+      orgId,
+    ),
     one('DELETE FROM pass_event_pass WHERE org_id = ? AND pass_id = ?', orgId, passId),
     one(
       `UPDATE pass_moves SET copied_input = NULL, made_input = NULL, copied_state = NULL, made_state = NULL, conflicts = NULL
@@ -111,25 +155,25 @@ export function passStatements(
   ];
 }
 
-/** Sign-in links to the person's addresses; they carry no org. */
-export const deleteMagicLinks = async (db: D1Database, emails: string[]): Promise<number> =>
-  changed(
+/**
+ * This org's counters for the addresses (`pass-email:<mode>:org:<org>:to:<digest>`), by exact key. The platform-wide
+ * ceiling and the sign-in links belong to the person's account, not to the org, and stay.
+ */
+export const deleteCounters = async (
+  db: D1Database,
+  orgId: string,
+  digests: string[],
+): Promise<number> => {
+  const keys = digests.flatMap((d) =>
+    ['live', 'test'].map((mode) => `pass-email:${mode}:org:${orgId}:to:${d}`),
+  );
+  return changed(
     db,
-    chunk(emails, 90).map((part) =>
-      stmt(
-        db,
-        `DELETE FROM magic_links WHERE lower(email) IN (${part.map(() => '?').join(', ')})`,
-        part,
-      ),
+    chunk(keys, 90).map((part) =>
+      stmt(db, `DELETE FROM counters WHERE key IN (${part.map(() => '?').join(', ')})`, part),
     ),
   );
-
-/** Counter keys built from an address by the keyed digest the mail budgets use. */
-export const deleteCounters = async (db: D1Database, digests: string[]): Promise<number> =>
-  changed(
-    db,
-    digests.map((d) => stmt(db, 'DELETE FROM counters WHERE instr(key, ?) > 0', [d])),
-  );
+};
 
 const DELETE_SLICE = {
   request_log: (where: string) =>

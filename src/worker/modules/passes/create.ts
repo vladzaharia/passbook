@@ -6,6 +6,7 @@ import {
 } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { liftHolderSuppression } from '../holders/repo-suppressions.ts';
 import type { TemplateRelease } from '../templates/releases.ts';
 import { assertTenantCreateAuthority } from './create-authority.ts';
 import { scheduleRequiredIssuanceDelivery } from './create-delivery.ts';
@@ -42,7 +43,15 @@ function snapshotCredentialContext(ctx: ServiceContext): ServiceContext {
 
 /** Builds, stores and inserts a pass; the `pass_created` trigger records version 1. */
 export async function createPassRow(ctx: ServiceContext, input: CreateParams): Promise<Pass> {
-  return createPassFromSnapshot(ctx, structuredClone(input), snapshotCredentialContext(ctx));
+  const pass = await createPassFromSnapshot(
+    ctx,
+    structuredClone(input),
+    snapshotCredentialContext(ctx),
+  );
+  // Adding a person on purpose ends an erasure's hold on automated issuance; sync and import never reach here.
+  if (input.source === 'manual')
+    await liftHolderSuppression(ctx, input.orgId, input.holderEmail ?? null);
+  return pass;
 }
 
 async function createPassFromSnapshot(
