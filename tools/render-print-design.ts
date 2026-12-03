@@ -82,7 +82,7 @@ try {
     const key = `${c.size}|${c.run}|${c.content}|${c.ink}`;
     let scene = scenes.get(key);
     if (!scene) {
-      scene = engine.sceneFor(design, c, args.accent);
+      scene = engine.sceneFor(design, c, args.accent, { holder: args.holder, type: args.type });
       scenes.set(key, scene);
     }
     const index = scene.pages.findIndex((p) => p.face === c.face);
