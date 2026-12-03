@@ -84,7 +84,7 @@ export interface OverrideSpend {
 /**
  * The grant is whole at spend: granted, in time, for this device, this action and this summary, its
  * approver still the person and role that decided (an `auth_epoch` bump voids it), the policy revision
- * unchanged, and the requester's device still paired. Reason `lineage`: BL6b maps it to
+ * unchanged, and the requester's device still paired. Reason `staff`: the action's batch maps it to
  * `APPROVAL_GRANT_INVALID`.
  */
 export const overrideCheck = (
@@ -93,7 +93,7 @@ export const overrideCheck = (
   s: OverrideSpend,
   now: number,
 ): Check => ({
-  reason: 'lineage',
+  reason: 'staff',
   ok: (b) => `EXISTS (SELECT 1 FROM scan_overrides o
     JOIN scanners d ON d.id = o.scanner_id AND d.org_id = o.org_id
     JOIN scan_staff a ON a.id = o.approver_staff_id AND a.org_id = o.org_id

@@ -13,6 +13,7 @@ import {
   ScanRoleSchema,
   ScanUndoRequestSchema,
 } from './scan.ts';
+import { ScanOverrideApprovalSchema } from './scan-base.ts';
 
 export {
   type AssuranceLevel,
@@ -130,7 +131,7 @@ export const OverrideGrantSchema = z.strictObject({
   expiresAt: TimestampSchema,
 });
 /** The `approval` arm of an act or undo that redeems a grant (joins the approval unions after #562). */
-export const OverrideApprovalSchema = z.strictObject({ overrideId: IdSchema });
+export const OverrideApprovalSchema = ScanOverrideApprovalSchema;
 
 export const BADGE_ERROR_CODES = [
   'BADGE_PIN_REQUIRED',

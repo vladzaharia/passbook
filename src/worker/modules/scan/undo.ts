@@ -4,6 +4,7 @@ import { AppError, ForbiddenError, ValidationError } from '../../platform/errors
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
+import { loadOverride } from './act-override-spend.ts';
 import { loadRedeem, type RedeemSnapshot } from './act-redeem.ts';
 import { deferTermClear } from './act-term-stamp.ts';
 import { adminActor, captureScanTenantAuthority, type ScanActor, tenantScanRole } from './actor.ts';
@@ -25,6 +26,7 @@ import {
 } from './remote-undo.ts';
 import { audited } from './repo-admin-grant.ts';
 import { readOrgTimeZone } from './repo-org-clock.ts';
+import type { OverrideSpend } from './repo-override-grant.ts';
 import type { ScanRedeem } from './repo-redeem-grant.ts';
 import { scanByKey } from './repo-scans.ts';
 import { commitUndo, UNDO_CODES } from './repo-undo.ts';
@@ -143,10 +145,22 @@ async function run(
       remote = true;
     }
   }
-  let approver: { id: string; authEpoch: number; redeem?: ScanRedeem } | null = null;
+  let approver: {
+    id: string;
+    authEpoch: number;
+    redeem?: ScanRedeem;
+    override?: OverrideSpend;
+  } | null = null;
+  let overridden: Awaited<ReturnType<typeof loadOverride>> | null = null;
   let redeemed: RedeemSnapshot | null = null;
   if (!verdict.allow) {
-    if (!('why' in verdict && verdict.why === 'needs_approval' && (req.approval || req.redeem)))
+    if (
+      !(
+        'why' in verdict &&
+        verdict.why === 'needs_approval' &&
+        (req.approval || req.redeem || req.override)
+      )
+    )
       throw new ForbiddenError(
         'This scan cannot be undone by this operator.',
         'SCAN_UNDO_FORBIDDEN',
@@ -162,6 +176,18 @@ async function run(
         false,
       );
       approver = { id: redeemed.approver.id, authEpoch: redeemed.approver.authEpoch };
+    }
+    if (!req.approval && !req.redeem && req.override) {
+      // An in-person override: one grant, this undo; the commit batch spends it.
+      overridden = await loadOverride(
+        ctx,
+        actor,
+        req.override,
+        'undo',
+        await sha256Hex(JSON.stringify([target.id, 'undo'])),
+        false,
+      );
+      approver = { id: overridden.approver.id, authEpoch: overridden.approver.authEpoch };
     }
     if (req.approval) {
       const verified = await verifyApproval(
@@ -210,6 +236,8 @@ async function run(
       ...approver,
       redeem: { ...redeemed.redeem, scanId: id, ...(req.redeemGroup?.keep ? { keep: true } : {}) },
     };
+  if (approver && overridden)
+    approver = { ...approver, override: { ...overridden.spend, scanId: id } };
   const answer = planUndoAnswer(ctx, actor, target.passId);
   let after: D1Result[];
   try {

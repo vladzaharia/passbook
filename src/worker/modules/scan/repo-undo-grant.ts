@@ -4,6 +4,7 @@ import { scanActorChecks, scanPrincipal } from './authority-checks.ts';
 import { bumpRev } from './occupancy/repo.ts';
 import { RACE_SCAN_UNDO } from './race-tags.ts';
 import { ACCESS_GATE } from './repo-access.ts';
+import { overrideCheck, spendOverride } from './repo-override-grant.ts';
 import { redeemCheck, spendRedeem } from './repo-redeem-grant.ts';
 import { includeSystemRetentionProof } from './repo-scan-retention-part.ts';
 import type { ScanRow } from './repo-scans.ts';
@@ -62,16 +63,24 @@ export function openUndoGrant(
     purpose: 'org_mode.scan.undo',
     principal: scanPrincipal(actor),
     target: target.id,
-    tables: [...SCAN_COMMIT_TABLES, 'passes', ...(approver?.redeem ? ['scan_help_requests'] : [])],
+    tables: [
+      ...SCAN_COMMIT_TABLES,
+      'passes',
+      ...(approver?.redeem ? ['scan_help_requests'] : []),
+      ...(approver?.override ? ['scan_overrides'] : []),
+    ],
     codes: {
       ...(extra.codes ?? UNDO_CODES),
-      ...(approver?.redeem ? { staff: 'APPROVAL_GRANT_INVALID' } : {}),
+      ...(approver?.redeem || approver?.override ? { staff: 'APPROVAL_GRANT_INVALID' } : {}),
     } as typeof UNDO_CODES,
     checks: [
       ...scanActorChecks(actor, { now, event, templateId: target.templateId ?? undefined }),
       ...notQuarantined(target),
       currentHolder(target),
       ...(extra.checks ?? []),
+      ...(approver?.override
+        ? [overrideCheck(actor.orgId, actor.mode, approver.override, now)]
+        : []),
       ...(approver?.redeem
         ? [redeemCheck(actor.orgId, actor.mode, approver, approver.redeem, now)]
         : []),
@@ -293,5 +302,6 @@ export function addUndoWrites(g: Grant, c: UndoCommit): Grant {
   }
   if (c.retention) includeSystemRetentionProof(g, c.retention);
   if (approver?.redeem && !approver.redeem.keep) spendRedeem(g, approver.redeem, now);
+  if (approver?.override) spendOverride(g, approver.override, now);
   return g;
 }
