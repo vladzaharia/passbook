@@ -1,15 +1,22 @@
 /** A code whose ground is the design's own (`well`, `none`): what may lie under it (02 1.4, 1.7). */
-import { inset, inside, lenMm, overlaps } from './box.ts';
+
+import { lightness } from '../template/paper-ink.ts';
+import { inset, lenMm } from './box.ts';
 import type { DoorCode } from './check-code.ts';
 import { at, DOT_MM, type PlacedFace, type PrintIssue, QR_MODULES } from './check-types.ts';
 import type { Placed } from './frames.ts';
 import {
   type FillFact,
+  fillFact,
+  fillLight,
   GROUND_MONO_OUTLINE_MM,
   GROUND_NONE_PROVEN,
   groundProblems,
   type MotifFact,
+  motifLight,
+  reaches,
 } from './ground-rule.ts';
+import type { Palette } from './palette.ts';
 import type { PrintMotif } from './schema.ts';
 import type { SlotOf } from './schema-slots.ts';
 
@@ -120,14 +127,16 @@ export function patternLoad(motif: PrintMotif, pitch: number) {
   const k = t / FRAME;
   let area = 0;
   let line = 0;
+  let filled = false;
   for (const p of motif.paths) {
+    if (p.fill) filled = true;
     if (p.fill) area += pathBox(p.d) * k * k;
     if (p.stroke !== undefined) {
       area += pathLength(p.d) * p.stroke * k * k;
       line = Math.max(line, p.stroke * k);
     }
   }
-  return { coverage: area / (pitch * pitch), line };
+  return { coverage: area / (pitch * pitch), line, filled };
 }
 
 /**
@@ -142,6 +151,7 @@ export function checkGround(
   motifs: ReadonlyMap<string, PrintMotif> | undefined,
   issues: PrintIssue[],
   registered = false,
+  palette?: Palette,
 ): void {
   const slot = code.slot as SlotOf<'code'>;
   if (!slot.ground || slot.ground === 'plate') return;
@@ -152,17 +162,15 @@ export function checkGround(
   const { tile } = door;
   const held = inset(tile, -GROUND_MONO_OUTLINE_MM);
   const module = door.symbolMm / QR_MODULES;
-  const under = face.placed.filter((p) => p !== code && overlaps(p.rect, tile));
+  const under = face.placed.filter(
+    (p) =>
+      p !== code && reaches(p.slot as { type: string; stroke?: { width: number } }, p.rect, tile),
+  );
   const fills: FillFact[] = under
     .filter((p) => p.slot.type === 'fill')
     .map((p) => {
-      const s = p.slot as SlotOf<'fill'>;
-      return {
-        id: s.id,
-        plain: s.role === 'paper' && !s.gradient,
-        holds: Boolean(s.bleed) || inside(held, p.rect),
-        covers: inside(tile, p.rect),
-      };
+      const f = p.slot as SlotOf<'fill'>;
+      return fillFact(f, p.rect, tile, held, palette ? fillLight(f, palette) : undefined);
     });
   const motifFacts: MotifFact[] = [];
   const others: string[] = [];
@@ -176,12 +184,16 @@ export function checkGround(
     const data = motifs?.get(s.motif);
     const pitch = Math.max(2, s.repeat ? lenMm(s.repeat.gap, p.rect.w) : 2);
     const load = data ? patternLoad(data, pitch) : undefined;
+    const keep = (s.opacity ?? 1) * (s.repeat?.opacity ?? 1);
+    const light = palette ? motifLight(data, keep, palette) : undefined;
     motifFacts.push({
       id: s.id,
+      ...(light === undefined ? {} : { l: light }),
       repeat: Boolean(s.repeat),
       measurable: Boolean(data),
-      keep: (s.opacity ?? 1) * (s.repeat?.opacity ?? 1),
+      keep,
       lineMm: load?.line ?? 0,
+      filled: load?.filled ?? false,
       coverage: load?.coverage ?? 0,
     });
   }
@@ -192,6 +204,7 @@ export function checkGround(
     fills,
     motifs: motifFacts,
     others,
+    ...(palette ? { faceL: lightness(palette.bg) } : {}),
   }))
     add(detail);
 }

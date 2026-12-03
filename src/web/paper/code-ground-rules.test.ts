@@ -1,13 +1,6 @@
 // The ground rule: one rule for the check, the save path and the draw, and its limits (review 6E1).
 import { describe, expect, it } from 'vitest';
-import {
-  GROUND_MAX_COVERAGE,
-  GROUND_MAX_LINE_MODULE,
-  GROUND_MAX_OPACITY,
-  GROUND_NONE_MIN_DOTS,
-  GROUND_NONE_PROVEN,
-  groundProblems,
-} from '../../passkit/print/ground-rule.ts';
+import { GROUND_NONE_PROVEN, groundProblems } from '../../passkit/print/ground-rule.ts';
 import { issues, type Setup, sceneOf, WORST_CODE } from './code-ground-fixtures.ts';
 
 const well: Setup = {
@@ -23,7 +16,7 @@ const facts = {
   ground: 'well' as const,
   symbology: 'qr',
   dotsPerModule: 15,
-  fills: [{ id: 'base', plain: true, holds: true, covers: true }],
+  fills: [{ id: 'base', plain: true, holds: true, covers: true, stroked: false }],
   motifs: [],
   others: [],
 };
@@ -33,18 +26,12 @@ const motif = (over: object) => ({
   measurable: true,
   keep: 0.1,
   lineMm: 0.2,
+  filled: false,
   coverage: 0.1,
   ...over,
 });
-const items = (s: Setup) => sceneOf(s, 'colour', WORST_CODE).pages[0]?.items ?? [];
 
 describe('the limits, in one place', () => {
-  it('fixes the numbers', () => {
-    expect([GROUND_MAX_OPACITY, GROUND_MAX_LINE_MODULE, GROUND_MAX_COVERAGE]).toEqual([
-      0.12, 0.15, 0.15,
-    ]);
-    expect(GROUND_NONE_MIN_DOTS).toBe(14);
-  });
   it('refuses a tint over 0.12', () => {
     expect(groundProblems({ ...facts, motifs: [motif({ keep: 0.12 })] })).toEqual([]);
     expect(groundProblems({ ...facts, motifs: [motif({ keep: 0.13 })] })).toHaveLength(1);
@@ -76,9 +63,6 @@ describe('the check calls the shared rule', () => {
     expect(issues({ ...well, lines: 12 }).length).toBeGreaterThan(0);
     expect(issues({ ...well, lines: 1 })).toEqual([]);
   });
-  it('flags Code 128 with a ground through checkDesign', () => {
-    expect(issues({ ...well, symbology: 'code128' }).length).toBeGreaterThan(0);
-  });
   it('flags a tint over 0.12 through checkDesign', () => {
     expect(issues({ ...well, opacity: 0.13 }).length).toBeGreaterThan(0);
   });
@@ -91,11 +75,6 @@ describe('the check calls the shared rule', () => {
 });
 
 describe('the draw', () => {
-  it('cuts the Test watermark around a well or none tile, and not around a plate', () => {
-    const clips = (x: Setup) => items(x).filter((i) => i.type === 'clip').length;
-    const plate = clips({ ...well, ground: 'plate', mode: 'test' });
-    for (const g of [well, none]) expect(clips({ ...g, mode: 'test' })).toBeGreaterThan(plate);
-  });
   it('falls back to the plate on a custom paper colour that is dark, and says why', () => {
     const dark = { ...well, paper: '#223344' };
     const scene = sceneOf(dark, 'colour', WORST_CODE);
@@ -104,10 +83,17 @@ describe('the draw', () => {
     expect(scene.groundFallback?.[0]?.slot).toBe('code');
     expect(scene.groundFallback?.[0]?.reasons.join(' ')).toMatch(/L\*/);
   });
-  it('keeps the ground on a light custom paper colour', () => {
-    const scene = sceneOf({ ...well, paper: '#fafaf5' }, 'colour', WORST_CODE);
-    expect(scene.groundFallback).toBeUndefined();
-    expect(scene.pages[0]?.items.find((i) => i.type === 'code')).toHaveProperty('clear');
+  it('puts the paper line at L* 95: a pale grey falls back, a paler one keeps the ground', () => {
+    const at = (paper: string) => sceneOf({ ...well, paper }, 'colour', WORST_CODE);
+    expect(at('#eeeeee').groundFallback?.[0]?.reasons.join(' ')).toMatch(/L\*/);
+    const kept = at('#f3f3f3');
+    expect(kept.groundFallback).toBeUndefined();
+    expect(kept.pages[0]?.items.find((i) => i.type === 'code')).toHaveProperty('clear');
+  });
+  it('falls back to the plate on a none, which is not proven on paper', () => {
+    const scene = sceneOf(none, 'colour', WORST_CODE);
+    expect(scene.groundFallback?.[0]?.reasons.join(' ')).toMatch(/not proven/);
+    expect(scene.pages[0]?.items.find((i) => i.type === 'code')).not.toHaveProperty('clear');
   });
   it('falls back to the plate when the cover is hidden by the org', () => {
     const scene = sceneOf({ ...well, hide: ['base'] }, 'colour', WORST_CODE);

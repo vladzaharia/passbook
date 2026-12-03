@@ -21,18 +21,18 @@ const TILE = 0.7;
 const FRAME = 100;
 
 /** Three horizontal lines per tile; `width` is the stroke in frame units. */
-const motif = (width: number, n = 3): PrintMotif =>
+const motif = (width: number, n = 3, filled = false): PrintMotif =>
   PrintMotifSchema.parse({
     id: 'lines',
     paths: [
       {
+        ...(filled ? { fill: true } : {}),
         d:
           n === 3
             ? 'M0 20 H100 M0 50 H100 M0 80 H100'
             : Array.from({ length: n }, (_, i) => `M0 ${((i + 0.5) * 100) / n} H100`).join(' '),
         role: 'ink',
-        fill: false,
-        stroke: width,
+        ...(filled ? {} : { fill: false, stroke: width }),
       },
     ],
   });
@@ -60,6 +60,15 @@ export interface Setup {
   below?: boolean;
   /** Slot ids the org hides. */
   hide?: string[];
+  /** A second pattern over the same field. */
+  second?: boolean;
+  /** The pattern is made of filled shapes, not lines. */
+  filled?: boolean;
+  /**
+   * A paper fill that stops `margin` mm outside the code's box, instead of the face-wide base;
+   * it may be rounded or stroked.
+   */
+  cover?: { margin: number; radius?: number; stroke?: { width: number; role: 'ink' | 'accent' } };
 }
 
 export function build(s: Setup) {
@@ -69,14 +78,21 @@ export function build(s: Setup) {
   const stroke = (s.line * moduleMm) / k;
   const side = (25 + 2 * QR_QUIET) * moduleMm;
   const box = { r: 8, b: 8, w: Math.ceil(side) + 0.5, h: Math.ceil(side) + 0.5 };
+  const m = s.cover?.margin ?? 0;
+  const oneD = s.symbology === 'code128' && s.ground && s.ground !== 'plate';
   const all = [
     {
       id: 'base',
       type: 'fill',
       role: 'paper',
-      bleed: true,
       z: -3,
-      box: { l: 0, t: 0, r: 0, b: 0 },
+      ...(s.cover
+        ? {
+            ...(s.cover.radius ? { radius: s.cover.radius } : {}),
+            ...(s.cover.stroke ? { stroke: s.cover.stroke } : {}),
+            box: { r: box.r - m, b: box.b - m, w: box.w + 2 * m, h: box.h + 2 * m },
+          }
+        : { bleed: true, box: { l: 0, t: 0, r: 0, b: 0 } }),
     },
     {
       id: 'field',
@@ -87,10 +103,22 @@ export function build(s: Setup) {
       repeat: { gap, angle: s.angle ?? 30, opacity: s.opacity },
       box: { l: 0, t: 0, r: 0, b: 0 },
     },
+    ...(s.second
+      ? [
+          {
+            id: 'field2',
+            type: 'motif',
+            motif: 'lines',
+            z: -1,
+            repeat: { gap, angle: 70, opacity: s.opacity },
+            box: { l: 0, t: 0, r: 0, b: 0 },
+          },
+        ]
+      : []),
     {
       id: 'code',
       type: 'code',
-      symbology: s.symbology ?? 'qr',
+      symbology: oneD ? 'qr' : (s.symbology ?? 'qr'),
       dots: s.dots,
       ...(s.ground ? { ground: s.ground } : {}),
       box,
@@ -116,7 +144,13 @@ export function build(s: Setup) {
     fits: { kinds: ['admission'] },
     formats,
   } as PrintDesignInput);
-  return { design, lines: motif(stroke, s.lines) };
+  // The schema refuses a 1D symbology with a ground, so the rule's own guard is reached by patching.
+  if (oneD)
+    for (const f of Object.values(design.formats))
+      for (const side of Object.values(f ?? {}))
+        for (const slot of (side as { slots: { id: string; symbology?: string }[] }).slots ?? [])
+          if (slot.id === 'code') slot.symbology = 'code128';
+  return { design, lines: motif(stroke, s.lines, s.filled) };
 }
 
 export const issues = (s: Setup, registered = false) => {
