@@ -1,6 +1,6 @@
 import { writePart } from '../../platform/authority-include.ts';
 import type { Envelope } from '../../platform/crypto.ts';
-import { first } from '../../platform/db.ts';
+import { classifyD1Error, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { WalletOperationState, WalletProviderResult } from './instance-types.ts';
 import {
@@ -19,6 +19,9 @@ import { commitWalletGrant, walletQueueGrant } from './repo-queue-grant.ts';
 import { openRateBreaker } from './repo-rate-breaker.ts';
 import { MAX_REVOKE_RATE_LIMIT_MS } from './retry-limits.ts';
 import { SAMSUNG_UNCONFIRMED_SERVE_MS } from './samsung-limits.ts';
+
+/** An open breaker lasts at least this long, so a rate limit with no hint still holds back the credential. */
+const MIN_BREAKER_MS = 60_000;
 
 /**
  * Records the result under the record grant, whatever the org's state: lineage only. `is_current` stays a value of
@@ -174,17 +177,25 @@ export async function finishOperation(
       AND op.id = ? AND op.version = ? AND op.attempts = ? AND op.claim_hash = ?`,
     [...scope(p), p.operationId, p.version, p.attempt, p.hash],
   );
-  if (p.provider === 'google' && reason === 'rate_limited' && retryMs > 0) {
-    const opened = await openRateBreaker(db, {
-      instanceId: p.instanceId,
-      until: p.now + Math.min(retryMs, MAX_REVOKE_RATE_LIMIT_MS),
-    });
-    if (opened)
-      ctx.log.warn('wallet.rate_breaker_open', {
-        code: 'WALLET_RATE_BREAKER_OPEN',
-        credentialId: opened.id,
-        scope: opened.scope,
+  if (p.provider === 'google' && reason === 'rate_limited') {
+    try {
+      const opened = await openRateBreaker(db, {
+        instanceId: p.instanceId,
+        until: p.now + Math.min(Math.max(retryMs, MIN_BREAKER_MS), MAX_REVOKE_RATE_LIMIT_MS),
       });
+      if (opened)
+        ctx.log.warn('wallet.rate_breaker_open', {
+          code: 'WALLET_RATE_BREAKER_OPEN',
+          credentialId: opened.id,
+          scope: opened.scope,
+        });
+    } catch (error) {
+      // The result is already recorded; a missed breaker only costs the other orgs one attempt each.
+      ctx.log.error('wallet.rate_breaker_write_failed', {
+        code: 'WALLET_RATE_BREAKER_WRITE_FAILED',
+        d1: classifyD1Error(error)?.kind,
+      });
+    }
   }
   if (stored?.state === 'failed' && stored.kind === 'revoke')
     ctx.log.error('wallet.revoke_failed', {

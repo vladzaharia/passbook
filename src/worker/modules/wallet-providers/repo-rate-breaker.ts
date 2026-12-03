@@ -25,12 +25,16 @@ export function openRateBreaker(
   );
 }
 
-/** How many credentials have an open breaker at `now`. */
-export async function countOpenBreakers(db: D1Database, now: number): Promise<number> {
-  const row = await first<{ n: number }>(
+/** How many credentials have an open breaker at `now`, by scope. */
+export async function countOpenBreakers(
+  db: D1Database,
+  now: number,
+): Promise<{ platform: number; org: number }> {
+  const row = await first<{ platform: number; org: number }>(
     db,
-    'SELECT COUNT(*) AS n FROM wallet_credentials WHERE rate_limited_until > ?',
+    `SELECT COALESCE(SUM(scope = 'platform'), 0) AS platform, COALESCE(SUM(scope <> 'platform'), 0) AS org
+    FROM wallet_credentials WHERE rate_limited_until > ?`,
     [now],
   );
-  return row?.n ?? 0;
+  return { platform: row?.platform ?? 0, org: row?.org ?? 0 };
 }

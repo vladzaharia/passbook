@@ -174,4 +174,84 @@ describe('per-credential rate breaker', () => {
     expect(await completeWalletOperation(ctx, { ...claim, result } as never)).toBeNull();
     expect(await until(f, p.credentialId)).toBeNull();
   });
+
+  it('a rate-limited revoke may carry a long hint and opens the breaker for it', async () => {
+    const { f } = await fixture();
+    const p = await pending(f, 'revoke-credential');
+    const db = f.kit.env.DB;
+    await run(db, 'DROP TRIGGER IF EXISTS wallet_provider_instance_operation_snapshot_immutable');
+    await run(db, "UPDATE wallet_provider_instance_operations SET kind = 'revoke' WHERE id = ?", [
+      p.id,
+    ]);
+    const ctx = jobCtxOf(f.kit);
+    const claim = { ...p.ref, claimHandle: newWalletClaimHandle(), now: nowOf(f) };
+    expect(await claimWalletOperation(ctx, claim)).toBe('claimed');
+    const T = nowOf(f);
+    const result = {
+      kind: 'failure',
+      reason: 'rate_limited',
+      retryable: true,
+      retryAfterMs: 600_000,
+    };
+    expect(await completeWalletOperation(ctx, { ...claim, result } as never)).toBe('retry');
+    expect(await until(f, p.credentialId)).toBe(T + 600_000);
+  });
+
+  it('opens the breaker for a minute when the rate limit carries no hint, and logs it', async () => {
+    const { f } = await fixture();
+    const p = await pending(f, 'nohint-credential');
+    const ctx = jobCtxOf(f.kit);
+    const warn = vi.spyOn(ctx.log, 'warn');
+    const claim = { ...p.ref, claimHandle: newWalletClaimHandle(), now: nowOf(f) };
+    expect(await claimWalletOperation(ctx, claim)).toBe('claimed');
+    const T = nowOf(f);
+    await completeWalletOperation(ctx, {
+      ...claim,
+      result: { kind: 'failure', reason: 'rate_limited', retryable: true },
+    } as never);
+    expect(await until(f, p.credentialId)).toBe(T + 60_000);
+    expect(warn).toHaveBeenCalledWith(
+      'wallet.rate_breaker_open',
+      expect.objectContaining({ code: 'WALLET_RATE_BREAKER_OPEN', credentialId: p.credentialId }),
+    );
+  });
+
+  it('a Samsung rate limit opens no breaker', async () => {
+    const { f } = await fixture();
+    const p = await pending(f, 'samsung-credential');
+    const ctx = jobCtxOf(f.kit);
+    const triggers = await f.kit.env.DB.prepare(
+      "SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'wallet_provider_instances' AND sql LIKE '%identity is immutable%'",
+    ).all<{ name: string }>();
+    for (const { name } of triggers.results)
+      await run(f.kit.env.DB, `DROP TRIGGER IF EXISTS ${name}`);
+    await run(
+      f.kit.env.DB,
+      "UPDATE wallet_provider_instances SET provider = 'samsung' WHERE id = ?",
+      [p.ref.instanceId],
+    );
+    const ref = { ...p.ref, provider: 'samsung' as const };
+    const claim = { ...ref, claimHandle: newWalletClaimHandle(), now: nowOf(f) };
+    await claimWalletOperation(ctx, claim);
+    await completeWalletOperation(ctx, {
+      ...claim,
+      result: { kind: 'failure', reason: 'rate_limited', retryable: true, retryAfterMs: 60_000 },
+    } as never);
+    expect(await until(f, p.credentialId)).toBeNull();
+  });
+
+  it('an account with no credential source opens nothing', async () => {
+    const { f } = await fixture();
+    const p = await pending(f, 'legacy-credential');
+    await run(
+      f.kit.env.DB,
+      `UPDATE wallet_provider_accounts SET credential_source_id = NULL
+      WHERE id = (SELECT account_id FROM wallet_provider_instances WHERE id = ?)`,
+      [p.ref.instanceId],
+    );
+    expect(
+      await openRateBreaker(f.kit.env.DB, { instanceId: p.ref.instanceId, until: nowOf(f) + 100 }),
+    ).toBeNull();
+    expect(await until(f, p.credentialId)).toBeNull();
+  });
 });

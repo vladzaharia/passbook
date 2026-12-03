@@ -17,7 +17,9 @@ const RotatorSchema = z.strictObject({
   privateKeyPem: z
     .string()
     .max(32768)
-    .regex(/^\s*-----BEGIN PRIVATE KEY-----\s+[A-Za-z0-9+/=\s]+?\s+-----END PRIVATE KEY-----\s*$/),
+    .regex(
+      /^-----BEGIN PRIVATE KEY-----(?:\r?\n[A-Za-z0-9+/=]+)+\r?\n-----END PRIVATE KEY-----\r?\n?$/,
+    ),
 });
 
 function parseRotator(raw: string): z.infer<typeof RotatorSchema> | null {
@@ -28,10 +30,11 @@ function parseRotator(raw: string): z.infer<typeof RotatorSchema> | null {
   }
 }
 
-/** True when `GOOGLE_KEY_ROTATOR_CREDENTIALS` holds a well-formed rotator identity. */
-export function hasKeyRotator(env: object): boolean {
+/** `GOOGLE_KEY_ROTATOR_CREDENTIALS`: not set, a well-formed rotator identity, or set but unusable. */
+export function keyRotatorState(env: object): 'unset' | 'valid' | 'malformed' {
   const raw = envString(env, 'GOOGLE_KEY_ROTATOR_CREDENTIALS')?.trim();
-  return Boolean(raw && parseRotator(raw));
+  if (!raw) return 'unset';
+  return parseRotator(raw) ? 'valid' : 'malformed';
 }
 
 /**

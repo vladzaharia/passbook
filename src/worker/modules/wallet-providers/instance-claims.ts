@@ -124,8 +124,15 @@ export async function completeWalletOperation(
     result.kind === 'failure' &&
     (result.retryAfterMs ?? 0) > 300_000 &&
     !(result.reason === 'rate_limited' && op.kind === 'revoke')
-  )
+  ) {
+    ctx.log.warn('wallet.retry_hint_refused', {
+      code: 'WALLET_RETRY_HINT_REFUSED',
+      provider: p.provider,
+      kind: op.kind,
+      reason: result.reason,
+    });
     return null;
+  }
   let raw: { id: string; eventHash: string; payloadHash: string; envelope: Envelope } | undefined;
   if (result.rawBody !== undefined) {
     const id = ctx.ids.id();

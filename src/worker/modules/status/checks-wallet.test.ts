@@ -76,7 +76,7 @@ describe('wallet credential status', () => {
       'wallet-key-rotation',
     ]);
     expect((await statusOf())[1]).toMatchObject({
-      state: 'degraded',
+      state: 'configured',
       detail: "Rotation uses the Wallet service account's own key.",
     });
     const withRotator = await checkWalletCredentials(
@@ -92,7 +92,10 @@ describe('wallet credential status', () => {
         { clock: new ManualClock(now()) },
       ),
     );
-    expect(malformed.map((r) => r.id)).toContain('wallet-key-rotation');
+    expect(malformed.find((r) => r.id === 'wallet-key-rotation')).toMatchObject({
+      state: 'degraded',
+      detail: 'The key rotator secret is malformed; rotation fails.',
+    });
     expect((await statusOf(now() + 3 * 86_400_000))[0]).toMatchObject({ state: 'degraded' });
   });
 

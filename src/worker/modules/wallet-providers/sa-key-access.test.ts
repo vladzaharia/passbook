@@ -4,7 +4,7 @@ import { UnavailableError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { GOOGLE_WALLET_SCOPE } from './google-credentials.ts';
 import { setManagedDeps } from './google-managed-deps.ts';
-import { hasKeyRotator, iamToken } from './sa-key-access.ts';
+import { iamToken, keyRotatorState } from './sa-key-access.ts';
 
 const WALLET_SA = 'wallet-service@example-project.iam.gserviceaccount.com';
 const ROTATOR_SA = 'rotator@example-project.iam.gserviceaccount.com';
@@ -101,10 +101,20 @@ describe('key rotator credential', () => {
     expect(fetcher).not.toHaveBeenCalled();
   });
 
-  it('hasKeyRotator is true only for a well-formed secret', () => {
+  it('keyRotatorState tells unset, valid and malformed apart', () => {
     const ok = JSON.stringify({ serviceAccountEmail: ROTATOR_SA, privateKeyPem: pem });
-    expect(hasKeyRotator({ GOOGLE_KEY_ROTATOR_CREDENTIALS: ok })).toBe(true);
-    expect(hasKeyRotator({ GOOGLE_KEY_ROTATOR_CREDENTIALS: '{}' })).toBe(false);
-    expect(hasKeyRotator({})).toBe(false);
+    expect(keyRotatorState({ GOOGLE_KEY_ROTATOR_CREDENTIALS: ok })).toBe('valid');
+    expect(keyRotatorState({ GOOGLE_KEY_ROTATOR_CREDENTIALS: `  ${ok}\n` })).toBe('valid');
+    expect(keyRotatorState({ GOOGLE_KEY_ROTATOR_CREDENTIALS: '{}' })).toBe('malformed');
+    expect(keyRotatorState({ GOOGLE_KEY_ROTATOR_CREDENTIALS: '  ' })).toBe('unset');
+    expect(keyRotatorState({})).toBe('unset');
+  });
+
+  it('rejects a long whitespace run in the key without backtracking', () => {
+    const bad = JSON.stringify({
+      serviceAccountEmail: ROTATOR_SA,
+      privateKeyPem: `-----BEGIN PRIVATE KEY-----${' '.repeat(30_000)}x`,
+    });
+    expect(keyRotatorState({ GOOGLE_KEY_ROTATOR_CREDENTIALS: bad })).toBe('malformed');
   });
 });
