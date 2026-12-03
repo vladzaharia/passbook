@@ -300,6 +300,7 @@ describe('step-up route inventory', () => {
   it('lists every route that asks', () => {
     expect(declared).toMatchInlineSnapshot(`
       [
+        "DELETE /api/v1/connections/:id/zapier-hooks/:hookId",
         "DELETE /api/v1/developer/sandbox",
         "DELETE /api/v1/identities/:id/push-key",
         "DELETE /api/v1/orgs/:id",

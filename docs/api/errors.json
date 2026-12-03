@@ -4378,6 +4378,15 @@
       ]
     },
     {
+      "code": "KIOSK_HANDLE_STALE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "KIOSK_NETWORK",
       "statuses": [
         403
@@ -4392,6 +4401,7 @@
         403
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -4399,6 +4409,15 @@
       "code": "KIOSK_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_NO_REFUSAL",
+      "statuses": [
+        409
       ],
       "modules": [
         "kiosk"
@@ -4443,11 +4462,6 @@
     {
       "code": "KIOSK_SETTINGS_INVALID",
       "statuses": [
-        409,
-        422
-      ],
-      "primary": [
-        409,
         422
       ],
       "modules": [
@@ -7751,6 +7765,7 @@
         403
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -7796,6 +7811,7 @@
         403
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -9342,6 +9358,15 @@
       ]
     },
     {
+      "code": "WEBHOOK_ENDPOINT_OWNED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "webhooks"
+      ]
+    },
+    {
       "code": "WEBHOOK_ENQUEUE_FAILED",
       "statuses": [
         503
@@ -9535,6 +9560,33 @@
         "assistant",
         "passes",
         "templates"
+      ]
+    },
+    {
+      "code": "ZAPIER_HOOK_HOST",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "zapier"
+      ]
+    },
+    {
+      "code": "ZAPIER_HOOK_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "zapier"
+      ]
+    },
+    {
+      "code": "ZAPIER_KEY_UNBOUND",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "zapier"
       ]
     },
     {

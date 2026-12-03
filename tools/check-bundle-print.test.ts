@@ -10,6 +10,7 @@ import {
   PRINT_DESIGNS_MARKER,
   printRegistryAssets,
   SCAN_FORBIDDEN,
+  toolPrintRegistry,
 } from './check-bundle.ts';
 
 const html = '<script type="module" src="/assets/index.js"></script>';
@@ -58,5 +59,17 @@ describe('check-bundle: print registry', () => {
     expect(printRegistryAssets((u) => files[u] ?? '', Object.keys(files)).errors[0]).toMatch(
       /exceeds budget 63000 B/,
     );
+  });
+
+  it('flags a tool route chunk that carries the registry', () => {
+    const files: Record<string, string> = {
+      '/assets/designer.js': 'nothing',
+      '/assets/scene.js': `{marker:"${PRINT_DESIGNS_MARKER}"}`,
+    };
+    const read = (u: string) => files[u] ?? '';
+    expect(toolPrintRegistry(read, ['/assets/designer.js'])).toEqual([]);
+    expect(toolPrintRegistry(read, Object.keys(files))).toEqual([
+      '/assets/scene.js carries the print registry',
+    ]);
   });
 });

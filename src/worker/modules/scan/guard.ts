@@ -124,7 +124,7 @@ async function establish(
           cacheEvict(cached.hash);
           return establishActor(c, options, true);
         });
-        assertScannerUsable(freshReads.scanner, ctx.clock.now());
+        await assertScannerUsable(ctx.env.DB, freshReads.scanner, ctx.clock.now());
         if (scannerAuth && freshReads !== cached.entry.reads) {
           replaceResolved(scannerAuth, freshReads);
           // The proof and the CSRF check use the row's secret as of this request, never the entry's.
