@@ -34,6 +34,7 @@ export type Action =
       baselines?: Baselines;
       faces?: RegionFaces;
       rules?: RegionRules;
+      switchTo?: Baselines;
     }
   | { type: 'undo' }
   | { type: 'redo' }
@@ -64,6 +65,7 @@ export function designerReducer(state: DesignerState, action: Action): DesignerS
         baselines: action.baselines,
         faces: action.faces,
         rules: action.rules,
+        switchTo: action.switchTo,
       });
       if (doc === state.doc) return state;
       const at = action.at ?? 0;

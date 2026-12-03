@@ -43,11 +43,11 @@ export const PRINT_DESIGNER_COPY = {
     `Edit limit reached (${n}). Turn a slot back to its default to edit another.`,
   switchTitle: 'Change the design?',
   switchConfirm: 'Change design',
-  switchKept: (n: number) => `Kept: ${n} ${n === 1 ? 'block' : 'blocks'} you added or edited.`,
-  switchRebuilt: (n: number) =>
-    `Rebuilt from the new design: ${n} unedited ${n === 1 ? 'block' : 'blocks'}.`,
-  switchRemoved: 'Blocks you removed stay removed.',
-  switchOff: 'A block the new design has no place for is kept, not drawn.',
+  switchKept: (n: number) => `${n} edited ${n === 1 ? 'block' : 'blocks'} kept.`,
+  switchRebuilt: (n: number) => `${n} rebuilt from the new design.`,
+  switchNoPlace: (n: number) =>
+    `${n} ${n === 1 ? 'has' : 'have'} no place in this design and will not print.`,
+  switchLoadFailed: 'The design did not load. Try again.',
   switchDropped: (slots: number, options: number) =>
     `Dropped: ${[
       slots > 0 ? `${slots} content ${slots === 1 ? 'edit' : 'edits'}` : '',

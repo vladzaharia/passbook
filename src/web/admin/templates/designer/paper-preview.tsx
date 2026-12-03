@@ -17,6 +17,7 @@ import type { PassJson, TemplateManifest } from '@/passkit/types.ts';
 import { TemplateChannelsResponseSchema } from '@/shared/contracts/channels.ts';
 import { channelReason } from '@/shared/copy/channels.ts';
 import { PRINT_COPY } from '@/shared/copy/print.ts';
+import type { OpContext } from '@/shared/designer-ops/apply.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import type { DraftAsset } from '@/shared/designer-ops/doc.ts';
 import { previewAssetMap } from '@/shared/designer-ops/images.ts';
@@ -127,7 +128,7 @@ export function PaperPreview({
   /** The organization's `org.timeZone`: a layout with no block starts on Letter in the US and Canada. */
   timeZone?: string | undefined;
   /** Writes the block; absent when the draft is read-only. */
-  onEdit?: ((patch: PaperPatch) => void) | undefined;
+  onEdit?: ((patch: PaperPatch, ctx?: OpContext) => void) | undefined;
   /** A sandbox pass: the TEST PREVIEW band on every page. */
   testBand?: boolean | undefined;
   /** Draws the page whole, scaled to the room and at most this tall (px), instead of by its size's width. */

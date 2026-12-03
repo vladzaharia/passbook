@@ -3,6 +3,7 @@ import { holderClassOf, resolvePaper, supportsCode128 } from '@/passkit/template
 import type { SlotEdit } from '@/passkit/template/paper-extras.ts';
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
 import type { PrintDesignDetail } from '@/shared/contracts/print-designs.ts';
+import type { OpContext } from '@/shared/designer-ops/apply.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import { useDesigner } from './context.tsx';
 import { useOrgBrand } from './org-brand.ts';
@@ -50,7 +51,10 @@ export function usePrintTop({
   const disclosures = useDisclosures(state.select, tick);
   const manifest = doc.manifest as unknown as Manifest;
   const saved = useMemo(() => resolvePaper(doc.manifest.paper), [doc.manifest.paper]);
-  const onEdit = useCallback((patch: PaperPatch) => edit({ op: 'paper', patch }, 'paper'), [edit]);
+  const onEdit = useCallback(
+    (patch: PaperPatch, ctx?: OpContext) => edit({ op: 'paper', patch }, 'paper', ctx),
+    [edit],
+  );
   const onSize = useCallback(
     (to: PaperSize) =>
       onEdit({

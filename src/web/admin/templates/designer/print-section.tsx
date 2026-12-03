@@ -3,6 +3,7 @@ import { PAPER_SIZES, type PaperSize, stockOf } from '@/passkit/template/paper-s
 import { PRINT_COPY } from '@/shared/copy/print.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { STOCK_LABEL } from '@/shared/copy/print-stock.ts';
+import type { OpContext } from '@/shared/designer-ops/apply.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import { Button, SegmentedControl } from '../../../ui/index.ts';
 import { StateView } from '../../../ui/state-view.tsx';
@@ -35,7 +36,7 @@ export function PrintSection({
   size: PaperSize;
   manifest: Dict;
   passJson: Dict | null | undefined;
-  onEdit: (patch: PaperPatch) => void;
+  onEdit: (patch: PaperPatch, ctx?: OpContext) => void;
   /** A stock change moves to that stock's first size. */
   onSize: (size: PaperSize) => void;
 }) {
@@ -52,7 +53,7 @@ export function PrintSection({
     size,
     paper,
     passJson,
-    apply: (id) => onEdit({ design: id }),
+    apply: (id, ctx) => onEdit({ design: id }, ctx),
   });
   const list = usePrintDesigns(orgId, templateId, size);
   const stock = stockOf(size);

@@ -8,7 +8,7 @@ import { holderClassOf, resolvePaper } from '@/passkit/template/paper.ts';
 import type { SlotEdit } from '@/passkit/template/paper-extras.ts';
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
 import { keepNoFit } from '@/shared/copy/issues-paper.ts';
-import { applyOpWith } from '@/shared/designer-ops/apply.ts';
+import { applyOpWith, type OpContext } from '@/shared/designer-ops/apply.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import type { DesignDoc, Selection } from '@/shared/designer-ops/doc.ts';
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
@@ -175,7 +175,17 @@ export function PrintDesignerVisual() {
       ),
     [baselines, detail],
   );
-  const onEdit = useCallback((patch: PaperPatch) => edit({ op: 'paper', patch }), [edit]);
+  const onEdit = useCallback(
+    (patch: PaperPatch, ctx?: OpContext) =>
+      setDoc((d) =>
+        applyOpWith(
+          d,
+          { op: 'paper', patch },
+          { baselines, faces: detail.regionFaces, rules: detail.regionRules, ...ctx },
+        ),
+      ),
+    [baselines, detail],
+  );
   const slots = ((paper.custom as { slots?: Record<string, SlotEdit> } | undefined)?.slots ??
     {}) as Record<string, SlotEdit>;
   const provided = {

@@ -76,7 +76,7 @@ export function PrintDesignPicker({
     <div className="flex w-full flex-col gap-2" data-testid="print-designs">
       <ul className="grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3" aria-label={COPY.design}>
         {shown.map((d) => (
-          <li key={d.id} className="min-w-0">
+          <li key={d.id} className="flex min-w-0">
             <OptionTile
               name="print-design"
               value={d.id}
@@ -89,7 +89,7 @@ export function PrintDesignPicker({
               media={<PrintThumb design={d} size={size} look={look} />}
               checked={chosen === d.id}
               onSelect={onPick}
-              className="h-full flex-col items-stretch gap-2 p-2"
+              className="h-full w-full flex-col items-stretch gap-2 p-2"
             />
           </li>
         ))}

@@ -6,17 +6,15 @@ import { holderClassOf, resolvePaper } from '../../../passkit/template/paper.ts'
 import { designSlots } from '../../../passkit/template/paper-design-slots.ts';
 import type { DesignDoc } from '../../../shared/designer-ops/doc.ts';
 import { styleOf } from '../../../shared/designer-ops/doc.ts';
-import { switchBlocks } from './ops-paper-blocks.ts';
+import { paperDesignOf } from '../../../shared/designer-ops/paper-switch.ts';
 
 type Dict = Record<string, unknown>;
 
 const dictOf = (v: unknown): Dict =>
   v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Dict) : {};
 
-const designOf = (doc: DesignDoc): unknown => dictOf(doc.manifest.paper).design;
-
 /**
- * A `paper` op that changes the print design drops what the new one does not offer: slot edits
+ * A `paper` op that changes the print design (blocks are re-seated by `switchPaperBlocks`) drops what the new one does not offer: slot edits
  * for slots it does not draw, option choices it does not have, and back blocks when it has no
  * back face. Server side: the registry stays out of the web bundle.
  */
@@ -25,8 +23,8 @@ export function pruneForDesign(
   after: DesignDoc,
   designs: readonly PrintDesign[] = PRINT_DESIGNS,
 ): DesignDoc {
-  if (designOf(before) === designOf(after)) return after;
-  return pruneRest(switchBlocks(before, after, designs), designs);
+  if (paperDesignOf(before.manifest.paper) === paperDesignOf(after.manifest.paper)) return after;
+  return pruneRest(after, designs);
 }
 
 function pruneRest(after: DesignDoc, designs: readonly PrintDesign[]): DesignDoc {

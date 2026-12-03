@@ -2,6 +2,7 @@ import { PAPER_SIZES, type PaperSize, stockOf } from '@/passkit/template/paper-s
 import { PRINT_COPY } from '@/shared/copy/print.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { STOCK_LABEL } from '@/shared/copy/print-stock.ts';
+import type { OpContext } from '@/shared/designer-ops/apply.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import { FormField, SegmentedControl, Select, useWizard, WizardDialog } from '../../../ui/index.ts';
 import { paperSizeLabel } from './paper-size-label.ts';
@@ -87,7 +88,7 @@ export function PrintCustomise({
   passJson: Dict | null | undefined;
   look: PrintLook;
   card: boolean;
-  onEdit: (patch: PaperPatch) => void;
+  onEdit: (patch: PaperPatch, ctx?: OpContext) => void;
   onSize: (size: PaperSize) => void;
 }) {
   const designId = typeof paper.design === 'string' ? paper.design : undefined;
@@ -104,7 +105,7 @@ export function PrintCustomise({
     size,
     paper,
     passJson,
-    apply: (design) => onEdit({ design }),
+    apply: (design, ctx) => onEdit({ design }, ctx),
   });
   const stock = stockOf(size);
   const body = {

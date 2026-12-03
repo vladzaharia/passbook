@@ -1,0 +1,86 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { PrintDesign } from '../../../passkit/print/schema.ts';
+import { PrintDesignSchema } from '../../../passkit/print/schema.ts';
+import { applyOpWith } from '../../../shared/designer-ops/apply.ts';
+import { withPaper } from '../../../shared/designer-ops/paper-ops-fixtures.ts';
+import type { Op } from '../../../shared/designer-ops/types.ts';
+import { getDesign } from '../print-designs/catalogue.ts';
+import { applyAll } from './ops-service.ts';
+
+const note = (id: string, text: string) => ({ id, kind: 'note', text });
+const designOf = (id: string, baseline: object[] | undefined, drawn: boolean): PrintDesign =>
+  PrintDesignSchema.parse({
+    id,
+    name: id,
+    fits: { kinds: ['admission', 'membership', 'coupon', 'badge'] },
+    formats: {
+      'card-landscape': {
+        front: { slots: [] },
+        back: {
+          slots: drawn
+            ? [
+                {
+                  id: 'r-details',
+                  type: 'region',
+                  region: 'details',
+                  boxes: [{ l: 4, t: 4, w: 40, h: 30 }],
+                  base: 8,
+                  max: 10,
+                },
+              ]
+            : [],
+          ...(baseline ? { baseline: { details: baseline } } : {}),
+        },
+      },
+    },
+  });
+
+const registry = vi.hoisted(() => [] as PrintDesign[]);
+vi.mock('../../../generated/print-designs.ts', async (original) => ({
+  ...(await original<typeof import('../../../generated/print-designs.ts')>()),
+  PRINT_DESIGNS: registry,
+}));
+registry.push(
+  designOf('par-a', [note('hello', 'Hello A'), note('bye', 'Bye A')], true),
+  designOf('par-b', [note('hello', 'Hello B'), note('extra', 'Extra B')], true),
+  designOf('par-bare', undefined, false),
+);
+
+const detail = (id: string) => getDesign(id, 'cr80', registry);
+const edit = (id: string, text: string): Op =>
+  ({ op: 'paper-block-set', id, patch: { text } }) as Op;
+const blocksOf = (doc: { manifest: { paper?: unknown } }) =>
+  (doc.manifest.paper as { blocks?: unknown }).blocks;
+
+/** The web applies the op in its reducer with the design details the API gave it; the server on save. */
+function both(setup: Op[], to: string) {
+  const start = applyAll(withPaper({ size: 'cr80', design: 'par-a' }), setup);
+  const op: Op = { op: 'paper', patch: { design: to } };
+  const server = applyAll(start, [op]);
+  const web = applyOpWith(start, op, {
+    baselines: detail('par-a').baseline,
+    faces: detail('par-a').regionFaces,
+    switchTo: detail(to).baseline,
+  });
+  return { start, server, web };
+}
+
+describe('the design switch rebuilds blocks the same on the web and the server', () => {
+  const cases: [string, Op[], string][] = [
+    ['an unedited baseline', [{ op: 'paper-block-nudge', id: 'bye', delta: -1 }], 'par-b'],
+    ['an edited block', [edit('hello', 'Mine')], 'par-b'],
+    [
+      'an added block',
+      [{ op: 'paper-block-add', region: 'details', block: note('own', 'Own') } as Op],
+      'par-b',
+    ],
+    ['a removed baseline block', [{ op: 'paper-block-remove', id: 'bye' }], 'par-b'],
+    ['a block whose region the new design lacks', [edit('hello', 'Mine')], 'par-bare'],
+  ];
+  it.each(cases)('%s', (_name, setup, to) => {
+    const { start, server, web } = both(setup, to);
+    expect(blocksOf(web)).toEqual(blocksOf(server));
+    expect(blocksOf(server)).toBeDefined();
+    if (to === 'par-b') expect(blocksOf(server)).not.toEqual(blocksOf(start));
+  });
+});

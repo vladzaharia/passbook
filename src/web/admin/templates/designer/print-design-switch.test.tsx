@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { changeDesignConfirm } from '../../../lib/confirms-print.ts';
@@ -24,12 +24,21 @@ const paper = {
 
 describe('design switch facts', () => {
   it('counts own and edited blocks as kept, untouched ones as rebuilt', () => {
-    expect(designSwitchFacts(paper, baseline)).toEqual({
+    expect(designSwitchFacts(paper, baseline, baseline)).toEqual({
       kept: 2,
       rebuilt: 1,
       removed: 1,
+      noPlace: 0,
       slotEdits: 1,
       options: 1,
+    });
+  });
+
+  it('counts kept blocks of a region the new design lacks as having no place', () => {
+    expect(designSwitchFacts(paper, baseline, {} as never)).toMatchObject({
+      kept: 0,
+      rebuilt: 0,
+      noPlace: 3,
     });
   });
 
@@ -38,6 +47,7 @@ describe('design switch facts', () => {
       kept: 0,
       rebuilt: 0,
       removed: 0,
+      noPlace: 0,
       slotEdits: 0,
       options: 0,
     });
@@ -45,27 +55,38 @@ describe('design switch facts', () => {
 });
 
 describe('design switch confirm', () => {
-  it('says what is kept, rebuilt and dropped', () => {
-    const c = changeDesignConfirm(designSwitchFacts(paper, baseline));
+  it('says what is kept and rebuilt, with the numbers of the rule', () => {
+    const c = changeDesignConfirm(designSwitchFacts(paper, baseline, baseline));
     expect(c.title).toBe('Change the design?');
     expect(c.confirmLabel).toBe('Change design');
-    expect(c.description).toMatch(/Kept: 2 blocks/);
-    expect(c.description).toMatch(/removed stay removed/);
-    expect(c.description).toMatch(/not drawn/);
+    expect(c.description).toBe(
+      '2 edited blocks kept. 1 rebuilt from the new design. Dropped: 1 content edit and 1 option.',
+    );
   });
 
-  it('leaves out what does not apply', () => {
-    const c = changeDesignConfirm({ kept: 0, rebuilt: 2, removed: 0, slotEdits: 0, options: 0 });
-    expect(c.description).not.toMatch(/Kept/);
-    expect(c.description).not.toMatch(/not drawn/);
+  it('adds the no-place line only when a block has none', () => {
+    const none = changeDesignConfirm({
+      kept: 1,
+      rebuilt: 2,
+      removed: 0,
+      noPlace: 0,
+      slotEdits: 0,
+      options: 0,
+    });
+    expect(none.description).toBe('1 edited block kept. 2 rebuilt from the new design.');
+    const some = changeDesignConfirm({ ...fact, noPlace: 1 });
+    expect(some.description).toMatch(/1 has no place in this design and will not print\.$/);
   });
 });
 
-function Host({ edited, apply }: { edited: boolean; apply: (id: string) => void }) {
+const fact = { kept: 3, rebuilt: 2, removed: 0, noPlace: 0, slotEdits: 0, options: 0 };
+
+function Host({ edited, apply }: { edited: boolean; apply: (id: string, ctx: object) => void }) {
   const change = useDesignSwitch({
     paper: edited ? paper : {},
     baseline,
     current: 'one',
+    load: async () => baseline,
     apply,
   });
   return (
@@ -86,7 +107,7 @@ describe('useDesignSwitch', () => {
     const apply = vi.fn();
     render(<Host edited={false} apply={apply} />);
     await userEvent.setup().click(screen.getByText('pick'));
-    expect(apply).toHaveBeenCalledWith('two');
+    await waitFor(() => expect(apply).toHaveBeenCalledWith('two', expect.anything()));
     expect(screen.queryByRole('alertdialog')).toBeNull();
   });
 
@@ -98,7 +119,10 @@ describe('useDesignSwitch', () => {
     expect(apply).not.toHaveBeenCalled();
     expect(await screen.findByRole('alertdialog')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Change design' }));
-    expect(apply).toHaveBeenCalledWith('two');
+    expect(apply).toHaveBeenCalledWith(
+      'two',
+      expect.objectContaining({ baselines: baseline, switchTo: baseline }),
+    );
   });
 
   it('does nothing when the current design is picked again', async () => {

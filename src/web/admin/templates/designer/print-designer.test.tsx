@@ -63,6 +63,18 @@ describe('print design picker', () => {
     expect(onPick).toHaveBeenCalledWith(ALTERNATE.id);
   });
 
+  it('stretches every tile to the row, with or without the Signature chip', async () => {
+    renderTags(picker(), {
+      '/api/v1/orgs/o1/print-designs': () =>
+        json({ designs: [summary(SIGNATURE, true), summary(ALTERNATE, false)], total: 2 }),
+    });
+    for (const radio of await screen.findAllByRole('radio')) {
+      const tile = radio.closest('label') as HTMLElement;
+      expect(tile).toHaveClass('h-full', 'w-full');
+      expect(tile.parentElement).toHaveClass('flex');
+    }
+  });
+
   it('shows an empty state when the catalogue has none', async () => {
     renderTags(picker(), {
       '/api/v1/orgs/o1/print-designs': () => json({ designs: [], total: 0 }),
