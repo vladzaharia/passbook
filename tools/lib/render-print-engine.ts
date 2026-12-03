@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { PRINT_DESIGNS, PRINT_MOTIFS } from '../../src/generated/print-designs.ts';
 import { WORST_ORG_SITE, worstContent } from '../../src/passkit/print/blocks/worst-case.ts';
 import { DOT_MM } from '../../src/passkit/print/check-types.ts';
-import { facesOf } from '../../src/passkit/print/frames.ts';
+import { facesOf, frameFor, pageRect, placeSlots } from '../../src/passkit/print/frames.ts';
 import { layoutScene } from '../../src/passkit/print/layout.ts';
 import type { LayoutContent } from '../../src/passkit/print/layout-types.ts';
 import { printContext, resolveId } from '../../src/passkit/print/registry.ts';
@@ -46,6 +46,19 @@ const sampleUnit = (): number => {
   if (!d) throw new Error('The sample code could not be drawn.');
   return d.symbol / d.modules;
 };
+
+/** The ground the design declares for the door code on one face (plate when it says nothing). */
+export function declaredGround(
+  design: PrintDesign,
+  size: string,
+  face: PageFace,
+): 'plate' | 'well' | 'none' {
+  const frame = frameFor(design, size as never, face);
+  if (!frame) return 'plate';
+  const { placed } = placeSlots(frame, pageRect(size as never), printContext().parts);
+  for (const p of placed) if (p.slot.type === 'code') return p.slot.ground ?? 'plate';
+  return 'plate';
+}
 
 /** The sample with a title that does not contain the org name, and no logo (the tool draws none). */
 export function plainContent(stock: 'card' | 'paper' = 'card'): LayoutContent {
@@ -170,6 +183,7 @@ export function measure(scene: Scene<Drawn>, page: number, name: string): PageRe
     hasCode: code !== undefined,
     dots,
     quiet,
+    ground: code?.type === 'code' ? (code.clear ? 'well' : 'plate') : null,
     dropped: events.filter((e) => e.event === 'dropped').length,
     moved: events.filter((e) => e.event === 'moved').length,
     clipped,
