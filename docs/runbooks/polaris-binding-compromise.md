@@ -45,6 +45,8 @@ api -X POST -H "content-type: application/json" --data '{"reason":"binding key c
 npx wrangler d1 execute polaris-binding --config workers/polaris-binding/wrangler.jsonc --remote --command "INSERT INTO idp_freezes (at, reason, actor) VALUES ($(date +%s)000, 'binding key compromise', 'owner')"
 ```
 
+While frozen, admin session endings wait for the thaw; end one by hand with the End sessions step.
+
 Lift it later with [[Polaris Binding Thaw]].
 
 ## 3. Find the last good call
