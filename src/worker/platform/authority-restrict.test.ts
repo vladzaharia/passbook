@@ -592,6 +592,8 @@ describe('the corpus: every table with a template column is covered', () => {
     connection_runs: 'reached through a connection, which has no template',
     tag_enrollments: 'an NFC enrolment has no template',
     retention_holds: 'a hold is org-level',
+    pass_rolling: 'sealed seeds are platform-written; a template-limited key never reaches them',
+    pass_rolling_marks: 'checked through its seed row (an org-less child)',
   };
 
   async function columnsOf(table: string): Promise<string[]> {
