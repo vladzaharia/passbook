@@ -19794,6 +19794,13 @@ type ScanSessionLevels struct {
 	Access  string `json:"access"`
 }
 
+type ScanSessionOrKiosk = any
+
+type ScanSessionOrKiosk2 struct {
+	Staff     map[string]any `json:"staff"`
+	ExpiresAt *int64         `json:"expiresAt"`
+}
+
 type ScanSessionStaffListItem struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
@@ -20654,6 +20661,13 @@ type ScanSummaryOverridesLatestItem struct {
 type ScanTemplateRef = map[string]any
 
 type ScanWorkspace = map[string]any
+
+type ScanWorkspaceOrKiosk = any
+
+type ScanWorkspaceOrKiosk2 struct {
+	Staff     map[string]any `json:"staff"`
+	ExpiresAt *int64         `json:"expiresAt"`
+}
 
 type ScanZonesArchiveResponse struct {
 	Occupancy         string                                  `json:"occupancy"`

@@ -3669,6 +3669,7 @@
     "resource": "connections",
     "method": "createZapierKey"
   },
+<<<<<<< HEAD
   "zapier.deleteZapierHooksById": {
     "resource": "zapier.hooks",
     "method": "delete"
@@ -3694,6 +3695,43 @@
   "scan.postScanKioskHeartbeat": {
     "resource": "terminal.kiosk",
     "method": "submitHeartbeat",
+||||||| merged common ancestors
+>>>>>>>>> Temporary merge branch 2
+=======
+  "scan.getScanKioskConfig": {
+    "resource": "terminal.kiosk",
+    "method": "retrieveConfig",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskHeartbeat": {
+    "resource": "terminal.kiosk",
+    "method": "submitHeartbeat",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffAdmit": {
+    "resource": "terminal.kiosk",
+    "method": "approveEntry",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffPause": {
+    "resource": "terminal.kiosk",
+    "method": "pauseDevice",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffResume": {
+    "resource": "terminal.kiosk",
+    "method": "resumeDevice",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffExit": {
+    "resource": "terminal.kiosk",
+    "method": "unpairDevice",
+>>>>>>> origin/wp/K2d
     "sdk": false,
     "reason": "Kiosk device protocol; needs a paired kiosk session."
   },

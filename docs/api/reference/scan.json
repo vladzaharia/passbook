@@ -6166,5 +6166,54 @@
         "expiresAt": 1798790399999
       }
     }
+  },
+  "scan.postScanKioskStaffAdmit": {
+    "request": {
+      "lastRefusal": true
+    },
+    "response": {
+      "screen": "choose",
+      "greet": "Hi Ada",
+      "hostName": "Sam Rivera",
+      "maskedEmail": "s•••@e•••.com",
+      "card": {
+        "band": "in"
+      },
+      "reward": {
+        "ready": true
+      },
+      "rows": [
+        {
+          "handle": "northwind",
+          "firstName": "Sam",
+          "serialTail": "42"
+        }
+      ],
+      "room": 35,
+      "hostNotified": false,
+      "handoff": {
+        "id": "0193a1b2-7c00-7000-8000-247fee6ca90c",
+        "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+        "expiresAt": 1798790399999
+      }
+    }
+  },
+  "scan.postScanKioskStaffPause": {
+    "response": {
+      "paused": false
+    }
+  },
+  "scan.postScanKioskStaffResume": {
+    "response": {
+      "paused": false
+    }
+  },
+  "scan.postScanKioskStaffExit": {
+    "request": {
+      "pin": "170612"
+    },
+    "response": {
+      "unpaired": true
+    }
   }
 }

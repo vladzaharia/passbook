@@ -16860,6 +16860,14 @@ export type ScanSession = {
   counts: ScanCounts;
 };
 
+export type ScanSessionOrKiosk = ScanSession | {
+  staff: {
+    name: string;
+    role: "door" | "desk" | "manager";
+  } | null;
+  expiresAt: number | null;
+};
+
 export type ScanSetupAnswer = {
   replayed: boolean;
   mode: "live" | "test";
@@ -17673,6 +17681,14 @@ export type ScanWorkspace = {
     signIn: "paired" | "admin";
     adminName: string | null;
   };
+} | null;
+
+export type ScanWorkspaceOrKiosk = ScanWorkspace | {
+  staff: {
+    name: string;
+    role: "door" | "desk" | "manager";
+  } | null;
+  expiresAt: number | null;
 } | null;
 
 export type ScanZonesArchiveResponse = {
