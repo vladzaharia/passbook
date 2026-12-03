@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { assertNoLeakedGrants, makeOrg } from '../../../../test/helpers/index.ts';
+import { assertNoLeakedGrants, makeOrg, makeUser } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
@@ -173,5 +173,31 @@ describe('kiosk issuance kind', () => {
     );
     expect(ev?.actor_type).toBe('system');
     expect(JSON.parse(ev?.data ?? '{}').source).toBeNull();
+  });
+});
+
+describe('kiosk issuance and accounts', () => {
+  it('never attaches to an account that owns the typed email, nor shows its holder', async () => {
+    const k = await pairKiosk(kit, templateId);
+    const user = await makeUser(kit.fx);
+    await run(kit.env.DB, 'UPDATE users SET name = ? WHERE id = ?', ['Quentin Ownerton', user.id]);
+    const created = await createPassIdempotent(
+      kit.ctx,
+      await params(k, { holderEmail: user.primaryEmail }),
+      kit.fx.ids.token(12),
+    );
+    const row = await first<{ owner_user_id: string | null }>(
+      kit.env.DB,
+      'SELECT owner_user_id FROM passes WHERE id = ?',
+      [(created as { id: string }).id],
+    );
+    expect(row?.owner_user_id).toBeNull();
+    expect(JSON.stringify(created)).not.toContain('Quentin');
+    const attached = await first<{ n: number }>(
+      kit.env.DB,
+      "SELECT COUNT(*) AS n FROM audit_log WHERE action = 'holder.attach' AND target_id = ?",
+      [(created as { id: string }).id],
+    );
+    expect(attached?.n).toBe(0);
   });
 });
