@@ -13,3 +13,27 @@ export function resetRegionConfirm(region: string, discarded: readonly string[])
     typed: false,
   };
 }
+
+/** What a design change keeps, rebuilds and drops (03 3.7); the server applies the same rule on save. */
+export function changeDesignConfirm(facts: {
+  kept: number;
+  rebuilt: number;
+  removed: number;
+  slotEdits: number;
+  options: number;
+}): ConfirmCopy {
+  const C = PRINT_DESIGNER_COPY;
+  const lines = [
+    facts.kept > 0 ? C.switchKept(facts.kept) : '',
+    facts.rebuilt > 0 ? C.switchRebuilt(facts.rebuilt) : '',
+    facts.removed > 0 ? C.switchRemoved : '',
+    facts.slotEdits + facts.options > 0 ? C.switchDropped(facts.slotEdits, facts.options) : '',
+    facts.kept > 0 ? C.switchOff : '',
+  ].filter(Boolean);
+  return {
+    title: C.switchTitle,
+    confirmLabel: C.switchConfirm,
+    description: lines.join(' '),
+    typed: false,
+  };
+}

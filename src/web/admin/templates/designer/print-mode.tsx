@@ -16,6 +16,7 @@ import { useOrgBrand } from './org-brand.ts';
 import { usePrintDesign } from './print-design-api.ts';
 import { blockIssues, PrintIssues } from './print-issues.tsx';
 import { printLook } from './print-look.ts';
+import { usePrintTop } from './print-mode-top.tsx';
 import { type FitNote, fitNotes, PrintOutline } from './print-outline.tsx';
 import { type FaceName, nameOf } from './print-outline-model.ts';
 import { useRemovalUndo } from './print-removal.ts';
@@ -154,6 +155,18 @@ export function PrintMode({
     ],
     [doc.manifest, doc.passJson, fit],
   );
+  const parts = usePrintTop({
+    orgId,
+    templateId,
+    detail: detail.data,
+    designId,
+    size,
+    paper,
+    look,
+    card,
+    tick,
+    bump: () => setTick((t) => t + 1),
+  });
   const solo = faces ? Object.values(faces).every((f) => f === 'solo') : false;
   const pageFace = card && face === 'back' ? 1 : 0;
   if (designId && detail.isError)
@@ -183,6 +196,8 @@ export function PrintMode({
             selected={selected}
             onSelect={pick}
             revealTick={tick}
+            top={parts.top}
+            fixed={parts.fixed}
           />
         )
       }
@@ -211,7 +226,9 @@ export function PrintMode({
               pick(id);
               setTick((t) => t + 1);
             }}
+            onTarget={parts.reveal}
           />
+          {parts.wizard}
           {issues}
         </div>
       }

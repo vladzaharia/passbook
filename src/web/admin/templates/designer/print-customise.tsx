@@ -1,28 +1,26 @@
-import type { PaperDesign, PaperKind } from '@/passkit/template/paper.ts';
-import type { SlotEdit } from '@/passkit/template/paper-extras.ts';
-import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
+import { PAPER_SIZES, type PaperSize, stockOf } from '@/passkit/template/paper-sizes.ts';
+import { PRINT_COPY } from '@/shared/copy/print.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
+import { STOCK_LABEL } from '@/shared/copy/print-stock.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
-import { useWizard, WizardDialog } from '../../../ui/index.ts';
-import { useDesignerMaybe } from './context.tsx';
-import { PrintColours } from './print-colours.tsx';
+import { FormField, SegmentedControl, Select, useWizard, WizardDialog } from '../../../ui/index.ts';
+import { paperSizeLabel } from './paper-size-label.ts';
 import { usePrintDesign } from './print-design-api.ts';
+import { usePaperDesignSwitch } from './print-design-switch.tsx';
 import { PrintDesignPicker } from './print-designs.tsx';
 import type { PrintLook } from './print-look.ts';
-import { PrintBasics, PrintTexts } from './print-more.tsx';
-import { PrintOptions } from './print-options.tsx';
 import { PrintReview, type PrintStep } from './print-review.tsx';
 import { PrintScene } from './print-scene.tsx';
-import { PrintSlots } from './print-slots.tsx';
-import { PrintArtSection } from './section-print-art.tsx';
 
 type Dict = Record<string, unknown>;
 
-const STEPS = (['design', 'options', 'slots', 'colours', 'review'] as const).map((id) => ({
+const STEPS = (['design', 'size', 'review'] as const).map((id) => ({
   id,
   title: COPY.step[id],
   heading: COPY.heading[id],
 }));
+
+const SIZES = PAPER_SIZES.map((size) => ({ value: size, label: paperSizeLabel(size), size }));
 
 /** The faces the preview shows: the front, and the back where the card has one. */
 function Preview({
@@ -57,7 +55,7 @@ function Preview({
   );
 }
 
-/** The customiser as the shared wizard: design, options, content, colours and art, back, review. */
+/** Choose design as the shared wizard: the design, the size and faces, review. */
 export function PrintCustomise({
   open,
   onOpenChange,
@@ -65,15 +63,12 @@ export function PrintCustomise({
   templateId,
   size,
   paper,
-  saved,
   manifest,
   passJson,
   look,
-  kind,
   card,
-  hasBrand,
   onEdit,
-  onSlot,
+  onSize,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -81,15 +76,12 @@ export function PrintCustomise({
   templateId: string | undefined;
   size: PaperSize;
   paper: Dict;
-  saved: PaperDesign;
   manifest: Dict;
   passJson: Dict | null | undefined;
   look: PrintLook;
-  kind: PaperKind;
   card: boolean;
-  hasBrand: boolean;
   onEdit: (patch: PaperPatch) => void;
-  onSlot: (slot: string, edit: SlotEdit | null) => void;
+  onSize: (size: PaperSize) => void;
 }) {
   const designId = typeof paper.design === 'string' ? paper.design : undefined;
   const detail = usePrintDesign(orgId, designId, size).data;
@@ -101,11 +93,14 @@ export function PrintCustomise({
     open,
     onFinish: () => onOpenChange(false),
   });
-  const allEdits = ((paper.custom as Dict | undefined)?.slots ?? {}) as Record<string, SlotEdit>;
-  // Edits for slots this design does not draw are left out: they do not count and do not show.
-  const offered = new Set((detail?.slots ?? []).map((x) => x.id));
-  const slots = Object.fromEntries(Object.entries(allEdits).filter(([id]) => offered.has(id)));
-  const inDialog = Boolean(useDesignerMaybe());
+  const change = usePaperDesignSwitch({
+    orgId,
+    size,
+    paper,
+    passJson,
+    apply: (design) => onEdit({ design }),
+  });
+  const stock = stockOf(size);
   const body = {
     design: (
       <PrintDesignPicker
@@ -114,30 +109,43 @@ export function PrintCustomise({
         size={size}
         current={designId}
         look={look}
-        onPick={(design) => onEdit({ design })}
+        onPick={change.pick}
       />
     ),
-    options: (
+    size: (
       <div className="flex flex-col gap-4">
-        <PrintOptions paper={paper} detail={detail} kind={kind} card={card} onEdit={onEdit} />
-        <PrintBasics saved={saved} kind={kind} onEdit={onEdit} />
-      </div>
-    ),
-    slots: (
-      <div className="flex flex-col gap-4">
-        <PrintTexts saved={saved} onEdit={onEdit} />
-        <PrintSlots slots={detail?.slots ?? []} edits={slots} onEdit={onSlot} />
-      </div>
-    ),
-    colours: (
-      <div className="flex flex-col gap-4">
-        <PrintColours
-          palette={paper.palette}
-          look={look}
-          hasBrand={hasBrand}
-          onPick={(p) => onEdit({ palette: p })}
+        <SegmentedControl
+          label={COPY.stock}
+          value={stock}
+          options={(['paper', 'card'] as const).map((s) => ({ value: s, label: STOCK_LABEL[s] }))}
+          onValueChange={(s) => {
+            const first = PAPER_SIZES.find((z) => stockOf(z) === s);
+            if (first && s !== stock) onSize(first);
+          }}
         />
-        {inDialog ? <PrintArtSection /> : null}
+        <FormField label={PRINT_COPY.sizeLabel}>
+          {(c) => (
+            <Select
+              {...c}
+              tall
+              className="w-full sm:w-72"
+              options={SIZES.filter((o) => stockOf(o.size) === stock)}
+              value={size}
+              onValueChange={(v) => onSize(v as PaperSize)}
+            />
+          )}
+        </FormField>
+        {card ? (
+          <SegmentedControl
+            label={COPY.faces}
+            value={paper.faces === 'front' ? 'front' : 'both'}
+            options={[
+              { value: 'both', label: COPY.facesBoth },
+              { value: 'front', label: COPY.facesFront },
+            ]}
+            onValueChange={(faces) => onEdit({ faces })}
+          />
+        ) : null}
       </div>
     ),
     review: (
@@ -155,17 +163,20 @@ export function PrintCustomise({
     ),
   } as const;
   return (
-    <WizardDialog
-      open={open}
-      onOpenChange={onOpenChange}
-      title={COPY.customise}
-      wizard={wizard}
-      finishLabel={COPY.done}
-    >
-      <div className="flex flex-col gap-4 @[34rem]:flex-row @[34rem]:gap-6 @[43.5rem]:h-[36rem] @[43.5rem]:overflow-y-auto">
-        {designId ? <Preview designId={designId} size={size} look={look} card={card} /> : null}
-        <div className="min-w-0 flex-1">{body[wizard.id]}</div>
-      </div>
-    </WizardDialog>
+    <>
+      <WizardDialog
+        open={open}
+        onOpenChange={onOpenChange}
+        title={COPY.customise}
+        wizard={wizard}
+        finishLabel={COPY.done}
+      >
+        <div className="flex flex-col gap-4 @[34rem]:flex-row @[34rem]:gap-6 @[43.5rem]:h-[36rem] @[43.5rem]:overflow-y-auto">
+          {designId ? <Preview designId={designId} size={size} look={look} card={card} /> : null}
+          <div className="min-w-0 flex-1">{body[wizard.id]}</div>
+        </div>
+      </WizardDialog>
+      {change.dialog}
+    </>
   );
 }

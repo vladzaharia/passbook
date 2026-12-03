@@ -17,7 +17,7 @@ export function PrintThumb({
   size,
   look,
 }: {
-  design: PrintDesignSummary;
+  design: Pick<PrintDesignSummary, 'id' | 'name'>;
   size: PaperSize;
   look: PrintLook;
 }) {

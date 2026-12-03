@@ -272,10 +272,8 @@ export function PaperPreview({
               orgId={orgId}
               templateId={templateId}
               size={picked}
-              saved={saved}
               manifest={manifest}
               passJson={passJson}
-              kind={saved.kind ?? holderClassOf(manifest)}
               onEdit={onEdit}
               onSize={(size) => {
                 setPicked(size);

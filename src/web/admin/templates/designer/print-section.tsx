@@ -1,6 +1,4 @@
 import { useMemo, useState } from 'react';
-import type { PaperDesign, PaperKind } from '@/passkit/template/paper.ts';
-import type { SlotEdit } from '@/passkit/template/paper-extras.ts';
 import { PAPER_SIZES, type PaperSize, stockOf } from '@/passkit/template/paper-sizes.ts';
 import { PRINT_COPY } from '@/shared/copy/print.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
@@ -8,10 +6,10 @@ import { STOCK_LABEL } from '@/shared/copy/print-stock.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import { Button, SegmentedControl } from '../../../ui/index.ts';
 import { StateView } from '../../../ui/state-view.tsx';
-import { useDesignerMaybe } from './context.tsx';
 import { useOrgBrand } from './org-brand.ts';
 import { PrintCustomise } from './print-customise.tsx';
 import { usePrintDesigns } from './print-design-api.ts';
+import { usePaperDesignSwitch } from './print-design-switch.tsx';
 import { PrintDesignPicker } from './print-designs.tsx';
 import { PrintIssues } from './print-issues.tsx';
 import { printLook } from './print-look.ts';
@@ -27,27 +25,21 @@ export function PrintSection({
   orgId,
   templateId,
   size,
-  saved,
   manifest,
   passJson,
-  kind,
   onEdit,
   onSize,
 }: {
   orgId: string | undefined;
   templateId: string | undefined;
   size: PaperSize;
-  /** The resolved `paper` block. */
-  saved: PaperDesign;
   manifest: Dict;
   passJson: Dict | null | undefined;
-  kind: PaperKind;
   onEdit: (patch: PaperPatch) => void;
   /** A stock change moves to that stock's first size. */
   onSize: (size: PaperSize) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const designer = useDesignerMaybe();
   const brand = useOrgBrand(orgId);
   const paper = useMemo(() => (manifest.paper ?? {}) as Dict, [manifest.paper]);
   const lookups = useMemo(() => (manifest.lookups ?? {}) as Dict, [manifest.lookups]);
@@ -55,6 +47,13 @@ export function PrintSection({
     () => printLook(paper, passJson, brand.colors, lookups),
     [paper, passJson, brand.colors, lookups],
   );
+  const change = usePaperDesignSwitch({
+    orgId,
+    size,
+    paper,
+    passJson,
+    apply: (id) => onEdit({ design: id }),
+  });
   const list = usePrintDesigns(orgId, templateId, size);
   const stock = stockOf(size);
   const design = typeof paper.design === 'string' ? paper.design : undefined;
@@ -77,7 +76,7 @@ export function PrintSection({
         size={size}
         current={design}
         look={look}
-        onPick={(id) => onEdit({ design: id })}
+        onPick={change.pick}
       />
       <PrintIssues manifest={manifest} passJson={passJson} />
       <div className="flex flex-wrap items-center gap-2">
@@ -97,19 +96,15 @@ export function PrintSection({
           templateId={templateId}
           size={size}
           paper={paper}
-          saved={saved}
           manifest={manifest}
           passJson={passJson}
           look={look}
-          kind={kind}
           card={stock === 'card'}
-          hasBrand={Boolean(brand.colors)}
           onEdit={onEdit}
-          onSlot={(slot, edit: SlotEdit | null) =>
-            designer?.edit({ op: 'paper-slot', slot, edit }, 'paper')
-          }
+          onSize={onSize}
         />
       ) : null}
+      {change.dialog}
     </div>
   );
 }

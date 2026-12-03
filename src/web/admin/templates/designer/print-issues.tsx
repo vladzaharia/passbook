@@ -12,7 +12,7 @@ const issuesOf = (
     ...(passJson ? { passJson: passJson as unknown as PassJson } : {}),
   });
 
-type Found = ReturnType<typeof issuesOf>[number];
+export type Found = ReturnType<typeof issuesOf>[number];
 
 /** The block a fit, keep or cannot-print issue names, in `params.name`. */
 export const blockOf = (i: Found): string | undefined =>
@@ -32,6 +32,7 @@ export function PrintIssues({
   passJson,
   labelOf,
   onPick,
+  onTarget,
 }: {
   manifest: Record<string, unknown>;
   passJson: Record<string, unknown> | null | undefined;
@@ -39,6 +40,8 @@ export function PrintIssues({
   labelOf?: (id: string) => string | undefined;
   /** A block issue was picked: show the block. */
   onPick?: (id: string) => void;
+  /** An issue about the design, a fixed slot or a setting was picked: show its row. */
+  onTarget?: (issue: Found) => void;
 }) {
   const issues = issuesOf(manifest, passJson);
   if (issues.length === 0) return null;
@@ -61,7 +64,7 @@ export function PrintIssues({
             title={<span className="text-fg-strong">{words}</span>}
             sub={null}
             fix={null}
-            onClick={id && onPick ? () => onPick(id) : undefined}
+            onClick={id && onPick ? () => onPick(id) : onTarget ? () => onTarget(i) : undefined}
           />
         );
       })}
