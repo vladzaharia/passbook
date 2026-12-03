@@ -9,8 +9,8 @@ import type { Block, BlockLists } from '../blocks/schema.ts';
 import { findings, keepIds, longText, worstCase, worstContent } from '../blocks/worst-case.ts';
 import { facesOf } from '../frames.ts';
 import { layoutScene } from '../layout.ts';
-import { PT } from '../layout-types.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
+import { PT } from '../layout-types.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { PrintDesign } from '../schema.ts';
 
