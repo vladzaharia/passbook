@@ -74,7 +74,7 @@ Owner only; agents never deploy. Do in order. `npm run deploy:check` lists what 
 
 ## Apple provisioner
 
-`workers/apple-provisioner` is a separate Worker that holds the App Store Connect key. The main Worker reaches it only through the `APPLE` service binding; it has no route and no `workers.dev` host. Its D1 holds the allowlist (`asc_pass_types`) and the append-only call ledger (`asc_calls`). Limits: 30 calls a minute and 200 a day per method, one revoke an hour, 3 revokes a day across pass types, at most 2 certificate orders per pass type in 30 days and 1 revoke per pass type in 7 days, all fail closed (`ASC_BUDGET`; its retry hint of 60 s is wrong for the daily and weekly caps). Two revokes in 7 days, expired certificates included, freeze revoking: every later revoke is refused with `ASC_FROZEN` (the main Worker reports that the owner must thaw the provisioner) until the owner thaws it ([Apple Provisioner Setup](runbooks/apple-provisioner-setup.md#thaw-revoking)). It logs `provisioner.cert_ordered`, `provisioner.cert_revoked`, `provisioner.revoke_frozen` and, past half the daily budget, `provisioner.budget_high` (error); alert on the last three.
+`workers/apple-provisioner` is a separate Worker that holds the App Store Connect key. The main Worker reaches it only through the `APPLE` service binding; it has no route and no `workers.dev` host. Its D1 holds the allowlist (`asc_pass_types`) and the append-only call ledger (`asc_calls`). Limits: 30 calls a minute and 200 a day per method, one revoke an hour, 3 revokes a day across pass types, at most 2 certificate orders per pass type in 30 days and 1 revoke per pass type in 7 days, all fail closed (`ASC_BUDGET`; its retry hint of 60 s is wrong for the daily and weekly caps). Two revokes in 7 days, expired certificates included, freeze revoking: every later revoke is refused with `ASC_FROZEN` (the main Worker reports that the owner must thaw the provisioner) until the owner thaws it ([Apple Provisioner Setup](runbooks/apple-provisioner-setup.md#thaw-revoking)). It logs `provisioner.cert_ordered`, `provisioner.cert_revoked`, `provisioner.revoke_frozen` and, past half the daily budget, `provisioner.budget_high` (error). `provisioner.cert_revoked` and `provisioner.budget_high` are mailed: see [Alerts](#alerts).
 
 Setup (owner, once): [Apple Provisioner Setup](runbooks/apple-provisioner-setup.md). CI deploys the provisioner before the main Worker (Cloudflare fails a main Worker deploy if the `APPLE` service binding names a Worker that does not exist yet). Until then `ascClient` reports `ASC_UNAVAILABLE`.
 
@@ -111,7 +111,7 @@ On Polaris ID v2.19.3 an API key carries no scopes: it is a full admin key of th
 - **Client and SCIM writes.** Only for client `C`: `PUT` of the client (restrict, logo) and its allowed groups (union only, never removes), `POST`/`PUT`/sync of that client's SCIM service provider. Never client create or delete, secrets, any other client, SCIM delete, configuration or key writes. Budgets a minute and a day: `client_write` 3 and 9, `scim_write` 1 and 4, `scim_sync` 1 and 10, `setup_read` 6 and 200.
 - **`setupStatus`.** Reads the client, its provider and unplaced group names; reports which of up to two caller hashes equals the SHA-256 of the live SCIM token, never the token.
 
-Alert on these error codes in Workers Logs: `binding.unsafe_config`, `binding.drift`, `binding.idp_auth`, `binding.budget_high`, `binding.breaker`, `binding.proof_ambiguous`.
+The binding's error codes are mailed: see [Alerts](#alerts).
 
 Runbooks (owner): [Polaris Binding Turn On](runbooks/polaris-binding-turn-on.md) (setup in dry run), [Polaris Binding Go Live](runbooks/polaris-binding-go-live.md) (after a week of dry run), [Polaris Binding Key Rotation](runbooks/polaris-binding-key-rotation.md) (before the key expires; `health().keyExpiresAt` is the nearest expiry among the user's keys), [Polaris Binding Thaw](runbooks/polaris-binding-thaw.md) and [Polaris Binding Compromise](runbooks/polaris-binding-compromise.md). The SCIM receiver is set up with [SCIM Receiver Setup](runbooks/scim-receiver-setup.md).
 
@@ -132,6 +132,39 @@ Setup: Platform › Polaris ID, Set up creates the service provider and keeps th
 Limits: a right token gets 600 requests a minute and is never refused for other callers' misses; a wrong token is charged to the `RL_PUBLIC` limiter by network prefix (429 past its limit); user bodies 16 KB, group bodies 256 KB; group pages 100.
 
 Breaker: more than 20 session endings in ten minutes latches it for 24 hours: nothing more ends, rows go `revoke_pending`, and `IDP_SCIM_BREAKER` is logged once. After you have checked the feed, clear it with the `idp.breaker_clear` operation (`POST /api/v1/platform/idp/scim-breaker/clear`, a platform admin signed in with Polaris ID), as in [SCIM Breaker Clear](runbooks/scim-breaker-clear.md); the next minute's sweep ends up to about 20 of what is owed, then it latches again. A row whose confirming lookup keeps failing waits 10 minutes, then 20, doubling to about 5 hours, and does not hold other rows back.
+
+## Alerts
+
+The `alerts` Worker (`workers/alerts`) is a tail consumer of the main Worker, `polaris-binding` and `apple-provisioner` (`tail_consumers` in each `wrangler.jsonc`). It matches log lines against `src/shared/alert-codes.ts` and mails the platform admins, plus `ALERT_TO` and `ALERT_WEBHOOK_URL` when set. It has no route, no traces and no invocation logs, and never reads the tail event's request.
+
+- **Add a code**: add it to `ALERT_CODES` and log it at warn or error with a literal `code` (`alert('error', '<code>')` in an auxiliary Worker), then add a row below. `node tools/check-log-codes.ts` fails when the list, the code and this table disagree, or when a `fields` entry could carry a secret.
+- **Deploy**: `alerts` deploys before every Worker that names it (`deployOrder` in `tools/lib/aux-workers.ts`). The first main deploy with `tail_consumers` uses `--first`. After the main deploy the `Alerts tail check` step reads each live script's settings (`node tools/deploy-workers.ts tails wallet polaris-binding apple-provisioner`) and fails when one lacks `alerts`.
+- **Config guard**: `node tools/deploy-workers.ts check` fails when a Worker or the main config lacks the `alerts` tail consumer, or `alerts` itself has traces, invocation logs or a tail of its own.
+
+| Code | Worker | Meaning |
+| --- | --- | --- |
+| `BREAKGLASS_USED` | wallet | A break-glass admin signed in. |
+| `BREAKGLASS_FAILED` | wallet | A break-glass sign-in failed. |
+| `AUTH_DENIED_CAP` | wallet | The denied-request cap was hit. |
+| `DENIED_AUDIT` | wallet | Five or more denied-action audit failures in the window. |
+| `IDP_SCIM_BREAKER` | wallet | The SCIM breaker latched. |
+| `CRON_HOOK_FAILED` | wallet | A cron hook threw. |
+| `KEK_REWRAP_FAILED` | wallet | A key-encryption-key rewrap failed. |
+| `KEK_REWRAP_STATE_LOST` | wallet | The rewrap state was lost. |
+| `IDENTITY_ROTATION_FAILED` | wallet | A managed identity rotation failed. |
+| `ALERT_TEST` | wallet | `POST /api/v1/platform/alerts/test` (platform admin, recent sign-in) sends a test alert. |
+| `binding.unsafe_config` | polaris-binding | The binding refused an unsafe config. |
+| `binding.drift` | polaris-binding | Polaris ID state drifted from the ledger. |
+| `binding.drift_storm` | polaris-binding | Many drifts in a short time. |
+| `binding.idp_auth` | polaris-binding | Polaris ID rejected the API key. |
+| `binding.budget_high` | polaris-binding | A call budget is past half. |
+| `binding.breaker` | polaris-binding | A method's breaker opened. |
+| `binding.proof_ambiguous` | polaris-binding | A write could not be proven either way. |
+| `binding.ledger_write_failed` | polaris-binding | The call ledger could not be written. |
+| `provisioner.cert_revoked` | apple-provisioner | A pass certificate was revoked. |
+| `provisioner.budget_high` | apple-provisioner | An App Store Connect budget is past half. |
+| `provisioner.ledger_write_failed` | apple-provisioner | The call ledger could not be written. |
+| `TAIL_EXCEPTION` | any | A Worker threw, ran out of CPU or was cancelled ten times in the window. |
 
 ## Platform default identity
 

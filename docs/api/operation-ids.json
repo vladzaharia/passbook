@@ -702,6 +702,7 @@
   "status.getStatus",
   "status.getStatusIncidents",
   "status.getStatusWorkflows",
+  "status.postPlatformAlertsTest",
   "status.postStatusIncidents",
   "status.postStatusIncidentsByIdResolve",
   "templates.deleteTemplatesById",

@@ -14,18 +14,37 @@ export interface AuxConfig {
   route?: unknown;
   routes?: unknown;
   services?: { binding: string; service: string }[];
-  observability?: { traces?: { enabled?: boolean } };
+  observability?: { traces?: { enabled?: boolean }; logs?: { invocation_logs?: boolean } };
+  tail_consumers?: { service: string }[];
+  send_email?: { name: string }[];
 }
+
+/** The Worker that receives every other Worker's logs and mails the alert codes. */
+export const TAIL_WORKER = 'alerts';
 
 /** What the main Worker's wrangler.jsonc fixes for every auxiliary Worker. */
 export interface MainFacts {
   accountId?: string;
   /** The Polaris ID origin: the main Worker's OIDC_ISSUER. */
   idpOrigin?: string;
+  /** Services the main Worker lists in `tail_consumers`. */
+  tailConsumers?: string[];
 }
 
 /** Rules for one named Worker, on top of the ones every auxiliary Worker gets. */
 const WORKER_RULES: Record<string, (config: AuxConfig, main: MainFacts) => string[]> = {
+  // The tail consumer receives every producer's log lines and request URLs: no traces, no invocation logs, no tail of its own.
+  alerts: (config) => {
+    const out: string[] = [];
+    if (config.tail_consumers?.length) out.push('tail_consumers must not be set (no tail loops).');
+    if (config.observability?.traces?.enabled !== false)
+      out.push('observability.traces.enabled must be false (tail events carry request URLs).');
+    if (config.observability?.logs?.invocation_logs !== false)
+      out.push('observability.logs.invocation_logs must be false.');
+    if (!config.send_email?.some((e) => e.name === 'EMAIL'))
+      out.push('the EMAIL send_email binding is missing.');
+    return out;
+  },
   'polaris-binding': (config, main) => {
     const out: string[] = [];
     if (config.observability?.traces?.enabled !== false)
@@ -41,13 +60,16 @@ const WORKER_RULES: Record<string, (config: AuxConfig, main: MainFacts) => strin
 };
 
 export function readMainFacts(root: string): MainFacts {
-  const main = readJsonc<{ account_id?: string; vars?: Record<string, unknown> }>(
-    resolve(root, 'wrangler.jsonc'),
-  );
+  const main = readJsonc<{
+    account_id?: string;
+    vars?: Record<string, unknown>;
+    tail_consumers?: { service: string }[];
+  }>(resolve(root, 'wrangler.jsonc'));
   const issuer = main.vars?.OIDC_ISSUER;
   return {
     accountId: main.account_id,
     idpOrigin: typeof issuer === 'string' ? issuer : undefined,
+    tailConsumers: (main.tail_consumers ?? []).map((t) => t.service),
   };
 }
 
@@ -74,6 +96,28 @@ export function workerFolders(root: string): string[] {
     .sort();
 }
 
+/** Folders in deploy order: a Worker another one names in `tail_consumers` or `services` comes first. */
+export function deployOrder(
+  configs: Record<string, Pick<AuxConfig, 'tail_consumers' | 'services'>>,
+): string[] {
+  const names = Object.keys(configs).sort();
+  const deps = (n: string): string[] =>
+    [
+      ...(configs[n]?.tail_consumers ?? []).map((t) => t.service),
+      ...(configs[n]?.services ?? []).map((s) => s.service),
+    ].filter((d) => d !== n && names.includes(d));
+  const out: string[] = [];
+  const visiting = new Set<string>();
+  const visit = (n: string): void => {
+    if (out.includes(n) || visiting.has(n)) return;
+    visiting.add(n);
+    for (const d of deps(n).sort()) visit(d);
+    out.push(n);
+  };
+  for (const n of names) visit(n);
+  return out;
+}
+
 /** Problems that make deploying this Worker wrong: the main Worker's placeholder guard, for an auxiliary config. */
 export function configProblems(folder: string, config: AuxConfig, main: MainFacts): string[] {
   const problems: string[] = [];
@@ -85,6 +129,8 @@ export function configProblems(folder: string, config: AuxConfig, main: MainFact
   if (!main.accountId || config.account_id !== main.accountId)
     problems.push("account_id must equal the main Worker's.");
   problems.push(...(WORKER_RULES[folder]?.(config, main) ?? []));
+  if (folder !== TAIL_WORKER && !config.tail_consumers?.some((t) => t.service === TAIL_WORKER))
+    problems.push(`tail_consumers must list "${TAIL_WORKER}" so its alerts reach a person.`);
   if (config.name !== folder) problems.push(`name must be "${folder}" (the folder name).`);
   if (!config.main) problems.push('main is missing.');
   for (const db of config.d1_databases ?? []) {
@@ -178,4 +224,16 @@ export function servesAtFull(listOutput: string, versionId: string): boolean {
 
 export function readAuxConfig(root: string, folder: string): AuxConfig {
   return readJsonc<AuxConfig>(resolve(root, 'workers', folder, 'wrangler.jsonc'));
+}
+
+/** Problems with the main Worker's own `tail_consumers`: without `alerts` nothing mails the wallet's alert codes. */
+export function mainTailProblems(main: MainFacts): string[] {
+  return main.tailConsumers?.includes(TAIL_WORKER)
+    ? []
+    : [`wrangler.jsonc: tail_consumers must list "${TAIL_WORKER}".`];
+}
+
+/** Workers whose live script settings lack the `alerts` tail consumer, from the script-settings API result. */
+export function missingTail(settings: { tail_consumers?: { service?: string }[] | null }): boolean {
+  return !settings.tail_consumers?.some((t) => t.service === TAIL_WORKER);
 }
