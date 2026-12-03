@@ -8,6 +8,7 @@ import {
   readOption,
   writeOption,
 } from '@/shared/entitlement-options.ts';
+import { cn } from '@/web/lib/cn.ts';
 import { CheckboxField, FormField, Input } from '@/web/ui/index.ts';
 
 const recipesOf = (text: string): string[] =>
@@ -92,7 +93,12 @@ export function OptionList({
 }) {
   const lines = optionLines(featureKey) ?? [];
   return (
-    <div className="flex max-h-72 flex-col gap-2 overflow-y-auto pr-1">
+    <div
+      className={cn(
+        'flex max-h-72 flex-col gap-2 overflow-y-auto',
+        lines.length > 6 && 'rounded-md border border-border p-3',
+      )}
+    >
       {lines.map((line) => (
         <OptionRow key={line.id} line={line} value={value} onChange={onChange} />
       ))}
