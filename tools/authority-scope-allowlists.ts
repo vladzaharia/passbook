@@ -82,12 +82,12 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
     reason:
       'a provision accept joins or makes an org for a person who holds no membership yet, so no grant principal exists; the secret with a strong session holding the invited address is the authority, every statement is fenced in SQL by the invitation being open and its creator still a live platform admin, and one gate update the rest key on rolls the batch back whole',
     writes: [
-      'billing_accounts:c6862b22e3b5',
-      'billing_accounts:c6862b22e3b5@use',
-      'billing_subscriptions:696f4b68a2fc',
-      'billing_subscriptions:696f4b68a2fc@use',
-      'org_entitlements:4557ccf7c704',
-      'org_entitlements:4557ccf7c704@use',
+      'billing_accounts:eef5ea158d9c',
+      'billing_accounts:eef5ea158d9c@use',
+      'billing_subscriptions:9a995c05c99e',
+      'billing_subscriptions:9a995c05c99e@use',
+      'org_entitlements:74931a51d781',
+      'org_entitlements:74931a51d781@use',
       'org_invitations:725d8fe24851',
       'org_invitations:725d8fe24851@use',
       'org_invitations:b0412e5d7f2e',

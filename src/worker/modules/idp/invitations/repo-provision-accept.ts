@@ -129,7 +129,9 @@ function newOrgRows(ctx: ServiceContext, a: PlatformAccept, gate: string, gatePa
   const db = ctx.env.DB;
   const o = a.org;
   if (o?.mode !== 'new') return [];
-  const fence = `${gate} AND EXISTS (SELECT 1 FROM orgs WHERE id = ? AND created_at = ?)`;
+  // The gate mark: this accept's update of the invitation row, as in `acceptPlatform`.
+  const gate = `EXISTS (SELECT 1 FROM platform_invitations WHERE id = ? AND accepted_subject = ? AND accepted_at = ?)`;
+  const fence = `(${gate}) AND EXISTS (SELECT 1 FROM orgs WHERE id = ? AND created_at = ?)`;
   const fenceParams = [...gateParams, o.orgId, a.now];
   const rowSql: Record<string, string> = {
     org_entitlements: `INSERT INTO org_entitlements (org_id, preset, updated_at) SELECT ?, ?, ? WHERE ${fence}`,
@@ -195,7 +197,7 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
        WHERE id = ? AND (${open.sql})`,
       [a.now, a.subject, o?.orgId ?? null, a.id, ...open.params],
     ),
-    ...newOrgRows(ctx, a, gate, gateParams),
+    ...newOrgRows(ctx, a, gateParams),
     ...a.groups.map((key, i) =>
       stmt(
         db,
