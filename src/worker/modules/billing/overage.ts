@@ -21,7 +21,8 @@ export interface PrePauseInput {
 }
 
 /**
- * C14 seam: runs inline in each hourly recompute, before the pause is written, for an org at its cap. A hook that
+ * C14 seam: runs inline in the hourly recompute only, before the pause is written, for an org at its cap that is not
+ * yet paused (never from a GET or a PUT). A hook that
  * moves the org to another plan (AutoUp, which goes first) returns true and the month is rated again once.
  */
 export type PrePauseHook = (ctx: ServiceContext, input: PrePauseInput) => Promise<boolean>;
@@ -33,9 +34,10 @@ async function ratedAfterHooks(
   ctx: ServiceContext,
   orgId: string,
   cap?: { capMinor: number | null },
+  runHooks = false,
 ): Promise<RatedMonth | null> {
   let month = await rateCurrentMonth(ctx, orgId, cap);
-  for (const hook of PRE_PAUSE_HOOKS) {
+  for (const hook of runHooks ? PRE_PAUSE_HOOKS : []) {
     if (!month) break;
     const { extrasMinor, capMinor } = month.result.evidence;
     if (!capReached(extrasMinor, capMinor) || capMinor === null) break;
@@ -50,8 +52,9 @@ export async function rateOverage(
   ctx: ServiceContext,
   orgId: string,
   cap?: { capMinor: number | null },
+  runHooks = false,
 ): Promise<{ figures: OverageFigures; planId: string } | null> {
-  const month = await ratedAfterHooks(ctx, orgId, cap);
+  const month = await ratedAfterHooks(ctx, orgId, cap, runHooks);
   if (!month) return null;
   const { extrasMinor, capMinor } = month.result.evidence;
   return {
@@ -77,7 +80,7 @@ export async function computeOverage(
 ): Promise<OverageRow | null> {
   const now = ctx.clock.now();
   const prev = await overageRow(ctx.env.DB, orgId);
-  const rated = await rateOverage(ctx, orgId);
+  const rated = await rateOverage(ctx, orgId, undefined, prev?.paused !== 1);
   if (!rated) {
     await markOverage(ctx, orgId, now);
     return null;
