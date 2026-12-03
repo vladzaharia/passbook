@@ -8,29 +8,17 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import sharp from 'sharp';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { prepareZXingModule, readBarcodes } from 'zxing-wasm/reader';
-import { checkDesign } from '../../passkit/print/check.ts';
+import { DOT_MM, doorDots, QR_QUIET } from '../../passkit/print/check-types.ts';
 import {
-  GROUND_MAX_COVERAGE,
   GROUND_MAX_LINE_MODULE,
   GROUND_MAX_OPACITY,
-} from '../../passkit/print/check-ground.ts';
-import { DOT_MM, doorDots, QR_QUIET } from '../../passkit/print/check-types.ts';
-import { layoutScene } from '../../passkit/print/layout.ts';
-import { sampleContent } from '../../passkit/print/sample-content.ts';
+  GROUND_NONE_MIN_DOTS,
+} from '../../passkit/print/ground-rule.ts';
 import type { Scene, SceneItem } from '../../passkit/print/scene.ts';
-import {
-  type PrintDesignInput,
-  PrintDesignSchema,
-  type PrintMotif,
-  PrintMotifSchema,
-} from '../../passkit/print/schema.ts';
-import type { PaperSize } from '../../passkit/template/paper-sizes.ts';
-import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import { codeShapes, readPdf } from '../../worker/modules/prints/pdf-read.ts';
 import { renderScene } from '../../worker/modules/prints/pdf-scene.ts';
-import type { SceneDrawing } from '../../worker/modules/prints/pdf-scene-code.ts';
-import { drawPaperCode } from './drawing.ts';
+import { type Drawn, issues, type Setup, sceneOf, WORST_CODE } from './code-ground-fixtures.ts';
 import { SceneSvg } from './scene-svg.tsx';
 
 const require = createRequire(import.meta.url);
@@ -50,124 +38,6 @@ beforeAll(async () => {
     fireImmediately: true,
   });
 });
-
-const WORST_CODE = 'PZZZZZZZZZZZZZZZZZZZZZZZZZZZ';
-const GAP = 6;
-const TILE = 0.7;
-const FRAME = 100;
-
-/** Three horizontal lines per tile; `width` is the stroke in frame units. */
-const motif = (width: number): PrintMotif =>
-  PrintMotifSchema.parse({
-    id: 'lines',
-    paths: [
-      {
-        d: 'M0 20 H100 M0 50 H100 M0 80 H100',
-        role: 'ink',
-        fill: false,
-        stroke: width,
-      },
-    ],
-  });
-
-interface Setup {
-  size: PaperSize;
-  format: 'card-landscape' | 'half';
-  dots: number;
-  /** Fraction of the module the line is wide, and the pattern's ink. */
-  line: number;
-  opacity: number;
-  ground?: 'none' | 'well' | 'plate';
-  angle?: number;
-}
-
-function build(s: Setup) {
-  const moduleMm = s.dots * DOT_MM;
-  const k = (GAP * TILE) / FRAME;
-  const stroke = (s.line * moduleMm) / k;
-  const side = (25 + 2 * QR_QUIET) * moduleMm;
-  const box = { r: 8, b: 8, w: Math.ceil(side) + 0.5, h: Math.ceil(side) + 0.5 };
-  const slots = [
-    {
-      id: 'base',
-      type: 'fill',
-      role: 'paper',
-      bleed: true,
-      z: -3,
-      box: { l: 0, t: 0, r: 0, b: 0 },
-    },
-    {
-      id: 'field',
-      type: 'motif',
-      motif: 'lines',
-      z: -2,
-      mono: 'stroke',
-      repeat: { gap: GAP, angle: s.angle ?? 30, opacity: s.opacity },
-      box: { l: 0, t: 0, r: 0, b: 0 },
-    },
-    {
-      id: 'code',
-      type: 'code',
-      symbology: 'qr',
-      dots: s.dots,
-      ...(s.ground ? { ground: s.ground } : {}),
-      box,
-    },
-  ];
-  const terms = {
-    id: 'terms',
-    type: 'text',
-    bind: { role: 'terms' },
-    font: 'regular',
-    size: [8, 7],
-    colour: 'ink',
-    box: { l: 4, t: 4, r: 4, h: 10 },
-  };
-  const formats =
-    s.format === 'half'
-      ? { half: { front: { slots } } }
-      : { 'card-landscape': { front: { slots }, back: { slots: [terms] } } };
-  const design = PrintDesignSchema.parse({
-    id: 'ground-proof',
-    name: 'Ground proof',
-    fits: { kinds: ['admission'] },
-    formats,
-  } as PrintDesignInput);
-  return { design, lines: motif(stroke) };
-}
-
-const issues = (s: Setup) => {
-  const { design, lines } = build(s);
-  return checkDesign(design, {
-    motifs: new Set(['lines']),
-    parts: new Map(),
-    motifData: new Map([['lines', lines]]),
-  }).filter((i) => i.code.startsWith('PRINT_CODE'));
-};
-
-type Drawn = SceneDrawing;
-function sceneOf(s: Setup, ink: 'colour' | 'mono', value: string): Scene<Drawn> {
-  const { design, lines } = build(s);
-  return layoutScene<Drawn>({
-    design,
-    size: s.size,
-    faces: 'front',
-    content: sampleContent(),
-    colours: { pass: { bg: '#1d3557', fg: '#ffffff', label: '#e63946' } },
-    mode: 'live',
-    ink,
-    code: {
-      value,
-      draw: (sym) => {
-        const d = drawPaperCode(toSvg, sym, value) as Drawn & { modules: number };
-        return { drawing: d, modules: d.modules };
-      },
-    },
-    issued: { n: 1, at: '2026-01-01T12:00:00Z', zone: 'America/Los_Angeles' },
-    credentials: { printCode: value },
-    motifs: new Map([['lines', lines]]),
-  });
-}
 
 const svgOf = (scene: Scene<Drawn>, extra = '') =>
   renderToStaticMarkup(
@@ -256,103 +126,97 @@ const MATRIX: Pick<Setup, 'size' | 'format' | 'dots'>[] = [
   { size: 'half', format: 'half', dots: doorDots('half', false) },
   { size: 'half', format: 'half', dots: doorDots('half', false) + 5 },
 ];
-const WORST = {
-  line: GROUND_MAX_LINE_MODULE * 0.98,
-  opacity: GROUND_MAX_OPACITY,
-};
-const SAMPLE = { line: 0.12, opacity: 0.15 };
+/** Lines of whole dots: one for the sample, the most the rule allows for the worst case. */
+const looks = (dots: number) =>
+  [
+    ['sample', { line: 1 / dots, opacity: 0.1 }],
+    [
+      'worst',
+      { line: Math.floor(GROUND_MAX_LINE_MODULE * dots) / dots, opacity: GROUND_MAX_OPACITY },
+    ],
+  ] as const;
 
-describe('a code with ground none over a line field', () => {
-  for (const m of MATRIX)
-    for (const [label, look] of [
-      ['sample', SAMPLE],
-      ['worst', WORST],
-    ] as const)
-      for (const ink of ['colour', 'mono'] as const) {
-        const s: Setup = { ...m, ...look, ground: 'none' };
-        it(`${m.size} ${m.dots} dots ${label} ${ink}: passes the check and decodes (SVG, worn, PDF)`, async () => {
-          expect(issues(s)).toEqual([]);
-          const value = label === 'worst' ? WORST_CODE : DEMO_PRINT_CODE;
-          const scene = sceneOf(s, ink, value);
-          const code = scene.pages[0]?.items.find((i) => i.type === 'code');
-          expect(code).toMatchObject({ role: 'door', clear: true });
-          const moduleMm = m.dots * DOT_MM;
-          // The real SVG pen.
-          const clean = await raster(svgOf(scene), scene, false);
-          expect(await decode(clean)).toBe(value);
-          if (process.env.DBG)
-            await sharp(clean.data, {
-              raw: { width: clean.width, height: clean.height, channels: 1 },
-            })
-              .extract({
-                left: Math.floor(clean.tile.x - 40),
-                top: Math.floor(clean.tile.y - 40),
-                width: Math.ceil(clean.tile.w + 80),
-                height: Math.ceil(clean.tile.h + 80),
-              })
-              .png()
-              .toFile(`/private/tmp/claude-501/dbg-${m.size}-${m.dots}-${label}-${ink}.png`);
-          // The quiet zone stays light: colour at L* 80 or above (grey 204), mono pure paper.
-          expect(quietMin(clean, moduleMm)).toBeGreaterThanOrEqual(ink === 'mono' ? 250 : 200);
-          const worn = await raster(svgOf(scene), scene, true);
-          expect(await decode(worn)).toBe(value);
-          // The real PDF pen: its code block is pure black modules with no white box behind them;
-          // the modules are laid over the face's own line field.
-          const bytes = await renderScene(
-            { ...scene, pages: scene.pages.map((p) => ({ ...p, items: [LABEL, ...p.items] })) },
-            { assets, mono: ink === 'mono' },
-          );
-          const [page] = await readPdf(bytes);
-          const shapes = codeShapes(page as never);
-          expect(shapes).toBeDefined();
-          const sym = ((code as { w: number }).w * 72) / 25.4;
-          expect(
-            shapes?.box && Math.abs(shapes.box.w - sym) < 0.5 && Math.abs(shapes.box.h - sym) < 0.5,
-          ).toBeFalsy();
-          const mm = 25.4 / 72;
-          const polys = shapes?.polygons ?? [];
-          const xs = polys.flat().map((pt) => pt[0] * mm);
-          const ys = polys.flat().map((pt) => -pt[1] * mm);
-          // Map the PDF's polygons onto the symbol's box (the pen's page offset and units drop out).
-          const cs = code as { x: number; y: number; w: number };
-          const f = cs.w / (Math.max(...xs) - Math.min(...xs));
-          const d = polys
-            .map(
-              (poly) =>
-                `${poly.map(([x, y], i) => `${i ? 'L' : 'M'}${(cs.x + (x * mm - Math.min(...xs)) * f).toFixed(4)} ${(cs.y + (-y * mm - Math.min(...ys)) * f).toFixed(4)}`).join('')}Z`,
-            )
-            .join('');
-          const overlay = `<path d="${d}" fill="#000" fill-rule="${shapes?.evenOdd ? 'evenodd' : 'nonzero'}"/>`;
-          const viaPdf = await raster(svgOf(without(scene), overlay), scene, false);
-          if (process.env.DBG)
-            await sharp(viaPdf.data, {
-              raw: { width: viaPdf.width, height: viaPdf.height, channels: 1 },
-            })
-              .extract({
-                left: Math.floor(viaPdf.tile.x - 40),
-                top: Math.floor(viaPdf.tile.y - 40),
-                width: Math.ceil(viaPdf.tile.w + 80),
-                height: Math.ceil(viaPdf.tile.h + 80),
-              })
-              .png()
-              .toFile(`/private/tmp/claude-501/pdf-${m.size}-${m.dots}-${label}-${ink}.png`);
-          expect(await decode(viaPdf)).toBe(value);
-          expect(await decode(await raster(svgOf(without(scene), overlay), scene, true))).toBe(
-            value,
-          );
-        }, 60_000);
-      }
+describe.each(['none', 'well', 'plate'] as const)(
+  'a code with ground %s over a line field',
+  (ground) => {
+    for (const m of MATRIX.filter((x) => ground !== 'none' || x.dots >= GROUND_NONE_MIN_DOTS))
+      for (const [label, look] of looks(m.dots))
+        for (const ink of ['colour', 'mono'] as const) {
+          const s: Setup = { ...m, ...look, ground };
+          it(`${m.size} ${m.dots} dots ${label} ${ink}: passes the check and decodes (SVG, worn, PDF)`, async () => {
+            expect(issues(s)).toEqual([]);
+            const value = label === 'worst' ? WORST_CODE : DEMO_PRINT_CODE;
+            const scene = sceneOf(s, ink, value);
+            const code = scene.pages[0]?.items.find((i) => i.type === 'code');
+            if (ground === 'plate') expect(code).not.toHaveProperty('clear');
+            else expect(code).toMatchObject({ role: 'door', clear: true });
+            const moduleMm = m.dots * DOT_MM;
+            // The real SVG pen.
+            const clean = await raster(svgOf(scene), scene, false);
+            expect(await decode(clean)).toBe(value);
+            // The quiet zone stays light: colour at L* 80 or above (grey 204), mono pure paper.
+            expect(quietMin(clean, moduleMm)).toBeGreaterThanOrEqual(
+              ink === 'mono' || ground === 'plate' ? 250 : 200,
+            );
+            const worn = await raster(svgOf(scene), scene, true);
+            expect(await decode(worn)).toBe(value);
+            // The real PDF pen, at its own scale and position (pt to mm only): the code sits where
+            // the scene puts it, and the modules lie over the face's own ground.
+            const bytes = await renderScene(
+              { ...scene, pages: scene.pages.map((p) => ({ ...p, items: [LABEL, ...p.items] })) },
+              { assets, mono: ink === 'mono' },
+            );
+            const [page] = await readPdf(bytes);
+            const shapes = codeShapes(page as never);
+            const cs = code as { x: number; y: number; w: number; module: number };
+            const mm = 25.4 / 72;
+            const polys = shapes?.polygons ?? [];
+            expect(polys.length).toBeGreaterThan(0);
+            const xs = polys.flat().map((pt) => pt[0] * mm);
+            const hMm = scene.pages[0]?.hMm ?? 0;
+            const ys = polys.flat().map((pt) => hMm - pt[1] * mm);
+            expect(Math.abs(Math.min(...ys) - cs.y)).toBeLessThan(DOT_MM);
+            expect(Math.abs(Math.min(...xs) - cs.x)).toBeLessThan(DOT_MM);
+            expect(Math.abs(Math.max(...xs) - Math.min(...xs) - cs.w)).toBeLessThan(DOT_MM);
+            expect(Math.abs(Math.max(...ys) - Math.min(...ys) - cs.w)).toBeLessThan(DOT_MM);
+            const box = shapes?.box;
+            if (ground === 'plate') {
+              expect(box).toBeDefined();
+              expect((box?.w ?? 0) * mm).toBeGreaterThanOrEqual(cs.w - DOT_MM);
+            } else if (box) {
+              // Whatever rect precedes the block is not a white box of the symbol's own size.
+              const [bx, bw] = [box.x * mm, box.w * mm];
+              expect(Math.abs(bx - cs.x) < DOT_MM && Math.abs(bw - cs.w) < DOT_MM).toBe(false);
+            }
+            const d = polys
+              .map(
+                (poly) =>
+                  `${poly.map(([x, y], i) => `${i ? 'L' : 'M'}${(x * mm).toFixed(4)} ${(hMm - y * mm).toFixed(4)}`).join('')}Z`,
+              )
+              .join('');
+            const overlay = `<path d="${d}" fill="#000" fill-rule="${shapes?.evenOdd ? 'evenodd' : 'nonzero'}"/>`;
+            const viaPdf = await raster(svgOf(without(scene), overlay), scene, false);
+            expect(await decode(viaPdf)).toBe(value);
+            expect(await decode(await raster(svgOf(without(scene), overlay), scene, true))).toBe(
+              value,
+            );
+          }, 60_000);
+        }
+  },
+);
+
+describe('the plate and the mono cut-out', () => {
+  const half: Setup = { size: 'half', format: 'half', dots: 15, line: 1 / 15, opacity: 0.1 };
 
   it('keeps the plate by default: a white tile and a symbol with its white box', () => {
-    const s: Setup = { size: 'half', format: 'half', dots: 15, ...SAMPLE };
-    const items = sceneOf(s, 'colour', DEMO_PRINT_CODE).pages[0]?.items ?? [];
+    const items = sceneOf(half, 'colour', DEMO_PRINT_CODE).pages[0]?.items ?? [];
     const code = items.find((i) => i.type === 'code');
     expect(code).not.toHaveProperty('clear');
     expect(items.some((i) => i.type === 'rect' && i.fill === '#ffffff')).toBe(true);
   });
 
   it('draws no mono pattern inside the tile, and keeps it outside', () => {
-    const s: Setup = { size: 'half', format: 'half', dots: 15, ...SAMPLE, ground: 'none' };
+    const s: Setup = { ...half, ground: 'none' };
     const clips = (sceneOf(s, 'mono', DEMO_PRINT_CODE).pages[0]?.items ?? []).filter(
       (i) => i.type === 'clip',
     );
@@ -361,33 +225,6 @@ describe('a code with ground none over a line field', () => {
       (i) => i.type === 'clip',
     );
     expect(colour).toHaveLength(1);
-  });
-});
-
-describe('a pattern under a code that is too heavy', () => {
-  const base: Setup = { size: 'half', format: 'half', dots: 15, ...SAMPLE, ground: 'none' };
-  const codesOf = (s: Setup) => issues(s).map((i) => i.code);
-
-  it('is refused when it is too dark, too thick or covers too much', () => {
-    expect(codesOf(base)).toEqual([]);
-    expect(codesOf({ ...base, opacity: 0.4 })).toContain('PRINT_CODE_GROUND');
-    expect(codesOf({ ...base, line: GROUND_MAX_LINE_MODULE * 1.2 })).toContain('PRINT_CODE_GROUND');
-    expect(GROUND_MAX_COVERAGE).toBe(0.3);
-  });
-
-  it('is refused on Code 128 and under a dark fill', () => {
-    const { design, lines } = build(base);
-    const slots = design.formats.half?.front?.slots ?? [];
-    const dark = structuredClone(design);
-    const fill = dark.formats.half?.front?.slots?.find((x) => x.id === 'base');
-    if (fill?.type === 'fill') fill.role = 'bg';
-    const ctx = {
-      motifs: new Set(['lines']),
-      parts: new Map(),
-      motifData: new Map([['lines', lines]]),
-    };
-    expect(checkDesign(dark, ctx).map((i) => i.code)).toContain('PRINT_CODE_GROUND');
-    expect(slots.length).toBeGreaterThan(0);
   });
 });
 
