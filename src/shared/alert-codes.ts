@@ -37,6 +37,11 @@ export const ALERT_CODES: readonly AlertRule[] = [
   { code: 'provisioner.cert_revoked', worker: 'apple-provisioner' },
   { code: 'provisioner.budget_high', worker: 'apple-provisioner', fields: ['method', 'day'] },
   { code: 'provisioner.ledger_write_failed', worker: 'apple-provisioner' },
+  {
+    code: 'provisioner.revoke_frozen',
+    worker: 'apple-provisioner',
+    runbook: 'apple-provisioner-setup',
+  },
   // Made by the alerts Worker from a producer's tail outcome, not from a log line.
   {
     code: 'TAIL_EXCEPTION',
