@@ -603,6 +603,7 @@ export type BillingPreviewPlanChangeResponse = {
   keep: Array<{
     addonId: string;
     inUse: number;
+    quantity: number;
     priceMinor: number;
     requires: Array<string>;
     ticked: boolean;
@@ -739,6 +740,10 @@ export type BillingSetPlanParams = {
   plan: string;
   interval: "month" | "year";
   keepAddonIds?: Array<string>;
+  keepAddons?: Array<{
+    addonId: string;
+    quantity: number;
+  }>;
 };
 
 export type BillingSetPlanResponse = {
@@ -773,6 +778,7 @@ export type BillingSetPlanResponse = {
     keep: Array<{
       addonId: string;
       inUse: number;
+      quantity: number;
       priceMinor: number;
       requires: Array<string>;
       ticked: boolean;
@@ -13150,6 +13156,7 @@ export type Problem = {
   feature?: string;
   limit?: number;
   used?: number;
+  need?: number;
   signInUrl?: string;
   operationId?: string;
   headVersion?: string;

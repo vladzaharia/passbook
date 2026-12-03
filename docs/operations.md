@@ -59,7 +59,12 @@ Owner only; agents never deploy. Do in order. `npm run deploy:check` lists what 
 
 - **Trigger**: the `ci` workflow finishes successfully for a push to `main`. The deploy checks out that run's `head_sha`, never a PR and never a newer unchecked commit. Runs queue (`production-deploy`, never cancelled).
 - **Order**: the tag `deployed/production` marks the last deployed commit. A run whose commit is already contained in the tag is skipped, so an older run cannot roll production back.
-- **Steps**: proof that the `ci` run for the same SHA passed the jobs `check`, `coverage-node-merge` and `coverage-worker-merge` (typecheck, biome and `check:rules` are not re-run; `ci` ran them on that commit), gen (tree must stay clean), `deploy:check -- --secrets`, build (tree must stay clean), `npm run deploy -- --apply [--first]`, move the tag, smoke checks, job summary (sha, version now serving, migrations that were pending).
+- **Steps**: proof that the `ci` run for the same SHA passed the jobs `check`, `coverage-node-merge` and `coverage-worker-merge` (typecheck, biome and `check:rules` are not re-run; `ci` ran them on that commit), gen (tree must stay clean), `deploy:check -- --secrets`, `tools/deploy-workers.ts check --secrets` (placeholder guard and required secrets of every `workers/*` folder), build (tree must stay clean), auxiliary Workers, `npm run deploy -- --apply [--first]`, move the tag, smoke checks, job summary (sha, version now serving, migrations that were pending).
+- **Auxiliary Workers**: every folder under `workers/` (`apple-provisioner`, `polaris-binding`; a new one is picked up by the loop and fails `check:rules` if it has no valid `wrangler.jsonc`) deploys before the main Worker, which calls them over service bindings: `wrangler d1 migrations apply <db> --remote`, `wrangler deploy`, then it checks that the new version serves at 100%. A Worker is skipped when nothing under its folder, the shared code it imports, `package.json`, `package-lock.json`, `.node-version` or the workflow changed since `deployed/production`; no tag or a git error deploys it. Any failure stops the run before the main Worker. Worker secrets (`ASC_KEY_*`, `POCKET_ID_API_KEY`) are set once by the owner; the workflow never sets or prints them, and a missing `secrets.required` name fails the run before anything deploys. The job summary lists each version id. The CI token needs Workers Scripts edit and D1 edit.
+- **Compatibility**: auxiliary Workers deploy before the main Worker, so for one deploy the new auxiliary Worker serves the previous main Worker. Keep every RPC change (method, argument and result shape) compatible with the previous main Worker; remove the old shape in a later commit.
+- **Rollback of an auxiliary Worker**: the job summary lists each deployed Worker's previous and new version id and the exact `npx wrangler rollback <id> --config workers/<name>/wrangler.jsonc` line. Runbook: `docs/runbooks/rollback.md`.
+- **Config guard**: every auxiliary config must have `workers_dev` and `preview_urls` false, no `routes`/`route`, and the main Worker's `account_id`. `polaris-binding` also needs `observability.traces.enabled` false, `POCKET_ID_ORIGIN` equal to the main Worker's `OIDC_ISSUER`, and the `POLARIS` service binding (`WORKER_RULES` in `tools/lib/aux-workers.ts`). Migrations under `workers/*/migrations` go through the same destructive-SQL guard as `migrations/`; allowlist a reviewed file as `workers/<name>/<file>.sql`.
+- **Adding an auxiliary Worker** (one-time, before its folder merges to `main`): create its D1 (`wrangler d1 create <name>`) and put the real id in its `wrangler.jsonc`, then set every `secrets.required` name with `npx wrangler secret put <NAME> --config workers/<name>/wrangler.jsonc`. The secrets check covers every Worker, so a folder merged without them fails `check --secrets` and stops all production deploys, including the main Worker, until they are set.
 - **`--first`**: chosen by `tools/deploy-needs-first.ts`, which diffs `wrangler.jsonc` at the tagged commit against the new one and flags added workflows, queue consumers, Durable Object classes and exports, and custom domains (the things only `wrangler deploy` registers). No tag means `--first`. The step log names the reason.
 - **Smoke checks** (against `https://passbook.mobile`): `/`, `/login`, `/admin`, `/developers`, `/scan` return 200; `/api/v1/orgs` returns 401; `developers.passbook.mobile` and `wallet.plrs.im` return 308. A failure fails the job; the summary prints the previous version id.
 - **No secrets**: the run ends with a notice and succeeds, nothing is deployed, and the tag does not move. Once the secrets exist, the next green main commit deploys everything since.
@@ -71,13 +76,13 @@ Owner only; agents never deploy. Do in order. `npm run deploy:check` lists what 
 
 `workers/apple-provisioner` is a separate Worker that holds the App Store Connect key. The main Worker reaches it only through the `APPLE` service binding; it has no route and no `workers.dev` host. Its D1 holds the allowlist (`asc_pass_types`) and the append-only call ledger (`asc_calls`). Limits: 30 calls a minute and 200 a day per method, one revoke an hour, at most 2 certificate orders per pass type in 30 days and 1 revoke per pass type in 7 days, all fail closed (`ASC_BUDGET`). It logs `provisioner.cert_ordered`, `provisioner.cert_revoked` and, past half the daily budget, `provisioner.budget_high` (error); alert on the last two.
 
-Setup (owner, once): [Apple Provisioner Setup](runbooks/apple-provisioner-setup.md). Deploy the provisioner before the main Worker: Cloudflare fails a main Worker deploy if the `APPLE` service binding names a Worker that does not exist yet. Until then `ascClient` reports `ASC_UNAVAILABLE`.
+Setup (owner, once): [Apple Provisioner Setup](runbooks/apple-provisioner-setup.md). CI deploys the provisioner before the main Worker (Cloudflare fails a main Worker deploy if the `APPLE` service binding names a Worker that does not exist yet). Until then `ascClient` reports `ASC_UNAVAILABLE`.
 
 Platform certificates: the provisioner never orders or revokes for `pass.im.plrs.wallet`, `pass.mobile.passbook.wallet` or any identifier outside `pass.mobile.passbook.<handle>` and the two platform slots (`pass.mobile.passbook`, `pass.mobile.passbook.devtest`). Order and renew the legacy one yourself in the developer portal (or Xcode) with your own Apple ID, then upload the result as `SIGNER_PLATFORM_*`. Nothing the main Worker can call does this.
 
 Revoke: the provisioner refuses to revoke the newest certificate of a pass type, and any platform certificate (revoke those by hand in the developer portal). It revokes a certificate only when a newer one of the same pass type was ordered at least 24 hours earlier and the main Worker has since called `reportCertificateActive` for it, and at most once per pass type in 7 days. The main Worker calls `reportCertificateActive` after it activates a new certificate.
 
-Trust boundary: the service binding, not the lint rule (`tools/check-apple-binding.ts`), is the boundary. The rule also fails `env['AP'+'PLE']`, a const key, computed `env[key]`, `Object.values(env)` and copies or rest spreads of the env; files reviewed to read by key are listed in `DYNAMIC_ENV_OK`. Anyone who can deploy Workers in the account can bind to or redeploy the provisioner, so scope Cloudflare API tokens and never give CI a token that can deploy `apple-provisioner`.
+Trust boundary: the service binding, not the lint rule (`tools/check-apple-binding.ts`), is the boundary. The rule also fails `env['AP'+'PLE']`, a const key, computed `env[key]`, `Object.values(env)` and copies or rest spreads of the env; files reviewed to read by key are listed in `DYNAMIC_ENV_OK`. Anyone who can deploy Workers in the account can bind to or redeploy the provisioner, so scope the Cloudflare API token to this account and protect the `production` environment. CI deploys it (owner decision, 2026-12-02).
 
 Rotate the key: [Apple Provisioner Key Rotation](runbooks/apple-provisioner-key-rotation.md). Compromise: revoke the key in App Store Connect. Losing it stops automated renewal only; manual upload still works. Calls: `apple-provisioner` D1 table `asc_calls`.
 
@@ -112,7 +117,7 @@ Runbooks (owner): [Polaris Binding Turn On](runbooks/polaris-binding-turn-on.md)
 
 Next Polaris ID release: it moves admin routes to `/api/admin/...` and adds scoped keys. Recreate the key with `users:invite users:read users:write groups:read audit-logs:read config:read account:api-keys` and set `POCKET_ID_API` to `admin` in the same deploy. Both layouts are covered by `test/polaris-binding`.
 
-Never give CI a Cloudflare token that can deploy `polaris-binding`: anyone who can redeploy it can read the key. On Polaris ID v2.19.3 the key is a Polaris ID admin key, so a leak is identity provider compromise.
+CI deploys `polaris-binding` on every green `main` commit that changes it (owner decision, 2026-12-02). Anyone who can redeploy it can read the key, and on Polaris ID v2.19.3 the key is a Polaris ID admin key, so protect the CI token and the `production` environment.
 
 ### SCIM receiver
 
@@ -146,6 +151,16 @@ New passes sign with the default platform identity: the `signing_identities` row
 - Runs are rows in `identity_runs`: `step`, `state`, `error_code`. A run waits as `waiting: apple_unavailable` while the `APPLE` binding is missing and tries again daily for 45 days.
 - A failed run is retried by the planner the next day. At 45 days to expiry platform admins get an email and an audit row (`identity.rotation_overdue`); status goes amber at 30 days and red at 14; from 7 days an email goes out daily.
 - A rotation never revokes the old certificate.
+
+## Downgrading an org with brands or managed IDs
+
+A plan holds a number of managed Pass Type IDs: Backstage and below hold none, All Access holds 3. A change to a plan that holds fewer is refused with `OVER_NEW_LIMIT` until the org fits.
+
+- The org needs one managed ID for each Apple ID or Google issuer it holds, or one more than its active brands when it has any (the org's own ID plus one per brand). The refusal names the shortfall (`need` against `limit`) and lists each ID and brand.
+- An org fits by retiring the extra IDs and archiving the brands, or by keeping them with the Pass Type ID add-on, one unit per ID over the limit. `keepAddons` on the plan change takes the quantity; the preview shows it as `keep[].quantity`.
+- Retired IDs stop issuing; passes already on them keep updating. Kept IDs carry on as before.
+- Seven local days before a scheduled downgrade starts, org admins get a mail naming the IDs and brands that will go. A mail goes only when there are some.
+- Moving an org with no brands and no managed ID needs none of this.
 
 ## Google and Samsung Wallet accounts
 
@@ -493,8 +508,8 @@ migrates, and again before it serves for as long as any wallet is released. It r
 pending migrations. It migrates before it serves, and both sides must say `released`, so every step in between
 is dark.
 
-**After the flip**, turn on the orgs that set up before it (a recent sign-in is required). The Release card on Platform > Wallet accounts runs the dry run and the apply with exactly this list. A Platform key with `platform:wallet` may run the dry run; the apply is a person's (403 `PERSON_REQUIRED` for a key). The route is:
-`POST /api/v1/platform/wallet-release/{provider}/{mode}/enable-ready` lists the Off enrolments that were never
+**After the flip**, turn on the orgs that sourced their own enrolment before it (a recent sign-in is required). Default enrolments turn On through the minute job ([current state](design/wallet-providers/current-state.md#default-enrolment)) and are not listed here. The Release card on Platform > Wallet accounts runs the dry run and the apply with exactly this list. A Platform key with `platform:wallet` may run the dry run; the apply is a person's (403 `PERSON_REQUIRED` for a key). The route is:
+`POST /api/v1/platform/wallet-release/{provider}/{mode}/enable-ready` lists the Off enrolments a user sourced that were never
 On and would turn On (plan, source, fresh check, Live round trip, no hold, channel not blocked). An enrolment the
 org switched Off (`org_off`) or a released hold cleared (`hold_released`) stays Off: only the org turns it back
 On. Review the list, then send `{"apply": true, "orgIds": [...]}` with the listed orgs: exactly those turn On,
