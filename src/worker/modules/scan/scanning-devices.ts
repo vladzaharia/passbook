@@ -20,6 +20,7 @@ import { hasStaffFields, staffFieldPatch } from './device-staff-fields.ts';
 import { planScanningDevice, scanningDeviceStatements } from './device-statements.ts';
 import { kickScreen } from './live.ts';
 import { deskChecks } from './live-features.ts';
+import { ownDeviceKeys } from './own-device-keys.ts';
 import {
   adminActorOf,
   adminGrant,
@@ -185,6 +186,8 @@ export async function updateScanningDevice(
         ...(scope.restricted ? { acceptAllTemplates: false } : {}),
       })
     : null;
+  // The schema strips the device's own kiosk settings; they stay on every row.
+  const kept = settings ? ownDeviceKeys(device.settings, ctx.log) : {};
   const now = ctx.clock.now();
   const g = adminGrant(
     ctx,
@@ -193,7 +196,7 @@ export async function updateScanningDevice(
     authority,
     parent.org_id,
     [
-      scannerEpoch(id, scanner.configEpoch),
+      scannerEpoch(id, device.scanner_epoch),
       sessionEpoch(parent.id, parent.config_epoch),
       // Only choosing the Console layout is gated: one already set keeps it after a downgrade.
       ...deskChecks(input.surface === 'operator' && device.surface !== 'operator'),
@@ -212,7 +215,7 @@ export async function updateScanningDevice(
     id,
     {
       ...(input.name === undefined ? {} : { name: input.name }),
-      ...(settings ? { settings: JSON.stringify(settings) } : {}),
+      ...(settings ? { settings: JSON.stringify({ ...settings, ...kept }) } : {}),
       ...staff.patch,
     },
     now,
