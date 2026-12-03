@@ -166,16 +166,19 @@ export async function resumeRequest(
   return (result?.meta.changes ?? 0) === 1;
 }
 
-/** The request enters its last phase: the receipt is next. */
-export async function enterReceipt(
+/** The request moves to its next phase; `counts` replaces the running total in the same batch. */
+export async function enterPhase(
   ctx: ServiceContext,
   orgId: string,
   requestId: string,
+  from: 'passes' | 'scrub',
+  to: 'scrub' | 'receipt',
+  counts?: string,
 ): Promise<void> {
   const g = eraseGrant(ctx, orgId, requestId, 'phase');
   g.update('data_requests', {
-    set: { phase: 'receipt' },
-    where: { id: requestId, state: 'erasing', phase: 'passes' },
+    set: { phase: to, ...(counts === undefined ? {} : { erased_counts: counts }) },
+    where: { id: requestId, state: 'erasing', phase: from },
   });
   await g.commit();
 }

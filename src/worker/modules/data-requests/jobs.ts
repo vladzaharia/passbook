@@ -6,7 +6,7 @@ import { isPassHeld } from '../retention/holds.ts';
 import { prepareReceipt, recordHead } from '../retention/receipt-service.ts';
 import {
   claimLease,
-  enterReceipt,
+  enterPhase,
   finishRequest,
   holdRequest,
   releaseLease,
@@ -21,13 +21,14 @@ import {
   sweepable,
   unfinishedPasses,
 } from './repo-erase.ts';
+import { runScrub } from './scrub.ts';
 
 const PAGE = 25;
 /** Passes one run takes; the rest goes to the next message. */
 const PER_RUN = 100;
 const SWEEP = 50;
-/** The phase every pass reaches before the receipt: `scrubbed` once the scrub phase exists. */
-export const FINAL_PHASE = 'deleted';
+/** The phase every pass reaches before the receipt. */
+export const FINAL_PHASE = 'scrubbed';
 
 /** Erases the passes of one approved request, then writes its receipt. Safe to run again at any point. */
 export async function handleDataRequestErase(
@@ -71,6 +72,11 @@ async function runLeased(ctx: ServiceContext, requestId: string, after: string):
   if (req.state !== 'erasing') return;
   if (req.phase === 'passes') {
     if (!(await erasePasses(ctx, req, after))) return;
+    req = await eraseRequest(db, requestId);
+    if (req?.state !== 'erasing') return;
+  }
+  if (req.phase === 'scrub') {
+    if (!(await runScrub(ctx, req))) return;
     req = await eraseRequest(db, requestId);
     if (req?.state !== 'erasing') return;
   }
@@ -136,7 +142,7 @@ async function erasePasses(
     return false;
   }
   if ((await phaseCounts(db, req.id)).unfinished > 0) return false;
-  await enterReceipt(ctx, req.org_id, req.id);
+  await enterPhase(ctx, req.org_id, req.id, 'passes', 'scrub');
   return true;
 }
 

@@ -9,8 +9,8 @@ import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import { OPEN_STATES } from './repo.ts';
 
 const CODES = { lineage: 'DATA_REQUEST_STALE', stale: 'DATA_REQUEST_STALE' } as const;
-/** `data_request_passes` takes three bound values a row; a statement carries at most 40. */
-export const REF_CHUNK = 13;
+/** `data_request_passes` takes four bound values a row; a statement carries at most 40. */
+export const REF_CHUNK = 10;
 
 export interface PassRef {
   ref: string;
@@ -48,8 +48,8 @@ const addRefs = (g: Grant, requestId: string, refs: PassRef[]) => {
   if (refs.length === 0) return;
   g.insertJoined('data_request_passes', {
     parents: { request_id: requestId },
-    columns: ['pass_ref', 'pass_id', 'fence'],
-    rows: refs.map((r): SqlValue[] => [r.ref, r.id, r.fence]),
+    columns: ['pass_ref', 'pass_id', 'scrub_id', 'fence'],
+    rows: refs.map((r): SqlValue[] => [r.ref, r.id, r.id, r.fence]),
   });
 };
 

@@ -101,7 +101,7 @@ describe('erasure job', () => {
     expect(kit.queue.sent.some((m) => (m as { requestId?: string }).requestId === id)).toBe(true);
     await runErase(job(), id);
     expect(await passRow(pass.id)).toBeNull();
-    expect(await marks(id)).toEqual([{ phase: 'deleted', pass_id: null }]);
+    expect(await marks(id)).toEqual([{ phase: 'scrubbed', pass_id: null }]);
     expect(await request(id)).toMatchObject({
       state: 'done',
       contact_email: null,
