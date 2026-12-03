@@ -8,10 +8,10 @@ import {
   Card,
   CardBody,
   ConfirmDialog,
-  EmptyState,
   PageHeader,
   QueryFailed,
   SkeletonRows,
+  StateView,
   toast,
 } from '../ui/index.ts';
 import { disownApproval, myApprovalsKey, myApprovalsQuery } from './api.ts';
@@ -39,7 +39,9 @@ export function ApprovalPage({ overrideId }: { overrideId: string }) {
       {query.isError ? (
         <QueryFailed error={query.error} subject="approval" onRetry={() => query.refetch()} />
       ) : null}
-      {query.data && !row ? <EmptyState art="passes" title={COPY.approvalsEmpty} /> : null}
+      {query.data && !row ? (
+        <StateView state="empty" art="passes" title={COPY.approvalsEmpty} />
+      ) : null}
       {row ? (
         <Card className="max-w-xl">
           <CardBody className="flex flex-col gap-3">
