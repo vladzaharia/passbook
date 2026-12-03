@@ -11,7 +11,7 @@ import {
   SAMPLE_CODE,
   sampleContent,
 } from '../../../../worker/modules/print-designs/preview-sample.ts';
-import { drawPaperCode } from '../../../paper/drawing.ts';
+import { drawPaperCode, symbolOnly } from '../../../paper/drawing.ts';
 import type { SceneCodeDrawing } from '../../../paper/scene-svg.tsx';
 import type { PrintLook } from './print-look.ts';
 
@@ -54,7 +54,7 @@ export function layoutPrint(
         draw: (sym) => {
           const d = drawPaperCode(toSvg, sym, SAMPLE_CODE);
           if (!d) throw new Error('The sample code could not be drawn.');
-          return { drawing: d, modules: d.modules };
+          return symbolOnly(d);
         },
       },
       edits: look.edits,
