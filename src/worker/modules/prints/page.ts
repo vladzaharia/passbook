@@ -39,6 +39,8 @@ export type PrintPageModel = { orgName: string; mode: Pass['mode'] } & (
       printId: string;
       /** The pass draws something else than this print did. */
       stale: boolean;
+      /** The holder made this print, so the holder may reprint or void it; staff-issued prints are changed by staff. */
+      holderMayChange: boolean;
       /** Hash of what the page draws now; a refresh stores it on the print. */
       paperHash: string;
       /** The org's footer choice. */
@@ -91,6 +93,9 @@ export async function printPageModel(
           generation: print.generation,
           printId: print.id,
           stale: print.stale,
+          holderMayChange:
+            audience === 'holder' &&
+            (await repo.printCreator(ctx.env.DB, pass.id, print.id)) === 'holder',
           paperHash: hash,
           mark: brand.mark,
           code: await printCodeOf(ctx.env, {

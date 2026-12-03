@@ -59,6 +59,15 @@ export async function rotateLink(
         to: rotated.holderEmail,
         attach: false,
         expected: rotated,
+        auditEntry: {
+          orgId: pass.orgId,
+          actorType: actor.type,
+          actorId: actor.id,
+          action: 'pass.resend_email',
+          targetType: 'pass',
+          targetId: passId,
+          detail: { via: 'rotate_link' },
+        },
         ...(authority ? { authority } : {}),
       });
     } catch (error) {

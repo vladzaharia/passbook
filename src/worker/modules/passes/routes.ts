@@ -198,7 +198,7 @@ register(
   {
     method: 'post',
     path: '/{id}/rotate-link',
-    summary: 'Rotate the download link',
+    summary: 'Rotate the download link and email it to the holder',
     params: IdParamSchema,
     response: RotateLinkResponseSchema,
   },

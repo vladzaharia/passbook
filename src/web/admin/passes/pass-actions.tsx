@@ -190,6 +190,7 @@ export function usePassActionRunner(
           return next.publicUrl;
         }}
         holderEmail={pass.holderEmail}
+        mailed
         mode={pass.mode}
         sendEmail={(key) => actions.resendEmail.mutateAsync({ key })}
       />

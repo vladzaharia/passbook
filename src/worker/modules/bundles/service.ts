@@ -300,7 +300,7 @@ export async function sendBundleEmail(
       { token: row.token, holderEmail: row.holder_email },
       authority,
       actor,
-      { holdersOnly: actor.type !== 'user' },
+      { holdersOnly: !mayMailElsewhere(actor, authority) },
     );
   const auth = executionAuth(execution);
   if (idempotencyKey === undefined || !authority || !auth) {

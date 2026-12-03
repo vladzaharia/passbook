@@ -194,8 +194,11 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     publicBaseUrl: base,
     walletOffers,
     attached: attachApple,
-    passTitle:
-      pass.displayTitle ?? (typeof passJson.description === 'string' ? passJson.description : null),
+    // A join card's title may be the visitor's own text.
+    passTitle: joined
+      ? null
+      : (pass.displayTitle ??
+        (typeof passJson.description === 'string' ? passJson.description : null)),
     summary: passSummary(passJson, {
       now: new Date(now),
       timeZone: await readOrgTimeZone(db, pass.orgId),

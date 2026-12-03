@@ -131,6 +131,7 @@ export async function mintPrint(
       paperHash: ticket ? await paperHash(ticket) : null,
     },
     replace,
+    existing?.id ?? null,
   );
   if (existing && voided > 0) await dropPrintPdfs(ctx, pass, existing.id);
   // A claim delivered between the first check and the mint: rotate now (the new print is voided with it).

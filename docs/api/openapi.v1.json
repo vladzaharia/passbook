@@ -174269,7 +174269,7 @@
     },
     "/api/v1/passes/{id}/rotate-link": {
       "post": {
-        "summary": "Rotate the download link",
+        "summary": "Rotate the download link and email it to the holder",
         "tags": [
           "passes"
         ],

@@ -31,6 +31,7 @@ const ready = (d: PaperDesign, mark: BrandMark = 'full'): PrintPageModel => ({
   printedAt: Date.UTC(2026, 10, 19, 1, 2),
   files: { logo: 'logo@3x.png', art: 'artwork@3x.png' },
   stale: false,
+  holderMayChange: true,
   paperHash: 'a'.repeat(64),
 });
 
@@ -48,6 +49,14 @@ describe('print page document', () => {
     expect(html).toContain('@media print{');
     expect(html).toMatch(/\.pp-actions[^{]*\{display:none!important\}/);
     expect(html).toContain('window.print()');
+  });
+
+  it('hides reprint and void from the holder on a staff-issued print', () => {
+    const model = { ...ready(design()), holderMayChange: false } as PrintPageModel;
+    const html = renderPrintPage({ ...props, model });
+    expect(html).toContain('data-act="print"');
+    expect(html).not.toContain('data-act="reprint"');
+    expect(html).not.toContain('data-act="void"');
   });
 
   it('offers print, reprint and void to the holder, and print alone to staff', () => {

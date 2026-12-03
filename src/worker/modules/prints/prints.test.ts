@@ -219,4 +219,16 @@ describe('prints: holder', () => {
     const keys = await rows('SELECT key FROM counters WHERE key LIKE ?', `prints:%${pass.id}`);
     expect(keys.map((k) => k.key)).toEqual([`prints:staff:${pass.id}`]);
   });
+
+  it('keeps the holder and staff allowances apart', async () => {
+    const { api, withPaper, holder, tokenOf } = await setup();
+    const pass = await withPaper();
+    const token = await tokenOf(pass);
+    expect((await holder(token)).status).toBe(200);
+    for (const path of ['/reprint', '/reprint'])
+      expect((await holder(token, path)).status).toBe(200);
+    // The mint and two reprints spent the holder's three changes; the next is held back.
+    expect((await holder(token, '/reprint')).status).toBe(429);
+    expect((await api('POST', `/passes/${pass.id}/prints`)).status).toBe(200);
+  });
 });
