@@ -78,6 +78,8 @@ export function parseXlsx(bytes: Uint8Array, options: { sheet?: string } = {}): 
   }
 }
 
+const MAX_EMPTY_TRIES = 3;
+
 function read(
   take: (select: (name: string) => boolean, keep?: boolean) => ReturnType<typeof inflateGuarded>,
   wanted: string | undefined,
@@ -182,10 +184,13 @@ function read(
     part.files.clear();
     if (rows.length > 0) return table(names, s.name, rows);
   }
-  throw new TabularError('FILE_EMPTY', 'The spreadsheet is empty.');
+  throw new TabularError(
+    'FILE_EMPTY',
+    chosen.length > MAX_EMPTY_TRIES
+      ? 'The first three sheets are empty. Name the sheet to import.'
+      : 'The spreadsheet is empty.',
+  );
 }
-
-const MAX_EMPTY_TRIES = 3;
 
 function table(names: string[], sheet: string, rows: XlsxValue[][]): XlsxTable {
   const head = rows[0] ?? [];

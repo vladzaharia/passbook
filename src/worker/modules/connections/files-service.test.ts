@@ -5,6 +5,7 @@ import type { SessionAuth } from '../../platform/auth.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { authorizeConnection, type ConnectionAuthority } from './access.ts';
+import { auditFile } from './files-audit.ts';
 import { rejectFile } from './files-errors.ts';
 import { createUpload, csvBody, MEMBERS, useUploadConnector } from './files-fixtures.ts';
 import { parseFile } from './files-parse.ts';
@@ -12,6 +13,7 @@ import { filesPort } from './files-port.ts';
 import { createDraft, discardDraft, readDraft, reparseDraft, takeUpload } from './files-service.ts';
 import * as store from './files-store.ts';
 import { getFile } from './repo-files.ts';
+import { discardFile } from './repo-files-writes.ts';
 import { addMembership, createDemo, type Kit, makeKit } from './test-kit.ts';
 
 let kit: Kit;
@@ -155,6 +157,32 @@ describe('draft upload', () => {
     expect((await getFile(kit.env.DB, kit.org.id, d.id))?.state).toBe('discarded');
     expect(await keysOf(d.id)).toEqual([]);
     await expect(readDraft(kit.sctx, kit.org.id, d.id)).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('a stale discard leaves no second audit row; a good one leaves exactly one', async () => {
+    const d = await draft();
+    const stale = await getFile(kit.env.DB, kit.org.id, d.id);
+    if (!stale) throw new Error('draft missing');
+    await discardDraft(kit.sctx, kit.actor, authority, d.id);
+    const count = async () =>
+      (
+        await first<{ n: number }>(
+          kit.env.DB,
+          "SELECT COUNT(*) AS n FROM audit_log WHERE action = 'connection.file_discard' AND org_id = ?",
+          [kit.org.id],
+        )
+      )?.n;
+    expect(await count()).toBe(1);
+    await expect(
+      discardFile(
+        kit.sctx,
+        { orgId: kit.org.id, authority },
+        stale,
+        kit.clock.now(),
+        auditFile(kit.actor, kit.org.id, 'connection.file_discard', null, stale),
+      ),
+    ).rejects.toBeDefined();
+    expect(await count()).toBe(1);
   });
 
   it('answers FILE_EXPIRED once the 23 hours pass', async () => {

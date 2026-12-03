@@ -268,6 +268,22 @@ describe('review hardening', () => {
     expect(audited[0]?.detail).toBeNull();
   });
 
+  it('refusing a secret pasted on update audits against that connection', async () => {
+    const secret = fresh();
+    await stripeConn(secret);
+    const other = await stripeConn(fresh(), 'Other');
+    const { update } = await import('./service.ts');
+    await expect(
+      update(kit.sctx, kit.actor, other.id, { webhookSecret: secret, overlapSeconds: 0 }),
+    ).rejects.toMatchObject({ status: 422 });
+    const rows = await all<{ target_id: string | null; org_id: string | null }>(
+      kit.env.DB,
+      "SELECT target_id, org_id FROM audit_log WHERE action = 'connection.secret_refused' AND org_id = ?",
+      [kit.org.id],
+    );
+    expect(rows).toEqual([{ target_id: other.id, org_id: kit.org.id }]);
+  });
+
   it('a demoted secret stays unique until its overlap ends', async () => {
     const s1 = fresh();
     const dto = await stripeConn(s1);

@@ -91,7 +91,9 @@ const definition: ConnectorDefinition<Config, undefined> = {
 
   /** Version 1 had no datasets: it is `classic`. */
   migrate(_old, stored) {
-    return config.parse({ ...(stored as object), dataset: 'classic' });
+    const parsed = config.safeParse({ ...(stored as object), dataset: 'classic' });
+    if (!parsed.success) throw new ConnectorError('CONFIG', { permanent: true });
+    return parsed.data;
   },
 
   /** The org's local date, once at create; an update that leaves it out keeps the stored one. */

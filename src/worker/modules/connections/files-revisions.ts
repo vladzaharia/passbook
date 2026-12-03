@@ -124,7 +124,7 @@ export async function uploadRevision(
       connectionId,
       row,
       now,
-      auditFile(ctx, actor, orgId, 'connection.file_upload', connectionId, row),
+      auditFile(actor, orgId, 'connection.file_upload', connectionId, row),
     );
   } catch (error) {
     // The daily sweep removes what this misses; the upload's own error still reaches the caller.
@@ -189,7 +189,7 @@ export async function applyRevision(
       connectionId,
       row,
       ctx.clock.now(),
-      auditFile(ctx, actor, conn.orgId, 'connection.file_apply', connectionId, row),
+      auditFile(actor, conn.orgId, 'connection.file_apply', connectionId, row),
     );
   } catch (error) {
     if (error instanceof ConflictError)
@@ -222,7 +222,7 @@ export async function discardRevision(
     { orgId: conn.orgId, authority },
     row,
     ctx.clock.now(),
-    auditFile(ctx, actor, conn.orgId, 'connection.file_discard', connectionId, row),
+    auditFile(actor, conn.orgId, 'connection.file_discard', connectionId, row),
   );
   await deleteFileObjects(ctx, conn.orgId, fileId);
 }

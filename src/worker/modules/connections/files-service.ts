@@ -171,7 +171,7 @@ export async function createDraft(
       ctx,
       { orgId, authority },
       row,
-      auditFile(ctx, actor, orgId, 'connection.file_upload', null, row),
+      auditFile(actor, orgId, 'connection.file_upload', null, row),
     );
   } catch (error) {
     await deleteFileObjects(ctx, orgId, row.id).catch(() => undefined);
@@ -238,7 +238,7 @@ export async function discardDraft(
     { orgId, authority },
     row,
     ctx.clock.now(),
-    auditFile(ctx, actor, orgId, 'connection.file_discard', null, row),
+    auditFile(actor, orgId, 'connection.file_discard', null, row),
   );
   await deleteFileObjects(ctx, orgId, id);
 }

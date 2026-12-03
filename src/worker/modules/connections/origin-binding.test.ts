@@ -62,8 +62,10 @@ it('allows an origin change with a new credential in the same request', async ()
   const dto = await make();
   await service.update(kit.sctx, kit.actor, dto.id, {
     config: cfg('https://other.example/v1'),
-    secrets: { token: 'tok-new' },
+    secrets: { token: 'tok-new-token' },
   });
   await actions.test(kit.sctx, kit.actor, dto.id);
-  expect(seen.find((s) => s.url.startsWith('https://other.example/'))?.auth).toBe('Bearer tok-new');
+  expect(seen.find((s) => s.url.startsWith('https://other.example/'))?.auth).toBe(
+    'Bearer tok-new-token',
+  );
 });

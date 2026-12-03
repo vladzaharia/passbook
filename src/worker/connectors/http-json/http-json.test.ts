@@ -183,8 +183,8 @@ describe('http-json auth', () => {
   };
 
   it('sends bearer, basic and custom header credentials', async () => {
-    expect(await header({ auth: { type: 'bearer' } }, { token: 'tok' })).toMatchObject({
-      authorization: 'Bearer tok',
+    expect(await header({ auth: { type: 'bearer' } }, { token: 'tok-12345' })).toMatchObject({
+      authorization: 'Bearer tok-12345',
     });
     expect(
       await header({ auth: { type: 'basic' } }, { username: 'u', password: 'p' }),
@@ -192,8 +192,11 @@ describe('http-json auth', () => {
       authorization: `Basic ${btoa('u:p')}`,
     });
     expect(
-      await header({ auth: { type: 'header', headerName: 'X-Api-Key' } }, { headerValue: 'k' }),
-    ).toMatchObject({ 'x-api-key': 'k' });
+      await header(
+        { auth: { type: 'header', headerName: 'X-Api-Key' } },
+        { headerValue: 'key-12345' },
+      ),
+    ).toMatchObject({ 'x-api-key': 'key-12345' });
     expect(await header({}, {})).not.toHaveProperty('authorization');
   });
 

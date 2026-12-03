@@ -170,11 +170,11 @@ describe('stored links and credentials', () => {
         auth: { type: 'header', headerName: 'X-Token-Id' },
         headers: [{ name: 'X-Site', value: 'a' }],
       },
-      { headerValue: 'k' },
+      { headerValue: 'key-12345' },
       () => ({ body: { a: 1 } }),
     );
     await connector.fetchRecord(ctx, 'x');
-    expect(calls[0]?.headers).toMatchObject({ 'x-token-id': 'k', 'x-site': 'a' });
+    expect(calls[0]?.headers).toMatchObject({ 'x-token-id': 'key-12345', 'x-site': 'a' });
   });
 });
 
