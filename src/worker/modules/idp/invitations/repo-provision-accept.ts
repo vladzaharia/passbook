@@ -125,7 +125,7 @@ function newOrgInsert(ctx: ServiceContext, a: PlatformAccept, open: ReturnType<t
 }
 
 /** The rows every org insert writes (`addOrgEntitlements`), each fenced on the gate mark and on the org made here. */
-function newOrgRows(ctx: ServiceContext, a: PlatformAccept, gate: string, gateParams: SqlValue[]) {
+function newOrgRows(ctx: ServiceContext, a: PlatformAccept, gateParams: SqlValue[]) {
   const db = ctx.env.DB;
   const o = a.org;
   if (o?.mode !== 'new') return [];

@@ -194,8 +194,12 @@ describe('provision accept, session and column guards', () => {
   it('pins the columns addOrgEntitlements writes, and throws on any drift', () => {
     const seen: Record<string, string[]> = {};
     addOrgEntitlements(
-      { insertSelect: (table, columns) => void (seen[table] = columns) },
-      { id: () => 'sub', token: () => 't' },
+      {
+        insertSelect: (table, columns) => {
+          seen[table] = columns;
+        },
+      },
+      createServiceContext(r.h.env, { clock: r.h.clock }).ids,
       'org',
       'standard',
       1,
