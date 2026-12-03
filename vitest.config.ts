@@ -1,5 +1,6 @@
+import { globSync, readFileSync } from 'node:fs';
 import { cloudflareTest, readD1Migrations } from '@cloudflare/vitest-plugin';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import { createFixtureIdentity } from './src/passkit/testing/fixture-identity.ts';
 
 const alias = {
@@ -8,6 +9,93 @@ const alias = {
 };
 // Coverage instrumentation (istanbul in workerd, v8 in node) makes tests 2–3× slower on CI runners.
 const timeout = process.argv.includes('--coverage') ? 90_000 : 30_000;
+
+const workerGlobs = ['src/worker/**/*.test.ts', 'test/**/*.test.ts'];
+// Files that run in their own isolate (project worker-isolated); each entry says why.
+const isolatedFiles: Record<string, string> = {
+  // Fails with isolate on too: the font asset answers 404 for NotoSans (pre-existing).
+  // Fails after an unidentified neighbour: scanners insert hits a missing org (FK); passes alone. Not diagnosed.
+  'src/worker/modules/scan/undo-approval-reservation.test.ts':
+    'FK failure when run after other files',
+  'src/worker/modules/prints/pdf-scene.test.ts': 'NotoSans font asset 404 (fails isolated too)',
+};
+// vi.mock replaces a module only for files that import it afterwards; with isolate off an earlier file has already
+// loaded the real module and its importers, so the mock is not applied. vi.resetModules has the same reach.
+const usesModuleMocks = (file: string) =>
+  /\bvi\.(?:do)?[mM]ock\(|\bvi\.resetModules\(/.test(readFileSync(file, 'utf8'));
+const isolatedList = (): string[] => {
+  const found = globSync(workerGlobs).filter((f) => !(f in isolatedFiles) && usesModuleMocks(f));
+  return [...Object.keys(isolatedFiles), ...found].sort();
+};
+
+// One config, two projects: the main one shares a workerd isolate across files (fast); worker-isolated gets one per file.
+const workerProject = (name: string, isolated: boolean) => ({
+  extends: true,
+  plugins: [
+    cloudflareTest(async () => {
+      const migrations = await readD1Migrations('./migrations');
+      // Workflows started through a real binding run in workerd with these bindings, not makeEnv's.
+      const signer = await createFixtureIdentity(undefined, {
+        now: new Date('2026-01-01T00:00:00.000Z'),
+        days: 3650,
+        caDays: 3650,
+      });
+      return {
+        wrangler: { configPath: './test/wrangler.vitest.jsonc' },
+        // This file lives under test/ so Wrangler cannot load the repository-root .dev.vars.
+        // ANALYTICS_SQL is remote-only; tests must not need Cloudflare sign-in or the network.
+        remoteBindings: false,
+        miniflare: {
+          // The keyset suite needs a fresh D1 database for each singleton/retention scenario.
+          d1Databases: Object.fromEntries(
+            Array.from({ length: 32 }, (_, index) => [
+              `KEYSET_TEST_DB_${index}`,
+              `credential-keyset-test-${index}`,
+            ]),
+          ),
+          // Tests never read .dev.vars or real secrets: fixtures are generated at setup.
+          bindings: {
+            TEST_MIGRATIONS: migrations,
+            KEK_V1: 'MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDc=',
+            // Pinned so a developer's .dev.vars cannot change test outcomes.
+            PUBLIC_BASE_URL: 'https://passbook.mobile',
+            REDIRECT_HOSTS: 'old.wallet.test',
+            OIDC_ISSUER: 'https://id.plrs.im',
+            OIDC_CLIENT_ID: 'wallet-placeholder-client-id',
+            OIDC_CLIENT_SECRET: 'test-oidc-secret',
+            TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
+            SIGNER_PLATFORM_CERTIFICATE: signer.certificate,
+            SIGNER_PLATFORM_PRIVATE_KEY: signer.privateKey,
+            SIGNER_PLATFORM_INTERMEDIATE: signer.intermediate,
+            BREAKGLASS_TOKEN_SHA256: '',
+            // Production keeps the scanner off until M1; tests cover it on (and off, by override).
+            SCAN_ENABLED: '1',
+          },
+        },
+      };
+    }),
+  ],
+  test: {
+    name,
+    isolate: isolated,
+    // lucide-react's barrel is ~4300 icon modules; workerd fetched each one per test file (10+ s).
+    // Pre-bundled it is one module.
+    deps: { optimizer: { ssr: { enabled: true, include: ['lucide-react'] } } },
+    include: isolated ? isolatedList() : workerGlobs,
+    ...(isolated ? {} : { exclude: [...configDefaults.exclude, ...isolatedList()] }),
+    // A race test runs several D1 batches in workerd; on a shared CI runner that passes 5 s.
+    testTimeout: timeout,
+    hookTimeout: timeout,
+    setupFiles: [
+      './test/setup/als-disable.ts',
+      './test/setup/block-network.ts',
+      './test/setup/check-responses.ts',
+      './test/setup/apply-migrations.ts',
+      './test/setup/settle-wait-until.ts',
+      './test/setup/settle-workflows.ts',
+    ],
+  },
+});
 
 export default defineConfig({
   // Not under node_modules, which worktrees share (see vite.config.ts).
@@ -26,71 +114,8 @@ export default defineConfig({
           hookTimeout: timeout,
         },
       },
-      {
-        extends: true,
-        plugins: [
-          cloudflareTest(async () => {
-            const migrations = await readD1Migrations('./migrations');
-            // Workflows started through a real binding run in workerd with these bindings, not makeEnv's.
-            const signer = await createFixtureIdentity(undefined, {
-              now: new Date('2026-01-01T00:00:00.000Z'),
-              days: 3650,
-              caDays: 3650,
-            });
-            return {
-              wrangler: { configPath: './test/wrangler.vitest.jsonc' },
-              // This file lives under test/ so Wrangler cannot load the repository-root .dev.vars.
-              // ANALYTICS_SQL is remote-only; tests must not need Cloudflare sign-in or the network.
-              remoteBindings: false,
-              miniflare: {
-                // The keyset suite needs a fresh D1 database for each singleton/retention scenario.
-                d1Databases: Object.fromEntries(
-                  Array.from({ length: 32 }, (_, index) => [
-                    `KEYSET_TEST_DB_${index}`,
-                    `credential-keyset-test-${index}`,
-                  ]),
-                ),
-                // Tests never read .dev.vars or real secrets: fixtures are generated at setup.
-                bindings: {
-                  TEST_MIGRATIONS: migrations,
-                  KEK_V1: 'MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDc=',
-                  // Pinned so a developer's .dev.vars cannot change test outcomes.
-                  PUBLIC_BASE_URL: 'https://passbook.mobile',
-                  REDIRECT_HOSTS: 'old.wallet.test',
-                  OIDC_ISSUER: 'https://id.plrs.im',
-                  OIDC_CLIENT_ID: 'wallet-placeholder-client-id',
-                  OIDC_CLIENT_SECRET: 'test-oidc-secret',
-                  TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
-                  SIGNER_PLATFORM_CERTIFICATE: signer.certificate,
-                  SIGNER_PLATFORM_PRIVATE_KEY: signer.privateKey,
-                  SIGNER_PLATFORM_INTERMEDIATE: signer.intermediate,
-                  BREAKGLASS_TOKEN_SHA256: '',
-                  // Production keeps the scanner off until M1; tests cover it on (and off, by override).
-                  SCAN_ENABLED: '1',
-                },
-              },
-            };
-          }),
-        ],
-        test: {
-          name: 'worker',
-          // lucide-react's barrel is ~4300 icon modules; workerd fetched each one per test file (10+ s).
-          // Pre-bundled it is one module.
-          deps: { optimizer: { ssr: { enabled: true, include: ['lucide-react'] } } },
-          include: ['src/worker/**/*.test.ts', 'test/**/*.test.ts'],
-          // A race test runs several D1 batches in workerd; on a shared CI runner that passes 5 s.
-          testTimeout: timeout,
-          hookTimeout: timeout,
-          setupFiles: [
-            './test/setup/als-disable.ts',
-            './test/setup/block-network.ts',
-            './test/setup/check-responses.ts',
-            './test/setup/apply-migrations.ts',
-            './test/setup/settle-wait-until.ts',
-            './test/setup/settle-workflows.ts',
-          ],
-        },
-      },
+      workerProject('worker', false),
+      workerProject('worker-isolated', true),
       {
         extends: true,
         test: {
