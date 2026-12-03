@@ -186,7 +186,10 @@ describe('step-up states', () => {
       expect(screen.getByRole('alertdialog', { name: title })).toBeInTheDocument();
       expect(screen.getByText(line)).toBeInTheDocument();
       expect(buttons()).toEqual([secondary, primary]);
-      expect(screen.getByRole('button', { name: primary })).toHaveFocus();
+      // Confirmed arrives in the background: Close has focus, never the retry.
+      expect(
+        screen.getByRole('button', { name: phase === 'confirmed' ? secondary : primary }),
+      ).toHaveFocus();
     }
   });
 
@@ -206,6 +209,12 @@ describe('step-up states', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Send invite' }));
     expect(run).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  it('focuses Close, not the retry, when Confirmed arrives', async () => {
+    const store = await open({ signInUrl: '', retry: { label: 'Send invite', run: vi.fn() } });
+    act(() => store.setStepUpPhase('confirmed'));
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
   });
 
   it('Done closes a Confirmed with no retry', async () => {

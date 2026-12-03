@@ -43,14 +43,17 @@ export function StepUpDialog() {
   const state = useSyncExternalStore(subscribeStepUp, stepUpState);
   const { phase } = state;
   const primary = useRef<HTMLButtonElement>(null);
+  const close = useRef<HTMLButtonElement>(null);
   // Back from Polaris ID: put the typed fields back, once.
   useEffect(() => {
     consumeStepUpReturn();
     return restoreDraft(`${window.location.pathname}${window.location.search}`);
   }, []);
-  // Focus follows the state: the primary on open and on every change.
+  // Focus follows the state: the primary on open and on every change, except Confirmed (it arrives in
+  // the background, so a stray Enter must not run the retry): there it is Close.
   useEffect(() => {
-    if (phase !== 'idle') primary.current?.focus();
+    if (phase === 'confirmed') close.current?.focus();
+    else if (phase !== 'idle') primary.current?.focus();
   }, [phase]);
   if (phase === 'idle') return null;
   const copy = STEP_UP_COPY.states[phase];
@@ -101,7 +104,7 @@ export function StepUpDialog() {
             }
           >
             <div className={cn(DIALOG_ACTIONS, 'min-h-9')}>
-              <Button variant="outline" onClick={dismissStepUp}>
+              <Button ref={close} variant="outline" onClick={dismissStepUp}>
                 {phase === 'confirmed' ? STEP_UP_COPY.close : STEP_UP_COPY.cancel}
               </Button>
               <Button
