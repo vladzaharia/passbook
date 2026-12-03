@@ -81,10 +81,11 @@ const EVERY: Record<string, Block> = {
   columns: B({ id: 'k', kind: 'columns', source: 'fields', keep: true }),
   image: B({ id: 'k', kind: 'image', slot: 'print-image-1', keep: true }),
   logo: B({ id: 'k', kind: 'logo', keep: true }),
+  code: B({ id: 'k', kind: 'code', link: 'org-site', keep: true }),
 };
 // An image or logo that cannot fit is left out, not clipped; columns at the card foot do the same
 // (overflow). Each is drawn whole or reported as lost, never silently missing.
-const NEVER_CLIPPED = new Set(['columns', 'image', 'logo']);
+const NEVER_CLIPPED = new Set(['columns', 'image', 'logo', 'code']);
 
 describe('a kept block of every kind, in every region that admits it, at every size', () => {
   // The admit table: a face's region slot takes a kind when its `allow` list, else the stock's, names it.

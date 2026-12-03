@@ -105,6 +105,18 @@ describe('save-time fit proof', () => {
     });
     expect(got).toContain('error:PAPER_BLOCK_KEEP:paper.blocks.regions.details.blocks.0');
   });
+  it('errors for a kept code that cannot fit', () => {
+    const tight = withBoxes('card-portrait', 'back', {
+      'r-details': [{ l: 4, t: 26, w: 46, h: 1 }],
+      'r-info': [{ l: 4, t: 32, w: 46, h: 5 }],
+      'r-foot': [{ l: 4, t: 38, w: 46, h: 5 }],
+    });
+    const got = run([B({ id: 'qr', kind: 'code', link: 'org-site', keep: true })], 'details', {
+      design: tight,
+      size: 'cr80p',
+    });
+    expect(got).toContain('error:PAPER_BLOCK_KEEP:paper.blocks.regions.details.blocks.0');
+  });
   it('samples under the template options and faces', () => {
     calls.length = 0;
     run([note('a', 'x')], 'details', {

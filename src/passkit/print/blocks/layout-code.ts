@@ -75,7 +75,7 @@ export function layoutCode(
   if (!hit) {
     // No origin, or one that is unusable: the barcode drawer records which.
     place({ x, y, w, h: w });
-    return undefined;
+    return none;
   }
   const floor = FLOOR_MM[ctx.card ? 'card' : 'paper'];
   const d = door(ctx);

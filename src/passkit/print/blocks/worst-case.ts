@@ -25,6 +25,14 @@ export function longText(n: number): string {
   return out.slice(0, n).replace(/ $/, 'w');
 }
 
+/** The longest `org.website` the settings contract takes (2048 characters), kept to a plain https URL. */
+export const WORST_ORG_SITE = `https://${'a'.repeat(60)}.example.com/${'w-'.repeat(1010)}`.slice(
+  0,
+  2048,
+);
+/** A QR of that many bytes at level M is a version 40 symbol, the densest there is. */
+const DENSEST_QR_MODULES = 177;
+
 /** Entries a list or `columns` block may hold at most (03 3.9: 12 fixed lines). */
 const LIST_ENTRIES = 12;
 const EXTRAS = 8;
@@ -94,6 +102,11 @@ export function worstCase(
       draw: (sym) =>
         sym === 'qr' ? { drawing: 'qr', modules: 25 } : { drawing: 'c128', modules: C128_MODULES },
     },
+    second: {
+      draw: (sym, value) =>
+        sym === 'qr' && value ? { drawing: 'qr', modules: DENSEST_QR_MODULES } : undefined,
+    },
+    links: { orgSite: WORST_ORG_SITE },
     credentials: {},
     parts,
     blocks: lists,
