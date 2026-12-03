@@ -38,6 +38,66 @@ test('issuing from a blueprint is refused; a template made from it issues', asyn
   }
 });
 
+test('one tile per family: Access and Events hold their variants in a select, Travel two in segments', async ({
+  page,
+}) => {
+  const seed = readSeed();
+  await page.goto(`/admin/blueprints?orgId=${encodeURIComponent(seed.org.id)}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Blueprints' })).toBeVisible();
+  const tileWith = (control: 'radiogroup' | 'combobox', family: string) =>
+    page.getByRole('listitem').filter({
+      has: page.getByRole(control, {
+        name: control === 'combobox' ? new RegExp(`^${family}`) : family,
+      }),
+    });
+  // A real pointer click: the tile's link cover must not swallow it.
+  const travel = tileWith('radiogroup', 'Travel');
+  for (const [variant, blueprint] of [
+    ['Transit', 'Transit ticket'],
+    ['Flight', 'Boarding pass'],
+  ] as const) {
+    await travel.getByRole('radio', { name: variant, exact: true }).click();
+    await expect(
+      travel.getByRole('button', { name: `Use ${blueprint}`, exact: true }),
+    ).toBeVisible();
+    await expect(travel.getByRole('link', { name: blueprint, exact: true })).toBeVisible();
+  }
+  const pickAll = async (family: string, picks: readonly (readonly [string, string])[]) => {
+    const tile = tileWith('combobox', family);
+    for (const [variant, blueprint] of picks) {
+      await tile.getByRole('combobox', { name: new RegExp(`^${family}`) }).click();
+      await page.getByRole('option', { name: variant, exact: true }).click();
+      await expect(
+        tile.getByRole('button', { name: `Use ${blueprint}`, exact: true }),
+      ).toBeVisible();
+      await expect(tile.getByRole('link', { name: blueprint, exact: true })).toBeVisible();
+    }
+  };
+  await pickAll('Events', [
+    ['Timed', 'Timed ticket'],
+    ['Multi-day', 'Multi-day pass'],
+    ['Event', 'Event ticket'],
+  ]);
+  await pickAll('Access', [
+    ['Staff', 'Staff badge'],
+    ['Monthly', 'Monthly pass'],
+    ['Day', 'Day pass'],
+    ['Guest', 'Guest pass'],
+    ['Visitor', 'Visitor pass'],
+    ['Member', 'Access card'],
+  ]);
+});
+
+test('a blueprint page opens for a non-default family member and offers Use', async ({ page }) => {
+  const seed = readSeed();
+  await page.goto(
+    `/admin/blueprints/${encodeURIComponent('baked:starter-timed-ticket')}?orgId=${encodeURIComponent(seed.org.id)}`,
+  );
+  await expect(page.getByRole('heading', { level: 1, name: 'Timed ticket' })).toBeVisible();
+  await page.getByRole('button', { name: 'Use blueprint' }).click();
+  await expect(page.getByRole('dialog', { name: 'Use blueprint' })).toBeVisible();
+});
+
 test('Use blueprint: designer draft, Create template, release, then a pass', async ({ page }) => {
   const seed = readSeed();
   const name = `Gym balance ${uid('b')}`;

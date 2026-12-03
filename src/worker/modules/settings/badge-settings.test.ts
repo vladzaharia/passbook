@@ -11,6 +11,7 @@ import {
   makeSession,
   makeUser,
 } from '../../../../test/helpers/index.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import type { AssuranceAction, AssuranceLevel } from '../../../shared/contracts/assurance.ts';
 import { createApp } from '../../app.ts';
 import { denyAllStores } from '../../platform/auth.ts';
@@ -33,7 +34,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await run(env.DB, 'DELETE FROM settings');
-  await run(env.DB, 'DELETE FROM audit_log');
+  await editAuditLog(env.DB, 'DELETE FROM audit_log');
   clearSettingsCache(env.DB);
   fx = fixtures(appEnv);
   app = createApp({

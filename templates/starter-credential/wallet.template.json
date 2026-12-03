@@ -120,38 +120,56 @@
   "bindings": [
     {
       "to": {
-        "field": "status"
+        "field": [
+          "status-poster",
+          "status"
+        ]
       },
       "value": "{{status}}"
     },
     {
       "to": {
-        "field": "credential"
+        "field": [
+          "credential-poster",
+          "credential"
+        ]
       },
       "value": "{{credential}}"
     },
     {
       "to": {
-        "field": "holder"
+        "field": [
+          "holder-poster",
+          "holder"
+        ]
       },
       "value": "{{holderName}}"
     },
     {
       "to": {
-        "field": "number"
+        "field": [
+          "number-poster",
+          "number"
+        ]
       },
       "value": "{{number}}"
     },
     {
       "to": {
-        "field": "issued"
+        "field": [
+          "issued-poster",
+          "issued"
+        ]
       },
       "value": "{{issuedOn}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "until"
+        "field": [
+          "until-poster",
+          "until"
+        ]
       },
       "value": "{{validUntil}}",
       "omitIfEmpty": true
@@ -171,13 +189,19 @@
     },
     {
       "to": {
-        "field": "message"
+        "field": [
+          "message-poster",
+          "message"
+        ]
       },
       "value": "{{message}}"
     },
     {
       "to": {
-        "field": "note"
+        "field": [
+          "note-poster",
+          "note"
+        ]
       },
       "value": "{{note}}",
       "remove": {

@@ -5,7 +5,7 @@ import { requireTenantSession, requireTenantSessionOrApiKey } from '../passes/ht
 
 /** Writes that declare their own `auth` (keys included): the router guard leaves them to it. */
 const OWN_AUTH_WRITES =
-  /^\/api\/v1\/templates\/[^/]+\/(use|candidates|candidates\/[^/]+\/approve|releases|release|review|review-requests|preview)\/?$/;
+  /^\/api\/v1\/templates\/[^/]+\/(use|candidates|candidates\/[^/]+\/approve|releases|release|review|review-requests|preview|ops)\/?$/;
 
 // A version save and its dry run also take a Workbench token (Test only: design §2.3), through the same
 // `requireCaller` path the token's other writes use. A plain API key still gets the session guard's 401.

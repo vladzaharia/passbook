@@ -8,6 +8,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'credentials',
   'signing_identities',
   'idempotency_keys',
+  'email_suppressions',
   'idempotent_requests',
   'identity_handles',
   'idp_group_rules',
@@ -172,6 +173,8 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'connection_ops',
   'pass_event_pass',
   'pass_live_spans',
+  // Single-use save and download links of a linked badge pass (0464): written by the public link routes.
+  'pass_link_uses',
   'pass_usage',
   'pass_versions',
   'pass_attach_blocks',

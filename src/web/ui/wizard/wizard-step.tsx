@@ -31,6 +31,10 @@ export function WizardStep({
     else window.scrollTo({ top: 0 });
     heading.current?.focus({ preventScroll: true });
   }, [changed]);
+  const alert = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (wizard.formError) alert.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [wizard.formError]);
   const step = wizard.steps[wizard.index];
   const Heading = level === 2 ? 'h2' : 'h3';
   return (
@@ -55,7 +59,7 @@ export function WizardStep({
         </Heading>
         {children}
         {wizard.formError ? (
-          <p role="alert" className="text-sm text-danger">
+          <p ref={alert} role="alert" className="text-sm text-danger">
             {wizard.formError}
           </p>
         ) : null}

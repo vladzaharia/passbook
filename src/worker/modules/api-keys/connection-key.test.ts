@@ -389,4 +389,20 @@ describe('Zapier connection key', () => {
       ),
     ).rejects.toThrow();
   });
+
+  it('fails the connection test until a live key is open', async () => {
+    const id = await connection('zapier');
+    const test = async (headers = session) =>
+      (await (
+        await h.call(`/api/v1/connections/${id}/test`, { method: 'POST', headers })
+      ).json()) as {
+        ok: boolean;
+        errorCode?: string;
+      };
+    expect(await test()).toMatchObject({ ok: false, errorCode: 'NO_KEY' });
+    await mint(id, testSession());
+    expect(await test()).toMatchObject({ ok: false, errorCode: 'NO_KEY' });
+    await mint(id);
+    expect(await test()).toMatchObject({ ok: true });
+  });
 });

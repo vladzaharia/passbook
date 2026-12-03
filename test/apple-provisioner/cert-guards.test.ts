@@ -123,25 +123,48 @@ describe('audit C MED-2: revoke is guarded by the provisioner state', () => {
     expect(seen.some((s) => s.method === 'DELETE')).toBe(false);
   });
 
-  it('refuses a replacement that is 24 hours old but was never reported active', async () => {
+  it('refuses a replacement that is 8 days old but was never reported active', async () => {
     await seedPassType(MANAGED, 'PT1');
     const { api, seen, clock } = apple();
     await api.createCertificate('PT1', await makeCsr(MANAGED), false);
-    clock.now += 25 * HOUR;
+    clock.now += 8 * DAY;
     await expect(api.revokeCertificate('INUSE', 'compromised')).rejects.toThrow(/^ASC_REFUSED/);
     expect(seen.some((s) => s.method === 'DELETE')).toBe(false);
   });
 
-  it('revokes once the replacement is 24 hours old and active', async () => {
+  it('revokes once the replacement is 7 days old and active', async () => {
     await seedPassType(MANAGED, 'PT1');
     const { api, seen, clock } = apple();
     const out = await api.createCertificate('PT1', await makeCsr(MANAGED), false);
     await api.reportCertificateActive(out.ascId);
-    clock.now += 24 * HOUR + 1;
+    clock.now += 7 * DAY + 1;
     await api.revokeCertificate('INUSE', 'compromised');
     expect(seen.some((s) => s.method === 'DELETE' && s.path === '/v1/certificates/INUSE')).toBe(
       true,
     );
+  });
+
+  it('refuses a replacement that is active but only 6 days old', async () => {
+    await seedPassType(MANAGED, 'PT1');
+    const { api, seen, clock } = apple();
+    const out = await api.createCertificate('PT1', await makeCsr(MANAGED), false);
+    await api.reportCertificateActive(out.ascId);
+    clock.now += 6 * DAY;
+    await expect(api.revokeCertificate('INUSE', 'compromised')).rejects.toThrow(/7 days/);
+    expect(seen.some((s) => s.method === 'DELETE')).toBe(false);
+  });
+
+  it('skips the replacement age for an expired certificate that has a newer one', async () => {
+    await seedPassType(MANAGED, 'PT1');
+    const certs = [cert('OLD', '2026-01-01T00:00:00Z'), cert('NEW', '2027-12-01T00:00:00Z')];
+    const { api, seen } = stubApple((s) => {
+      if (s.method === 'DELETE') return { status: 204 };
+      return {
+        body: { data: certs.find((c) => s.path.startsWith(`/v1/certificates/${c.id}`)) ?? certs },
+      };
+    });
+    await api.revokeCertificate('OLD', 'compromised');
+    expect(seen.some((s) => s.method === 'DELETE')).toBe(true);
   });
 
   it('allows one revoke per pass type per 7 days', async () => {
@@ -181,5 +204,71 @@ describe('audit C MED-2: revoke is guarded by the provisioner state', () => {
     }));
     await expect(api.reportCertificateActive('C9')).rejects.toThrow(/^ASC_REFUSED/);
     await expect(api.reportCertificateActive('PX')).rejects.toThrow(/^ASC_REFUSED/);
+  });
+});
+
+describe('revoke freeze and daily cap', () => {
+  /** Two pass types, each with an old certificate and a settled newer one. */
+  async function twoTypes() {
+    await seedPassType(MANAGED, 'PT1');
+    await seedPassType('pass.mobile.passbook.beta', 'PT2');
+    await seedCertificate('N1', 'PT1', 30 * DAY, true);
+    await seedCertificate('N2', 'PT2', 30 * DAY, true);
+    await seedCertificate('N3', 'PT1', 30 * DAY, true);
+    const certs = [
+      cert('A', '2027-01-01T00:00:00Z', 'PT1'),
+      cert('B', '2027-01-01T00:00:00Z', 'PT2'),
+      cert('C', '2027-01-01T00:00:00Z', 'PT1'),
+      cert('N1', '2027-12-01T00:00:00Z', 'PT1'),
+      cert('N2', '2027-12-01T00:00:00Z', 'PT2'),
+    ];
+    return stubApple((s) => {
+      if (s.method === 'DELETE') return { status: 204 };
+      const one = certs.find((c) => s.path.startsWith(`/v1/certificates/${c.id}`));
+      if (one) return { body: { data: one } };
+      const owner = s.path.includes('PT2') ? 'PT2' : 'PT1';
+      return {
+        body: { data: certs.filter((c) => c.relationships.passTypeId.data.id === owner) },
+      };
+    });
+  }
+
+  it('freezes after 2 revokes in 7 days and refuses further revokes, even later', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const { api, seen, clock } = await twoTypes();
+      await api.revokeCertificate('A', 'compromised');
+      clock.now += 2 * HOUR;
+      await api.revokeCertificate('B', 'compromised');
+      expect(error).toHaveBeenCalledWith(expect.stringContaining('provisioner.revoke_frozen'));
+      expect(await env.DB.prepare('SELECT reason FROM asc_freeze').first()).toMatchObject({
+        reason: 'revokes_7d',
+      });
+      clock.now += 30 * DAY;
+      await expect(api.revokeCertificate('A', 'compromised')).rejects.toThrow(/frozen/);
+      expect(seen.filter((s) => s.method === 'DELETE')).toHaveLength(2);
+      await env.DB.prepare('DELETE FROM asc_freeze').run();
+      await api.revokeCertificate('C', 'compromised');
+    } finally {
+      error.mockRestore();
+    }
+  });
+
+  it('does not freeze when the two revokes are more than a week apart', async () => {
+    const { api, clock } = await twoTypes();
+    await api.revokeCertificate('A', 'compromised');
+    clock.now += 8 * DAY;
+    await api.revokeCertificate('B', 'compromised');
+    expect(await env.DB.prepare('SELECT 1 FROM asc_freeze').first()).toBeNull();
+  });
+
+  it('caps revoke attempts at 3 per day across pass types', async () => {
+    const { api, seen } = await twoTypes();
+    const insert = env.DB.prepare(
+      "INSERT INTO asc_calls (call_id, phase, method, at) VALUES ('x', 'start', 'revokeCertificate', ?)",
+    );
+    await env.DB.batch([2, 4, 6].map((h) => insert.bind(NOW - h * HOUR - 61_000)));
+    await expect(api.revokeCertificate('A', 'compromised')).rejects.toThrow(/^ASC_BUDGET/);
+    expect(seen.some((s) => s.method === 'DELETE')).toBe(false);
   });
 });

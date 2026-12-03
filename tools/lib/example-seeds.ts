@@ -337,6 +337,7 @@ export const SEEDS: Record<string, unknown> = {
   'scan.postScanActions request': { ...scanRequest, actionId: 'admit' },
   'scan.putScanDraft request': { ref: IDS.idem, actionId: 'pay', amount: 12 },
   'scan.postScanScansByScanIdUndo request': { idempotencyKey: IDS.idem, scope },
+  'scan.postScanStaffBadgePin request': { challenge: uuid('badge-challenge') },
   'webhooks.postWebhookEndpoints request': {
     url: WEBHOOK_ENDPOINT.url,
     description: WEBHOOK_ENDPOINT.description,

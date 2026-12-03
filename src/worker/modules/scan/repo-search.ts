@@ -200,6 +200,30 @@ function searchWhere(
   return { sql: where.join(' AND '), params };
 }
 
+/** The bounded, ordered page of matching passes as SQL, for a statement that reads from it. */
+export function searchPageSource(
+  actor: ScanActor,
+  q: string,
+  email: string | null,
+  keys: SearchKeys | undefined,
+  now: number,
+  offset: number,
+  credentialTombstoneRefs: readonly string[],
+): Fragment | null {
+  const where = searchWhere(actor, q, email, keys, now, credentialTombstoneRefs, 'actor');
+  if (!where) return null;
+  return {
+    sql: `SELECT p.id,
+    (SELECT max(at) FROM scans s WHERE s.pass_id = p.id AND s.org_id = p.org_id AND s.mode = p.mode AND s.state = 'done') AS last_scan_at,
+    (SELECT s.id FROM scans s WHERE s.pass_id = p.id AND s.org_id = p.org_id AND s.mode = p.mode
+      AND s.state = 'done' AND s.at IS NOT NULL ORDER BY s.at DESC, s.id DESC LIMIT 1) AS last_scan_id
+    FROM passes p JOIN templates t ON t.id = p.template_id
+      AND (t.org_id=p.org_id OR t.org_id IS NULL) AND t.status!='deleted'
+    WHERE ${where.sql} ORDER BY p.display_title COLLATE NOCASE, p.id LIMIT 50 OFFSET ?`,
+    params: [...where.params, offset],
+  };
+}
+
 /** Scope is applied in SQL before the bounded page; search strings never leave the body. */
 export function searchPassesStmt(
   db: D1Database,
@@ -211,19 +235,8 @@ export function searchPassesStmt(
   offset: number,
   credentialTombstoneRefs: readonly string[],
 ): D1PreparedStatement | null {
-  const where = searchWhere(actor, q, email, keys, now, credentialTombstoneRefs, 'actor');
-  if (!where) return null;
-  return exactStmt(
-    db,
-    `${RACE_SEARCH_PAGE} SELECT p.id,
-    (SELECT max(at) FROM scans s WHERE s.pass_id = p.id AND s.org_id = p.org_id AND s.mode = p.mode AND s.state = 'done') AS last_scan_at,
-    (SELECT s.id FROM scans s WHERE s.pass_id = p.id AND s.org_id = p.org_id AND s.mode = p.mode
-      AND s.state = 'done' AND s.at IS NOT NULL ORDER BY s.at DESC, s.id DESC LIMIT 1) AS last_scan_id
-    FROM passes p JOIN templates t ON t.id = p.template_id
-      AND (t.org_id=p.org_id OR t.org_id IS NULL) AND t.status!='deleted'
-    WHERE ${where.sql} ORDER BY p.display_title COLLATE NOCASE, p.id LIMIT 50 OFFSET ?`,
-    [...where.params, offset],
-  );
+  const page = searchPageSource(actor, q, email, keys, now, offset, credentialTombstoneRefs);
+  return page ? exactStmt(db, `${RACE_SEARCH_PAGE} ${page.sql}`, page.params) : null;
 }
 
 /**

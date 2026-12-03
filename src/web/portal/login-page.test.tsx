@@ -20,17 +20,11 @@ afterEach(() => {
 });
 
 describe('login page', () => {
-  it('links Polaris ID with the next path', async () => {
+  it('has no Polaris ID button: one field and Continue', async () => {
     const { container } = await renderApp('/login?next=%2Fpasses%2Fp1', { session: 'anon' });
-    const link = await screen.findByRole('link', { name: 'Sign in with Polaris ID' });
-    expect(link).toHaveAttribute('href', '/auth/oidc/start?next=%2Fpasses%2Fp1');
+    await screen.findByLabelText('Email');
+    expect(screen.queryByRole('link', { name: 'Sign in with Polaris ID' })).toBeNull();
     expect((await axe(container)).violations).toEqual([]);
-  });
-
-  it('drops an unsafe next, leaving the landing to the server', async () => {
-    await renderApp('/login?next=https%3A%2F%2Fevil.test', { session: 'anon' });
-    const link = await screen.findByRole('link', { name: 'Sign in with Polaris ID' });
-    expect(link).toHaveAttribute('href', '/auth/oidc/start');
   });
 
   it('hides disabled methods', async () => {
@@ -42,8 +36,7 @@ describe('login page', () => {
       session: 'anon',
     });
     expect(await screen.findByLabelText('Email')).toBeInTheDocument();
-    expect(screen.queryByText(/secure sign-in link/)).toBeNull();
-    expect(screen.queryByRole('link', { name: 'Sign in with Polaris ID' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeInTheDocument();
   });
 
   it('says so when no method is enabled', async () => {
@@ -65,10 +58,6 @@ describe('login page', () => {
     expect(screen.getByText('Your session ended. Sign in again.')).toBeVisible();
     expect(screen.queryByRole('alert')).toBeNull();
     expect(container.querySelector('.wl-login-scene')).not.toHaveAttribute('data-sad');
-    expect(screen.getByRole('link', { name: 'Sign in with Polaris ID' })).toHaveAttribute(
-      'href',
-      '/auth/oidc/start?next=%2Faccount',
-    );
   });
 
   it('ignores an unknown reason and the old ?error=', async () => {
@@ -84,7 +73,7 @@ describe('login page', () => {
       ...original(query),
       matches: query.includes('display-mode: standalone') || original(query).matches,
     }));
-    await renderApp('/login', { session: 'anon' });
+    await renderApp('/login?use=email', { session: 'anon' });
     expect(await screen.findByRole('button', { name: 'Email me a code' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Email me a sign-in link' })).toBeNull();
   });
@@ -137,8 +126,8 @@ describe('login page', () => {
     const primaries = [...front.querySelectorAll('button, a')].filter((el) =>
       el.className.includes('bg-accent'),
     );
-    expect(primaries.map((el) => el.textContent)).toEqual(['Email me a sign-in link']);
-    expect(screen.getByRole('link', { name: 'Sign in with Polaris ID' })).toHaveClass('border');
+    expect(primaries.map((el) => el.textContent)).toEqual(['Continue']);
+    expect(front.querySelectorAll('a')).toHaveLength(0);
     expect(within(front).getByText('Your passes are tied to your email.')).toBeVisible();
   });
 

@@ -44,3 +44,63 @@ export const RESTRICTED_TABLES = assemble('restricted');
 
 /** Restricted purposes that may only insert into a table (no update, delete or upsert). */
 export const INSERT_ONLY_PURPOSES = assemble('insertOnly');
+
+type ColumnRules = Readonly<Record<string, Readonly<Record<string, readonly string[]>>>>;
+
+/** Union of every area's column rules, per table and per column. */
+export function mergeColumnRules(areas: readonly RestrictedEntries[]): ColumnRules {
+  const out: Record<string, Record<string, string[]>> = {};
+  for (const area of areas)
+    for (const [table, cols] of Object.entries(area.columns ?? {})) {
+      const t = out[table] ?? {};
+      out[table] = t;
+      for (const [column, purposes] of Object.entries(cols))
+        t[column] = [...new Set([...(t[column] ?? []), ...purposes])];
+    }
+  return out;
+}
+
+/** Columns only the listed purposes may set when they change a row (table -> column -> purposes). */
+export const RESTRICTED_COLUMNS: ColumnRules = mergeColumnRules(AREAS);
+
+/** Why `purpose` may not set one of `columns` on `table` in an update or upsert, or null. Inserts stay with the triggers. */
+export function restrictedColumnRefusal(
+  table: string,
+  purpose: string,
+  columns: readonly string[],
+): string | null {
+  const rules = RESTRICTED_COLUMNS[table.toLowerCase()];
+  if (!rules) return null;
+  for (const column of columns) {
+    const only = rules[column];
+    if (only && !only.includes(purpose))
+      return `${table}.${column} is set only by ${only.join(' or ')}.`;
+  }
+  return null;
+}
+
+/** The columns an update sets, checked against `RESTRICTED_COLUMNS`. */
+export function updateColumnRefusal(
+  table: string,
+  purpose: string,
+  options: { set?: object; inc?: readonly string[] },
+): string | null {
+  return restrictedColumnRefusal(table, purpose, [
+    ...Object.keys(options.set ?? {}),
+    ...(options.inc ?? []),
+  ]);
+}
+
+/** The columns an upsert's conflict update sets, checked against `RESTRICTED_COLUMNS`. */
+export function upsertColumnRefusal(
+  table: string,
+  purpose: string,
+  options: { update?: readonly string[]; copy?: object; set?: object; inc?: readonly string[] },
+): string | null {
+  return restrictedColumnRefusal(table, purpose, [
+    ...(options.update ?? []),
+    ...Object.keys(options.copy ?? {}),
+    ...Object.keys(options.set ?? {}),
+    ...(options.inc ?? []),
+  ]);
+}

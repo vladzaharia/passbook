@@ -1811,7 +1811,14 @@
           "size": "cr80",
           "face": "front",
           "count": 12,
-          "pages": 16
+          "pages": 16,
+          "fit": {
+            "dropped": 18,
+            "ellipsized": 24576,
+            "overflow": 8,
+            "moved": 37,
+            "passes": ["passe"]
+          }
         }
       ]
     }

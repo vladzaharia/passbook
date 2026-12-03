@@ -24,7 +24,7 @@ export interface Prepared {
 }
 
 export interface Failure {
-  code: ConnectorErrorCode | 'INTERNAL' | 'CONNECTION_VOID_HOLD';
+  code: ConnectorErrorCode | 'INTERNAL' | 'CONNECTION_VOID_HOLD' | 'BACKFILL_INCOMPLETE';
   httpStatus: number | null;
   retryAfterMs: number | null;
   /** The connector said retrying cannot help. */

@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -127,4 +128,25 @@ export async function snapshotWindow(): Promise<void> {
   const wait = lastSnapshot + 62_000 - Date.now();
   if (wait > 0) await delay(wait);
   lastSnapshot = Date.now();
+}
+
+/** Lifts the binding's freeze the way the owner does (docs/runbooks/polaris-binding-thaw.md): no RPC thaws, so the row is updated in its database. */
+export function thawBinding() {
+  execFileSync(
+    'npx',
+    [
+      'wrangler',
+      'd1',
+      'execute',
+      'polaris-binding-e2e',
+      '--config',
+      'test/idp-e2e/wrangler.jsonc',
+      '--local',
+      '--persist-to',
+      '.wrangler/e2e-state',
+      '--command',
+      `UPDATE idp_freezes SET thawed_at = ${Date.now()} WHERE thawed_at IS NULL`,
+    ],
+    { stdio: 'pipe' },
+  );
 }

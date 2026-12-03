@@ -2,6 +2,8 @@ import { isKioskRole } from '../../../shared/scan-roles.ts';
 
 export const STAFF_IDLE_MS = 15 * 60_000;
 export const STAFF_MAX_MS = 12 * 3_600_000;
+/** A step-up or binding stamp moves at most this often. */
+export const STAFF_TOUCH_EVERY_MS = 60_000;
 /** An unattended kiosk keeps a staff session short: 60 s idle, 5 minutes in all. */
 export const KIOSK_STAFF_IDLE_MS = 60_000;
 export const KIOSK_STAFF_MAX_MS = 5 * 60_000;

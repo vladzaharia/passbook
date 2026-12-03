@@ -43,11 +43,11 @@ describe('print basics', () => {
     render(<PrintBasics saved={saved({})} kind="admission" onEdit={onEdit} />);
     await user.click(screen.getByRole('radio', { name: 'Code 128' }));
     expect(onEdit).toHaveBeenLastCalledWith({ barcode: 'code128' });
-    await user.click(screen.getByRole('checkbox', { name: 'Holders can print' }));
+    await user.click(screen.getByRole('switch', { name: 'Holders can print' }));
     expect(onEdit).toHaveBeenLastCalledWith({ holder: false, effectiveKind: 'admission' });
     await user.click(screen.getByRole('switch', { name: 'PassBook buddy' }));
     expect(onEdit).toHaveBeenLastCalledWith({ buddy: true });
-    await user.click(screen.getByRole('checkbox', { name: 'Fold marks' }));
+    await user.click(screen.getByRole('switch', { name: 'Fold marks' }));
     expect(onEdit).toHaveBeenLastCalledWith({ fold: false });
   });
 
@@ -55,7 +55,7 @@ describe('print basics', () => {
     const user = userEvent.setup();
     const onEdit = vi.fn();
     render(<PrintBasics saved={saved({ kind: 'badge' })} kind="badge" onEdit={onEdit} />);
-    const box = screen.getByRole('checkbox', { name: 'Holders can print' });
+    const box = screen.getByRole('switch', { name: 'Holders can print' });
     expect(box).not.toBeChecked();
     await user.click(box);
     expect(onEdit).toHaveBeenLastCalledWith({ holder: true, effectiveKind: 'badge' });

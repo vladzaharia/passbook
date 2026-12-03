@@ -35,6 +35,8 @@ export interface SegmentedControlProps<V extends string = string> {
   /** Stretch segments to fill the row. */
   block?: boolean;
   className?: string;
+  /** The id of a message about the whole group (an error). */
+  'aria-describedby'?: string;
 }
 
 /**
@@ -51,6 +53,7 @@ export function SegmentedControl<V extends string>({
   onValueChange,
   block,
   className,
+  'aria-describedby': describedBy,
 }: SegmentedControlProps<V>) {
   const group = useRef<HTMLDivElement>(null);
   const id = useId();
@@ -82,6 +85,7 @@ export function SegmentedControl<V extends string>({
       ref={group}
       role="radiogroup"
       aria-label={label}
+      aria-describedby={describedBy}
       onKeyDown={move}
       className={cn(
         'wl-seg relative inline-flex border-border bg-surface-sunken',

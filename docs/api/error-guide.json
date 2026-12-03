@@ -1207,8 +1207,8 @@
   },
   "IDENTITY_REISSUE_PENDING": {
     "title": "Reissue pending",
-    "when": "The identity's passes are not reissued yet and 72 hours have not passed since the renewal.",
-    "fix": "Reissue the identity's passes or wait 72 hours, then send the request again.",
+    "when": "Fewer than 7 days have passed since the renewal.",
+    "fix": "Wait until 7 days after the renewal, then send the request again.",
     "retryable": true
   },
   "IDENTITY_RETIRED": {
@@ -5261,6 +5261,30 @@
     "fix": "Unlink one with DELETE /api/v1/scan-staff/{id}/badges/{badgeId}.",
     "retryable": false
   },
+  "BADGE_CHALLENGE_INVALID": {
+    "title": "PIN challenge not valid",
+    "when": "The challenge is unknown, expired, already used or belongs to another scanner or staff member.",
+    "fix": "Read the badge again for a new challenge.",
+    "retryable": false
+  },
+  "BADGE_NOT_ACCEPTED": {
+    "title": "Badge not accepted",
+    "when": "The badge cannot sign in here: it is inactive, belongs to another organization or mode, or changed since it was read.",
+    "fix": "Use another badge, or relink it in the staff list.",
+    "retryable": false
+  },
+  "LEVEL_TOO_LOW": {
+    "title": "Sign-in level too low",
+    "when": "The session's assurance level is below what this action needs.",
+    "fix": "Confirm with the PIN or a badge read at POST /api/v1/scan/staff/step-up, then repeat the action.",
+    "retryable": false
+  },
+  "PIN_LOCKED": {
+    "title": "PIN locked",
+    "when": "Too many wrong PIN attempts.",
+    "fix": "Ask a manager to unlock the PIN, or wait for the lock to end.",
+    "retryable": false
+  },
   "BADGE_NOT_FOUND": {
     "title": "Badge not found",
     "when": "No active badge with this id belongs to this staff member in this mode.",
@@ -5296,5 +5320,29 @@
     "when": "The key is not bound to a Zapier connection.",
     "fix": "Create the key from the Zapier connection in PassBook.",
     "retryable": false
+  },
+  "BADGE_LINKED_ADMIN_ONLY": {
+    "title": "Admin only",
+    "when": "The pass is a staff badge. Its link is resent or replaced only by an organization admin who just signed in with Polaris ID, not by a key, a holder or the scanning app.",
+    "fix": "Ask an organization admin to resend the pass from the admin console.",
+    "retryable": false
+  },
+  "BADGE_LINK_USED": {
+    "title": "Link already used",
+    "when": "The pass is a staff badge and its link was already opened once. Each link works one time.",
+    "fix": "Ask an organization admin for a new link.",
+    "retryable": false
+  },
+  "CONNECTION_KEY_NOT_FOUND": {
+    "title": "Connection has no key",
+    "when": "The connection has no key of its own to show.",
+    "fix": "Create the connection's key first, then read it again.",
+    "retryable": false
+  },
+  "CONNECTION_SYNC_RUNNING": {
+    "title": "Sync already running",
+    "when": "A sync or backfill is already running on this connection; one runs at a time.",
+    "fix": "Wait for the run to finish, then start again. Read it with GET /api/v1/operations/{id}.",
+    "retryable": true
   }
 }

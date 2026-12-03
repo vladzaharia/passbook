@@ -11,7 +11,7 @@ import { DescribeLink } from '../assistant/describe-link.tsx';
 import { TemplateGallerySkeleton } from '../templates/gallery.tsx';
 import { useBlueprints } from './api.ts';
 import { BlueprintTile } from './blueprint-tile.tsx';
-import { entriesOf, groupEntries, matches } from './gallery-model.ts';
+import { entriesOf, groupEntries, matches, matchIndex } from './gallery-model.ts';
 import { UseBlueprintDialog } from './use-dialog.tsx';
 
 const GRID = 'grid grid-cols-2 gap-3 sm:gap-4 max-sm:[&>:last-child:nth-child(odd)]:col-span-2';
@@ -90,7 +90,7 @@ export function BlueprintsPage() {
             />
           </div>
           <p role="status" className="sr-only">
-            {pluralize(shown.length, 'blueprint')}
+            {pluralize(shown.length, 'tile')}
           </p>
           {none ? (
             <StateView size="inline" art="template" title="No blueprints match" />
@@ -112,6 +112,7 @@ export function BlueprintsPage() {
                         entry={entry}
                         index={index++}
                         rise={arrival === 'rise'}
+                        match={matchIndex(entry, asked)}
                         onUse={setUsing}
                       />
                     ))}
