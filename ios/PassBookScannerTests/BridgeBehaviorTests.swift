@@ -14,6 +14,7 @@ final class BridgeBehaviorTests: XCTestCase {
         hardware = ScannerHardware()
         kit = BridgeFactory.make(hardware: hardware, state: BridgeState(), context: BridgeContext(emitter: emitter))
         kit.capabilities.pageIsTrusted = { true }
+        kit.capabilities.pageIsScanner = { true }
         kit.capabilities.layout = { ["posture": "unknown", "division": NSNull()] }
     }
 

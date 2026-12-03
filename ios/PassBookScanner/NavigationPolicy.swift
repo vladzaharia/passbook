@@ -41,7 +41,7 @@ enum NavigationPolicy {
     /// signs a manager in for step-up, opens settings and windows, and downloads. `hello` is here because every
     /// other op needs the handshake. Everything else (camera, tag, scan, display, capabilities) is `/scan` only.
     static let anyPageNames: Set<String> = [
-        "hello", "signIn", "openSettings", "openWindow", "download", "print", "signInEnded", "shellResult"
+        "hello", "ready", "signIn", "openSettings", "openWindow", "download", "print", "signInEnded", "shellResult"
     ]
 
     /// The one trust decision for every bridge gate (messages, emitter, camera, capabilities, display, sign-in).

@@ -92,12 +92,12 @@ final class ShellNavigationTests: XCTestCase {
             XCTAssertFalse(trusts("https://wallet.plrs.im/admin", name), name)
             XCTAssertFalse(trusts("https://evil.example/admin", name), name)
         }
-        for name in ["start", "stop", "nfcRead", "tagRead", "tagSession", "apdu", "haptic", "customerStatus", "ready", "capabilities", "scan", nil] {
+        for name in ["start", "stop", "nfcRead", "tagRead", "tagSession", "apdu", "haptic", "customerStatus", "capabilities", "scan", nil] {
             XCTAssertFalse(trusts(admin, name), name ?? "nil")
             XCTAssertFalse(trusts("https://passbook.mobile/scanner", name), name ?? "nil")
             XCTAssertTrue(trusts("https://passbook.mobile/scan/pair", name), name ?? "nil")
         }
-        XCTAssertEqual(NavigationPolicy.anyPageNames, ["hello", "signIn", "openSettings", "openWindow", "download", "print", "signInEnded", "shellResult"])
+        XCTAssertEqual(NavigationPolicy.anyPageNames, ["hello", "ready", "signIn", "openSettings", "openWindow", "download", "print", "signInEnded", "shellResult"])
     }
 
     @MainActor func testLegacyPurgeRunsOnce() {

@@ -41,9 +41,8 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         kit.router.context.viewController = self
         kit.router.trustsPage = { [weak self] name in NavigationPolicy.trustsPage(self?.webView?.url, name: name) }
         capabilities.layout = { [weak self] in self?.layoutCapabilities() ?? [:] }
-        capabilities.pageIsTrusted = { [weak self] in
-            NavigationPolicy.isScannerPage(self?.webView?.url)
-        }
+        capabilities.pageIsTrusted = { [weak self] in NavigationPolicy.trustsPage(self?.webView?.url, name: "ready") }
+        capabilities.pageIsScanner = { [weak self] in NavigationPolicy.isScannerPage(self?.webView?.url) }
     }
 
     func sceneConnected(_ scene: UIScene) { router.sceneConnected(scene) }
