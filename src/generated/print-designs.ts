@@ -88,7 +88,7 @@ const REGISTRY: {
                 "role": "fg"
               },
               {
-                "id": "title",
+                "id": "kicker",
                 "box": {
                   "l": 4,
                   "t": 14.2,
@@ -97,7 +97,7 @@ const REGISTRY: {
                 },
                 "type": "text",
                 "bind": {
-                  "role": "title"
+                  "role": "brand"
                 },
                 "font": "medium",
                 "size": [
@@ -424,7 +424,7 @@ const REGISTRY: {
                 "plate": "paper"
               },
               {
-                "id": "title",
+                "id": "kicker",
                 "box": {
                   "l": 4,
                   "t": 13.2,
@@ -433,7 +433,7 @@ const REGISTRY: {
                 },
                 "type": "text",
                 "bind": {
-                  "role": "title"
+                  "role": "brand"
                 },
                 "font": "medium",
                 "size": [
@@ -654,7 +654,7 @@ const REGISTRY: {
                 "role": "fg"
               },
               {
-                "id": "title",
+                "id": "kicker",
                 "box": {
                   "l": 4,
                   "t": 13.6,
@@ -663,7 +663,7 @@ const REGISTRY: {
                 },
                 "type": "text",
                 "bind": {
-                  "role": "title"
+                  "role": "brand"
                 },
                 "font": "medium",
                 "size": [
@@ -986,7 +986,7 @@ const REGISTRY: {
                 "plate": "paper"
               },
               {
-                "id": "title",
+                "id": "kicker",
                 "box": {
                   "l": 4,
                   "t": 13.3,
@@ -995,7 +995,7 @@ const REGISTRY: {
                 },
                 "type": "text",
                 "bind": {
-                  "role": "title"
+                  "role": "brand"
                 },
                 "font": "medium",
                 "size": [
@@ -1038,7 +1038,8 @@ const REGISTRY: {
                   "h": 28
                 },
                 "type": "code",
-                "symbology": "qr"
+                "symbology": "qr",
+                "dots": 10
               },
               {
                 "id": "typed",
@@ -2899,7 +2900,8 @@ const REGISTRY: {
                   "h": 28
                 },
                 "type": "code",
-                "symbology": "qr"
+                "symbology": "qr",
+                "dots": 10
               },
               {
                 "id": "typed",
@@ -4178,7 +4180,7 @@ const REGISTRY: {
                 "plate": "bg"
               },
               {
-                "id": "title",
+                "id": "kicker",
                 "box": {
                   "l": 4,
                   "t": 13.2,
@@ -4187,7 +4189,7 @@ const REGISTRY: {
                 },
                 "type": "text",
                 "bind": {
-                  "role": "title"
+                  "role": "brand"
                 },
                 "font": "medium",
                 "size": [
@@ -4528,7 +4530,7 @@ const REGISTRY: {
                 "plate": "paper"
               },
               {
-                "id": "title",
+                "id": "kicker",
                 "box": {
                   "l": 4,
                   "t": 13,
@@ -4537,7 +4539,7 @@ const REGISTRY: {
                 },
                 "type": "text",
                 "bind": {
-                  "role": "title"
+                  "role": "brand"
                 },
                 "font": "medium",
                 "size": [
@@ -4778,7 +4780,7 @@ const REGISTRY: {
                 "plate": "bg"
               },
               {
-                "id": "title",
+                "id": "kicker",
                 "box": {
                   "l": 4,
                   "t": 13.2,
@@ -4787,7 +4789,7 @@ const REGISTRY: {
                 },
                 "type": "text",
                 "bind": {
-                  "role": "title"
+                  "role": "brand"
                 },
                 "font": "medium",
                 "size": [
@@ -5130,7 +5132,7 @@ const REGISTRY: {
                 "plate": "paper"
               },
               {
-                "id": "title",
+                "id": "kicker",
                 "box": {
                   "l": 4,
                   "t": 13,
@@ -5139,7 +5141,7 @@ const REGISTRY: {
                 },
                 "type": "text",
                 "bind": {
-                  "role": "title"
+                  "role": "brand"
                 },
                 "font": "medium",
                 "size": [
@@ -5204,7 +5206,8 @@ const REGISTRY: {
                   "h": 28
                 },
                 "type": "code",
-                "symbology": "qr"
+                "symbology": "qr",
+                "dots": 10
               },
               {
                 "id": "typed",
@@ -6311,7 +6314,8 @@ const REGISTRY: {
                   "h": 28
                 },
                 "type": "code",
-                "symbology": "qr"
+                "symbology": "qr",
+                "dots": 10
               },
               {
                 "id": "typed",
@@ -6979,4 +6983,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","title","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","title","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};

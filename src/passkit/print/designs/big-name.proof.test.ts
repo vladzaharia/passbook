@@ -12,6 +12,7 @@ import { layoutScene } from '../layout.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { PrintDesign } from '../schema.ts';
+import { expectDoorDots, expectNoTruncation } from './proof-checks.ts';
 
 const seen = new Set<FaceFit>();
 vi.mock('../blocks/fit-face.ts', async (original) => {
@@ -184,16 +185,17 @@ describe('big-name on the product sample', () => {
   );
 
   it.each(SIZES)(
-    '%s: the org name is drawn once per face, from the brand on a back and the title elsewhere',
+    '%s: every face draws a brand-bound item and the org name exactly once',
     (size) => {
       for (const faces of ['both', 'front'] as const) {
-        const scene = layoutScene(input(size, faces));
+        const base = input(size, faces);
+        // A title that does not carry the org name: only a brand-bound item can show it.
+        const content = { ...base.content, roles: { ...base.content.roles, title: 'Night Two' } };
+        const scene = layoutScene({ ...base, content });
+        expect(scene.pages.length).toBeGreaterThan(0);
         for (const [i, page] of scene.pages.entries()) {
-          const text = JSON.stringify(page.items);
-          const brand = /Zzq Corp/i.test(text);
-          const title = /Harbour Lights: Night Two/i.test(text);
-          const where = `${size} ${faces} page ${i} (${page.face})`;
-          expect(page.face === 'back' ? brand && !title : title && !brand, where).toBe(true);
+          const count = (JSON.stringify(page.items).match(/Zzq Corp/gi) ?? []).length;
+          expect(count, `${size} ${faces} page ${i} (${page.face}): org name count`).toBe(1);
         }
       }
     },
@@ -267,4 +269,12 @@ describe('big-name on the product sample', () => {
       }
     },
   );
+
+  it.each(SIZES)('%s: no sample face is truncated and the QR keeps its dots', (size) => {
+    for (const faces of ['both', 'front'] as const) {
+      const scene = layoutScene(input(size, faces));
+      expectNoTruncation(scene, `${size} ${faces}`);
+      expectDoorDots(BIG_NAME, size, scene, `${size} ${faces}`);
+    }
+  });
 });
