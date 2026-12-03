@@ -4,12 +4,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { JobOf } from '../../jobs/types.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { getLatestRelease } from '../templates/repo-releases.ts';
+import { assertWalletOpen } from './projection-release-service.ts';
 import {
   approveProjectionCandidate,
   publishProjectionRelease,
   rollbackProjectionRelease,
 } from './projection-service.ts';
-import { assertWalletOpen } from './projection-release-service.ts';
 import { runSystemProjection } from './projection-system.ts';
 import {
   candidateOf,
@@ -174,10 +174,14 @@ describe("the candidate's own enrolment", () => {
   it('stops on a brand account held on its own while the org enrolment is open', async () => {
     const kit = await setup();
     const id = await brandAccount(kit, true);
-    await expect(assertWalletOpen(S.env.DB, kit.scope, id)).rejects.toMatchObject({
+    await expect(
+      assertWalletOpen(S.env.DB, { ...kit.scope, templateId: kit.templateId }, id),
+    ).rejects.toMatchObject({
       code: 'WALLET_PROVIDER_DISABLED',
     });
-    await expect(assertWalletOpen(S.env.DB, kit.scope, null)).resolves.toBeUndefined();
+    await expect(
+      assertWalletOpen(S.env.DB, { ...kit.scope, templateId: kit.templateId }, null),
+    ).resolves.toBeUndefined();
   });
 
   it('does not take an account of another org, mode or provider', async () => {
@@ -188,9 +192,15 @@ describe("the candidate's own enrolment", () => {
       [kit.orgId, 'live'],
     );
     if (!row) throw new Error('No account.');
-    await expect(assertWalletOpen(S.env.DB, kit.scope, row.id)).resolves.toBeUndefined();
     await expect(
-      assertWalletOpen(S.env.DB, { ...kit.scope, orgId: 'other-org' }, row.id),
+      assertWalletOpen(S.env.DB, { ...kit.scope, templateId: kit.templateId }, row.id),
+    ).resolves.toBeUndefined();
+    await expect(
+      assertWalletOpen(
+        S.env.DB,
+        { ...kit.scope, templateId: kit.templateId, orgId: 'other-org' },
+        row.id,
+      ),
     ).rejects.toMatchObject({
       code: expect.stringMatching(/WALLET_PROVIDER_DISABLED|FEATURE_NOT_INCLUDED/),
     });
