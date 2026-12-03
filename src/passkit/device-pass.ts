@@ -53,6 +53,14 @@ const fieldsOf = (dict: Record<string, unknown>): Record<string, unknown>[] =>
     name.endsWith('Fields') && Array.isArray(value) ? value.filter(isObject) : [],
   );
 
+/** The first header and primary field of a style: the front text a holder reads first. */
+const frontLeads = (dict: Record<string, unknown>): Record<string, unknown>[] =>
+  ['headerFields', 'primaryFields'].flatMap((name) => {
+    const list = dict[name];
+    const first = Array.isArray(list) ? list.find(isObject) : undefined;
+    return first ? [first] : [];
+  });
+
 function sanitizeField(field: Record<string, unknown>): void {
   field.dataDetectorTypes = [];
   delete field.attributedValue;
@@ -90,8 +98,11 @@ export function applyDevicePassOverrides(
   });
   delete pass.voided;
   const typed = pass as unknown as PassJson;
+  if (typeof pass.logoText === 'string') pass.logoText = prefixed(pass.logoText);
   for (const dict of styleDicts(typed)) {
     for (const field of fieldsOf(dict)) sanitizeField(field);
+    for (const field of frontLeads(dict))
+      field.label = typeof field.label === 'string' && field.label ? prefixed(field.label) : 'Test';
     const back = Array.isArray(dict.backFields) ? dict.backFields.filter(isObject) : [];
     dict.backFields = [
       {
@@ -138,9 +149,17 @@ export function devicePassViolations(pass: PassJson, overrides: DevicePassOverri
     if (wifiOf(entry).some((wifi) => CAPTIVE_URL in wifi)) broken.push(CAPTIVE_URL);
     broken.push(...fieldViolations(entry));
   }
+  if (typeof json.logoText === 'string' && !json.logoText.startsWith(DEVICE_PASS_PREFIX))
+    broken.push('logoText');
   const dicts = styleDicts(pass);
   if (dicts.length === 0) broken.push('style');
   for (const dict of dicts) {
+    if (
+      frontLeads(dict).some(
+        (field) => typeof field.label !== 'string' || !field.label.startsWith('Test'),
+      )
+    )
+      broken.push('frontLabel');
     const back = Array.isArray(dict.backFields) ? dict.backFields : [];
     const first = back[0];
     if (

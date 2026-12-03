@@ -267,4 +267,22 @@ describe('stateless asset capability', () => {
     ])
       expect(await mint({ ...f.candidate, credentialTombstoneRefs: refs })).toBeNull();
   });
+  it('verifies a grant minted before a MAC root rotation only while the previous root is set', async () => {
+    const f = await photoFixture();
+    const grant = await mintPhoto(f);
+    const kek = btoa(String.fromCharCode(...new Uint8Array(32).fill(7)));
+    const rotated = { KEK_V2: kek, MAC_KEY_VERSION: '2' };
+    const verify = (extra: Record<string, string>) =>
+      assetGrantValid(
+        { ...kit.ctx, env: { ...kit.ctx.env, ...rotated, ...extra } },
+        f.actor,
+        f.candidate,
+        f.candidate.connectionGeneration,
+        grant,
+        'commit',
+        true,
+      );
+    expect(await verify({ MAC_KEY_VERSION_PREVIOUS: '1' })).toBe(true);
+    expect(await verify({})).toBe(false);
+  });
 });

@@ -192,4 +192,17 @@ describe('device pass overrides', () => {
     }
     expect(devicePassViolations(pass as unknown as PassJson, overrides)).toEqual([]);
   });
+
+  it('marks the front text as Test and flags a pass that does not', () => {
+    const withLogo = { ...source(), logoText: 'Henrys Gym' } as unknown as PassJson;
+    const pass = applyDevicePassOverrides(withLogo, overrides) as Record<string, any>;
+    expect(pass.logoText).toBe('Test · Henrys Gym');
+    expect(pass.storeCard.headerFields[0].label).toBe('Test');
+    expect(pass.storeCard.primaryFields[0].label).toBe('Test');
+    expect(devicePassViolations(pass as unknown as PassJson, overrides)).toEqual([]);
+    const plain = { ...pass, logoText: 'Henrys Gym' } as unknown as PassJson;
+    expect(devicePassViolations(plain, overrides)).toContain('logoText');
+    pass.storeCard.primaryFields[0].label = 'Name';
+    expect(devicePassViolations(pass as unknown as PassJson, overrides)).toContain('frontLabel');
+  });
 });

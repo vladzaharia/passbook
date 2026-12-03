@@ -1,3 +1,4 @@
+import { macPreviousVersion } from '../../platform/crypto.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import { captureActor } from './asset-authority.ts';
@@ -91,6 +92,28 @@ export async function prepareAssetGrantVerification(
   requirePhoto = false,
 ): Promise<VerifiedAssetGrant | null> {
   const pinned = pinnedContext(ctx);
+  const args = [actor, snapshot, connectionGeneration, grant, purpose, requirePhoto] as const;
+  const verified = await verifyUnder(pinned, ...args);
+  const previous = macPreviousVersion(pinned.env);
+  if (verified || previous === null) return verified;
+  // Mid-rotation a grant minted before the deploy is under the previous MAC root, claim digests included.
+  const { MAC_KEY_VERSION_PREVIOUS: _unset, ...rest } = pinned.env as unknown as Record<
+    string,
+    unknown
+  >;
+  const older = { ...pinned, env: Object.freeze({ ...rest, MAC_KEY_VERSION: String(previous) }) };
+  return verifyUnder(older as unknown as ServiceContext, ...args);
+}
+
+async function verifyUnder(
+  pinned: ServiceContext,
+  actor: ScanActor,
+  snapshot: AssetPassSnapshot,
+  connectionGeneration: number | null,
+  grant: string | undefined,
+  purpose: AssetGrantPurpose,
+  requirePhoto: boolean,
+): Promise<VerifiedAssetGrant | null> {
   const parsed = parseGrant(grant);
   const start = pinned.clock.now();
   if (
