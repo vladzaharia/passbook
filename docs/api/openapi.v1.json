@@ -12943,6 +12943,8 @@
                 "scans:write",
                 "connections:read",
                 "connections:write",
+                "connections:credentials",
+                "webhooks:read",
                 "webhooks:manage",
                 "zapier:hooks",
                 "templates:write",
@@ -14155,6 +14157,8 @@
                 "scans:write",
                 "connections:read",
                 "connections:write",
+                "connections:credentials",
+                "webhooks:read",
                 "webhooks:manage",
                 "zapier:hooks",
                 "templates:write",
@@ -14314,6 +14318,8 @@
                         "scans:write",
                         "connections:read",
                         "connections:write",
+                        "connections:credentials",
+                        "webhooks:read",
                         "webhooks:manage",
                         "zapier:hooks",
                         "templates:write",
@@ -14569,6 +14575,8 @@
                         "scans:write",
                         "connections:read",
                         "connections:write",
+                        "connections:credentials",
+                        "webhooks:read",
                         "webhooks:manage",
                         "zapier:hooks",
                         "templates:write",
@@ -14822,6 +14830,8 @@
                     "scans:write",
                     "connections:read",
                     "connections:write",
+                    "connections:credentials",
+                    "webhooks:read",
                     "webhooks:manage",
                     "zapier:hooks",
                     "templates:write",
@@ -15079,6 +15089,8 @@
                 "scans:write",
                 "connections:read",
                 "connections:write",
+                "connections:credentials",
+                "webhooks:read",
                 "webhooks:manage",
                 "zapier:hooks",
                 "templates:write",
@@ -109382,6 +109394,8 @@
                       "scans:write",
                       "connections:read",
                       "connections:write",
+                      "connections:credentials",
+                      "webhooks:read",
                       "webhooks:manage",
                       "zapier:hooks",
                       "templates:write",
@@ -109655,6 +109669,8 @@
                 "connections:write",
                 "webhooks:manage",
                 "zapier:hooks",
+                "connections:credentials",
+                "webhooks:read",
                 "brand:manage",
                 "identities:write",
                 "org:read",
@@ -137823,6 +137839,8 @@
                           "scans:write",
                           "connections:read",
                           "connections:write",
+                          "connections:credentials",
+                          "webhooks:read",
                           "webhooks:manage",
                           "zapier:hooks",
                           "templates:write",
@@ -141785,6 +141803,8 @@
                                 "scans:write",
                                 "connections:read",
                                 "connections:write",
+                                "connections:credentials",
+                                "webhooks:read",
                                 "webhooks:manage",
                                 "zapier:hooks",
                                 "templates:write",
@@ -177604,6 +177624,11 @@
           },
           {
             "apiKey": [
+              "webhooks:read"
+            ]
+          },
+          {
+            "apiKey": [
               "webhooks:manage"
             ]
           },
@@ -177798,6 +177823,11 @@
           {
             "apiKey": [
               "connections:read"
+            ]
+          },
+          {
+            "apiKey": [
+              "webhooks:read"
             ]
           },
           {
@@ -178064,6 +178094,11 @@
           },
           {
             "apiKey": [
+              "connections:credentials"
+            ]
+          },
+          {
+            "apiKey": [
               "webhooks:manage"
             ]
           },
@@ -178285,6 +178320,11 @@
           {
             "apiKey": [
               "connections:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "connections:credentials"
             ]
           },
           {
@@ -201824,6 +201864,11 @@
         "security": [
           {
             "apiKey": [
+              "webhooks:read"
+            ]
+          },
+          {
+            "apiKey": [
               "webhooks:manage"
             ]
           },
@@ -202099,6 +202144,11 @@
         "security": [
           {
             "apiKey": [
+              "webhooks:read"
+            ]
+          },
+          {
+            "apiKey": [
               "webhooks:manage"
             ]
           },
@@ -202200,6 +202250,11 @@
         },
         "description": "One endpoint. The signing secret is never returned.",
         "security": [
+          {
+            "apiKey": [
+              "webhooks:read"
+            ]
+          },
           {
             "apiKey": [
               "webhooks:manage"
@@ -202968,6 +203023,11 @@
         "security": [
           {
             "apiKey": [
+              "webhooks:read"
+            ]
+          },
+          {
+            "apiKey": [
               "webhooks:manage"
             ]
           },
@@ -203072,6 +203132,11 @@
         },
         "description": "One stored request: the exact headers and raw body. Verify the signature over these bytes.",
         "security": [
+          {
+            "apiKey": [
+              "webhooks:read"
+            ]
+          },
           {
             "apiKey": [
               "webhooks:manage"
@@ -203487,6 +203552,11 @@
         "security": [
           {
             "apiKey": [
+              "webhooks:read"
+            ]
+          },
+          {
+            "apiKey": [
               "webhooks:manage"
             ]
           },
@@ -203575,6 +203645,11 @@
         },
         "description": "The endpoint's recent test sends, newest first, up to 20: status, error code and timing. The request and its signature are not kept. Kept 7 days.",
         "security": [
+          {
+            "apiKey": [
+              "webhooks:read"
+            ]
+          },
           {
             "apiKey": [
               "webhooks:manage"
@@ -203702,6 +203777,11 @@
         },
         "description": "One delivery with every attempt and the payload sent. `nextAt` is the next try while `state` is `pending`; once a delivery finishes it keeps the last claim's hold, 5 minutes after that attempt, and nothing is sent then.",
         "security": [
+          {
+            "apiKey": [
+              "webhooks:read"
+            ]
+          },
           {
             "apiKey": [
               "webhooks:manage"
