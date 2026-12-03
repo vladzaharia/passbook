@@ -5273,6 +5273,36 @@
     "fix": "Use another badge, or relink it in the staff list.",
     "retryable": false
   },
+  "APPROVAL_LEVEL": {
+    "title": "Approval level too low",
+    "when": "The approver's sign-in level is below what the action needs.",
+    "fix": "Use an in-person override: a manager presents a badge at the device.",
+    "retryable": false
+  },
+  "APPROVAL_NOT_FOUND": {
+    "title": "Approval not found",
+    "when": "No approval with this id belongs to the signed-in person.",
+    "fix": "List approvals at GET /api/v1/me/approvals and use an id from it.",
+    "retryable": false
+  },
+  "BADGE_PASS_DISOWNED": {
+    "title": "Badge reported as not theirs",
+    "when": "The holder reported an approval made with this pass as not theirs, and the pass still has the same code.",
+    "fix": "Rotate the pass code, then link the pass again.",
+    "retryable": false
+  },
+  "OVERRIDE_FACTOR": {
+    "title": "Badge too weak for an override",
+    "when": "The organization requires a rolling code or a secure tag for overrides, or the hourly allowance for static badges is used up.",
+    "fix": "Present a rolling code or a secure tag.",
+    "retryable": false
+  },
+  "OVERRIDE_LIMIT": {
+    "title": "Too many overrides",
+    "when": "The manager has used the organization's hourly override budget.",
+    "fix": "Wait until the hour passes, or raise scan.overrideBudgetPerHour in the organization's settings.",
+    "retryable": true
+  },
   "LEVEL_TOO_LOW": {
     "title": "Sign-in level too low",
     "when": "The session's assurance level is below what this action needs.",
