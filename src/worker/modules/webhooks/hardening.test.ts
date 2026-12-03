@@ -1,9 +1,10 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { fakeRateLimiter } from '../../../../test/helpers/fakes.ts';
 import { handleQueue } from '../../jobs/queue.ts';
-import { all, run } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
-import { finalizeDisabled, runLane } from './deliver.ts';
+import { runLane } from './deliver.ts';
+import { finalizeDisabled } from './deliver-disable.ts';
 import {
   addEvents,
   deliverNow,
@@ -23,6 +24,7 @@ import { dispatchLane } from './dispatch.ts';
 import { sweepWebhooks } from './jobs.ts';
 import { kick } from './kick.ts';
 import { overdueEndpoints } from './repo-delivery-read.ts';
+import { disableEndpoint } from './repo-delivery-state.ts';
 import { ALL_TYPES } from './webhooks-test-fixtures.ts';
 
 let rig: Rig;
@@ -144,6 +146,15 @@ describe('L1 to L5, I1, I2, I4', () => {
       );
     await deliverNow(rig, a.ep);
     expect((await endpointOf(rig.db, a.ep))?.status).toBe('disabled');
+    expect(
+      (
+        await first<{ r: string }>(
+          rig.db,
+          'SELECT disabled_reason AS r FROM webhook_endpoints WHERE id = ?',
+          [a.ep],
+        )
+      )?.r,
+    ).toBe('failures');
     expect((await endpointOf(rig.db, b))?.status).toBe('active');
     await sweepWebhooks(rig.ctx);
     expect((await endpointOf(rig.db, b))?.status).toBe('disabled');
@@ -158,8 +169,8 @@ describe('L1 to L5, I1, I2, I4', () => {
     );
     const overdue = await overdueEndpoints(rig.db, rig.kit.clock.now());
     const [first, second] = await Promise.all([
-      finalizeDisabled(rig.ctx, overdue),
-      finalizeDisabled(rig.ctx, overdue),
+      finalizeDisabled(rig.ctx, overdue, disableEndpoint),
+      finalizeDisabled(rig.ctx, overdue, disableEndpoint),
     ]);
     expect(first.length + second.length).toBe(1);
     expect(await statesOf(rig.db, ep)).toEqual([{ state: 'cancelled', n: 3 }]);

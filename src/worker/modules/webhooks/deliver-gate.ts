@@ -1,3 +1,4 @@
+import { entitledIn } from '../../platform/feature-guard.ts';
 import { checkRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { captureHourFull } from './capture.ts';
@@ -37,4 +38,13 @@ export async function sendAllowed(
     });
     return false;
   }
+}
+
+/** An endpoint a Zapier connection owns delivers only while the org's plan includes the Zapier connector. */
+export async function ownerPlanAllows(
+  ctx: ServiceContext,
+  endpoint: EndpointRow,
+): Promise<boolean> {
+  if (endpoint.ownerConnectionId === null) return true;
+  return entitledIn(ctx, endpoint.orgId, 'connectors', endpoint.mode, 'zapier');
 }

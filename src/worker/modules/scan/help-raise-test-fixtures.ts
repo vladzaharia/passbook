@@ -1,5 +1,6 @@
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
+import { kioskSettings } from '../kiosk/lookup-test-fixtures.ts';
 import { kit, setupActionFixture } from './act-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
@@ -41,7 +42,11 @@ export async function makeHelpSession(
     );
   await join(first, 'phone');
   const device = async (deviceRole: 'scan' | 'kiosk' | 'monitor' | 'customer') => {
-    const d = await kit.scanner({ ...base, deviceRole });
+    const d = await kit.scanner({
+      ...base,
+      deviceRole,
+      ...(deviceRole === 'kiosk' ? { settings: { kiosk: kioskSettings() } } : {}),
+    });
     await join(d, deviceRole === 'scan' ? 'phone' : 'desk');
     return d;
   };

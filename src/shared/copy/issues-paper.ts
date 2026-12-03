@@ -1,6 +1,10 @@
 import type { WarningCode } from '@/passkit/warning-codes.ts';
 import { named, type Words } from './issues-named.ts';
 
+/** A kept block that cannot print: the server's message and the designer's banner. */
+export const keepNoFit = (name: string) =>
+  `${name} does not fit. Shorten it, move it, or turn off Keep.`;
+
 export const PAPER_WORDS = {
   PAPER_ART_RES: 'The print image is under 300 dpi at its largest use. It prints soft.',
   PAPER_FIELD: named(
