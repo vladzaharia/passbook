@@ -47,8 +47,11 @@ function card(
   } as PrintDesignInput);
 }
 
+/** Region declarations have their own tests (`check-regions.test.ts`); these designs declare none. */
 const codes = (d: PrintDesign, ctx?: Parameters<typeof checkDesign>[1]) =>
-  checkDesign(d, ctx).map((i) => i.code);
+  checkDesign(d, ctx)
+    .map((i) => i.code)
+    .filter((c) => !c.startsWith('PRINT_REGION_'));
 
 describe('checkDesign', () => {
   it('rejects a door code or typed code that an option can hide', () => {
@@ -77,7 +80,7 @@ describe('checkDesign', () => {
   });
 
   it('passes a clean two-sided card and a clean half sheet', () => {
-    expect(checkDesign(card())).toEqual([]);
+    expect(codes(card())).toEqual([]);
     const half = PrintDesignSchema.parse({
       id: 'test-half',
       name: 'Half',
@@ -93,7 +96,7 @@ describe('checkDesign', () => {
         },
       },
     });
-    expect(checkDesign(half)).toEqual([]);
+    expect(codes(half)).toEqual([]);
   });
 
   it('fails a slot drawn over the code and anything but a fill under it', () => {
@@ -119,7 +122,7 @@ describe('checkDesign', () => {
     expect(codes(small)).toContain('PRINT_CODE_SIZE');
     const cramped = card();
     const box = cramped.formats['card-landscape']?.front?.slots?.find((s) => s.id === 'code');
-    if (box) box.box = { r: 4, w: 30, b: 4, h: 30 };
+    if (box?.type === 'code') box.box = { r: 4, w: 30, b: 4, h: 30 };
     expect(codes(cramped)).toContain('PRINT_CODE_FIT');
     const bars = card();
     const c128 = bars.formats['card-landscape']?.front?.slots?.find((s) => s.id === 'code');
