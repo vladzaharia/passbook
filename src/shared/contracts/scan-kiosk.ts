@@ -248,6 +248,19 @@ export const KioskStaffAdmitSchema = z.union([
 ]);
 /** Exit needs a fresh PIN with the binding. */
 export const KioskStaffExitSchema = z.strictObject({ pin: ScanPinSchema });
+/**
+ * What `POST|DELETE /scan/staff` and `POST /scan/device` answer a kiosk: who is signed in and when it
+ * ends, never the staff list, the workspace or the session. `expiresAt` is the idle end, null when nobody is in.
+ */
+export const KioskStaffSessionSchema = z.strictObject({
+  staff: z.strictObject({ name: z.string().max(80), role: ScanRoleSchema }).nullable(),
+  expiresAt: TimestampSchema.nullable(),
+});
+export type KioskStaffSession = z.infer<typeof KioskStaffSessionSchema>;
+/** `POST …/staff/pause` and `/resume`: the state after the call. */
+export const KioskPausedSchema = z.strictObject({ paused: z.boolean() });
+/** `POST …/staff/exit`: the device token is revoked; the next call is a 401 with reason `unpaired`. */
+export const KioskUnpairedSchema = z.strictObject({ unpaired: z.literal(true) });
 
 /** Kiosk-only codes. `FEATURE_NOT_INCLUDED` is the platform's. `KIOSK_NOT_ALLOWED` is in `scan-help.ts`. */
 export const KIOSK_ERROR_STATUS = { KIOSK_NETWORK: 403, KIOSK_TOO_MANY_LOOKUPS: 429 } as const;

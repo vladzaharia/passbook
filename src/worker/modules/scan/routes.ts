@@ -7,6 +7,7 @@ import {
   ScanResolveRequestSchema,
   ScanUndoRequestSchema,
 } from '../../../shared/contracts/scan.ts';
+import { ScanWorkspaceOrKioskSchema } from '../../../shared/contracts/scan-kiosk-views.ts';
 import {
   ScanLookupRequestSchema,
   ScanLookupResultSchema,
@@ -18,7 +19,6 @@ import {
 import { SessionDevicesSchema } from '../../../shared/contracts/scanning-session-devices.ts';
 import {
   ReportScanDeviceSchema,
-  ScanWorkspaceSchema,
   SessionActivitySchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
@@ -26,6 +26,7 @@ import { markGuardDone } from '../../platform/request-timing.ts';
 import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { registerKioskLookupRoutes } from '../kiosk/routes-lookup.ts';
+import { reportDeviceView } from '../kiosk/staff-session-view.ts';
 import { approvalOf } from './approval.ts';
 import { deepFreeze } from './freeze.ts';
 import { actGroup, undoGroup, withBundle } from './group.ts';
@@ -56,7 +57,6 @@ import { registerScanSignOutRoute } from './routes-sign-out.ts';
 import { registerScanStaffRoutes } from './routes-staff-session.ts';
 import { registerScanTagRoutes } from './routes-tags.ts';
 import { capturingContext } from './scan-capture.ts';
-import { reportScanDevice } from './scanning-workspace.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { buildSession } from './session.ts';
 import { sessionActivityFor } from './session-activity.ts';
@@ -154,11 +154,11 @@ register(
     path: '/device',
     summary: 'Report screen and input capabilities',
     body: ReportScanDeviceSchema,
-    response: ScanWorkspaceSchema.nullable(),
+    response: ScanWorkspaceOrKioskSchema,
   },
   async (c) =>
     c.json(
-      await reportScanDevice(serviceContext(c), scanActorOf(c), c.req.valid('json').capabilities),
+      await reportDeviceView(serviceContext(c), scanActorOf(c), c.req.valid('json').capabilities),
     ),
 );
 
