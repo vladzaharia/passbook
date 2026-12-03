@@ -28,6 +28,7 @@ import { personalOrgInsert, personalOrgOnlyInserts } from './authority-personal.
 import { joinLedgerRow, joinOnlyInserts, pinOf } from './authority-pin.ts';
 import type { GrantScope, Principal } from './authority-principal.ts';
 import { assertReceipt, type ReceiptStatement } from './authority-receipt.ts';
+import { requesterBind, requesterGuard, rowOf } from './authority-requester.ts';
 import { keyMayJoin, keyMayRow, keyMayWrite } from './authority-restrict.ts';
 import { updateColumnRefusal, upsertColumnRefusal } from './authority-restricted.ts';
 import {
@@ -122,6 +123,7 @@ export class Grant {
     op: 'insert' | 'change' = 'change',
   ): GrantedStatement {
     if (verb) joinOnlyInserts(this.principal, verb);
+    requesterGuard(this.principal, verb, table);
     if (verb) personalOrgOnlyInserts(this.purpose, verb);
     if (this.#keyed && !may) this.#limitedRefused = true;
     // A write outside the grant's `tables` is a programming error.
@@ -136,6 +138,7 @@ export class Grant {
 
   update(table: string, options: WriteOptions): GrantedStatement {
     this.#refuse(updateColumnRefusal(table, this.purpose, options));
+    requesterBind(this.#input, table, options.where, Object.keys(options.set ?? {}));
     return this.#write('updating', keyMayRow(table), table, (t, pin, keyed) =>
       tagged(buildUpdate(this.id, this.scope, t, options, pin, keyed), options.tag),
     );
@@ -154,6 +157,7 @@ export class Grant {
     options?: InsertOptions,
   ): GrantedStatement {
     joinLedgerRow(this.principal, table, columns, values);
+    requesterBind(this.#input, table, rowOf(columns, values));
     personalOrgInsert(this.#input, table, columns, values, options?.from !== undefined);
     return this.#write(
       null,
@@ -193,6 +197,7 @@ export class Grant {
 
   /** Insert an org-less child under parents in the tenant; the parent rows supply its foreign keys. */
   insertJoined(table: string, options: InsertJoinedOptions): GrantedStatement {
+    requesterBind(this.#input, table, options.parents);
     return this.#write(
       'inserting children',
       keyMayWrite(table.toLowerCase()),
@@ -246,6 +251,7 @@ export class Grant {
   /** Validated read and write parts from side builders, appended in call order (see `readPart`, `writePart`). */
   include(...parts: GrantPart[]): GrantedStatement[] {
     personalOrgOnlyInserts(this.purpose, 'raw parts');
+    requesterGuard(this.principal, 'raw parts', '');
     // A part is checked text, not typed by table: it cannot carry a key's template limits.
     this.#limitedRefused ||= this.#keyed;
     return parts.map((p) =>

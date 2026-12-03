@@ -68,6 +68,8 @@ export type Principal =
    * acts while enabled, at this generation (a new link bumps it) and its org is active. It holds one purpose.
    */
   | { kind: 'join'; linkId: string; generation: number }
+  /** A signed-in person filing or withdrawing their own data request in `orgId` (`authority-requester.ts`). */
+  | { kind: 'requester'; userId: string; sessionIdHash: string; orgId: string }
   | {
       kind: 'platform';
       userId: string;
@@ -119,6 +121,8 @@ export function principalLabel(p: Principal): string {
         : `holder:${p.proof.userId}`;
     case 'join':
       return `join:${p.linkId}`;
+    case 'requester':
+      return `requester:${p.userId}`;
     case 'platform':
       return `platform:${p.userId}`;
     case 'system':
@@ -241,6 +245,15 @@ export function actorSql(p: Principal, now: number, b: Binds, purpose?: string):
       return `SELECT p.org_id AS org_id, p.mode AS mode, ${flag(live)} AS actor_ok,
         ${org} AS org_ok, NULL AS limit_key
         FROM passes p JOIN orgs o ON o.id = p.org_id WHERE p.id = ${b.bind(p.passId)}`;
+    }
+    case 'requester': {
+      // The session's user must be active; the org stays reachable while suspended, as a withdraw always was.
+      const live = `EXISTS (SELECT 1 FROM sessions s JOIN users u ON u.id = s.user_id
+        WHERE s.id_hash = ${b.bind(p.sessionIdHash)} AND s.user_id = ${b.bind(p.userId)} AND u.status = 'active'
+          AND s.revoked_at IS NULL AND s.expires_at > ${b.bind(now)} AND s.idle_expires_at > ${b.bind(now)})`;
+      return `SELECT o.id AS org_id, NULL AS mode, ${flag(live)} AS actor_ok,
+        ${flag(`o.status IN ('active', 'suspended')`)} AS org_ok, NULL AS limit_key
+        FROM orgs o WHERE o.id = ${b.bind(p.orgId)}`;
     }
     case 'join': {
       const live = `jl.enabled = 1 AND jl.generation = ${b.bind(p.generation)} AND ${developerTestOnly('o', 'jl.mode')}`;

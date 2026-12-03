@@ -1,9 +1,10 @@
-import { all, batch, chunk, first, run, type SqlValue, stmt } from '../../platform/db.ts';
+import { grant } from '../../platform/authority.ts';
+import { gt } from '../../platform/authority-expr.ts';
+import { REQUESTER_PURPOSE, REQUESTER_TABLES } from '../../platform/authority-requester.ts';
+import { all, chunk, first, type SqlValue } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 import type { RequestRow } from './repo.ts';
-import type { PassRef } from './repo-grants.ts';
-
-/** `data_request_passes` takes five bound values a row; 18 rows stay under D1's 100. */
-const ROWS = 18;
+import { type PassRef, REF_CHUNK } from './repo-grants.ts';
 
 export interface HolderRequest {
   id: string;
@@ -19,66 +20,110 @@ export interface HolderRequest {
   graceUntil: number | null;
 }
 
+/** The signed-in person and the request they act on; the grant binds every write to both. */
+export interface Requester {
+  userId: string;
+  sessionIdHash: string;
+  orgId: string;
+}
+
+const requesterGrant = (ctx: ServiceContext, who: Requester, requestId: string) =>
+  grant(ctx, {
+    purpose: REQUESTER_PURPOSE,
+    principal: { kind: 'requester', ...who },
+    target: requestId,
+    tables: REQUESTER_TABLES,
+  });
+
 /**
  * A holder files for themself. No tenant grant fits: the caller has no org capability, only the session
  * that owns the passes the request names (`passes` matched on `owner_user_id` by the service).
  */
 export async function insertHolderRequest(
-  db: D1Database,
+  ctx: ServiceContext,
+  sessionIdHash: string,
   r: HolderRequest,
   refs: PassRef[],
 ): Promise<void> {
-  const statements = [
-    stmt(
-      db,
-      `INSERT INTO data_requests
-         (id, org_id, user_id, kind, state, phase, note, created_at, due_at, row_version, subject_key, erase_lease_until)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)`,
-      [
-        r.id,
-        r.orgId,
-        r.userId,
-        r.kind,
-        r.state,
-        r.state === 'erasing' ? 'passes' : null,
-        r.note,
-        r.now,
-        r.dueAt,
-        r.subjectKey,
-        r.graceUntil,
-      ],
-    ),
-    ...chunk(refs, ROWS).map((part) =>
-      stmt(
-        db,
-        `INSERT INTO data_request_passes (request_id, pass_ref, pass_id, scrub_id, fence) VALUES ${part.map(() => '(?, ?, ?, ?, ?)').join(', ')}`,
-        part.flatMap((p): SqlValue[] => [r.id, p.ref, p.id, p.id, p.fence]),
-      ),
-    ),
-  ];
-  await batch(db, statements);
+  const g = requesterGrant(ctx, { userId: r.userId, sessionIdHash, orgId: r.orgId }, r.id);
+  g.insertSelect(
+    'data_requests',
+    [
+      'id',
+      'user_id',
+      'kind',
+      'state',
+      'phase',
+      'note',
+      'created_at',
+      'due_at',
+      'row_version',
+      'subject_key',
+      'erase_lease_until',
+    ],
+    [
+      r.id,
+      r.userId,
+      r.kind,
+      r.state,
+      r.state === 'erasing' ? 'passes' : null,
+      r.note,
+      r.now,
+      r.dueAt,
+      0,
+      r.subjectKey,
+      r.graceUntil,
+    ],
+  );
+  for (const part of chunk(refs, REF_CHUNK))
+    g.insertJoined('data_request_passes', {
+      parents: { request_id: r.id },
+      columns: ['pass_ref', 'pass_id', 'scrub_id', 'fence'],
+      rows: part.map((p): SqlValue[] => [p.ref, p.id, p.id, p.fence]),
+    });
+  await g.commit();
 }
 
 /**
  * Only the holder's own request, while it is open or an erasure still inside its grace (nothing erased yet).
- * The email and note go with the close.
+ * The email and note go with the close. Two updates stand for the one OR; the first ends what the second
+ * would match, so at most one row changes.
  */
 export async function withdrawHolderRequest(
-  db: D1Database,
-  userId: string,
+  ctx: ServiceContext,
+  who: Requester,
   id: string,
   now: number,
 ): Promise<boolean> {
-  const { changes } = await run(
-    db,
-    `UPDATE data_requests
-     SET state = 'withdrawn', closed_at = ?, closed_by = ?, contact_email = NULL, note = NULL, row_version = row_version + 1
-     WHERE id = ? AND user_id = ?
-       AND (state = 'open'
-         OR (state = 'erasing' AND phase = 'passes' AND erase_last_at IS NULL AND erase_lease_until > ?))`,
-    [now, `u:${userId}`, id, userId, now],
-  );
-  return changes === 1;
+  const g = requesterGrant(ctx, who, id);
+  const set = {
+    state: 'withdrawn',
+    closed_at: now,
+    closed_by: `u:${who.userId}`,
+    contact_email: null,
+    note: null,
+  };
+  const own = { id, user_id: who.userId };
+  const one = g.update('data_requests', {
+    set,
+    inc: ['row_version'],
+    where: { ...own, state: 'open' },
+    returning: ['id'],
+  });
+  const grace = g.update('data_requests', {
+    set,
+    inc: ['row_version'],
+    where: {
+      ...own,
+      state: 'erasing',
+      phase: 'passes',
+      erase_last_at: null,
+      erase_lease_until: gt(now),
+    },
+    returning: ['id'],
+  });
+  const results = await g.commit();
+  return [one, grace].some((s) => (results[g.indexOf(s)]?.results.length ?? 0) === 1);
 }
 
 export interface MineRow extends RequestRow {
