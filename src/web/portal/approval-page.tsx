@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
-import { SCAN_BADGE_COPY as COPY } from '@/shared/copy/scan-badges.ts';
+import { MY_APPROVALS_COPY as COPY } from '@/shared/copy/my-approvals.ts';
+import { SCAN_BADGE_COPY } from '@/shared/copy/scan-badges.ts';
 import { formatDateTime } from '../lib/format.ts';
 import {
   Badge,
@@ -59,7 +60,7 @@ export function ApprovalPage({ overrideId }: { overrideId: string }) {
             {row.state === 'disowned' ? null : (
               <div>
                 <Button variant="danger" onClick={() => setAsking(true)}>
-                  {COPY.notMe}
+                  {SCAN_BADGE_COPY.notMe}
                 </Button>
               </div>
             )}
@@ -67,9 +68,9 @@ export function ApprovalPage({ overrideId }: { overrideId: string }) {
           <ConfirmDialog
             open={asking}
             onOpenChange={setAsking}
-            title={`${COPY.notMe}?`}
+            title={`${SCAN_BADGE_COPY.notMe}?`}
             description={COPY.notMeConfirm}
-            confirmLabel={COPY.notMe}
+            confirmLabel={SCAN_BADGE_COPY.notMe}
             destructive
             onConfirm={async () => {
               await disown.mutateAsync(row.id);

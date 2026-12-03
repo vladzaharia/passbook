@@ -9,7 +9,7 @@ import {
   RemovePassStartedSchema,
   ResendResponseSchema,
 } from '@/shared/contracts/me.ts';
-import { MyApprovalsSchema } from '@/shared/contracts/scan-badges.ts';
+import { MyApprovalsSchema } from '@/shared/contracts/my-approvals.ts';
 import { api, PAGE_FETCH_TIMEOUT_MS } from '../lib/api.ts';
 
 export const myPassesKey = ['me', 'passes'] as const;

@@ -253,13 +253,6 @@ export const ApprovalReceiptSchema = z.strictObject({
 export const ApprovalReceiptsSchema = z.strictObject({
   items: z.array(ApprovalReceiptSchema).max(100),
 });
-/** The portal's rows: the receipt with who asked and where it stands. */
-export const MyApprovalSchema = ApprovalReceiptSchema.extend({
-  requester: z.string(),
-  state: z.enum(['granted', 'used', 'disowned']),
-});
-export const MyApprovalsSchema = z.strictObject({ items: z.array(MyApprovalSchema).max(100) });
-
 /** The org's badge policy, as the session and the settings page show it. */
 export const BadgePolicySchema = z.strictObject({
   enabled: z.boolean(),

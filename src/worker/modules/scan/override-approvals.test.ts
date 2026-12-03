@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth, makeUser } from '../../../../test/helpers/index.ts';
-import { MyApprovalsSchema } from '../../../shared/contracts/scan-badges.ts';
+import { MyApprovalsSchema } from '../../../shared/contracts/my-approvals.ts';
 import { createApp } from '../../app.ts';
 import { first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';

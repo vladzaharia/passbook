@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { OkSchema } from '../../../shared/contracts/index.ts';
-import { ApprovalNotMeSchema, MyApprovalsSchema } from '../../../shared/contracts/scan-badges.ts';
+import { MyApprovalsSchema } from '../../../shared/contracts/my-approvals.ts';
+import { ApprovalNotMeSchema } from '../../../shared/contracts/scan-badges.ts';
 import { currentUserId } from '../../platform/auth.ts';
 import { UnauthenticatedError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';

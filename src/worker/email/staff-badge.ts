@@ -1,3 +1,4 @@
+import { MY_APPROVALS_COPY } from '../../shared/copy/my-approvals.ts';
 import { SCAN_BADGE_COPY } from '../../shared/copy/scan-badges.ts';
 import { notice } from './org-closed.ts';
 
@@ -71,7 +72,7 @@ export const overrideReceiptEmail = (
   notice(
     base,
     `You approved ${input.line}`,
-    SCAN_BADGE_COPY.receiptMail
+    MY_APPROVALS_COPY.receiptMail
       .replace('{line}', input.line)
       .replace('{requester}', input.requester)
       .replace('{org}', org),

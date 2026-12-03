@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { MyApprovalsSchema } from '../../../shared/contracts/scan-badges.ts';
+import type { MyApprovalsSchema } from '../../../shared/contracts/my-approvals.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { approvalsOfOwner } from './repo-approvals.ts';
 
