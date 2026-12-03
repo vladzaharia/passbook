@@ -3400,7 +3400,7 @@ const REGISTRY: {
                 "box": {
                   "l": 21,
                   "t": 8,
-                  "w": 96.9,
+                  "w": 97.19,
                   "h": 10
                 },
                 "type": "text",
@@ -3421,9 +3421,9 @@ const REGISTRY: {
               {
                 "id": "kind",
                 "box": {
-                  "l": 117.9,
+                  "l": 118.19,
                   "t": 8,
-                  "w": 90,
+                  "w": 89.71,
                   "h": 10
                 },
                 "type": "text",
@@ -3468,7 +3468,7 @@ const REGISTRY: {
                   "l": 8,
                   "t": 24,
                   "w": 199.9,
-                  "h": 16
+                  "h": 14
                 },
                 "type": "text",
                 "bind": {
@@ -3485,89 +3485,122 @@ const REGISTRY: {
                 "colour": "ink"
               },
               {
-                "id": "row-0",
+                "id": "top-rule",
                 "box": {
                   "l": 8,
-                  "t": 43,
+                  "t": 39.4,
                   "w": 199.9,
-                  "h": 0.25
+                  "h": 0.6
                 },
                 "type": "fill",
                 "role": "ink"
               },
               {
-                "id": "row-1",
+                "id": "table",
                 "box": {
                   "l": 8,
-                  "t": 59,
-                  "w": 199.9,
-                  "h": 0.25
+                  "t": 42.6,
+                  "w": 141.49,
+                  "h": 9
                 },
-                "type": "fill",
-                "role": "ink"
+                "type": "facts",
+                "bind": {
+                  "role": "facts"
+                },
+                "columns": 3,
+                "size": 10,
+                "rules": "cells",
+                "frame": true,
+                "pad": 1.8,
+                "ruleWeight": 0.25
               },
               {
-                "id": "row-2",
-                "box": {
-                  "l": 8,
-                  "t": 75,
-                  "w": 199.9,
-                  "h": 0.25
-                },
-                "type": "fill",
-                "role": "ink"
+                "id": "r-lead",
+                "type": "region",
+                "region": "lead",
+                "boxes": [
+                  {
+                    "l": 8,
+                    "t": 56.6,
+                    "w": 44.16,
+                    "h": 40.6
+                  }
+                ],
+                "base": 13,
+                "max": 17,
+                "align": [
+                  "left"
+                ],
+                "gap": 1.5
               },
               {
-                "id": "row-3",
-                "box": {
-                  "l": 8,
-                  "t": 91,
-                  "w": 199.9,
-                  "h": 0.25
-                },
-                "type": "fill",
-                "role": "ink"
+                "id": "r-details",
+                "type": "region",
+                "region": "details",
+                "boxes": [
+                  {
+                    "l": 56.66,
+                    "t": 56.6,
+                    "w": 44.16,
+                    "h": 40.6
+                  }
+                ],
+                "base": 13,
+                "max": 17,
+                "align": [
+                  "left"
+                ],
+                "gap": 1.5
               },
               {
-                "id": "edge-l",
-                "box": {
-                  "l": 8,
-                  "t": 43,
-                  "w": 0.25,
-                  "h": 48
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "edge-r",
-                "box": {
-                  "l": 207.65,
-                  "t": 43,
-                  "w": 0.25,
-                  "h": 48
-                },
-                "type": "fill",
-                "role": "ink"
+                "id": "r-info",
+                "type": "region",
+                "region": "info",
+                "boxes": [
+                  {
+                    "l": 105.33,
+                    "t": 56.6,
+                    "w": 44.16,
+                    "h": 40.6
+                  }
+                ],
+                "base": 8,
+                "max": 10,
+                "align": [
+                  "left"
+                ],
+                "gap": 1.5,
+                "overflow": "foot"
               },
               {
                 "id": "col-1",
                 "box": {
-                  "l": 60.95,
-                  "t": 43,
+                  "l": 54.31,
+                  "t": 56.6,
                   "w": 0.25,
-                  "h": 48
+                  "h": 40.6
                 },
                 "type": "fill",
                 "role": "ink"
               },
               {
-                "id": "col-code",
+                "id": "col-2",
                 "box": {
-                  "l": 113.9,
-                  "t": 43,
+                  "l": 102.98,
+                  "t": 56.6,
                   "w": 0.25,
-                  "h": 48
+                  "h": 40.6
+                },
+                "type": "fill",
+                "role": "ink"
+              },
+              {
+                "id": "code-rule",
+                "box": {
+                  "l": 151.89,
+                  "t": 40,
+                  "w": 0.25,
+                  "h": 58.2
                 },
                 "type": "fill",
                 "role": "ink"
@@ -3575,8 +3608,8 @@ const REGISTRY: {
               {
                 "id": "code",
                 "box": {
-                  "l": 116.9,
-                  "t": 46.05,
+                  "l": 158.99,
+                  "t": 42.6,
                   "w": 41.91,
                   "h": 41.91
                 },
@@ -3587,42 +3620,20 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 161.81,
-                  "t": 56.5,
-                  "w": 43.09,
-                  "h": 21
+                  "l": 158.44,
+                  "t": 86.11,
+                  "w": 43,
+                  "h": 10.8
                 },
                 "type": "typed",
                 "lines": 2,
                 "size": 10
               },
               {
-                "id": "band-0",
+                "id": "bot-rule",
                 "box": {
                   "l": 8,
-                  "t": 93.5,
-                  "w": 199.9,
-                  "h": 0.25
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "band-1",
-                "box": {
-                  "l": 8,
-                  "t": 114.5,
-                  "w": 199.9,
-                  "h": 0.25
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "band-2",
-                "box": {
-                  "l": 8,
-                  "t": 126.7,
+                  "t": 98.2,
                   "w": 199.9,
                   "h": 0.6
                 },
@@ -3630,48 +3641,53 @@ const REGISTRY: {
                 "role": "ink"
               },
               {
-                "id": "band-v1",
-                "box": {
-                  "l": 74.63,
-                  "t": 93.5,
-                  "w": 0.25,
-                  "h": 21
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "band-v2",
-                "box": {
-                  "l": 141.27,
-                  "t": 93.5,
-                  "w": 0.25,
-                  "h": 21
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "band-l",
+                "id": "extras",
                 "box": {
                   "l": 8,
-                  "t": 93.5,
-                  "w": 0.25,
-                  "h": 21
+                  "t": 100.6,
+                  "w": 199.9,
+                  "h": 9
+                },
+                "type": "facts",
+                "bind": {
+                  "role": "extras"
+                },
+                "columns": 3,
+                "size": 13,
+                "rules": "cells",
+                "frame": true,
+                "pad": 1.8,
+                "ruleWeight": 0.25
+              },
+              {
+                "id": "foot-rule",
+                "box": {
+                  "l": 8,
+                  "t": 112.6,
+                  "w": 199.9,
+                  "h": 0.25
                 },
                 "type": "fill",
                 "role": "ink"
               },
               {
-                "id": "band-r",
-                "box": {
-                  "l": 207.65,
-                  "t": 93.5,
-                  "w": 0.25,
-                  "h": 21
-                },
-                "type": "fill",
-                "role": "ink"
+                "id": "r-foot",
+                "type": "region",
+                "region": "foot",
+                "boxes": [
+                  {
+                    "l": 8,
+                    "t": 114.2,
+                    "w": 199.9,
+                    "h": 12.5
+                  }
+                ],
+                "base": 7,
+                "max": 8,
+                "align": [
+                  "left"
+                ],
+                "gap": 1.5
               },
               {
                 "id": "meta",
@@ -3694,119 +3710,6 @@ const REGISTRY: {
                 },
                 "type": "credit",
                 "size": 7
-              },
-              {
-                "id": "r-lead",
-                "type": "region",
-                "region": "lead",
-                "boxes": [
-                  {
-                    "l": 10,
-                    "t": 44.5,
-                    "w": 48.95,
-                    "h": 13
-                  },
-                  {
-                    "l": 10,
-                    "t": 60.5,
-                    "w": 48.95,
-                    "h": 13
-                  },
-                  {
-                    "l": 10,
-                    "t": 76.5,
-                    "w": 48.95,
-                    "h": 13
-                  }
-                ],
-                "base": 10,
-                "max": 13,
-                "align": [
-                  "left"
-                ],
-                "gap": 1.5
-              },
-              {
-                "id": "r-details",
-                "type": "region",
-                "region": "details",
-                "boxes": [
-                  {
-                    "l": 62.95,
-                    "t": 44.5,
-                    "w": 48.95,
-                    "h": 13
-                  },
-                  {
-                    "l": 62.95,
-                    "t": 60.5,
-                    "w": 48.95,
-                    "h": 13
-                  },
-                  {
-                    "l": 62.95,
-                    "t": 76.5,
-                    "w": 48.95,
-                    "h": 13
-                  }
-                ],
-                "base": 10,
-                "max": 13,
-                "align": [
-                  "left"
-                ],
-                "gap": 1.5
-              },
-              {
-                "id": "r-info",
-                "type": "region",
-                "region": "info",
-                "boxes": [
-                  {
-                    "l": 10,
-                    "t": 94.7,
-                    "w": 62.63,
-                    "h": 18.6
-                  },
-                  {
-                    "l": 76.63,
-                    "t": 94.7,
-                    "w": 62.63,
-                    "h": 18.6
-                  },
-                  {
-                    "l": 143.27,
-                    "t": 94.7,
-                    "w": 62.63,
-                    "h": 18.6
-                  }
-                ],
-                "base": 8,
-                "max": 10,
-                "align": [
-                  "left"
-                ],
-                "gap": 1.5,
-                "overflow": "foot"
-              },
-              {
-                "id": "r-foot",
-                "type": "region",
-                "region": "foot",
-                "boxes": [
-                  {
-                    "l": 10,
-                    "t": 115.7,
-                    "w": 195.9,
-                    "h": 9.8
-                  }
-                ],
-                "base": 7,
-                "max": 8,
-                "align": [
-                  "left"
-                ],
-                "gap": 1.5
               }
             ],
             "regions": {
@@ -3913,7 +3816,7 @@ const REGISTRY: {
                   "box": {
                     "l": 21,
                     "t": 8,
-                    "w": 91,
+                    "w": 94.12,
                     "h": 10
                   },
                   "type": "text",
@@ -3934,9 +3837,9 @@ const REGISTRY: {
                 {
                   "id": "kind",
                   "box": {
-                    "l": 112,
+                    "l": 115.12,
                     "t": 8,
-                    "w": 90,
+                    "w": 86.88,
                     "h": 10
                   },
                   "type": "text",
@@ -3981,7 +3884,7 @@ const REGISTRY: {
                     "l": 8,
                     "t": 24,
                     "w": 194,
-                    "h": 16
+                    "h": 16.49
                   },
                   "type": "text",
                   "bind": {
@@ -3998,89 +3901,122 @@ const REGISTRY: {
                   "colour": "ink"
                 },
                 {
-                  "id": "row-0",
+                  "id": "top-rule",
                   "box": {
                     "l": 8,
-                    "t": 43,
+                    "t": 41.89,
                     "w": 194,
-                    "h": 0.25
+                    "h": 0.6
                   },
                   "type": "fill",
                   "role": "ink"
                 },
                 {
-                  "id": "row-1",
+                  "id": "table",
                   "box": {
                     "l": 8,
-                    "t": 59,
-                    "w": 194,
-                    "h": 0.25
+                    "t": 45.09,
+                    "w": 135.59,
+                    "h": 9
                   },
-                  "type": "fill",
-                  "role": "ink"
+                  "type": "facts",
+                  "bind": {
+                    "role": "facts"
+                  },
+                  "columns": 3,
+                  "size": 10,
+                  "rules": "cells",
+                  "frame": true,
+                  "pad": 1.8,
+                  "ruleWeight": 0.25
                 },
                 {
-                  "id": "row-2",
-                  "box": {
-                    "l": 8,
-                    "t": 75,
-                    "w": 194,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
+                  "id": "r-lead",
+                  "type": "region",
+                  "region": "lead",
+                  "boxes": [
+                    {
+                      "l": 8,
+                      "t": 59.09,
+                      "w": 42.2,
+                      "h": 42.68
+                    }
+                  ],
+                  "base": 13,
+                  "max": 17,
+                  "align": [
+                    "left"
+                  ],
+                  "gap": 1.5
                 },
                 {
-                  "id": "row-3",
-                  "box": {
-                    "l": 8,
-                    "t": 91,
-                    "w": 194,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
+                  "id": "r-details",
+                  "type": "region",
+                  "region": "details",
+                  "boxes": [
+                    {
+                      "l": 54.7,
+                      "t": 59.09,
+                      "w": 42.2,
+                      "h": 42.68
+                    }
+                  ],
+                  "base": 13,
+                  "max": 17,
+                  "align": [
+                    "left"
+                  ],
+                  "gap": 1.5
                 },
                 {
-                  "id": "edge-l",
-                  "box": {
-                    "l": 8,
-                    "t": 43,
-                    "w": 0.25,
-                    "h": 48
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "edge-r",
-                  "box": {
-                    "l": 201.75,
-                    "t": 43,
-                    "w": 0.25,
-                    "h": 48
-                  },
-                  "type": "fill",
-                  "role": "ink"
+                  "id": "r-info",
+                  "type": "region",
+                  "region": "info",
+                  "boxes": [
+                    {
+                      "l": 101.39,
+                      "t": 59.09,
+                      "w": 42.2,
+                      "h": 42.68
+                    }
+                  ],
+                  "base": 8,
+                  "max": 10,
+                  "align": [
+                    "left"
+                  ],
+                  "gap": 1.5,
+                  "overflow": "foot"
                 },
                 {
                   "id": "col-1",
                   "box": {
-                    "l": 58,
-                    "t": 43,
+                    "l": 52.35,
+                    "t": 59.09,
                     "w": 0.25,
-                    "h": 48
+                    "h": 42.68
                   },
                   "type": "fill",
                   "role": "ink"
                 },
                 {
-                  "id": "col-code",
+                  "id": "col-2",
                   "box": {
-                    "l": 108,
-                    "t": 43,
+                    "l": 99.04,
+                    "t": 59.09,
                     "w": 0.25,
-                    "h": 48
+                    "h": 42.68
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "code-rule",
+                  "box": {
+                    "l": 145.99,
+                    "t": 42.49,
+                    "w": 0.25,
+                    "h": 60.28
                   },
                   "type": "fill",
                   "role": "ink"
@@ -4088,8 +4024,8 @@ const REGISTRY: {
                 {
                   "id": "code",
                   "box": {
-                    "l": 111,
-                    "t": 46.05,
+                    "l": 153.09,
+                    "t": 45.09,
                     "w": 41.91,
                     "h": 41.91
                   },
@@ -4100,42 +4036,20 @@ const REGISTRY: {
                 {
                   "id": "typed",
                   "box": {
-                    "l": 155.91,
-                    "t": 56.5,
-                    "w": 43.09,
-                    "h": 21
+                    "l": 152.55,
+                    "t": 88.6,
+                    "w": 43,
+                    "h": 10.8
                   },
                   "type": "typed",
                   "lines": 2,
                   "size": 10
                 },
                 {
-                  "id": "band-0",
+                  "id": "bot-rule",
                   "box": {
                     "l": 8,
-                    "t": 93.5,
-                    "w": 194,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "band-1",
-                  "box": {
-                    "l": 8,
-                    "t": 114.5,
-                    "w": 194,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "band-2",
-                  "box": {
-                    "l": 8,
-                    "t": 135,
+                    "t": 102.77,
                     "w": 194,
                     "h": 0.6
                   },
@@ -4143,48 +4057,53 @@ const REGISTRY: {
                   "role": "ink"
                 },
                 {
-                  "id": "band-v1",
-                  "box": {
-                    "l": 72.67,
-                    "t": 93.5,
-                    "w": 0.25,
-                    "h": 21
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "band-v2",
-                  "box": {
-                    "l": 137.33,
-                    "t": 93.5,
-                    "w": 0.25,
-                    "h": 21
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "band-l",
+                  "id": "extras",
                   "box": {
                     "l": 8,
-                    "t": 93.5,
-                    "w": 0.25,
-                    "h": 21
+                    "t": 105.17,
+                    "w": 194,
+                    "h": 9
+                  },
+                  "type": "facts",
+                  "bind": {
+                    "role": "extras"
+                  },
+                  "columns": 3,
+                  "size": 13,
+                  "rules": "cells",
+                  "frame": true,
+                  "pad": 1.8,
+                  "ruleWeight": 0.25
+                },
+                {
+                  "id": "foot-rule",
+                  "box": {
+                    "l": 8,
+                    "t": 117.17,
+                    "w": 194,
+                    "h": 0.25
                   },
                   "type": "fill",
                   "role": "ink"
                 },
                 {
-                  "id": "band-r",
-                  "box": {
-                    "l": 201.75,
-                    "t": 93.5,
-                    "w": 0.25,
-                    "h": 21
-                  },
-                  "type": "fill",
-                  "role": "ink"
+                  "id": "r-foot",
+                  "type": "region",
+                  "region": "foot",
+                  "boxes": [
+                    {
+                      "l": 8,
+                      "t": 118.77,
+                      "w": 194,
+                      "h": 16.23
+                    }
+                  ],
+                  "base": 7,
+                  "max": 8,
+                  "align": [
+                    "left"
+                  ],
+                  "gap": 1.5
                 },
                 {
                   "id": "meta",
@@ -4207,119 +4126,6 @@ const REGISTRY: {
                   },
                   "type": "credit",
                   "size": 7
-                },
-                {
-                  "id": "r-lead",
-                  "type": "region",
-                  "region": "lead",
-                  "boxes": [
-                    {
-                      "l": 10,
-                      "t": 44.5,
-                      "w": 46,
-                      "h": 13
-                    },
-                    {
-                      "l": 10,
-                      "t": 60.5,
-                      "w": 46,
-                      "h": 13
-                    },
-                    {
-                      "l": 10,
-                      "t": 76.5,
-                      "w": 46,
-                      "h": 13
-                    }
-                  ],
-                  "base": 10,
-                  "max": 13,
-                  "align": [
-                    "left"
-                  ],
-                  "gap": 1.5
-                },
-                {
-                  "id": "r-details",
-                  "type": "region",
-                  "region": "details",
-                  "boxes": [
-                    {
-                      "l": 60,
-                      "t": 44.5,
-                      "w": 46,
-                      "h": 13
-                    },
-                    {
-                      "l": 60,
-                      "t": 60.5,
-                      "w": 46,
-                      "h": 13
-                    },
-                    {
-                      "l": 60,
-                      "t": 76.5,
-                      "w": 46,
-                      "h": 13
-                    }
-                  ],
-                  "base": 10,
-                  "max": 13,
-                  "align": [
-                    "left"
-                  ],
-                  "gap": 1.5
-                },
-                {
-                  "id": "r-info",
-                  "type": "region",
-                  "region": "info",
-                  "boxes": [
-                    {
-                      "l": 10,
-                      "t": 94.7,
-                      "w": 60.67,
-                      "h": 18.6
-                    },
-                    {
-                      "l": 74.67,
-                      "t": 94.7,
-                      "w": 60.67,
-                      "h": 18.6
-                    },
-                    {
-                      "l": 139.33,
-                      "t": 94.7,
-                      "w": 60.67,
-                      "h": 18.6
-                    }
-                  ],
-                  "base": 8,
-                  "max": 10,
-                  "align": [
-                    "left"
-                  ],
-                  "gap": 1.5,
-                  "overflow": "foot"
-                },
-                {
-                  "id": "r-foot",
-                  "type": "region",
-                  "region": "foot",
-                  "boxes": [
-                    {
-                      "l": 10,
-                      "t": 115.7,
-                      "w": 190,
-                      "h": 18.1
-                    }
-                  ],
-                  "base": 7,
-                  "max": 8,
-                  "align": [
-                    "left"
-                  ],
-                  "gap": 1.5
                 }
               ],
               "regions": {
@@ -4404,8 +4210,8 @@ const REGISTRY: {
               {
                 "id": "logo",
                 "box": {
-                  "l": 6.4,
-                  "t": 6.4,
+                  "l": 5.5,
+                  "t": 5.5,
                   "w": 8,
                   "h": 8
                 },
@@ -4415,9 +4221,9 @@ const REGISTRY: {
               {
                 "id": "brand",
                 "box": {
-                  "l": 17.4,
-                  "t": 6.4,
-                  "w": 52.66,
+                  "l": 16.5,
+                  "t": 5.5,
+                  "w": 59.6,
                   "h": 8
                 },
                 "type": "text",
@@ -4438,9 +4244,9 @@ const REGISTRY: {
               {
                 "id": "kind",
                 "box": {
-                  "l": 70.06,
-                  "t": 6.4,
-                  "w": 63.66,
+                  "l": 76.1,
+                  "t": 5.5,
+                  "w": 55.02,
                   "h": 8
                 },
                 "type": "text",
@@ -4460,9 +4266,9 @@ const REGISTRY: {
               {
                 "id": "head-rule",
                 "box": {
-                  "l": 6.4,
-                  "t": 16.4,
-                  "w": 127.31,
+                  "l": 5.5,
+                  "t": 15.5,
+                  "w": 125.61,
                   "h": 1.4
                 },
                 "type": "fill",
@@ -4471,21 +4277,10 @@ const REGISTRY: {
               {
                 "id": "head-hair",
                 "box": {
-                  "l": 6.4,
-                  "t": 18.8,
-                  "w": 127.31,
+                  "l": 5.5,
+                  "t": 17.9,
+                  "w": 125.61,
                   "h": 0.25
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "code-rule",
-                "box": {
-                  "l": 135.71,
-                  "t": 6.4,
-                  "w": 0.25,
-                  "h": 68.75
                 },
                 "type": "fill",
                 "role": "ink"
@@ -4493,10 +4288,10 @@ const REGISTRY: {
               {
                 "id": "hero",
                 "box": {
-                  "l": 6.4,
-                  "t": 21.4,
-                  "w": 127.31,
-                  "h": 12
+                  "l": 5.5,
+                  "t": 20.9,
+                  "w": 125.61,
+                  "h": 11
                 },
                 "type": "text",
                 "bind": {
@@ -4512,10 +4307,32 @@ const REGISTRY: {
                 "colour": "ink"
               },
               {
+                "id": "top-rule",
+                "box": {
+                  "l": 5.5,
+                  "t": 33.1,
+                  "w": 125.61,
+                  "h": 0.6
+                },
+                "type": "fill",
+                "role": "ink"
+              },
+              {
+                "id": "code-rule",
+                "box": {
+                  "l": 133.51,
+                  "t": 5.5,
+                  "w": 0.25,
+                  "h": 71.55
+                },
+                "type": "fill",
+                "role": "ink"
+              },
+              {
                 "id": "code",
                 "box": {
-                  "l": 138.71,
-                  "t": 6.4,
+                  "l": 136.61,
+                  "t": 5.5,
                   "w": 42.21,
                   "h": 42.21
                 },
@@ -4526,69 +4343,33 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 138.71,
-                  "t": 50.31,
-                  "w": 42.21,
-                  "h": 21
+                  "l": 136.22,
+                  "t": 49.31,
+                  "w": 43,
+                  "h": 10.8
                 },
                 "type": "typed",
                 "lines": 2,
                 "size": 10
               },
               {
-                "id": "row-lead",
-                "box": {
-                  "l": 6.4,
-                  "t": 36.4,
-                  "w": 127.31,
-                  "h": 0.25
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "row-details",
-                "box": {
-                  "l": 6.4,
-                  "t": 48.27,
-                  "w": 127.31,
-                  "h": 0.25
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "col-details-1",
-                "box": {
-                  "l": 70.06,
-                  "t": 48.27,
-                  "w": 0.25,
-                  "h": 11.87
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "row-end",
-                "box": {
-                  "l": 6.4,
-                  "t": 60.15,
-                  "w": 127.31,
-                  "h": 0.25
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "foot-rule",
-                "box": {
-                  "l": 6.4,
-                  "t": 63.15,
-                  "w": 127.31,
-                  "h": 0.25
-                },
-                "type": "fill",
-                "role": "ink"
+                "id": "r-foot",
+                "type": "region",
+                "region": "foot",
+                "boxes": [
+                  {
+                    "l": 136.11,
+                    "t": 62.61,
+                    "w": 43.21,
+                    "h": 14.44
+                  }
+                ],
+                "base": 7,
+                "max": 8,
+                "align": [
+                  "left"
+                ],
+                "gap": 1.5
               },
               {
                 "id": "r-lead",
@@ -4596,14 +4377,14 @@ const REGISTRY: {
                 "region": "lead",
                 "boxes": [
                   {
-                    "l": 8.4,
-                    "t": 37.9,
-                    "w": 123.81,
-                    "h": 9.37
+                    "l": 5.5,
+                    "t": 36.1,
+                    "w": 60.81,
+                    "h": 30
                   }
                 ],
                 "base": 8,
-                "max": 10,
+                "max": 13,
                 "align": [
                   "left"
                 ],
@@ -4615,42 +4396,59 @@ const REGISTRY: {
                 "region": "details",
                 "boxes": [
                   {
-                    "l": 8.4,
-                    "t": 49.77,
-                    "w": 60.16,
-                    "h": 9.37
-                  },
-                  {
-                    "l": 72.06,
-                    "t": 49.77,
-                    "w": 60.16,
-                    "h": 9.37
+                    "l": 70.31,
+                    "t": 36.1,
+                    "w": 60.81,
+                    "h": 30
                   }
                 ],
                 "base": 8,
-                "max": 10,
+                "max": 13,
                 "align": [
                   "left"
                 ],
                 "gap": 1.5
               },
               {
-                "id": "r-foot",
-                "type": "region",
-                "region": "foot",
-                "boxes": [
-                  {
-                    "l": 6.4,
-                    "t": 64.65,
-                    "w": 127.31,
-                    "h": 11.5
-                  }
-                ],
-                "base": 7,
-                "max": 8,
-                "align": [
-                  "left"
-                ]
+                "id": "col-1",
+                "box": {
+                  "l": 68.21,
+                  "t": 36.1,
+                  "w": 0.25,
+                  "h": 30
+                },
+                "type": "fill",
+                "role": "ink"
+              },
+              {
+                "id": "row-1",
+                "box": {
+                  "l": 5.5,
+                  "t": 67.3,
+                  "w": 125.61,
+                  "h": 0.25
+                },
+                "type": "fill",
+                "role": "ink"
+              },
+              {
+                "id": "extras",
+                "box": {
+                  "l": 5.5,
+                  "t": 69.7,
+                  "w": 125.61,
+                  "h": 7.5
+                },
+                "type": "facts",
+                "bind": {
+                  "role": "extras"
+                },
+                "columns": 3,
+                "size": 8,
+                "rules": "cells",
+                "frame": true,
+                "pad": 1.5,
+                "ruleWeight": 0.25
               }
             ],
             "regions": {
@@ -4682,22 +4480,10 @@ const REGISTRY: {
               ],
               "details": [
                 {
-                  "id": "doors",
-                  "kind": "field",
-                  "label": "Doors",
-                  "text": "{{event.doors|time}}"
-                },
-                {
                   "id": "seat",
                   "kind": "field",
                   "label": "Seat",
                   "text": "{{pass.seat}}"
-                },
-                {
-                  "id": "room",
-                  "kind": "field",
-                  "label": "Room",
-                  "text": "{{event.room}}"
                 }
               ],
               "foot": [
@@ -4727,7 +4513,7 @@ const REGISTRY: {
                   "box": {
                     "l": 17.4,
                     "t": 6.4,
-                    "w": 32.99,
+                    "w": 38.21,
                     "h": 8
                   },
                   "type": "text",
@@ -4748,9 +4534,9 @@ const REGISTRY: {
                 {
                   "id": "kind",
                   "box": {
-                    "l": 50.39,
+                    "l": 55.61,
                     "t": 6.4,
-                    "w": 43.99,
+                    "w": 35.28,
                     "h": 8
                   },
                   "type": "text",
@@ -4772,7 +4558,7 @@ const REGISTRY: {
                   "box": {
                     "l": 6.4,
                     "t": 16.4,
-                    "w": 87.99,
+                    "w": 84.49,
                     "h": 1.4
                   },
                   "type": "fill",
@@ -4783,19 +4569,8 @@ const REGISTRY: {
                   "box": {
                     "l": 6.4,
                     "t": 18.8,
-                    "w": 87.99,
+                    "w": 84.49,
                     "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "code-rule",
-                  "box": {
-                    "l": 96.39,
-                    "t": 6.4,
-                    "w": 0.25,
-                    "h": 91.2
                   },
                   "type": "fill",
                   "role": "ink"
@@ -4804,9 +4579,9 @@ const REGISTRY: {
                   "id": "hero",
                   "box": {
                     "l": 6.4,
-                    "t": 21.4,
-                    "w": 87.99,
-                    "h": 16
+                    "t": 21.8,
+                    "w": 84.49,
+                    "h": 13
                   },
                   "type": "text",
                   "bind": {
@@ -4822,9 +4597,50 @@ const REGISTRY: {
                   "colour": "ink"
                 },
                 {
+                  "id": "top-rule",
+                  "box": {
+                    "l": 6.4,
+                    "t": 36,
+                    "w": 84.49,
+                    "h": 0.6
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "table",
+                  "box": {
+                    "l": 6.4,
+                    "t": 39,
+                    "w": 84.49,
+                    "h": 7.5
+                  },
+                  "type": "facts",
+                  "bind": {
+                    "role": "facts"
+                  },
+                  "columns": 3,
+                  "size": 8,
+                  "rules": "cells",
+                  "frame": true,
+                  "pad": 1.5,
+                  "ruleWeight": 0.25
+                },
+                {
+                  "id": "code-rule",
+                  "box": {
+                    "l": 93.29,
+                    "t": 6.4,
+                    "w": 0.25,
+                    "h": 92.2
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
                   "id": "code",
                   "box": {
-                    "l": 99.39,
+                    "l": 96.39,
                     "t": 6.4,
                     "w": 42.21,
                     "h": 42.21
@@ -4836,69 +4652,33 @@ const REGISTRY: {
                 {
                   "id": "typed",
                   "box": {
-                    "l": 99.39,
-                    "t": 50.31,
-                    "w": 42.21,
-                    "h": 21
+                    "l": 95.99,
+                    "t": 50.21,
+                    "w": 43,
+                    "h": 10.8
                   },
                   "type": "typed",
                   "lines": 2,
                   "size": 10
                 },
                 {
-                  "id": "row-lead",
-                  "box": {
-                    "l": 6.4,
-                    "t": 40.4,
-                    "w": 87.99,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "row-details",
-                  "box": {
-                    "l": 6.4,
-                    "t": 61.5,
-                    "w": 87.99,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "col-details-1",
-                  "box": {
-                    "l": 50.39,
-                    "t": 61.5,
-                    "w": 0.25,
-                    "h": 21.1
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "row-end",
-                  "box": {
-                    "l": 6.4,
-                    "t": 82.6,
-                    "w": 87.99,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "foot-rule",
-                  "box": {
-                    "l": 6.4,
-                    "t": 85.6,
-                    "w": 87.99,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
+                  "id": "r-foot",
+                  "type": "region",
+                  "region": "foot",
+                  "boxes": [
+                    {
+                      "l": 95.89,
+                      "t": 63.51,
+                      "w": 43.21,
+                      "h": 35.09
+                    }
+                  ],
+                  "base": 7,
+                  "max": 8,
+                  "align": [
+                    "left"
+                  ],
+                  "gap": 1.5
                 },
                 {
                   "id": "r-lead",
@@ -4906,14 +4686,14 @@ const REGISTRY: {
                   "region": "lead",
                   "boxes": [
                     {
-                      "l": 8.4,
-                      "t": 41.9,
-                      "w": 84.49,
-                      "h": 18.6
+                      "l": 6.4,
+                      "t": 50.5,
+                      "w": 40.24,
+                      "h": 21
                     }
                   ],
                   "base": 8,
-                  "max": 10,
+                  "max": 13,
                   "align": [
                     "left"
                   ],
@@ -4925,42 +4705,59 @@ const REGISTRY: {
                   "region": "details",
                   "boxes": [
                     {
-                      "l": 8.4,
-                      "t": 63,
-                      "w": 40.49,
-                      "h": 18.6
-                    },
-                    {
-                      "l": 52.39,
-                      "t": 63,
-                      "w": 40.49,
-                      "h": 18.6
+                      "l": 50.64,
+                      "t": 50.5,
+                      "w": 40.24,
+                      "h": 21
                     }
                   ],
                   "base": 8,
-                  "max": 10,
+                  "max": 13,
                   "align": [
                     "left"
                   ],
                   "gap": 1.5
                 },
                 {
-                  "id": "r-foot",
-                  "type": "region",
-                  "region": "foot",
-                  "boxes": [
-                    {
-                      "l": 6.4,
-                      "t": 87.1,
-                      "w": 87.99,
-                      "h": 11.5
-                    }
-                  ],
-                  "base": 7,
-                  "max": 8,
-                  "align": [
-                    "left"
-                  ]
+                  "id": "col-1",
+                  "box": {
+                    "l": 48.54,
+                    "t": 50.5,
+                    "w": 0.25,
+                    "h": 21
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "row-1",
+                  "box": {
+                    "l": 6.4,
+                    "t": 72.7,
+                    "w": 84.49,
+                    "h": 0.25
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "extras",
+                  "box": {
+                    "l": 6.4,
+                    "t": 75.1,
+                    "w": 84.49,
+                    "h": 15
+                  },
+                  "type": "facts",
+                  "bind": {
+                    "role": "extras"
+                  },
+                  "columns": 2,
+                  "size": 8,
+                  "rules": "cells",
+                  "frame": true,
+                  "pad": 1.5,
+                  "ruleWeight": 0.25
                 }
               ],
               "regions": {
@@ -4992,22 +4789,10 @@ const REGISTRY: {
                 ],
                 "details": [
                   {
-                    "id": "doors",
-                    "kind": "field",
-                    "label": "Doors",
-                    "text": "{{event.doors|time}}"
-                  },
-                  {
                     "id": "seat",
                     "kind": "field",
                     "label": "Seat",
                     "text": "{{pass.seat}}"
-                  },
-                  {
-                    "id": "room",
-                    "kind": "field",
-                    "label": "Room",
-                    "text": "{{event.room}}"
                   }
                 ],
                 "foot": [
@@ -5036,7 +4821,7 @@ const REGISTRY: {
                   "box": {
                     "l": 17.4,
                     "t": 6.4,
-                    "w": 63.99,
+                    "w": 70.45,
                     "h": 8
                   },
                   "type": "text",
@@ -5057,9 +4842,9 @@ const REGISTRY: {
                 {
                   "id": "kind",
                   "box": {
-                    "l": 81.39,
+                    "l": 87.85,
                     "t": 6.4,
-                    "w": 74.99,
+                    "w": 65.04,
                     "h": 8
                   },
                   "type": "text",
@@ -5081,7 +4866,7 @@ const REGISTRY: {
                   "box": {
                     "l": 6.4,
                     "t": 16.4,
-                    "w": 149.99,
+                    "w": 146.49,
                     "h": 1.4
                   },
                   "type": "fill",
@@ -5092,19 +4877,8 @@ const REGISTRY: {
                   "box": {
                     "l": 6.4,
                     "t": 18.8,
-                    "w": 149.99,
+                    "w": 146.49,
                     "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "code-rule",
-                  "box": {
-                    "l": 158.39,
-                    "t": 6.4,
-                    "w": 0.25,
-                    "h": 85.2
                   },
                   "type": "fill",
                   "role": "ink"
@@ -5113,9 +4887,9 @@ const REGISTRY: {
                   "id": "hero",
                   "box": {
                     "l": 6.4,
-                    "t": 21.4,
-                    "w": 149.99,
-                    "h": 16
+                    "t": 21.8,
+                    "w": 146.49,
+                    "h": 13
                   },
                   "type": "text",
                   "bind": {
@@ -5131,9 +4905,50 @@ const REGISTRY: {
                   "colour": "ink"
                 },
                 {
+                  "id": "top-rule",
+                  "box": {
+                    "l": 6.4,
+                    "t": 36,
+                    "w": 146.49,
+                    "h": 0.6
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "table",
+                  "box": {
+                    "l": 6.4,
+                    "t": 39,
+                    "w": 146.49,
+                    "h": 7.5
+                  },
+                  "type": "facts",
+                  "bind": {
+                    "role": "facts"
+                  },
+                  "columns": 3,
+                  "size": 8,
+                  "rules": "cells",
+                  "frame": true,
+                  "pad": 1.5,
+                  "ruleWeight": 0.25
+                },
+                {
+                  "id": "code-rule",
+                  "box": {
+                    "l": 155.29,
+                    "t": 6.4,
+                    "w": 0.25,
+                    "h": 86.2
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
                   "id": "code",
                   "box": {
-                    "l": 161.39,
+                    "l": 158.39,
                     "t": 6.4,
                     "w": 42.21,
                     "h": 42.21
@@ -5145,69 +4960,33 @@ const REGISTRY: {
                 {
                   "id": "typed",
                   "box": {
-                    "l": 161.39,
-                    "t": 50.31,
-                    "w": 42.21,
-                    "h": 21
+                    "l": 157.99,
+                    "t": 50.21,
+                    "w": 43,
+                    "h": 10.8
                   },
                   "type": "typed",
                   "lines": 2,
                   "size": 10
                 },
                 {
-                  "id": "row-lead",
-                  "box": {
-                    "l": 6.4,
-                    "t": 40.4,
-                    "w": 149.99,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "row-details",
-                  "box": {
-                    "l": 6.4,
-                    "t": 58.5,
-                    "w": 149.99,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "col-details-1",
-                  "box": {
-                    "l": 81.39,
-                    "t": 58.5,
-                    "w": 0.25,
-                    "h": 18.1
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "row-end",
-                  "box": {
-                    "l": 6.4,
-                    "t": 76.6,
-                    "w": 149.99,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "foot-rule",
-                  "box": {
-                    "l": 6.4,
-                    "t": 79.6,
-                    "w": 149.99,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
+                  "id": "r-foot",
+                  "type": "region",
+                  "region": "foot",
+                  "boxes": [
+                    {
+                      "l": 157.89,
+                      "t": 63.51,
+                      "w": 43.21,
+                      "h": 29.09
+                    }
+                  ],
+                  "base": 7,
+                  "max": 8,
+                  "align": [
+                    "left"
+                  ],
+                  "gap": 1.5
                 },
                 {
                   "id": "r-lead",
@@ -5215,14 +4994,14 @@ const REGISTRY: {
                   "region": "lead",
                   "boxes": [
                     {
-                      "l": 8.4,
-                      "t": 41.9,
-                      "w": 146.49,
-                      "h": 15.6
+                      "l": 6.4,
+                      "t": 50.5,
+                      "w": 71.24,
+                      "h": 30
                     }
                   ],
                   "base": 8,
-                  "max": 10,
+                  "max": 13,
                   "align": [
                     "left"
                   ],
@@ -5234,42 +5013,59 @@ const REGISTRY: {
                   "region": "details",
                   "boxes": [
                     {
-                      "l": 8.4,
-                      "t": 60,
-                      "w": 71.49,
-                      "h": 15.6
-                    },
-                    {
-                      "l": 83.39,
-                      "t": 60,
-                      "w": 71.49,
-                      "h": 15.6
+                      "l": 81.64,
+                      "t": 50.5,
+                      "w": 71.24,
+                      "h": 30
                     }
                   ],
                   "base": 8,
-                  "max": 10,
+                  "max": 13,
                   "align": [
                     "left"
                   ],
                   "gap": 1.5
                 },
                 {
-                  "id": "r-foot",
-                  "type": "region",
-                  "region": "foot",
-                  "boxes": [
-                    {
-                      "l": 6.4,
-                      "t": 81.1,
-                      "w": 149.99,
-                      "h": 11.5
-                    }
-                  ],
-                  "base": 7,
-                  "max": 8,
-                  "align": [
-                    "left"
-                  ]
+                  "id": "col-1",
+                  "box": {
+                    "l": 79.55,
+                    "t": 50.5,
+                    "w": 0.25,
+                    "h": 30
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "row-1",
+                  "box": {
+                    "l": 6.4,
+                    "t": 81.7,
+                    "w": 146.49,
+                    "h": 0.25
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "extras",
+                  "box": {
+                    "l": 6.4,
+                    "t": 84.1,
+                    "w": 146.49,
+                    "h": 7.5
+                  },
+                  "type": "facts",
+                  "bind": {
+                    "role": "extras"
+                  },
+                  "columns": 3,
+                  "size": 8,
+                  "rules": "cells",
+                  "frame": true,
+                  "pad": 1.5,
+                  "ruleWeight": 0.25
                 }
               ],
               "regions": {
@@ -5301,22 +5097,10 @@ const REGISTRY: {
                 ],
                 "details": [
                   {
-                    "id": "doors",
-                    "kind": "field",
-                    "label": "Doors",
-                    "text": "{{event.doors|time}}"
-                  },
-                  {
                     "id": "seat",
                     "kind": "field",
                     "label": "Seat",
                     "text": "{{pass.seat}}"
-                  },
-                  {
-                    "id": "room",
-                    "kind": "field",
-                    "label": "Room",
-                    "text": "{{event.room}}"
                   }
                 ],
                 "foot": [
@@ -5345,7 +5129,7 @@ const REGISTRY: {
                   "box": {
                     "l": 17.4,
                     "t": 6.4,
-                    "w": 35.2,
+                    "w": 40.5,
                     "h": 8
                   },
                   "type": "text",
@@ -5366,9 +5150,9 @@ const REGISTRY: {
                 {
                   "id": "kind",
                   "box": {
-                    "l": 52.59,
+                    "l": 57.9,
                     "t": 6.4,
-                    "w": 46.2,
+                    "w": 37.39,
                     "h": 8
                   },
                   "type": "text",
@@ -5390,7 +5174,7 @@ const REGISTRY: {
                   "box": {
                     "l": 6.4,
                     "t": 16.4,
-                    "w": 92.39,
+                    "w": 88.89,
                     "h": 1.4
                   },
                   "type": "fill",
@@ -5401,19 +5185,8 @@ const REGISTRY: {
                   "box": {
                     "l": 6.4,
                     "t": 18.8,
-                    "w": 92.39,
+                    "w": 88.89,
                     "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "code-rule",
-                  "box": {
-                    "l": 100.79,
-                    "t": 6.4,
-                    "w": 0.25,
-                    "h": 87.8
                   },
                   "type": "fill",
                   "role": "ink"
@@ -5422,9 +5195,9 @@ const REGISTRY: {
                   "id": "hero",
                   "box": {
                     "l": 6.4,
-                    "t": 21.4,
-                    "w": 92.39,
-                    "h": 16
+                    "t": 21.8,
+                    "w": 88.89,
+                    "h": 13
                   },
                   "type": "text",
                   "bind": {
@@ -5440,9 +5213,50 @@ const REGISTRY: {
                   "colour": "ink"
                 },
                 {
+                  "id": "top-rule",
+                  "box": {
+                    "l": 6.4,
+                    "t": 36,
+                    "w": 88.89,
+                    "h": 0.6
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "table",
+                  "box": {
+                    "l": 6.4,
+                    "t": 39,
+                    "w": 88.89,
+                    "h": 7.5
+                  },
+                  "type": "facts",
+                  "bind": {
+                    "role": "facts"
+                  },
+                  "columns": 3,
+                  "size": 8,
+                  "rules": "cells",
+                  "frame": true,
+                  "pad": 1.5,
+                  "ruleWeight": 0.25
+                },
+                {
+                  "id": "code-rule",
+                  "box": {
+                    "l": 97.69,
+                    "t": 6.4,
+                    "w": 0.25,
+                    "h": 88.8
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
                   "id": "code",
                   "box": {
-                    "l": 103.79,
+                    "l": 100.79,
                     "t": 6.4,
                     "w": 42.21,
                     "h": 42.21
@@ -5454,69 +5268,33 @@ const REGISTRY: {
                 {
                   "id": "typed",
                   "box": {
-                    "l": 103.79,
-                    "t": 50.31,
-                    "w": 42.21,
-                    "h": 21
+                    "l": 100.39,
+                    "t": 50.21,
+                    "w": 43,
+                    "h": 10.8
                   },
                   "type": "typed",
                   "lines": 2,
                   "size": 10
                 },
                 {
-                  "id": "row-lead",
-                  "box": {
-                    "l": 6.4,
-                    "t": 40.4,
-                    "w": 92.39,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "row-details",
-                  "box": {
-                    "l": 6.4,
-                    "t": 59.8,
-                    "w": 92.39,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "col-details-1",
-                  "box": {
-                    "l": 52.59,
-                    "t": 59.8,
-                    "w": 0.25,
-                    "h": 19.4
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "row-end",
-                  "box": {
-                    "l": 6.4,
-                    "t": 79.2,
-                    "w": 92.39,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "foot-rule",
-                  "box": {
-                    "l": 6.4,
-                    "t": 82.2,
-                    "w": 92.39,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
+                  "id": "r-foot",
+                  "type": "region",
+                  "region": "foot",
+                  "boxes": [
+                    {
+                      "l": 100.29,
+                      "t": 63.51,
+                      "w": 43.21,
+                      "h": 31.69
+                    }
+                  ],
+                  "base": 7,
+                  "max": 8,
+                  "align": [
+                    "left"
+                  ],
+                  "gap": 1.5
                 },
                 {
                   "id": "r-lead",
@@ -5524,14 +5302,14 @@ const REGISTRY: {
                   "region": "lead",
                   "boxes": [
                     {
-                      "l": 8.4,
-                      "t": 41.9,
-                      "w": 88.89,
-                      "h": 16.9
+                      "l": 6.4,
+                      "t": 50.5,
+                      "w": 42.44,
+                      "h": 21
                     }
                   ],
                   "base": 8,
-                  "max": 10,
+                  "max": 13,
                   "align": [
                     "left"
                   ],
@@ -5543,42 +5321,59 @@ const REGISTRY: {
                   "region": "details",
                   "boxes": [
                     {
-                      "l": 8.4,
-                      "t": 61.3,
-                      "w": 42.7,
-                      "h": 16.9
-                    },
-                    {
-                      "l": 54.59,
-                      "t": 61.3,
-                      "w": 42.7,
-                      "h": 16.9
+                      "l": 52.84,
+                      "t": 50.5,
+                      "w": 42.44,
+                      "h": 21
                     }
                   ],
                   "base": 8,
-                  "max": 10,
+                  "max": 13,
                   "align": [
                     "left"
                   ],
                   "gap": 1.5
                 },
                 {
-                  "id": "r-foot",
-                  "type": "region",
-                  "region": "foot",
-                  "boxes": [
-                    {
-                      "l": 6.4,
-                      "t": 83.7,
-                      "w": 92.39,
-                      "h": 11.5
-                    }
-                  ],
-                  "base": 7,
-                  "max": 8,
-                  "align": [
-                    "left"
-                  ]
+                  "id": "col-1",
+                  "box": {
+                    "l": 50.74,
+                    "t": 50.5,
+                    "w": 0.25,
+                    "h": 21
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "row-1",
+                  "box": {
+                    "l": 6.4,
+                    "t": 72.7,
+                    "w": 88.89,
+                    "h": 0.25
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "extras",
+                  "box": {
+                    "l": 6.4,
+                    "t": 75.1,
+                    "w": 88.89,
+                    "h": 15
+                  },
+                  "type": "facts",
+                  "bind": {
+                    "role": "extras"
+                  },
+                  "columns": 2,
+                  "size": 8,
+                  "rules": "cells",
+                  "frame": true,
+                  "pad": 1.5,
+                  "ruleWeight": 0.25
                 }
               ],
               "regions": {
@@ -5610,22 +5405,10 @@ const REGISTRY: {
                 ],
                 "details": [
                   {
-                    "id": "doors",
-                    "kind": "field",
-                    "label": "Doors",
-                    "text": "{{event.doors|time}}"
-                  },
-                  {
                     "id": "seat",
                     "kind": "field",
                     "label": "Seat",
                     "text": "{{pass.seat}}"
-                  },
-                  {
-                    "id": "room",
-                    "kind": "field",
-                    "label": "Room",
-                    "text": "{{event.room}}"
                   }
                 ],
                 "foot": [
@@ -5654,7 +5437,7 @@ const REGISTRY: {
                   "box": {
                     "l": 13,
                     "t": 4,
-                    "w": 45.79,
+                    "w": 37.95,
                     "h": 6
                   },
                   "type": "text",
@@ -5663,8 +5446,8 @@ const REGISTRY: {
                   },
                   "font": "bold",
                   "size": [
-                    10,
-                    7
+                    13,
+                    8
                   ],
                   "lines": 1,
                   "case": "upper",
@@ -5675,9 +5458,9 @@ const REGISTRY: {
                 {
                   "id": "kind",
                   "box": {
-                    "l": 58.79,
+                    "l": 50.95,
                     "t": 4,
-                    "w": 30,
+                    "w": 35.04,
                     "h": 6
                   },
                   "type": "text",
@@ -5686,8 +5469,8 @@ const REGISTRY: {
                   },
                   "font": "medium",
                   "size": [
-                    10,
-                    7
+                    13,
+                    8
                   ],
                   "lines": 1,
                   "align": "right",
@@ -5699,7 +5482,7 @@ const REGISTRY: {
                   "box": {
                     "l": 4,
                     "t": 12,
-                    "w": 84.79,
+                    "w": 81.99,
                     "h": 1.4
                   },
                   "type": "fill",
@@ -5710,7 +5493,7 @@ const REGISTRY: {
                   "box": {
                     "l": 4,
                     "t": 14.4,
-                    "w": 84.79,
+                    "w": 81.99,
                     "h": 0.25
                   },
                   "type": "fill",
@@ -5720,268 +5503,9 @@ const REGISTRY: {
                   "id": "hero",
                   "box": {
                     "l": 4,
-                    "t": 15.5,
-                    "w": 84.79,
-                    "h": 9
-                  },
-                  "type": "text",
-                  "bind": {
-                    "role": "holder"
-                  },
-                  "font": "bold",
-                  "size": [
-                    22,
-                    10
-                  ],
-                  "lines": 1,
-                  "ls": -0.01,
-                  "colour": "ink"
-                },
-                {
-                  "id": "code",
-                  "box": {
-                    "l": 93.79,
-                    "t": 4.45,
-                    "w": 41.91,
-                    "h": 41.91
-                  },
-                  "type": "code",
-                  "symbology": "qr",
-                  "dots": 15
-                },
-                {
-                  "id": "code-rule",
-                  "box": {
-                    "l": 90.79,
-                    "t": 4,
-                    "w": 0.25,
-                    "h": 42.8
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "typed",
-                  "box": {
-                    "l": 4,
-                    "t": 35.3,
-                    "w": 45,
-                    "h": 11.5
-                  },
-                  "type": "typed",
-                  "lines": 2,
-                  "size": 10
-                },
-                {
-                  "id": "r-lead",
-                  "type": "region",
-                  "region": "lead",
-                  "boxes": [
-                    {
-                      "l": 4,
-                      "t": 24,
-                      "w": 45,
-                      "h": 10
-                    }
-                  ],
-                  "base": 8,
-                  "max": 10,
-                  "align": [
-                    "left"
-                  ],
-                  "gap": 1.5
-                },
-                {
-                  "id": "r-details",
-                  "type": "region",
-                  "region": "details",
-                  "boxes": [
-                    {
-                      "l": 53,
-                      "t": 24,
-                      "w": 35.79,
-                      "h": 10
-                    }
-                  ],
-                  "base": 8,
-                  "max": 10,
-                  "align": [
-                    "left"
-                  ],
-                  "gap": 1.5
-                },
-                {
-                  "id": "r-foot",
-                  "type": "region",
-                  "region": "foot",
-                  "boxes": [
-                    {
-                      "l": 53,
-                      "t": 35.3,
-                      "w": 35.79,
-                      "h": 11.5
-                    }
-                  ],
-                  "base": 7,
-                  "max": 7,
-                  "align": [
-                    "left"
-                  ]
-                }
-              ],
-              "regions": {
-                "stub": "none",
-                "info": "details",
-                "cutout": "none"
-              },
-              "baseline": {
-                "lead": [
-                  {
-                    "id": "date",
-                    "kind": "field",
-                    "label": "Date",
-                    "text": "{{event.start|date}}"
-                  },
-                  {
-                    "id": "time",
-                    "keep": true,
-                    "kind": "field",
-                    "label": "Show",
-                    "text": "{{event.start|time}}"
-                  },
-                  {
-                    "id": "venue",
-                    "kind": "field",
-                    "label": "Venue",
-                    "text": "{{event.venue}}"
-                  }
-                ],
-                "details": [
-                  {
-                    "id": "doors",
-                    "kind": "field",
-                    "label": "Doors",
-                    "text": "{{event.doors|time}}"
-                  },
-                  {
-                    "id": "seat",
-                    "kind": "field",
-                    "label": "Seat",
-                    "text": "{{pass.seat}}"
-                  },
-                  {
-                    "id": "room",
-                    "kind": "field",
-                    "label": "Room",
-                    "text": "{{event.room}}"
-                  }
-                ],
-                "foot": [
-                  {
-                    "id": "terms",
-                    "kind": "terms"
-                  }
-                ]
-              }
-            },
-            "third-letter": {
-              "slots": [
-                {
-                  "id": "logo",
-                  "box": {
-                    "l": 6.4,
-                    "t": 6.4,
-                    "w": 8,
-                    "h": 8
-                  },
-                  "type": "logo",
-                  "plate": "paper"
-                },
-                {
-                  "id": "brand",
-                  "box": {
-                    "l": 17.4,
-                    "t": 6.4,
-                    "w": 66.94,
-                    "h": 8
-                  },
-                  "type": "text",
-                  "bind": {
-                    "role": "brand"
-                  },
-                  "font": "bold",
-                  "size": [
-                    13,
-                    8
-                  ],
-                  "lines": 1,
-                  "case": "upper",
-                  "ls": 0.06,
-                  "valign": "middle",
-                  "colour": "ink"
-                },
-                {
-                  "id": "kind",
-                  "box": {
-                    "l": 84.34,
-                    "t": 6.4,
-                    "w": 77.94,
-                    "h": 8
-                  },
-                  "type": "text",
-                  "bind": {
-                    "role": "type"
-                  },
-                  "font": "medium",
-                  "size": [
-                    13,
-                    8
-                  ],
-                  "lines": 1,
-                  "align": "right",
-                  "valign": "middle",
-                  "colour": "ink"
-                },
-                {
-                  "id": "head-rule",
-                  "box": {
-                    "l": 6.4,
-                    "t": 16.4,
-                    "w": 155.89,
-                    "h": 1.4
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "head-hair",
-                  "box": {
-                    "l": 6.4,
-                    "t": 18.8,
-                    "w": 155.89,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "code-rule",
-                  "box": {
-                    "l": 164.29,
-                    "t": 6.4,
-                    "w": 0.25,
-                    "h": 79.3
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "hero",
-                  "box": {
-                    "l": 6.4,
-                    "t": 21.4,
-                    "w": 155.89,
-                    "h": 12
+                    "t": 15.6,
+                    "w": 46,
+                    "h": 9.5
                   },
                   "type": "text",
                   "bind": {
@@ -5994,105 +5518,41 @@ const REGISTRY: {
                   ],
                   "lines": 1,
                   "ls": -0.01,
+                  "valign": "middle",
                   "colour": "ink"
                 },
                 {
-                  "id": "code",
+                  "id": "top-rule",
                   "box": {
-                    "l": 167.29,
-                    "t": 6.4,
-                    "w": 42.21,
-                    "h": 42.21
-                  },
-                  "type": "code",
-                  "symbology": "qr",
-                  "dots": 15
-                },
-                {
-                  "id": "typed",
-                  "box": {
-                    "l": 167.29,
-                    "t": 50.31,
-                    "w": 42.21,
-                    "h": 21
-                  },
-                  "type": "typed",
-                  "lines": 2,
-                  "size": 10
-                },
-                {
-                  "id": "row-lead",
-                  "box": {
-                    "l": 6.4,
-                    "t": 36.4,
-                    "w": 155.89,
-                    "h": 0.25
+                    "l": 4,
+                    "t": 26,
+                    "w": 81.99,
+                    "h": 0.6
                   },
                   "type": "fill",
                   "role": "ink"
                 },
                 {
-                  "id": "row-details",
+                  "id": "code-rule",
                   "box": {
-                    "l": 6.4,
-                    "t": 53.55,
-                    "w": 155.89,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "col-details-1",
-                  "box": {
-                    "l": 84.34,
-                    "t": 53.55,
+                    "l": 88.39,
+                    "t": 4,
                     "w": 0.25,
-                    "h": 17.15
+                    "h": 42.8
                   },
                   "type": "fill",
                   "role": "ink"
                 },
                 {
-                  "id": "row-end",
+                  "id": "col-1",
                   "box": {
-                    "l": 6.4,
-                    "t": 70.7,
-                    "w": 155.89,
-                    "h": 0.25
+                    "l": 49.25,
+                    "t": 26.6,
+                    "w": 0.25,
+                    "h": 20.2
                   },
                   "type": "fill",
                   "role": "ink"
-                },
-                {
-                  "id": "foot-rule",
-                  "box": {
-                    "l": 6.4,
-                    "t": 73.7,
-                    "w": 155.89,
-                    "h": 0.25
-                  },
-                  "type": "fill",
-                  "role": "ink"
-                },
-                {
-                  "id": "r-lead",
-                  "type": "region",
-                  "region": "lead",
-                  "boxes": [
-                    {
-                      "l": 8.4,
-                      "t": 37.9,
-                      "w": 152.39,
-                      "h": 14.65
-                    }
-                  ],
-                  "base": 8,
-                  "max": 10,
-                  "align": [
-                    "left"
-                  ],
-                  "gap": 1.5
                 },
                 {
                   "id": "r-details",
@@ -6100,16 +5560,10 @@ const REGISTRY: {
                   "region": "details",
                   "boxes": [
                     {
-                      "l": 8.4,
-                      "t": 55.05,
-                      "w": 74.44,
-                      "h": 14.65
-                    },
-                    {
-                      "l": 86.34,
-                      "t": 55.05,
-                      "w": 74.44,
-                      "h": 14.65
+                      "l": 53,
+                      "t": 15.6,
+                      "w": 32.99,
+                      "h": 9.5
                     }
                   ],
                   "base": 8,
@@ -6120,22 +5574,66 @@ const REGISTRY: {
                   "gap": 1.5
                 },
                 {
+                  "id": "r-lead",
+                  "type": "region",
+                  "region": "lead",
+                  "boxes": [
+                    {
+                      "l": 51.5,
+                      "t": 27.6,
+                      "w": 34.49,
+                      "h": 19.2
+                    }
+                  ],
+                  "base": 8,
+                  "max": 10,
+                  "align": [
+                    "left"
+                  ],
+                  "gap": 1.5
+                },
+                {
+                  "id": "typed",
+                  "box": {
+                    "l": 4,
+                    "t": 27.4,
+                    "w": 43,
+                    "h": 10.8
+                  },
+                  "type": "typed",
+                  "lines": 2,
+                  "size": 10
+                },
+                {
                   "id": "r-foot",
                   "type": "region",
                   "region": "foot",
                   "boxes": [
                     {
-                      "l": 6.4,
-                      "t": 75.2,
-                      "w": 155.89,
-                      "h": 11.5
+                      "l": 4,
+                      "t": 38.8,
+                      "w": 43,
+                      "h": 8
                     }
                   ],
                   "base": 7,
-                  "max": 8,
+                  "max": 7,
                   "align": [
                     "left"
-                  ]
+                  ],
+                  "gap": 1.5
+                },
+                {
+                  "id": "code",
+                  "box": {
+                    "l": 90.99,
+                    "t": 4.3,
+                    "w": 42.21,
+                    "h": 42.21
+                  },
+                  "type": "code",
+                  "symbology": "qr",
+                  "dots": 15
                 }
               ],
               "regions": {
@@ -6167,22 +5665,318 @@ const REGISTRY: {
                 ],
                 "details": [
                   {
-                    "id": "doors",
+                    "id": "seat",
                     "kind": "field",
-                    "label": "Doors",
-                    "text": "{{event.doors|time}}"
+                    "label": "Seat",
+                    "text": "{{pass.seat}}"
+                  }
+                ],
+                "foot": [
+                  {
+                    "id": "terms",
+                    "kind": "terms"
+                  }
+                ]
+              }
+            },
+            "third-letter": {
+              "slots": [
+                {
+                  "id": "logo",
+                  "box": {
+                    "l": 6.4,
+                    "t": 6.4,
+                    "w": 8,
+                    "h": 8
                   },
+                  "type": "logo",
+                  "plate": "paper"
+                },
+                {
+                  "id": "brand",
+                  "box": {
+                    "l": 17.4,
+                    "t": 6.4,
+                    "w": 73.52,
+                    "h": 8
+                  },
+                  "type": "text",
+                  "bind": {
+                    "role": "brand"
+                  },
+                  "font": "bold",
+                  "size": [
+                    13,
+                    8
+                  ],
+                  "lines": 1,
+                  "case": "upper",
+                  "ls": 0.06,
+                  "valign": "middle",
+                  "colour": "ink"
+                },
+                {
+                  "id": "kind",
+                  "box": {
+                    "l": 90.92,
+                    "t": 6.4,
+                    "w": 67.87,
+                    "h": 8
+                  },
+                  "type": "text",
+                  "bind": {
+                    "role": "type"
+                  },
+                  "font": "medium",
+                  "size": [
+                    13,
+                    8
+                  ],
+                  "lines": 1,
+                  "align": "right",
+                  "valign": "middle",
+                  "colour": "ink"
+                },
+                {
+                  "id": "head-rule",
+                  "box": {
+                    "l": 6.4,
+                    "t": 16.4,
+                    "w": 152.39,
+                    "h": 1.4
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "head-hair",
+                  "box": {
+                    "l": 6.4,
+                    "t": 18.8,
+                    "w": 152.39,
+                    "h": 0.25
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "hero",
+                  "box": {
+                    "l": 6.4,
+                    "t": 21.8,
+                    "w": 152.39,
+                    "h": 12
+                  },
+                  "type": "text",
+                  "bind": {
+                    "role": "holder"
+                  },
+                  "font": "bold",
+                  "size": [
+                    30,
+                    13
+                  ],
+                  "lines": 1,
+                  "ls": -0.01,
+                  "colour": "ink"
+                },
+                {
+                  "id": "top-rule",
+                  "box": {
+                    "l": 6.4,
+                    "t": 35,
+                    "w": 152.39,
+                    "h": 0.6
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "table",
+                  "box": {
+                    "l": 6.4,
+                    "t": 38,
+                    "w": 152.39,
+                    "h": 7.5
+                  },
+                  "type": "facts",
+                  "bind": {
+                    "role": "facts"
+                  },
+                  "columns": 3,
+                  "size": 8,
+                  "rules": "cells",
+                  "frame": true,
+                  "pad": 1.5,
+                  "ruleWeight": 0.25
+                },
+                {
+                  "id": "code-rule",
+                  "box": {
+                    "l": 161.19,
+                    "t": 6.4,
+                    "w": 0.25,
+                    "h": 80.3
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "code",
+                  "box": {
+                    "l": 164.29,
+                    "t": 6.4,
+                    "w": 42.21,
+                    "h": 42.21
+                  },
+                  "type": "code",
+                  "symbology": "qr",
+                  "dots": 15
+                },
+                {
+                  "id": "typed",
+                  "box": {
+                    "l": 163.89,
+                    "t": 50.21,
+                    "w": 43,
+                    "h": 10.8
+                  },
+                  "type": "typed",
+                  "lines": 2,
+                  "size": 10
+                },
+                {
+                  "id": "r-foot",
+                  "type": "region",
+                  "region": "foot",
+                  "boxes": [
+                    {
+                      "l": 163.79,
+                      "t": 63.51,
+                      "w": 43.21,
+                      "h": 23.19
+                    }
+                  ],
+                  "base": 7,
+                  "max": 8,
+                  "align": [
+                    "left"
+                  ],
+                  "gap": 1.5
+                },
+                {
+                  "id": "r-lead",
+                  "type": "region",
+                  "region": "lead",
+                  "boxes": [
+                    {
+                      "l": 6.4,
+                      "t": 49.5,
+                      "w": 74.19,
+                      "h": 26.7
+                    }
+                  ],
+                  "base": 8,
+                  "max": 13,
+                  "align": [
+                    "left"
+                  ],
+                  "gap": 1.5
+                },
+                {
+                  "id": "r-details",
+                  "type": "region",
+                  "region": "details",
+                  "boxes": [
+                    {
+                      "l": 84.59,
+                      "t": 49.5,
+                      "w": 74.19,
+                      "h": 26.7
+                    }
+                  ],
+                  "base": 8,
+                  "max": 13,
+                  "align": [
+                    "left"
+                  ],
+                  "gap": 1.5
+                },
+                {
+                  "id": "col-1",
+                  "box": {
+                    "l": 82.5,
+                    "t": 49.5,
+                    "w": 0.25,
+                    "h": 26.7
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "row-1",
+                  "box": {
+                    "l": 6.4,
+                    "t": 77.4,
+                    "w": 152.39,
+                    "h": 0.25
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "extras",
+                  "box": {
+                    "l": 6.4,
+                    "t": 79.8,
+                    "w": 152.39,
+                    "h": 7.5
+                  },
+                  "type": "facts",
+                  "bind": {
+                    "role": "extras"
+                  },
+                  "columns": 3,
+                  "size": 8,
+                  "rules": "cells",
+                  "frame": true,
+                  "pad": 1.5,
+                  "ruleWeight": 0.25
+                }
+              ],
+              "regions": {
+                "stub": "none",
+                "cutout": "none",
+                "info": "details"
+              },
+              "baseline": {
+                "lead": [
+                  {
+                    "id": "date",
+                    "kind": "field",
+                    "label": "Date",
+                    "text": "{{event.start|date}}"
+                  },
+                  {
+                    "id": "time",
+                    "keep": true,
+                    "kind": "field",
+                    "label": "Show",
+                    "text": "{{event.start|time}}"
+                  },
+                  {
+                    "id": "venue",
+                    "kind": "field",
+                    "label": "Venue",
+                    "text": "{{event.venue}}"
+                  }
+                ],
+                "details": [
                   {
                     "id": "seat",
                     "kind": "field",
                     "label": "Seat",
                     "text": "{{pass.seat}}"
-                  },
-                  {
-                    "id": "room",
-                    "kind": "field",
-                    "label": "Room",
-                    "text": "{{event.room}}"
                   }
                 ],
                 "foot": [
@@ -13466,4 +13260,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","title","typed"]},"ledger":{"aliases":[],"slots":["band-0","band-1","band-2","band-l","band-r","band-v1","band-v2","bg","bot-rule","brand","c1","cb","chip","code","code-rule","col-1","col-code","col-details-1","credit","cv","edge-l","edge-r","extras","fold","foot-rule","hair","head-hair","head-rule","hero","info-rule","kicker","kind","logo","meta","r-details","r-foot","r-info","r-lead","r0","r1","r2","r3","row-0","row-1","row-2","row-3","row-details","row-end","row-lead","rule","table","top-rule","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","title","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","title","typed"]},"ledger":{"aliases":[],"slots":["bg","bot-rule","brand","c1","cb","chip","code","code-rule","col-1","col-2","credit","cv","extras","fold","foot-rule","hair","head-hair","head-rule","hero","info-rule","kicker","kind","logo","meta","r-details","r-foot","r-info","r-lead","r0","r1","r2","r3","row-1","rule","table","top-rule","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","title","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};
