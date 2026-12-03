@@ -181,7 +181,7 @@ describe('draft upload', () => {
         kit.clock.now(),
         auditFile(kit.actor, kit.org.id, 'connection.file_discard', null, stale),
       ),
-    ).rejects.toBeDefined();
+    ).rejects.toMatchObject({ code: 'LINEAGE_CHANGED' });
     expect(await count()).toBe(1);
   });
 

@@ -5,7 +5,7 @@ import { keyedDigest } from '../../platform/crypto.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { recordAudit } from '../audit/service.ts';
+import { auditActor, recordAudit } from '../audit/service.ts';
 import { secretFingerprintHolders } from './repo-credentials.ts';
 
 /** A recipe whose sender makes the secret, so the admin pastes it (Shopify, Stripe). */
@@ -56,8 +56,7 @@ async function refused(sctx: ServiceContext, where: string, who: Refusal): Promi
   sctx.log.info('connection.webhook_secret_refused', { code: 'WEBHOOK_SECRET_REUSED', where });
   await recordAudit(sctx, {
     orgId: who.orgId,
-    actorType: who.actor.type,
-    actorId: who.actor.id,
+    ...auditActor(who.actor),
     action: 'connection.secret_refused',
     targetType: 'connection',
     targetId: who.connectionId,
