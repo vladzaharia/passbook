@@ -1,6 +1,10 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { BroadcastKit } from '../broadcasts/test-kit.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { recipientKey } from '../delivery/recipient-key.ts';
+import { insertSuppression } from '../delivery/repo-suppression.ts';
+import { withSuppression } from '../delivery/suppression.ts';
+import { overrideDeps } from './deps.ts';
 import { PLATFORM_IDENTITY_ID } from '../identities/resolver.ts';
 import { armOnRegister, remindDue, voidDue } from './identity-move.ts';
 import { SECOND_ID } from './identity-move-resolver-test-fixtures.ts';
@@ -264,6 +268,23 @@ describe('the reminder', () => {
     advance(DAY);
     await sweep();
     expect((await passOf(kit, old.id)).status).toBe('voided');
+  });
+
+  it('is not sent to a holder who unsubscribed from the org', async () => {
+    const { org, old } = await moved();
+    await insertSuppression(kit.env.DB, {
+      id: jobCtxOf(kit).ids.id(),
+      scope: 'org',
+      orgId: org.id,
+      recipientKey: await recipientKey(kit.env, old.holderEmail as string),
+      reason: 'unsubscribe',
+      now: kit.clock.now(),
+    });
+    overrideDeps(kit.env, { mailer: withSuppression(kit.env, kit.mailer) });
+    const before = kit.mailer.sent.length;
+    advance(31 * DAY);
+    await sweep();
+    expect(kit.mailer.sent.length).toBe(before);
   });
 
   it('is not sent to a holder who registered in time', async () => {

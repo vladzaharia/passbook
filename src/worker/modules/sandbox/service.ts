@@ -184,8 +184,9 @@ export async function sendCapturedToMe(
     );
   }
 
+  let skipped = false;
   try {
-    await mailer.send({
+    const result = await mailer.send({
       to,
       subject: `[Test] ${email.subject}`,
       html: await openBody(ctx.env, email.id, email.org_id, email.html),
@@ -193,7 +194,8 @@ export async function sendCapturedToMe(
       fromName,
       ...(attachments ? { attachments } : {}),
     });
-    if (attachments && snapshot.kind === 'pass') await recordCopy(ctx, snapshot.pass, 'apple');
+    skipped = result.suppressed === true;
+    if (!skipped && attachments && snapshot.kind === 'pass') await recordCopy(ctx, snapshot.pass, 'apple');
   } catch (error) {
     // Mailer rejection can happen after acceptance. Never retry; the lock expires after a day.
     ctx.log.warn('sandbox.forward_mailer_failed', {
@@ -204,6 +206,13 @@ export async function sendCapturedToMe(
     throw new UpstreamError(
       'The provider outcome is unknown. Do not send this message again.',
       'TEST_FORWARD_OUTCOME_UNKNOWN',
+    );
+  }
+  if (skipped) {
+    await finishForward(ctx, attemptId, authority, 'failed', userRevision);
+    throw new UnavailableError(
+      'This address does not accept PassBook mail. Nothing was sent.',
+      'RECIPIENT_SUPPRESSED',
     );
   }
   // If this write fails after acceptance, the still-sending reservation remains a fence.

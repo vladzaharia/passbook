@@ -6390,6 +6390,15 @@
       ]
     },
     {
+      "code": "RECIPIENT_SUPPRESSED",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "sandbox"
+      ]
+    },
+    {
       "code": "REDIRECT_BLOCKED",
       "statuses": [
         502

@@ -313,7 +313,7 @@ export async function remindDue(ctx: ServiceContext, row: MoveRow): Promise<'sen
       COPY.reminderSubject,
       COPY.reminderBody(org?.name ?? null, url),
     );
-    await depsOf(ctx.env).mailer.send({ to: made.holderEmail, ...mail });
+    await depsOf(ctx.env).mailer.send({ to: made.holderEmail, orgId: row.org_id, ...mail });
     return 'sent';
   } catch {
     // Provider errors can carry message content: the code and the row are enough. It tries again tomorrow.

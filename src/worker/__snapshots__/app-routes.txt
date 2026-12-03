@@ -3061,6 +3061,11 @@ POST /j/:token
 POST /j/:token
 GET /j/:token/card/:name
 GET /j/:token/card/:name
+ALL /u/*
+ALL /u/:token
+ALL /u/:token
+GET /u/:token
+POST /u/:token
 ALL /a/*
 GET /a
 ALL /api/v1/public/print-claims/*

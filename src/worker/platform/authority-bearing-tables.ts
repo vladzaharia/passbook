@@ -8,6 +8,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'credentials',
   'signing_identities',
   'idempotency_keys',
+  'email_suppressions',
   'idempotent_requests',
   'identity_handles',
   'idp_group_rules',

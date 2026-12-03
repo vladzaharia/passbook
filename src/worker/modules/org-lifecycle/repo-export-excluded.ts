@@ -86,6 +86,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   request_log:
     'Test call metadata kept 7 days, with redacted bodies for 24 hours where the org records them: no org content',
   request_log_budget: BOOKKEEPING,
+  email_suppressions:
+    'recipient digests keyed to this platform, no addresses: a restore cannot reuse them',
   pass_attach_blocks: 'holder mail preference',
   pass_auth_seals: SEALED,
   pass_boundaries: 'timed keys of upcoming events, rebuilt from the pass and its template',

@@ -75,6 +75,9 @@ const PUBLIC = [
   'GET /health',
   'GET /j/:token',
   'GET /j/:token/card/:name',
+  // Holder mail's unsubscribe page: the signed token is the credential; the GET only asks, the POST suppresses.
+  'GET /u/:token',
+  'POST /u/:token',
   'GET /p/:token',
   'GET /p/:token/',
   'GET /p/:token/assets/:name',
