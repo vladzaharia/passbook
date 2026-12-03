@@ -2,10 +2,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { isolatedKeysetDatabase } from '../../../../test/helpers/credential-keyset.ts';
 import { deviceToken, makeOrg, rememberAuthToken } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
-import { keyedDigest } from '../../platform/crypto.ts';
 import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { beginTransfer, interveneAtD1 } from '../apple/credential-transfer-test-fixtures.ts';
+import { pushTokenMac } from '../apple/push-token-seal.ts';
 import { create as createConnection } from '../connections/service.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { overrideDeps } from '../passes/deps.ts';
@@ -726,6 +726,19 @@ describe('per-device APNs handling', () => {
     expect(await getOutbox(kit.env.DB, outboxId)).toMatchObject({ state: 'sent', attempts: 2 });
   });
 
+  it('skips a token whose envelope will not open and still pushes the rest', async () => {
+    const { pass, outboxId } = await scenario();
+    await run(
+      kit.env.DB,
+      "UPDATE registrations SET ciphertext = x'00' WHERE pass_id = ? AND device_id = ?",
+      [pass.id, `dev-a-${pass.id}`],
+    );
+    kit.apns.sent.length = 0;
+    await deliver(outboxId);
+    expect(kit.apns.sent.map((s) => s.token).sort()).toEqual([B, C]);
+    expect(await registrations(pass.id)).toBe(3);
+  });
+
   it('treats BadDeviceToken and DeviceTokenNotForTopic as dead registrations', async () => {
     const { pass, outboxId } = await scenario();
     kit.apns.results.set(A, { status: 400, reason: 'BadDeviceToken' });
@@ -964,7 +977,7 @@ describe('push credential transfer fences', () => {
       ),
     ).toEqual({
       credential_generation: pass.credentialGeneration + 1,
-      push_token: await keyedDigest(kit.env, 'apple-push-token.v1', A),
+      push_token: await pushTokenMac(kit.env, A),
     });
   });
 
@@ -994,7 +1007,7 @@ describe('push credential transfer fences', () => {
       ),
     ).toEqual({
       credential_generation: pass.credentialGeneration + 1,
-      push_token: await keyedDigest(kit.env, 'apple-push-token.v1', A),
+      push_token: await pushTokenMac(kit.env, A),
     });
   });
 
@@ -1026,7 +1039,7 @@ describe('push credential transfer fences', () => {
       ),
     ).toEqual({
       credential_generation: current.credentialGeneration,
-      push_token: await keyedDigest(kit.env, 'apple-push-token.v1', A),
+      push_token: await pushTokenMac(kit.env, A),
     });
     expect(
       await first(kit.env.DB, 'SELECT 1 FROM push_results WHERE outbox_id = ?', [outboxId]),

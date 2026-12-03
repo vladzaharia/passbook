@@ -2,7 +2,6 @@ import { retryDelaySeconds } from '../../jobs/retry.ts';
 import { writeEvent } from '../../platform/analytics.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { openPushToken } from '../apple/push-token-seal.ts';
 import { assertNotPreviewOnly, isPreviewOnlyOrg } from '../developer/fence.ts';
 import type { PassEventInput } from '../events/record.ts';
 import { isOrgServingPass } from '../orgs/active.ts';
@@ -10,6 +9,7 @@ import { depsOf } from '../passes/deps.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import type { ApnsResult } from './apns.ts';
 import { pushEvent, recordPushEvents } from './push-events.ts';
+import { wireTokens } from './push-wire-token.ts';
 import {
   type DeviceTarget,
   deliveredDevices,
@@ -224,18 +224,7 @@ export async function deliverPush(ctx: ServiceContext, outboxId: string): Promis
   await assertNotPreviewOnly(db, pass.orgId);
   // APNs sees the opened token; fences and grouping keep the stored value. A legacy plain row and a
   // sealed row of one phone open to the same token, so a token can map to more than one group.
-  const wireOf = new Map<string, DeviceTarget[]>();
-  for (const [stored, group] of byToken) {
-    const first = group[0] as DeviceTarget;
-    const wire = await openPushToken(
-      ctx.env,
-      first.deviceId,
-      pass.identityId,
-      stored,
-      first.pushTokenSealed,
-    );
-    wireOf.set(wire, [...(wireOf.get(wire) ?? []), ...group]);
-  }
+  const wireOf = await wireTokens(ctx, pass, byToken);
   const results = await deps.apns.send(target, [...wireOf.keys()], now);
   if (!(await pushPassCurrent(db, fence))) {
     await finishOutbox(db, row.id, lease, 'cancelled', ctx.clock.now(), 'PASS_GONE');

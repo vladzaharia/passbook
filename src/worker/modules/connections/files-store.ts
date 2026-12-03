@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { ConnectionFileColumnSchema } from '../../../shared/contracts/connection-files.ts';
-import { decryptSecret, type Envelope, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { dropFileKey, openFilePart, sealFilePart } from './file-crypto.ts';
 import { digestOf, type Entry, PAGE_SIZE } from './files-parse.ts';
 
 /** What a draft shows the admin, kept beside the source so a read never parses the file again. */
@@ -26,37 +26,7 @@ const rowsOf = (orgId: string, fileId: string, bindId: string) =>
 const pageKey = (orgId: string, fileId: string, bindId: string, n: number) =>
   `${rowsOf(orgId, fileId, bindId)}${n}.json`;
 
-const MAGIC = new Uint8Array([0x50, 0x42, 0x45, 0x31]); // PBE1
-const HEAD = MAGIC.length + 4 + 12 + 2;
-const aadOf = (orgId: string, fileId: string, part: string) =>
-  `connection-file:${orgId}:${fileId}:${part}`;
-
-function pack(e: Envelope): Uint8Array {
-  const out = new Uint8Array(HEAD + e.wrappedDek.length + e.ciphertext.length);
-  const view = new DataView(out.buffer);
-  out.set(MAGIC);
-  view.setUint32(MAGIC.length, e.kekVersion);
-  out.set(e.iv, MAGIC.length + 4);
-  view.setUint16(MAGIC.length + 16, e.wrappedDek.length);
-  out.set(e.wrappedDek, HEAD);
-  out.set(e.ciphertext, HEAD + e.wrappedDek.length);
-  return out;
-}
-
-function unpack(bytes: Uint8Array): Envelope {
-  if (bytes.length < HEAD || MAGIC.some((b, i) => bytes[i] !== b))
-    throw new Error('connection file object is not sealed');
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const wrapLen = view.getUint16(MAGIC.length + 16);
-  return {
-    kekVersion: view.getUint32(MAGIC.length),
-    iv: bytes.slice(MAGIC.length + 4, MAGIC.length + 16),
-    wrappedDek: bytes.slice(HEAD, HEAD + wrapLen),
-    ciphertext: bytes.slice(HEAD + wrapLen),
-  };
-}
-
-/** Parts are sealed with the envelope scheme, bound to org, file and part so objects cannot be swapped. */
+/** Parts are sealed under the file's data key, bound to org, file and part so objects cannot be swapped. */
 async function put(
   ctx: ServiceContext,
   key: string,
@@ -65,8 +35,8 @@ async function put(
   part: string,
   data: Uint8Array | string,
 ): Promise<void> {
-  const ring = await loadKekRing(ctx.env);
-  await ctx.env.BUCKET.put(key, pack(await encryptSecret(ring, data, aadOf(orgId, fileId, part))));
+  const bytes = typeof data === 'string' ? new TextEncoder().encode(data) : data;
+  await ctx.env.BUCKET.put(key, await sealFilePart(ctx, orgId, fileId, part, bytes));
 }
 
 async function open(
@@ -78,12 +48,7 @@ async function open(
 ): Promise<Uint8Array | null> {
   const object = await ctx.env.BUCKET.get(key);
   if (!object) return null;
-  const ring = await loadKekRing(ctx.env);
-  return decryptSecret(
-    ring,
-    unpack(new Uint8Array(await object.arrayBuffer())),
-    aadOf(orgId, fileId, part),
-  );
+  return openFilePart(ctx, orgId, fileId, part, new Uint8Array(await object.arrayBuffer()));
 }
 
 async function openJson<T>(
@@ -228,8 +193,15 @@ async function deleteUnder(ctx: ServiceContext, prefix: string): Promise<number>
 }
 
 /** Every object of one file: source, summary, pages and refs. Lists the prefix, so stray objects go too. */
-export const deleteFileObjects = (ctx: ServiceContext, orgId: string, fileId: string) =>
-  deleteUnder(ctx, prefixOf(orgId, fileId));
+export async function deleteFileObjects(
+  ctx: ServiceContext,
+  orgId: string,
+  fileId: string,
+): Promise<number> {
+  const removed = await deleteUnder(ctx, prefixOf(orgId, fileId));
+  await dropFileKey(ctx, orgId, fileId);
+  return removed;
+}
 
 /** One page of the files bucket: each file id seen, with its newest object's upload time. */
 export async function listFileIds(

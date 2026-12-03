@@ -5,7 +5,6 @@ import { installKeysetTestEnv } from '../../../../test/helpers/credential-keyset
 import { authTokenOf, deviceToken, rememberAuthToken } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { isTokenMac } from '../../platform/capability-token.ts';
-import { keyedDigest } from '../../platform/crypto.ts';
 import { first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
@@ -16,6 +15,7 @@ import { getPass } from '../passes/repo-read-pass.ts';
 import { updatePass } from '../passes/service.ts';
 import { setupSamsungCallbacks } from '../wallet-providers/callbacks-test-fixtures.ts';
 import { beginTransfer, interveneAtD1 } from './credential-transfer-test-fixtures.ts';
+import { pushTokenMac } from './push-token-seal.ts';
 import { pendingAppleFetchDevice } from './repo-events.ts';
 
 const ORIGIN = 'https://wallet.test';
@@ -314,7 +314,7 @@ describe('Apple credential transfer fences', () => {
         ['new-wallet', fresh.id],
       ),
     ).toEqual({
-      push_token: await keyedDigest(kit.env, 'apple-push-token.v1', push('b')),
+      push_token: await pushTokenMac(kit.env, push('b')),
     });
     expect(JSON.stringify(passJson)).toContain('Next Holder');
     expect((await http.latest(old)).status).toBe(401);

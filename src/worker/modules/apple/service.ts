@@ -17,7 +17,7 @@ import type { Pass } from '../passes/repo.ts';
 import { getPassBySerial } from '../passes/repo-read-pass.ts';
 import { recordAppleEvents } from './events.ts';
 import { attachLogLines } from './log-events.ts';
-import { sealPushToken } from './push-token-seal.ts';
+import { sealRegistrationTokens } from './push-token-seal.ts';
 import {
   addRegistration,
   currentSerials,
@@ -26,10 +26,10 @@ import {
   registrationsSince,
   removeRegistration,
   serialsSince,
-  updatePushToken,
 } from './repo.ts';
 import { type AppleCredential, appleCredentialCurrent } from './repo-credential.ts';
 import { bumpLogCounter, GLOBAL_LOG_KEY, insertLogs } from './repo-logs.ts';
+import { updatePushToken } from './repo-push-seal.ts';
 
 const MAX_SERIALS = 200;
 const MAX_LOG_LINES = 100;
@@ -114,12 +114,18 @@ export async function registerDevice(
     throw new BadRequestError('Invalid push token.', 'PUSH_TOKEN_INVALID');
   const db = ctx.env.DB;
   const now = ctx.clock.now();
-  const pushToken = await sealPushToken(ctx.env, input.deviceId, pass.identityId, input.pushToken);
+  const pushToken = await sealRegistrationTokens(
+    ctx.env,
+    input.deviceId,
+    pass.identityId,
+    pass.id,
+    input.pushToken,
+  );
   if (await registrationExists(db, input.deviceId, pass)) {
     const updated = await updatePushToken(db, {
       deviceId: input.deviceId,
       pass,
-      pushToken,
+      pushToken: pushToken.registration,
     });
     if (updated) {
       await assertAppleCredential(ctx, pass);
