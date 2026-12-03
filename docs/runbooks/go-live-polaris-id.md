@@ -41,7 +41,7 @@ curl -fsS "$PUBLIC_BASE_URL/auth/oidc/client-metadata.json"
 
 ## 3. Sign in once, then Set up
 
-Sign in to PassBook once with Polaris ID: that creates the client in Polaris ID. Then Settings, Polaris ID, Set up places the groups, allows them on the client, restricts it, sets the logo and creates the SCIM push ([[Polaris Binding Turn On]]). Nothing about groups, logo or SCIM is set by hand.
+Sign in to PassBook once with Polaris ID: that creates the client in Polaris ID. Then Platform, Polaris ID, Set up places the groups, allows them on the client, restricts it, sets the logo and creates the SCIM push ([[Polaris Binding Turn On]]). Nothing about groups, logo or SCIM is set by hand.
 
 Never set Polaris ID's `EMAILS_VERIFIED=true`: a user could then claim any address. Settings, "Trust Polaris ID emails" links and verifies an address only when Polaris ID sends `email_verified: true`.
 

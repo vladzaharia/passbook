@@ -20,6 +20,7 @@ import {
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getDesign } from '../print-designs/catalogue.ts';
 import { authorizeTemplateWrite } from './access.ts';
+import { switchContext } from './ops-paper-blocks.ts';
 import { pruneForDesign } from './ops-paper-prune.ts';
 import { staleBase } from './persist.ts';
 import { createTemplateRegistry } from './registry.ts';
@@ -199,13 +200,17 @@ export function applyAll(
 ): DesignDoc {
   let next = doc;
   ops.forEach((op, index) => {
+    const before = next;
     const context =
       op.op.startsWith('paper-block-') || op.op === 'paper-region-reset'
         ? designContext(next)
         : undefined;
     try {
-      const before = next;
-      next = applyOpWith(next, op, context);
+      next = applyOpWith(
+        next,
+        op,
+        op.op === 'paper' ? switchContext(before, applyOpWith(before, op)) : context,
+      );
       if (op.op === 'paper') next = pruneForDesign(before, next);
     } catch (error) {
       if (error instanceof BlockOpError) {

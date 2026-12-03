@@ -21,6 +21,8 @@ export interface AppErrorOptions {
   operationId?: string;
   /** A TEMPLATE_BASE_STALE refusal: the version to start from. */
   headVersion?: string;
+  /** A SCANNER_REVOKED refusal: why the device was removed (`unpaired` or `removed`). */
+  reason?: string;
   cause?: unknown;
 }
 
@@ -37,6 +39,7 @@ export class AppError extends Error {
   readonly signInUrl?: string;
   readonly operationId?: string;
   readonly headVersion?: string;
+  readonly removedReason?: string;
 
   constructor(code: string, status: number, message: string, options: AppErrorOptions = {}) {
     super(message, options.cause === undefined ? undefined : { cause: options.cause });
@@ -52,6 +55,7 @@ export class AppError extends Error {
     if (options.signInUrl) this.signInUrl = options.signInUrl;
     if (options.operationId) this.operationId = options.operationId;
     if (options.headVersion) this.headVersion = options.headVersion;
+    if (options.reason) this.removedReason = options.reason;
   }
 }
 
@@ -66,8 +70,12 @@ export class BadRequestError extends AppError {
   }
 }
 export class UnauthenticatedError extends AppError {
-  constructor(message = 'Sign in to continue.', code = 'UNAUTHENTICATED') {
-    super(code, 401, message);
+  constructor(
+    message = 'Sign in to continue.',
+    code = 'UNAUTHENTICATED',
+    options: AppErrorOptions = {},
+  ) {
+    super(code, 401, message, options);
   }
 }
 export class ForbiddenError extends AppError {

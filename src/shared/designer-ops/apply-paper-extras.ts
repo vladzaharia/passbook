@@ -18,12 +18,10 @@ export function carriedExtras(old: Dict, patch: Dict): Dict {
     if (v !== null && v !== undefined) out[key] = v;
   }
   const custom = dictOf(old.custom);
-  // The registry stays out of the web bundle, so a design change cannot tell what the new design
-  // offers: it drops the slot edits and options the author set for the old one.
-  const changed = 'design' in patch && (patch.design ?? undefined) !== (old.design ?? undefined);
-  const options = 'options' in patch ? patch.options : changed ? undefined : custom.options;
+  // A design change keeps the edits here: `pruneEdits` drops what the new design lacks.
+  const options = 'options' in patch ? patch.options : custom.options;
   const next: Dict = {};
-  if (custom.slots !== undefined && !changed) next.slots = custom.slots;
+  if (custom.slots !== undefined) next.slots = custom.slots;
   if (options !== null && options !== undefined) next.options = options;
   if (Object.keys(next).length > 0) out.custom = next;
   return out;

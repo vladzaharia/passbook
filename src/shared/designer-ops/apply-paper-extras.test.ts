@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EVENT_MANIFEST, EVENT_PASS } from '@/passkit/template/paper-fixtures.ts';
-import { applyOp } from '@/shared/designer-ops/apply.ts';
+import { applyOp, applyOpWith } from '@/shared/designer-ops/apply.ts';
 import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { ASSISTANT_OP_NAMES, OpSchema } from '@/shared/designer-ops/index.ts';
 
@@ -47,7 +47,7 @@ describe('paper op, print design keys', () => {
     expect(d.manifest.paper).not.toHaveProperty('custom');
   });
 
-  it('drops slot edits and options when the design changes, keeps them when it does not', () => {
+  it('keeps slot edits and options on a design change for the prune to judge, and drops what the offer lacks', () => {
     let d = applyOp(doc(), {
       op: 'paper',
       patch: { design: 'ledger', options: { corner: 'round' } },
@@ -59,10 +59,22 @@ describe('paper op, print design keys', () => {
     });
     const next = applyOp(d, { op: 'paper', patch: { design: 'other' } });
     expect(next.manifest.paper).toMatchObject({ design: 'other' });
-    expect(next.manifest.paper).not.toHaveProperty('custom');
-    const kept = applyOp(d, { op: 'paper', patch: { design: 'other', options: { a: 'b' } } });
-    expect(kept.manifest.paper).toMatchObject({ custom: { options: { a: 'b' } } });
-    expect((kept.manifest.paper as { custom: object }).custom).not.toHaveProperty('slots');
+    expect(next.manifest.paper).toMatchObject({
+      custom: { slots: { venue: { hide: true } }, options: { corner: 'round' } },
+    });
+    const none = applyOpWith(
+      d,
+      { op: 'paper', patch: { design: 'other' } },
+      { switchTo: {}, offer: { slots: [], options: [] } },
+    );
+    expect(none.manifest.paper).not.toHaveProperty('custom');
+    const some = applyOpWith(
+      d,
+      { op: 'paper', patch: { design: 'other', options: { a: 'b' } } },
+      { switchTo: {}, offer: { slots: [], options: [{ id: 'a', values: ['b'] }] } },
+    );
+    expect(some.manifest.paper).toMatchObject({ custom: { options: { a: 'b' } } });
+    expect((some.manifest.paper as { custom: object }).custom).not.toHaveProperty('slots');
   });
 
   it('rejects a reserved option key and a bad design id', () => {

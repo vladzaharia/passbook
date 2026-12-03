@@ -157,6 +157,8 @@ describe('which scan admin grants a key may hold', () => {
     'org.scan.scanner.mode',
     'org.scan.zone.create',
     'org.scan.zone.update',
+    'org_mode.scan.device.pause',
+    'org_mode.scan.device.pin_clear',
     'org_mode.scan.device.update',
     'org_mode.scan.event.archive',
     'org_mode.scan.event.assign',

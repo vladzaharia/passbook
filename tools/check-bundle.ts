@@ -14,11 +14,9 @@ const dist = join(root, 'dist/client');
  * Scanning pages, pass inspection, tables and search controls remain lazy. Route search schemas import
  * only light contract files (pass-list-status.ts), never the pass, scan or template contracts. */
 export const BUDGET_BYTES = 230_000;
-/** The scanner's initial load (scan.html), in gzip bytes: 141.5 kB measured. The session and native-capability
- * schemas load on demand (they pull most of the contracts): keep new static imports of contracts out of /scan.
- * 141_600 since sweep 12: BO11 alone measured 141_429, and merged with the connection and Polaris changes it is
- * 141_503. The scanner client stream owes the bytes back. */
-export const SCAN_BUDGET_BYTES = 141_600;
+/** The scanner's initial load (scan.html), in gzip bytes: 134.1 kB measured (the scan copy tables load with the screens, not with the first paint). The session and native-capability
+ * schemas load on demand (they pull most of the contracts): keep new static imports of contracts out of /scan. */
+export const SCAN_BUDGET_BYTES = 134_500;
 /**
  * The developer portal's initial load (developers.html), scripts and stylesheets, in gzip bytes.
  * The pages are prerendered, so this is only the enhancement script and the page CSS; the console,

@@ -70,7 +70,7 @@ jobs:
 
       - name: Install
         if: steps.order.outputs.run == 'true'
-        run: npm ci
+        run: timeout 180 npm ci || timeout 420 npm ci
 
       # typecheck, biome and check:rules are not repeated here (3.5 min of a 5 min deploy): the ci run that triggered
       # this deploy ran them on exactly this commit. Prove that from its jobs, then re-run only the cheap gen drift check.

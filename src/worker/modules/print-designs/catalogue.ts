@@ -8,12 +8,14 @@ import { declarationsOf, drawnRegions, resolveRegion } from '../../../passkit/pr
 import { designsFor, printContext, resolveId } from '../../../passkit/print/registry.ts';
 import type { Face, Frame, PrintDesign } from '../../../passkit/print/schema.ts';
 import { formatOf } from '../../../passkit/print/schema-base.ts';
+import { DECOR_SLOTS, LOCKED_SLOTS } from '../../../passkit/print/slot-rules.ts';
 import { PAPER_SIZES, type PaperSize, stockOf } from '../../../passkit/template/paper-sizes.ts';
 import type {
   PrintDesignDetail,
   PrintDesignListQuery,
   PrintDesignSummary,
 } from '../../../shared/contracts/print-designs.ts';
+import { printSlotLabel } from '../../../shared/copy/print-slots.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 
 /** The list query once `templateId` is resolved: a class and a size, always. */
@@ -119,15 +121,26 @@ export function getDesign(
           regionRules[region] = ruleOf(placed, frame, region, regionStock(formatOf(size), face));
         }
       }
-      for (const { slot } of placed) {
+      // Decor draws the look and has no controls: it is not listed. Order reads top to bottom, then left to right.
+      const content = placed
+        .filter(({ slot }) => !DECOR_SLOTS.has(slot.type))
+        .sort(
+          (a, b) => a.rect.y - b.rect.y || a.rect.x - b.rect.x || a.z - b.z || a.order - b.order,
+        );
+      content.forEach(({ slot }, order) => {
+        const locked = LOCKED_SLOTS.has(slot.type);
         slots.push({
           id: slot.id,
           type: slot.type,
           face,
           bind: 'bind' in slot && slot.bind ? { ...slot.bind } : null,
-          editable: slot.type !== 'code' && slot.type !== 'typed',
+          label: printSlotLabel(slot.id, slot.type),
+          order,
+          locked,
+          hideable: !locked,
+          editable: !locked,
         });
-      }
+      });
     }
   }
   return {
