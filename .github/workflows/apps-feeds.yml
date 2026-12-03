@@ -110,7 +110,8 @@ jobs:
               expected="$(grep -F "  $name" "$dir/SHA256SUMS" | cut -d' ' -f1)"
               actual="$(sha256sum "$apk" | cut -d' ' -f1)"
               [[ -n "$expected" && "$expected" == "$actual" ]] || { echo "::error::$name does not match SHA256SUMS."; exit 1; }
-              cert="$(apksigner verify --print-certs "$apk" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p' | head -n1)"
+              apksigner verify --print-certs "$apk" > "$RUNNER_TEMP/certs.txt" || { echo "::error::$name does not verify."; exit 1; }
+              cert="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | head -n1)"
               want="$(printf '%s' "$ANDROID_READER_CERT_SHA256" | tr -d ':' | tr 'A-F' 'a-f')"
               [[ -n "$cert" && "$cert" == "$want" ]] || { echo "::error::$name is not signed by the ANDROID_READER_CERT_SHA256 certificate."; exit 1; }
               cp "$apk" "$fd/repo/$name"
