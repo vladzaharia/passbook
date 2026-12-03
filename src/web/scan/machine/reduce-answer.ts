@@ -5,7 +5,7 @@ import { bundleCmd, wantsPeek } from './bundle-peek.ts';
 import type { Env, MachineState, Out } from './internal.ts';
 import { out, same } from './internal.ts';
 import { localOutcome } from './outcome.ts';
-import { announcementFor } from './present.ts';
+import { announcementFor, GROUP_HOLD } from './present.ts';
 import { begin, doorDraft } from './reduce-read.ts';
 import type { Cmd, Draft, FailCode, ScanEvent, ScanOutcome, Unsure } from './types.ts';
 import { enterVerdict, raiseCard, recentRow, tuckCard, withRow } from './verdict.ts';
@@ -128,7 +128,13 @@ export function answer(s: MachineState, ev: Answer, env: Env, sent?: Draft | 'au
     wantsPeek(v.state, ev.outcome) && ev.outcome.scanId
       ? [bundleCmd({ c: 'bundle', key: env.id(), scanId: ev.outcome.scanId, input: l.input })]
       : [];
-  return out(v.state, [...drop, ...v.cmds, ...peek]);
+  // The verdict outlives its short hold while the bundle is on its way; a slow answer must not find the card gone.
+  const vl = v.state.loop;
+  const held =
+    peek.length > 0 && vl.s === 'verdict' && vl.closeAt !== null
+      ? { ...v.state, loop: { ...vl, closeAt: Math.max(vl.closeAt, env.now + GROUP_HOLD) } }
+      : v.state;
+  return out(held, [...drop, ...v.cmds, ...peek]);
 }
 
 function block(s: MachineState, kind: NonNullable<MachineState['block']>, env: Env): Out {

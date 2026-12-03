@@ -50,6 +50,13 @@ describe('asking which bundle stands behind a check-in', () => {
     expect(r.state.recent[0]?.outcome.bundle).toEqual(bundle);
   });
 
+  it('keeps the verdict up while the bundle is on its way, past the plain hold', () => {
+    const plain = okVerdict();
+    const asked = okVerdict({ inBundle: true });
+    const close = (st: typeof plain.state) => (st.loop.s === 'verdict' ? st.loop.closeAt : null);
+    expect(close(asked.state)).toBeGreaterThan((close(plain.state) ?? 0) + 3000);
+  });
+
   it('ignores a bundle for a verdict that is no longer on screen', () => {
     const v = okVerdict();
     const r = step(v.state, { type: 'bundle', scanId: 'someone-else', bundle }, at(300));
