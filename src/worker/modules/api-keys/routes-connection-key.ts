@@ -2,7 +2,7 @@ import type { OpenAPIHono } from '@hono/zod-openapi';
 import { MintedApiKeySchema, ZapierKeySchema } from '../../../shared/contracts/api-keys.ts';
 import { IdParamSchema } from '../../../shared/contracts/common.ts';
 import type { AppBindings } from '../../platform/context.ts';
-import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
+import { ForbiddenError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
@@ -14,8 +14,7 @@ import {
 import { assertLive, authorizeStoredConnection } from '../connections/access.ts';
 import { requireConnection } from '../connections/service-shared.ts';
 import { idempotentSecret } from './idempotent-secret.ts';
-import { boundConnectionKey } from './repo-connection-key.ts';
-import { assertZapier, mintConnectionKey } from './service-connection-key.ts';
+import { assertZapier, mintConnectionKey, readConnectionKey } from './service-connection-key.ts';
 import { toDto } from './service-dto.ts';
 
 /**
@@ -89,14 +88,7 @@ export function registerConnectionKeyRoute(router: OpenAPIHono<AppBindings>): vo
         'integrations:read',
       );
       assertZapier(connection);
-      const row = await boundConnectionKey(
-        ctx.env.DB,
-        connection.orgId,
-        connection.id,
-        authority.mode,
-        ctx.clock.now(),
-      );
-      if (!row) throw new NotFoundError('This connection has no key.', 'CONNECTION_KEY_NOT_FOUND');
+      const row = await readConnectionKey(ctx, connection, authority.mode);
       c.header('cache-control', 'no-store');
       const { id, prefix, secretPrefix, mode, createdAt, lastUsedAt } = toDto(row);
       return c.json({ id, prefix, secretPrefix, mode, createdAt, lastUsedAt });

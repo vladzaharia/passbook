@@ -1,5 +1,5 @@
 import { KeyRound } from 'lucide-react';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ZAPIER_COPY } from '@/shared/copy/zapier.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { reconnectZapierConfirm, revokeZapierKeyConfirm } from '../../lib/confirms-zapier.ts';
@@ -32,6 +32,7 @@ export function ZapierKeyCard({
   const [asking, setAsking] = useState<'reconnect' | 'revoke'>();
   const [secret, setSecret] = useState<string>();
   const current = key.data;
+  const hadKey = useRef(false);
 
   return (
     <Card>
@@ -44,7 +45,7 @@ export function ZapierKeyCard({
             onDone={() => {
               setSecret(undefined);
               reconnect.reset();
-              if (current) toast.info(ZAPIER_COPY.reconnectDone);
+              if (hadKey.current) toast.info(ZAPIER_COPY.reconnectDone);
             }}
           />
         ) : key.isPending ? (
@@ -93,6 +94,7 @@ export function ZapierKeyCard({
         onOpenChange={(o) => !o && setAsking(undefined)}
         {...reconnectZapierConfirm(Boolean(current))}
         onConfirm={async () => {
+          hadKey.current = Boolean(current);
           const minted = await reconnect.mutateAsync();
           if (minted.secret) setSecret(minted.secret);
           else toast.info(ZAPIER_COPY.alreadyMade);

@@ -20,6 +20,23 @@ export interface KeyConnection {
   name: string;
 }
 
+/** The connection's open key in the caller's mode, as the read route shows it (never the secret). */
+export async function readConnectionKey(
+  ctx: ServiceContext,
+  connection: { id: string; orgId: string },
+  mode: string,
+) {
+  const row = await boundConnectionKey(
+    ctx.env.DB,
+    connection.orgId,
+    connection.id,
+    mode,
+    ctx.clock.now(),
+  );
+  if (!row) throw new NotFoundError('This connection has no key.', 'CONNECTION_KEY_NOT_FOUND');
+  return row;
+}
+
 /** A Zapier connection's test needs the open Live key its Zaps sign in with. */
 export async function assertLiveKey(
   ctx: ServiceContext,

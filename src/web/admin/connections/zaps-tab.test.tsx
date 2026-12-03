@@ -224,6 +224,31 @@ describe('Zaps tab', () => {
     expect(screen.queryByText('pb_live_shown_once')).toBeNull();
   });
 
+  it('makes the first key without the resubscribe notice', async () => {
+    const user = userEvent.setup();
+    let made = false;
+    await open([], manager, undefined, {
+      '/api/v1/connections/c1/zapier-key': (_url: URL, init?: RequestInit) => {
+        if (init?.method === 'POST') {
+          made = true;
+          return json({ ...key({ id: 'k2' }), secret: 'pb_live_shown_once' }, 201);
+        }
+        return made
+          ? json(key({ id: 'k2' }))
+          : problem(404, 'CONNECTION_KEY_NOT_FOUND', 'This connection has no key.');
+      },
+    });
+    await user.click(await screen.findByRole('button', { name: 'Make key' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Make key' }),
+    );
+    await screen.findByRole('button', { name: 'Copy API key' });
+    await user.click(screen.getByRole('checkbox', { name: 'I saved the key' }));
+    await user.click(screen.getByRole('button', { name: 'Done' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Copy API key' })).toBeNull());
+    expect(screen.queryByText(/Turn each Zap off and on in Zapier/)).toBeNull();
+  });
+
   it('says so when a replayed make returns no secret', async () => {
     const user = userEvent.setup();
     await open([], manager, undefined, {
