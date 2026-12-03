@@ -1,0 +1,100 @@
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import type { SetupItem } from '@/shared/contracts/idp-setup.ts';
+import { planText, SetupRow } from './setup-rows.tsx';
+
+const groups = (rows: NonNullable<SetupItem['rows']>, status: SetupItem['status'] = 'needed') =>
+  ({ key: 'groups', status, rows }) as SetupItem;
+
+const MIXED = groups([
+  {
+    key: 'platform_admin',
+    state: 'needed',
+    name: 'passbook_platform_admins',
+    action: 'rename',
+    from: 'wallet_admins',
+  },
+  { key: 'console', state: 'needed', name: 'passbook_console', action: 'create' },
+  { key: 'developer', state: 'needed', name: 'passbook_developer', action: 'create' },
+  { key: 'personal', state: 'needed', name: 'passbook_personal', action: 'use' },
+  { key: 'users', state: 'placed', name: 'passbook_users', action: 'done' },
+]);
+
+const chips = () => within(screen.getByRole('list', { name: /detail/i })).getAllByRole('listitem');
+
+describe('groups item', () => {
+  it('shows each group name with its action word', () => {
+    render(
+      <ul>
+        <SetupRow item={MIXED} n={4} origin={null} />
+      </ul>,
+    );
+    expect(chips().map((c) => c.textContent)).toEqual([
+      'passbook_platform_adminsRename from wallet_admins',
+      'passbook_consoleCreate',
+      'passbook_developerCreate',
+      'passbook_personalUse existing',
+      'passbook_usersDone',
+    ]);
+  });
+
+  it('counts actions in a fixed order and omits zeros', () => {
+    expect(planText(MIXED)).toBe('Create 2 · Use 1 · Rename 1');
+    expect(planText(groups([{ key: 'users', state: 'needed', name: 'u', action: 'use' }]))).toBe(
+      'Use 1',
+    );
+  });
+
+  it('words a blocked rename by its reason', () => {
+    const item = groups([
+      {
+        key: 'console',
+        state: 'needed',
+        name: 'passbook_console',
+        action: 'blocked',
+        from: 'wallet_org_admins',
+        reason: 'rename_shared:2',
+      },
+      {
+        key: 'users',
+        state: 'needed',
+        name: 'passbook_users',
+        action: 'blocked',
+        reason: 'rename_ldap',
+      },
+      {
+        key: 'developer',
+        state: 'needed',
+        name: 'passbook_developer',
+        action: 'blocked',
+        reason: 'rename_recorded',
+      },
+    ]);
+    render(
+      <ul>
+        <SetupRow item={item} n={4} origin={null} />
+      </ul>,
+    );
+    expect(chips().map((c) => c.textContent)).toEqual([
+      'passbook_consoleUsed by 2 other apps',
+      'passbook_usersSynced from LDAP',
+      'passbook_developerAlready linked',
+    ]);
+    expect(planText(item)).toBe('Blocked 3');
+  });
+
+  it('never offers to create the platform admin group, with or without a plan', () => {
+    expect(planText(MIXED)).not.toMatch(/Create 3/);
+    const old = groups([
+      { key: 'platform_admin', state: 'needed' },
+      { key: 'users', state: 'needed' },
+    ]);
+    expect(planText(old)).toBe('Create 1 group');
+    render(
+      <ul>
+        <SetupRow item={old} n={4} origin={null} />
+      </ul>,
+    );
+    expect(chips().map((c) => c.textContent)).toEqual(['platform_adminNeeded', 'usersNeeded']);
+  });
+});

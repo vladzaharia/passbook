@@ -4,7 +4,7 @@ import {
   type SetupItemKey,
 } from '../../../shared/contracts/idp-setup.ts';
 import { AppError } from '../../platform/errors.ts';
-import type { IdpHealth, SetupStatus } from './types.ts';
+import type { GroupAction, GroupPlanRow, IdpHealth, SetupStatus } from './types.ts';
 
 /** A push from Polaris ID with the active token this recent counts as a working sync. */
 export const PUSH_FRESH_MS = 25 * 3_600_000;
@@ -16,6 +16,8 @@ export interface SetupFacts {
   token: { active: boolean; lastAuthAt: number | null };
   mirror: { users: number; groups: number };
   now: number;
+  /** Roles with a planned rename whose sign-in variable lacks the old or the new name. */
+  unsignedRenames?: readonly string[];
 }
 
 /** The item a later one waits for. */
@@ -44,8 +46,31 @@ const blocked = (reason: string, owner = true, more: Partial<Own> = {}): Own => 
   ...more,
 });
 
-export function groupsItem(status: SetupStatus): Own {
-  const roles = Object.entries(status.roles);
+/** The groups row for a role that has a plan row: the real name, and what Set up does with it. */
+function planRows(plan: GroupPlanRow[]): SetupItem['rows'] {
+  return plan
+    .filter((p) => p.action !== 'missing')
+    .map((p) => ({
+      key: p.role,
+      state: p.action === 'done' || p.action === 'keep' ? ('placed' as const) : ('needed' as const),
+      name: p.name,
+      action: p.action as Exclude<GroupAction, 'missing'>,
+      ...(p.from ? { from: p.from } : {}),
+      ...(p.reason ? { reason: p.reason } : {}),
+    }));
+}
+
+/**
+ * The groups item. Its status comes from `roles` as ever; `groupPlan` only adds the real names and actions. A rename
+ * stands in for the missing new group, a blocked rename shows its reason on its row without stopping the item, and a
+ * rename the sign-in variable does not accept (`unsigned`) blocks it. Without `groupPlan` it is the old role list.
+ */
+export function groupsItem(status: SetupStatus, unsigned: readonly string[] = []): Own {
+  const plan = status.groupPlan;
+  const renaming = new Set(plan?.filter((p) => p.action === 'rename').map((p) => p.role));
+  const roles = Object.entries(status.roles).map(
+    ([role, s]) => [role, renaming.has(role) && s === 'missing' ? 'adopt' : s] as const,
+  );
   const inUse = roles.find(([, s]) => s === 'in_use');
   if (inUse) return blocked(`group_in_use:${inUse[0]}`);
   const missing = roles.find(([, s]) => s === 'missing');
@@ -53,13 +78,18 @@ export function groupsItem(status: SetupStatus): Own {
     return blocked(
       missing[0] === 'platform_admin' ? 'admin_group_missing' : `group_missing:${missing[0]}`,
     );
-  const rows = roles.map(([key, s]) => ({
-    key,
-    state: s === 'placed' ? ('placed' as const) : ('needed' as const),
-  }));
-  const placed = rows.filter((r) => r.state === 'placed').length;
-  const counts = { placed, total: rows.length };
-  return placed === rows.length ? done({ counts, rows }) : needed({ counts, rows });
+  if (unsigned[0]) return blocked(`rename_unsigned:${unsigned[0]}`);
+  const rows = (plan?.length ? planRows(plan) : undefined) ?? [];
+  const list = rows.length
+    ? rows
+    : roles.map(([key, s]) => ({
+        key,
+        state: s === 'placed' ? ('placed' as const) : ('needed' as const),
+      }));
+  const placed = list.filter((r) => r.state === 'placed').length;
+  const counts = { placed, total: list.length };
+  const complete = roles.every(([, s]) => s === 'placed');
+  return complete ? done({ counts, rows: list }) : needed({ counts, rows: list });
 }
 
 function clientGroupsItem(f: SetupFacts): Own {
@@ -131,7 +161,7 @@ function ownItems(f: SetupFacts): Record<SetupItemKey, Own> {
         : done(),
     signup_settings: signupItem(health.signup),
     client: clientItem(c),
-    groups: groupsItem(status),
+    groups: groupsItem(status, f.unsignedRenames),
     client_groups: clientGroupsItem(f),
     client_restricted: c.restricted ? done() : needed(),
     client_logo: c.logo && c.darkLogo ? done() : needed(),
@@ -197,6 +227,12 @@ export function blockError(item: SetupItem): AppError {
       return new AppError('IDP_FROZEN', 503, 'Polaris ID changes are paused.');
     case 'client_not_found':
       return new AppError('IDP_SETUP_CLIENT_MISSING', 409, 'The app does not exist yet.');
+    case 'rename_unsigned':
+      return new AppError(
+        'IDP_SETUP_GROUP_RENAME',
+        409,
+        'Sign-in does not accept the new group name.',
+      );
     case 'group_in_use':
       return new AppError('IDP_SETUP_GROUP_IN_USE', 409, 'A role group is in use.');
     case 'admin_group_missing':

@@ -4,6 +4,9 @@ import type { SetupItem } from '@/shared/contracts/idp-setup.ts';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { PROBLEM_LABEL } from '@/shared/copy/idp-platform.ts';
 import {
+  groupBlockText,
+  SETUP_GROUP_ACTION,
+  SETUP_GROUP_SUMMARY,
   SETUP_LABEL,
   SETUP_REASON,
   SETUP_ROW_STATE,
@@ -65,13 +68,29 @@ function pillOf(item: SetupItem) {
   );
 }
 
-/** One line for what a to-do step will change: the sign-up policy from and to, or the groups to create. */
+/** One line for what a to-do step will change: the groups by action in a fixed order, e.g. "Create 2 · Use 1". */
 export function planText(item: SetupItem): string | null {
   if (item.status !== 'needed' || item.reason?.startsWith('after:')) return null;
-  const todo = (item.rows ?? []).filter((r) => r.state === 'needed');
-  if (item.key === 'groups' && todo.length > 0)
-    return `Create ${todo.length} ${todo.length === 1 ? 'group' : 'groups'}`;
-  return null;
+  if (item.key !== 'groups') return null;
+  const rows = item.rows ?? [];
+  if (rows.some((r) => r.action)) {
+    const parts = Object.entries(SETUP_GROUP_SUMMARY).flatMap(([action, word]) => {
+      const n = rows.filter((r) => r.action === action).length;
+      return n > 0 ? [`${word} ${n}`] : [];
+    });
+    return parts.length > 0 ? parts.join(' · ') : null;
+  }
+  // An older connector sends no actions: the platform admin group is never created.
+  const todo = rows.filter((r) => r.state === 'needed' && r.key !== 'platform_admin');
+  return todo.length > 0 ? `Create ${todo.length} ${todo.length === 1 ? 'group' : 'groups'}` : null;
+}
+
+/** The chip's word: the action, a rename with its old name, a blocked group with its reason. */
+function groupWord(row: NonNullable<SetupItem['rows']>[number]): string {
+  if (!row.action) return SETUP_ROW_STATE[row.state] ?? row.state;
+  if (row.action === 'blocked') return groupBlockText(row.reason);
+  const word = SETUP_GROUP_ACTION[row.action] ?? row.action;
+  return row.action === 'rename' && row.from ? `${word} from ${row.from}` : word;
 }
 
 /** Roles and alias groups with what PassBook did to each: aliases are only ever allowed, never placed. */
@@ -97,11 +116,16 @@ function GroupRows({ item }: { item: SetupItem }) {
       {item.rows.map((row) => (
         <li
           key={row.key}
-          className="inline-flex items-center gap-1.5 rounded-md border border-border bg-surface px-2 py-0.5 text-xs text-fg"
+          className="inline-flex max-w-full flex-wrap items-center gap-x-1.5 rounded-md border border-border bg-surface px-2 py-0.5 text-xs text-fg"
         >
-          <code className="font-mono">{row.key}</code>
-          <span className={cn('text-fg-muted', row.state === 'needed' && 'text-warning')}>
-            {SETUP_ROW_STATE[row.state]}
+          <code className="font-mono">{row.name ?? row.key}</code>
+          <span
+            className={cn(
+              'text-fg-muted',
+              (row.state === 'needed' || row.action === 'blocked') && 'text-warning',
+            )}
+          >
+            {groupWord(row)}
           </span>
         </li>
       ))}

@@ -15117,6 +15117,9 @@ class PlatformIdpSetupRetrieveResponseItemsItemRowsItem(_Model):
     state: _Literal["placed", "allowed", "needed"] | str
     from_: str | None = _Field(default=None, alias="from")
     to: str | None = None
+    name: str | None = None
+    action: _Literal["done", "create", "use", "rename", "keep", "blocked"] | str | None = None
+    reason: str | None = None
 
 class PlatformIdpSetupStartParams(_Model):
     dryRun: bool | None = None

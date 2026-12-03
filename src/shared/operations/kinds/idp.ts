@@ -27,6 +27,8 @@ const errors = {
     "PassBook's app in Polaris ID is not set up as expected. Ask the PassBook owner.",
   IDP_SETUP_GROUP_IN_USE: 'A role group is used by another app. Ask the PassBook owner.',
   IDP_SETUP_GROUP_MISSING: 'A required Polaris ID group is missing. Ask the PassBook owner.',
+  IDP_SETUP_GROUP_RENAME:
+    'Sign-in does not accept the new group name yet. Ask the PassBook owner to add it to the sign-in groups.',
   IDP_SETUP_SCIM_PUSH: 'Polaris ID has not pushed users yet. Check the connection, then retry.',
   IDP_SETUP_MIRROR_EMPTY: 'Polaris ID pushed no users or groups. Check the connection, then retry.',
   IDP_SETUP_SIGNUP: 'Polaris ID will not take the sign-up settings. Ask the PassBook owner.',

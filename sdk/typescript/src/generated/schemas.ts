@@ -12048,6 +12048,9 @@ export type PlatformIdpSetupRetrieveResponse = {
       state: "placed" | "allowed" | "needed";
       from?: string;
       to?: string;
+      name?: string;
+      action?: "done" | "create" | "use" | "rename" | "keep" | "blocked";
+      reason?: string;
     }>;
     note?: string;
   }>;

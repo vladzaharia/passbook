@@ -6,6 +6,8 @@ confirm: true
 
 Owner only. Agents never deploy or use `--remote` (AGENTS.md).
 
+Platform › Polaris ID › Set up now renames these groups in place when a signed-in platform admin applies it. The steps below still apply when a group is used by another app, synced from LDAP, already linked, or when sign-in does not accept both names.
+
 Optional. Set up works with the current names: the binding's `GROUPS` lists each role's names (`wallet_admins` and `passbook_platform_admins`, `wallet_users` and `passbook_users`, console `passbook_console`) and the registry accepts aliases, so a rename is only for tidiness. Do it if you want one name per role.
 
 Use to rename the Polaris ID groups `wallet_admins` to `passbook_platform_admins`, `wallet_org_admins` to `passbook_console`, and `wallet_users` to `passbook_users`. Each `OIDC_*_GROUP` var takes a comma list of exact names, and every name in a var grants that var's role only, so the rename is three steps across two deploys. Ids and members stay when a group is renamed.
