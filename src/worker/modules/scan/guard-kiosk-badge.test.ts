@@ -101,7 +101,7 @@ describe('a kiosk and the badge sign-in and step-up', () => {
     );
     kit.clock.advance(60_000);
     expect((await send('POST', '/lookup', d.headers, { q: 'example' })).status).toBe(200);
-    expect((await stamps(d.id)).staff_step_seen_at).toBeGreaterThan(now);
+    expect((await stamps(d.id))?.staff_step_seen_at).toBeGreaterThan(now);
   });
 
   it('ends a step-up after the kiosk idle, though the badge step-up idle is longer', () => {
@@ -132,16 +132,16 @@ describe('a kiosk and the badge sign-in and step-up', () => {
       staffStepLevel: 'high',
     } as never;
     const ctx = { env: kit.env, clock: kit.clock } as never;
-    const before = (await stamps(k.id)).staff_step_seen_at;
+    const before = (await stamps(k.id))?.staff_step_seen_at;
     kit.clock.advance(120_000);
     const flagged = { req: { method: 'POST', path: '/api/v1/scan/lookup' }, res: { status: 200 } };
     markGuestRoute(flagged);
     await nextStamping(flagged, async () => {}, ctx, scanner);
-    expect((await stamps(k.id)).staff_step_seen_at).toBe(before);
+    expect((await stamps(k.id))?.staff_step_seen_at).toBe(before);
     // The same request unflagged is a gesture and does stamp, so the skip above is the flag's.
     const plain = { req: flagged.req, res: { status: 200 } };
     await nextStamping(plain, async () => {}, ctx, scanner);
-    expect((await stamps(k.id)).staff_step_seen_at).toBe(kit.clock.now());
+    expect((await stamps(k.id))?.staff_step_seen_at).toBe(kit.clock.now());
   });
 
   it('gives a kiosk guest act no level from a signed-in manager', () => {
