@@ -4703,6 +4703,9 @@
           "used": {
             "type": "integer"
           },
+          "need": {
+            "type": "integer"
+          },
           "signInUrl": {
             "type": "string"
           },
@@ -30167,6 +30170,9 @@
                 "inUse": {
                   "type": "integer"
                 },
+                "quantity": {
+                  "type": "integer"
+                },
                 "priceMinor": {
                   "type": "integer"
                 },
@@ -30183,6 +30189,7 @@
               "required": [
                 "addonId",
                 "inUse",
+                "quantity",
                 "priceMinor",
                 "requires",
                 "ticked"
@@ -30272,6 +30279,30 @@
               "type": "string",
               "minLength": 1,
               "maxLength": 64
+            },
+            "maxItems": 64
+          },
+          "keepAddons": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "addonId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                }
+              },
+              "required": [
+                "addonId",
+                "quantity"
+              ],
+              "additionalProperties": false
             },
             "maxItems": 64
           }
@@ -30433,6 +30464,9 @@
                     "inUse": {
                       "type": "integer"
                     },
+                    "quantity": {
+                      "type": "integer"
+                    },
                     "priceMinor": {
                       "type": "integer"
                     },
@@ -30449,6 +30483,7 @@
                   "required": [
                     "addonId",
                     "inUse",
+                    "quantity",
                     "priceMinor",
                     "requires",
                     "ticked"
@@ -128481,6 +128516,7 @@
                     {
                       "addonId": "0193a1b2-7c00-7000-8000-e9f2db772499",
                       "inUse": 30,
+                      "quantity": 13,
                       "priceMinor": 30,
                       "requires": [
                         "require"
@@ -128586,6 +128622,12 @@
                 "interval": "month",
                 "keepAddonIds": [
                   "0193a1b2-7c00-7000-8000-4b9c8343121f"
+                ],
+                "keepAddons": [
+                  {
+                    "addonId": "0193a1b2-7c00-7000-8000-147d5a170a2b",
+                    "quantity": 13
+                  }
                 ]
               }
             }
@@ -128636,6 +128678,7 @@
                       {
                         "addonId": "0193a1b2-7c00-7000-8000-3ffab075f60c",
                         "inUse": 30,
+                        "quantity": 13,
                         "priceMinor": 30,
                         "requires": [
                           "require"

@@ -86,23 +86,10 @@ function GroupsList() {
             columns={columns}
             empty={<StateView size="panel" art={ENTITY.group.art} title={IDP_COPY.noGroups} />}
           />
-          {list.isSuccess && !hasCustom ? (
+          {list.isSuccess && rows.length > 0 && !hasCustom ? (
             <Card>
               <CardBody>
-                <StateView
-                  size="inline"
-                  art={ENTITY.group.art}
-                  title={IDP_COPY.noGroups}
-                  action={
-                    <Button
-                      variant="outline"
-                      iconStart={<Plus aria-hidden />}
-                      onClick={() => setWizard(true)}
-                    >
-                      New group
-                    </Button>
-                  }
-                />
+                <StateView size="inline" art={ENTITY.group.art} title={IDP_COPY.noGroups} />
               </CardBody>
             </Card>
           ) : null}
