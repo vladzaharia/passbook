@@ -3,6 +3,7 @@ import { all } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { recoverIssuanceDeliveries } from '../delivery/issuance-intent.ts';
 import { handleEmailSend } from '../delivery/jobs.ts';
+import { openBody } from '../sandbox/captured-body.ts';
 import { setupWalkIn } from './walk-in-test-fixtures.ts';
 
 let fx: Awaited<ReturnType<typeof setupWalkIn>>;
@@ -38,14 +39,20 @@ describe.each(['email', 'both'] as const)('handoff %s', (handoff) => {
       await handleEmailSend({ kind: 'email.send', outboxId: rows[0]?.id ?? '' }, ctx);
       const sent = (await outbox(fx.kit.env.DB)).filter((r) => r.id === rows[0]?.id);
       expect(sent[0]?.state).toBe('sent');
-      const captured = await all<{ recipient: string }>(
+      const captured = await all<{ id: string; org_id: string; recipient: string; text: string }>(
         fx.kit.env.DB,
-        'SELECT recipient FROM captured_emails WHERE outbox_id = ?',
+        'SELECT id, org_id, recipient, text FROM captured_emails WHERE outbox_id = ?',
         [rows[0]?.id ?? ''],
       );
       expect(captured.map((c) => c.recipient)).toEqual(
         mode === 'test' ? ['zelda.q@example.com'] : [],
       );
+      // An address typed at a device is unverified: the mail says why it came, as a join card's does.
+      const c = captured[0];
+      if (mode === 'test' && c)
+        expect(await openBody(fx.kit.env, c.id, c.org_id, c.text)).toContain(
+          "Didn't? Ignore this email.",
+        );
     });
   }
 });
