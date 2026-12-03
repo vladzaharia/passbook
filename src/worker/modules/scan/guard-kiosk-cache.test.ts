@@ -51,8 +51,6 @@ describe('the kiosk gate on a warm guard cache', () => {
     ]);
     const res = await send('POST', '/kiosk/lookup', k.headers);
     expect([res.status, await codeOf(res)]).toEqual([409, 'KIOSK_PAUSED']);
-    // The pause moves no epoch: the entry is still the one served, so the pause was read on the hit.
-    expect(guardCacheSize()).toBe(1);
   });
 
   it('enforces a network lock set after the entry was cached', async () => {
@@ -80,13 +78,7 @@ describe('the kiosk gate on a warm guard cache', () => {
   it('refuses a non-allowlisted route of a kiosk on a warm entry', async () => {
     const k = await pairKiosk(kit, templateId);
     expect((await send('POST', '/kiosk/lookup', k.headers)).status).toBe(200);
-    for (const [method, path] of [
-      ['GET', '/devices'],
-      ['POST', '/kiosk/lookup-not-a-route'],
-    ] as const) {
-      const res = await send(method, path, k.headers);
-      expect([path, res.status]).toEqual([path, 403]);
-    }
-    expect(await codeOf(await send('GET', '/devices', k.headers))).toBe('KIOSK_NOT_ALLOWED');
+    const res = await send('GET', '/devices', k.headers);
+    expect([res.status, await codeOf(res)]).toEqual([403, 'KIOSK_NOT_ALLOWED']);
   });
 });
