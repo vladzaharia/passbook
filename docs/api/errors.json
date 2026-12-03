@@ -921,6 +921,15 @@
       ]
     },
     {
+      "code": "BADGE_HOLDER_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_LIMIT",
       "statuses": [
         409
@@ -978,6 +987,15 @@
     },
     {
       "code": "BADGE_PASS_LINKED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_PASS_NO_HOLDER",
       "statuses": [
         409
       ],
