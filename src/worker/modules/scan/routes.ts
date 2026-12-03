@@ -119,7 +119,6 @@ registerKioskLookupRoutes(scanRoutes);
 registerScanDeviceRoutes(scanRoutes);
 registerScanApproverRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
-
 register(
   scanRoutes,
   'scan',
