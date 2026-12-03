@@ -189,7 +189,7 @@ mode and provider; Test configuration is not Live readiness. See the
   and [developer terms](https://developer.samsung.com/terms?location=us) do not by themselves
   establish a redistribution license.
 
-- **Bad release during an incident.** Hold the wallet, roll the release back while the hold is on (a rollback sends nothing while the wallet is off or held), then lift the hold. A revoked enrolment refuses the rollback.
+- **Bad release during an incident.** Hold the wallet, roll the release back while the hold is on (a rollback sends nothing while the wallet is off or held), then lift the hold. Samsung: roll back soon after the hold; once the card check lapses, lift the hold to roll back. A revoked enrolment refuses the rollback.
 
 ### Before migration 0202 (Samsung schema 1)
 

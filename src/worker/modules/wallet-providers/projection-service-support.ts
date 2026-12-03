@@ -175,7 +175,7 @@ export function sameScope(candidate: ProjectionCandidate, scope: ProjectionScope
 export async function verifiedCandidate(
   ctx: ServiceContext,
   candidate: ProjectionCandidate,
-  closedOk = false,
+  enrolmentClosedOk = false,
 ): Promise<boolean> {
   const policy = projectionPolicy(candidate.provider);
   if (
@@ -210,7 +210,7 @@ export async function verifiedCandidate(
         provider: candidate.provider,
       },
       { accountId: candidate.accountId, authorityEpoch: candidate.accountEpoch },
-      { closedOk },
+      { enrolmentClosedOk },
     );
   } catch (error) {
     if (error instanceof UnavailableError) return false;
