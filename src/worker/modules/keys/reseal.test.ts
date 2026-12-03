@@ -23,7 +23,7 @@ import { MAX_RACES, resealEnvelopes } from './reseal.ts';
 import { RESEAL_CURSOR, RESEAL_DONE, type ResealDone } from './reseal-request.ts';
 import { resealStatus } from './reseal-status.ts';
 import { interceptBatch, refuseRow } from './reseal-test-fixtures.ts';
-import { CAPTURE_TABLE, ENVELOPE_TABLES, PLACES } from './rewrap-tables.ts';
+import { CAPTURE_TABLE, ENVELOPE_TABLES, PLACES, RESEALED_PLACES } from './rewrap-tables.ts';
 
 const kek = (byte: number) => btoa(String.fromCharCode(...new Uint8Array(32).fill(byte)));
 const hex = (b: ArrayBuffer | undefined) => Buffer.from(new Uint8Array(b ?? [])).toString('hex');
@@ -284,7 +284,7 @@ describe('keys.reseal', () => {
 
   it('has a reseal for every place the rewrap registers', () => {
     // A place added to rewrap-tables.ts without a reseal statement and select fails here.
-    for (const { table } of PLACES) {
+    for (const { table } of RESEALED_PLACES) {
       expect(hasResealStatement(table), table).toBe(true);
       expect(resealSelect(table), table).toMatch(/ AS iv\b.* AS ciphertext\b/s);
     }

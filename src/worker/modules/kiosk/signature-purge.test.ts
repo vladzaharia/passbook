@@ -7,7 +7,8 @@ import { deletePass } from '../passes/service.ts';
 import { dailyGuestPasses } from '../retention/guest-passes.ts';
 import { accessTemplate } from '../scan/access-test-fixtures.ts';
 import { HOUR, kit, setupActionFixture } from '../scan/act-test-fixtures.ts';
-import { putSignature, signatureKey } from './signature-store.ts';
+import { signatureKey } from './signature-store.ts';
+import { insertSignedAcceptance } from './signature-test-fixtures.ts';
 
 const DAY = 24 * HOUR;
 const system = { type: 'system', id: null } as const;
@@ -32,13 +33,13 @@ async function signed(passId: string) {
     "INSERT INTO scan_agreement_versions (id, agreement_id, org_id, mode, version, title, body, created_at, published_at) VALUES (?, ?, ?, 'live', 1, 'W', 'b', 1, 1)",
     [version, agreement, orgId],
   );
-  const key = await putSignature(ctx(), orgId, id, new Uint8Array([1, 2, 3]));
-  await run(
-    kit.env.DB,
-    `INSERT INTO scan_agreement_acceptances (id, org_id, mode, pass_id, version_id, accepted_at, signer_role, typed_name, signature_key)
-     VALUES (?, ?, 'live', ?, ?, 5, 'self', 'Pat', ?)`,
-    [id, orgId, passId, version, key],
-  );
+  await insertSignedAcceptance(ctx(), {
+    id,
+    orgId,
+    passId,
+    versionId: version,
+    acceptedAt: 5,
+  });
   return id;
 }
 const object = async (id: string) =>

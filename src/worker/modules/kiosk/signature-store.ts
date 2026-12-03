@@ -1,71 +1,82 @@
 import { credentialAad, decryptSecret, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 
-/** The R2 key of one acceptance's signature. */
+/** The R2 key of one acceptance's signature, always built from the pair, never read from a row. */
 export const signatureKey = (orgId: string, acceptanceId: string): string =>
   `orgs/${orgId}/agreements/${acceptanceId}.sig`;
 
-const aadOf = (acceptanceId: string, orgId: string): string =>
+/** The prefix a sweep lists to find objects no row owns. */
+export const signaturePrefix = (orgId: string): string => `orgs/${orgId}/agreements/`;
+
+/** The AAD of the envelope: the writer, the reader and keys.rewrap (rewrap-tables.ts) all use it. */
+export const signatureAad = (acceptanceId: string, orgId: string): string =>
   credentialAad(acceptanceId, orgId, 'agreement-signature');
 
-const IV = 12;
+export const MAX_SIGNATURE_BYTES = 65_536;
+const PNG_MAGIC = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+const hasPngMagic = (b: Uint8Array): boolean => PNG_MAGIC.every((v, i) => b[i] === v);
 
-/** Frame: kek version (u32), wrapped DEK length (u16), wrapped DEK, iv, ciphertext. */
-function frame(e: {
+/** What the acceptance row stores next to the object: its key and the envelope that opens it. */
+export interface SignatureColumns {
+  signatureKey: string;
   kekVersion: number;
   wrappedDek: Uint8Array;
   iv: Uint8Array;
-  ciphertext: Uint8Array;
-}) {
-  const out = new Uint8Array(6 + e.wrappedDek.length + IV + e.ciphertext.length);
-  const view = new DataView(out.buffer);
-  view.setUint32(0, e.kekVersion);
-  view.setUint16(4, e.wrappedDek.length);
-  out.set(e.wrappedDek, 6);
-  out.set(e.iv, 6 + e.wrappedDek.length);
-  out.set(e.ciphertext, 6 + e.wrappedDek.length + IV);
-  return out;
 }
 
-function unframe(bytes: Uint8Array) {
-  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  const wrapped = view.getUint16(4);
-  const at = 6 + wrapped;
+/** The envelope columns of a stored row, as the repo reads them. */
+export interface SignatureEnvelope {
+  kekVersion: number;
+  wrappedDek: Uint8Array;
+  iv: Uint8Array;
+}
+
+/**
+ * Encrypts the PNG under its acceptance's AAD, stores the ciphertext, and returns the columns the caller
+ * stores on the acceptance row. A non-PNG or a PNG over 64 KiB throws before anything is written; a failed put
+ * throws.
+ */
+export async function putSignature(
+  ctx: ServiceContext,
+  input: { orgId: string; acceptanceId: string; png: Uint8Array },
+): Promise<SignatureColumns> {
+  const { orgId, acceptanceId, png } = input;
+  if (png.length > MAX_SIGNATURE_BYTES || !hasPngMagic(png))
+    throw new RangeError('The signature is not a PNG within 64 KiB.');
+  const sealed = await encryptSecret(
+    await loadKekRing(ctx.env),
+    png,
+    signatureAad(acceptanceId, orgId),
+  );
+  const key = signatureKey(orgId, acceptanceId);
+  await ctx.env.BUCKET.put(key, sealed.ciphertext);
   return {
-    kekVersion: view.getUint32(0),
-    wrappedDek: bytes.subarray(6, at),
-    iv: bytes.subarray(at, at + IV),
-    ciphertext: bytes.subarray(at + IV),
+    signatureKey: key,
+    kekVersion: sealed.kekVersion,
+    wrappedDek: sealed.wrappedDek,
+    iv: sealed.iv,
   };
 }
 
-/** Encrypts the PNG under its acceptance's AAD and stores it; returns the key. A failed put throws. */
-export async function putSignature(
-  ctx: ServiceContext,
-  orgId: string,
-  acceptanceId: string,
-  png: Uint8Array,
-): Promise<string> {
-  const envelope = await encryptSecret(await loadKekRing(ctx.env), png, aadOf(acceptanceId, orgId));
-  const key = signatureKey(orgId, acceptanceId);
-  await ctx.env.BUCKET.put(key, frame(envelope));
-  return key;
-}
-
-/** The decrypted PNG, or null when the object is gone. Decrypts only under the acceptance's own AAD. */
+/** The decrypted PNG, or null when the object is gone. Opens only under the acceptance's own AAD, from the key built here. */
 export async function getSignature(
   ctx: ServiceContext,
-  orgId: string,
-  acceptanceId: string,
-  key: string,
+  input: { orgId: string; acceptanceId: string } & SignatureEnvelope,
 ): Promise<Uint8Array | null> {
-  const object = await ctx.env.BUCKET.get(key);
+  const object = await ctx.env.BUCKET.get(signatureKey(input.orgId, input.acceptanceId));
   if (!object) return null;
-  return decryptSecret(
+  const png = await decryptSecret(
     await loadKekRing(ctx.env),
-    unframe(new Uint8Array(await object.arrayBuffer())),
-    aadOf(acceptanceId, orgId),
+    {
+      kekVersion: input.kekVersion,
+      wrappedDek: input.wrappedDek,
+      iv: input.iv,
+      ciphertext: new Uint8Array(await object.arrayBuffer()),
+    },
+    signatureAad(input.acceptanceId, input.orgId),
   );
+  if (!hasPngMagic(png)) throw new RangeError('The stored signature is not a PNG.');
+  return png;
 }
 
 /** Removes the objects in one call; a missing one counts as deleted. A failure throws, so nothing is marked. */

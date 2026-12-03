@@ -6,7 +6,8 @@ import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 import { sweepSignatures } from './signature-retention.ts';
-import { putSignature, signatureKey } from './signature-store.ts';
+import { signatureKey } from './signature-store.ts';
+import { insertSignedAcceptance } from './signature-test-fixtures.ts';
 
 const LA = 'America/Los_Angeles';
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2]);
@@ -47,13 +48,15 @@ async function signed(at: number, scannerId: string | null, passId?: string) {
     "INSERT INTO scan_agreement_versions (id, agreement_id, org_id, mode, version, title, body, created_at, published_at) VALUES (?, ?, ?, 'live', 1, 'W', 'b', 1, 1)",
     [version, agreement, orgId],
   );
-  const key = await putSignature(ctxOf(), orgId, id, PNG);
-  await run(
-    kit.env.DB,
-    `INSERT INTO scan_agreement_acceptances (id, org_id, mode, pass_id, version_id, accepted_at, scanner_id, signer_role, typed_name, signature_key)
-     VALUES (?, ?, 'live', ?, ?, ?, ?, 'self', 'Pat', ?)`,
-    [id, orgId, pass.id, version, at, scannerId, key],
-  );
+  await insertSignedAcceptance(ctxOf(), {
+    id,
+    orgId,
+    passId: pass.id,
+    versionId: version,
+    acceptedAt: at,
+    scannerId,
+    png: PNG,
+  });
   return { id, passId: pass.id };
 }
 const state = async (id: string) => {

@@ -5,6 +5,7 @@ import {
   ENVELOPE_TABLES,
   kekColumn,
   type PlaceTable,
+  R2_BACKED,
   type Raw,
 } from './rewrap-tables.ts';
 
@@ -50,7 +51,7 @@ export function selectReseal(
 /** The sealed rows the sweep will visit: every place's envelopes and captured emails with a sealed body. */
 export async function countSealed(db: D1Database): Promise<number> {
   // One statement per table in one batch: D1 caps the terms of a compound SELECT below the place count.
-  const counts = ENVELOPE_TABLES.map((table) =>
+  const counts = ENVELOPE_TABLES.filter((t) => !R2_BACKED.includes(t as PlaceTable)).map((table) =>
     stmt(
       db,
       table === CAPTURE_TABLE
@@ -84,7 +85,7 @@ const params = (r: Reseal): SqlValue[] => [
 ];
 
 /** One statement per place: `?` are the new envelope, the key, then the envelope as read. */
-const CAS: Record<PlaceTable, string> = {
+const CAS: Record<Exclude<PlaceTable, 'scan_agreement_acceptances'>, string> = {
   credentials: `UPDATE credentials SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   pass_personalizations: `UPDATE pass_personalizations SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
@@ -161,7 +162,7 @@ export async function resealRows(
        ON CONFLICT (place, pk) DO UPDATE SET ciphertext = excluded.ciphertext`,
       [table, r.pk, r.to.ciphertext],
     ),
-    stmt(db, CAS[table], params(r)),
+    stmt(db, CAS[table as keyof typeof CAS], params(r)),
   ]);
   statements.push(stmt(db, 'DELETE FROM key_reseal_marks WHERE place = ?', [table]));
   const results = await batch(db, statements);

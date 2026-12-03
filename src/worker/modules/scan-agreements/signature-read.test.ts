@@ -4,7 +4,8 @@ import { makeApiKey, makeOrg, makeUser } from '../../../../test/helpers/index.ts
 import { createApp } from '../../app.ts';
 import { all, run } from '../../platform/db.ts';
 import { createAuthStores } from '../../stores.ts';
-import { putSignature, signatureKey } from '../kiosk/signature-store.ts';
+import { signatureKey } from '../kiosk/signature-store.ts';
+import { insertSignedAcceptance } from '../kiosk/signature-test-fixtures.ts';
 import { scanningSessionsFixture } from '../scan/scanning-sessions-test-fixtures.ts';
 import { grantScanMembership, type ScanKit } from '../scan/test-kit.ts';
 
@@ -34,14 +35,15 @@ async function agreement(org: string, mode: 'live' | 'test' = 'live') {
 /** An acceptance with a signature object stored as the walk-in will store it. */
 async function signed(passId: string, org = orgId, mode: 'live' | 'test' = 'live') {
   const id = crypto.randomUUID();
-  const key = await putSignature({ env: kit.env } as never, org, id, PNG);
-  await run(
-    db(),
-    `INSERT INTO scan_agreement_acceptances
-       (id, org_id, mode, pass_id, version_id, accepted_at, signer_role, typed_name, signature_key)
-     VALUES (?, ?, ?, ?, ?, 5, 'self', 'Sam Signer', ?)`,
-    [id, org, mode, passId, await agreement(org, mode), key],
-  );
+  await insertSignedAcceptance({ env: kit.env } as never, {
+    id,
+    orgId: org,
+    mode,
+    passId,
+    versionId: await agreement(org, mode),
+    acceptedAt: 5,
+    png: PNG,
+  });
   return id;
 }
 const read = (passId: string, aid: string, headers?: Record<string, string>) =>

@@ -48,7 +48,7 @@ import {
   type ResealDone,
   resealRequest,
 } from './reseal-request.ts';
-import { ENVELOPE_TABLES, PLACES, type PlaceTable } from './rewrap-tables.ts';
+import { ENVELOPE_TABLES, PLACES, type PlaceTable, R2_BACKED } from './rewrap-tables.ts';
 
 /** Per run: reads and write batches (the minute hooks share one invocation's queries). */
 export const READ_BUDGET = 2;
@@ -151,6 +151,10 @@ export async function resealEnvelopes(ctx: ServiceContext): Promise<void> {
         break;
       }
       const place = PLACES[cursor.table];
+      if (place && R2_BACKED.includes(place.table)) {
+        Object.assign(cursor, { table: cursor.table + 1, after: null, retry: null });
+        continue;
+      }
       const limit = place ? PAGE : CAPTURE_PAGE;
       let rows: { pk: string }[];
       let steps: Step<Reseal | CaptureReseal>[];
