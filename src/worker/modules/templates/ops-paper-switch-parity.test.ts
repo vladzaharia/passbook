@@ -1,17 +1,17 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { hasFrame } from '../../../passkit/print/frames.ts';
+import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { PrintDesignSchema } from '../../../passkit/print/schema.ts';
+import { paperManifestIssues } from '../../../passkit/template/paper.ts';
 import { slotsOf } from '../../../passkit/template/paper-design-issues.ts';
 import { MAX_CUSTOM_SLOTS } from '../../../passkit/template/paper-extras.ts';
-import { paperManifestIssues } from '../../../passkit/template/paper.ts';
 import { applyOpWith } from '../../../shared/designer-ops/apply.ts';
 import { withPaper } from '../../../shared/designer-ops/paper-ops-fixtures.ts';
 import { type DesignOffer, pruneCustom } from '../../../shared/designer-ops/paper-switch.ts';
 import type { Op } from '../../../shared/designer-ops/types.ts';
 import { getDesign } from '../print-designs/catalogue.ts';
-import { applyAll } from './ops-service.ts';
 import { pruneForDesign } from './ops-paper-prune.ts';
+import { applyAll } from './ops-service.ts';
 
 const note = (id: string, text: string) => ({ id, kind: 'note', text });
 const designOf = (id: string, baseline: object[] | undefined, drawn: boolean): PrintDesign =>
@@ -94,7 +94,9 @@ registry.push(
   slotted('as-fill', [{ id: 'title', type: 'fill', role: 'bg', box }]),
   slotted('as-foot', [{ id: 'title', type: 'meta', size: 6, box }]),
   slotted('as-text', [textSlot('title')]),
-  slotted('as-barcode', [{ id: 'title', type: 'barcode', symbology: 'qr', bind: { role: 'title' }, box }]),
+  slotted('as-barcode', [
+    { id: 'title', type: 'barcode', symbology: 'qr', bind: { role: 'title' }, box },
+  ]),
   slotted('rich-a', [
     textSlot('title'),
     textSlot('sub'),

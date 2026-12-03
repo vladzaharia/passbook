@@ -122,7 +122,10 @@ export function usePaperDesignSwitch({
       const detail = await loadDetail(id);
       return {
         baselines: scoped(detail.baseline),
-        offer: { slots: detail.slots.map((s) => ({ id: s.id, type: s.type })), options: detail.options },
+        offer: {
+          slots: detail.slots.map((s) => ({ id: s.id, type: s.type })),
+          options: detail.options,
+        },
       };
     },
     apply,
