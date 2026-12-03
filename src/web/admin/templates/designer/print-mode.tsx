@@ -15,11 +15,13 @@ import { DesignerLayout } from './layout.tsx';
 import { useOrgBrand } from './org-brand.ts';
 import { usePrintDesign } from './print-design-api.ts';
 import { blockIssues, PrintIssues } from './print-issues.tsx';
+import { layoutPrint } from './print-layout.ts';
 import { printLook } from './print-look.ts';
-import { type FitNote, fitNotes, PrintOutline } from './print-outline.tsx';
+import { PrintOutline } from './print-outline.tsx';
+import { type FitNote, fitNotes } from './print-outline-fit.ts';
 import { type FaceName, nameOf } from './print-outline-model.ts';
 import { useRemovalUndo } from './print-removal.ts';
-import { PrintScene } from './print-scene.tsx';
+import { blockOf, PrintStage } from './print-stage.tsx';
 import { type Manifest, scanBindingOptions } from './scan/scan-fields.tsx';
 
 type Dict = Record<string, unknown>;
@@ -40,9 +42,9 @@ export function PrintMode({
   const { doc, dispatch, readOnly, state, select } = useDesigner();
   const removal = useRemovalUndo(doc, dispatch);
   const brand = useOrgBrand(orgId);
-  const [fit, setFit] = useState<readonly FitEvent[]>([]);
   const [face, setFace] = useState<FaceName>('front');
   const [tick, setTick] = useState(0);
+  const [hover, setHover] = useState<string | null>(null);
   const paper = useMemo(() => dict(doc.manifest.paper), [doc.manifest.paper]);
   const size = (typeof paper.size === 'string' ? paper.size : 'letter') as Parameters<
     typeof stockOf
@@ -143,6 +145,17 @@ export function PrintMode({
     (id: string | null) => select({ section: 'print-blocks', ...(id ? { key: id } : {}) }),
     [select],
   );
+  const solo = faces ? Object.values(faces).every((f) => f === 'solo') : false;
+  const stageLook = useMemo(
+    () => ({ ...look, faces: solo ? ('front' as const) : ('both' as const) }),
+    [look, solo],
+  );
+  // Badges always describe the longest data; the stage and its left-out list follow the toggle.
+  const worstFit = useMemo<readonly FitEvent[]>(() => {
+    if (!designId) return [];
+    const r = layoutPrint({ designId, size, look: stageLook, blocks: drawn }, true);
+    return r && !(r instanceof Error) ? r.fit : [];
+  }, [designId, size, stageLook, drawn]);
   const flagged = useMemo<FitNote[]>(
     () => [
       ...blockIssues(doc.manifest as Dict, doc.passJson as Dict).map((i) => ({
@@ -150,11 +163,10 @@ export function PrintMode({
         text: i.message,
         tone: (i.severity === 'error' ? 'danger' : 'warning') as FitNote['tone'],
       })),
-      ...fitNotes(fit),
+      ...fitNotes(worstFit, drawn),
     ],
-    [doc.manifest, doc.passJson, fit],
+    [doc.manifest, doc.passJson, worstFit, drawn],
   );
-  const solo = faces ? Object.values(faces).every((f) => f === 'solo') : false;
   const pageFace = card && face === 'back' ? 1 : 0;
   if (designId && detail.isError)
     return detailError(detail, { entity: 'template', noun: 'Design', to: '/admin/templates' });
@@ -168,37 +180,55 @@ export function PrintMode({
         editable ? (
           <Callout tone="info">{COPY.noRegion}</Callout>
         ) : (
-          <PrintOutline
-            paper={paper}
-            size={size}
-            baselines={known}
-            regionFaces={faces}
-            regionRules={rules}
-            options={options}
-            manifest={doc.manifest as unknown as Manifest}
-            notes={flagged}
-            face={face}
-            onFace={setFace}
-            actions={actions}
-            selected={selected}
-            onSelect={pick}
-            revealTick={tick}
-          />
+          // biome-ignore lint/a11y/noStaticElementInteractions: delegates the rows' own hover and focus; it adds no control
+          <div
+            className="contents"
+            onPointerOver={(e) => {
+              const id = blockOf(e.target);
+              if (id) setHover(id);
+            }}
+            onPointerLeave={() => setHover(null)}
+            onFocus={(e) => setHover(blockOf(e.target))}
+            onBlur={() => setHover(null)}
+          >
+            <PrintOutline
+              paper={paper}
+              size={size}
+              baselines={known}
+              regionFaces={faces}
+              regionRules={rules}
+              options={options}
+              manifest={doc.manifest as unknown as Manifest}
+              notes={flagged}
+              face={face}
+              onFace={setFace}
+              actions={actions}
+              selected={selected}
+              onSelect={pick}
+              revealTick={tick}
+            />
+          </div>
         )
       }
       preview={
         designId ? (
-          <div className="w-full overflow-hidden rounded-md border border-border bg-white [&_svg]:mx-auto [&_svg]:block [&_svg]:max-h-[calc(100dvh-9rem)] [&_svg]:w-full">
-            <PrintScene
-              designId={designId}
-              size={size}
-              look={{ ...look, faces: solo ? 'front' : 'both' }}
-              face={pageFace}
-              label={COPY.preview}
-              {...(drawn ? { blocks: drawn } : {})}
-              onFit={setFit}
-            />
-          </div>
+          <PrintStage
+            designId={designId}
+            size={size}
+            look={stageLook}
+            face={pageFace}
+            blocks={drawn}
+            paper={paper}
+            orgId={orgId}
+            names={labels}
+            hover={hover}
+            selected={selected}
+            onHover={setHover}
+            onPick={(id) => {
+              pick(id);
+              setTick((t) => t + 1);
+            }}
+          />
         ) : null
       }
       issues={

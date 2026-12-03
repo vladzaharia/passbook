@@ -57,12 +57,12 @@ export function PrintBlockRow(p: PrintBlockRowProps) {
           <span className="flex min-w-0 items-center gap-2">
             <Icon aria-hidden className="size-4 shrink-0 text-fg-muted" />
             <span className="min-w-0 flex-1">
-              <span className="flex items-center gap-1.5">
-                <span className="min-w-0 truncate text-sm font-medium text-fg-strong">
+              <span className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+                <span className="shrink-0 text-sm font-medium text-fg-strong">
                   {COPY.addKind[block.kind]}
                 </span>
                 {chips ? (
-                  <span className="flex shrink-0 items-center gap-1">
+                  <span className="flex flex-wrap items-center gap-1">
                     {block.from ? (
                       <Badge tone="neutral" className="border-transparent bg-transparent px-1">
                         <Layers aria-hidden />
