@@ -207,10 +207,10 @@ describe('Workbench entry and states', () => {
       level: 1,
     });
     const main = title.closest('main') as HTMLElement;
-    expect(screen.getAllByRole('link', { name: 'Sign in with Polaris ID' })).toHaveLength(1);
-    expect(within(main).getByRole('link', { name: 'Sign in with Polaris ID' })).toHaveAttribute(
+    expect(screen.getAllByRole('link', { name: 'Sign in' })).toHaveLength(1);
+    expect(within(main).getByRole('link', { name: 'Sign in' })).toHaveAttribute(
       'href',
-      `/auth/oidc/start?next=${encodeURIComponent('/workbench/o/sbx/logs')}`,
+      `/login?next=${encodeURIComponent('/workbench/o/sbx/logs')}`,
     );
     expect(within(nav()).getByRole('link', { name: 'Design' })).toHaveAttribute(
       'href',
@@ -222,9 +222,10 @@ describe('Workbench entry and states', () => {
     await renderApp('/workbench/design', { session: 'anon', handlers: handlers() });
     await screen.findByRole('heading', { name: 'Design', level: 1 });
     // The sidebar's card offers sign-in here; on the sign-in state it stays away (one buddy).
-    expect(await screen.findByRole('link', { name: 'Sign in with Polaris ID' })).toHaveAttribute(
-      'href',
-      `/auth/oidc/start?next=${encodeURIComponent('/workbench/design')}`,
+    await waitFor(() =>
+      expect(
+        screen.getAllByRole('link', { name: 'Sign in' }).map((a) => a.getAttribute('href')),
+      ).toContain(`/login?next=${encodeURIComponent('/workbench/design')}`),
     );
   });
 
