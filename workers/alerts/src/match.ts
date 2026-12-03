@@ -1,5 +1,5 @@
 import { ALERT_CODES, type AlertRule } from '../../../src/shared/alert-codes.ts';
-import { redact } from '../../../src/worker/platform/log.ts';
+import { redact } from '../../../src/shared/redact.ts';
 import type { Hit } from './types.ts';
 
 const BAD_OUTCOMES = new Set(['exception', 'exceededCpu', 'exceededMemory']);
@@ -7,6 +7,9 @@ const MAX_FIELD = 200;
 
 const byCode = new Map<string, AlertRule[]>();
 for (const rule of ALERT_CODES) byCode.set(rule.code, [...(byCode.get(rule.code) ?? []), rule]);
+
+// A long line (a stack) may arrive cut short, so its JSON no longer parses: its code is still readable.
+const CODE_ONLY = /"code"\s*:\s*"([A-Za-z0-9_.]+)"/;
 
 const asRecord = (value: unknown): Record<string, unknown> | null => {
   if (typeof value === 'string') {
@@ -44,7 +47,8 @@ export function matchTrace(items: readonly TraceItem[]): Hit[] {
     for (const log of item.logs) {
       if (log.level !== 'warn' && log.level !== 'error') continue;
       const first: unknown = Array.isArray(log.message) ? log.message[0] : log.message;
-      const line = asRecord(first);
+      const codeOnly = typeof first === 'string' ? CODE_ONLY.exec(first)?.[1] : undefined;
+      const line = asRecord(first) ?? (codeOnly ? { code: codeOnly } : null);
       const code = line?.code;
       if (!line || typeof code !== 'string') continue;
       const rule = byCode.get(code)?.find((r) => r.worker === worker);
