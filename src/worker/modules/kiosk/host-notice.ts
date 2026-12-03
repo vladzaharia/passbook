@@ -75,6 +75,9 @@ export async function notifyHost(
   ctx: ServiceContext,
   ids: HostNoticeIds,
 ): Promise<{ notified: boolean; hostName?: string } | null> {
+  // Test passes are free and take any address, and a developer org sends no real mail: neither mails a host.
+  if (ids.mode !== 'live' || (await isPreviewOnlyOrg(ctx.env.DB, ids.orgId)))
+    return { notified: false };
   const to = await recipientOf(ctx, ids);
   if (!to) return null;
   const hostName = to.name ? firstWord(to.name) : '';
@@ -109,7 +112,7 @@ export async function handleKioskHostNotice(
   ctx: ServiceContext,
 ): Promise<void> {
   const { kind: _kind, at, ...ids } = job;
-  if (await isPreviewOnlyOrg(ctx.env.DB, ids.orgId)) return;
+  if (ids.mode !== 'live' || (await isPreviewOnlyOrg(ctx.env.DB, ids.orgId))) return;
   const to = await recipientOf(ctx, ids);
   const org = to && (await orgNameOf(ctx.env.DB, ids.orgId));
   if (!to || !org) return;

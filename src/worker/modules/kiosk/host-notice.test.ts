@@ -125,6 +125,33 @@ describe('guest code arrival', () => {
   });
 });
 
+describe('test mode and developer orgs', () => {
+  it('queues nothing and spends no cap for a test-mode arrival', async () => {
+    const send = vi.spyOn(kit.env.JOBS, 'send');
+    const pass = await guest();
+    expect(await notifyHost(kit.ctx, { ...ids(pass.id), mode: 'test' })).toEqual({
+      notified: false,
+    });
+    await handleKioskHostNotice(
+      { kind: 'kiosk.host_notice', ...ids(pass.id), mode: 'test', at: 1 },
+      kit.ctx,
+    );
+    expect(queued(send)).toHaveLength(0);
+    expect(mail).toHaveLength(0);
+    expect((await notifyHost(kit.ctx, ids(pass.id)))?.notified).toBe(true);
+  });
+
+  it('answers false and queues nothing for a developer org', async () => {
+    const send = vi.spyOn(kit.env.JOBS, 'send');
+    const pass = await guest();
+    await kit.env.DB.prepare("UPDATE orgs SET kind = 'developer' WHERE id = ?")
+      .bind(kit.org.id)
+      .run();
+    expect(await notifyHost(kit.ctx, ids(pass.id))).toEqual({ notified: false });
+    expect(queued(send)).toHaveLength(0);
+  });
+});
+
 describe('caps', () => {
   it('allows one per pass per org-local day', async () => {
     const send = vi.spyOn(kit.env.JOBS, 'send');
