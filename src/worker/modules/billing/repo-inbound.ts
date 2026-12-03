@@ -1,11 +1,12 @@
 import type { BillingInboundEvent } from '../../../shared/contracts/billing-provider.ts';
 import { jobGrant } from '../../platform/authority.ts';
-import { exists, type GrantCond, tenantSql } from '../../platform/authority-cond.ts';
+import { exists, type GrantCond, notExists, tenantSql } from '../../platform/authority-cond.ts';
 import { inList, lt, lte, ne } from '../../platform/authority-expr.ts';
 import { BILLING_INBOUND_APPLY_PURPOSE } from '../../platform/authority-restricted/billing-provider.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type InboundPlan, writeInboundPlan } from './inbound-effects.ts';
+import { type InvoiceRow, insertInvoice } from './repo-statement-invoice.ts';
 
 export const INBOUND_LEASE_MS = 30_000;
 export const INBOUND_MAX_ATTEMPTS = 8;
@@ -138,11 +139,12 @@ export async function finishInbound(
   mirror: RefMirror | null,
   now: number,
   plan: InboundPlan | null = null,
+  invoice: InvoiceRow | null = null,
 ): Promise<InboundEnd['state'] | null> {
   const held = { id: row.id, state: 'applying', lease_token: token };
   const g = applyGrant(ctx);
   const set = (e: InboundEnd) => ({ state: e.state, ...FINISH_SET(e, orgId, row, now) });
-  if (!mirror && !plan) {
+  if (!mirror && !plan && !invoice) {
     g.update('billing_inbound_events', { set: set(end), where: held, returning: ['id'] });
     return (await g.commit())[0]?.results?.length === 1 ? end.state : null;
   }
@@ -150,6 +152,7 @@ export async function finishInbound(
     "EXISTS (SELECT 1 FROM billing_inbound_events e WHERE e.id = ? AND e.state = 'applying' AND e.lease_token = ?)",
     [row.id, token],
   );
+  if (invoice) insertInvoice(g, invoice, [lease]);
   const took = plan ? writeInboundPlan(g, ctx, plan, row, lease) : null;
   const ref = mirror && {
     org_id: mirror.orgId,
@@ -223,6 +226,13 @@ export async function finishInbound(
     });
   return landed?.state ?? null;
 }
+
+/** Whether the statement already has its invoice row. */
+export const invoiceExists = async (db: D1Database, orgId: string, sid: string) =>
+  (await first(db, 'SELECT 1 AS x FROM billing_invoices WHERE statement_id = ? AND org_id = ?', [
+    sid,
+    orgId,
+  ])) !== null;
 
 /** Back to received for another attempt. */
 export async function releaseInbound(

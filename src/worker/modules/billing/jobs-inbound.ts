@@ -3,7 +3,7 @@ import type { JobOf } from '../../jobs/types.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { type InboundPlan, planInvoiceEvent, planRefund } from './inbound-effects.ts';
+import { type InboundPlan, lateInvoice, planInvoiceEvent, planRefund } from './inbound-effects.ts';
 import {
   claimInbound,
   customerOrg,
@@ -13,12 +13,14 @@ import {
   INBOUND_MAX_ATTEMPTS,
   type InboundEnd,
   type InboundRow,
+  invoiceExists,
   killInbound,
   purgeUnmatched,
   type RefMirror,
   releaseInbound,
   targetRef,
 } from './repo-inbound.ts';
+import type { InvoiceRow } from './repo-statement-invoice.ts';
 import { statementRow } from './repo-statements.ts';
 
 const RANK: Record<string, { rank: number; status: string }> = {
@@ -34,6 +36,7 @@ interface Decision {
   orgId: string | null;
   mirror: RefMirror | null;
   plan?: InboundPlan | null;
+  invoice?: InvoiceRow;
 }
 
 /** The pure part of an apply: what the event means for the refs as they are now. */
@@ -96,7 +99,10 @@ async function decide(ctx: ServiceContext, row: InboundRow): Promise<Decision> {
     });
     return { end: { state: 'conflict', code: 'BILLING_INBOUND_CONFLICT' }, orgId, mirror: null };
   }
-  return { end: { state: 'stale', code: null }, orgId, mirror: null };
+  // A finalized behind a paid or failed one still writes the invoice row the later event could not.
+  const st = effect.rank < ref.status_rank ? await statementRow(db, orgId, ref.local_id) : null;
+  const invoice = st && !(await invoiceExists(db, orgId, st.id)) ? lateInvoice(row, st) : undefined;
+  return { end: { state: 'stale', code: null }, orgId, mirror: null, invoice };
 }
 
 /**
@@ -139,6 +145,7 @@ export async function applyInboundEvent(
         d.mirror,
         ctx.clock.now(),
         d.plan,
+        d.invoice,
       )) ?? 'lease_lost'
     );
   } catch (error) {

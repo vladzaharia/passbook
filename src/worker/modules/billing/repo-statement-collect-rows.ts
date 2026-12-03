@@ -5,6 +5,7 @@ import type { Actor } from '../../platform/actor.ts';
 import type { exists, GrantCond } from '../../platform/authority-cond.ts';
 import type { Grant } from '../../platform/authority-grant.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { type InvoiceRow, insertInvoice } from './repo-statement-invoice.ts';
 import type { Scalar } from './repo-statement-lines.ts';
 
 /** The one row an admin fact writes, beside its action row. */
@@ -50,6 +51,8 @@ export interface Collect {
   /** The local calendar day the fact happened on, for the audit-free rows that carry no date of their own. */
   today: string;
   effect: Effect;
+  /** A webhook paid or failed with no invoice row yet (finalized has not landed) writes the facts it carries. */
+  invoice?: InvoiceRow;
 }
 
 const PAYMENT_COLUMNS = [
@@ -105,37 +108,24 @@ export function writeEffect(
     ];
     g.insertSelect('billing_payments', PAYMENT_COLUMNS, vals, { when: gate });
   };
+  if (c.invoice) insertInvoice(g, c.invoice, gate);
   switch (e.kind) {
     case 'invoice':
-      g.insertSelect(
-        'billing_invoices',
-        [
-          'statement_id',
-          'org_id',
-          'provider',
-          'remote_invoice_id',
-          'number',
-          'due_on',
-          'due_at',
-          'total_minor',
-          'finalized_at',
-          'inbound_event_id',
-          'created_at',
-        ],
-        [
-          c.sid,
-          c.orgId,
-          c.provider,
-          (c.event as { remoteInvoiceId: string }).remoteInvoiceId,
-          e.number,
-          e.dueOn,
-          e.dueAt,
-          c.totalMinor,
-          c.now,
-          c.eventId,
-          c.now,
-        ],
-        { when: gate },
+      insertInvoice(
+        g,
+        {
+          orgId: c.orgId,
+          sid: c.sid,
+          provider: c.provider,
+          remoteInvoiceId: (c.event as { remoteInvoiceId: string }).remoteInvoiceId,
+          number: e.number,
+          dueOn: e.dueOn,
+          dueAt: e.dueAt,
+          totalMinor: c.totalMinor,
+          eventId: c.eventId,
+          now: c.now,
+        },
+        gate,
       );
       return;
     case 'payment':
