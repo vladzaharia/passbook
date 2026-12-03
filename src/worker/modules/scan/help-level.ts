@@ -1,19 +1,25 @@
-import type { AssuranceLevel } from '../../../shared/contracts/assurance.ts';
+import { type AssuranceLevel, meets } from '../../../shared/contracts/assurance.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
-import { checkLevel, type VerifiedCredential } from './badge-level.ts';
+import {
+  type BadgeLevelPolicy,
+  credentialLevel,
+  minimumFor,
+  type VerifiedCredential,
+} from './badge-level.ts';
 import type { Responder } from './help-claim.ts';
 
-/**
- * The credential a networked responder holds. Today every non-passkey responder is held to the staff PIN
- * (their session stores no binding level). This is the one seam: when badge sign-in stores a binding
- * level (BL5, `staff-binding.ts`), return that for a badge binding here and nowhere else.
- */
-export function responderCredential(_who: Responder): VerifiedCredential {
-  return { factor: 'staff-pin', pin: 'staff' };
-}
+/** The credential of a responder who signed in with a PIN: the staff PIN. A badge binding carries its own level (`Responder.level`). */
+export const responderCredential = (_who: Responder): VerifiedCredential => ({
+  factor: 'staff-pin',
+  pin: 'staff',
+});
+
+/** What the responder holds now: the binding level BL5 stored (badge sign-in, live step-up), else the staff PIN's. */
+export const responderLevel = (who: Responder, policy: BadgeLevelPolicy): AssuranceLevel =>
+  who.level ?? credentialLevel(responderCredential(who), policy);
 
 /**
  * The session's own minimum (D8, max(org, session)). No session setup stores one yet, so none applies;
@@ -36,7 +42,10 @@ export async function requireNetworkedLevel(
 ): Promise<boolean> {
   if (who.userId) return true;
   const { policy } = await readBadgePolicy(ctx, actor.orgId);
-  return checkLevel(responderCredential(who), 'networkedApprove', policy, sessionMinimum(actor)).ok;
+  return meets(
+    responderLevel(who, policy),
+    minimumFor('networkedApprove', policy, sessionMinimum(actor)),
+  );
 }
 
 export const levelRefusal = (): AppError =>

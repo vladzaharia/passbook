@@ -10,7 +10,7 @@ describe('a networked approval is held to the approve level', () => {
     const f = await fixture();
     const { kit, db } = bk;
     const actor = { orgId: kit.org.id } as Parameters<typeof requireNetworkedLevel>[1];
-    const responder = { userId: null } as Parameters<typeof requireNetworkedLevel>[2];
+    const responder = { userId: null, level: null } as Parameters<typeof requireNetworkedLevel>[2];
     await run(
       db,
       "INSERT INTO settings (scope, key, value, updated_at) VALUES (?, 'scan.levels.approve', '\"top\"', 1)",
@@ -26,7 +26,7 @@ describe('a networked approval is held to the approve level', () => {
 
 describe('the level a networked responder holds', () => {
   const actorOf = () => ({ orgId: bk.kit.org.id }) as Parameters<typeof requireNetworkedLevel>[1];
-  const responder = { userId: null } as Parameters<typeof requireNetworkedLevel>[2];
+  const responder = { userId: null, level: null } as Parameters<typeof requireNetworkedLevel>[2];
   const setApprove = (value: string) =>
     run(bk.db, "UPDATE settings SET value = ? WHERE scope = ? AND key = 'scan.levels.approve'", [
       JSON.stringify(value),
@@ -64,5 +64,43 @@ describe('the level a networked responder holds', () => {
       "UPDATE settings SET value = 'true' WHERE scope = ? AND key = 'scan.badges.enabled'",
       [`org:${bk.kit.org.id}`],
     );
+  });
+});
+
+describe('the level a badge-signed-in responder holds', () => {
+  const actor = () => ({ orgId: bk.kit.org.id }) as Parameters<typeof requireNetworkedLevel>[1];
+  const who = (level: string | null) =>
+    ({ userId: null, level }) as unknown as Parameters<typeof requireNetworkedLevel>[2];
+  const setApprove = (value: string) =>
+    run(bk.db, "UPDATE settings SET value = ? WHERE scope = ? AND key = 'scan.levels.approve'", [
+      JSON.stringify(value),
+      `org:${bk.kit.org.id}`,
+    ]);
+
+  it('follows the ladder: static is low, staff PIN and secure NFC medium, +PIN high, Polaris ID high', async () => {
+    const { credentialLevel } = await import('./badge-level.ts');
+    const on = { enabled: true };
+    expect([
+      credentialLevel({ factor: 'static', pin: 'none' }, on),
+      credentialLevel({ factor: 'staff-pin', pin: 'staff' }, on),
+      credentialLevel({ factor: 'secure-nfc', pin: 'none' }, on),
+      credentialLevel({ factor: 'rolling', pin: 'personal' }, on),
+      credentialLevel({ factor: 'polaris', pin: 'none' }, on),
+    ]).toEqual(['low', 'medium', 'medium', 'high', 'high']);
+  });
+
+  it('a static-badge (low) sign-in does not meet approve medium; medium and high do', async () => {
+    await setApprove('medium');
+    const met: Record<string, boolean> = {};
+    for (const level of ['low', 'medium', 'high', 'top'])
+      met[level] = await requireNetworkedLevel(bk.kit.ctx, actor(), who(level));
+    expect(met).toEqual({ low: false, medium: true, high: true, top: true });
+  });
+
+  it('a PIN sign-in (no binding level) is held to the staff PIN level', async () => {
+    await setApprove('medium');
+    expect(await requireNetworkedLevel(bk.kit.ctx, actor(), who(null))).toBe(true);
+    await setApprove('high');
+    expect(await requireNetworkedLevel(bk.kit.ctx, actor(), who(null))).toBe(false);
   });
 });
