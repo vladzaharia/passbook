@@ -95,6 +95,7 @@ export async function setMyBadgePin(
     hash,
     macVersion: macKeyVersion(env),
     now,
+    previousSetAt: badge.badgePinSetAt,
     when,
   });
   const results = await g.commit();

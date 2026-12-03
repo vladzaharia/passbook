@@ -1,18 +1,14 @@
 import type { Context } from 'hono';
 import { z } from 'zod';
 import { OkSchema } from '../../../shared/contracts/index.ts';
-import {
-  ApprovalReceiptsSchema,
-  MyBadgesSchema,
-  SetBadgePinSchema,
-} from '../../../shared/contracts/scan-badges.ts';
+import { MyBadgesSchema, SetBadgePinSchema } from '../../../shared/contracts/scan-badges.ts';
 import { currentUserId } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { setMyBadgePin } from './service-badge-pin.ts';
-import { listMyApprovals, listMyBadges } from './service-badges.ts';
+import { listMyBadges } from './service-badges.ts';
 
 type C = Context<AppBindings>;
 type Router = ReturnType<typeof createRouter>;
@@ -26,20 +22,6 @@ export function registerMyBadges(router: Router): void {
     async (c: C) => {
       c.header('cache-control', 'private, no-store');
       return c.json(await listMyBadges(serviceContext(c), currentUserId(c)));
-    },
-  );
-  register(
-    router,
-    'me',
-    {
-      method: 'get',
-      path: '/approvals',
-      summary: 'Overrides approved with my badge',
-      response: ApprovalReceiptsSchema,
-    },
-    async (c: C) => {
-      c.header('cache-control', 'private, no-store');
-      return c.json(await listMyApprovals(serviceContext(c), currentUserId(c)));
     },
   );
   register(

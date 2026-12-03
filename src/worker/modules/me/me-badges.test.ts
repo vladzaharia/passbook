@@ -98,12 +98,3 @@ describe('GET /me/badges', () => {
     expect((await h.call('/api/v1/me/badges', {})).status).toBe(401);
   });
 });
-
-describe('GET /me/approvals', () => {
-  it('answers the contract shape; override receipts arrive with BL6', async () => {
-    const { session } = await setup();
-    const res = await h.call('/api/v1/me/approvals', { headers: session.headers });
-    expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ items: [] });
-  });
-});

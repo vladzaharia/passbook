@@ -2,12 +2,7 @@ import { MY_APPROVALS_COPY } from '../../shared/copy/my-approvals.ts';
 import { SCAN_BADGE_COPY } from '../../shared/copy/scan-badges.ts';
 import { notice } from './org-closed.ts';
 
-export type BadgeNoticeKind =
-  | 'linked'
-  | 'unlinked'
-  | 'pin_reset'
-  | 'pin_set'
-  | 'override_not_me';
+export type BadgeNoticeKind = 'linked' | 'unlinked' | 'pin_reset' | 'pin_set' | 'override_not_me';
 
 const HOLDER: Record<
   BadgeNoticeKind,

@@ -11,6 +11,7 @@ export interface OwnedBadge {
   role: ScanRole;
   staffPinHash: string;
   badgePinHash: string | null;
+  badgePinSetAt: number | null;
   /** When the session was created (ms), for the first-set sign-in check. */
   sessionAt: number | null;
 }
@@ -30,10 +31,11 @@ export async function ownedBadge(
     role: ScanRole;
     pin_hash: string;
     badge_pin_hash: string | null;
+    badge_pin_set_at: number | null;
     session_at: number | null;
   }>(
     db,
-    `SELECT b.org_id, b.mode, b.pass_id, s.name, s.role, s.pin_hash, s.badge_pin_hash,
+    `SELECT b.org_id, b.mode, b.pass_id, s.name, s.role, s.pin_hash, s.badge_pin_hash, s.badge_pin_set_at,
        (SELECT created_at FROM sessions WHERE id_hash = ? AND user_id = ?) AS session_at
      FROM scan_staff_badges b
      JOIN passes p ON p.id = b.pass_id AND p.org_id = b.org_id
@@ -57,6 +59,7 @@ export async function ownedBadge(
     role: row.role,
     staffPinHash: row.pin_hash,
     badgePinHash: row.badge_pin_hash,
+    badgePinSetAt: row.badge_pin_set_at,
     sessionAt: row.session_at,
   };
 }
