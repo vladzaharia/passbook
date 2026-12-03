@@ -8,34 +8,93 @@ const sources = import.meta.glob<string>(
     '../../shared/channels.ts',
     '!../**/*.test.ts',
     '!../**/*-test-*.ts',
+    '!../**/*-fixtures.ts',
+    '!../**/fixtures/**',
     '!../platform/feature-guard.ts',
   ],
   { eager: true, query: '?raw', import: 'default' },
 );
 
-/**
- * Keys with no gate yet. `nfc.wallet` is only a plan row: `manifest.nfc.enabled` (passkit/template/scan-nfc.ts)
- * is never checked against it, and gating a live release would refuse the starters that enable NFC.
- */
-const UNGATED = new Set<string>(['nfc.wallet']);
+/** `file` carries the key; `callers` are the files that refuse on it (path, token the caller must contain). */
+interface Site {
+  file: string;
+  callers?: readonly (readonly [string, string])[];
+}
+
+const VERSION = 'modules/templates/version-features.ts';
+const PROMOTE: Site['callers'] = [['modules/templates/releases-create.ts', 'assertLiveFeatures(']];
+const LIVE = 'modules/scan/live-features.ts';
+
+/** Where each flag or level is enforced, relative to src/worker (or src/shared). A new key fails until it is named here. */
+const SITES: Record<string, Site> = {
+  api: { file: 'platform/auth.ts' },
+  'api.ipAllow': { file: 'modules/api-keys/ip-allow-gate.ts' },
+  'api.orgRate': { file: 'modules/api-keys/plan-rate.ts' },
+  'api.rateTier': { file: 'modules/api-keys/plan-rate.ts' },
+  'audit.export': { file: 'modules/audit/routes.ts' },
+  'brand.mark': { file: 'modules/orgs/service-entitlements.ts' },
+  bundles: { file: 'modules/bundles/routes.ts' },
+  'identity.own': { file: 'modules/identities/identity-gates.ts' },
+  'messages.scheduled': { file: 'modules/broadcasts/schedule-gate.ts' },
+  nfc: { file: 'modules/nfc/policy.ts' },
+  'nfc.lending': { file: 'modules/nfc/policy.ts' },
+  'nfc.wallet': { file: VERSION, callers: PROMOTE },
+  'passes.beacons': {
+    file: VERSION,
+    callers: [...(PROMOTE ?? []), ['modules/passes/repo-create-checks.ts', 'passJsonFeatures(']],
+  },
+  'passes.issuePaused': { file: 'modules/passes/repo-create-checks.ts' },
+  'passes.locations': {
+    file: VERSION,
+    callers: [...(PROMOTE ?? []), ['modules/passes/repo-create-checks.ts', 'passJsonFeatures(']],
+  },
+  print: { file: 'modules/prints/routes.ts' },
+  'reports.full': { file: 'modules/metrics/routes.ts' },
+  'roles.advanced': { file: 'modules/orgs/role-gate.ts' },
+  'scanning.approvals': { file: 'modules/scan/help-gate.ts' },
+  'scanning.desk': { file: 'modules/scan/allowed-surfaces.ts' },
+  'scanning.display': { file: 'modules/scan/role.ts' },
+  'scanning.displayCustom': { file: 'modules/scan/routes-display.ts' },
+  'scanning.kioskWalkIn': { file: 'modules/kiosk/settings.ts' },
+  'scanning.rules': {
+    file: LIVE,
+    callers: [
+      ['modules/scan/scanner-mode.ts', 'assertLiveFeatures('],
+      ['modules/scan/rules-gate.ts', 'liveNeeds('],
+    ],
+  },
+  'scanning.selfCheckIn': { file: 'modules/kiosk/lookup-gate.ts' },
+  'templates.uploads': { file: 'modules/templates/routes.ts' },
+  'wallet.google': { file: 'shared/channels.ts' },
+  'wallet.samsung': { file: 'shared/channels.ts' },
+  webhooks: { file: 'modules/webhooks/repo-endpoints.ts' },
+};
+
+const source = (path: string): string | undefined => {
+  const key = Object.keys(sources).find((k) => k.endsWith(`/${path.replace(/^modules\//, '')}`));
+  return key === undefined ? undefined : sources[key];
+};
 
 describe('every flag and level of the registry is enforced', () => {
   const keys = ENTITLEMENT_KEYS.filter((k) => ['flag', 'level'].includes(entitlementDef(k).kind));
 
-  it.each(keys.filter((k) => !UNGATED.has(k)))('%s names its enforcement site', (key) => {
+  it('names a site for every flag and level, and only those', () => {
+    expect(Object.keys(SITES).sort()).toEqual([...keys].sort());
+  });
+
+  it.each(keys)('%s is enforced at its named site', (key) => {
+    const site = SITES[key];
+    expect(site, `name the enforcement site of '${key}'`).toBeDefined();
+    if (!site) return;
     // A route's `feature:` rule, a service gate (`entitled`, `entitledIn`, `isEntitled`, `requireEntitled`), a
-    // `{ key }` need or channel feature, a `v.key = '<key>'` plan condition, or a read of the org's value.
+    // `{ key }` need or channel feature, a `key = '<key>'` plan condition, or a read of the org's value.
     const q = `'${key}'`;
     const call = new RegExp(
       `feature:\\s*(\\{\\s*key:\\s*)?${q}|(?:entitled|entitledIn|isEntitled|requireEntitled)\\([^;]{0,80}${q}|\\bkey:\\s*${q}|\\bkey = ${q}|\\[${q}\\]`,
     );
-    const sites = Object.entries(sources)
-      .filter(([, text]) => call.test(text))
-      .map(([file]) => file);
-    expect(sites, `no module enforces '${key}'`).not.toEqual([]);
-  });
-
-  it('only a real flag or level is left ungated', () => {
-    expect([...UNGATED].every((k) => keys.includes(k as (typeof keys)[number]))).toBe(true);
+    expect(source(site.file), `${site.file} is not a source file`).toBeDefined();
+    expect(call.test(source(site.file) ?? ''), `${site.file} does not enforce '${key}'`).toBe(true);
+    for (const [caller, token] of site.callers ?? [])
+      expect(source(caller)?.includes(token), `${caller} no longer calls ${token}`).toBe(true);
   });
 });
