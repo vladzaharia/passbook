@@ -1,9 +1,11 @@
 import type { z } from 'zod';
 import type { IdpIssue, IdpStatusSchema } from '../../../shared/contracts/idp-status.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { configuredNames } from '../auth/service.ts';
 import { idpClient, idpConfigured } from './client.ts';
 import { idpCodeOf } from './errors.ts';
 import { openDriftCounts } from './repo-drift.ts';
+import { anyLiveGrant } from './repo-role-grants.ts';
 import { breakerOpen } from './repo-scim.ts';
 import { lastScimChange } from './repo-user-access.ts';
 import { BREAKER_KEY, BREAKER_LATCH_MS } from './scim-effects.ts';
@@ -45,11 +47,18 @@ function issueOf(entry: string, blocks: boolean): IdpIssue {
 const issuesOf = (entries: string[], setupBlock: string[]): IdpIssue[] =>
   [...new Set([...setupBlock, ...entries])].map((e) => issueOf(e, setupBlock.includes(e)));
 
+/** No live admin grant and no pin: nobody can sign in as platform admin. */
+async function noAdminIssues(ctx: ServiceContext): Promise<string[]> {
+  if (configuredNames(ctx.env, 'OIDC_PLATFORM_ADMIN_SUBJECTS').length > 0) return [];
+  return (await anyLiveGrant(ctx.env.DB, 'platform_admin')) ? [] : ['no_platform_admin'];
+}
+
 /** Connected, state, mode, freeze, key expiry, issues, sign-up and app facts, budgets, the last SCIM change and open differences. A page-level state even when the binding is absent or silent. */
 export async function idpStatus(ctx: ServiceContext): Promise<Status> {
   const db = ctx.env.DB;
   const drift: Record<string, number> = {};
   for (const row of await openDriftCounts(db)) drift[row.kind] = row.n;
+  const noAdmin = await noAdminIssues(ctx);
   const base = {
     transport: 'service_binding' as const,
     lastScimAt: await lastScimChange(db),
@@ -67,7 +76,7 @@ export async function idpStatus(ctx: ServiceContext): Promise<Status> {
     keyExpiresAt: null,
     problems: [],
     setupBlock: [code],
-    issues: issuesOf([], [code]),
+    issues: issuesOf(noAdmin, [code]),
     signup: null,
     client: null,
     budget: {},
@@ -96,7 +105,7 @@ export async function idpStatus(ctx: ServiceContext): Promise<Status> {
     keyExpiresAt: h.keyExpiresAt,
     problems,
     setupBlock: h.setupBlock,
-    issues: issuesOf([...extra, ...problems], h.setupBlock),
+    issues: issuesOf([...extra, ...problems, ...noAdmin], h.setupBlock),
     signup: h.signup,
     client: h.client,
     budget: h.budget,

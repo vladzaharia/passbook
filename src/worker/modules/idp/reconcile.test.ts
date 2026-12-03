@@ -7,6 +7,7 @@ import { idpClient } from './client.ts';
 import { drainIdp, reconcileIdp } from './jobs.ts';
 import { reconcile } from './reconcile.ts';
 import { markDirty } from './repo-dirty.ts';
+import { insertGrant, liveGrantOf } from './repo-role-grants.ts';
 import type { RunEnv } from './run-env.ts';
 import {
   auditActions,
@@ -185,6 +186,30 @@ describe('reconcile: putting the drain to work', () => {
 });
 
 describe('reconcile: platform admins', () => {
+  it('ends the grant of a granted admin the owner took out of the group, and never re-adds it', async () => {
+    const r = await rig();
+    const p = await person(r.f, { lastRoles: ['admin', 'user', 'developer', 'console'] });
+    r.fake.addAccount(p.subject);
+    adminGroup(r);
+    await insertGrant(env.DB, {
+      id: `grant-${p.id}`,
+      userId: p.id,
+      role: 'platform_admin',
+      grantedBy: p.id,
+      now: 1,
+    });
+    await clearMarks();
+    await reconcileIdp(r.ctx);
+    expect(await liveGrantOf(env.DB, p.id, 'platform_admin')).toBeNull();
+    expect(await auditActions(p.id)).toContain('idp.platform_admin_ended');
+    await run(env.DB, 'UPDATE users SET last_roles = ? WHERE id = ?', [
+      JSON.stringify(['admin', 'user']),
+      p.id,
+    ]);
+    await reconcileIdp(r.ctx);
+    expect(await liveGrantOf(env.DB, p.id, 'platform_admin')).toBeNull();
+  });
+
   it('ends the admin sessions of someone the owner took out of the group', async () => {
     const r = await rig();
     const p = await person(r.f, { lastRoles: ['admin', 'user', 'developer', 'console'] });

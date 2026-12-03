@@ -23,6 +23,7 @@ export const IDP_ACTIONS = {
   'idp.access_added': a('Polaris ID access added', ShieldCheck, 'success'),
   'idp.access_removed': a('Polaris ID access removed', ShieldOff, 'warning'),
   'idp.access_held': a('Paused in Polaris ID', Pause, 'warning'),
+  'idp.platform_admin_ended': a('Platform admin ended', ShieldOff, 'warning'),
   'idp.sessions_revoked': a('Sessions ended', UserX, 'warning'),
   'idp.account_disabled': a('Polaris ID account disabled', KeyRound, 'warning'),
   'idp.claims_read': a('Polaris ID claims read', Tag, 'neutral'),
