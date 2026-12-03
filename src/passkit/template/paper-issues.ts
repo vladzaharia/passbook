@@ -235,6 +235,8 @@ export function paperManifestIssues(
     checkExprAt,
     fieldCarries,
     exprCarries,
+    ...(known.size > 0 ? { knownFields: known } : {}),
+    printedFields: paper.fields?.length ?? 0,
   });
   return issues;
 }

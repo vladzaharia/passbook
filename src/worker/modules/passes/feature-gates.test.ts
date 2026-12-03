@@ -79,6 +79,11 @@ describe('pass feature gates on create', () => {
 
   it('a Test org with no row for the key is refused', async () => {
     await allOn();
+    const overrides = await all<{ key: string; value: string }>(
+      kit.env.DB,
+      'SELECT key, value FROM org_entitlement_overrides WHERE org_id = ?',
+      [kit.org.id],
+    );
     await run(kit.env.DB, 'DELETE FROM org_entitlement_overrides WHERE org_id = ?', [kit.org.id]);
     const rows = await all<{ preset: string; key: string; value: string }>(
       kit.env.DB,
@@ -88,8 +93,15 @@ describe('pass feature gates on create', () => {
     try {
       expect(await refusedWhen(() => kit.pass({ mode: 'test' }))).toMatchObject({
         code: 'FEATURE_NOT_INCLUDED',
+        status: 403,
       });
     } finally {
+      for (const o of overrides)
+        await run(
+          kit.env.DB,
+          'INSERT OR REPLACE INTO org_entitlement_overrides (org_id, key, value, updated_at) VALUES (?, ?, ?, 1)',
+          [kit.org.id, o.key, o.value],
+        );
       for (const r of rows)
         await run(
           kit.env.DB,

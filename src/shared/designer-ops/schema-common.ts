@@ -1,14 +1,9 @@
 import { z } from 'zod';
 import { Id } from '@/passkit/print/schema-base.ts';
 import { BRAND_PARTS } from '@/passkit/template/brand.ts';
-import {
-  PAPER_BARCODES,
-  PAPER_INKS,
-  PAPER_KINDS,
-  PAPER_SHEETS,
-  PAPER_SIZES,
-} from '@/passkit/template/paper.ts';
 import { EXTRA_SCHEMAS, SlotEdit } from '@/passkit/template/paper-extras.ts';
+import { PAPER_BARCODES, PAPER_INKS, PAPER_KINDS } from '@/passkit/template/paper-schema.ts';
+import { PAPER_SHEETS, PAPER_SIZES } from '@/passkit/template/paper-sizes.ts';
 import { PASS_STYLES, type PassStyle } from '@/passkit/types.ts';
 
 /** A JSON object whose members the op does not constrain; the document validators run after the op. */

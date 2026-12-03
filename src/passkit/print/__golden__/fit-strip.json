@@ -1,0 +1,316 @@
+{
+  "pages": [
+    {
+      "wMm": 139.7,
+      "hMm": 50.8,
+      "face": "front",
+      "items": [
+        {
+          "type": "rect",
+          "x": 0,
+          "y": 0,
+          "w": 139.7,
+          "h": 50.8,
+          "fill": "#ffffff"
+        },
+        {
+          "type": "text",
+          "x": 50,
+          "baseline": 6.258,
+          "width": 36.912,
+          "size": 2.822,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Harbour Lights: Night Two",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "x1": 100,
+          "y1": 4,
+          "x2": 100,
+          "y2": 46.8,
+          "color": "#808080",
+          "width": 0.35,
+          "dash": [1.5, 1]
+        },
+        {
+          "type": "path",
+          "x": 98.5,
+          "y": 4,
+          "w": 3,
+          "h": 1.5,
+          "d": "M0 0A1.5 1.5 0 0 0 3 0Z",
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.25,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "path",
+          "x": 98.5,
+          "y": 45.3,
+          "w": 3,
+          "h": 1.5,
+          "d": "M0 1.5A1.5 1.5 0 0 1 3 1.5Z",
+          "fill": "#ffffff",
+          "stroke": {
+            "width": 0.25,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "text",
+          "x": 50,
+          "baseline": 14.976,
+          "width": 16.375,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Lead note one",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 50,
+          "baseline": 19.945,
+          "width": 16.442,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Lead note two",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 50,
+          "y": 22,
+          "w": 44,
+          "h": 4.069,
+          "fill": "#db3643",
+          "radius": 0.8
+        },
+        {
+          "type": "text",
+          "x": 50.8,
+          "baseline": 24.776,
+          "width": 6.342,
+          "size": 2.469,
+          "color": "#ffffff",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Band",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 50,
+          "baseline": 30.545,
+          "width": 8.89,
+          "size": 2.469,
+          "color": "#db3643",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Accent",
+              "face": "Rubik-Bold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 104,
+          "baseline": 6.822,
+          "width": 8.301,
+          "size": 3.528,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Stub",
+              "face": "Rubik-SemiBold"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "x": 104,
+          "baseline": 12.003,
+          "width": 28.569,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Kept as the design left it.",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 4.064,
+          "y": 4.826,
+          "w": 41.91,
+          "h": 41.91,
+          "fill": "#ffffff"
+        },
+        {
+          "type": "code",
+          "x": 9.144,
+          "y": 9.906,
+          "w": 31.75,
+          "h": 31.75,
+          "drawing": "qr",
+          "module": 1.27,
+          "role": "door"
+        }
+      ]
+    }
+  ],
+  "lossy": false,
+  "fit": [
+    {
+      "slot": "r-details",
+      "block": "i3",
+      "face": "front",
+      "size": "stub",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-details",
+      "block": "i2",
+      "face": "front",
+      "size": "stub",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-details",
+      "block": "i1",
+      "face": "front",
+      "size": "stub",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-details",
+      "block": "d4",
+      "face": "front",
+      "size": "stub",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-details",
+      "block": "d3",
+      "face": "front",
+      "size": "stub",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-details",
+      "block": "d2",
+      "face": "front",
+      "size": "stub",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-details",
+      "block": "d1",
+      "face": "front",
+      "size": "stub",
+      "event": "moved",
+      "to": "r-foot"
+    },
+    {
+      "slot": "r-foot",
+      "block": "d4",
+      "face": "front",
+      "size": "stub",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "f2",
+      "face": "front",
+      "size": "stub",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "i3",
+      "face": "front",
+      "size": "stub",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "i2",
+      "face": "front",
+      "size": "stub",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "i1",
+      "face": "front",
+      "size": "stub",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "d3",
+      "face": "front",
+      "size": "stub",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "d2",
+      "face": "front",
+      "size": "stub",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "d1",
+      "face": "front",
+      "size": "stub",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "f3",
+      "face": "front",
+      "size": "stub",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "f1",
+      "face": "front",
+      "size": "stub",
+      "event": "dropped"
+    }
+  ]
+}

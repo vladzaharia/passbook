@@ -62,7 +62,7 @@ export const inline = (json: string) =>
     /\[\s*(-?[\d.]+(?:,\s*-?[\d.]+)*)\s*\]/g,
     (_, n: string) => `[${n.replace(/,\s*/g, ', ')}]`,
   );
-export const golden = (name: string, r: Run) =>
+export const golden = (name: string, r: Pick<Run, 'scene'>) =>
   expect(`${inline(JSON.stringify(r.scene, round, 2))}\n`).toMatchFileSnapshot(
     `__golden__/${name}.json`,
   );

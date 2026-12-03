@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evalBlockText } from './scope.ts';
+import { evalBlockText, textProblem } from './scope.ts';
 
 describe('block scope', () => {
   it('reads display values no slot binds', () => {
@@ -13,5 +13,10 @@ describe('block scope', () => {
   });
   it('is empty when nothing supplies the value', () => {
     expect(evalBlockText('{{holder.name}}', { roles: {}, brand: 'B' })).toBe('');
+  });
+  it('refuses a computed field key, so the save-time key check sees every key', () => {
+    expect(textProblem('{{fields[x]}}')).toBe('fields takes a plain key.');
+    expect(textProblem('{{fields.x}}')).toBeNull();
+    expect(evalBlockText('{{fields[x]}}', { roles: {}, fields: { a: 'v' }, brand: 'B' })).toBe('');
   });
 });
