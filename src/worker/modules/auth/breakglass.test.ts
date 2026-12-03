@@ -107,6 +107,44 @@ describe('break-glass sign-in', () => {
     expect(ids).toHaveLength(1);
   });
 
+  it('never adopts another user that holds the break-glass address', async () => {
+    h = await enabled();
+    const db = h.env.DB;
+    const original = await first<{ user_id: string }>(
+      db,
+      "SELECT user_id FROM auth_identities WHERE provider = 'breakglass'",
+    );
+    await run(db, "DELETE FROM auth_identities WHERE provider = 'breakglass'");
+    if (original)
+      await run(db, "UPDATE users SET primary_email = 'bg-aside@example.org' WHERE id = ?", [
+        original.user_id,
+      ]);
+    await run(
+      db,
+      "INSERT INTO users (id, name, primary_email, created_at) VALUES ('squatter', 'Squatter', 'breakglass@wallet.invalid', 0)",
+    );
+    try {
+      const jar: Jar = new Map();
+      expect((await submit(TOKEN, jar)).status).toBe(403);
+      expect((await session(jar)).authenticated).toBe(false);
+      expect(
+        await all(db, "SELECT 1 FROM auth_identities WHERE user_id = 'squatter'"),
+      ).toHaveLength(0);
+    } finally {
+      await run(db, "DELETE FROM users WHERE id = 'squatter'");
+      if (original) {
+        await run(db, "UPDATE users SET primary_email = 'breakglass@wallet.invalid' WHERE id = ?", [
+          original.user_id,
+        ]);
+        await run(
+          db,
+          "INSERT INTO auth_identities (provider, subject, user_id, created_at) VALUES ('breakglass', 'breakglass', ?, 0)",
+          [original.user_id],
+        );
+      }
+    }
+  });
+
   it('is refused once an admin disables the break-glass user', async () => {
     h = await enabled();
     await submit(TOKEN, new Map());
