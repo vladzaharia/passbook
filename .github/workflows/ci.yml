@@ -11,8 +11,9 @@ permissions:
   contents: read
 
 concurrency:
-  # Adding any other label starts a run that skips every job; its own group keeps it from cancelling a real run.
-  group: ci-${{ github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'ci' && '-other-label' || '' }}
+  # A run that will skip every job (a PR without the `ci` label, or another label being added) gets its own group,
+  # so it cannot cancel a real run: a push and the label arriving together start one of each.
+  group: ci-${{ github.ref }}${{ github.event_name == 'pull_request' && (!contains(github.event.pull_request.labels.*.name, 'ci') || (github.event.action == 'labeled' && github.event.label.name != 'ci')) && '-skipped' || '' }}
   # Every main commit gets a full verdict (deploys pick a green one); PR pushes still cancel stale runs.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
@@ -215,8 +216,15 @@ jobs:
     if: ${{ github.event_name != 'pull_request' || (!github.event.pull_request.draft && contains(github.event.pull_request.labels.*.name, 'ci') && (github.event.action != 'labeled' || github.event.label.name == 'ci')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Pushes (main, release) probe every migration; PRs probe only what differs from the base (test/setup/migration-prefix-from.ts).
+      CI_FULL: ${{ github.event_name == 'push' && '1' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The base tree only: the prefix probe diffs migrations/ against it, which needs no history.
+      - run: git fetch --no-tags --depth=1 origin "+refs/heads/$BASE:refs/remotes/origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref || 'main' }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version

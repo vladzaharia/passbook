@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
+import { specStats } from './act-spec-reads.ts';
 import {
   act,
   CHECK_IN,
@@ -11,8 +12,9 @@ import {
   rows,
   tpl,
 } from './act-test-fixtures.ts';
+import { afterBatch } from './batch-interceptor-test-support.ts';
 import { credentialTombstoneRefsForInput } from './credential-input.ts';
-import { RACE_PASS_FENCE } from './race-tags.ts';
+import { RACE_SCAN_CLAIM } from './race-tags.ts';
 import { codeOf, key } from './test-kit.ts';
 
 export function registerAuthorityRetirement() {
@@ -208,62 +210,34 @@ export function registerAuthorityRetirement() {
     await expectOriginalLedger(pass.id, original.scanId);
   });
 
+  // a2/review.md Re-check 2: the claim batch holds the fence, so a write after it lands where main's
+  // commit window is, and main answers SCAN_PASS_CHANGED there (gate-pass-generation.test.ts).
   it.each(['voided', 'generation'] as const)(
-    'answers a %s change between evaluation and the batched preflight 409, and the retry decides',
+    'answers a %s change between the batched evaluation and the commit 409, and the retry decides',
     async (change) => {
       const s = await kit.scanner({ templateIds: [tpl] });
       const pass = await kit.scanPass(tpl);
       const original = kit.env.DB;
-      const matching = new WeakSet<D1PreparedStatement>();
       const idempotencyKey = key();
-      let raced = false;
-      const db = new Proxy(original, {
-        get(target, prop) {
-          if (prop === 'prepare')
-            return (sql: string) => {
-              const prepared = target.prepare(sql);
-              if (!sql.includes(RACE_PASS_FENCE)) return prepared;
-              return new Proxy(prepared, {
-                get(statement, member) {
-                  if (member === 'bind')
-                    return (...params: unknown[]) => {
-                      const bound = statement.bind(...params);
-                      matching.add(bound);
-                      return bound;
-                    };
-                  const value = Reflect.get(statement, member, statement);
-                  return typeof value === 'function' ? value.bind(statement) : value;
-                },
-              });
-            };
-          if (prop === 'batch')
-            return async (statements: D1PreparedStatement[]) => {
-              if (!raced && statements.some((statement) => matching.has(statement))) {
-                raced = true;
-                await run(
-                  target,
-                  change === 'voided'
-                    ? "UPDATE passes SET status='voided' WHERE id=?"
-                    : 'UPDATE passes SET lifecycle_generation=lifecycle_generation+1 WHERE id=?',
-                  [pass.id],
-                );
-              }
-              return target.batch(statements);
-            };
-          const value = Reflect.get(target, prop, target);
-          return typeof value === 'function' ? value.bind(target) : value;
+      const before = { ...specStats };
+      const { result: response, fired } = await afterBatch(
+        kit.env,
+        RACE_SCAN_CLAIM,
+        async (target) => {
+          await run(
+            target,
+            change === 'voided'
+              ? "UPDATE passes SET status='voided' WHERE id=?"
+              : 'UPDATE passes SET lifecycle_generation=lifecycle_generation+1 WHERE id=?',
+            [pass.id],
+          );
         },
-      });
-      Object.assign(kit.env, { DB: db });
-      try {
-        const response = await act(s.headers, codeOf(pass), { idempotencyKey });
-        expect(raced).toBe(true);
-        // A race, not a miss: the client retries the same key.
-        expect(response.status).toBe(409);
-        expect(await response.json()).toMatchObject({ code: 'SCAN_IN_PROGRESS' });
-      } finally {
-        Object.assign(kit.env, { DB: original });
-      }
+        () => act(s.headers, codeOf(pass), { idempotencyKey }),
+      );
+      expect(fired).toBe(true);
+      expect([specStats.hit - before.hit, specStats.miss - before.miss]).toEqual([1, 0]);
+      expect(response.status).toBe(409);
+      expect(await response.json()).toMatchObject({ code: 'SCAN_PASS_CHANGED' });
       expect(await rows('SELECT pass_id FROM scan_gates WHERE pass_id=?', [pass.id])).toHaveLength(
         0,
       );

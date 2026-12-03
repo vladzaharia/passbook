@@ -132,6 +132,8 @@ export function checkRegions(
     checkAliases(d, add);
     for (const p of face.placed) if (p.slot.type === 'region') checkSlot(face, p.slot, add);
     checkBaseline(face, d, add);
+    if (face.ref.frame.baselineFrom)
+      add('PRINT_REGION_BASELINE', undefined, 'baselineFrom is not resolved: run npm run gen');
     checkRegionBoxes(face, doors.get(face), issues);
     checkFixedText(face, issues);
   }

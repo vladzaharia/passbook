@@ -8,9 +8,10 @@ import {
   makeSession,
   makeUser,
 } from '../../test/helpers/index.ts';
+import { editAuditLog } from '../../test/helpers/triggers.ts';
 import { createApp } from './app.ts';
 import { ManualClock } from './platform/clock.ts';
-import { all, run } from './platform/db.ts';
+import { all } from './platform/db.ts';
 import { createAuthStores } from './stores.ts';
 
 describe('createAuthStores', () => {
@@ -36,7 +37,7 @@ describe('createAuthStores', () => {
     const user = await makeUser(f);
     const session = await makeSession(f, { userId: user.id });
     const key = await makeApiKey(f, { scopes: ['passes:read'] });
-    await run(env.DB, "DELETE FROM audit_log WHERE action = 'auth.denied'");
+    await editAuditLog(env.DB, "DELETE FROM audit_log WHERE action = 'auth.denied'");
     const pending: Promise<unknown>[] = [];
     const ctx = {
       waitUntil: (p: Promise<unknown>) => pending.push(p),

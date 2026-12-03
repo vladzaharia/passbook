@@ -110,6 +110,8 @@ export interface SkippedBlock {
   /** The block's id when it has one, else its position. */
   id: string;
   path: string;
+  /** The raw block carried `keep: true`; read before parsing, since it did not parse. */
+  keep: boolean;
 }
 
 const isRec = (v: unknown): v is Record<string, unknown> =>
@@ -133,7 +135,12 @@ function parseBlocks(raw: unknown): { value?: BlocksExtra; skipped: SkippedBlock
       if (BlockSchema.safeParse(b).success) blocks.push(b);
       else {
         const id = isRec(b) && typeof b.id === 'string' ? b.id : String(i);
-        skipped.push({ region, id, path: `paper.blocks.regions.${region}.blocks.${i}` });
+        skipped.push({
+          region,
+          id,
+          path: `paper.blocks.regions.${region}.blocks.${i}`,
+          keep: isRec(b) && b.keep === true,
+        });
       }
     });
     regions[region] = { ...list, blocks };

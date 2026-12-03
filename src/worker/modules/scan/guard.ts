@@ -256,6 +256,7 @@ async function establish(
       c.set('auth', sessionAuth);
       actor.platformSessionId = session.sessionId;
       actor.authTime = session.authTime ?? null;
+      actor.amr = session.amr;
       actor.role = role;
       actor.tenantAuthority = await captureScanTenantAuthority(ctx, session, authority);
       await admit(

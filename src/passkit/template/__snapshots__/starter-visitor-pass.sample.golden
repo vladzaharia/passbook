@@ -1,6 +1,6 @@
 {
   "authenticationToken": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "backgroundColor": "rgb(250,204,21)",
+  "backgroundColor": "rgb(42,28,6)",
   "barcodes": [
     {
       "altText": "VIS-0001",
@@ -11,7 +11,7 @@
   ],
   "description": "Visitor pass",
   "expirationDate": "2030-11-18T17:00:00-08:00",
-  "foregroundColor": "rgb(40,26,8)",
+  "foregroundColor": "rgb(255,246,214)",
   "formatVersion": 1,
   "generic": {
     "auxiliaryFields": [
@@ -82,10 +82,77 @@
       }
     ]
   },
-  "labelColor": "rgb(110,72,0)",
+  "labelColor": "rgb(250,204,21)",
   "logoText": "Organization",
   "organizationName": "PassBook",
   "passTypeIdentifier": "pass.im.plrs.wallet",
+  "posterGeneric": {
+    "additionalInfoFields": [
+      {
+        "key": "host-poster",
+        "label": "Host",
+        "value": "Priya Shah"
+      },
+      {
+        "key": "where-poster",
+        "label": "Go to",
+        "value": "Floor 3, Oslo"
+      },
+      {
+        "key": "company-poster",
+        "label": "Company",
+        "value": "Acme Ltd"
+      }
+    ],
+    "backFields": [
+      {
+        "key": "message-poster",
+        "label": "Message",
+        "value": ""
+      },
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "Good for one day. Wear it where staff can see it."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ],
+    "footerFields": [
+      {
+        "dateStyle": "PKDateStyleNone",
+        "ignoresTimeZone": true,
+        "key": "until-poster",
+        "label": "Until",
+        "timeStyle": "PKDateStyleShort",
+        "value": "2030-11-18T17:00:00-08:00"
+      }
+    ],
+    "headerFields": [
+      {
+        "dateStyle": "PKDateStyleNone",
+        "ignoresTimeZone": true,
+        "key": "arrives-poster",
+        "label": "Arrives",
+        "timeStyle": "PKDateStyleShort",
+        "value": "2030-11-18T09:30:00-08:00"
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "holder-poster",
+        "value": "Leo Brandt"
+      }
+    ]
+  },
   "relevantDate": "2030-11-18T17:30:00Z",
   "relevantDates": [
     {

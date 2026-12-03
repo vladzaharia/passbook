@@ -909,6 +909,7 @@ describe('connectors', () => {
       'tickettailor',
       'webhook-push',
       'woocommerce',
+      'zapier',
     ]);
     const http = res.json.items.find((c: { type: string }) => c.type === 'http-json');
     expect(http.configSchema.properties.baseUrl).toBeDefined();
@@ -952,6 +953,7 @@ describe('connector registry authorization', () => {
         'tickettailor',
         'webhook-push',
         'woocommerce',
+        'zapier',
       ]);
       const detail = await call(
         'GET',

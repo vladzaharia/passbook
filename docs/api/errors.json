@@ -903,12 +903,30 @@
       ]
     },
     {
+      "code": "BADGE_LINKED_ADMIN_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "BADGE_LINK_LOST",
       "statuses": [
         409
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "BADGE_LINK_USED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "passes"
       ]
     },
     {
@@ -1811,6 +1829,15 @@
       "code": "CONNECTION_KEY_CHANGED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
+      "code": "CONNECTION_KEY_NOT_FOUND",
+      "statuses": [
+        404
       ],
       "modules": [
         "api-keys"
@@ -3707,6 +3734,15 @@
     },
     {
       "code": "IDP_SETUP_GROUP_MISSING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "IDP_SETUP_GROUP_RENAME",
       "statuses": [
         409
       ],
@@ -6354,6 +6390,15 @@
       ]
     },
     {
+      "code": "RECIPIENT_SUPPRESSED",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "sandbox"
+      ]
+    },
+    {
       "code": "REDIRECT_BLOCKED",
       "statuses": [
         502
@@ -8043,6 +8088,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "STEP_UP_WRONG_ACCOUNT",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "auth"
       ]
     },
     {

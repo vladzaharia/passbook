@@ -135,7 +135,7 @@ Only for a stolen or exported copy of the database. A copy alone holds hashed se
 
 ## 6. Notify
 
-The owner decides who is told and when; contract and privacy-law deadlines may start at discovery. Mail the org's admins from your own mailbox: the member list is in the console, Orgs, the org, Members. Say what happened, what data, the window, what was done, and what the org should do.
+The owner decides who is told and when; contract and privacy-law deadlines may start at discovery. The notice goes to the org's admins, from PassBook, and is audited as `org.security_notice` (counts only). It needs a platform admin session less than 10 minutes old, never a key, and is limited to a few a minute. Say what happened, what data, the window, what was done, and what the org should do.
 
 ```text
 Subject: Security notice for <org>
@@ -144,6 +144,17 @@ On <date> we found <what>. Between <from> and <to>, <data classes> of your
 organization could be read by <actor class>. We <contained, how> at <time>.
 Passes <still update / paused for N hours>. You should <rotate API keys,
 check member list, reissue passes>. We will update you by <time>.
+```
+
+Write the subject and body to variables, then send. The answer counts the admins reached (`sent`) and those not (`failed`); a `failed` above zero means mail those people by hand.
+
+```sh name=set-notice confirm=no
+export NOTICE_SUBJECT="${NOTICE_SUBJECT:-}"
+export NOTICE_BODY="${NOTICE_BODY:-}"
+```
+
+```sh name=send-notice confirm="Email the admins of org ORG_ID the security notice in NOTICE_SUBJECT and NOTICE_BODY?"
+: "${ORG_ID:?run set-params first}" && : "${NOTICE_SUBJECT:?run set-notice first}" && : "${NOTICE_BODY:?run set-notice first}" && api -X POST -H "content-type: application/json" --data "$(jq -n --arg subject "$NOTICE_SUBJECT" --arg body "$NOTICE_BODY" '{subject: $subject, body: $body}')" "$BASE_URL/api/v1/platform/orgs/$ORG_ID/security-notice" | jq .
 ```
 
 ## 7. Legal hold
@@ -169,7 +180,6 @@ Place a legal hold on the org so a close or purge cannot delete evidence. Only a
 
 ## Gaps
 
-- No route notifies a tenant; the notice is mailed by hand.
 - The audit API has no filter by IP prefix or request id; filter by actor, action and target, and match `requestId` in the output.
 - No command exports Worker logs; they are read and saved from the Cloudflare dashboard.
 - No restore procedure exists for deleted R2 objects (`wallet-passes`).

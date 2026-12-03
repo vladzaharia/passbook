@@ -99,7 +99,7 @@ describe('create and read', () => {
       releaseId: release.id,
     });
     expect(body.publicUrl).toMatch(/\/p\/.+/);
-    expect(body.downloadUrl.endsWith('/pass.pkpass')).toBe(true);
+    expect(body.downloadUrl?.endsWith('/pass.pkpass')).toBe(true);
     expect(body.versions).toHaveLength(1);
     expect(body.passJson).toMatchObject({ organizationName: 'Test Gym' });
     expect(JSON.stringify(body)).not.toContain('authenticationToken');

@@ -2,6 +2,7 @@ import type { Hono } from 'hono';
 import { appLinkRoutes } from './modules/app-links/routes.ts';
 import { appleRoutes } from './modules/apple/routes.ts';
 import { bundlePublicRoutes } from './modules/bundles/public-routes.ts';
+import { unsubscribeRoutes } from './modules/delivery/routes-unsubscribe.ts';
 import { developerPortalRoutes } from './modules/developer/portal.ts';
 import { joinPublicRoutes } from './modules/join/routes-public.ts';
 import { marketingRoutes } from './modules/marketing/routes.ts';
@@ -41,6 +42,7 @@ export const publicMounts: readonly (readonly Mount[])[] = [
     ['/preview', previewRoutes],
     ['/b', bundlePublicRoutes],
     ['/j', joinPublicRoutes],
+    ['/u', unsubscribeRoutes],
     ['/a', printClaimPageRoutes],
     ['/api/v1/public/print-claims', printClaimRoutes],
   ],

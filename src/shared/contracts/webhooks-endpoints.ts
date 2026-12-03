@@ -41,6 +41,8 @@ export const WebhookEndpointSchema = z.object({
   previousSecretExpiresAt: TimestampSchema.nullable(),
   /** The Zapier connection that owns this endpoint, which only that connection's Zaps change; null for your own. */
   ownerConnectionId: IdSchema.nullable(),
+  /** Why a disabled endpoint stopped: its key was revoked, the plan dropped it, or it kept failing. */
+  disabledReason: z.enum(['revoked', 'plan', 'failures']).nullable(),
   createdAt: TimestampSchema,
 });
 export type WebhookEndpointDto = z.infer<typeof WebhookEndpointSchema>;

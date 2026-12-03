@@ -57,7 +57,7 @@ const onPreset = (preset: string) =>
 const types = async () =>
   (
     (await (await get(`/api/v1/connectors?orgId=${kit.org.id}`)).json()) as {
-      items: { type: string; recipes: { id: string }[] }[];
+      items: { type: string; entitled: boolean; recipes: { id: string }[] }[];
     }
   ).items;
 
@@ -109,7 +109,7 @@ describe('connector plans', () => {
   it('shows a trial org no REST API and refuses to create one', async () => {
     await onPreset('trial');
     const items = await types();
-    expect(items.map((c) => c.type).sort()).toEqual(['csv-url', 'demo', 'file-upload']);
+    expect(items.map((c) => c.type).sort()).toEqual(['csv-url', 'demo', 'file-upload', 'zapier']);
     const before = await credentials();
     const refused = await refusedBy(await createRest());
     expect(refused?.status).toBe(403);
@@ -127,7 +127,8 @@ describe('connector plans', () => {
     try {
       await override(['webhook-push/stripe-payments']);
       const items = await types();
-      expect(items.map((c) => c.type)).toEqual(['webhook-push']);
+      expect(items.map((c) => c.type)).toEqual(['webhook-push', 'zapier']);
+      expect(items.find((c) => c.type === 'zapier')?.entitled).toBe(false);
       expect(items[0]?.recipes.map((r) => r.id)).toEqual(['stripe-payments']);
     } finally {
       await run(kit.env.DB, "DELETE FROM org_entitlement_overrides WHERE key = 'connectors'");
@@ -287,6 +288,7 @@ describe('connector plans', () => {
       'tickettailor',
       'webhook-push',
       'woocommerce',
+      'zapier',
     ]);
     expect(all.items.every((c) => c.entitled)).toBe(true);
     expect((await get('/api/v1/connectors/http-json')).status).toBe(200);
@@ -298,6 +300,6 @@ describe('connector plans', () => {
     const res = await app.request('/api/v1/connectors', { headers: key.headers }, kit.env);
     expect(res.status).toBe(200);
     const { items } = (await res.json()) as { items: { type: string }[] };
-    expect(items.map((c) => c.type).sort()).toEqual(['csv-url', 'demo', 'file-upload']);
+    expect(items.map((c) => c.type).sort()).toEqual(['csv-url', 'demo', 'file-upload', 'zapier']);
   });
 });

@@ -3,6 +3,8 @@ import {
   CalibrationParamsSchema,
   CalibrationQuerySchema,
   PrintDesignDetailSchema,
+  PrintDesignFitResponseSchema,
+  PrintDesignFitSchema,
   PrintDesignGetQuerySchema,
   PrintDesignIdParamsSchema,
   PrintDesignListQuerySchema,
@@ -16,9 +18,11 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
+import { orgSiteOf } from '../prints/pdf-spec-brand.ts';
 import { getPlatformSettings } from '../settings/service.ts';
 import { calibrationPdf } from './calibration.ts';
 import { getDesign, listDesigns } from './catalogue.ts';
+import { fitPreview } from './fit.ts';
 import { previewPdf } from './preview.ts';
 import { resolveListQuery } from './template-context.ts';
 
@@ -153,6 +157,29 @@ register(
   printDesignsRoutes,
   'print-designs',
   {
+    method: 'post',
+    auth: { scope: PREVIEW, feature: { key: 'print', testWaived: true } },
+    path: '/{orgId}/print-designs/fit',
+    params: CalibrationParamsSchema,
+    body: PrintDesignFitSchema,
+    response: PrintDesignFitResponseSchema,
+    summary: 'What fitting and the save checks say about blocks on a design, without saving',
+  },
+  async (c) => {
+    const ctx = serviceContext(c);
+    const { orgId } = c.req.valid('param');
+    await authorize(ctx, authOf(c), orgId, ['templates:author', 'passes:operate']);
+    await enforceRateLimit(ctx.env, 'RL_TEMPLATE_UPLOAD', `print-preview:org:${orgId}`);
+    // Layout facts on sample content: no PDF and no pass data, so it skips print.enabled.
+    const site = (await orgSiteOf(ctx, orgId)) ?? null;
+    return c.json(fitPreview(c.req.valid('json'), site), 200);
+  },
+);
+
+register(
+  printDesignsRoutes,
+  'print-designs',
+  {
     method: 'get',
     auth: { scope: READ },
     path: '/{orgId}/print-designs/{id}',
@@ -164,6 +191,7 @@ register(
   async (c) => {
     const { orgId, id } = c.req.valid('param');
     await authorize(serviceContext(c), authOf(c), orgId, ['templates:read']);
-    return c.json(getDesign(id, c.req.valid('query').size), 200);
+    const { size, faces } = c.req.valid('query');
+    return c.json(getDesign(id, size, undefined, undefined, faces), 200);
   },
 );

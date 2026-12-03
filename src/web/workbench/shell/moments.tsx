@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { KeyRound } from 'lucide-react';
 import { useEffect, useState, useSyncExternalStore } from 'react';
-import { POLARIS_ID_COPY } from '@/shared/copy/auth-page.ts';
+import { AUTH_PAGE_COPY } from '@/shared/copy/auth-page.ts';
 import { QS_COPY } from '@/shared/copy/developers-quickstart.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { WB_SANDBOX_COPY } from '@/shared/copy/workbench-sandbox.ts';
@@ -33,7 +33,7 @@ export function SignInCard({ next }: { next: string }) {
         iconStart={<KeyRound aria-hidden />}
         className="w-full max-lg:min-h-11 pointer-coarse:min-h-11"
       >
-        <a href={`/auth/oidc/start?next=${encodeURIComponent(next)}`}>{POLARIS_ID_COPY.signIn}</a>
+        <a href={`/login?next=${encodeURIComponent(next)}`}>{AUTH_PAGE_COPY.signIn}</a>
       </Button>
     </div>
   );

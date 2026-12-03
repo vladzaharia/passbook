@@ -44,8 +44,8 @@ describe('InclusionsByArea', () => {
     render(<InclusionsByArea mode="admin" items={items({ 'api.keys': 3 })} />);
     const api = area('API');
     expect(api.textContent).toMatch(/1 changed · 3 API keys/);
-    expect(api.textContent).toMatch(/\d of 5/);
-    expect(api.querySelectorAll('[aria-hidden] > span')).toHaveLength(5);
+    expect(api.textContent).toMatch(/\d of 6/);
+    expect(api.querySelectorAll('[aria-hidden] > span')).toHaveLength(6);
     expect(area('Data').textContent).not.toMatch(/0 changed/);
   });
 
@@ -116,5 +116,56 @@ describe('InclusionsByArea', () => {
     const live = document.querySelector('[data-row-id="passes.live"]') as HTMLElement;
     expect(live.textContent).toContain('7,500 included');
     expect(live.textContent).not.toContain('No limit');
+  });
+
+  it('one row per option, like a flag; limited connectors name their recipes', () => {
+    render(
+      <InclusionsByArea
+        mode="customer"
+        items={items({ nfc: 'secure', connectors: ['demo', 'csv-url/sheet'], api: 'read' })}
+      />,
+    );
+    const row = (id: string) => document.querySelector(`[data-row-id="${id}"]`) as HTMLElement;
+    expect(row('nfc#basic').textContent).toContain('On');
+    expect(row('nfc#secure').textContent).toContain('Secure NFC tags');
+    expect(row('api#read').textContent).toContain('API read');
+    expect(row('api#full')).toBeNull();
+    expect(row('scanning.rules#basic').textContent).toContain('Check-in');
+    expect(row('connectors#csv-url').textContent).toContain('sheet');
+    expect(row('connectors#*')).toBeNull();
+    expect(document.querySelector('[data-row-id="nfc"]')).toBeNull();
+  });
+
+  it('All connectors on: that one row, no per-type rows', () => {
+    render(<InclusionsByArea mode="customer" items={items({ connectors: ['*'] })} />);
+    expect(document.querySelector('[data-row-id="connectors#*"]')).not.toBeNull();
+    expect(document.querySelector('[data-row-id="connectors#demo"]')).toBeNull();
+  });
+
+  it('shows the source pill only on the option lines that differ from the plan', async () => {
+    const plan = presetValues('standard');
+    const rules = items().map((i) =>
+      i.key === 'scanning.rules'
+        ? {
+            ...i,
+            value: 'inout' as const,
+            planValue: 'basic' as const,
+            source: 'override' as const,
+          }
+        : { ...i, planValue: plan[i.key] },
+    );
+    render(<InclusionsByArea mode="admin" items={rules} />);
+    await userEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+    const pill = (id: string) =>
+      within(document.querySelector(`[data-row-id="${id}"]`) as HTMLElement).queryByText(
+        'Override',
+      );
+    expect(pill('scanning.rules#inout')).not.toBeNull();
+    expect(pill('scanning.rules#basic')).toBeNull();
+  });
+
+  it('counts option lines in an area header', () => {
+    render(<InclusionsByArea mode="admin" items={items({ api: 'read' })} />);
+    expect(area('API').textContent).toMatch(/\d of 6/);
   });
 });

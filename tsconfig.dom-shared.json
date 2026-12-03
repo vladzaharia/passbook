@@ -32,6 +32,8 @@
     "src/web/ui/button-variants.ts",
     "src/web/ui/spinner.tsx",
     "src/shared/contracts/common.ts",
+    "src/shared/contracts/session.ts",
+    "src/shared/sign-in.ts",
     "src/shared/copy/states.ts"
   ]
 }

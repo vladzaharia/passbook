@@ -1,6 +1,6 @@
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
-import { type Api, freshAdminApi, uid } from './helpers/api.ts';
-import { stateFile } from './helpers/auth.ts';
+import { type Api, freshAdminApi, recentAdminState, uid } from './helpers/api.ts';
+import { continueWithEmail } from './helpers/holder.ts';
 import { snapshotMail } from './helpers/mail.ts';
 import {
   apiSignedInAs,
@@ -38,7 +38,7 @@ async function freshAdmin(browser: Browser) {
 }
 async function adminPage(browser: Browser): Promise<{ page: Page; context: BrowserContext }> {
   await freshAdmin(browser);
-  const context = await browser.newContext({ storageState: stateFile('admin') });
+  const context = await browser.newContext({ storageState: await recentAdminState() });
   return { page: await context.newPage(), context };
 }
 
@@ -142,6 +142,19 @@ test.describe('a member joins, is paused, restored and offboarded', () => {
       async () => (await polarisGroups(sub)).includes('passbook_console'),
       'console',
     );
+  });
+
+  test('a Polaris-linked address typed at /login goes to Polaris ID', async ({ browser }) => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await stubTurnstile(page);
+    await signInLinkAs(page, sub);
+    await page.goto('/login');
+    await expect(page.getByRole('link', { name: 'Sign in with Polaris ID' })).toHaveCount(0);
+    await continueWithEmail(page, address);
+    await page.waitForURL((u) => u.pathname !== '/login');
+    await expect(page.getByRole('heading', { name: 'Check your email' })).toHaveCount(0);
+    await context.close();
   });
 
   test('the owner takes the role: the badge shows and Restore puts it back', async ({

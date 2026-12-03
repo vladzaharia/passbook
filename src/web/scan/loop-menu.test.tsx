@@ -81,7 +81,7 @@ describe('Manage and Polaris ID sign-out in the loop menu', () => {
   it('a Manager PIN without a Polaris ID session signs in on the way to Manage', async () => {
     await open(manager() as never);
     await userEvent.click(screen.getByText('Manage'));
-    expect(assign).toHaveBeenCalledWith('/auth/oidc/start?next=/admin/scanning');
+    expect(assign).toHaveBeenCalledWith('/login?next=/admin/scanning');
     expect(screen.queryByText('Sign out of Polaris ID')).toBeNull();
   });
 

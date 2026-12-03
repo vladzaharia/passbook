@@ -80,17 +80,20 @@ export function useChallenge() {
   return { resetKey, onToken, onError, takeNow, wait };
 }
 
+export type TokenRun<T> =
+  | { ok: true; value: T }
+  | { ok: false; challenge: true }
+  | { ok: false; error: unknown };
+
 /**
- * POST /auth/magic/request behind the challenge. `phase` is 'checking' while an early submit
- * waits for Turnstile and 'sending' while the request runs.
+ * Runs a request behind one challenge token. `phase` is 'checking' while an early submit waits
+ * for Turnstile and 'sending' while the request runs.
  */
-export function useMagicRequest(next: string | null) {
-  const challenge = useChallenge();
+export function useTokenRun(challenge: ReturnType<typeof useChallenge>) {
   const [phase, setPhase] = useState<'idle' | 'checking' | 'sending'>('idle');
   const { takeNow, wait } = challenge;
-
-  const send = useCallback(
-    async (email: string): Promise<SendResult> => {
+  const run = useCallback(
+    async <T>(request: (token: string) => Promise<T>): Promise<TokenRun<T>> => {
       let token = takeNow();
       if (!token) {
         setPhase('checking');
@@ -102,32 +105,43 @@ export function useMagicRequest(next: string | null) {
       }
       setPhase('sending');
       try {
-        const body: z.input<typeof MagicLinkRequestSchema> = {
-          email,
-          turnstileToken: token,
-          ...(next ? { next } : {}),
-          // The email leads with the code too: a link would open the browser, not the app.
-          ...(isStandalone() ? { prefer: 'code' } : {}),
-        };
-        await api.post('/auth/magic/request', OkSchema, body);
-        return { ok: true };
+        return { ok: true, value: await request(token) };
       } catch (error) {
         return { ok: false, error };
       } finally {
         setPhase('idle');
       }
     },
-    [next, takeNow, wait],
+    [takeNow, wait],
   );
+  return { phase, run };
+}
 
-  const widget = useMemo(
-    () => ({
-      resetKey: challenge.resetKey,
-      onToken: challenge.onToken,
-      onError: challenge.onError,
-    }),
-    [challenge.resetKey, challenge.onToken, challenge.onError],
+/** POST /auth/magic/request with a token; the email leads with the code in an installed app. */
+export function postMagicRequest(email: string, token: string, next: string | null) {
+  const body: z.input<typeof MagicLinkRequestSchema> = {
+    email,
+    turnstileToken: token,
+    ...(next ? { next } : {}),
+    // The email leads with the code too: a link would open the browser, not the app.
+    ...(isStandalone() ? { prefer: 'code' } : {}),
+  };
+  return api.post('/auth/magic/request', OkSchema, body);
+}
+
+/** POST /auth/magic/request behind the challenge. */
+export function useMagicRequest(next: string | null) {
+  const challenge = useChallenge();
+  const { phase, run } = useTokenRun(challenge);
+  const send = useCallback(
+    async (email: string): Promise<SendResult> => {
+      const result = await run((token) => postMagicRequest(email, token, next));
+      return result.ok ? { ok: true } : result;
+    },
+    [run, next],
   );
+  const { resetKey, onToken, onError } = challenge;
+  const widget = useMemo(() => ({ resetKey, onToken, onError }), [resetKey, onToken, onError]);
   return { send, phase, widget };
 }
 
