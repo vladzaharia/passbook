@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import migration from '../../../../migrations/0473_auth_step_up.sql?raw';
+import migration from '../../../../migrations/0474_auth_step_up.sql?raw';
 import { fixtures, makeUser } from '../../../../test/helpers/index.ts';
 import { all, first } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
@@ -11,7 +11,7 @@ import { createSession } from './sessions.ts';
 import { oidcSignIn } from './test-oidc.ts';
 import { absorb, harness, ISSUER, type Jar, type TestHarness } from './test-support.ts';
 
-const MIGRATION_FILE = '0473_auth_step_up.sql';
+const MIGRATION_FILE = '0474_auth_step_up.sql';
 const SID = '__Host-wallet_sid';
 const STEP_UP = '/auth/oidc/start?prompt=login&max_age=0&next=%2Fadmin%2Fapi-keys';
 
