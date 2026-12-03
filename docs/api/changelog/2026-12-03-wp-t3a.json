@@ -36,6 +36,15 @@
       "change": "200|1.sessions[].devices[].surface: enum value \"auto\" removed",
       "note": "A device changes type only from the admin panel; a new device takes Handheld or Console, never auto.",
       "notice": "surface-auto-removed"
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup body.doors[].devices[].layout: enum value \"auto\" removed",
+      "class": "breaking",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "body.doors[].devices[].layout: enum value \"auto\" removed",
+      "note": "A setup device takes Handheld, Console or Customer screen; auto is gone.",
+      "notice": "surface-auto-removed"
     }
   ],
   "breaking": [
@@ -60,7 +69,9 @@
       "affects": "Integrations that send surface auto when adding or updating a scanning device.",
       "before": "surface accepted auto.",
       "after": "surface is phone or operator. Stored auto rows become operator or phone.",
-      "action": ["Send phone or operator."]
+      "action": [
+        "Send phone or operator."
+      ]
     }
   ]
 }

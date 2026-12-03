@@ -18882,7 +18882,7 @@ export type ScanningSessionsSetupParams = {
     };
     devices?: Array<{
       name?: string;
-      layout?: "auto" | "phone" | "operator" | "customer";
+      layout?: "phone" | "operator" | "customer";
       direction?: "in" | "out" | "both";
       reader?: "camera" | "barcode";
     }>;
