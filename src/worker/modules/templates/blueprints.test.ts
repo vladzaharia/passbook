@@ -4,6 +4,7 @@ import { makePass } from '../../../../test/helpers/index.ts';
 import type { TemplateManifest } from '../../../passkit/types.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { type BlueprintKit, blueprintKit } from './blueprint-test-fixtures.ts';
+import { behaviors } from './build-check.ts';
 import { validateManifest } from './package/manifest.ts';
 import { extractArchive } from './package/unzip.ts';
 import { generatedSource } from './sync.ts';
@@ -367,6 +368,24 @@ describe('blueprints stay platform-wide', () => {
     ) as Record<string, unknown>;
     expect(manifest.name).toEqual(expect.any(String));
     expect('blueprint' in manifest).toBe(false);
+  });
+
+  it('exports a family blueprint without family or variant, so the package uploads', async () => {
+    const res = await kit.call('/baked:starter-staff-badge/package');
+    expect(res.status).toBe(200);
+    const files = extractArchive(new Uint8Array(await res.arrayBuffer())).files;
+    const manifest = JSON.parse(
+      new TextDecoder().decode(files.get('wallet.template.json')),
+    ) as Record<string, unknown>;
+    const display = manifest.display as Record<string, unknown>;
+    expect(display).not.toHaveProperty('family');
+    expect(display).not.toHaveProperty('variant');
+    const passJson = JSON.parse(new TextDecoder().decode(files.get('pass.json')));
+    const errors = validateManifest(manifest as unknown as TemplateManifest, passJson, {
+      uploaded: true,
+      behaviors,
+    }).filter((i) => i.severity === 'error');
+    expect(errors).toEqual([]);
   });
 });
 
