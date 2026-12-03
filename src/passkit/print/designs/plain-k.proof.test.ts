@@ -13,6 +13,7 @@ import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { PT } from '../layout-types.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { PrintDesign } from '../schema.ts';
+import { expectDoorDots, expectNoTruncation } from './proof-checks.ts';
 
 const seen = new Set<FaceFit>();
 vi.mock('../blocks/fit-face.ts', async (original) => {
@@ -236,6 +237,22 @@ describe('plain-k', () => {
       const scene = layoutScene(input());
       const text = flat(scene.pages.flatMap((p) => p.items)).filter((i) => i.type === 'text');
       expect(text.filter((i) => /Zzq Corp/i.test(drawn(i)))).toHaveLength(1);
+    });
+
+    it('truncates nothing and keeps the QR dots', () => {
+      const scene = layoutScene(input());
+      expectNoTruncation(scene, size);
+      expectDoorDots(PK, size, scene, size);
+    });
+
+    it('draws the logo chip outline in colour and mono', () => {
+      for (const ink of ['colour', 'mono'] as const) {
+        const scene = layoutScene(input(ink));
+        const rects = flat(scene.pages.flatMap((p) => p.items)).filter(
+          (i) => i.type === 'rect' && !!(i as { stroke?: unknown }).stroke,
+        );
+        expect(rects.length, `${size} ${ink}: outlined chip`).toBeGreaterThan(0);
+      }
     });
 
     it.each(['colour', 'mono'] as const)('draws no text below 6 pt (%s)', (ink) => {
