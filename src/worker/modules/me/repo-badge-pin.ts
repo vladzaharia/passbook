@@ -95,7 +95,7 @@ export const badgePinWrite = (
  */
 export const setupCodeHolds = (badgeId: string, verifiedHash: string, now: number): GrantCond =>
   tenantSql(
-    `EXISTS (SELECT 1 FROM scan_staff_badges b JOIN scan_staff s ON s.id = b.staff_id AND s.org_id = b.org_id
+    `EXISTS (SELECT 1 FROM scan_staff_badges b JOIN scan_staff s ON s.id = b.staff_id AND s.org_id = {org}
        WHERE b.id = ? AND b.org_id = {org} AND b.mode = {mode} AND b.ended_at IS NULL
        AND b.setup_code_hash = ? AND b.setup_expires_at > ?
        AND b.setup_issued_at > COALESCE(s.badge_pin_changed_at, 0))`,

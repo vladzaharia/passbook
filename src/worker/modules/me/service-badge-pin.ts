@@ -17,12 +17,12 @@ import { addBadgePinSet } from '../scan/repo-badge-pin.ts';
 import { mailBadgeNotice } from '../scan/staff-badge-notice.ts';
 import { badgePinMatches, hashBadgePin, pinMatches } from '../scan/staff-pin-hash.ts';
 import { badgePinWrite, ownedBadge } from './repo-badge-pin.ts';
-import { setFirstBadgePin } from './service-badge-first-set.ts';
 import {
   type PortalPinSubject,
   releasePortalPinAttempt,
   reservePortalPinAttempt,
 } from './repo-portal-pin-counters.ts';
+import { setFirstBadgePin } from './service-badge-first-set.ts';
 
 /**
  * Sets or changes the caller's personal badge PIN. A first set takes the setup code
