@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { columnsOf, DEVICE_TYPES } from '../../../shared/scan-roles.ts';
 import { all, first } from '../../platform/db.ts';
-import { HISTORY, typeSwitchFixture } from './device-type-switch-fixture.ts';
+import { HISTORY, typeSwitchFixture } from './device-type-switch-test-fixtures.ts';
 
 const t = typeSwitchFixture();
 const { fx, switchTo, stored, deviceAs, revisionOf, setPlan, path } = t;

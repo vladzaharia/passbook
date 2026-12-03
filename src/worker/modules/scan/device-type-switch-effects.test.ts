@@ -3,7 +3,7 @@ import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeOrg, makeScanner, makeScanStaff } from '../../../../test/helpers/factories.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { ACTION } from './action-approval-budget-fixture.ts';
-import { HISTORY, kioskBody, typeSwitchFixture } from './device-type-switch-fixture.ts';
+import { HISTORY, kioskBody, typeSwitchFixture } from './device-type-switch-test-fixtures.ts';
 import { resetGuardCache } from './guard-cache.ts';
 
 const t = typeSwitchFixture();

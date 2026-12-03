@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { withTrace } from './action-approval-budget-fixture.ts';
-import { typeSwitchFixture } from './device-type-switch-fixture.ts';
+import { typeSwitchFixture } from './device-type-switch-test-fixtures.ts';
 
 const t = typeSwitchFixture();
 const { fx, switchTo, deviceAs, bindStaff, staffOf } = t;
