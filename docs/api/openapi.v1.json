@@ -250731,7 +250731,7 @@
         "operationId": "public.getHByToken",
         "x-sdk": {
           "resource": "public.handoffs",
-          "method": "show",
+          "method": "open",
           "sdk": false,
           "reason": "Public page or capability link; the token in the URL is the credential."
         },
@@ -250801,12 +250801,9 @@
         "security": [],
         "x-public": true,
         "x-codes": [
-          "ASSET_NOT_FOUND",
-          "LINK_NOT_FOUND",
           "NOT_FOUND",
-          "PASS_NOT_FOUND",
-          "PASS_VERSION_MISSING",
           "RATE_LIMITED",
+          "TOKEN_SEAL_MISMATCH",
           "VALIDATION"
         ]
       }
