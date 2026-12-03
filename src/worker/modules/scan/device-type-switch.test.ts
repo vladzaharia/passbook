@@ -112,12 +112,14 @@ describe('POST /scanning-sessions/{id}/devices/{deviceId}/type', () => {
 
   it('a type the plan lacks is refused and changes nothing', async () => {
     const id = await deviceAs('scanner', 'plan');
-    await run(
-      fx.kit.env.DB,
-      "UPDATE org_entitlement_values SET value = '0' WHERE org_id = ? AND key = 'scanning.display'",
-      [fx.kit.org.id],
-    );
+    const plan = (preset: string) =>
+      run(fx.kit.env.DB, 'UPDATE org_entitlements SET preset = ? WHERE org_id = ?', [
+        preset,
+        fx.kit.org.id,
+      ]);
+    await plan('starter');
     const res = await switchTo(id, 'customer');
+    await plan('business');
     await expectProblem(res, 403, 'FEATURE_NOT_INCLUDED');
     expect((await stored(id))?.device_role).toBe(columnsOf('scanner').deviceRole);
   });
