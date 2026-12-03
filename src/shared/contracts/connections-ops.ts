@@ -25,9 +25,15 @@ export const OpListSchema = pageOf(OpSchema);
 export const OpListQuerySchema = PageQuerySchema.extend({ status: OpStateSchema.optional() });
 export const OpParamSchema = z.object({ id: IdSchema, opId: IdSchema });
 
-export const OutboundBodySchema = z.object({ enabled: z.boolean() });
+/** The sync rules of the outbound side. Left out, `deleteOnVoid` keeps what is set. */
+export const OutboundBodySchema = z.object({
+  enabled: z.boolean(),
+  /** A voided or removed pass deletes the vendor record. Off (the default) keeps it. */
+  deleteOnVoid: z.boolean().optional(),
+});
 export const OutboundSchema = z.object({
   enabled: z.boolean(),
+  deleteOnVoid: z.boolean(),
   pending: z.number().int(),
   dead: z.number().int(),
 });

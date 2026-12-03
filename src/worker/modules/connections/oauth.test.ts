@@ -118,7 +118,7 @@ describe('oauth callback', () => {
   it('exchanges the code with the PKCE verifier and seals the tokens under the connection id', async () => {
     const url = await startOAuth(kit.sctx, def, await conn(), caller);
     const done = await finishOAuth(kit.sctx, def, caller, { state: stateOf(url), code: 'code-1' });
-    expect(done).toEqual({ connectionId: connId, connected: true });
+    expect(done).toEqual({ connectionId: connId, outcome: 'connected' });
     const call = calls[0]!;
     expect(call.url).toBe('https://auth.acme.example/token');
     expect(call.form.get('grant_type')).toBe('authorization_code');
@@ -161,10 +161,10 @@ describe('oauth callback', () => {
     expect(calls).toHaveLength(1);
   });
 
-  it('refuses an expired state', async () => {
+  it('does not exchange a code on an expired state', async () => {
     const state = stateOf(await startOAuth(kit.sctx, def, await conn(), caller));
     kit.clock.set(kit.clock.now() + OAUTH_FLOW_TTL_MS + 1);
-    await refused(finishOAuth(kit.sctx, def, caller, { state, code: 'c' }));
+    await finishOAuth(kit.sctx, def, caller, { state, code: 'c' });
     expect(calls).toHaveLength(0);
   });
 
@@ -191,7 +191,7 @@ describe('oauth callback', () => {
     );
     expect(calls).toHaveLength(0);
     await expect(finishOAuth(kit.sctx, def, caller, { state, code: 'c' })).resolves.toMatchObject({
-      connected: true,
+      outcome: 'connected',
     });
   });
 
@@ -211,8 +211,29 @@ describe('oauth callback', () => {
     const state = stateOf(await startOAuth(kit.sctx, def, await conn(), caller));
     expect(await finishOAuth(kit.sctx, def, caller, { state, error: 'access_denied' })).toEqual({
       connectionId: connId,
-      connected: false,
+      outcome: 'refused',
     });
+    expect(calls).toHaveLength(0);
+  });
+
+  it('reports any other vendor error as failed', async () => {
+    const state = stateOf(await startOAuth(kit.sctx, def, await conn(), caller));
+    expect(await finishOAuth(kit.sctx, def, caller, { state, error: 'server_error' })).toEqual({
+      connectionId: connId,
+      outcome: 'failed',
+    });
+  });
+
+  it('reports a lapsed state as expired to its own session only, once', async () => {
+    const state = stateOf(await startOAuth(kit.sctx, def, await conn(), caller));
+    kit.clock.set(kit.clock.now() + OAUTH_FLOW_TTL_MS + 1);
+    const stranger = await sessionFor((await makeUser(kit)).id);
+    await refused(finishOAuth(kit.sctx, def, stranger, { state, code: 'c' }));
+    expect(await finishOAuth(kit.sctx, def, caller, { state, code: 'c' })).toEqual({
+      connectionId: connId,
+      outcome: 'expired',
+    });
+    await refused(finishOAuth(kit.sctx, def, caller, { state, code: 'c' }));
     expect(calls).toHaveLength(0);
   });
 
@@ -225,11 +246,20 @@ describe('oauth callback', () => {
     expect(calls).toHaveLength(0);
   });
 
-  it('sends a failed code exchange back as not connected, with nothing leaked', async () => {
+  it('reports a code the vendor no longer accepts as expired, and any other refusal as failed', async () => {
+    mock.reply = () => json({ error: 'invalid_client' }, 401);
+    const state = stateOf(await startOAuth(kit.sctx, def, await conn(), caller));
+    expect(await finishOAuth(kit.sctx, def, caller, { state, code: 'c' })).toEqual({
+      connectionId: connId,
+      outcome: 'failed',
+    });
+  });
+
+  it('sends a failed code exchange back with nothing leaked', async () => {
     mock.reply = () => json({ error: 'invalid_grant', detail: 'RT-LEAK' }, 400);
     const state = stateOf(await startOAuth(kit.sctx, def, await conn(), caller));
     const done = await finishOAuth(kit.sctx, def, caller, { state, code: 'c' });
-    expect(done).toEqual({ connectionId: connId, connected: false });
+    expect(done).toEqual({ connectionId: connId, outcome: 'expired' });
     expect(JSON.stringify(done)).not.toMatch(/RT-LEAK|csecret/);
     expect(await getCredential(kit.env.DB, kit.org.id, connId)).toBeNull();
   });

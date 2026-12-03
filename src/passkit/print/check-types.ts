@@ -11,6 +11,8 @@ export interface PrintIssue {
   /** `design/size/face/slot`, or `design/format/face/slot` for checks that do not depend on size. */
   at: string;
   detail: string;
+  /** Absent means an error (it fails the design); `'warning'` never does. Consumers filter on `severity !== 'warning'`. */
+  severity?: 'warning';
 }
 
 export type StockClass = 'card' | 'strip' | 'half' | 'page';

@@ -70,6 +70,7 @@ export const MINTABLE_SCOPES = [
   'connections:read',
   'connections:write',
   'webhooks:manage',
+  'zapier:hooks',
   'brand:manage',
   'identities:write',
   'org:read',

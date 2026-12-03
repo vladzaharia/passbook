@@ -79,9 +79,8 @@ export function createKioskApi(
       request('POST', `/help/${seg(id)}/cancel`, KioskHelpViewSchema, {}, call),
     help: (id: string, call?: Call) =>
       request('GET', `/help/${seg(id)}`, KioskHelpViewSchema, undefined, call),
-    /** The shared staff PIN session: sign in, the new-PIN step, and the 20 s menu lock. */
+    /** The shared staff PIN session: sign in and the 20 s menu lock. */
     staffSignIn: api.staffSignIn,
-    staffNewPin: api.staffNewPin,
     staffSignOut: api.staffSignOut,
     staffLookup: (body: Body<typeof KioskStaffLookupSchema>, call?: Call) =>
       request('POST', '/kiosk/staff/lookup', KioskStaffLookupResultSchema, body, call),

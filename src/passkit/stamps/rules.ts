@@ -1,6 +1,6 @@
 // Stamp arithmetic shared by the pass build, the scanner and the goal-change flow.
 import { COUNTER_COPY } from '../../shared/copy/counters.ts';
-import { scanLine } from '../../shared/copy/scan.ts';
+import { scanLine } from '../../shared/copy/scan-line.ts';
 import { GOAL_MAX, GOAL_MIN } from './layout.ts';
 
 export const isGoal = (goal: unknown): goal is number =>

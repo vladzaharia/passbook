@@ -34,11 +34,12 @@ export function registerFailures() {
     expect(safeDisplay(ctx as never, {} as never, null, 'refused')).toBeNull();
   });
 
-  // The claim commits with its grant (batch 2 or 3), so a failure there leaves no row; a failure in the
-  // commit (batch 4) leaves a released, failed row. Either way the same key runs again.
+  // The door fast path skips the pre-claim read, so the claim commits with its grant in batch 2 and a
+  // failure there leaves no row; a failure after it (the evaluation read, batch 3, or the commit, batch 4)
+  // leaves a released, failed row. Either way the same key runs again.
   it.each([
     [2, null],
-    [3, null],
+    [3, 'failed'],
     [4, 'failed'],
   ] as const)(
     'an unexpected error in batch %i leaves row %s and the same key runs again',
