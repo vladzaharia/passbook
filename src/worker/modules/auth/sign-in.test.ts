@@ -348,6 +348,7 @@ describe('POST /auth/sign-in', () => {
       const bad: SignInProvider = {
         id: 'bad',
         match: () => [{ id: 'bad', label: 'Bad', coversPasses: true, startPath: () => path }],
+        forSession: () => ({ id: 'bad', label: 'Bad', coversPasses: true, startPath: () => path }),
       };
       const providers = SIGN_IN_PROVIDERS as SignInProvider[];
       providers.push(bad);
