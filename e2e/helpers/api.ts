@@ -1,4 +1,5 @@
-import { readFileSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, statSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { type APIRequestContext, type Browser, chromium, expect, request } from '@playwright/test';
 import { e2eOrigin } from '../../tools/lib/e2e-ports.ts';
 import { type Role, startOidcAs, stateFile, stepUpAdmin } from './auth.ts';
@@ -22,38 +23,49 @@ export interface Api {
 
 /** Real API client acting as a signed-in role (same cookie + CSRF rules as the browser). */
 export async function apiAs(role: Role): Promise<Api> {
-  if (role === 'admin' && Date.now() - statSync(stateFile('admin')).mtimeMs >= ADMIN_FRESH_MS) {
-    return recentAdminApi();
-  }
   return apiFrom(await request.newContext({ baseURL: BASE, storageState: stateFile(role) }));
 }
 
-/** A stored admin session older than this is not used for credential routes, which need a sign-in from the last ten minutes. */
-const ADMIN_FRESH_MS = 5 * 60_000;
+/** Routes that need a recent sign-in accept one up to ten minutes old (STEP_UP_SECONDS); reuse a saved one only while it is half that. */
+const RECENT_ADMIN_MS = 5 * 60_000;
+const recentAdminFile = 'e2e/.auth/admin-recent.json';
 
 /**
- * A separate admin session signed in just now, in a browser with no stored state. The shared admin
- * session is never presented, so the sign-in cannot revoke it from pages and APIs that hold it.
+ * An admin session signed in recently, for routes that need a recent sign-in. It is saved to its own
+ * file and reused while younger than RECENT_ADMIN_MS, so a shard signs in about once per window. The
+ * shared admin session is never presented, so the sign-in cannot revoke it. The caller disposes the Api.
  */
 export async function recentAdminApi(): Promise<Api> {
+  try {
+    if (Date.now() - statSync(recentAdminFile).mtimeMs < RECENT_ADMIN_MS) {
+      const api = await apiFrom(
+        await request.newContext({ baseURL: BASE, storageState: recentAdminFile }),
+      );
+      try {
+        await api.get('/api/v1/orgs');
+        return api;
+      } catch (error) {
+        await api.dispose();
+        throw error;
+      }
+    }
+  } catch {
+    // No saved session, or the server no longer knows it: sign in below.
+  }
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext({ baseURL: BASE });
     const page = await context.newPage();
     await startOidcAs(page, 'admin', '/admin', 'prompt=login&max_age=0&');
     await page.waitForURL(/\/admin/);
-    const api = await apiFrom(context.request);
-    return {
-      ...api,
-      dispose: async () => {
-        await context.close();
-        await browser.close();
-      },
-    };
-  } catch (error) {
+    mkdirSync(dirname(recentAdminFile), { recursive: true });
+    const tmp = `${recentAdminFile}.${process.pid}.${Date.now()}.tmp`;
+    await context.storageState({ path: tmp });
+    renameSync(tmp, recentAdminFile);
+  } finally {
     await browser.close();
-    throw error;
   }
+  return apiFrom(await request.newContext({ baseURL: BASE, storageState: recentAdminFile }));
 }
 
 /** An Api over an existing request context, such as a page's after a fresh sign-in. */

@@ -1,7 +1,7 @@
 import { type BrowserContext, expect, test } from '@playwright/test';
 import {
-  apiAs,
   createPass,
+  recentAdminApi,
   requireActiveTemplateRelease,
   seedTemplateId,
   uid,
@@ -14,7 +14,7 @@ import { readSeed } from './helpers/seed.ts';
 test('shared sessions pair multiple devices, configure live, and keep lookup and customer display private', async ({
   browser,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const contexts: BrowserContext[] = [];
   try {
     const orgId = readSeed().org.id;
@@ -206,7 +206,7 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
 });
 
 test('two devices pair from one rolling sheet', async ({ browser }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const contexts: BrowserContext[] = [];
   try {
     const orgId = readSeed().org.id;
