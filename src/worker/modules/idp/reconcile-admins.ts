@@ -99,11 +99,14 @@ async function retireAdminGrants(
   }
   const byUser = new Map<string, string[]>();
   for (const h of held) byUser.set(h.user_id, [...(byUser.get(h.user_id) ?? []), h.subject]);
-  const names = configuredNames(ctx.env, 'OIDC_PLATFORM_ADMIN_GROUP');
+  // Only another configured name counts: the snapshot is the truth for its own group, whatever the last sign-in said.
+  const aliases = configuredNames(ctx.env, 'OIDC_PLATFORM_ADMIN_GROUP').filter(
+    (n) => n !== groupName,
+  );
   const gone: [string, string[]][] = [];
   for (const [userId, subjects] of byUser) {
     if (subjects.some((s) => admins.has(s))) continue;
-    if ((await ownGroupsOf(db, userId)).some((g) => names.includes(g))) continue;
+    if ((await ownGroupsOf(db, userId)).some((g) => aliases.includes(g))) continue;
     gone.push([userId, subjects]);
   }
   if (gone.length === 0) return;

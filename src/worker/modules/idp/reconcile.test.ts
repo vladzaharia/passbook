@@ -287,6 +287,11 @@ describe('reconcile: platform admins', () => {
       '["passbook_platform_admins"]',
       alias.id,
     ]);
+    // A stale record of the snapshot's own group keeps nothing.
+    await run(env.DB, 'UPDATE auth_identities SET groups = ? WHERE user_id = ?', [
+      '["platform_admin"]',
+      gone.id,
+    ]);
     for (const x of [alias, gone]) r.fake.addAccount(x.subject);
     adminGroup(r);
     r.fake.addAccount(keeper.subject, { roles: ['platform_admin'], isAdmin: true });
