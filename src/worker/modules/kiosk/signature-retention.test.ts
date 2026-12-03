@@ -1,16 +1,18 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { zonedInstant } from '../../../shared/zoned.ts';
 import { first, run } from '../../platform/db.ts';
+import { createLogger } from '../../platform/log.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+import { readSystemValue } from '../settings/repo.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
+import { orgsWithOldSignatures } from './repo-signature-retention.ts';
 import { sweepSignatures } from './signature-retention.ts';
 import { signatureKey } from './signature-store.ts';
-import { insertSignedAcceptance } from './signature-test-fixtures.ts';
+import { insertSignedAcceptance, PNG } from './signature-test-fixtures.ts';
 
 const LA = 'America/Los_Angeles';
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 1, 2]);
 let kit: ScanKit;
 let templateId: string;
 
@@ -27,6 +29,9 @@ const goTo = (ms: number) => kit.clock.advance(ms - kit.clock.now());
 
 beforeEach(async () => {
   kit = await setupScanKit();
+  // Storage lasts for the file: leftovers of earlier cases and their cursors would crowd this org out.
+  await run(kit.env.DB, 'DELETE FROM scan_agreement_acceptances');
+  await run(kit.env.DB, "DELETE FROM settings WHERE key LIKE 'kiosk.signature%'");
   templateId = await kit.scanTemplate('Gym', {
     actions: [{ id: 'enter', label: 'Check in', kind: 'check_in' }],
   });
@@ -34,7 +39,12 @@ beforeEach(async () => {
 });
 
 /** An acceptance with its signature object, as the walk-in stores it. */
-async function signed(at: number, scannerId: string | null, passId?: string) {
+async function signed(
+  at: number,
+  scannerId: string | null,
+  passId?: string,
+  retentionDays?: number,
+) {
   const pass = passId ? { id: passId } : await kit.scanPass(templateId);
   const [agreement, version, id] = [kit.fx.ids.id(), kit.fx.ids.id(), kit.fx.ids.id()];
   const orgId = kit.org.id;
@@ -56,6 +66,7 @@ async function signed(at: number, scannerId: string | null, passId?: string) {
     acceptedAt: at,
     scannerId,
     png: PNG,
+    retentionDays,
   });
   return { id, passId: pass.id };
 }
@@ -150,5 +161,87 @@ describe('signature retention', () => {
     await sweepSignatures(ctxOf());
     expect(await state(a.id)).toEqual({ deleted: true, object: false });
     expect((await state(gone.id)).deleted).toBe(true);
+  });
+
+  it('uses the days stored on the acceptance, not a later kiosk setting', async () => {
+    const k = await pairKiosk(kit, templateId, { signatureRetentionDays: 365 });
+    const at = zonedInstant('2026-06-10', '12:00', LA);
+    const a = await signed(at, k.id, undefined, 7);
+    goTo(zonedInstant('2026-06-30', '12:00', LA));
+    await sweepSignatures(ctxOf());
+    expect((await state(a.id)).deleted).toBe(true);
+  });
+
+  it('visits only orgs with an old unheld signature, resuming after the stored org', async () => {
+    const db = kit.env.DB;
+    const at = zonedInstant('2026-06-10', '12:00', LA);
+    await signed(at, null);
+    const before = zonedInstant('2026-06-11', '12:00', LA);
+    expect(await orgsWithOldSignatures(db, { after: '', before, limit: 10 })).toEqual([kit.org.id]);
+    expect(await orgsWithOldSignatures(db, { after: kit.org.id, before, limit: 10 })).toEqual([]);
+    expect(await orgsWithOldSignatures(db, { after: '', before: at, limit: 10 })).toEqual([]);
+    await run(
+      db,
+      "INSERT INTO retention_holds (id, org_id, pass_id, placed_by_kind, placed_by, reason, created_at) VALUES (?, ?, NULL, 'platform', 'p', 'r', 1)",
+      [kit.fx.ids.id(), kit.org.id],
+    );
+    expect(await orgsWithOldSignatures(db, { after: '', before, limit: 10 })).toEqual([]);
+  });
+
+  it('stores a cursor and logs a backlog the org cap leaves', async () => {
+    const k = await pairKiosk(kit, templateId, { signatureRetentionDays: 7 });
+    const at = zonedInstant('2026-06-10', '12:00', LA);
+    const seed = await signed(at, k.id);
+    // 500 more rows past the cutoff, with no objects: a missing object counts as deleted.
+    await run(
+      kit.env.DB,
+      `WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i + 1 FROM n WHERE i < 500)
+       INSERT INTO scan_agreement_acceptances (id, org_id, mode, pass_id, version_id, accepted_at, scanner_id, signer_role, typed_name, signature_key)
+       SELECT 'bulk-' || i, org_id, mode, pass_id, version_id, accepted_at, scanner_id, signer_role, typed_name, 'x'
+         FROM n, scan_agreement_acceptances WHERE id = ?`,
+      [seed.id],
+    );
+    goTo(zonedInstant('2026-06-30', '12:00', LA));
+    const lines: { code?: string }[] = [];
+    const log = createLogger({}, { sink: (l) => lines.push(JSON.parse(l)) });
+    await sweepSignatures(createJobContext(kit.env, 'sig', { clock: kit.clock, log }));
+    expect(lines.map((l) => l.code)).toContain('KIOSK_SIGNATURE_RETENTION_BACKLOG');
+    expect(await readSystemValue(kit.env.DB, 'kiosk.signatureRetentionCursor')).toBe(kit.org.id);
+    await sweepSignatures(ctxOf());
+    const left = await first<{ n: number }>(
+      kit.env.DB,
+      'SELECT count(*) AS n FROM scan_agreement_acceptances WHERE signature_deleted_at IS NULL',
+    );
+    expect(left?.n).toBe(0);
+  });
+
+  it('deletes the object built from the org and acceptance, not the stored key', async () => {
+    const k = await pairKiosk(kit, templateId, { signatureRetentionDays: 7 });
+    const a = await signed(zonedInstant('2026-06-10', '12:00', LA), k.id);
+    await kit.env.BUCKET.put('orgs/other/agreements/victim.sig', new Uint8Array([1]));
+    await run(kit.env.DB, 'UPDATE scan_agreement_acceptances SET signature_key = ? WHERE id = ?', [
+      'orgs/other/agreements/victim.sig',
+      a.id,
+    ]);
+    goTo(zonedInstant('2026-06-30', '12:00', LA));
+    await sweepSignatures(ctxOf());
+    expect(await state(a.id)).toEqual({ deleted: true, object: false });
+    expect(await kit.env.BUCKET.head('orgs/other/agreements/victim.sig')).not.toBeNull();
+  });
+
+  it('removes objects no live acceptance owns, once a day old, and keeps owned ones', async () => {
+    const a = await signed(Date.now(), null);
+    const orphan = signatureKey(kit.org.id, 'no-row');
+    await kit.env.BUCKET.put(orphan, new Uint8Array([1]));
+    // The listing's upload times are real; the sweep reads the clock, so it must be a day past them.
+    goTo(Date.now() + 2 * 24 * 3_600_000);
+    await sweepSignatures(ctxOf());
+    expect(await kit.env.BUCKET.head(orphan)).toBeNull();
+    expect((await state(a.id)).object).toBe(true);
+    const fresh = signatureKey(kit.org.id, 'fresh');
+    await kit.env.BUCKET.put(fresh, new Uint8Array([1]));
+    goTo(Date.now());
+    await sweepSignatures(ctxOf());
+    expect(await kit.env.BUCKET.head(fresh)).not.toBeNull();
   });
 });
