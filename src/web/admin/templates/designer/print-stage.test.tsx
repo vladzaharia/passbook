@@ -68,6 +68,19 @@ describe('left out list', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show Note, One' }));
     expect(onPick).toHaveBeenCalledWith('a');
   });
+  it('lists the blocks of a region the design does not map', () => {
+    const e = { ...ev('', 'unmapped'), region: 'info' } as FitEvent;
+    render(
+      <PrintLeftOut
+        events={[e]}
+        blocks={{ info: [{ id: 'a', kind: 'note', text: 'x' }] } as never}
+        names={names}
+        selected={null}
+        onPick={() => {}}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Show Note, One' })).toBeTruthy();
+  });
   it('renders nothing when nothing is left out', () => {
     const { container } = render(
       <PrintLeftOut events={[ev('b', 'shrunk')]} names={names} selected={null} onPick={() => {}} />,

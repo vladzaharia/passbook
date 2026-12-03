@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { BlockLists } from '@/passkit/print/blocks/schema.ts';
 import type { FitEvent } from '@/passkit/print/blocks/types.ts';
 import type { PrintDesign } from '@/passkit/print/schema.ts';
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { PRINT_STAGE_COPY as WORDS } from '@/shared/copy/print-stage.ts';
+import { usePrintFonts } from '../../../paper/use-print-fonts.ts';
 import { SegmentedControl } from '../../../ui/index.ts';
 import type { PrintLook } from './print-look.ts';
 import { PrintSampleButton } from './print-sample.tsx';
@@ -32,7 +33,6 @@ export function PrintStage({
   selected,
   onHover,
   onPick,
-  onFit,
   design,
 }: {
   designId: string;
@@ -48,18 +48,11 @@ export function PrintStage({
   selected: string | null;
   onHover: (id: string | null) => void;
   onPick: (id: string) => void;
-  onFit: (events: FitEvent[]) => void;
   design?: PrintDesign;
 }) {
+  usePrintFonts();
   const [worst, setWorst] = useState(false);
   const [events, setEvents] = useState<readonly FitEvent[]>([]);
-  const fit = useCallback(
-    (e: FitEvent[]) => {
-      setEvents(e);
-      onFit(e);
-    },
-    [onFit],
-  );
   const boxes = useMemo(
     () => ({ hover, selected, names, onHover, onPick }),
     [hover, selected, names, onHover, onPick],
@@ -78,7 +71,7 @@ export function PrintStage({
         />
         <PrintSampleButton orgId={orgId} design={designId} size={size} look={look} paper={paper} />
       </div>
-      <div className="w-full overflow-hidden rounded-md border border-border bg-white [&_svg]:mx-auto [&_svg]:block [&_svg]:max-h-[calc(100dvh-14rem)] [&_svg]:w-full">
+      <div className="w-full rounded-md border border-border bg-surface-sunken p-3 [&_.pds-scene]:bg-white [&_.pds-scene]:shadow-elevation-2 [&_.pds-scene]:outline [&_.pds-scene]:outline-1 [&_.pds-scene]:outline-border-strong [&_svg]:block [&_svg]:h-full [&_svg]:w-full">
         <PrintScene
           designId={designId}
           size={size}
@@ -89,10 +82,16 @@ export function PrintStage({
           boxes={boxes}
           {...(design ? { design } : {})}
           {...(blocks ? { blocks } : {})}
-          onFit={fit}
+          onFit={setEvents}
         />
       </div>
-      <PrintLeftOut events={events} names={names} selected={selected} onPick={onPick} />
+      <PrintLeftOut
+        events={events}
+        blocks={blocks}
+        names={names}
+        selected={selected}
+        onPick={onPick}
+      />
     </div>
   );
 }

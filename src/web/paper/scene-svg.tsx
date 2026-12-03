@@ -12,7 +12,7 @@ import { SceneSvgImage } from './scene-svg-image.tsx';
 import { SceneSvgText } from './scene-svg-text.tsx';
 
 /** What the pen draws of a code: the PDF's scene drawing and the page's `PaperDrawing` both fit. */
-type SceneCodeDrawing = Pick<PaperDrawing, 'viewBox' | 'paths'>;
+export type SceneCodeDrawing = Pick<PaperDrawing, 'viewBox' | 'paths'>;
 
 interface Ctx {
   images: Record<string, string>;

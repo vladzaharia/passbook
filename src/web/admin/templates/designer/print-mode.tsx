@@ -15,6 +15,7 @@ import { DesignerLayout } from './layout.tsx';
 import { useOrgBrand } from './org-brand.ts';
 import { usePrintDesign } from './print-design-api.ts';
 import { blockIssues, PrintIssues } from './print-issues.tsx';
+import { layoutPrint } from './print-layout.ts';
 import { printLook } from './print-look.ts';
 import { type FitNote, fitNotes, PrintOutline } from './print-outline.tsx';
 import { type FaceName, nameOf } from './print-outline-model.ts';
@@ -40,7 +41,6 @@ export function PrintMode({
   const { doc, dispatch, readOnly, state, select } = useDesigner();
   const removal = useRemovalUndo(doc, dispatch);
   const brand = useOrgBrand(orgId);
-  const [fit, setFit] = useState<readonly FitEvent[]>([]);
   const [face, setFace] = useState<FaceName>('front');
   const [tick, setTick] = useState(0);
   const [hover, setHover] = useState<string | null>(null);
@@ -144,6 +144,17 @@ export function PrintMode({
     (id: string | null) => select({ section: 'print-blocks', ...(id ? { key: id } : {}) }),
     [select],
   );
+  const solo = faces ? Object.values(faces).every((f) => f === 'solo') : false;
+  const stageLook = useMemo(
+    () => ({ ...look, faces: solo ? ('front' as const) : ('both' as const) }),
+    [look, solo],
+  );
+  // Badges always describe the longest data; the stage and its left-out list follow the toggle.
+  const worstFit = useMemo<readonly FitEvent[]>(() => {
+    if (!designId) return [];
+    const r = layoutPrint({ designId, size, look: stageLook, blocks: drawn }, true);
+    return r && !(r instanceof Error) ? r.fit : [];
+  }, [designId, size, stageLook, drawn]);
   const flagged = useMemo<FitNote[]>(
     () => [
       ...blockIssues(doc.manifest as Dict, doc.passJson as Dict).map((i) => ({
@@ -151,11 +162,10 @@ export function PrintMode({
         text: i.message,
         tone: (i.severity === 'error' ? 'danger' : 'warning') as FitNote['tone'],
       })),
-      ...fitNotes(fit),
+      ...fitNotes(worstFit),
     ],
-    [doc.manifest, doc.passJson, fit],
+    [doc.manifest, doc.passJson, worstFit],
   );
-  const solo = faces ? Object.values(faces).every((f) => f === 'solo') : false;
   const pageFace = card && face === 'back' ? 1 : 0;
   if (designId && detail.isError)
     return detailError(detail, { entity: 'template', noun: 'Design', to: '/admin/templates' });
@@ -172,7 +182,10 @@ export function PrintMode({
           // biome-ignore lint/a11y/noStaticElementInteractions: delegates the rows' own hover and focus; it adds no control
           <div
             className="contents"
-            onPointerOver={(e) => setHover(blockOf(e.target))}
+            onPointerOver={(e) => {
+              const id = blockOf(e.target);
+              if (id) setHover(id);
+            }}
             onPointerLeave={() => setHover(null)}
             onFocus={(e) => setHover(blockOf(e.target))}
             onBlur={() => setHover(null)}
@@ -201,7 +214,7 @@ export function PrintMode({
           <PrintStage
             designId={designId}
             size={size}
-            look={{ ...look, faces: solo ? 'front' : 'both' }}
+            look={stageLook}
             face={pageFace}
             blocks={drawn}
             paper={paper}
@@ -214,7 +227,6 @@ export function PrintMode({
               pick(id);
               setTick((t) => t + 1);
             }}
-            onFit={setFit}
           />
         ) : null
       }

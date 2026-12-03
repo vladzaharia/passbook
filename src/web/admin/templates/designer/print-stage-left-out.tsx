@@ -1,3 +1,4 @@
+import type { BlockLists } from '@/passkit/print/blocks/schema.ts';
 import type { FitEvent } from '@/passkit/print/blocks/types.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { PRINT_STAGE_COPY as WORDS } from '@/shared/copy/print-stage.ts';
@@ -6,17 +7,25 @@ import { Badge } from '../../../ui/index.ts';
 /** The blocks the fit left out of what the stage draws, each a way back to its row. */
 export function PrintLeftOut({
   events,
+  blocks,
   names,
   selected,
   onPick,
 }: {
   events: readonly FitEvent[];
+  /** The org's block lists: a region the design does not map lists all of its blocks. */
+  blocks?: BlockLists | undefined;
   names: ReadonlyMap<string, string>;
   selected: string | null;
   onPick: (id: string) => void;
 }) {
   const out = new Map<string, FitEvent>();
-  for (const e of events) if (e.event === 'dropped' && e.block) out.set(e.block, e);
+  for (const e of events) {
+    if (e.event === 'dropped' && e.block) out.set(e.block, e);
+    if (e.event === 'unmapped' && e.region)
+      for (const b of blocks?.[e.region as keyof BlockLists] ?? [])
+        out.set(b.id, { ...e, block: b.id });
+  }
   if (out.size === 0) return null;
   return (
     <section aria-label={WORDS.leftOut} className="grid gap-1.5" data-testid="print-left-out">
