@@ -24,7 +24,7 @@ const key = (over: Record<string, unknown> = {}) => ({
   orgId: ORG.id,
   name: `Zapier: ${NAME}`,
   prefix: 'abcd1234',
-  secretPrefix: 'pb_live_abcd1234',
+  secretPrefix: 'pb_live_demo01',
   scopes: ['zapier:hooks'],
   mode: 'live',
   createdBy: null,
@@ -143,7 +143,7 @@ describe('Zaps tab', () => {
 
   it('shows the key prefix and mode, and hides actions from a reader', async () => {
     await open([], reader);
-    expect(await screen.findByText('pb_live_abcd1234…')).toBeVisible();
+    expect(await screen.findByText('pb_live_demo01…')).toBeVisible();
     expect(screen.getAllByText('Live').length).toBeGreaterThan(0);
     expect(screen.queryByRole('button', { name: 'Reconnect' })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Delete hook for / })).toBeNull();
