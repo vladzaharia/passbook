@@ -1,9 +1,14 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { first } from '../../platform/db.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
-import { envelopeOf, openPushToken, pushTokenMac, sealRegistrationTokens } from './push-token-seal.ts';
-import { addRegistration } from './repo.ts';
+import {
+  envelopeOf,
+  openPushToken,
+  pushTokenMac,
+  sealRegistrationTokens,
+} from './push-token-seal.ts';
 import { sealLegacyPushTokens } from './push-token-sweep.ts';
+import { addRegistration } from './repo.ts';
 
 let kit: Kit;
 beforeAll(async () => {
@@ -69,7 +74,13 @@ describe('legacy sweep', () => {
     await addRegistration(kit.env.DB, {
       deviceId: 'upsert-dev',
       pass,
-      pushToken: await sealRegistrationTokens(kit.env, 'upsert-dev', pass.identityId, pass.id, token),
+      pushToken: await sealRegistrationTokens(
+        kit.env,
+        'upsert-dev',
+        pass.identityId,
+        pass.id,
+        token,
+      ),
       now: 2,
     });
     const row = await first<{
