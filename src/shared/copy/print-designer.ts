@@ -69,6 +69,7 @@ export const PRINT_DESIGNER_COPY = {
   addToPhone: 'Add to phone code',
   option: (id: string) => id.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase()),
   finish: 'Use design',
+  code: 'Code',
   noPreview: 'No preview',
   blocksLabel: 'Blocks',
   addGroup: 'Add a block',

@@ -11,17 +11,12 @@ import {
   withKind,
 } from '@/passkit/template/paper.ts';
 import { PRINT_COPY } from '@/shared/copy/print.ts';
+import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { PRINT_SIZE_COPY } from '@/shared/copy/print-sizes.ts';
 import { PRINT_STOCK_COPY as STOCK } from '@/shared/copy/print-stock.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
-import {
-  CheckboxField,
-  FormField,
-  Input,
-  SegmentedControl,
-  Select,
-  SwitchRow,
-} from '../../../ui/index.ts';
+import { FormField, Input, Select, SwitchRow } from '../../../ui/index.ts';
+import { Choice } from './print-choice.tsx';
 import { useCommit } from './print-commit.ts';
 
 const BARCODES = [
@@ -65,8 +60,8 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
         )}
       </FormField>
       {code128 ? (
-        <SegmentedControl
-          label={STOCK.barcode}
+        <Choice
+          label={COPY.code}
           options={BARCODES}
           value={saved.barcode}
           onValueChange={(v: PaperBarcode) => onEdit({ barcode: v })}
@@ -93,16 +88,16 @@ export function PrintBasics({ saved, kind, onEdit }: Props) {
         onCheckedChange={(on) => onEdit({ buddy: on })}
       />
       {full ? (
-        <CheckboxField
+        <SwitchRow
           label={PRINT_COPY.foldLabel}
           checked={saved.fold}
-          onCheckedChange={(on) => onEdit({ fold: on === true })}
+          onCheckedChange={(on) => onEdit({ fold: on })}
         />
       ) : null}
-      <CheckboxField
+      <SwitchRow
         label={STOCK.holders}
         checked={withKind(saved, kind).holder}
-        onCheckedChange={(on) => onEdit({ holder: on === true, effectiveKind: kind })}
+        onCheckedChange={(on) => onEdit({ holder: on, effectiveKind: kind })}
       />
     </div>
   );

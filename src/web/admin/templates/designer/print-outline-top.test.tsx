@@ -6,15 +6,27 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('./print-designs.tsx', () => ({ PrintThumb: () => <i data-testid="thumb" /> }));
 vi.mock('./section-print-art.tsx', () => ({ PrintArtSection: () => <p>art rows</p> }));
 vi.mock('./print-options.tsx', () => ({ PrintOptions: () => <p>option rows</p> }));
-vi.mock('./print-more.tsx', () => ({ PrintBasics: () => null, PrintTexts: () => null }));
+vi.mock('./print-more.tsx', () => ({
+  PrintBasics: () => null,
+  PrintTexts: () => <p>text rows</p>,
+}));
 
 import { DERIVED_PAPER } from '@/passkit/template/paper.ts';
 import { printLook } from './print-look.ts';
 import { type Disclosures, PrintFixedSection, PrintOutlineTop } from './print-outline-top.tsx';
 
-const detail = { name: 'Signature', slots: [], options: [] } as never;
+const detail = { name: 'Signature', slots: [], options: [], regionFaces: {} } as never;
+const withRegions = { ...(detail as object), regionFaces: { details: 'back' } } as never;
 
-function Host({ onChange = vi.fn(), readOnly = false }) {
+function Host({
+  onChange = vi.fn(),
+  readOnly = false,
+  d = detail,
+}: {
+  onChange?: () => void;
+  readOnly?: boolean;
+  d?: never;
+}) {
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set(['fixed']));
   const disclosures: Disclosures = {
     open,
@@ -25,7 +37,7 @@ function Host({ onChange = vi.fn(), readOnly = false }) {
     <>
       <PrintOutlineTop
         designId="sig"
-        detail={detail}
+        detail={d}
         size="cr80"
         paper={{}}
         saved={DERIVED_PAPER}
@@ -84,5 +96,17 @@ describe('print outline top', () => {
     expect(screen.getByText('option rows')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Colours' }));
     expect(screen.getByRole('region', { name: 'Colours' })).toBeInTheDocument();
+  });
+
+  it('shows the text inputs only for a design with no regions', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<Host />);
+    await user.click(screen.getByRole('button', { name: 'Options' }));
+    expect(screen.getByText('text rows')).toBeInTheDocument();
+    unmount();
+    render(<Host d={withRegions} />);
+    await user.click(screen.getByRole('button', { name: 'Options' }));
+    expect(screen.getByText('option rows')).toBeInTheDocument();
+    expect(screen.queryByText('text rows')).toBeNull();
   });
 });

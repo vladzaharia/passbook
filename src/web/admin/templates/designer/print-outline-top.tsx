@@ -136,11 +136,13 @@ export function PrintOutlineTop({
       {section('images', <PrintArtSection flat />)}
       {section(
         'options',
-        <>
+        <div className="flex flex-col gap-3">
           <PrintOptions paper={paper} detail={detail} kind={kind} card={card} onEdit={onEdit} />
           <PrintBasics saved={saved} kind={kind} onEdit={onEdit} />
-          <PrintTexts saved={saved} onEdit={onEdit} />
-        </>,
+          {detail && Object.keys(detail.regionFaces ?? {}).length === 0 ? (
+            <PrintTexts saved={saved} onEdit={onEdit} />
+          ) : null}
+        </div>,
       )}
     </ul>
   );
