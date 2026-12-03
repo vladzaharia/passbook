@@ -15,10 +15,10 @@ import { cancelAdmitOnAct } from './handles.ts';
 import { withFloor } from './lookup-floor.ts';
 import { kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
 import { orgTemplateIds } from './repo-refs.ts';
-import { type AcceptanceInsert, acceptanceStmts } from './repo-walk-in.ts';
-import { deleteSignatures, putSignature, type SignatureColumns } from './signature-store.ts';
+import { acceptanceStmts } from './repo-walk-in.ts';
 import { refundWalkIn, reserveWalkIn } from './walk-in-caps.ts';
 import { walkInInput } from './walk-in-pass.ts';
+import { dropSignatures, storeAcceptances } from './walk-in-signatures.ts';
 import { checkWalkIn, type WalkInSettings } from './walk-in-validity.ts';
 
 type View = z.infer<typeof KioskViewSchema>;
@@ -26,6 +26,9 @@ type Body = z.infer<typeof KioskWalkInSchema>;
 
 const SEE_DESK: View = { screen: 'see_desk' };
 const OPERATION = 'POST /scan/kiosk/walk-in';
+
+/** What is stored for a replay: the view, plus the pass id so a replay can reissue the handoff. Never a URL. */
+type Settled = View & { passId?: string };
 
 /** `a•••@d•••.com`: the guest sees which address the pass went to, a bystander learns little. */
 export function maskEmail(email: string): string | undefined {
@@ -37,11 +40,39 @@ export function maskEmail(email: string): string | undefined {
   return `${local[0]}•••@${domain[0]}•••${suffix}`;
 }
 
-/** Seam for K7a: issues the guest's handoff for the pass this walk-in just created. Nothing yet. */
-async function issueWalkInHandoff(_ctx: ServiceContext, _actor: ScanActor, _passId: string) {}
+/**
+ * Seams for K7. Each runs after the walk-in settled, in its own try/catch, only when the guest was
+ * entered; a throw is logged and never changes the answer. K7a's handoff URL is never stored.
+ */
+export const walkInSeams = {
+  /** K7a: issues the guest's handoff for the pass; `replay` when the same key came again. */
+  handoff: async (
+    _ctx: ServiceContext,
+    _actor: ScanActor,
+    _passId: string,
+    _replay: boolean,
+  ): Promise<void> => {},
+  /** K7b: tells the picked host the guest arrived (first answer only). */
+  hostNotice: async (_ctx: ServiceContext, _actor: ScanActor, _passId: string): Promise<void> => {},
+};
 
-/** Seam for K7b: tells the picked host the guest arrived. Nothing yet. */
-async function notifyWalkInHost(_ctx: ServiceContext, _actor: ScanActor, _passId: string) {}
+async function runSeam(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  name: 'handoff' | 'hostNotice',
+  run: () => Promise<void>,
+) {
+  try {
+    await run();
+  } catch (error) {
+    ctx.log.error(`kiosk.walk_in.${name}_failed`, {
+      orgId: actor.orgId,
+      scannerId: actor.scanner?.id ?? '',
+      code: name === 'handoff' ? 'KIOSK_HANDOFF_FAILED' : 'KIOSK_HOST_NOTICE_FAILED',
+      cause: error instanceof Error ? error.name : 'unknown',
+    });
+  }
+}
 
 /** Days a signature is kept: the kiosk's own, never above the org's visitors retention. */
 async function retentionDays(
@@ -67,20 +98,25 @@ async function walkIn(
   settings: WalkInSettings,
   kept: number | null,
   body: Body,
-): Promise<View> {
+): Promise<Settled> {
   const scannerId = actor.scanner?.id ?? '';
   const reserved = await reserveWalkIn(ctx, actor.orgId, scannerId);
   if (!reserved)
     throw new AppError('KIOSK_WALK_IN_CAPPED', 429, 'Too many walk-ins. See the desk.');
   const keys: string[] = [];
+  const emails = settings.handoff !== 'qr';
+  let checked: Awaited<ReturnType<typeof checkWalkIn>>;
+  let hostName: string | null;
+  let rows: Awaited<ReturnType<typeof storeAcceptances>>;
+  let pass: { id: string };
   try {
-    const checked = await checkWalkIn(ctx, actor, settings, body);
+    checked = await checkWalkIn(ctx, actor, settings, body);
     const release = await effectiveApiRelease(ctx, {
       orgId: actor.orgId,
       templateId: settings.templateId,
       mode: actor.mode,
     });
-    const hostName = checked.host?.displayName ?? null;
+    hostName = checked.host?.displayName ?? null;
     const input = await walkInInput(
       ctx,
       actor,
@@ -89,40 +125,8 @@ async function walkIn(
       body,
       hostName,
     );
-    const rows: AcceptanceInsert[] = [];
-    for (const [i, a] of body.acceptances.entries()) {
-      const id = ctx.ids.id();
-      const png = checked.pngs[i];
-      let signature: SignatureColumns | null = null;
-      if (png) {
-        try {
-          signature = await putSignature(ctx, { orgId: actor.orgId, acceptanceId: id, png });
-        } catch (error) {
-          ctx.log.error('kiosk.walk_in.signature_store_failed', {
-            orgId: actor.orgId,
-            scannerId,
-            code: 'KIOSK_SIGNATURE_UNAVAILABLE',
-          });
-          throw new AppError(
-            'KIOSK_SIGNATURE_UNAVAILABLE',
-            503,
-            'Signing is unavailable. Try again or see the desk.',
-            { cause: error },
-          );
-        }
-        keys.push(signature.signatureKey);
-      }
-      rows.push({
-        id,
-        versionId: a.versionId,
-        signerRole: a.signerRole,
-        typedName: a.typedName,
-        minorName: a.minorName ?? null,
-        signature,
-      });
-    }
-    const emails = settings.handoff !== 'qr';
-    const pass = await createPassIdempotent(
+    rows = await storeAcceptances(ctx, actor, scannerId, body, checked.pngs, keys);
+    pass = await createPassIdempotent(
       ctx,
       {
         orgId: actor.orgId,
@@ -141,6 +145,19 @@ async function walkIn(
       body.idempotencyKey,
       { serverResolvedRelease: true },
     );
+  } catch (error) {
+    // No pass exists: the slot goes back and the key is released so a retry can run.
+    await refundWalkIn(ctx, actor.orgId, scannerId, reserved);
+    await dropSignatures(ctx, actor.orgId, scannerId, keys);
+    // A plan or overage refusal is the desk's to settle, not a retry for the guest.
+    if (error instanceof AppError && error.status === 403 && error.code !== 'KIOSK_ONLY') {
+      ctx.log.warn('kiosk.walk_in.refused', { orgId: actor.orgId, scannerId, code: error.code });
+      return SEE_DESK;
+    }
+    throw error;
+  }
+  // The pass exists (and may be emailed): from here the answer is settled, the slot stays spent.
+  try {
     const days = await retentionDays(ctx, actor.orgId, kept);
     if (rows.length > 0)
       await ctx.env.DB.batch(
@@ -158,36 +175,25 @@ async function walkIn(
         ),
       );
     keys.length = 0;
-    const entered = await actFor(ctx, actor, pass.id, false, 'kiosk_walk_in');
-    await issueWalkInHandoff(ctx, actor, pass.id);
-    await notifyWalkInHost(ctx, actor, pass.id);
-    if (!entered) return SEE_DESK;
-    const first = body.details.firstName;
-    const masked = emails ? maskEmail(checked.email) : undefined;
-    return {
-      screen: 'welcome',
-      greet: first,
-      ...(hostName ? { hostName: hostName.split(/\s+/u)[0]?.slice(0, 24) ?? hostName } : {}),
-      ...(masked ? { maskedEmail: masked } : {}),
-    };
+    if (!(await actFor(ctx, actor, pass.id, false, 'kiosk_walk_in'))) return SEE_DESK;
   } catch (error) {
-    await refundWalkIn(ctx, scannerId, reserved);
-    if (keys.length > 0)
-      await deleteSignatures(ctx, keys).catch((e: unknown) =>
-        ctx.log.error('kiosk.walk_in.cleanup_failed', {
-          orgId: actor.orgId,
-          scannerId,
-          code: 'KIOSK_SIGNATURE_CLEANUP',
-          cause: e instanceof Error ? e.name : 'unknown',
-        }),
-      );
-    // A plan or overage refusal is the desk's to settle, not a retry for the guest.
-    if (error instanceof AppError && error.status === 403 && error.code !== 'KIOSK_ONLY') {
-      ctx.log.warn('kiosk.walk_in.refused', { orgId: actor.orgId, scannerId, code: error.code });
-      return SEE_DESK;
-    }
-    throw error;
+    ctx.log.error('kiosk.walk_in.post_commit_failed', {
+      orgId: actor.orgId,
+      scannerId,
+      code: 'KIOSK_WALK_IN_POST_COMMIT',
+      cause: error instanceof Error ? error.name : 'unknown',
+    });
+    await dropSignatures(ctx, actor.orgId, scannerId, keys);
+    return SEE_DESK;
   }
+  const masked = emails ? maskEmail(checked.email) : undefined;
+  return {
+    screen: 'welcome',
+    greet: body.details.firstName,
+    ...(hostName ? { hostName: hostName.split(/\s+/u)[0]?.slice(0, 24) ?? hostName } : {}),
+    ...(masked ? { maskedEmail: masked } : {}),
+    passId: pass.id,
+  };
 }
 
 /** A guest with no pass: issue one as the device, store what they accepted, check them in (K-D9, K-D18). */
@@ -219,6 +225,15 @@ export function kioskWalkIn(ctx: ServiceContext, actor: ScanActor, body: Body): 
         body: await walkIn(ctx, actor, config, settings.signatureRetentionDays, body),
       }),
     );
-    return KioskViewSchema.parse(done.body);
+    const { passId, ...shown } = done.body as Settled;
+    const view = KioskViewSchema.parse(shown);
+    if (view.screen === 'welcome' && passId) {
+      await runSeam(ctx, actor, 'handoff', () =>
+        walkInSeams.handoff(ctx, actor, passId, done.replayed),
+      );
+      if (!done.replayed)
+        await runSeam(ctx, actor, 'hostNotice', () => walkInSeams.hostNotice(ctx, actor, passId));
+    }
+    return view;
   });
 }

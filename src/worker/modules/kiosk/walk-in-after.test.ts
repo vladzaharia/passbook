@@ -1,0 +1,130 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { all, run } from '../../platform/db.ts';
+import { walkInSeams } from './walk-in.ts';
+import { setupWalkIn } from './walk-in-test-fixtures.ts';
+
+let fx: Awaited<ReturnType<typeof setupWalkIn>>;
+let kiosk: Record<string, string>;
+const post = (b: unknown, h = kiosk) => fx.kit.post(h, '/kiosk/walk-in', b);
+let base: { spent: number; state: number[] };
+const rawSpent = async () =>
+  (
+    await all<{ count: number }>(
+      fx.kit.env.DB,
+      "SELECT count FROM counters WHERE key LIKE 'kiosk:walkin:d:%'",
+    )
+  ).reduce((n, r) => n + r.count, 0);
+const spent = async () => (await rawSpent()) - base.spent;
+const state = async () => (await fx.state()).map((n, i) => n - (base.state[i] ?? 0));
+const SEE_DESK = { screen: 'see_desk' };
+
+beforeEach(async () => {
+  fx = await setupWalkIn();
+  kiosk = await fx.pair();
+  base = { spent: await rawSpent(), state: await fx.state() };
+});
+afterEach(() => vi.restoreAllMocks());
+
+/** After the pass exists the answer is settled: see_desk is stored, the slot stays spent, a retry writes nothing. */
+describe.each([
+  ['the acceptance batch', 'scan_agreement_acceptances'],
+  ['the check-in', 'scans'],
+])('a failure at %s after the pass exists', (_name, table) => {
+  it('answers see_desk, keeps the cap spent and replays without writing', async () => {
+    await run(
+      fx.kit.env.DB,
+      `CREATE TRIGGER fail_after BEFORE INSERT ON ${table} BEGIN SELECT RAISE(ABORT, 'boom'); END`,
+    );
+    const b = fx.body();
+    const res = await post(b);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(SEE_DESK);
+    const [passes, , objects] = await state();
+    expect(passes).toBe(1);
+    expect(objects).toBe(table === 'scans' ? 1 : 0);
+    expect(await spent()).toBe(1);
+    await run(fx.kit.env.DB, 'DROP TRIGGER fail_after');
+    const before = await state();
+    const again = await post(b);
+    expect(await again.json()).toEqual(SEE_DESK);
+    expect(await state()).toEqual(before);
+    expect((await post(fx.body())).status).toBe(200);
+    expect(await spent()).toBe(2);
+  });
+});
+
+describe('a pre-commit failure', () => {
+  it('gives the slot back and releases the key', async () => {
+    vi.spyOn(fx.kit.env.BUCKET, 'put').mockRejectedValueOnce(new Error('down'));
+    const b = fx.body();
+    expect((await post(b)).status).toBe(503);
+    expect(await spent()).toBe(0);
+    expect((await post(b)).status).toBe(200);
+    expect(await spent()).toBe(1);
+  });
+});
+
+describe('the K7 seams', () => {
+  it('a failing seam keeps the welcome and the spent cap; a replay reissues only the handoff', async () => {
+    const handoff = vi.spyOn(walkInSeams, 'handoff').mockRejectedValueOnce(new Error('x'));
+    const notice = vi.spyOn(walkInSeams, 'hostNotice').mockRejectedValueOnce(new Error('y'));
+    const b = fx.body();
+    const res = await post(b);
+    expect(await res.json()).toEqual({ screen: 'welcome', greet: 'Zelda' });
+    expect(await spent()).toBe(1);
+    const before = await state();
+    expect(await (await post(b)).json()).toEqual({ screen: 'welcome', greet: 'Zelda' });
+    expect(await state()).toEqual(before);
+    expect(handoff.mock.calls.map((c) => c[3])).toEqual([false, true]);
+    expect(notice).toHaveBeenCalledTimes(1);
+  });
+
+  it('the stored body never holds a handoff URL, and no seam runs for a guest who was not entered', async () => {
+    const url = 'https://handoff.example/abc';
+    const handoff = vi.spyOn(walkInSeams, 'handoff').mockResolvedValue(url as never);
+    await post(fx.body());
+    const stored = await all<{ body: string }>(
+      fx.kit.env.DB,
+      'SELECT body FROM idempotent_requests',
+    );
+    expect(JSON.stringify(stored)).not.toContain('handoff.example');
+    expect(handoff).toHaveBeenCalledTimes(1);
+    await run(
+      fx.kit.env.DB,
+      "CREATE TRIGGER fail_after BEFORE INSERT ON scans BEGIN SELECT RAISE(ABORT, 'boom'); END",
+    );
+    expect(await (await post(fx.body())).json()).toEqual(SEE_DESK);
+    expect(handoff).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the caps', () => {
+  it('counts attempts that are refused and never gives them back', async () => {
+    const { WALK_IN_ATTEMPTS_PER_10_MIN } = await import('./walk-in-caps.ts');
+    const bad = () => post({ ...fx.body(), acceptances: [] });
+    for (let i = 0; i < WALK_IN_ATTEMPTS_PER_10_MIN; i++) expect((await bad()).status).toBe(422);
+    const over = await post(fx.body());
+    expect(over.status).toBe(429);
+    expect(await fx.codeOf(over)).toBe('KIOSK_WALK_IN_CAPPED');
+  });
+});
+
+describe('what the walk-in must not leak', () => {
+  it('logs events on the R2-failure and see_desk paths with no guest detail', async () => {
+    const sinks = (['log', 'info', 'warn', 'error'] as const).map((m) =>
+      vi.spyOn(console, m).mockImplementation(() => undefined),
+    );
+    vi.spyOn(fx.kit.env.BUCKET, 'put').mockRejectedValueOnce(new Error('down'));
+    await post(fx.body());
+    await run(
+      fx.kit.env.DB,
+      "CREATE TRIGGER fail_after BEFORE INSERT ON scans BEGIN SELECT RAISE(ABORT, 'boom'); END",
+    );
+    await post(fx.body());
+    const text = JSON.stringify(sinks.flatMap((s) => s.mock.calls));
+    expect(text).toContain('kiosk.walk_in.signature_store_failed');
+    expect(text).toContain('kiosk.walk_in.post_commit_failed');
+    for (const secret of ['Zelda', 'Quartermain', 'example.com'])
+      expect(text).not.toContain(secret);
+  });
+});
