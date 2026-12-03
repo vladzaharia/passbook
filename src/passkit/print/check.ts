@@ -14,6 +14,8 @@ export interface DesignContext extends CheckContext {
   parts: ReadonlyMap<string, PrintPart>;
   /** The motifs' drawings, to measure a pattern under a code (`ground` `none`, `well`). */
   motifData?: ReadonlyMap<string, PrintMotif>;
+  /** A design the registry ships: `ground` `none` is refused until `GROUND_NONE_PROVEN`. */
+  registered?: boolean;
 }
 
 const EMPTY: DesignContext = { motifs: new Set(), parts: new Map() };
@@ -88,7 +90,7 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
     const [first] = codes;
     if (first) {
       const door = checkDoorCode(face, first, issues);
-      checkGround(face, first, door, ctx.motifData, issues);
+      checkGround(face, first, door, ctx.motifData, issues, ctx.registered);
       doors.set(`${face.ref.size}/${face.ref.twoSided}`, door);
       doorOf.set(face, door);
     }

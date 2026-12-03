@@ -111,6 +111,8 @@ export interface FaceCtx<D = unknown> {
   lossy: (flag: boolean) => void;
   /** Records a block fitted: shrunk, dropped, cut short or still too tall. */
   fit: (event: FitEvent) => void;
+  /** Records a code whose `well` or `none` ground was refused at draw: it is drawn on the plate. */
+  fallback: (slot: string, reasons: string[]) => void;
 }
 
 /** One slot's output: its items and the height it used from the top of its rect. */

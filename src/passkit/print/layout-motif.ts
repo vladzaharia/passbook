@@ -1,15 +1,19 @@
 /** The `motif` slot (01 2.6.2): a named drawing in a 100 × 100 frame, drawn as `path` items. */
 import { lenMm, overlaps, type Rect } from './box.ts';
+import { DOT_MM } from './check-types.ts';
 import type { Placed } from './frames.ts';
+import { lineDots } from './ground-rule.ts';
 import { groundTile } from './layout-code.ts';
 import { derivedMono } from './layout-media.ts';
 import { boundValue } from './layout-text.ts';
 import type { Draw, FaceCtx } from './layout-types.ts';
 import { scalePath } from './motif-path.ts';
-import { cardFill, INK } from './palette.ts';
+import { cardFill, INK, mix } from './palette.ts';
 import type { SceneItem, ScenePath } from './scene.ts';
 import type { PrintMotif } from './schema.ts';
 import type { SlotOf } from './schema-slots.ts';
+
+export { mix } from './palette.ts';
 
 const FRAME = 100;
 /** Outline of a mono motif, and of its highlighted path, in mm. */
@@ -20,16 +24,6 @@ const MUTED = 0.35;
 /** A repeated tile fills this much of its pitch. */
 const TILE = 0.7;
 const MAX_LINE = 60;
-
-const hex = (n: number) => Math.round(n).toString(16).padStart(2, '0');
-
-/** `colour` blended towards `backdrop`: `keep` 1 is the colour, 0 the backdrop. */
-export function mix(colour: string, backdrop: string, keep: number): string {
-  if (keep >= 1) return colour;
-  const rgb = (c: string) => [1, 3, 5].map((i) => Number.parseInt(c.slice(i, i + 2), 16));
-  const [a, b] = [rgb(colour), rgb(backdrop)];
-  return `#${a.map((v, i) => hex(v * keep + (b[i] ?? 0) * (1 - keep))).join('')}`;
-}
 
 const slug = (v: string) =>
   v
@@ -49,6 +43,8 @@ interface Look {
   outline: boolean;
   /** What a tint fades towards: the face's `bg`, or `paper` over a code's ground. */
   backdrop: string;
+  /** Strokes snap to whole dots at 300 dpi (over a code's ground). */
+  snap?: boolean;
 }
 
 /** One motif's paths in a square of `side` mm whose top-left corner is (x, y). */
@@ -72,7 +68,10 @@ function paths(ctx: FaceCtx, m: PrintMotif, at: Rect, look: Look): ScenePath[] {
     if (look.outline)
       return { ...item, stroke: { width: hit ? MONO_HIGHLIGHT : MONO_LINE, role: INK } };
     if (p.fill) item.fill = colour(base);
-    if (p.stroke !== undefined) item.stroke = { width: p.stroke * k, role: colour(base) };
+    if (p.stroke !== undefined) {
+      const w = p.stroke * k;
+      item.stroke = { width: look.snap ? lineDots(w) * DOT_MM : w, role: colour(base) };
+    }
     return item;
   });
 }
@@ -101,7 +100,7 @@ function tiled(box: Rect, pitch: number, angle: number, tile: ScenePath[], t: nu
 }
 
 /** `items` clipped to `box` minus `hole`: the four bands around it. */
-function around(box: Rect, hole: Rect | undefined, items: SceneItem[]): SceneItem[] {
+export function around(box: Rect, hole: Rect | undefined, items: SceneItem[]): SceneItem[] {
   if (!hole) return items;
   const [x0, y0] = [Math.max(box.x, hole.x), Math.max(box.y, hole.y)];
   const [x1, y1] = [
@@ -138,6 +137,7 @@ export const drawMotif: Draw = (ctx, p: Placed) => {
     want,
     outline: mono,
     backdrop: under ? ctx.palette.paper : ctx.palette.bg,
+    ...(under ? { snap: true } : {}),
   };
   if (s.repeat) {
     const pitch = Math.max(2, lenMm(s.repeat.gap, r.w));

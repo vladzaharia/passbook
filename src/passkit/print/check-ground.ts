@@ -1,19 +1,17 @@
 /** A code whose ground is the design's own (`well`, `none`): what may lie under it (02 1.4, 1.7). */
 import { inset, inside, lenMm, overlaps } from './box.ts';
 import type { DoorCode } from './check-code.ts';
-import { at, type PlacedFace, type PrintIssue, QR_MODULES } from './check-types.ts';
-import { above, type Placed } from './frames.ts';
+import { at, DOT_MM, type PlacedFace, type PrintIssue, QR_MODULES } from './check-types.ts';
+import type { Placed } from './frames.ts';
+import {
+  type FillFact,
+  GROUND_MONO_OUTLINE_MM,
+  GROUND_NONE_PROVEN,
+  groundProblems,
+  type MotifFact,
+} from './ground-rule.ts';
 import type { PrintMotif } from './schema.ts';
 import type { SlotOf } from './schema-slots.ts';
-
-/** A tint over paper stays at or above L* 80 for any ink when at most 20 % of it is kept. */
-export const GROUND_MAX_OPACITY = 0.2;
-/** A line is at most a quarter of a module wide, so a module's light cells stay open. */
-export const GROUND_MAX_LINE_MODULE = 0.25;
-/** At most 30 % of the code field and its quiet zone is covered by the pattern's shapes. */
-export const GROUND_MAX_COVERAGE = 0.3;
-/** The mono outline of a fill (02 1.7) sits this far outside the tile. */
-export const GROUND_MONO_OUTLINE_MM = 0.4;
 
 /** A repeated tile fills this share of its pitch (as `layout-motif.ts`). */
 const TILE = 0.7;
@@ -134,8 +132,8 @@ export function patternLoad(motif: PrintMotif, pitch: number) {
 
 /**
  * `well` and `none` draw only the dark modules, so what lies under the tile, the quiet zone
- * included, must stay light and thin: only paper fills that hold the tile (and its mono outline),
- * and one repeated pale line pattern with lines a fraction of a module wide.
+ * included, must stay light and thin (the shared `groundProblems`). A design in the registry may not
+ * use `none` until `GROUND_NONE_PROVEN`.
  */
 export function checkGround(
   face: PlacedFace,
@@ -143,55 +141,57 @@ export function checkGround(
   door: DoorCode,
   motifs: ReadonlyMap<string, PrintMotif> | undefined,
   issues: PrintIssue[],
+  registered = false,
 ): void {
   const slot = code.slot as SlotOf<'code'>;
   if (!slot.ground || slot.ground === 'plate') return;
   const add = (detail: string) =>
     issues.push({ code: 'PRINT_CODE_GROUND', at: at(face, slot.id), detail });
-  if (slot.symbology !== 'qr') {
-    add(`ground ${slot.ground} on a ${slot.symbology} code`);
-    return;
-  }
+  if (slot.ground === 'none' && registered && !GROUND_NONE_PROVEN)
+    add('ground none is not proven on a printed card yet');
   const { tile } = door;
   const held = inset(tile, -GROUND_MONO_OUTLINE_MM);
   const module = door.symbolMm / QR_MODULES;
-  const fills = face.placed.filter(
-    (p) => p !== code && p.slot.type === 'fill' && overlaps(p.rect, tile),
-  );
-  for (const p of fills) {
-    const s = p.slot as SlotOf<'fill'>;
-    if (s.role !== 'paper' || s.gradient) add(`${s.id} under the code is not a plain paper fill`);
-    else if (!s.bleed && !inside(held, p.rect))
-      add(`${s.id} has an edge inside the code's quiet zone`);
-  }
-  const cover = fills.find((p) => inside(tile, p.rect));
-  if (slot.ground === 'well' && !cover) add('a well needs a paper fill under the whole tile');
-  for (const p of face.placed) {
-    if (p === code || !overlaps(p.rect, tile) || p.slot.type === 'fill') continue;
+  const under = face.placed.filter((p) => p !== code && overlaps(p.rect, tile));
+  const fills: FillFact[] = under
+    .filter((p) => p.slot.type === 'fill')
+    .map((p) => {
+      const s = p.slot as SlotOf<'fill'>;
+      return {
+        id: s.id,
+        plain: s.role === 'paper' && !s.gradient,
+        holds: Boolean(s.bleed) || inside(held, p.rect),
+        covers: inside(tile, p.rect),
+      };
+    });
+  const motifFacts: MotifFact[] = [];
+  const others: string[] = [];
+  for (const p of under) {
     const s = p.slot;
+    if (s.type === 'fill') continue;
     if (s.type !== 'motif') {
-      add(`${s.id} (${s.type}) under the code`);
-      continue;
-    }
-    // A well hides what lies below it; anything above it is the pattern's business.
-    if (slot.ground === 'well' && cover && !above(p, cover)) continue;
-    if (!s.repeat) {
-      add(`${s.id} under the code must be a repeated pattern`);
+      others.push(`${s.id} (${s.type})`);
       continue;
     }
     const data = motifs?.get(s.motif);
-    if (!data) {
-      add(`${s.id}: motif ${s.motif} cannot be measured`);
-      continue;
-    }
-    const keep = (s.opacity ?? 1) * s.repeat.opacity;
-    if (keep > GROUND_MAX_OPACITY + 1e-9)
-      add(`${s.id} is ${Math.round(keep * 100)} % ink, the most under a code is 20 %`);
-    const load = patternLoad(data, Math.max(2, lenMm(s.repeat.gap, p.rect.w)));
-    const maxLine = GROUND_MAX_LINE_MODULE * module;
-    if (load.line > maxLine + 1e-9)
-      add(`${s.id} lines ${load.line.toFixed(2)} mm, the most is ${maxLine.toFixed(2)} mm`);
-    if (load.coverage > GROUND_MAX_COVERAGE + 1e-9)
-      add(`${s.id} covers ${Math.round(load.coverage * 100)} %, the most is 30 %`);
+    const pitch = Math.max(2, s.repeat ? lenMm(s.repeat.gap, p.rect.w) : 2);
+    const load = data ? patternLoad(data, pitch) : undefined;
+    motifFacts.push({
+      id: s.id,
+      repeat: Boolean(s.repeat),
+      measurable: Boolean(data),
+      keep: (s.opacity ?? 1) * (s.repeat?.opacity ?? 1),
+      lineMm: load?.line ?? 0,
+      coverage: load?.coverage ?? 0,
+    });
   }
+  for (const detail of groundProblems({
+    ground: slot.ground,
+    symbology: slot.symbology,
+    dotsPerModule: Math.round(module / DOT_MM),
+    fills,
+    motifs: motifFacts,
+    others,
+  }))
+    add(detail);
 }

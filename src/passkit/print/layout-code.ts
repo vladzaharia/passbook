@@ -3,8 +3,7 @@
 import { PRINT_LABELS, printCodeRows } from '../../shared/copy/print.ts';
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import { PRINT_CODE_GAP, pickCodePerRow } from '../../shared/print-code-layout.ts';
-import { lightness } from '../template/paper-ink.ts';
-import { centred, overlaps, type Rect } from './box.ts';
+import { centred, type Rect } from './box.ts';
 import {
   C128_DOTS,
   C128_QUIET,
@@ -17,6 +16,7 @@ import {
 } from './check-types.ts';
 import type { Placed } from './frames.ts';
 import { guard } from './guard.ts';
+import { groundIssuesAt } from './layout-ground.ts';
 import { LABEL_GAP, LABEL_PT, setLabel } from './layout-text.ts';
 import { ASCENT, type Draw, type FaceCtx, PT } from './layout-types.ts';
 import { fontRuns, textWidth } from './measure.ts';
@@ -61,25 +61,23 @@ export function codeGeometry(ctx: FaceCtx, p: Placed, modules: number): CodeGeom
   };
 }
 
-/** Fill under a `well` or `none` code must be at least this light (L*, 02 1.4: 80 %). */
-export const GROUND_MIN_L = 80;
-
 /**
  * The tile of the door code when its ground is the design's own (`well`, `none`), else undefined.
- * Falls back to the plate when a fill under it is too dark to be a light ground (02 1.4).
+ * Falls back to the plate, and says why, when the shared ground rule finds a problem on the
+ * laid-out face (custom colours, hidden cover, Code 128 included).
  */
 export function groundTile(ctx: FaceCtx): Rect | undefined {
   for (const p of ctx.slots.values()) {
     const s = p.slot;
     if (s.type !== 'code' || !s.ground || s.ground === 'plate') continue;
     if (guard(ctx.input.code.value, ctx.input.credentials, 'code') === undefined) return undefined;
-    const tile = codeGeometry(ctx, p, ctx.input.code.draw(s.symbology).modules).tile;
-    for (const q of ctx.slots.values()) {
-      if (q.slot.type !== 'fill' || !overlaps(q.rect, tile)) continue;
-      const roles = [q.slot.role, ...(q.slot.gradient ? [q.slot.gradient.to] : [])];
-      if (roles.some((r) => lightness(ctx.palette[r]) < GROUND_MIN_L)) return undefined;
+    const g = codeGeometry(ctx, p, ctx.input.code.draw(s.symbology).modules);
+    const problems = groundIssuesAt(ctx, p, g.tile, g.module);
+    if (problems.length > 0) {
+      ctx.fallback(s.id, problems);
+      return undefined;
     }
-    return tile;
+    return g.tile;
   }
   return undefined;
 }

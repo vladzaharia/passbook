@@ -149,6 +149,8 @@ export interface Scene<D = unknown> {
   undrawn?: string[];
   /** Blocks fitting changed or could not fit (03 3.6). */
   fit?: FitEvent[];
+  /** Codes whose `well` or `none` ground was refused at draw and drawn on the plate (`print.ground.fallback`). */
+  groundFallback?: { slot: string; reasons: string[] }[];
 }
 
 /** A Code 128 drawing strokes its bars; a QR or Data Matrix fills square modules. */

@@ -166,7 +166,7 @@ export function collectPrintDesigns(roots: PrintRoots = ROOTS, base = root): Pri
   const motifData = new Map(
     motifs.flatMap((m) => [m.id, ...m.aliases].map((n) => [n, m] as const)),
   );
-  const ctx = { motifs: new Set(motifNames.keys()), parts: partMap, motifData };
+  const ctx = { motifs: new Set(motifNames.keys()), parts: partMap, motifData, registered: true };
   const designs = sorted(
     resolved.designs.map((d) => expandBaselineParts(d, baselines, partMap, errors)),
   );
