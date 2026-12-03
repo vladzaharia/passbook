@@ -12,7 +12,7 @@ import { type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import { audited } from './repo-admin-grant.ts';
 import { addBadgePinClear, getBadgePin } from './repo-badge-pin.ts';
-import { addSetupCodesClear, hasSetupCodes } from './repo-badge-setup.ts';
+import { addSetupCodesClear, countSetupCodes } from './repo-badge-setup.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
 import { badgeTags } from './repo-staff-badge-admin.ts';
 import {
@@ -177,10 +177,14 @@ export async function unlinkBadge(
   return badgeDto(ended ?? row);
 }
 
-async function clearSetupCodes(ctx: ServiceContext, authority: Session, staffId: string) {
-  const g = badgeGrant(ctx, 'org_mode.scan.badge.setup_code', authority, staffId, [
-    'scan_staff_badges',
-  ]);
+/** Under the org-scoped PIN purpose, so a reset from either mode clears the codes of every mode. */
+async function clearSetupCodes(
+  ctx: ServiceContext,
+  authority: Session,
+  staffId: string,
+  cleared: number,
+) {
+  const g = badgeGrant(ctx, 'org.scan.staff.badge_pin', authority, staffId, ['scan_staff_badges']);
   addSetupCodesClear(g, { staffId });
   g.add(
     audited(g, ctx, {
@@ -189,7 +193,7 @@ async function clearSetupCodes(ctx: ServiceContext, authority: Session, staffId:
       action: 'scan_staff.badge_setup_code',
       targetType: 'scan_staff',
       targetId: staffId,
-      detail: { old: 'issued', new: 'none' },
+      detail: { old: 'issued', new: 'none', cleared },
     }),
   );
   await g.commit();
@@ -208,8 +212,8 @@ export async function resetBadgePin(
   const { authority, staff } = await authorized(ctx, auth, orgId, staffId, 'org:manage');
   const pin = await getBadgePin(ctx.env.DB, orgId, staffId);
   if (!pin?.hash) {
-    if (await hasSetupCodes(ctx.env.DB, orgId, staffId))
-      await clearSetupCodes(ctx, authority, staffId);
+    const codes = await countSetupCodes(ctx.env.DB, orgId, staffId);
+    if (codes > 0) await clearSetupCodes(ctx, authority, staffId, codes);
     return { badgePinSet: false };
   }
   const g = badgeGrant(ctx, 'org.scan.staff.badge_pin', authority, staffId, ['scan_staff']);

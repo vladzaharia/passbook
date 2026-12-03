@@ -50,18 +50,18 @@ export async function getBadgePinChangedAt(
 }
 
 /** Whether the person has a code on any link. */
-export async function hasSetupCodes(
+export async function countSetupCodes(
   db: D1Database,
   orgId: string,
   staffId: string,
-): Promise<boolean> {
+): Promise<number> {
   const row = await first<{ n: number }>(
     db,
     `SELECT COUNT(*) AS n FROM scan_staff_badges
      WHERE org_id = ? AND staff_id = ? AND setup_code_hash IS NOT NULL`,
     [orgId, staffId],
   );
-  return (row?.n ?? 0) > 0;
+  return row?.n ?? 0;
 }
 
 export interface SetupCodeColumns {
