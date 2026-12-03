@@ -41,10 +41,10 @@ export interface ScannerRow {
   staffConfirmedAt: number | null;
   /** The binding lasts until then, or null for `staffSince` + the default. */
   staffUntil: number | null;
-  /** What the binding was made with (`0461`); null for a PIN binding. */
+  /** What the binding was made with (`0468`); null for a PIN binding. */
   staffVia: string | null;
   staffBadgeId: string | null;
-  /** The pass's generations at bind (`0461`); a move ends the binding. */
+  /** The pass's generations at bind (`0468`); a move ends the binding. */
   staffBadgeCredentialGeneration: number | null;
   staffBadgeLifecycleGeneration: number | null;
   staffLevel: AssuranceLevel | null;
@@ -101,13 +101,23 @@ export interface Raw {
   has_screens: number;
 }
 
+/** Whether another device in the scanner's org and mode is a live screen (not a scanner). */
+export const HAS_SCREENS_SQL = `EXISTS(SELECT 1 FROM scanners screen WHERE screen.org_id=scanners.org_id AND screen.mode=scanners.mode
+    AND screen.device_role!='scan' AND screen.revoked_at IS NULL AND screen.token_hash IS NOT NULL)`;
+
+export const scannerHasScreens = async (db: D1Database, id: string): Promise<boolean> =>
+  (
+    await first<{ n: number }>(db, `SELECT ${HAS_SCREENS_SQL} AS n FROM scanners WHERE id = ?`, [
+      id,
+    ])
+  )?.n === 1;
+
 export const COLUMNS = `id, org_id, mode, kind, device_role, name, event_id, settings, time_zone, token_prefix, token_hash,
   csrf_secret, paired_at, expires_at, last_seen_at, contact_at, contact_prev_at, online_since, revoked_at, staff_id, staff_since, staff_auth_epoch, staff_seen_at, staff_confirmed_at, staff_until,
   staff_via, staff_badge_id, staff_badge_credential_generation, staff_badge_lifecycle_generation, staff_level, staff_step_level, staff_step_seen_at,
   ownership, personal_staff_id, sign_in_ceiling, updated_at,
   credential_epoch, config_epoch,
-  EXISTS(SELECT 1 FROM scanners screen WHERE screen.org_id=scanners.org_id AND screen.mode=scanners.mode
-    AND screen.device_role!='scan' AND screen.revoked_at IS NULL AND screen.token_hash IS NOT NULL) AS has_screens`;
+  ${HAS_SCREENS_SQL} AS has_screens`;
 
 /**
  * Read with the credential columns in the same row, they are the epochs the actor is later checked

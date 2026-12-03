@@ -37,26 +37,9 @@ async function seedAbsentLookalikes() {
   }
 }
 
-type Seeded = Awaited<ReturnType<typeof seed>>;
-
 describe('the absent anchor row is a sentinel', () => {
-  let s: Seeded;
-  let chosen: (Awaited<ReturnType<typeof actors>>[number] | undefined)[];
-  beforeAll(async () => {
-    s = await seed();
-    await seedAbsentLookalikes();
-    const all_ = await actors(s);
-    chosen = [
-      'member live',
-      'scanner good epoch',
-      'platform key live, all orgs',
-      'missing key',
-      'scanner bad epoch',
-      'member stale session',
-    ].map((n) => all_.find((a) => a.name === n));
-  });
-
   it('is never NULL for an absent actor and keeps the present actor values', async () => {
+    const s = await seed();
     const absent = authorityPredicate(
       { kind: 'api_key', keyId: 'no-such-key', scope: 'passes:read' },
       { scope: 'org_mode', now: s.f.clock.now() },
@@ -80,14 +63,33 @@ describe('the absent anchor row is a sentinel', () => {
     expect(typeof own?.o).toBe('string');
   });
 
-  const tables = Object.entries(GUARDED_TABLES).filter(([, t]) => t.org !== null);
-  it.each(tables)(
-    'seven NULL-absorbing wrappers over six expressions select nothing for an absent actor and the same rows for a present one on %s',
-    async (table, t) => {
-      const now = s.f.clock.now();
-      let runs = 0;
+  describe('seven NULL-absorbing wrappers over six expressions select nothing for an absent actor and the same rows for a present one', () => {
+    let now = 0;
+    let chosen: Awaited<ReturnType<typeof actors>> = [];
+    let absentRuns = 0;
+    let presentRuns = 0;
+    beforeAll(async () => {
+      const s = await seed();
+      await seedAbsentLookalikes();
+      now = s.f.clock.now();
+      const all_ = await actors(s);
+      chosen = [
+        'member live',
+        'scanner good epoch',
+        'platform key live, all orgs',
+        'missing key',
+        'scanner bad epoch',
+        'member stale session',
+      ].map((n) => {
+        const found = all_.find((a) => a.name === n);
+        if (!found) throw new Error('actor missing from the fixtures');
+        return found;
+      });
+    }, 60_000);
+
+    const tables = Object.entries(GUARDED_TABLES).filter(([, t]) => t.org !== null);
+    it.each(tables)('%s', async (table, t) => {
       for (const actor of chosen) {
-        if (!actor) throw new Error('actor missing from the fixtures');
         const p = authorityPredicate(actor.principal, { scope: actor.scope, now });
         const [live] = await all<{ n: number }>(
           db,
@@ -95,42 +97,44 @@ describe('the absent anchor row is a sentinel', () => {
           p.params,
         );
         const present = (live?.n ?? 0) === 1;
-        {
-          const orgCol = t.org === 'scope' ? 'scope' : t.org;
-          const expressions = [
-            p.tenant('x', table, 'org'),
-            p.tenant('x', table, 'org_mode'),
-            t.org === 'scope' ? `x.scope = 'org:' || ao.org_id` : `x.${orgCol} = ao.org_id`,
-            'ao.limit_key IS NULL',
-            `lower(x.${orgCol}) = ao.org_id`,
-            `x.${orgCol} = 'org:' || ao.org_id`,
-          ];
-          for (const [wrapper, wrap] of WRAPPERS)
-            for (const e of expressions) {
-              // A stored NULL org (a platform key's row) would absorb the wrapper by itself; only the anchor side is under test.
-              const where = `x.${orgCol} IS NOT NULL AND (${wrap(e)})`;
-              const count = async (from: string) =>
-                (
-                  await all<{ n: number }>(
-                    db,
-                    `WITH ${p.ctes} SELECT count(*) AS n FROM ${from} WHERE ${where}`,
-                    p.params,
-                  )
-                )[0]?.n;
-              const viaAnchor = await count(`${p.anchor} CROSS JOIN ${table} x`);
-              if (present) {
-                expect(viaAnchor, `${actor.name} ${table} ${wrapper} ${e}`).toBe(
-                  await count(`${p.rows}${table} x`),
-                );
-                runs++;
-              } else {
-                expect(viaAnchor, `${actor.name} ${table} ${wrapper} ${e}`).toBe(0);
-                runs++;
-              }
+        const orgCol = t.org === 'scope' ? 'scope' : t.org;
+        const expressions = [
+          p.tenant('x', table, 'org'),
+          p.tenant('x', table, 'org_mode'),
+          t.org === 'scope' ? `x.scope = 'org:' || ao.org_id` : `x.${orgCol} = ao.org_id`,
+          'ao.limit_key IS NULL',
+          `lower(x.${orgCol}) = ao.org_id`,
+          `x.${orgCol} = 'org:' || ao.org_id`,
+        ];
+        for (const [wrapper, wrap] of WRAPPERS)
+          for (const e of expressions) {
+            // A stored NULL org (a platform key's row) would absorb the wrapper by itself; only the anchor side is under test.
+            const where = `x.${orgCol} IS NOT NULL AND (${wrap(e)})`;
+            const count = async (from: string) =>
+              (
+                await all<{ n: number }>(
+                  db,
+                  `WITH ${p.ctes} SELECT count(*) AS n FROM ${from} WHERE ${where}`,
+                  p.params,
+                )
+              )[0]?.n;
+            const viaAnchor = await count(`${p.anchor} CROSS JOIN ${table} x`);
+            if (present) {
+              expect(viaAnchor, `${actor.name} ${table} ${wrapper} ${e}`).toBe(
+                await count(`${p.rows}${table} x`),
+              );
+              presentRuns++;
+            } else {
+              expect(viaAnchor, `${actor.name} ${table} ${wrapper} ${e}`).toBe(0);
+              absentRuns++;
             }
-        }
+          }
       }
-      expect(runs).toBeGreaterThan(40);
-    },
-  );
+    });
+
+    it('ran both kinds of case in volume', () => {
+      expect(absentRuns).toBeGreaterThan(1000);
+      expect(presentRuns).toBeGreaterThan(1000);
+    });
+  });
 });

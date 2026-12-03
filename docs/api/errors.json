@@ -535,6 +535,15 @@
       ]
     },
     {
+      "code": "API_KEY_SCOPE_CONNECTION_BOUND",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "API_KEY_SCOPE_EXCEEDS_CREATOR",
       "statuses": [
         403
@@ -962,9 +971,63 @@
       ]
     },
     {
+      "code": "BILLING_ACCOUNT_CLOSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "BILLING_CHANGED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_REJECTED",
+      "statuses": [
+        502
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_UNAVAILABLE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_WEBHOOK_SIGNATURE",
+      "statuses": [
+        401
       ],
       "modules": [
         "billing"
@@ -1501,6 +1564,15 @@
       ]
     },
     {
+      "code": "CATALOG_PLAN_MISSING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CATALOG_PUBLISH_RUNNING",
       "statuses": [
         409
@@ -1736,12 +1808,31 @@
       ]
     },
     {
+      "code": "CONNECTION_KEY_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "CONNECTION_NOT_FOUND",
       "statuses": [
         404
       ],
       "modules": [
+        "api-keys",
         "connections"
+      ]
+    },
+    {
+      "code": "CONNECTION_NOT_ZAPIER",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
       ]
     },
     {
@@ -1861,6 +1952,24 @@
         "connections",
         "passes",
         "scan"
+      ]
+    },
+    {
+      "code": "CREDIT_CURRENCY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CREDIT_EXPIRY_RANGE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -2839,6 +2948,7 @@
         409
       ],
       "modules": [
+        "billing",
         "delivery",
         "passes",
         "platform"
@@ -3632,9 +3742,27 @@
       ]
     },
     {
+      "code": "IDP_SETUP_SIGNUP",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_SETUP_TOKEN",
       "statuses": [
         502
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "IDP_SETUP_UNVERIFIED",
+      "statuses": [
+        409
       ],
       "modules": [
         "idp"
@@ -4006,6 +4134,7 @@
       ],
       "modules": [
         "audit",
+        "billing",
         "events",
         "operations",
         "retention",
@@ -4580,6 +4709,7 @@
         403
       ],
       "modules": [
+        "api-keys",
         "broadcasts",
         "connections",
         "orgs",
@@ -5066,6 +5196,7 @@
         403
       ],
       "modules": [
+        "billing",
         "connections",
         "scan"
       ]
@@ -5919,6 +6050,96 @@
       "modules": [
         "apple",
         "workbench"
+      ]
+    },
+    {
+      "code": "QUOTE_BELOW_FLOOR",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_EXPIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_EXPIRY_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_MARGIN_TOO_LOW",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_NOT_DRAFT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_NOT_OPEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_ORG_MISMATCH",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_STALE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {

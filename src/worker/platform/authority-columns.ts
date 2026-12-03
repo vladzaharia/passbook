@@ -263,6 +263,7 @@ export const EPOCH_TABLES: EpochTable[] = [
         'auto_email',
         'on_missing',
         'void_when',
+        'objects',
       ],
     },
     volatile: [

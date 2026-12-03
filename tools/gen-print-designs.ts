@@ -138,7 +138,10 @@ export function collectPrintDesigns(roots: PrintRoots = ROOTS, base = root): Pri
   const ctx = { motifs: new Set(motifNames.keys()), parts: partMap };
   const designs = sorted(resolved.designs);
   for (const d of designs)
-    for (const i of checkDesign(d, ctx)) errors.push(`${i.at}: ${i.code} ${i.detail}`);
+    for (const i of checkDesign(d, ctx)) {
+      if (i.severity === 'warning') console.warn(`print design ${d.id}: ${i.code} ${i.detail}`);
+      else errors.push(`${i.at}: ${i.code} ${i.detail}`);
+    }
   if (errors.length > 0)
     throw new Error(`Print designs:\n${errors.map((e) => `  ${e}`).join('\n')}`);
   return { designs, motifs, parts, ids: idsOf(designs, partMap, motifs) };

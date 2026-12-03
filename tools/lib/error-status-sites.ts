@@ -2,7 +2,7 @@
  * IDEMPOTENCY_KEY_REUSED is 422 everywhere but the 409 kept for clients that have not pinned PassBook-Version 2026-11-22 (docs/api/versions.json). */
 export const EXTRA_STATUS_SITES: readonly string[] = [
   // An add-on id in the path that does not exist is 404; an unknown add-on in an overlay's terms is a field error (422).
-  'ADDON_NOT_FOUND 422 modules/billing/service-overlay.ts',
+  'ADDON_NOT_FOUND 422 modules/billing/service-overlay-prepare.ts',
   // Removing an add-on others depend on is a conflict (409); a plan change whose keep list drops a dependency is a validation error.
   'ADDON_REQUIRED 422 modules/billing/plan-change-addons.ts',
   // A refused badge is 403 on the wire; the grant's stale/staff/org code map is its internal 409 refusal, rethrown as 403.

@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { PAPER_KINDS } from '../template/paper-schema.ts';
 import { PAPER_SIZES } from '../template/paper-sizes.ts';
+import { Block, BlockRegionName } from './blocks/schema.ts';
 import { PRINT_NEEDS } from './roles.ts';
 import {
   Box,
@@ -27,6 +28,12 @@ export const Frame = z.strictObject({
   drop: z.array(Id).optional(),
   /** Overrides the design's `punch` for this frame. */
   punch: z.boolean().optional(),
+  /** Regions without a `region` slot: an alias of another region (they share its space) or `none` (03 3.2). */
+  regions: z
+    .partialRecord(BlockRegionName, z.union([BlockRegionName, z.literal('none')]))
+    .optional(),
+  /** The design's own block list per region, drawn until the org saves one (03 3.7). */
+  baseline: z.partialRecord(BlockRegionName, z.array(Block).max(8)).optional(),
 });
 export type Frame = z.infer<typeof Frame>;
 

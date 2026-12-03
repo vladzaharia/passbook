@@ -1,4 +1,4 @@
-/** The badge half of a staff binding, cleared wherever the binding is (see `0461`). */
+/** The badge half of a staff binding, cleared wherever the binding is (see `0468`). */
 export const CLEAR_BADGE_BINDING = {
   staff_via: null,
   staff_badge_id: null,

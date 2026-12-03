@@ -35,6 +35,7 @@ import { DEV_ACCESS_SEEDS } from './example-seeds-dev-access.ts';
 import { IDP_SEEDS } from './example-seeds-idp.ts';
 import { OVERLAY_SEEDS } from './example-seeds-overlay.ts';
 import { PURCHASE_SEEDS } from './example-seeds-purchases.ts';
+import { QUOTE_SEEDS } from './example-seeds-quotes.ts';
 import { SETUP_SEEDS } from './example-seeds-setup.ts';
 import { USAGE_SEEDS } from './example-seeds-usage.ts';
 import { WALLET_HEALTH_SEEDS } from './example-seeds-wallet-health.ts';
@@ -199,6 +200,7 @@ export const SEEDS: Record<string, unknown> = {
   ...USAGE_SEEDS,
   ...PURCHASE_SEEDS,
   ...OVERLAY_SEEDS,
+  ...QUOTE_SEEDS,
   ...WALLET_HEALTH_SEEDS,
   'assistant.getPlatformAssistantBudget response': {
     month: '2026-11',
@@ -370,6 +372,17 @@ export const SEEDS: Record<string, unknown> = {
     lastUsedAt: null,
     lastIpPrefix: null,
     secret: undefined,
+  },
+  'connections.postConnectionsByIdZapierKey response': {
+    ...API_KEY,
+    name: 'Zapier: Order hooks',
+    scopes: ['zapier:hooks'],
+    createdAt: T.now,
+    lastUsedAt: null,
+    lastIpPrefix: null,
+    expiresAt: null,
+    ipAllow: [],
+    rateTier: 't60',
   },
   'api-keys.getApiKeys response': { items: [API_KEY], nextCursor: null, revokedCount: 1 },
   'api-keys.postApiKeysByIdRotate request': { overlapHours: 24 },
@@ -687,6 +700,12 @@ export const SEEDS: Record<string, unknown> = {
     lastSuccessAt: null,
     runs: [],
   },
+  'connections.getConnectionsByIdOutbound response': {
+    enabled: true,
+    deleteOnVoid: false,
+    pending: 2,
+    dead: 0,
+  },
   'connections.patchConnectionsById request': { intervalSeconds: 1800 },
   'connections.patchConnectionsById response': {
     ...CONNECTION,
@@ -833,6 +852,9 @@ export const SEEDS: Record<string, unknown> = {
   },
   'connectors.getConnectors response': { items: [CSV_CONNECTOR], nextCursor: null },
   'connectors.getConnectorsByType response': CSV_CONNECTOR,
+  'connectors.getConnectorsByTypeObjects response': {
+    items: [{ key: 'records', label: 'Records', required: true, scope: null }],
+  },
   'webhooks.patchWebhookEndpointsById response': {
     ...WEBHOOK_ENDPOINT,
     eventTypes: ['pass.issued', 'pass.scanned', 'pass.voided'],
