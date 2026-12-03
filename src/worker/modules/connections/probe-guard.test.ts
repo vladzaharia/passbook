@@ -217,7 +217,7 @@ describe('a saved probe', () => {
 
   it('uses a config override with the stored secret on the same host', async () => {
     const calls = upstream(() => ({ items: ids('a') }));
-    const conn = await saved({ token: 'tok-1' });
+    const conn = await saved({ token: 'tok-1-token' });
     const out = await t.call(`/api/v1/connections/${conn.id}/probe`, {
       target: 'list',
       config: {
@@ -228,12 +228,12 @@ describe('a saved probe', () => {
     });
     expect(out.json.ok).toBe(true);
     expect(calls[0]?.url).toBe(`${BASE}/other`);
-    expect(calls[0]?.headers.get('authorization')).toBe('Bearer tok-1');
+    expect(calls[0]?.headers.get('authorization')).toBe('Bearer tok-1-token');
   });
 
   it('never sends the stored secret to a new host', async () => {
     const calls = upstream(() => ({ data: ids('a') }));
-    const conn = await saved({ token: 'tok-1' });
+    const conn = await saved({ token: 'tok-1-token' });
     const out = await t.call(`/api/v1/connections/${conn.id}/probe`, {
       target: 'list',
       config: { baseUrl: 'https://elsewhere.example.com/v1', auth: { type: 'bearer' }, list },
@@ -243,10 +243,10 @@ describe('a saved probe', () => {
     const fresh = await t.call(`/api/v1/connections/${conn.id}/probe`, {
       target: 'list',
       config: { baseUrl: 'https://elsewhere.example.com/v1', auth: { type: 'bearer' }, list },
-      secrets: { token: 'tok-2' },
+      secrets: { token: 'tok-2-token' },
     });
     expect(fresh.json.ok).toBe(true);
-    expect(calls[0]?.headers.get('authorization')).toBe('Bearer tok-2');
+    expect(calls[0]?.headers.get('authorization')).toBe('Bearer tok-2-token');
   });
 
   it('refuses a connection that is not a REST API', async () => {

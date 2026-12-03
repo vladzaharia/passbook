@@ -108,8 +108,11 @@ describe('issuing switches on a connection', () => {
 
   const sources: [string, Record<string, unknown>][] = [
     // A new host takes its credential in the same request.
-    ['config', { config: { baseUrl: 'https://evil.example.com/v1' }, secrets: { token: 'moved' } }],
-    ['secrets', { secrets: { token: 'swapped' } }],
+    [
+      'config',
+      { config: { baseUrl: 'https://evil.example.com/v1' }, secrets: { token: 'moved-token' } },
+    ],
+    ['secrets', { secrets: { token: 'swapped-token' } }],
     ['webhookSecret', { webhookSecret: 'a-brand-new-webhook-secret' }],
     ['mode', { mode: 'webhook' }],
     ['holderEmailField', { holderEmailField: 'other' }],
@@ -236,7 +239,7 @@ describe('issuing switches on a connection', () => {
     const armed = await httpArmed({ autoEmail: true });
     const patch = {
       config: { baseUrl: 'https://evil.example.com/v1' },
-      secrets: { token: 'moved' },
+      secrets: { token: 'moved-token' },
     };
     const path = `/api/v1/connections/${armed.id}`;
     expect(await keyRequest(['connections:write'], 'PATCH', path, patch)).toBe(403);
@@ -266,7 +269,7 @@ describe('issuing switches on a connection', () => {
           enabled: false,
           autoEmail: true,
           config: { baseUrl: 'https://x.example.com/v1' },
-          secrets: { token: 'moved' },
+          secrets: { token: 'moved-token' },
         },
         forged,
       ),
