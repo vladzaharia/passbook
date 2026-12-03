@@ -41,6 +41,8 @@ export interface GuardReads {
   eventTemplates: Map<string, ScopedTemplate[]>;
   /** Usable templates among the ids the session's admits name. */
   usableTemplateIds: Set<string>;
+  /** A hit's fresh `paused_at` (kiosk gate); absent on a miss, where the gate reads it itself. */
+  pausedAt?: number | null;
 }
 
 type Key = 'token_prefix' | 'id';
