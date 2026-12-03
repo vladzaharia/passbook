@@ -34,28 +34,34 @@ export async function setupWalkIn() {
     return { agreement, version };
   }
   const agreement = await seedAgreement();
-  async function pair(agreementIds: string[] = [agreement.agreement], options: object = {}) {
-    return (
-      await pairKiosk(
-        kit,
-        templateId,
-        {
-          entries: { pass: true, findMe: true, code: false, walkIn: true, leaving: true },
-          walkIn: {
-            templateId,
-            fields: [
-              { key: 'firstName', required: true },
-              { key: 'lastName', required: true },
-              { key: 'email', required: true },
-            ],
-            agreementIds,
-            emailHost: false,
-            handoff: 'qr',
-          },
+  let lastId = '';
+  async function pair(
+    agreementIds: string[] = [agreement.agreement],
+    options: object = {},
+    walkInOver: object = {},
+  ) {
+    const paired = await pairKiosk(
+      kit,
+      templateId,
+      {
+        entries: { pass: true, findMe: true, code: false, walkIn: true, leaving: true },
+        walkIn: {
+          templateId,
+          fields: [
+            { key: 'firstName', required: true },
+            { key: 'lastName', required: true },
+            { key: 'email', required: true },
+          ],
+          agreementIds,
+          emailHost: false,
+          handoff: 'qr',
+          ...walkInOver,
         },
-        options,
-      )
-    ).headers;
+      },
+      options,
+    );
+    lastId = paired.id;
+    return paired.headers;
   }
   const body = (over: Record<string, unknown> = {}) => ({
     details,
@@ -79,5 +85,16 @@ export async function setupWalkIn() {
     await objects(),
   ];
   const codeOf = async (res: Response) => ((await res.json()) as { code?: string }).code;
-  return { kit, templateId, agreement, seedAgreement, pair, body, state, count, codeOf };
+  return {
+    kit,
+    scannerId: () => lastId,
+    templateId,
+    agreement,
+    seedAgreement,
+    pair,
+    body,
+    state,
+    count,
+    codeOf,
+  };
 }
