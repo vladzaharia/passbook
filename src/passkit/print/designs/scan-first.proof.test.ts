@@ -181,7 +181,10 @@ describe('scan-first on the product sample', () => {
           faces === 'both'
             ? ['role', 'valid', 'facts', 'contact', 'terms']
             : ['role', 'valid', 'terms'];
-        for (const id of expected)
+        // cr80 front sets the role as the panel band text, not as a baseline block
+        for (const id of expected.filter(
+          (e) => !(e === 'role' && size === 'cr80' && faces === 'both'),
+        ))
           expect(drawn.has(id), `${size} ${faces}: ${id} not drawn`).toBe(true);
       }
     },
@@ -227,6 +230,19 @@ describe('scan-first on the product sample', () => {
         if (process.env.PRINT_MIN)
           process.stderr.write(`MIN ${size} ${faces} ${page.face} ${min.toFixed(1)}\n`);
         expect(min).toBeGreaterThanOrEqual(5.95);
+      }
+    }
+  });
+
+  it.each(SIZES)('%s: no sample text is cut with an ellipsis or a "+N more"', (size) => {
+    for (const faces of ['both', 'front'] as const) {
+      const scene = layoutScene(input(size, faces));
+      for (const page of scene.pages) {
+        const text = page.items
+          .flatMap((t) => (t.type === 'text' ? t.runs.map((r) => r.text) : []))
+          .join(' ');
+        expect(text).not.toContain('\u2026');
+        expect(text).not.toMatch(/\+\d+ more/);
       }
     }
   });

@@ -231,6 +231,19 @@ describe('pass-twin on the product sample', () => {
     }
   });
 
+  it.each(SIZES)('%s: no sample text is cut with an ellipsis or a "+N more"', (size) => {
+    for (const faces of ['both', 'front'] as const) {
+      const scene = layoutScene(input(size, faces));
+      for (const page of scene.pages) {
+        const text = page.items
+          .flatMap((t) => (t.type === 'text' ? t.runs.map((r) => r.text) : []))
+          .join(' ');
+        expect(text).not.toContain('\u2026');
+        expect(text).not.toMatch(/\+\d+ more/);
+      }
+    }
+  });
+
   it.each(SIZES)('%s: the holder name is the largest text on every face that shows it', (size) => {
     for (const faces of ['both', 'front'] as const) {
       const scene = layoutScene(input(size, faces));

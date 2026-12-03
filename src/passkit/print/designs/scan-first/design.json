@@ -19,7 +19,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": ["holder"]
+          "drop": ["holder", "role"]
         },
         "baseline": {
           "lead": [
@@ -95,6 +95,24 @@
             },
             "case": "upper",
             "ls": 0.06,
+            "valign": "top"
+          },
+          {
+            "id": "band",
+            "type": "text",
+            "bind": {
+              "role": "type"
+            },
+            "font": "bold",
+            "size": [17, 10],
+            "colour": "fg",
+            "lines": 3,
+            "box": {
+              "l": 59.8,
+              "t": 17,
+              "w": 22.2,
+              "h": 30
+            },
             "valign": "bottom"
           },
           {
@@ -175,6 +193,29 @@
             "bleed": true
           },
           {
+            "id": "band",
+            "type": "fill",
+            "role": "bg",
+            "box": {
+              "l": 0,
+              "t": 0,
+              "w": 42,
+              "h": 13
+            },
+            "bleed": true
+          },
+          {
+            "id": "hseam",
+            "type": "fill",
+            "role": "ink",
+            "box": {
+              "l": 0,
+              "t": 13,
+              "w": 40.8,
+              "h": 0.8
+            }
+          },
+          {
             "id": "seam",
             "type": "fill",
             "role": "ink",
@@ -190,10 +231,11 @@
             "type": "logo",
             "box": {
               "l": 4,
-              "t": 4,
+              "t": 3,
               "w": 8,
               "h": 8
-            }
+            },
+            "plate": "paper"
           },
           {
             "id": "kicker",
@@ -326,22 +368,45 @@
             "type": "fill",
             "role": "bg",
             "box": {
-              "l": 50,
+              "l": 42,
               "t": 0,
-              "w": 35.6,
-              "h": 43
+              "w": 43.6,
+              "h": 54
             },
             "bleed": true
+          },
+          {
+            "id": "band",
+            "type": "fill",
+            "role": "bg",
+            "box": {
+              "l": 0,
+              "t": 0,
+              "w": 42,
+              "h": 13
+            },
+            "bleed": true
+          },
+          {
+            "id": "hseam",
+            "type": "fill",
+            "role": "ink",
+            "box": {
+              "l": 0,
+              "t": 13,
+              "w": 40.8,
+              "h": 0.8
+            }
           },
           {
             "id": "seam",
             "type": "fill",
             "role": "ink",
             "box": {
-              "l": 48.8,
+              "l": 40.8,
               "t": 0,
               "w": 1.2,
-              "h": 43
+              "h": 54
             }
           },
           {
@@ -349,10 +414,11 @@
             "type": "logo",
             "box": {
               "l": 4,
-              "t": 4,
+              "t": 3,
               "w": 8,
               "h": 8
-            }
+            },
+            "plate": "paper"
           },
           {
             "id": "kicker",
@@ -382,39 +448,16 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [22, 10],
+            "size": [17, 10],
             "colour": "ink",
             "lines": 1,
             "box": {
               "l": 4,
-              "t": 14.4,
-              "w": 44,
-              "h": 8.4
+              "t": 14.2,
+              "w": 35,
+              "h": 6.4
             },
             "ls": -0.01
-          },
-          {
-            "id": "code",
-            "type": "code",
-            "symbology": "qr",
-            "box": {
-              "l": 53.8,
-              "t": 13,
-              "w": 28,
-              "h": 28
-            }
-          },
-          {
-            "id": "typed",
-            "type": "typed",
-            "lines": 2,
-            "size": 8,
-            "box": {
-              "l": 4,
-              "t": 41.5,
-              "w": 36,
-              "h": 9.5
-            }
           },
           {
             "id": "r-lead",
@@ -423,15 +466,15 @@
             "boxes": [
               {
                 "l": 4,
-                "t": 24.6,
-                "w": 21,
-                "h": 5.4
+                "t": 20.8,
+                "w": 16,
+                "h": 9
               },
               {
-                "l": 27,
-                "t": 24.6,
-                "w": 21,
-                "h": 5.4
+                "l": 21,
+                "t": 20.8,
+                "w": 18,
+                "h": 9
               }
             ],
             "base": 8,
@@ -445,14 +488,14 @@
             "boxes": [
               {
                 "l": 4,
-                "t": 31,
-                "w": 21,
+                "t": 30.2,
+                "w": 17,
                 "h": 5
               },
               {
-                "l": 27,
-                "t": 31,
-                "w": 21,
+                "l": 22,
+                "t": 30.2,
+                "w": 17,
                 "h": 5
               }
             ],
@@ -467,15 +510,39 @@
             "region": "foot",
             "boxes": [
               {
-                "l": 53.8,
-                "t": 43.6,
-                "w": 27.8,
-                "h": 7.2
+                "l": 4,
+                "t": 35.8,
+                "w": 35,
+                "h": 5.6
               }
             ],
             "base": 6,
             "max": 6,
             "gap": 2
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "l": 45.6,
+              "t": 14.6,
+              "w": 36.33,
+              "h": 36.33
+            },
+            "dots": 13
+          },
+          {
+            "id": "typed",
+            "type": "typed",
+            "lines": 2,
+            "size": 8,
+            "box": {
+              "l": 4,
+              "t": 41.5,
+              "w": 36,
+              "h": 9.5
+            }
           }
         ]
       }
