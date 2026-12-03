@@ -15,7 +15,7 @@ Needs profile `passbook-owner` with `PASSBOOK_KEY`, a Platform key with `platfor
 
 ```sh name=define-call confirm=no
 : "${PASSBOOK_KEY:?add PASSBOOK_KEY to profile passbook-owner}" &&
-pbk() { curl -sS -K - -H 'content-type: application/json' "$@" <<EOF
+pbk() { curl -sS --fail-with-body -K - -H 'content-type: application/json' "$@" <<EOF
 header = "Authorization: Bearer $PASSBOOK_KEY"
 EOF
 }
@@ -38,7 +38,7 @@ export PROVIDER="${PROVIDER:-google}" && export MODE="${MODE:-test}"
 Run after the voids and removals have drained. It fails while `open` is above 0, and the dark PR waits until it passes.
 
 ```sh name=verify-zero-open confirm=no
-: "${PROVIDER:?run set-release first}" && pbk "$API_URL/api/v1/platform/wallet-release" | jq -e --arg p "$PROVIDER" --arg m "$MODE" '.releases[] | select(.provider == $p and .mode == $m) | .instances.open == 0'
+: "${PROVIDER:?run set-release first}" && pbk "$API_URL/api/v1/platform/wallet-release" | jq -e --arg p "$PROVIDER" --arg m "$MODE" '.releases[] | select(.provider == $p and .mode == $m) | .instances.open | if . == 0 then true else error("open copies: \(.)") end'
 ```
 
 ## 2. Wait for the deploy
