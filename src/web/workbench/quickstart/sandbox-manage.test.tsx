@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SandboxOperations } from '../../developers/ui/sandbox-operation.tsx';
+import { dismissStepUp, runStepUpRetry, setStepUpPhase, stepUpState } from '../../lib/step-up.ts';
 import {
   DEC_2,
   fixtureOperation,
@@ -19,6 +20,7 @@ beforeEach(() => resetOperationCache());
 afterEach(() => {
   vi.unstubAllGlobals();
   assign.mockReset();
+  dismissStepUp();
 });
 
 const stubLocation = (hash = '') =>
@@ -316,27 +318,34 @@ describe('Start over and Delete sandbox', () => {
     expect(screen.queryByRole('status')).toBeNull();
   });
 
-  it('keeps the choice through the step-up sign-in and reopens the confirm after it', async () => {
+  it('opens the shared step-up dialog and runs the delete once from its retry', async () => {
     stubLocation();
-    sessionStorage.clear();
-    vi.stubGlobal(
-      'fetch',
-      reply(403, {
-        detail: 'Sign in again to do this.',
-        code: 'STEP_UP_REQUIRED',
-        signInUrl: '/auth/oidc/start?prompt=login',
-      }),
-    );
-    const { unmount } = render(<Host />);
+    const mock = api({
+      'DELETE /developer/sandbox': [
+        json(403, {
+          detail: 'Sign in again to do this.',
+          code: 'STEP_UP_REQUIRED',
+          signInUrl: '/auth/oidc/start?prompt=login',
+        }),
+        json(202, {
+          operation: fixtureOperation(SANDBOX_DELETE, { status: 'running', id: 'op-del' }),
+        }),
+      ],
+    });
+    render(<Host />);
     await userEvent.click(screen.getByRole('button', { name: /Delete sandbox/ }));
     await userEvent.click(
       screen.getAllByRole('button', { name: 'Delete sandbox' }).at(-1) as HTMLElement,
     );
-    const link = await screen.findByRole('link', { name: 'Continue to Polaris ID' });
-    link.addEventListener('click', (e) => e.preventDefault());
-    await userEvent.click(link);
-    unmount();
-    render(<Host />);
-    expect(screen.getByText('Delete this sandbox?')).toBeTruthy();
+    await waitFor(() => expect(stepUpState().phase).toBe('asked'));
+    expect(stepUpState().signInUrl).toBe('/auth/oidc/start?prompt=login');
+    expect(screen.queryByRole('link', { name: 'Continue to Polaris ID' })).toBeNull();
+    expect(mock.mock.calls.filter(([, init]) => init?.method === 'DELETE')).toHaveLength(1);
+    setStepUpPhase('confirmed');
+    await act(async () => {
+      await runStepUpRetry();
+    });
+    const deletes = mock.mock.calls.filter(([, init]) => init?.method === 'DELETE');
+    expect(deletes).toHaveLength(2);
   });
 });
