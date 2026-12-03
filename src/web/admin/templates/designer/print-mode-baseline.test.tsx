@@ -100,12 +100,18 @@ const stored = () =>
       ?.regions?.details?.blocks ?? []
   ).map((b) => b.id);
 
+const addHeading = async () => {
+  const user = userEvent.setup();
+  await user.click(screen.getByRole('button', { name: 'Add block' }));
+  await user.click(screen.getByRole('button', { name: 'Add heading' }));
+};
+
 describe('print mode baseline for the document being edited', () => {
   it('leaves out a block the template cannot bind, and stores none after an edit', async () => {
     mount(false);
     await screen.findByTestId('block-plain');
     expect(listed()).toEqual(['plain', 'order']);
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Add heading' }));
+    await addHeading();
     await waitFor(() => expect(stored().length).toBeGreaterThan(0));
     expect(stored()).not.toContain('seat');
     expect(stored()).toContain('order');
@@ -120,7 +126,7 @@ describe('print mode baseline for the document being edited', () => {
     mount(true);
     await screen.findByTestId('block-plain');
     expect(listed()).toEqual(['plain', 'order', 'seat']);
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Add heading' }));
+    await addHeading();
     await waitFor(() => expect(stored()).toContain('seat'));
   });
 

@@ -1,105 +1,137 @@
-import type { Block } from '@/passkit/print/blocks/schema.ts';
+import { ChevronRight, Pin } from 'lucide-react';
+import type { Block, BlockRegion } from '@/passkit/print/blocks/schema.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
-import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
-import { FormField, Input, SwitchRow } from '../../../ui/index.ts';
-import { useCommit } from './print-commit.ts';
+import { Badge, Callout, FormField, Select, SwitchRow } from '../../../ui/index.ts';
+import { PatchEditor, type SetPatch } from './print-block-editor.tsx';
+import { type Replace, ReplaceEditor } from './print-block-editor-more.tsx';
+import { summaryOf } from './print-outline-model.ts';
 import type { Manifest, Option } from './scan/scan-fields.tsx';
-import { Keys } from './shared/outline/outline-ui.tsx';
-import { StringField } from './shared/template-string-field.tsx';
+import { Keys, nudgeKey } from './shared/outline/outline-ui.tsx';
 
-/** Applies one op; false when it was refused. */
-export type RunOp = (op: PaperBlockOp, merge?: string) => boolean;
-
-function Committed({
-  label,
-  value,
-  commit,
-}: {
+export interface MoveTarget {
+  region: BlockRegion;
   label: string;
-  value: string;
-  commit: (v: string) => boolean;
-}) {
-  const { props, nonce } = useCommit((v) => (v === value ? undefined : commit(v.trim())));
-  return (
-    <FormField label={label}>
-      {(c) => (
-        <Input {...c} {...props} key={`${value}:${nonce}`} defaultValue={value} maxLength={40} />
-      )}
-    </FormField>
-  );
+  /** Why it cannot take the block; absent when it can. */
+  reason?: string | undefined;
 }
 
-/** One block of a region: its kind, move and remove, the text with field chips, and Keep. */
-export function PrintBlockRow({
-  block,
-  index,
-  length,
-  options,
-  manifest,
-  keepFull,
-  run,
-  onRemove,
-}: {
+export interface BlockNote {
+  tone: 'warning' | 'danger';
+  text: string;
+}
+
+export interface PrintBlockRowProps {
   block: Block;
+  name: string;
   index: number;
   length: number;
+  open: boolean;
   options: Option[];
   manifest: Manifest;
   keepFull: boolean;
-  run: RunOp;
+  /** Regions of the same face the block can move to; empty until the design has loaded. */
+  targets: readonly MoveTarget[];
+  moveReason: string | undefined;
+  notes: readonly BlockNote[];
+  badge: string | undefined;
+  duplicateReason: string | undefined;
+  onToggle: () => void;
+  set: SetPatch;
+  replace: Replace;
+  onNudge: (delta: -1 | 1) => void;
+  onDuplicate: () => void;
   onRemove: () => void;
-}) {
-  const name = `${COPY.addKind[block.kind]} ${index + 1}`;
-  const set = (patch: Extract<PaperBlockOp, { op: 'paper-block-set' }>['patch'], merge?: string) =>
-    run({ op: 'paper-block-set', id: block.id, patch }, merge);
+  onMove: (region: BlockRegion) => void;
+}
+
+/** One block of a region: kind and summary, move and remove, and its editor when open. */
+export function PrintBlockRow(p: PrintBlockRowProps) {
+  const { block } = p;
+  const summary = summaryOf(block);
+  const patchKind = ['heading', 'note', 'field', 'divider'].includes(block.kind);
   return (
     <li
-      className="grid gap-3 rounded-lg border border-border-strong bg-surface-raised p-3"
+      className="dz-row grid gap-2"
+      data-open={p.open || undefined}
       data-testid={`block-${block.id}`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-sm font-medium text-fg-strong">{name}</span>
+      <div className="flex items-center justify-between gap-1">
+        <button
+          type="button"
+          className="dz-pick cursor-pointer"
+          data-target={`print:${block.id}`}
+          aria-expanded={p.open}
+          aria-label={`${p.name}${summary ? `: ${summary}` : ''}`}
+          onClick={p.onToggle}
+          onKeyDown={(e) => nudgeKey(e, p.onNudge)}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <ChevronRight
+              aria-hidden
+              className={`size-4 shrink-0 transition-transform ${p.open ? 'rotate-90' : ''}`}
+            />
+            <span className="min-w-0 flex-1 truncate text-sm font-medium text-fg-strong">
+              {COPY.addKind[block.kind]}
+              {summary ? <span className="font-normal text-fg-muted"> {summary}</span> : null}
+            </span>
+            {block.keep ? (
+              <Pin aria-label={COPY.kept} className="size-3.5 shrink-0 text-fg-muted" />
+            ) : null}
+            {p.badge ? <Badge tone="warning">{p.badge}</Badge> : null}
+          </span>
+        </button>
         <Keys
-          name={name}
-          index={index}
-          length={length}
-          onMove={(delta) => run({ op: 'paper-block-nudge', id: block.id, delta })}
-          onRemove={onRemove}
+          name={p.name}
+          index={p.index}
+          length={p.length}
+          onMove={p.onNudge}
+          onDuplicate={p.onDuplicate}
+          disabledDuplicate={p.duplicateReason}
+          onRemove={p.onRemove}
         />
       </div>
-      {block.kind === 'note' ? (
-        <Committed
-          label={COPY.blockTitle}
-          value={block.title ?? ''}
-          commit={(v) => set({ title: v === '' ? null : v })}
-        />
+      {p.notes.map((n) => (
+        <div key={n.text} role={n.tone === 'danger' ? 'alert' : undefined}>
+          <Callout tone={n.tone}>{n.text}</Callout>
+        </div>
+      ))}
+      {p.open ? (
+        <div className="grid gap-3 border-t border-border pt-3">
+          {patchKind ? (
+            <PatchEditor block={block} options={p.options} manifest={p.manifest} set={p.set} />
+          ) : block.from ? (
+            <span className="text-xs text-fg-muted">{COPY.designBlock}</span>
+          ) : (
+            <ReplaceEditor block={block} replace={p.replace} />
+          )}
+          {p.targets.length > 0 || p.moveReason ? (
+            <FormField label={COPY.moveTo}>
+              {(c) => (
+                <Select
+                  id={c.id}
+                  aria-describedby={c['aria-describedby']}
+                  value=""
+                  placeholder={COPY.moveHere}
+                  disabled={!!p.moveReason}
+                  options={p.targets.map((t) => ({
+                    value: t.region,
+                    label: t.label,
+                    disabled: !!t.reason,
+                    ...(t.reason ? { title: t.reason } : {}),
+                  }))}
+                  onValueChange={(r) => p.onMove(r as BlockRegion)}
+                />
+              )}
+            </FormField>
+          ) : null}
+          <SwitchRow
+            label={COPY.keep}
+            checked={block.keep === true}
+            disabled={!block.keep && p.keepFull}
+            onCheckedChange={(on) => p.set({ keep: on ? true : null })}
+          />
+        </div>
       ) : null}
-      {block.kind === 'field' ? (
-        <Committed
-          label={COPY.blockLabel}
-          value={block.label}
-          commit={(v) => v !== '' && set({ label: v })}
-        />
-      ) : null}
-      {block.kind === 'heading' || block.kind === 'note' || block.kind === 'field' ? (
-        <StringField
-          label={block.kind === 'field' ? COPY.bind : COPY.blockText}
-          value={block.text}
-          options={options}
-          manifest={manifest}
-          allowFormats={false}
-          mergeKey={`block:${block.id}:text`}
-          onChange={(text, merge) => {
-            set({ text }, merge);
-          }}
-        />
-      ) : null}
-      <SwitchRow
-        label={COPY.keep}
-        checked={block.keep === true}
-        disabled={!block.keep && keepFull}
-        onCheckedChange={(on) => set({ keep: on ? true : null })}
-      />
     </li>
   );
 }
