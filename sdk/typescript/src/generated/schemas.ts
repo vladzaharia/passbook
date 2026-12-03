@@ -14266,6 +14266,74 @@ export type PrintDesignsRetrieveResponse = {
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
     }>;
     details?: Array<{
       id: string;
@@ -14301,6 +14369,74 @@ export type PrintDesignsRetrieveResponse = {
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
     }>;
     stub?: Array<{
       id: string;
@@ -14336,6 +14472,74 @@ export type PrintDesignsRetrieveResponse = {
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
     }>;
     info?: Array<{
       id: string;
@@ -14371,6 +14575,74 @@ export type PrintDesignsRetrieveResponse = {
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
     }>;
     cutout?: Array<{
       id: string;
@@ -14406,6 +14678,74 @@ export type PrintDesignsRetrieveResponse = {
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
     }>;
     foot?: Array<{
       id: string;
@@ -14441,6 +14781,74 @@ export type PrintDesignsRetrieveResponse = {
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
     }>;
   };
 };

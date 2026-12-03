@@ -69,7 +69,7 @@ describe('checkRegions', () => {
     const allow = (kinds: string[]) => (f: Parameters<Edit>[0]) => {
       slotOf(f('card-landscape', 'solo'), 'r-details').allow = kinds;
     };
-    expect(codes(allow(['code']), true)).toContain('PRINT_REGION_ALLOW');
+    expect(codes(allow(['code']))).toContain('PRINT_REGION_ALLOW');
     expect(codes(allow(['note', 'field']))).toEqual([]);
   });
 
@@ -77,7 +77,7 @@ describe('checkRegions', () => {
     const image = (f: Parameters<Edit>[0]) => {
       slotOf(f('card-landscape', 'back'), 'r-info').allow = ['image'];
     };
-    expect(codes(image, true)).toContain('PRINT_REGION_ROOM');
+    expect(codes(image)).toContain('PRINT_REGION_ROOM');
   });
 
   it('PRINT_REGION_CAP: over the cap of the region, and of a baseline', () => {
