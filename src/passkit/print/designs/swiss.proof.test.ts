@@ -124,3 +124,52 @@ describe('swiss', () => {
     );
   });
 });
+
+describe('swiss on the sample', () => {
+  const sampleInput = (size: (typeof SIZES)[number], faces: 'both' | 'front') => {
+    const base = inputFor(SWISS, size, { faces });
+    return {
+      ...base,
+      content: {
+        ...base.content,
+        roles: {
+          ...base.content.roles,
+          brand: 'Harbour Lights',
+          holder: 'Alex Morgan',
+          type: 'Crew',
+        },
+        extras: [
+          { label: 'Member ID', text: 'HL-48213' },
+          { label: 'Plan', text: 'Annual' },
+          { label: 'Access', text: 'All doors' },
+        ],
+      },
+    };
+  };
+
+  it.each(SIZES)(
+    '%s: draws every baseline block with content, the org name, and no role twice',
+    (size) => {
+      for (const faces of ['both', 'front'] as const) {
+        seen.clear();
+        const scene = layoutScene(sampleInput(size, faces));
+        // The portrait solo face has no room beside the logo for the name; every other face shows it.
+        if (size === 'cr80' || faces === 'both')
+          expect(JSON.stringify(scene.pages)).toMatch(/harbour lights/i);
+        const drawn = new Set<string>();
+        for (const fit of seen) {
+          const ids = fit.puts.map((p) => p.put.block.id);
+          expect(new Set(ids).size, `${size} ${faces}: a block drawn twice`).toBe(ids.length);
+          expect(ids.filter((id) => id === 'role').length).toBeLessThanOrEqual(1);
+          expect(fit.events.filter((e) => e.event === 'dropped' || e.event === 'overflow')).toEqual(
+            [],
+          );
+          for (const id of ids) drawn.add(id);
+        }
+        const expected = faces === 'both' ? ['role', 'facts', 'terms'] : ['role', 'terms'];
+        for (const id of expected)
+          expect(drawn.has(id), `${size} ${faces}: ${id} not drawn`).toBe(true);
+      }
+    },
+  );
+});

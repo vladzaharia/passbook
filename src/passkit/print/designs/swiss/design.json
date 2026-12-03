@@ -250,17 +250,6 @@
             }
           },
           {
-            "id": "sep",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 42,
-              "t": 28.4,
-              "w": 8,
-              "h": 0.4
-            }
-          },
-          {
             "id": "r-details",
             "type": "region",
             "region": "details",
