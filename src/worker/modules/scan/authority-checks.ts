@@ -150,9 +150,12 @@ export function scanActorChecks(actor: ScanActor, input: ScanChecksInput): Check
       // No staff was derived: the device must still have no valid binding (none, expired or disabled).
       // A kiosk is exempt (K-D4): its own acts run as the device (`kioskPrincipal`), whoever is signed
       // in, and read nothing from the binding; a person's act on it carries that person and is checked above.
-      else if (
+      else if (isKioskRole(scanner.deviceRole)) {
+        // A staff-null kiosk act runs as the guest device: no role yet, or the configured one, never a person's.
+        if (actor.role !== null && actor.role !== actor.settings.roleWithoutSignIn)
+          throw epochsMissing();
+      } else if (
         !(
-          isKioskRole(scanner.deviceRole) ||
           (read.stafflessMonitor && isMonitorRole(scanner.deviceRole)) ||
           (read.deviceSocket && isStaffDeviceRole(scanner.deviceRole))
         )

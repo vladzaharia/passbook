@@ -77,6 +77,42 @@ describe('a guest scan on a kiosk with a live staff binding (K-D4)', () => {
     expect(await seenAt(kiosk.id)).toBe(seen);
   });
 
+  it('keeps a signed-in Manager out of a door kiosk guest scan', async () => {
+    await run(
+      kit.env.DB,
+      "UPDATE scanners SET settings = json_set(settings, '$.roleWithoutSignIn', 'door', '$.staffSignIn', json('true')) WHERE id = ?",
+      [kiosk.id],
+    );
+    pins += 1;
+    const boss = await makeScanStaff(kit.fx, {
+      orgId: kit.org.id,
+      role: 'manager',
+      pin: `48291${pins}`,
+    });
+    // A Manager cannot sign in by PIN alone on a kiosk, so the live binding is written as a badge sign-in leaves it.
+    await run(
+      kit.env.DB,
+      `UPDATE scanners SET staff_id = ?, staff_auth_epoch = (SELECT auth_epoch FROM scan_staff WHERE id = ?),
+         staff_seen_at = ?, staff_since = ?, updated_at = updated_at + 1 WHERE id = ?`,
+      [boss.id, boss.id, kit.clock.now(), kit.clock.now(), kiosk.id],
+    );
+    const seen = await seenAt(kiosk.id);
+    kit.clock.advance(5_000);
+    const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' });
+    const res = await kit.post(kiosk.headers, '', codeOf(pass));
+    expect(await res.json()).toEqual({ screen: 'welcome', greet: 'Anna', card: { band: 'in' } });
+    const rows = await rowsOf(kiosk.id);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ staff_id: null, actor_type: 'scanner', actor_id: kiosk.id });
+    expect(await seenAt(kiosk.id)).toBe(seen);
+    const audits = await all<{ n: number }>(
+      kit.env.DB,
+      'SELECT COUNT(*) AS n FROM audit_log WHERE target_id = ?',
+      [boss.id],
+    );
+    expect(audits[0]?.n).toBe(0);
+  });
+
   it('does the same on a warm guard cache', async () => {
     await signIn();
     const first = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' });
