@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CI_WORKFLOW_PATH,
   decide,
+  deployRunProblem,
   FULL_JOBS,
   resolveVerdict,
   type VerdictInput,
@@ -238,5 +239,24 @@ describe('resolveVerdict', () => {
     expect(resolveVerdict({ git, gh: () => 'not json' }, { repo: REPO, runId: 99 }).reuse).toBe(
       false,
     );
+  });
+});
+
+describe('deployRunProblem', () => {
+  const ok = { head_sha: 'abc', conclusion: 'success', path: CI_WORKFLOW_PATH, event: 'push' };
+  it('accepts a successful ci.yml push run for the sha', () => {
+    expect(deployRunProblem(ok, 'abc')).toBeNull();
+    expect(
+      deployRunProblem({ ...ok, path: `${CI_WORKFLOW_PATH}@refs/heads/main` }, 'abc'),
+    ).toBeNull();
+  });
+  it('rejects another sha, a red run, another workflow and a non-push event', () => {
+    expect(deployRunProblem(ok, 'def')).toMatch(/not for/);
+    expect(deployRunProblem({ ...ok, conclusion: 'failure' }, 'abc')).toMatch(/did not succeed/);
+    expect(deployRunProblem({ ...ok, path: '.github/workflows/evil.yml' }, 'abc')).toMatch(
+      /not \.github/,
+    );
+    expect(deployRunProblem({ ...ok, path: undefined }, 'abc')).not.toBeNull();
+    expect(deployRunProblem({ ...ok, event: 'pull_request' }, 'abc')).toMatch(/not a push/);
   });
 });

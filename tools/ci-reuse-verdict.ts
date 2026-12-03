@@ -2,6 +2,7 @@
 //   node tools/ci-reuse-verdict.ts      prints reuse=true|false, reason=..., run_id=... for $GITHUB_OUTPUT; always exits 0
 // Fails closed: anything short of a completed, successful, full run of this repo's own ci.yml on an identical tree is reuse=false.
 import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 export const CI_WORKFLOW_PATH = '.github/workflows/ci.yml';
 
@@ -184,7 +185,35 @@ export function resolveVerdict(deps: Deps, env: { repo: string; runId: number })
   }
 }
 
-if (import.meta.main) {
+export interface DeployRun {
+  head_sha?: string;
+  conclusion?: string | null;
+  path?: string;
+  event?: string;
+}
+
+/** Why deploy.yml must not trust this workflow_run, or null. The name alone never identifies ci.yml. */
+export function deployRunProblem(run: DeployRun, sha: string): string | null {
+  if (run.head_sha !== sha) return `ci run is not for ${sha}`;
+  if (run.conclusion !== 'success') return 'ci run did not succeed';
+  if (!isCiWorkflow(run.path ?? ''))
+    return `run is workflow ${run.path ?? 'unknown'}, not ${CI_WORKFLOW_PATH}`;
+  if (run.event !== 'push') return `ci run is a ${run.event ?? 'unknown'} run, not a push`;
+  return null;
+}
+
+function main() {
+  if (process.argv[2] === 'deploy-run') {
+    const problem = deployRunProblem(
+      JSON.parse(readFileSync(0, 'utf8')) as DeployRun,
+      process.argv[3] ?? '',
+    );
+    if (problem) {
+      console.error(problem);
+      process.exit(1);
+    }
+    return;
+  }
   const run = (cmd: string) => (args: string[]) =>
     execFileSync(cmd, args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   const verdict = resolveVerdict(
@@ -196,3 +225,5 @@ if (import.meta.main) {
   if (verdict.runId) console.log(`run_id=${verdict.runId}`);
   console.error(`ci reuse: ${verdict.reuse} (${verdict.reason})`);
 }
+
+if (import.meta.main) main();
