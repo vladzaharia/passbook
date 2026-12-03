@@ -24,6 +24,7 @@ import { codesReplacedNotice } from '../channels/service.ts';
 import { recordPassEvent } from '../events/record.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { svc } from '../passes/http.ts';
+import { spendLinkUse } from '../passes/linked-delivery.ts';
 import { serveCurrentPassFile } from '../passes/timed-variant.ts';
 import { holderPrintRoutes } from '../prints/routes-holder.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
@@ -217,14 +218,24 @@ register(
     // Gate before the snapshot: a flip landing between them serves one live copy, and the version
     // bump it causes trips the snapshot check below.
     await appleFileGate(ctx, pass);
-    const snapshot = await capturePassSnapshot(ctx, pass);
-    const response = await serveCurrentPassFile(ctx, pass, c.req.raw);
+    // A staff badge pass downloads once per link; a download that delivers nothing gives the use back.
+    const giveBack = await spendLinkUse(ctx, pass, 'download');
+    const snapshot = await capturePassSnapshot(ctx, pass).catch(async (error) => {
+      await giveBack();
+      throw error;
+    });
+    const response = await serveCurrentPassFile(ctx, pass, c.req.raw).catch(async (error) => {
+      await giveBack();
+      throw error;
+    });
     try {
       await assertPassSnapshot(ctx, snapshot);
     } catch (error) {
       await response.body?.cancel();
+      await giveBack();
       throw error;
     }
+    if (response.status !== 200) await giveBack();
     if (response.status === 200) {
       await recordCopy(ctx, pass, 'apple');
       writeEvent(c.env, {
@@ -246,6 +257,7 @@ register(
       await assertPassSnapshot(ctx, snapshot);
     } catch (error) {
       await response.body?.cancel();
+      await giveBack();
       throw error;
     }
     return response;

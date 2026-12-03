@@ -8,6 +8,7 @@ import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { recordPassEvent } from '../events/record.ts';
 import { assertPassDetailReadable, linksOf } from './detail.ts';
 import type { TenantPassWrite } from './http.ts';
+import { assertLinkedDeliveryAdmin } from './linked-delivery.ts';
 import { getPassForWrite } from './pass-access.ts';
 import { setDownloadToken } from './repo.ts';
 import { setDownloadTokenGranted } from './repo-pass-grants.ts';
@@ -20,8 +21,11 @@ export async function rotateLink(
   passId: string,
   scope: ScopeArg,
   authority?: TenantPassWrite,
+  /** The route asked the person to sign in again; a linked pass needs it. */
+  steppedUp = false,
 ) {
   const pass = await getPassForWrite(ctx.env.DB, passId, scope);
+  await assertLinkedDeliveryAdmin(ctx, pass, actor, authority, steppedUp);
   const token = await issueToken(ctx.env, 'pass', passId, pass.orgId, ctx.ids.token());
   const tokenSet = authority
     ? await setDownloadTokenGranted(ctx, pass, token, authority)
@@ -67,11 +71,20 @@ export async function resendEmail(
   queuedFor?: DeliveryActor[],
   /** A bulk run: its id goes in the audit. */
   runId?: string,
+  /** The route asked the person to sign in again; a linked pass needs it. */
+  steppedUp = false,
 ): Promise<void> {
   // An app session sends to the holder's own address only: a stolen phone cannot mail the pass elsewhere.
   if (ctx.client === 'app' && (input.to !== undefined || input.attach !== undefined))
     throw appSessionScope();
-  const pass = await getPassForWrite(ctx.env.DB, passId, scope);
+  let pass = await getPassForWrite(ctx.env.DB, passId, scope);
+  // A badge pass's old link may be spent: the mail carries a new one, and only an admin who just signed in sends it.
+  if (
+    await assertLinkedDeliveryAdmin(ctx, pass, actor, authority, steppedUp && !runId && !queuedFor)
+  ) {
+    await rotateLink(ctx, actor, passId, scope, authority, true);
+    pass = await getPassForWrite(ctx.env.DB, passId, scope);
+  }
   if (pass.removedAt !== null)
     throw new ConflictError('This pass was removed from Wallet. Restore it first.', 'PASS_REMOVED');
   const to = input.to ?? pass.holderEmail;

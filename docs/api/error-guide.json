@@ -5122,5 +5122,11 @@
     "when": "The link was ended by another change before it could be read back.",
     "fix": "List the staff member's badges, then link again if it is missing.",
     "retryable": true
+  },
+  "BADGE_LINKED_ADMIN_ONLY": {
+    "title": "Admin only",
+    "when": "The pass is a staff badge. Its link is resent or replaced only by an organization admin who just signed in with Polaris ID, not by a key, a holder or the scanning app.",
+    "fix": "Ask an organization admin to resend the pass from the admin console.",
+    "retryable": false
   }
 }

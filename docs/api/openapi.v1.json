@@ -118760,6 +118760,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "BADGE_LINKED_ADMIN_ONLY",
           "EMAIL_RATE_LIMITED",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_REUSED",
@@ -160997,8 +160998,13 @@
           }
         ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
+          "BADGE_LINKED_ADMIN_ONLY",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -161012,6 +161018,7 @@
           "PASS_TRANSFER_PENDING",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "TOKEN_SEAL_MISMATCH",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -161534,11 +161541,16 @@
           }
         ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "ACTOR_CHANGED",
           "API_KEY_MISSING",
           "APP_SESSION_SCOPE",
           "AUTHORITY_DENIED",
+          "BADGE_LINKED_ADMIN_ONLY",
           "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
@@ -161559,8 +161571,10 @@
           "NO_RECIPIENT",
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
+          "PASS_CONFLICT",
           "PASS_NOT_FOUND",
           "PASS_REMOVED",
+          "PASS_TRANSFER_PENDING",
           "RATE_LIMITED",
           "RECIPIENT_NOT_HOLDER",
           "RETENTION_CHANGED",
@@ -161569,7 +161583,9 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
           "STALE",
+          "STEP_UP_REQUIRED",
           "TEMPLATE_RELEASE_CHANGED",
+          "TOKEN_SEAL_MISMATCH",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -163578,6 +163594,7 @@
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
+          "BADGE_LINKED_ADMIN_ONLY",
           "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
@@ -169030,6 +169047,7 @@
           "API_KEY_MISSING",
           "APP_SESSION_SCOPE",
           "AUTHORITY_DENIED",
+          "BADGE_LINKED_ADMIN_ONLY",
           "CONSOLE_ACCESS_REQUIRED",
           "DELIVERY_STALE",
           "EMAIL_INVALID",
@@ -169052,8 +169070,10 @@
           "ORG_ACCESS_CHANGED",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
+          "PASS_CONFLICT",
           "PASS_NOT_FOUND",
           "PASS_REMOVED",
+          "PASS_TRANSFER_PENDING",
           "RATE_LIMITED",
           "RECIPIENT_NOT_HOLDER",
           "RETENTION_CHANGED",
@@ -169063,6 +169083,7 @@
           "SCAN_STAFF_CHANGED",
           "STALE",
           "TEMPLATE_RELEASE_CHANGED",
+          "TOKEN_SEAL_MISMATCH",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -237453,6 +237474,7 @@
         "security": [],
         "x-public": true,
         "x-codes": [
+          "BADGE_LINK_USED",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -237871,6 +237893,7 @@
         "security": [],
         "x-public": true,
         "x-codes": [
+          "BADGE_LINK_USED",
           "CHANNEL_OFF",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",

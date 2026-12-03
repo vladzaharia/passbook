@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import type { AppBindings } from '../../platform/context.ts';
 import { peekBody, requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
+import { hasActiveBadgeLink } from './repo-linked.ts';
 
 /** A person session voiding or removing more passes than this in one call is asked to sign in again. */
 export const BULK_STEP_UP_OVER = 25;
@@ -35,6 +36,11 @@ export function voidChangeNeedsStepUp(body: Record<string, unknown>): boolean {
   const n = Array.isArray(target?.passIds) ? target.passIds.length : countOf(target?.expectCount);
   return !(n <= BULK_STEP_UP_OVER);
 }
+
+/** A staff badge pass's resend and new link ask a person session to sign in again; a key is refused by the service. */
+export const linkedPassStepUp = requireStepUp(STEP_UP_SECONDS, (c: Context<AppBindings>) =>
+  hasActiveBadgeLink(c.env.DB, c.req.param('id') ?? ''),
+);
 
 export const stepUpWhen = (needs: (body: Record<string, unknown>) => boolean) =>
   requireStepUp(STEP_UP_SECONDS, async (c: Context<AppBindings>) => needs(await peekBody(c)));

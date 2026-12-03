@@ -85,6 +85,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_offline_reads',
   'scan_help_requests',
   'scan_badge_challenges',
+  // Single-use save and download links of a linked badge pass (0464): written by the public link routes.
+  'pass_link_uses',
   'scan_push_subscriptions',
   'scan_offline_state',
   'scan_session_changes',

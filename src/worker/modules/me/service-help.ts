@@ -17,6 +17,7 @@ import { revokeAllForUser } from '../auth/sessions.ts';
 import { recipientEmailBudget } from '../delivery/repo-email-budget.ts';
 import { rotateOwnPassCredentials } from '../holders/service-rotate.ts';
 import { CredentialTransferReissueRequired } from '../passes/credential-transfer.ts';
+import { hasActiveBadgeLink, holderResendRefused } from '../passes/linked-delivery.ts';
 import { FIRST_CHECK_S, sendWaitCheck, waitOnWallets } from './operations.ts';
 import { assertNoActiveHolderOperation, startHolderOperation } from './operations-start.ts';
 import * as repo from './repo.ts';
@@ -64,6 +65,7 @@ export async function resendMyPass(
   passId: string,
 ) {
   const { row, to } = await ownedActive(ctx, userId, passId);
+  if (await hasActiveBadgeLink(ctx.env.DB, passId)) throw holderResendRefused();
   const who = { userId, sessionId };
   await assertNoActiveHolderOperation(ctx, who, 'holder.resend', passId);
   if (!(await checkRateLimit(ctx.env, 'RL_REFRESH', `holder-resend:${passId}`)))

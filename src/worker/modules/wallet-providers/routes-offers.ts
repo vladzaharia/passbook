@@ -3,6 +3,8 @@ import { PublicTokenParamSchema } from '../../../shared/contracts/public.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { rateLimit } from '../../platform/rate-limit.ts';
 import { svc } from '../passes/http.ts';
+import { spendLinkUse } from '../passes/linked-delivery.ts';
+import { passForToken } from '../public/service.ts';
 import { issueWalletOffer, redeemSamsungOffer } from './offers.ts';
 
 /** Mount at /p alongside the public pass routes. */
@@ -29,7 +31,13 @@ register(
   },
   async (c) => {
     const { token, provider } = c.req.valid('param');
-    const location = await issueWalletOffer(svc(c), token, provider);
+    const ctx = svc(c);
+    // A staff badge pass saves once per link: the offer is issued, or the use is given back.
+    const giveBack = await spendLinkUse(ctx, await passForToken(ctx, token), provider);
+    const location = await issueWalletOffer(ctx, token, provider).catch(async (error) => {
+      await giveBack();
+      throw error;
+    });
     return new Response(null, { status: 302, headers: { ...headers, location } });
   },
 );
