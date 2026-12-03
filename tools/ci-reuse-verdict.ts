@@ -236,20 +236,27 @@ const isZeros = (sha: string | undefined) => !sha || /^0+$/.test(sha);
 /**
  * The ref the base-relative checks (migrations, OpenAPI, print ids, changelog) compare with.
  * A PR: its base. A land/** push: where it left main, since its PR run is skipped and nothing else compares it with main.
- * Any other push: the previous tip, or HEAD^ when there is none.
+ * Any other push: the deployed/production commit when it is an ancestor of HEAD (a red or replaced main run must not
+ * leave its changes unchecked), else the previous tip, or HEAD^ when there is none.
  */
 export function resolveBase(
   input: BaseInput,
-  git: { mergeBaseWithMain: () => string; parent: () => string },
+  git: {
+    mergeBaseWithMain: () => string;
+    parent: () => string;
+    /** The commit of tag deployed/production, or undefined when the tag is missing. */
+    deployedTag: () => string | undefined;
+    isAncestorOfHead: (sha: string) => boolean;
+  },
 ): string {
+  const tag = git.deployedTag();
+  const deployed = tag && git.isAncestorOfHead(tag) ? tag : undefined;
   const sha =
     input.eventName === 'pull_request' && !isZeros(input.prBaseSha)
       ? (input.prBaseSha as string)
       : input.eventName === 'push' && input.ref.startsWith('refs/heads/land/')
         ? git.mergeBaseWithMain()
-        : isZeros(input.before)
-          ? git.parent()
-          : (input.before as string);
+        : (deployed ?? (isZeros(input.before) ? git.parent() : (input.before as string)));
   // An empty or odd value would make the base-ref checks pass vacuously.
   if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`base is not a commit sha: "${sha}"`);
   return sha;
@@ -269,6 +276,23 @@ function main() {
         {
           mergeBaseWithMain: () => out(['merge-base', 'HEAD', 'origin/main']),
           parent: () => out(['rev-parse', 'HEAD^']),
+          deployedTag: () => {
+            try {
+              return out(['rev-parse', '-q', '--verify', 'refs/tags/deployed/production^{commit}']);
+            } catch {
+              return undefined;
+            }
+          },
+          isAncestorOfHead: (sha) => {
+            try {
+              execFileSync('git', ['merge-base', '--is-ancestor', sha, 'HEAD'], {
+                stdio: 'ignore',
+              });
+              return true;
+            } catch {
+              return false;
+            }
+          },
         },
       ),
     );

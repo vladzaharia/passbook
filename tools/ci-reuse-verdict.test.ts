@@ -306,7 +306,12 @@ describe('gateProblems', () => {
 
 describe('resolveBase', () => {
   const sha = (c: string) => c.repeat(40);
-  const git = { mergeBaseWithMain: () => sha('c'), parent: () => sha('d') };
+  const git = {
+    mergeBaseWithMain: () => sha('c'),
+    parent: () => sha('d'),
+    deployedTag: () => undefined as string | undefined,
+    isAncestorOfHead: () => false,
+  };
   const ZEROS = '0'.repeat(40);
   it('uses the base of a pull request', () => {
     const input = {
@@ -336,6 +341,27 @@ describe('resolveBase', () => {
     expect(resolveBase({ eventName: 'push', ref: 'refs/heads/main', before: '' }, git)).toBe(
       sha('d'),
     );
+  });
+  it('uses the deployed/production commit on main when it is an ancestor of HEAD', () => {
+    const deployed = { ...git, deployedTag: () => sha('a'), isAncestorOfHead: () => true };
+    expect(
+      resolveBase({ eventName: 'push', ref: 'refs/heads/main', before: sha('e') }, deployed),
+    ).toBe(sha('a'));
+    expect(
+      resolveBase({ eventName: 'push', ref: 'refs/heads/main', before: ZEROS }, deployed),
+    ).toBe(sha('a'));
+  });
+  it('uses before when the tag is missing', () => {
+    const missing = { ...git, deployedTag: () => undefined, isAncestorOfHead: () => true };
+    expect(
+      resolveBase({ eventName: 'push', ref: 'refs/heads/main', before: sha('e') }, missing),
+    ).toBe(sha('e'));
+  });
+  it('uses before when the tag exists but is not an ancestor of HEAD', () => {
+    const diverged = { ...git, deployedTag: () => sha('a'), isAncestorOfHead: () => false };
+    expect(
+      resolveBase({ eventName: 'push', ref: 'refs/heads/main', before: sha('e') }, diverged),
+    ).toBe(sha('e'));
   });
   it('rejects anything that is not a 40-hex sha', () => {
     const land = { eventName: 'push', ref: 'refs/heads/land/x' };
