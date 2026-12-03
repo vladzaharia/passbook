@@ -32389,6 +32389,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32442,6 +32446,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -32516,6 +32524,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32577,6 +32589,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32623,6 +32639,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32660,6 +32680,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -32757,6 +32781,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32807,6 +32835,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -32918,6 +32950,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32952,6 +32988,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -32990,6 +33030,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33045,6 +33089,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33121,6 +33169,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33174,6 +33226,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33248,6 +33304,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33309,6 +33369,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33355,6 +33419,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33392,6 +33460,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33489,6 +33561,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33539,6 +33615,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33650,6 +33730,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33684,6 +33768,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33722,6 +33810,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33777,6 +33869,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33853,6 +33949,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33906,6 +34006,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33980,6 +34084,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34041,6 +34149,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34087,6 +34199,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34124,6 +34240,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34221,6 +34341,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34271,6 +34395,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34382,6 +34510,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34416,6 +34548,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34454,6 +34590,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34509,6 +34649,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34585,6 +34729,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34638,6 +34786,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34712,6 +34864,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34773,6 +34929,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34819,6 +34979,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34856,6 +35020,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34953,6 +35121,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35003,6 +35175,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35114,6 +35290,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35148,6 +35328,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35186,6 +35370,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35241,6 +35429,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35317,6 +35509,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35370,6 +35566,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35444,6 +35644,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35505,6 +35709,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35551,6 +35759,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35588,6 +35800,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35685,6 +35901,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35735,6 +35955,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35846,6 +36070,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35880,6 +36108,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35918,6 +36150,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35973,6 +36209,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -36049,6 +36289,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -36102,6 +36346,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -36176,6 +36424,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -36237,6 +36489,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -36283,6 +36539,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -36320,6 +36580,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -36417,6 +36681,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -36467,6 +36735,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -36578,6 +36850,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -36612,6 +36888,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -36650,6 +36930,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -36705,6 +36989,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -141244,6 +141532,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -141255,6 +141544,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -141266,6 +141556,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -141277,6 +141568,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -141288,6 +141580,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -141299,6 +141592,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",

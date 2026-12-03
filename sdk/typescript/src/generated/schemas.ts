@@ -14232,6 +14232,7 @@ export type PrintDesignsRetrieveResponse = {
     lead?: Array<{
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "heading";
       text: string;
@@ -14240,6 +14241,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "note";
       title?: string;
@@ -14251,6 +14253,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "field";
       label: string;
@@ -14260,18 +14263,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "spacer";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "list";
       title?: string;
@@ -14284,6 +14290,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "chips";
       items: Array<string>;
@@ -14291,6 +14298,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "columns";
       title?: string;
@@ -14304,18 +14312,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "terms";
       text?: string;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "logo";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "image";
       slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
@@ -14324,6 +14335,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "code";
       link: "org-site" | {
@@ -14335,6 +14347,7 @@ export type PrintDesignsRetrieveResponse = {
     details?: Array<{
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "heading";
       text: string;
@@ -14343,6 +14356,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "note";
       title?: string;
@@ -14354,6 +14368,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "field";
       label: string;
@@ -14363,18 +14378,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "spacer";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "list";
       title?: string;
@@ -14387,6 +14405,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "chips";
       items: Array<string>;
@@ -14394,6 +14413,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "columns";
       title?: string;
@@ -14407,18 +14427,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "terms";
       text?: string;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "logo";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "image";
       slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
@@ -14427,6 +14450,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "code";
       link: "org-site" | {
@@ -14438,6 +14462,7 @@ export type PrintDesignsRetrieveResponse = {
     stub?: Array<{
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "heading";
       text: string;
@@ -14446,6 +14471,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "note";
       title?: string;
@@ -14457,6 +14483,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "field";
       label: string;
@@ -14466,18 +14493,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "spacer";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "list";
       title?: string;
@@ -14490,6 +14520,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "chips";
       items: Array<string>;
@@ -14497,6 +14528,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "columns";
       title?: string;
@@ -14510,18 +14542,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "terms";
       text?: string;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "logo";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "image";
       slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
@@ -14530,6 +14565,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "code";
       link: "org-site" | {
@@ -14541,6 +14577,7 @@ export type PrintDesignsRetrieveResponse = {
     info?: Array<{
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "heading";
       text: string;
@@ -14549,6 +14586,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "note";
       title?: string;
@@ -14560,6 +14598,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "field";
       label: string;
@@ -14569,18 +14608,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "spacer";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "list";
       title?: string;
@@ -14593,6 +14635,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "chips";
       items: Array<string>;
@@ -14600,6 +14643,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "columns";
       title?: string;
@@ -14613,18 +14657,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "terms";
       text?: string;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "logo";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "image";
       slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
@@ -14633,6 +14680,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "code";
       link: "org-site" | {
@@ -14644,6 +14692,7 @@ export type PrintDesignsRetrieveResponse = {
     cutout?: Array<{
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "heading";
       text: string;
@@ -14652,6 +14701,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "note";
       title?: string;
@@ -14663,6 +14713,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "field";
       label: string;
@@ -14672,18 +14723,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "spacer";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "list";
       title?: string;
@@ -14696,6 +14750,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "chips";
       items: Array<string>;
@@ -14703,6 +14758,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "columns";
       title?: string;
@@ -14716,18 +14772,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "terms";
       text?: string;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "logo";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "image";
       slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
@@ -14736,6 +14795,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "code";
       link: "org-site" | {
@@ -14747,6 +14807,7 @@ export type PrintDesignsRetrieveResponse = {
     foot?: Array<{
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "heading";
       text: string;
@@ -14755,6 +14816,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "note";
       title?: string;
@@ -14766,6 +14828,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "field";
       label: string;
@@ -14775,18 +14838,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "spacer";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "list";
       title?: string;
@@ -14799,6 +14865,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "chips";
       items: Array<string>;
@@ -14806,6 +14873,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "columns";
       title?: string;
@@ -14819,18 +14887,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "terms";
       text?: string;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "logo";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "image";
       slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
@@ -14839,6 +14910,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "code";
       link: "org-site" | {
