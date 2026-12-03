@@ -3772,5 +3772,17 @@
     "method": "unpairDevice",
     "sdk": false,
     "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "me.getMeBadges": {
+    "resource": "me.badges",
+    "method": "list",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.putMeBadgesByStaffIdPin": {
+    "resource": "me.badges",
+    "method": "setPin",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
   }
 }

@@ -316,5 +316,28 @@
       "requester": "Sam K.",
       "state": "granted"
     }
+  },
+  "me.getMeBadges": {
+    "response": {
+      "items": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "orgName": "Northwind Climbing",
+          "role": "door",
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "pinSet": false,
+          "active": true
+        }
+      ]
+    }
+  },
+  "me.putMeBadgesByStaffIdPin": {
+    "request": {
+      "current": "505720",
+      "pin": "303548"
+    },
+    "response": {
+      "ok": true
+    }
   }
 }
