@@ -301,6 +301,8 @@ async function runCallback(c: Context<AppBindings>) {
       },
     );
     setSessionCookie(c, result.session.cookieValue, result.session.maxAgeSeconds);
+    if (flow.step_up_started_at !== null)
+      ctx.log.info('auth.step_up_confirmed', { code: 'STEP_UP_CONFIRMED', userId: result.userId });
     return c.redirect(await landingFor(ctx, result.userId, result.roles, next, true), 302);
   } catch (cause) {
     if (cause instanceof AppError && cause.code === 'STEP_UP_WRONG_ACCOUNT') {

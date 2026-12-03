@@ -18,3 +18,17 @@ export const STEP_UP_WRONG_ACCOUNT_COPY = {
   message: "Use the Polaris ID account you're signed in with.",
   retry: 'Try again',
 } as const;
+
+/** The page the step-up sign-in window lands on once Polaris ID confirmed. */
+export const STEP_UP_DONE_COPY = {
+  title: 'Confirmed',
+  message: 'You can close this window.',
+  back: 'Back to PassBook',
+} as const;
+
+/** The done page opened without a valid attempt: nothing to report. */
+export const STEP_UP_DONE_INVALID_COPY = {
+  title: 'Nothing to confirm',
+  message: 'Open PassBook and try again.',
+  back: 'Back to PassBook',
+} as const;

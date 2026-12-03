@@ -186,7 +186,7 @@ export function noAccessPage(nonce: string, next: string | null = null, theme?: 
 
 export function messagePage(
   nonce: string,
-  input: { title: string; message: string; action: PageAction; art: HostedArt },
+  input: { title: string; message: string; action: PageAction; art: HostedArt; after?: string },
   theme?: PageTheme,
 ): string {
   return hostedPage({
@@ -197,6 +197,7 @@ export function messagePage(
     lede: escapeHtml(input.message),
     footer: true,
     body: actionHtml(input.action),
+    ...(input.after ? { after: input.after } : {}),
   });
 }
 

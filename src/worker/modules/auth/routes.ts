@@ -20,6 +20,7 @@ import { exchangeNative, returnNative, startNative } from './native-handlers.ts'
 import { clientMetadataDocument } from './oidc-cimd.ts';
 import { callbackOidc, noAccess, startOidc } from './oidc-handlers.ts';
 import { getSession, logout } from './session-handlers.ts';
+import { stepUpDone } from './step-up-done.ts';
 
 /** /auth */
 // The default body limit is mounted below, after the native guard, so an oversized native body is refused with the native page too.
@@ -113,6 +114,16 @@ register(
   'auth',
   { method: 'get', path: '/no-access', summary: 'No access page for a Polaris ID (HTML)' },
   noAccess,
+);
+register(
+  authRoutes,
+  'auth',
+  {
+    method: 'get',
+    path: '/step-up/done',
+    summary: 'Step-up sign-in window finished (HTML; reports back to the opener)',
+  },
+  stepUpDone,
 );
 register(
   authRoutes,
