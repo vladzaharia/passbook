@@ -189557,6 +189557,7 @@
           "resource": "connections",
           "method": "retrieveZapierKey"
         },
+        "description": "The key bound to a Zapier connection in the caller's mode: its prefix, mode, creation and last use. Never returns the secret. Needs integrations:read; a key needs api-keys:write. 404 NOT_FOUND when the connection has no key in that mode.",
         "security": [
           {
             "apiKey": [
@@ -189831,7 +189832,7 @@
           "resource": "connections.setup",
           "method": "retrieve"
         },
-        "description": "A webhook connection's setup guide with its URL and header names filled in. Never returns the secret.",
+        "description": "A webhook or Zapier connection's setup guide with its URL and header names filled in. Never returns the secret. A Zapier guide reads in Live and Test.",
         "security": [
           {
             "apiKey": [

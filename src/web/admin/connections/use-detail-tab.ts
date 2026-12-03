@@ -8,7 +8,7 @@ export function useDetailTab(
   shown: { webhook: boolean; file: boolean; zaps?: boolean } & ReturnType<typeof syncTabs>,
 ) {
   const navigate = useNavigate();
-  const home = shown.file ? 'file' : 'health';
+  const home = shown.file ? 'file' : shown.zaps ? 'zaps' : 'health';
   const asked = search.tab;
   const tab =
     asked && asked in shown && !shown[asked as keyof typeof shown] ? home : (asked ?? home);

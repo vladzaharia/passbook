@@ -33,7 +33,6 @@ import { confirmWord } from '../../ui/typed-confirm-dialog.tsx';
 import { useConnectionActions, useConnector, useConnectorNames } from './api.ts';
 import { AwaitingCard } from './awaiting-card.tsx';
 import { ConfigTab } from './config-tab.tsx';
-import { useDetailTab } from './detail-tab.ts';
 import { SettingsTab } from './detail-tabs.tsx';
 import { FileTab } from './files/file-tab.tsx';
 import { HealthPill } from './health.tsx';
@@ -51,7 +50,7 @@ import { type TestOutcome, TestResult } from './test-result.tsx';
 import { useDetailTab } from './use-detail-tab.ts';
 import { WebhookPanel } from './webhook.tsx';
 import { WebhookFailures } from './webhook-failures.tsx';
-import { ZapsTab } from './zaps-tab.tsx';
+import { ZapsTabPanel } from './zaps-tab.tsx';
 
 export function ConnectionDetail({
   c,
@@ -79,18 +78,13 @@ export function ConnectionDetail({
   // Until the connector loads, fall back to the mode.
   const showWebhook = caps ? caps.webhook : c.mode === 'webhook' || c.mode === 'hybrid';
   const showFile = caps?.upload === true;
-  const showZaps = c.connectorType === 'zapier';
   const syncTab = syncTabs(caps);
   const sender = connector.data?.recipes.find((r) => r.id === c.config.recipe);
   // Only a sender's own secret is checked for its look; the guide says how.
   const guide = useConnectionSetup(showWebhook && sender?.pasteSecret ? c.id : undefined);
   const canSync = caps ? caps.poll || caps.snapshot || caps.upload : c.mode !== 'webhook';
-  const [tab, setTab] = useDetailTab(search, {
-    webhook: showWebhook,
-    file: showFile,
-    zaps: showZaps,
-    ...syncTab,
-  });
+  const shown = { webhook: showWebhook, file: showFile, zaps: c.connectorType === 'zapier' };
+  const [tab, setTab] = useDetailTab(search, { ...shown, ...syncTab });
   const Icon = connectorIcon(c.connectorType);
   const orgName = orgs.data?.items.find((o) => o.id === c.orgId)?.name ?? '—';
   async function runTest() {
@@ -239,7 +233,7 @@ export function ConnectionDetail({
         <Tabs value={tab} onValueChange={setTab} className="min-w-0">
           <TabsList aria-label="Connection sections">
             {showFile ? <TabsTrigger value="file">File</TabsTrigger> : null}
-            {showZaps ? <TabsTrigger value="zaps">Zaps</TabsTrigger> : null}
+            {shown.zaps ? <TabsTrigger value="zaps">Zaps</TabsTrigger> : null}
             <TabsTrigger value="health">Health</TabsTrigger>
             <TabsTrigger value="mapping">Mapping</TabsTrigger>
             <TabsTrigger value="config">Configuration</TabsTrigger>
@@ -258,11 +252,7 @@ export function ConnectionDetail({
               />
             </TabsContent>
           ) : null}
-          {showZaps ? (
-            <TabsContent value="zaps">
-              <ZapsTab connectionId={c.id} orgId={c.orgId} canManage={canManage} />
-            </TabsContent>
-          ) : null}
+          {shown.zaps ? <ZapsTabPanel c={c} canManage={canManage} /> : null}
           <TabsContent value="health">
             {showWebhook && live && c.health === 'awaiting' ? <AwaitingCard c={c} /> : null}
             <HealthPanel

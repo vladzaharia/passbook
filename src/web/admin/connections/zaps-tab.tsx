@@ -14,6 +14,7 @@ import {
   SheetContent,
   StateView,
   StatusPill,
+  TabsContent,
   toast,
   useNow,
 } from '../../ui/index.ts';
@@ -153,5 +154,19 @@ export function ZapsTab({
         }}
       />
     </div>
+  );
+}
+
+export function ZapsTabPanel({
+  c,
+  canManage,
+}: {
+  c: { id: string; orgId: string };
+  canManage: boolean;
+}) {
+  return (
+    <TabsContent value="zaps">
+      <ZapsTab connectionId={c.id} orgId={c.orgId} canManage={canManage} />
+    </TabsContent>
   );
 }

@@ -4,7 +4,6 @@ import type { RecipeId } from '@/shared/contracts/connections.ts';
 import { isApiError } from '../../lib/errors.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { useOrgOptions } from '../../lib/search.ts';
-import { IncludedFromView } from '../../ui/included-from.tsx';
 import {
   PageHeader,
   UnsavedChangesDialog,
@@ -27,8 +26,8 @@ import {
 } from './create-wizard-steps.ts';
 import { useUploadDraft } from './files/use-upload-draft.ts';
 import { takeConnectionPrefill, wizardStart } from './import-handoff.ts';
-import { planIncluding } from './included-plan.ts';
 import { type Lifecycle, lifecycleError } from './lifecycle-fields.tsx';
+import { LockedTileView } from './locked-tile-view.tsx';
 import { useWizardObjects } from './objects-step.tsx';
 import { useRestSample } from './rest/use-mapping-seed.ts';
 import { useRecipeSetup } from './setup-api.ts';
@@ -139,7 +138,6 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   const tiles = useMemo(() => (catalog ? buildTiles(catalog) : []), [catalog]);
   const recipeNow = draft.config.recipe as RecipeId | undefined;
   const lockedTile = tiles.find((t) => t.key === tileKey(type, recipeNow) && t.locked);
-  const lockedPlan = lockedTile ? planIncluding(lockedTile.type) : undefined;
   const pickTile = (tile: ConnectorTile) => {
     if (tile.key === tileKey(type, recipeNow)) return;
     const hadSender = tileKey(type, recipeNow) !== type;
@@ -264,12 +262,11 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
             showErrors={showErrors}
           />
         ) : null}
-        {step === 0 && lockedTile && lockedPlan && orgId ? (
-          <IncludedFromView
-            plan={lockedPlan}
-            line={`${lockedTile.label} is part of ${lockedPlan.name}.`}
+        {step === 0 && lockedTile && orgId ? (
+          <LockedTileView
+            tile={lockedTile}
+            orgId={orgId}
             canManage={Boolean(membership?.capabilities.includes('org:manage'))}
-            planHref={`/admin/o/${orgId}/plan`}
           />
         ) : null}
         {step === 0 && connectors.isError ? (
