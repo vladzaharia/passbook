@@ -6,7 +6,7 @@ import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { formatOf, isCard } from '../../../passkit/print/schema-base.ts';
 import type { PrintDesignPreview } from '../../../shared/contracts/print-designs.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
-import { drawPaperCode } from '../../../web/paper/drawing.ts';
+import { drawPaperCode, symbolOnly } from '../../../web/paper/drawing.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { AssetSource } from '../prints/pdf-fonts.ts';
 import { renderScene } from '../prints/pdf-scene.ts';
@@ -79,7 +79,7 @@ export async function previewPdf(
       draw: (sym) => {
         const d = drawPaperCode(toSvg, sym, SAMPLE_CODE);
         if (!d) throw new Error('The sample code could not be drawn.');
-        return { drawing: d as SceneDrawing, modules: d.modules };
+        return symbolOnly(d);
       },
     },
     issued: { n: 1, at: '2026-01-01T12:00:00Z', zone: 'America/Los_Angeles' },

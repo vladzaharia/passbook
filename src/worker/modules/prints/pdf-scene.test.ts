@@ -4,15 +4,26 @@ import { describe, expect, it } from 'vitest';
 import { fontRuns, textWidth } from '../../../passkit/print/measure.ts';
 import type { Scene, SceneCode, SceneItem, ScenePage } from '../../../passkit/print/scene.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
-import { drawPaperCode } from '../../../web/paper/drawing.ts';
+import { drawPaperCode, symbolOnly } from '../../../web/paper/drawing.ts';
 import { readPdf } from './pdf-read.ts';
 import { readTextPositions } from './pdf-read-pos.ts';
 import { renderScene } from './pdf-scene.ts';
 import { GRID_MM, type SceneDrawing, snap } from './pdf-scene-code.ts';
 
 const PT = 72 / 25.4;
-const qr = drawPaperCode(toSvg, 'qr', 'PASSBOOK-DOOR-1') as SceneDrawing;
-const bar = drawPaperCode(toSvg, 'code128', 'PB1234') as SceneDrawing;
+function symbolOf(kind: 'qr' | 'code128', text: string): SceneDrawing {
+  const d = drawPaperCode(toSvg, kind, text);
+  if (!d) throw new Error('not drawable');
+  return symbolOnly(d).drawing as SceneDrawing;
+}
+const qr = symbolOf('qr', 'PASSBOOK-DOOR-1');
+const bar = symbolOf('code128', 'PB1234');
+/** Symbol width in modules, so a box is modules x module wide as the layout engine makes it. */
+const MODULES = new Map<SceneDrawing, number>([
+  [qr, (drawPaperCode(toSvg, 'qr', 'PASSBOOK-DOOR-1') as { modules: number }).modules],
+  [bar, (drawPaperCode(toSvg, 'code128', 'PB1234') as { modules: number }).modules],
+]);
+const modulesOf = (d: SceneDrawing) => MODULES.get(d) ?? 0;
 const code = (
   role: 'door' | 'second',
   x: number,
@@ -24,9 +35,9 @@ const code = (
   drawing,
   x,
   y,
-  w: 22.37,
-  h: 22.37,
-  module: 0.76,
+  w: modulesOf(drawing) * 0.762,
+  h: modulesOf(drawing) * 0.762,
+  module: 0.762,
 });
 /** readPdf needs a font on every page. */
 const LABEL: SceneItem<SceneDrawing> = {
