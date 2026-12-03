@@ -13,7 +13,7 @@ import { type PaperSize, stockOf } from '@/passkit/template/paper-sizes.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { regionView } from '@/shared/designer-ops/apply-paper-blocks.ts';
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
-import { resetRegionConfirm } from '../../../lib/confirms.ts';
+import { resetRegionConfirm } from '../../../lib/confirms-print.ts';
 import { ConfirmDialog, SegmentedControl } from '../../../ui/index.ts';
 import { designById } from './print-add-rule.ts';
 import type { BlockNote } from './print-block-row.tsx';

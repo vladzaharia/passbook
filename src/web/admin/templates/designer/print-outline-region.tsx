@@ -113,7 +113,10 @@ export function PrintRegionPanel(p: RegionPanelProps) {
           })}
         </fieldset>
       ) : null}
-      <ol className="m-0 grid list-none gap-2 p-0" aria-label={COPY.regionName[p.region]}>
+      <ol
+        className="m-0 grid list-none gap-2 p-0 empty:hidden"
+        aria-label={COPY.regionName[p.region]}
+      >
         {p.view.blocks.map((b, i) => (
           <PrintBlockRow
             key={b.id}

@@ -10,7 +10,6 @@
  */
 import { CHANNEL_COPY } from '@/shared/copy/channels.ts';
 import { PRINT_COPY } from '@/shared/copy/print.ts';
-import { PRINT_DESIGNER_COPY } from '@/shared/copy/print-designer.ts';
 
 export interface ConfirmCopy {
   title: string;
@@ -323,19 +322,6 @@ export function bulkChannelsOffConfirm(channels: readonly string[], count: numbe
     title: `Turn off ${names} for ${count} ${count === 1 ? 'pass' : 'passes'}?`,
     confirmLabel: 'Turn off',
     description: CHANNEL_COPY.copiesKeep,
-    typed: false,
-  };
-}
-
-/** Resetting a print region discards what it holds now, blocks moved in included. */
-export function resetRegionConfirm(region: string, discarded: readonly string[]): ConfirmCopy {
-  const lead = discarded.length
-    ? `${PRINT_DESIGNER_COPY.resetLead} ${discarded.join(', ')}.`
-    : PRINT_DESIGNER_COPY.resetNone;
-  return {
-    title: PRINT_DESIGNER_COPY.resetTitle(region),
-    confirmLabel: PRINT_DESIGNER_COPY.reset,
-    description: `${lead} ${PRINT_DESIGNER_COPY.resetFrom}`,
     typed: false,
   };
 }
