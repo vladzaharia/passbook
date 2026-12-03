@@ -45,8 +45,10 @@ const TITLES: Record<number, string> = {
 
 /** Tags a ZodError raised by the router's request validation: only that one is a 422; any other is a server fault. */
 export class RequestInvalid extends Error {
-  constructor(readonly error: ZodError) {
+  readonly error: ZodError;
+  constructor(error: ZodError) {
     super('Invalid request.');
+    this.error = error;
   }
 }
 
