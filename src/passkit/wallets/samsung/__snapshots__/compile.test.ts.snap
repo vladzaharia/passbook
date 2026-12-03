@@ -21,7 +21,6 @@ exports[`fidelity report > gives every template a status, none blocked 1`] = `
   "starter-permit": "loyalty: Ready with omissions (2)",
   "starter-pickup": "loyalty: Ready with omissions (2)",
   "starter-poster-generic": "loyalty: Ready with omissions (1)",
-  "starter-poster-id": "loyalty: Ready with omissions (2)",
   "starter-staff-badge": "loyalty: Ready with omissions (2)",
   "starter-stamp-card": "loyalty: Ready with omissions (1)",
   "starter-store-card": "loyalty: Ready with omissions (1)",
@@ -706,15 +705,18 @@ exports[`samsung compiler over every starter and baked template > starter-id-car
       "barcode.ptSubFormat": "QR_CODE",
       "barcode.serialType": "QRCODE",
       "barcode.value": "SNAPSHOT-SCAN-CODE",
-      "bgColor": "#f4f4f0",
+      "bgColor": "#141416",
+      "bgImage": "https://img.example/artwork@3x.png",
       "endDate": "1914364800000",
-      "fontColor": "#141416",
+      "fontColor": "#ffffff",
       "logoImage": "https://img.example/logo@3x.png",
       "noticeDesc": "Role: Student
+Maya Chen
 Number: 290014
 Year: Year 9
 Valid until: Aug 31, 2030
-Terms: Carry this card. It is yours only.",
+Terms: Carry this card. It is yours only.
+Lost card: Report it to the issuer at once so it can be cancelled.",
       "providerName": "PassBook",
       "title": "Maya Chen",
     },
@@ -728,11 +730,19 @@ Terms: Carry this card. It is yours only.",
     "colors.label | difference | ",
     "barcode.altText | difference | ",
     "role.subtitle | text | secondaryFields.number",
+    "field.header | text | headerFields.role-poster",
+    "field.additionalInfo | text | additionalInfoFields.number-poster",
+    "field.additionalInfo | text | additionalInfoFields.unit-poster",
+    "field.footer | text | footerFields.until-poster",
+    "field.back | text | backFields.terms-poster",
+    "field.back | text | backFields.lost-poster",
     "field.header | text | headerFields.role",
+    "field.primary | text | primaryFields.holder-poster",
     "field.secondary | text | secondaryFields.number",
     "field.secondary | text | secondaryFields.unit",
     "field.auxiliary | text | auxiliaryFields.until",
     "field.back | text | backFields.terms",
+    "field.back | text | backFields.lost",
     "image.thumbnail | omitted | thumbnail",
     "sharing | omitted | ",
     "messaging.notify | difference | ",
@@ -1056,63 +1066,6 @@ Your tier is now Plus.",
     "field.additionalInfo | text | additionalInfoFields.plan-poster",
     "field.back | text | backFields.terms",
     "messaging.notify | difference | headerFields.tier",
-    "sharing | omitted | ",
-    "messaging.notify | difference | ",
-  ],
-  "type": "loyalty",
-}
-`;
-
-exports[`samsung compiler over every starter and baked template > starter-poster-id 1`] = `
-{
-  "card": {
-    "attributes": {
-      "appLinkData": "https://org.example",
-      "appLinkLogo": "https://img.example/org-logo.png",
-      "appLinkName": "Example Org",
-      "barcode.ptFormat": "QRCODE",
-      "barcode.ptSubFormat": "QR_CODE",
-      "barcode.serialType": "QRCODE",
-      "barcode.value": "SNAPSHOT-SCAN-CODE",
-      "bgColor": "#1c2310",
-      "bgImage": "https://img.example/artwork@3x.png",
-      "endDate": "1914364800000",
-      "fontColor": "#ffffff",
-      "logoImage": "https://img.example/logo@3x.png",
-      "noticeDesc": "Role: Staff
-Alex Morgan
-Number: 204817
-Team: Design
-Valid until: Aug 31, 2030
-Terms: Carry this card. It is yours only.
-Lost card: Report it to the issuer at once so it can be cancelled.",
-      "providerName": "PassBook",
-      "title": "Alex Morgan",
-    },
-    "language": "en",
-    "state": "ACTIVE",
-    "subType": "others",
-    "type": "loyalty",
-  },
-  "items": [
-    "type | omitted | ",
-    "colors.label | difference | ",
-    "barcode.altText | difference | ",
-    "role.subtitle | text | secondaryFields.number",
-    "field.header | text | headerFields.role-poster",
-    "field.additionalInfo | text | additionalInfoFields.number-poster",
-    "field.additionalInfo | text | additionalInfoFields.unit-poster",
-    "field.footer | text | footerFields.until-poster",
-    "field.back | text | backFields.terms-poster",
-    "field.back | text | backFields.lost-poster",
-    "field.header | text | headerFields.role",
-    "field.primary | text | primaryFields.holder-poster",
-    "field.secondary | text | secondaryFields.number",
-    "field.secondary | text | secondaryFields.unit",
-    "field.auxiliary | text | auxiliaryFields.until",
-    "field.back | text | backFields.terms",
-    "field.back | text | backFields.lost",
-    "image.thumbnail | omitted | thumbnail",
     "sharing | omitted | ",
     "messaging.notify | difference | ",
   ],

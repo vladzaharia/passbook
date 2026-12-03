@@ -685,8 +685,35 @@ exports[`fidelityReport over every starter and baked template > starter-hotel-st
 exports[`fidelityReport over every starter and baked template > starter-id-card 1`] = `
 {
   "compilerRevision": 1,
-  "hash": "5f76ce33d38cdea6dc0d36efbe6daca5f617deab5e5d2b4f3d7e5cec140e19db",
+  "hash": "594d29f4ae8997e7de5bf497e47be4fe4e2523a84e4b5d4018d8f01a3102798f",
   "items": [
+    {
+      "capability": "field.back",
+      "chosen": false,
+      "group": "holder",
+      "message": "contact-poster does not fit.",
+      "path": "backFields.contact-poster",
+      "severity": "omission",
+      "support": "omitted",
+    },
+    {
+      "capability": "field.back",
+      "chosen": false,
+      "group": "holder",
+      "message": "lost-poster does not fit.",
+      "path": "backFields.lost-poster",
+      "severity": "omission",
+      "support": "omitted",
+    },
+    {
+      "capability": "field.back",
+      "chosen": false,
+      "group": "holder",
+      "message": "pass-service-poster does not fit.",
+      "path": "backFields.pass-service-poster",
+      "severity": "omission",
+      "support": "omitted",
+    },
     {
       "capability": "sharing",
       "chosen": false,
@@ -706,10 +733,11 @@ exports[`fidelityReport over every starter and baked template > starter-id-card 
       "support": "difference",
     },
   ],
-  "label": "Ready",
+  "label": "Ready with omissions (3)",
   "schema": 1,
   "status": {
-    "kind": "ready",
+    "count": 3,
+    "kind": "omissions",
   },
   "target": "samsung",
   "type": "loyalty",
@@ -932,68 +960,6 @@ exports[`fidelityReport over every starter and baked template > starter-poster-g
   "schema": 1,
   "status": {
     "count": 1,
-    "kind": "omissions",
-  },
-  "target": "samsung",
-  "type": "loyalty",
-}
-`;
-
-exports[`fidelityReport over every starter and baked template > starter-poster-id 1`] = `
-{
-  "compilerRevision": 1,
-  "hash": "594d29f4ae8997e7de5bf497e47be4fe4e2523a84e4b5d4018d8f01a3102798f",
-  "items": [
-    {
-      "capability": "field.back",
-      "chosen": false,
-      "group": "holder",
-      "message": "contact-poster does not fit.",
-      "path": "backFields.contact-poster",
-      "severity": "omission",
-      "support": "omitted",
-    },
-    {
-      "capability": "field.back",
-      "chosen": false,
-      "group": "holder",
-      "message": "lost-poster does not fit.",
-      "path": "backFields.lost-poster",
-      "severity": "omission",
-      "support": "omitted",
-    },
-    {
-      "capability": "field.back",
-      "chosen": false,
-      "group": "holder",
-      "message": "pass-service-poster does not fit.",
-      "path": "backFields.pass-service-poster",
-      "severity": "omission",
-      "support": "omitted",
-    },
-    {
-      "capability": "sharing",
-      "chosen": false,
-      "group": "door",
-      "message": "sharing difference",
-      "path": "",
-      "severity": "difference",
-      "support": "difference",
-    },
-    {
-      "capability": "text.length",
-      "chosen": false,
-      "group": "look",
-      "message": "Shortened to 4 characters.",
-      "path": "title",
-      "severity": "difference",
-      "support": "difference",
-    },
-  ],
-  "label": "Ready with omissions (3)",
-  "schema": 1,
-  "status": {
-    "count": 3,
     "kind": "omissions",
   },
   "target": "samsung",

@@ -19,7 +19,6 @@ const SLUGS = [
   'starter-pickup',
   'starter-permit',
   'starter-id-card',
-  'starter-poster-id',
 ];
 
 describe.each(SLUGS)('%s scan block', (slug) => {

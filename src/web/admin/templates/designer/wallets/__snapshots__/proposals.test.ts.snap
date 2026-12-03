@@ -74,9 +74,6 @@ exports[`role suggestions > are the same for the same pass, over every baked tem
     "tier:{"field":"tier"}",
     "finePrint:{"field":"terms"}",
   ],
-  "starter-poster-id": [
-    "finePrint:{"field":"terms"}",
-  ],
   "starter-staff-badge": [
     "memberId:{"field":"member"}",
     "finePrint:{"field":"terms"}",

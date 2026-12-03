@@ -33,7 +33,6 @@ const ORDER = [
   'pack',
   'generic',
   'id-card',
-  'poster-id',
   'credential',
   'poster-generic',
   'pickup',

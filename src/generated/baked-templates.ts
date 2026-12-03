@@ -2,7 +2,7 @@
 import type { BakedTemplate } from '../worker/modules/templates/baked-types.ts';
 
 /** Hash of every template id@version; syncBakedTemplates() runs once per isolate per value. */
-export const BAKED_BUILD_HASH = "4038d9c42f780f2b162fb7a2e4dccc138891f343";
+export const BAKED_BUILD_HASH = "ec8570a59550fab227247f81afaf1557873abc1b";
 
 export const bakedTemplates: readonly BakedTemplate[] = [
   {
@@ -8616,18 +8616,19 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-id-card",
     "slug": "starter-id-card",
-    "version": "ad48677e95363587",
+    "version": "bc6911292a0d3972",
     "name": "ID card",
-    "description": "Photo, name, number and a scannable code.",
+    "description": "Poster ID on iOS 27, a classic ID card before it. Photo, name, number and a scannable code.",
     "org": null,
     "blueprint": true,
     "styles": [
-      "generic"
+      "generic",
+      "posterGeneric"
     ],
     "manifest": {
       "schema": 1,
       "name": "ID card",
-      "description": "Photo, name, number and a scannable code.",
+      "description": "Poster ID on iOS 27, a classic ID card before it. Photo, name, number and a scannable code.",
       "wallets": {
         "schema": 1,
         "google": {
@@ -8675,8 +8676,11 @@ export const bakedTemplates: readonly BakedTemplate[] = [
             "x-group": "Card",
             "x-order": 30,
             "enum": [
+              "Member",
               "Student",
               "Staff",
+              "Volunteer",
+              "Contractor",
               "Borrower"
             ],
             "x-widget": "select",
@@ -8684,7 +8688,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
           },
           "unit": {
             "type": "string",
-            "x-label": "Year or department",
+            "x-label": "Year, team or department",
             "x-group": "Card",
             "x-order": 40,
             "maxLength": 40
@@ -8733,6 +8737,15 @@ export const bakedTemplates: readonly BakedTemplate[] = [
             "x-order": 902,
             "x-widget": "url",
             "x-placeholder": "https://"
+          },
+          "phone": {
+            "type": "string",
+            "pattern": "^\\+[0-9]{7,15}$",
+            "x-pattern-message": "Enter a number with country code, like +14155550100.",
+            "x-label": "Lost card phone",
+            "x-group": "Links",
+            "x-order": 901,
+            "maxLength": 16
           }
         }
       },
@@ -8746,32 +8759,47 @@ export const bakedTemplates: readonly BakedTemplate[] = [
       "bindings": [
         {
           "to": {
-            "field": "role"
+            "field": [
+              "role-poster",
+              "role"
+            ]
           },
           "value": "{{role}}"
         },
         {
           "to": {
-            "field": "holder"
+            "field": [
+              "holder-poster",
+              "holder"
+            ]
           },
           "value": "{{name}}"
         },
         {
           "to": {
-            "field": "number"
+            "field": [
+              "number-poster",
+              "number"
+            ]
           },
           "value": "{{idNumber}}"
         },
         {
           "to": {
-            "field": "unit"
+            "field": [
+              "unit-poster",
+              "unit"
+            ]
           },
           "value": "{{unit}}",
           "omitIfEmpty": true
         },
         {
           "to": {
-            "field": "until"
+            "field": [
+              "until-poster",
+              "until"
+            ]
           },
           "value": "{{validUntil}}",
           "omitIfEmpty": true
@@ -8784,9 +8812,11 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         },
         {
           "to": {
-            "field": "note"
+            "field": [
+              "note-poster",
+              "note"
+            ]
           },
-          "value": "{{note}}",
           "remove": {
             "input": "note",
             "empty": true
@@ -8794,14 +8824,29 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         },
         {
           "to": {
-            "field": "site"
+            "field": [
+              "note-poster",
+              "note"
+            ]
+          },
+          "value": "{{note}}"
+        },
+        {
+          "to": {
+            "field": [
+              "site-poster",
+              "site"
+            ]
           },
           "value": "{{website}}",
           "omitIfEmpty": true
         },
         {
           "to": {
-            "field": "site",
+            "field": [
+              "site-poster",
+              "site"
+            ],
             "prop": "attributedValue"
           },
           "value": "<a href=\"{{website|html}}\">{{website|html}}</a>",
@@ -8820,6 +8865,17 @@ export const bakedTemplates: readonly BakedTemplate[] = [
             "prop": "altText"
           },
           "value": "{{idNumber}}"
+        },
+        {
+          "to": {
+            "action": "support",
+            "prop": "url"
+          },
+          "value": "tel:{{phone}}",
+          "remove": {
+            "input": "phone",
+            "empty": true
+          }
         },
         {
           "to": {
@@ -8843,7 +8899,8 @@ export const bakedTemplates: readonly BakedTemplate[] = [
           "badge",
           "staff ID",
           "student card",
-          "photo ID"
+          "photo ID",
+          "poster"
         ]
       },
       "behaviors": [
@@ -8923,9 +8980,9 @@ export const bakedTemplates: readonly BakedTemplate[] = [
       "formatVersion": 1,
       "description": "ID card",
       "organizationName": "Organization",
-      "backgroundColor": "rgb(244,244,240)",
-      "foregroundColor": "rgb(20,20,22)",
-      "labelColor": "rgb(196,30,58)",
+      "backgroundColor": "rgb(20,20,22)",
+      "foregroundColor": "rgb(255,255,255)",
+      "labelColor": "rgb(242,103,127)",
       "logoText": "Organization",
       "sharingProhibited": true,
       "expirationDate": "2030-08-31T00:00:00Z",
@@ -8937,6 +8994,82 @@ export const bakedTemplates: readonly BakedTemplate[] = [
           "altText": "290014"
         }
       ],
+      "featuredActions": [
+        {
+          "identifier": "support",
+          "type": "call",
+          "url": ""
+        }
+      ],
+      "posterGeneric": {
+        "headerFields": [
+          {
+            "key": "role-poster",
+            "label": "Role",
+            "value": "Student"
+          }
+        ],
+        "primaryFields": [
+          {
+            "key": "holder-poster",
+            "value": "Maya Chen"
+          }
+        ],
+        "footerFields": [
+          {
+            "key": "until-poster",
+            "label": "Valid until",
+            "value": "2030-08-31T00:00:00Z",
+            "dateStyle": "PKDateStyleMedium",
+            "timeStyle": "PKDateStyleNone",
+            "ignoresTimeZone": true
+          }
+        ],
+        "additionalInfoFields": [
+          {
+            "key": "number-poster",
+            "label": "Number",
+            "value": "290014"
+          },
+          {
+            "key": "unit-poster",
+            "label": "Year",
+            "value": "Year 9"
+          }
+        ],
+        "backFields": [
+          {
+            "key": "note-poster",
+            "label": "Note",
+            "value": ""
+          },
+          {
+            "key": "site-poster",
+            "label": "Website",
+            "value": ""
+          },
+          {
+            "key": "terms-poster",
+            "label": "Terms",
+            "value": "Carry this card. It is yours only."
+          },
+          {
+            "key": "lost-poster",
+            "label": "Lost card",
+            "value": "Report it to the issuer at once so it can be cancelled."
+          },
+          {
+            "key": "contact-poster",
+            "label": "Contact",
+            "value": ""
+          },
+          {
+            "key": "pass-service-poster",
+            "label": "Pass service",
+            "value": ""
+          }
+        ]
+      },
       "generic": {
         "headerFields": [
           {
@@ -8997,6 +9130,11 @@ export const bakedTemplates: readonly BakedTemplate[] = [
             "value": "Carry this card. It is yours only."
           },
           {
+            "key": "lost",
+            "label": "Lost card",
+            "value": "Report it to the issuer at once so it can be cancelled."
+          },
+          {
             "key": "contact",
             "label": "Contact",
             "value": ""
@@ -9011,128 +9149,184 @@ export const bakedTemplates: readonly BakedTemplate[] = [
     },
     "assets": [
       {
+        "name": "artwork@2x.png",
+        "slot": "artwork",
+        "scale": 2,
+        "size": 58185,
+        "sha1": "a057c72416d2fa7d7a9a82f0f31d97b80ea32344",
+        "crc32": 1665068022,
+        "width": 716,
+        "height": 896,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-id-card/bc6911292a0d3972/artwork@2x.png"
+        }
+      },
+      {
+        "name": "artwork@3x.png",
+        "slot": "artwork",
+        "scale": 3,
+        "size": 94496,
+        "sha1": "c774003870095361b0ff272058fac2737780fe0f",
+        "crc32": 2446409804,
+        "width": 1074,
+        "height": 1344,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-id-card/bc6911292a0d3972/artwork@3x.png"
+        }
+      },
+      {
         "name": "en.lproj/pass.strings",
         "slot": "strings",
         "scale": 1,
         "locale": "en",
-        "size": 241,
-        "sha1": "8a89f3834571073ac49dcd716a59b3e41b18e2e0",
-        "crc32": 1406535994,
+        "size": 268,
+        "sha1": "8b49c58dbb4c3a8708c0df74ea865aac3ab49c88",
+        "crc32": 1410003908,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/ad48677e95363587/en.lproj/pass.strings"
+          "path": "/templates/starter-id-card/bc6911292a0d3972/en.lproj/pass.strings"
         }
       },
       {
         "name": "icon@2x.png",
         "slot": "icon",
         "scale": 2,
-        "size": 936,
-        "sha1": "357828b93623bc3c7fe18a1edc10ddb8e2635a8f",
-        "crc32": 1652751847,
+        "size": 914,
+        "sha1": "2133ed668bd75d40e5756298dfa0c2c3e966199d",
+        "crc32": 2839318824,
         "width": 76,
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/ad48677e95363587/icon@2x.png"
+          "path": "/templates/starter-id-card/bc6911292a0d3972/icon@2x.png"
         }
       },
       {
         "name": "icon@3x.png",
         "slot": "icon",
         "scale": 3,
-        "size": 1427,
-        "sha1": "c50649e5b1e3f05c3f2fa20b9b0f16346600289c",
-        "crc32": 1378523909,
+        "size": 1437,
+        "sha1": "f6241b369df3b8a1f3d5a1f77fb0a4c2e2b100c9",
+        "crc32": 2419100655,
         "width": 114,
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/ad48677e95363587/icon@3x.png"
+          "path": "/templates/starter-id-card/bc6911292a0d3972/icon@3x.png"
         }
       },
       {
         "name": "logo@2x.png",
         "slot": "logo",
         "scale": 2,
-        "size": 1080,
-        "sha1": "848082b025c5debeb411727ebf17aea96b13b9e3",
-        "crc32": 905304569,
+        "size": 1035,
+        "sha1": "5dd6733802c305eba3746a644b85dcb9d8110c6e",
+        "crc32": 1636103204,
         "width": 100,
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/ad48677e95363587/logo@2x.png"
+          "path": "/templates/starter-id-card/bc6911292a0d3972/logo@2x.png"
         }
       },
       {
         "name": "logo@3x.png",
         "slot": "logo",
         "scale": 3,
-        "size": 1740,
-        "sha1": "dda74c17afd70ca557aafb810e32fb8b2b65fac6",
-        "crc32": 2649499324,
+        "size": 1680,
+        "sha1": "77e8316fc92c6e30ea2c1e5e3b8cb9737bf82927",
+        "crc32": 765615860,
         "width": 150,
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/ad48677e95363587/logo@3x.png"
+          "path": "/templates/starter-id-card/bc6911292a0d3972/logo@3x.png"
+        }
+      },
+      {
+        "name": "primaryLogo@2x.png",
+        "slot": "primaryLogo",
+        "scale": 2,
+        "size": 681,
+        "sha1": "f452b875a737a19c3974758772b51b1eded52e6f",
+        "crc32": 1739579844,
+        "width": 60,
+        "height": 60,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-id-card/bc6911292a0d3972/primaryLogo@2x.png"
+        }
+      },
+      {
+        "name": "primaryLogo@3x.png",
+        "slot": "primaryLogo",
+        "scale": 3,
+        "size": 1036,
+        "sha1": "a6577cf7fff623bd87d0d4b50b6763f72d76530e",
+        "crc32": 3292793453,
+        "width": 90,
+        "height": 90,
+        "source": {
+          "kind": "static",
+          "path": "/templates/starter-id-card/bc6911292a0d3972/primaryLogo@3x.png"
         }
       },
       {
         "name": "thumbnail@2x.png",
         "slot": "thumbnail",
         "scale": 2,
-        "size": 3597,
-        "sha1": "b5948f87b98e9a9ea0cdfd6fb22268a7697d6417",
-        "crc32": 1918108758,
+        "size": 3477,
+        "sha1": "e79f5a29d8b190700a9ee88ebf1442bd4aba9db3",
+        "crc32": 441542338,
         "width": 180,
         "height": 180,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/ad48677e95363587/thumbnail@2x.png"
+          "path": "/templates/starter-id-card/bc6911292a0d3972/thumbnail@2x.png"
         }
       },
       {
         "name": "thumbnail@3x.png",
         "slot": "thumbnail",
         "scale": 3,
-        "size": 5592,
-        "sha1": "1e5bebab7d2cce9794b02d8cfc280fdb5f2be3dd",
-        "crc32": 3054107020,
+        "size": 5425,
+        "sha1": "13a5ab68784679eba99c0f070d0daeebf5e7d2b6",
+        "crc32": 3392855723,
         "width": 270,
         "height": 270,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/ad48677e95363587/thumbnail@3x.png"
+          "path": "/templates/starter-id-card/bc6911292a0d3972/thumbnail@3x.png"
         }
       },
       {
         "name": "wallets/google/logo.png",
         "slot": "source",
         "scale": 1,
-        "size": 42900,
-        "sha1": "e2bbf5809629c3d83b6c9237f81d619703ab05a2",
-        "crc32": 3638286786,
+        "size": 9620,
+        "sha1": "ca33a8a7a63e23f7d5852ba72dd5f6bf2f9747be",
+        "crc32": 1329927000,
         "width": 660,
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/ad48677e95363587/wallets/google/logo.png"
+          "path": "/templates/starter-id-card/bc6911292a0d3972/wallets/google/logo.png"
         }
       },
       {
         "name": "wallets/google/thumbnail.png",
         "slot": "source",
         "scale": 1,
-        "size": 217306,
-        "sha1": "f3feb59218511333a6af9afa20fc2908ac9059ca",
-        "crc32": 3195129105,
+        "size": 48458,
+        "sha1": "916f44b9b8a67dcb31f3a8970c844fa3977aa474",
+        "crc32": 2253471384,
         "width": 1860,
         "height": 1860,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/ad48677e95363587/wallets/google/thumbnail.png"
+          "path": "/templates/starter-id-card/bc6911292a0d3972/wallets/google/thumbnail.png"
         }
       }
     ],
@@ -12970,728 +13164,6 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "source": {
           "kind": "static",
           "path": "/templates/starter-poster-generic/c077d4216f270414/wallets/google/logo.png"
-        }
-      }
-    ],
-    "extras": [],
-    "report": {
-      "ok": true,
-      "issues": []
-    }
-  },
-  {
-    "id": "baked:starter-poster-id",
-    "slug": "starter-poster-id",
-    "version": "a9dc59bbf91ab26c",
-    "name": "Poster ID card",
-    "description": "Full-bleed poster ID on iOS 27, a classic ID card before it.",
-    "org": null,
-    "blueprint": true,
-    "styles": [
-      "generic",
-      "posterGeneric"
-    ],
-    "manifest": {
-      "schema": 1,
-      "name": "Poster ID card",
-      "description": "Full-bleed poster ID on iOS 27, a classic ID card before it.",
-      "wallets": {
-        "schema": 1,
-        "google": {
-          "images": {
-            "logo": "wallets/google/logo.png",
-            "thumbnail": "wallets/google/thumbnail.png"
-          }
-        },
-        "samsung": {}
-      },
-      "channels": {
-        "paper": "off",
-        "nfc": "on"
-      },
-      "blueprint": true,
-      "inputs": {
-        "type": "object",
-        "required": [
-          "name",
-          "idNumber"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "name": {
-            "type": "string",
-            "x-label": "Name",
-            "x-group": "Card",
-            "x-order": 10,
-            "maxLength": 80,
-            "minLength": 1,
-            "x-search": true
-          },
-          "idNumber": {
-            "type": "string",
-            "x-label": "Number",
-            "x-group": "Card",
-            "x-order": 20,
-            "maxLength": 64,
-            "minLength": 1,
-            "x-search": true
-          },
-          "role": {
-            "type": "string",
-            "x-label": "Role",
-            "x-group": "Card",
-            "x-order": 30,
-            "enum": [
-              "Staff",
-              "Member",
-              "Student",
-              "Volunteer",
-              "Contractor"
-            ],
-            "x-widget": "select",
-            "default": "Staff"
-          },
-          "unit": {
-            "type": "string",
-            "x-label": "Team or programme",
-            "x-group": "Card",
-            "x-order": 40,
-            "maxLength": 40
-          },
-          "validUntil": {
-            "type": "string",
-            "format": "date-time",
-            "x-label": "Valid until",
-            "x-group": "Card",
-            "x-order": 50,
-            "x-widget": "datetime",
-            "x-noneLabel": "No end"
-          },
-          "emergency": {
-            "type": "string",
-            "x-label": "Emergency contact",
-            "x-group": "Card",
-            "x-order": 60,
-            "maxLength": 120,
-            "x-scan": "desk"
-          },
-          "phone": {
-            "type": "string",
-            "pattern": "^\\+[0-9]{7,15}$",
-            "x-pattern-message": "Enter a number with country code, like +14155550100.",
-            "x-label": "Lost card phone",
-            "x-group": "Links",
-            "x-order": 901,
-            "maxLength": 16
-          },
-          "message": {
-            "type": "string",
-            "x-label": "Message",
-            "x-group": "Message",
-            "x-order": 900,
-            "maxLength": 256,
-            "x-widget": "textarea",
-            "x-help": "Shown on the back."
-          },
-          "note": {
-            "type": "string",
-            "x-label": "Note",
-            "x-group": "Message",
-            "x-order": 901,
-            "maxLength": 256,
-            "x-widget": "textarea"
-          },
-          "website": {
-            "type": "string",
-            "format": "uri",
-            "pattern": "^https://",
-            "maxLength": 300,
-            "x-label": "Website",
-            "x-group": "Links",
-            "x-order": 902,
-            "x-widget": "url",
-            "x-placeholder": "https://"
-          }
-        }
-      },
-      "sample": {
-        "name": "Alex Morgan",
-        "idNumber": "204817",
-        "role": "Staff",
-        "unit": "Design",
-        "validUntil": "2030-08-31T00:00:00Z"
-      },
-      "bindings": [
-        {
-          "to": {
-            "field": [
-              "role-poster",
-              "role"
-            ]
-          },
-          "value": "{{role}}"
-        },
-        {
-          "to": {
-            "field": [
-              "holder-poster",
-              "holder"
-            ]
-          },
-          "value": "{{name}}"
-        },
-        {
-          "to": {
-            "field": [
-              "number-poster",
-              "number"
-            ]
-          },
-          "value": "{{idNumber}}"
-        },
-        {
-          "to": {
-            "field": [
-              "unit-poster",
-              "unit"
-            ]
-          },
-          "value": "{{unit}}",
-          "omitIfEmpty": true
-        },
-        {
-          "to": {
-            "field": [
-              "until-poster",
-              "until"
-            ]
-          },
-          "value": "{{validUntil}}",
-          "omitIfEmpty": true
-        },
-        {
-          "to": {
-            "field": "message"
-          },
-          "value": "{{message}}"
-        },
-        {
-          "to": {
-            "field": [
-              "note-poster",
-              "note"
-            ]
-          },
-          "remove": {
-            "input": "note",
-            "empty": true
-          }
-        },
-        {
-          "to": {
-            "field": [
-              "note-poster",
-              "note"
-            ]
-          },
-          "value": "{{note}}"
-        },
-        {
-          "to": {
-            "field": [
-              "site-poster",
-              "site"
-            ]
-          },
-          "value": "{{website}}",
-          "omitIfEmpty": true
-        },
-        {
-          "to": {
-            "field": [
-              "site-poster",
-              "site"
-            ],
-            "prop": "attributedValue"
-          },
-          "value": "<a href=\"{{website|html}}\">{{website|html}}</a>",
-          "omitIfEmpty": true
-        },
-        {
-          "to": {
-            "barcode": "*",
-            "prop": "message"
-          },
-          "value": "{{pass.scanCode}}"
-        },
-        {
-          "to": {
-            "barcode": "*",
-            "prop": "altText"
-          },
-          "value": "{{idNumber}}"
-        },
-        {
-          "to": {
-            "action": "support",
-            "prop": "url"
-          },
-          "value": "tel:{{phone}}",
-          "remove": {
-            "input": "phone",
-            "empty": true
-          }
-        },
-        {
-          "to": {
-            "pointer": "/expirationDate"
-          },
-          "value": "{{validUntil}}",
-          "omitIfEmpty": true
-        }
-      ],
-      "display": {
-        "icon": "user",
-        "title": "{{name}}",
-        "subtitle": "{{role}} - {{idNumber}}",
-        "status": "{{role}}",
-        "search": [
-          "name",
-          "idNumber"
-        ],
-        "group": "membership-id",
-        "aliases": [
-          "badge",
-          "staff ID",
-          "student card",
-          "photo ID",
-          "poster"
-        ]
-      },
-      "behaviors": [
-        {
-          "use": "expiry-from-input",
-          "version": 1,
-          "config": {
-            "input": "validUntil"
-          }
-        }
-      ],
-      "messaging": {
-        "input": "message"
-      },
-      "scan": {
-        "actions": [
-          {
-            "id": "check_in",
-            "label": "Check in",
-            "kind": "check_in",
-            "repeat": "daily",
-            "minRole": "door"
-          }
-        ],
-        "lookup": {
-          "input": "idNumber"
-        },
-        "display": {
-          "v": 1,
-          "holder": "{{inputs.name}}",
-          "photo": {
-            "minRole": "door"
-          },
-          "header": {},
-          "panels": [
-            {
-              "id": "p_details",
-              "preset": {
-                "id": "details",
-                "v": 1
-              },
-              "title": "Details",
-              "icon": "info",
-              "rows": [
-                {
-                  "id": "r_field1",
-                  "slot": "field1",
-                  "type": "field",
-                  "label": "Role",
-                  "value": "{{inputs.role}}"
-                },
-                {
-                  "id": "r_field2",
-                  "slot": "field2",
-                  "type": "field",
-                  "label": "Number",
-                  "value": "{{inputs.idNumber}}"
-                }
-              ]
-            }
-          ],
-          "notes": {
-            "refused": "Send them to the office."
-          }
-        }
-      },
-      "paper": {
-        "schema": 1,
-        "size": "cr80",
-        "barcode": "qr",
-        "kind": "membership",
-        "holder": false,
-        "ink": "mono"
-      }
-    },
-    "passJson": {
-      "formatVersion": 1,
-      "description": "Poster ID card",
-      "organizationName": "Organization",
-      "backgroundColor": "rgb(28,35,16)",
-      "foregroundColor": "rgb(255,255,255)",
-      "labelColor": "rgb(214,242,99)",
-      "logoText": "Organization",
-      "sharingProhibited": true,
-      "expirationDate": "2030-08-31T00:00:00Z",
-      "barcodes": [
-        {
-          "format": "PKBarcodeFormatQR",
-          "message": "204817",
-          "messageEncoding": "iso-8859-1",
-          "altText": "204817"
-        }
-      ],
-      "featuredActions": [
-        {
-          "identifier": "support",
-          "type": "call",
-          "url": ""
-        }
-      ],
-      "posterGeneric": {
-        "headerFields": [
-          {
-            "key": "role-poster",
-            "label": "Role",
-            "value": "Staff"
-          }
-        ],
-        "primaryFields": [
-          {
-            "key": "holder-poster",
-            "value": "Alex Morgan"
-          }
-        ],
-        "footerFields": [
-          {
-            "key": "until-poster",
-            "label": "Valid until",
-            "value": "2030-08-31T00:00:00Z",
-            "dateStyle": "PKDateStyleMedium",
-            "timeStyle": "PKDateStyleNone",
-            "ignoresTimeZone": true
-          }
-        ],
-        "additionalInfoFields": [
-          {
-            "key": "number-poster",
-            "label": "Number",
-            "value": "204817"
-          },
-          {
-            "key": "unit-poster",
-            "label": "Team",
-            "value": "Design"
-          }
-        ],
-        "backFields": [
-          {
-            "key": "note-poster",
-            "label": "Note",
-            "value": ""
-          },
-          {
-            "key": "site-poster",
-            "label": "Website",
-            "value": ""
-          },
-          {
-            "key": "terms-poster",
-            "label": "Terms",
-            "value": "Carry this card. It is yours only."
-          },
-          {
-            "key": "lost-poster",
-            "label": "Lost card",
-            "value": "Report it to the issuer at once so it can be cancelled."
-          },
-          {
-            "key": "contact-poster",
-            "label": "Contact",
-            "value": ""
-          },
-          {
-            "key": "pass-service-poster",
-            "label": "Pass service",
-            "value": ""
-          }
-        ]
-      },
-      "generic": {
-        "headerFields": [
-          {
-            "key": "role",
-            "label": "Role",
-            "value": "Staff"
-          }
-        ],
-        "primaryFields": [
-          {
-            "key": "holder",
-            "label": "Name",
-            "value": "Alex Morgan"
-          }
-        ],
-        "secondaryFields": [
-          {
-            "key": "number",
-            "label": "Number",
-            "value": "204817"
-          },
-          {
-            "key": "unit",
-            "label": "Team",
-            "value": "Design"
-          }
-        ],
-        "auxiliaryFields": [
-          {
-            "key": "until",
-            "label": "Valid until",
-            "value": "2030-08-31T00:00:00Z",
-            "dateStyle": "PKDateStyleMedium",
-            "timeStyle": "PKDateStyleNone",
-            "ignoresTimeZone": true
-          }
-        ],
-        "backFields": [
-          {
-            "key": "message",
-            "label": "Message",
-            "value": "",
-            "changeMessage": "%@"
-          },
-          {
-            "key": "note",
-            "label": "Note",
-            "value": ""
-          },
-          {
-            "key": "site",
-            "label": "Website",
-            "value": ""
-          },
-          {
-            "key": "terms",
-            "label": "Terms",
-            "value": "Carry this card. It is yours only."
-          },
-          {
-            "key": "lost",
-            "label": "Lost card",
-            "value": "Report it to the issuer at once so it can be cancelled."
-          },
-          {
-            "key": "contact",
-            "label": "Contact",
-            "value": ""
-          },
-          {
-            "key": "pass-service",
-            "label": "Pass service",
-            "value": ""
-          }
-        ]
-      }
-    },
-    "assets": [
-      {
-        "name": "artwork@2x.png",
-        "slot": "artwork",
-        "scale": 2,
-        "size": 64697,
-        "sha1": "4eb94b463a1a009956fc1a2ca68ebc40e932fede",
-        "crc32": 243355121,
-        "width": 716,
-        "height": 896,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-id/a9dc59bbf91ab26c/artwork@2x.png"
-        }
-      },
-      {
-        "name": "artwork@3x.png",
-        "slot": "artwork",
-        "scale": 3,
-        "size": 106590,
-        "sha1": "a2e4264739c6ea2cd37d2fb74a06f9d9c77a4100",
-        "crc32": 768353456,
-        "width": 1074,
-        "height": 1344,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-id/a9dc59bbf91ab26c/artwork@3x.png"
-        }
-      },
-      {
-        "name": "en.lproj/pass.strings",
-        "slot": "strings",
-        "scale": 1,
-        "locale": "en",
-        "size": 268,
-        "sha1": "0e2dcff06002838a533867a0ad5b244118215c77",
-        "crc32": 3682735605,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-id/a9dc59bbf91ab26c/en.lproj/pass.strings"
-        }
-      },
-      {
-        "name": "icon@2x.png",
-        "slot": "icon",
-        "scale": 2,
-        "size": 949,
-        "sha1": "e9b0d3ad348e8b7fb4778b0f4ad73d2fdcc344d7",
-        "crc32": 349566371,
-        "width": 76,
-        "height": 76,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-id/a9dc59bbf91ab26c/icon@2x.png"
-        }
-      },
-      {
-        "name": "icon@3x.png",
-        "slot": "icon",
-        "scale": 3,
-        "size": 1448,
-        "sha1": "45915ff57061495728e548cb86470dbabe293d8c",
-        "crc32": 2461703793,
-        "width": 114,
-        "height": 114,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-id/a9dc59bbf91ab26c/icon@3x.png"
-        }
-      },
-      {
-        "name": "logo@2x.png",
-        "slot": "logo",
-        "scale": 2,
-        "size": 1035,
-        "sha1": "5dd6733802c305eba3746a644b85dcb9d8110c6e",
-        "crc32": 1636103204,
-        "width": 100,
-        "height": 100,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-id/a9dc59bbf91ab26c/logo@2x.png"
-        }
-      },
-      {
-        "name": "logo@3x.png",
-        "slot": "logo",
-        "scale": 3,
-        "size": 1680,
-        "sha1": "77e8316fc92c6e30ea2c1e5e3b8cb9737bf82927",
-        "crc32": 765615860,
-        "width": 150,
-        "height": 150,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-id/a9dc59bbf91ab26c/logo@3x.png"
-        }
-      },
-      {
-        "name": "primaryLogo@2x.png",
-        "slot": "primaryLogo",
-        "scale": 2,
-        "size": 681,
-        "sha1": "f452b875a737a19c3974758772b51b1eded52e6f",
-        "crc32": 1739579844,
-        "width": 60,
-        "height": 60,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-id/a9dc59bbf91ab26c/primaryLogo@2x.png"
-        }
-      },
-      {
-        "name": "primaryLogo@3x.png",
-        "slot": "primaryLogo",
-        "scale": 3,
-        "size": 1036,
-        "sha1": "a6577cf7fff623bd87d0d4b50b6763f72d76530e",
-        "crc32": 3292793453,
-        "width": 90,
-        "height": 90,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-id/a9dc59bbf91ab26c/primaryLogo@3x.png"
-        }
-      },
-      {
-        "name": "thumbnail@2x.png",
-        "slot": "thumbnail",
-        "scale": 2,
-        "size": 5679,
-        "sha1": "48c2cd6f84d6ea9da120c941cd176535998d1b7d",
-        "crc32": 1866079618,
-        "width": 180,
-        "height": 180,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-id/a9dc59bbf91ab26c/thumbnail@2x.png"
-        }
-      },
-      {
-        "name": "thumbnail@3x.png",
-        "slot": "thumbnail",
-        "scale": 3,
-        "size": 8717,
-        "sha1": "dd220a2835b2906446aac440ff72f2246d456d0c",
-        "crc32": 3885829739,
-        "width": 270,
-        "height": 270,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-id/a9dc59bbf91ab26c/thumbnail@3x.png"
-        }
-      },
-      {
-        "name": "wallets/google/logo.png",
-        "slot": "source",
-        "scale": 1,
-        "size": 9620,
-        "sha1": "ca33a8a7a63e23f7d5852ba72dd5f6bf2f9747be",
-        "crc32": 1329927000,
-        "width": 660,
-        "height": 660,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-id/a9dc59bbf91ab26c/wallets/google/logo.png"
-        }
-      },
-      {
-        "name": "wallets/google/thumbnail.png",
-        "slot": "source",
-        "scale": 1,
-        "size": 72144,
-        "sha1": "5c12537415072393e87faabe22b34680b7339076",
-        "crc32": 18718165,
-        "width": 1860,
-        "height": 1860,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-id/a9dc59bbf91ab26c/wallets/google/thumbnail.png"
         }
       }
     ],
