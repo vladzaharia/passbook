@@ -105,7 +105,7 @@ describe('alerts dedupe', () => {
     withEngine({ alertTo: ['owner@example.test'] }, async ({ engine }) => {
       await engine.ingest([], ['wallet', 'polaris-binding'], NOW);
       engine.setRecipients(['A@Example.test', 'a@example.test', 'bad', 'b@example.test'], NOW);
-      const h = engine.health();
+      const h = engine.health(NOW);
       expect(h.producers.map((p) => p.worker)).toEqual(['polaris-binding', 'wallet']);
       expect(h).toMatchObject({
         recipients: 3,
@@ -114,5 +114,51 @@ describe('alerts dedupe', () => {
         lastErrorCode: null,
       });
       expect(JSON.stringify(h)).not.toContain('@');
+    }));
+});
+
+describe('alerts recipients', () => {
+  const DAY = 24 * HOUR;
+
+  it('mails only ALERT_TO once the synced list is over 48 hours old', () =>
+    withEngine({ alertTo: ['owner@example.test'] }, async ({ engine, sent }) => {
+      engine.setRecipients(['gone@example.test'], NOW - 3 * DAY);
+      await engine.ingest([hit('BREAKGLASS_USED')], [], NOW);
+      expect(sent[0]?.to).toEqual(['owner@example.test']);
+      expect(engine.health(NOW).recipients).toBe(1);
+    }));
+
+  it('mails the synced list too while it is fresh', () =>
+    withEngine({ alertTo: ['owner@example.test'] }, async ({ engine, sent }) => {
+      engine.setRecipients(['admin@example.test'], NOW - DAY);
+      await engine.ingest([hit('BREAKGLASS_USED')], [], NOW);
+      expect([...(sent[0]?.to ?? [])].sort()).toEqual(['admin@example.test', 'owner@example.test']);
+    }));
+
+  it('keeps a real list when a sync arrives empty', () =>
+    withEngine({ alertTo: [] }, async ({ engine, sent }) => {
+      engine.setRecipients(['admin@example.test'], NOW - HOUR);
+      engine.setRecipients([], NOW);
+      expect(engine.health(NOW).recipientsSyncedAt).toBe(NOW - HOUR);
+      await engine.ingest([hit('BREAKGLASS_USED')], [], NOW);
+      expect(sent[0]?.to).toEqual(['admin@example.test']);
+    }));
+});
+
+describe('alerts digest after a skipped first mail', () => {
+  it('words it as the first report from the first hit', () =>
+    withEngine({}, async ({ engine, sent }) => {
+      // Fourteen windows: twelve mails, the storm notice, then one that is only counted.
+      const many = Array.from({ length: 14 }, (_, i) =>
+        hit('BREAKGLASS_USED', 'wallet', NOW + i * 2 * HOUR),
+      );
+      await engine.ingest(many, [], NOW);
+      await engine.digest(NOW + HOUR);
+      const digests = sent.filter((s) => s.message.kind === 'digest');
+      expect(digests.length).toBeGreaterThan(0);
+      for (const d of digests) {
+        expect(d.message.neverMailed).toBe(true);
+        expect(d.message.firstAt).toBeGreaterThan(NOW);
+      }
     }));
 });

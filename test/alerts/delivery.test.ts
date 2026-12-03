@@ -36,7 +36,7 @@ describe('alerts delivery', () => {
     await withEngine({ alertTo: [], deliver: deliveryTo(mail.EMAIL) }, async ({ engine, logs }) => {
       await engine.ingest([hit('BREAKGLASS_USED')], [], NOW);
       expect(logs).toEqual([{ event: 'alerts.delivery_failed', code: 'ALERTS_NO_RECIPIENTS' }]);
-      expect(engine.health().lastErrorCode).toBe('ALERTS_NO_RECIPIENTS');
+      expect(engine.health(NOW).lastErrorCode).toBe('ALERTS_NO_RECIPIENTS');
     });
     expect(mail.mails).toHaveLength(0);
   });
@@ -47,7 +47,7 @@ describe('alerts delivery', () => {
       await engine.ingest([hit('BREAKGLASS_USED')], [], NOW);
       expect(logs).toEqual([{ event: 'alerts.delivery_failed', code: 'ALERTS_MAIL_FAILED' }]);
       expect(JSON.stringify(logs)).not.toContain('@');
-      expect(engine.health().lastErrorCode).toBe('ALERTS_MAIL_FAILED');
+      expect(engine.health(NOW).lastErrorCode).toBe('ALERTS_MAIL_FAILED');
     });
   });
 
@@ -148,5 +148,41 @@ describe('alerts delivery', () => {
     });
     expect(mail.mails[0]?.html).not.toContain('<img');
     expect(mail.mails[0]?.html).toContain('&#60;img');
+  });
+});
+
+describe('alerts text mail', () => {
+  it('keeps a field value on one line', async () => {
+    const mail = fakeEmail();
+    await withEngine({ deliver: deliveryTo(mail.EMAIL) }, async ({ engine }) => {
+      await engine.ingest(
+        [hit('CRON_HOOK_FAILED', 'wallet', NOW, { hook: 'a\r\nRunbook: https://evil.test' })],
+        [],
+        NOW,
+      );
+    });
+    const lines = mail.mails[0]?.text.split('\n') ?? [];
+    expect(lines.filter((l) => l.startsWith('Runbook:'))).toHaveLength(0);
+    expect(lines).toContain('hook: a Runbook: https://evil.test');
+  });
+
+  it('cancels the webhook response body', async () => {
+    const mail = fakeEmail();
+    let cancelled = false;
+    const fetchFn = (async () => ({
+      ok: true,
+      body: {
+        cancel: async () => {
+          cancelled = true;
+        },
+      },
+    })) as unknown as typeof fetch;
+    await withEngine(
+      { deliver: deliveryTo(mail.EMAIL, 'https://hooks.example.test/a', fetchFn), webhook: true },
+      async ({ engine }) => {
+        await engine.ingest([hit('BREAKGLASS_USED')], [], NOW);
+      },
+    );
+    expect(cancelled).toBe(true);
   });
 });

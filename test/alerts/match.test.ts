@@ -84,3 +84,23 @@ describe('alerts matching', () => {
     for (const source of [matchSource, indexSource]) expect(source).not.toMatch(/\.event\b/);
   });
 });
+
+describe('alerts matching of long lines', () => {
+  it('still matches a long valid line', () => {
+    const t = trace({
+      lines: [
+        [
+          'error',
+          JSON.stringify({ code: 'CRON_HOOK_FAILED', hook: 'x', stack: 'a'.repeat(20_000) }),
+        ],
+      ],
+    });
+    expect(matchTrace([t]).map((h) => h.code)).toEqual(['CRON_HOOK_FAILED']);
+  });
+
+  it('matches a line cut short by its code, without fields', () => {
+    const whole = JSON.stringify({ code: 'CRON_HOOK_FAILED', hook: 'x', stack: 'a'.repeat(5000) });
+    const t = trace({ lines: [['error', whole.slice(0, 600)]] });
+    expect(matchTrace([t])).toMatchObject([{ code: 'CRON_HOOK_FAILED', fields: {} }]);
+  });
+});
