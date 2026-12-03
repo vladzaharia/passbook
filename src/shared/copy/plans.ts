@@ -165,7 +165,7 @@ export const NOT_COMPARED: Partial<Record<EntitlementKey, string>> = {
   api: 'same on every plan',
   'api.rateTier': 'a speed, not a count',
   'api.orgRate': 'a speed, not a count',
-  'templates.stylesBlocked': 'not enforced',
+  'templates.stylesBlocked': 'a list of styles, not a count',
   domains: 'not built',
   'scanning.rules': 'a level per rule, shown in Scanning',
   'scanning.selfCheckIn': 'not built',

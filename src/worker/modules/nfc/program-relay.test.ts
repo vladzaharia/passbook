@@ -112,8 +112,17 @@ describe('the relay is refused', () => {
     }
   });
 
-  it('on a kiosk, a monitor and a customer screen', async () => {
-    for (const role of ['kiosk', 'monitor', 'customer'] as const) {
+  it('on a kiosk: the kiosk gate answers first, so the relay logs nothing', async () => {
+    const d = await h.device({ role: 'kiosk', staff: null });
+    const seen = h.reasons().length;
+    const r = await h.start(d.scanner.headers, await h.hello(h.sim(), 'builtin'));
+    expect(r.status).toBe(403);
+    expect((await h.problem(r)).code).toBe('KIOSK_NOT_ALLOWED');
+    expect(h.reasons()).toHaveLength(seen);
+  });
+
+  it('on a monitor and a customer screen', async () => {
+    for (const role of ['monitor', 'customer'] as const) {
       const d = await h.device({ role, staff: null });
       await h.refuses(
         await h.start(d.scanner.headers, await h.hello(h.sim(), 'builtin')),

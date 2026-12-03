@@ -48,7 +48,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/modules/scan/outcome-bucket.ts',
       'src/worker/platform/race-tag.ts',
     ],
-    hash: '79db673191d0',
+    hash: '8b435ac05632',
   },
   'src/worker/modules/events/repo.ts': {
     reason:

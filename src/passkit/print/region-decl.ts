@@ -15,7 +15,7 @@ export interface Declared {
   repeated: BlockRegion[];
 }
 
-export function declarationsOf(placed: readonly Placed[], frame: Frame): Declared {
+export function declarationsOf(placed: readonly Placed[], frame: Pick<Frame, 'regions'>): Declared {
   const found = new Map<BlockRegion, Decl[]>();
   const add = (r: BlockRegion, d: Decl) => found.set(r, [...(found.get(r) ?? []), d]);
   for (const p of placed)
