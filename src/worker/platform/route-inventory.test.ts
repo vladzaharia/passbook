@@ -175,6 +175,8 @@ const SCANNER = [
   'POST /api/v1/scan/help/:id/claim',
   'POST /api/v1/scan/help/:id/release',
   'POST /api/v1/scan/help/:id/resolve',
+  'POST /api/v1/scan/approvals/override',
+  'POST /api/v1/scan/approvals/override/:id',
   'POST /api/v1/scan/pair/preview',
   'POST /api/v1/scan/resolve',
   'POST /api/v1/scan/roll-call',

@@ -42,6 +42,8 @@ const SCAN_INPUT = new Set([
   'scan.postScanActions',
   // Device-only: a key gets 403 API_KEY_ROUTE (staff-device-architecture: /scan/help is the device's, admins use /scan-help).
   'scan.postScanHelp',
+  // Device-only: the override starts at the requester's scanner session; a key gets 403 API_KEY_ROUTE.
+  'scan.postScanApprovalsOverride',
 ]);
 
 /** Every POST and PATCH whose example names a template (`templateId`, `templateIds`) or carries an `input` object. */

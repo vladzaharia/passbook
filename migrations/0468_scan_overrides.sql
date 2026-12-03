@@ -67,3 +67,8 @@ WHEN NEW.id IS NOT OLD.id OR NEW.org_id IS NOT OLD.org_id OR NEW.mode IS NOT OLD
   OR (OLD.state = 'used' AND NEW.state <> 'used')
   OR (OLD.state = 'granted' AND NEW.state NOT IN ('granted', 'used'))
 BEGIN SELECT RAISE(ABORT, 'scan_overrides binding is fixed'); END;
+
+-- A developer org holds no Live data.
+CREATE TRIGGER scan_overrides_developer_no_live BEFORE INSERT ON scan_overrides
+WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
+BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
