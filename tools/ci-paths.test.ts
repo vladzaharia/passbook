@@ -103,6 +103,17 @@ describe('classify', () => {
     }
   });
 
+  it('marketing pages, assets, build tools and tsconfig select e2e', () => {
+    for (const f of [
+      'marketing/door.html',
+      'assets/icons/a.svg',
+      'tools/build-icons.ts',
+      'tsconfig.web.json',
+    ])
+      expect(classify([f]).browser, f).toBe(true);
+    expect(classify(['.node-version'])).toEqual(all);
+  });
+
   it('unit-only tool changes need nothing', () => {
     expect(classify(['tools/check-sizes.ts'])).toEqual(none);
   });

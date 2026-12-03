@@ -1,9 +1,10 @@
-import { createRequire } from 'node:module';
+// @ts-expect-error picomatch ships no types
+import picomatch from 'picomatch';
 import { describe, expect, it } from 'vitest';
 import { rerunTriggers } from './vitest-triggers.ts';
 
 // Vitest's bundled matcher is picomatch 4 with `{ dot: true }` (cli-api: forceRerunTriggers).
-const pm = createRequire(import.meta.url)('picomatch') as (
+const pm = picomatch as (
   patterns: string[],
   options: { dot: boolean },
 ) => (path: string) => boolean;

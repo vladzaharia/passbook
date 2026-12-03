@@ -15,6 +15,7 @@ const matches = (path: string, ...patterns: RegExp[]) => patterns.some((p) => p.
 const ALL_ON = (path: string) =>
   path.startsWith('.github/workflows/') ||
   path === 'package.json' ||
+  path === '.node-version' ||
   path === 'package-lock.json' ||
   path === 'tools/ci-paths.ts' ||
   path === 'tools/ci-reuse-verdict.ts' ||
@@ -37,9 +38,13 @@ const BROWSER = (path: string) =>
     'public/',
     'templates/',
     'workers/',
+    'assets/',
+    'marketing/',
+    'tools/build-',
   ) ||
   matches(
     path,
+    /^tsconfig[\w.-]*\.json$/,
     /^playwright[\w.-]*\.ts$/,
     /^(vite\.config\.[\w]+|wrangler\.jsonc)$/,
     /^[\w-]+\.html$/,

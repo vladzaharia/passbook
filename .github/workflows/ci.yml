@@ -117,11 +117,6 @@ jobs:
       - name: Install
         if: ${{ steps.reuse.outputs.reuse == 'true' && steps.nm.outputs.cache-hit != 'true' }}
         run: timeout 180 npm ci || timeout 420 npm ci
-      - if: ${{ github.event_name == 'push' && steps.reuse.outputs.reuse == 'true' && steps.nm.outputs.cache-hit != 'true' }}
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules
-          key: ${{ steps.nm.outputs.cache-primary-key }}
       - name: Base-ref checks against the previous main tip
         if: ${{ steps.reuse.outputs.reuse == 'true' }}
         env:
@@ -193,7 +188,7 @@ jobs:
       # Every install is bounded and tried twice: a stalled registry fetch (10 min, 2026-12-03) cost a main run a shard.
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
-      - if: github.event_name == 'push' && steps.nm.outputs.cache-hit != 'true'
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.nm.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules
@@ -241,11 +236,6 @@ jobs:
       # Release checks from docs/operations.md "SDK release checks". The Python build is unverified locally.
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
-      - if: github.event_name == 'push' && steps.nm.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules
-          key: ${{ steps.nm.outputs.cache-primary-key }}
       - name: TypeScript SDK builds and packs
         run: |
           npx tsc -p sdk/typescript/tsconfig.build.json
@@ -292,7 +282,7 @@ jobs:
           key: nm-${{ runner.os }}-playwright-2f05f8a73450-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.npmrc') }}
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
-      - if: github.event_name == 'push' && steps.nm.outputs.cache-hit != 'true'
+      - if: github.event_name == 'push' && github.ref == 'refs/heads/main' && matrix.shard == 1 && steps.nm.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: node_modules
@@ -338,11 +328,6 @@ jobs:
           key: nm-${{ runner.os }}-playwright-2f05f8a73450-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.npmrc') }}
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
-      - if: github.event_name == 'push' && steps.nm.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules
-          key: ${{ steps.nm.outputs.cache-primary-key }}
       - run: npm run test:e2e:camera
         env:
           WALLET_E2E_PREVIEW: '1'
@@ -385,11 +370,6 @@ jobs:
           key: nm-${{ runner.os }}-playwright-2f05f8a73450-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.npmrc') }}
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
-      - if: github.event_name == 'push' && steps.nm.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules
-          key: ${{ steps.nm.outputs.cache-primary-key }}
       - run: npm run test:e2e:wallets
         env:
           WALLET_E2E_PREVIEW: '1'
@@ -422,11 +402,6 @@ jobs:
           key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.npmrc') }}
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
-      - if: github.event_name == 'push' && steps.nm.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules
-          key: ${{ steps.nm.outputs.cache-primary-key }}
       # The baked sync only settles when the generated stamp strips are in public/.
       - run: node tools/build-templates.ts
       # The ticket PDF's Noto Sans TTFs are copied into public/fonts by gen; worker tests read them from ASSETS.
@@ -462,11 +437,6 @@ jobs:
           key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.npmrc') }}
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
-      - if: github.event_name == 'push' && steps.nm.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules
-          key: ${{ steps.nm.outputs.cache-primary-key }}
       - name: Unit tests
         env:
           FULL: ${{ needs.lane.outputs.full }}
@@ -506,11 +476,6 @@ jobs:
           key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.npmrc') }}
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
-      - if: github.event_name == 'push' && steps.nm.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules
-          key: ${{ steps.nm.outputs.cache-primary-key }}
       - name: Web tests
         env:
           FULL: ${{ needs.lane.outputs.full }}
@@ -550,11 +515,6 @@ jobs:
           key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.npmrc') }}
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
-      - if: github.event_name == 'push' && steps.nm.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules
-          key: ${{ steps.nm.outputs.cache-primary-key }}
       # The baked sync only settles when the generated stamp strips are in public/.
       - run: node tools/build-templates.ts
       # The ticket PDF's Noto Sans TTFs are copied into public/fonts by gen; worker tests read them from ASSETS.
@@ -607,10 +567,5 @@ jobs:
           key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.npmrc') }}
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
-      - if: github.event_name == 'push' && steps.nm.outputs.cache-hit != 'true'
-        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: node_modules
-          key: ${{ steps.nm.outputs.cache-primary-key }}
       - name: wrangler.jsonc has no placeholder ids or keys
         run: npm run deploy:check
