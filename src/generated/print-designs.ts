@@ -1157,6 +1157,1143 @@ const REGISTRY: {
       }
     },
     {
+      "id": "pass-twin",
+      "aliases": [],
+      "name": "Pass Twin",
+      "fits": {
+        "kinds": [
+          "credential",
+          "admission",
+          "stay",
+          "booking",
+          "membership"
+        ],
+        "blueprints": [],
+        "only": false,
+        "needs": []
+      },
+      "defaultFor": [],
+      "rank": 46,
+      "punch": true,
+      "formats": {
+        "card-portrait": {
+          "front": {
+            "slots": [
+              {
+                "id": "bg",
+                "box": {
+                  "l": 0,
+                  "t": 0,
+                  "r": 0,
+                  "b": 0
+                },
+                "type": "fill",
+                "role": "paper",
+                "bleed": true
+              },
+              {
+                "id": "strip",
+                "box": {
+                  "l": 0,
+                  "t": 0,
+                  "w": 54,
+                  "h": 21
+                },
+                "type": "fill",
+                "role": "bg",
+                "bleed": true
+              },
+              {
+                "id": "seam",
+                "box": {
+                  "l": 0,
+                  "t": 21,
+                  "w": 54,
+                  "h": 0.8
+                },
+                "type": "fill",
+                "role": "ink"
+              },
+              {
+                "id": "logo",
+                "box": {
+                  "l": 4,
+                  "t": 4,
+                  "w": 8,
+                  "h": 8
+                },
+                "type": "logo",
+                "plate": "paper"
+              },
+              {
+                "id": "kicker",
+                "box": {
+                  "l": 4,
+                  "t": 14.4,
+                  "w": 46,
+                  "h": 3.2
+                },
+                "type": "text",
+                "bind": {
+                  "role": "brand"
+                },
+                "font": "bold",
+                "size": [
+                  8,
+                  7
+                ],
+                "lines": 1,
+                "case": "upper",
+                "ls": 0.06,
+                "colour": "fg"
+              },
+              {
+                "id": "hero",
+                "box": {
+                  "l": 4,
+                  "t": 24.6,
+                  "w": 46,
+                  "h": 18
+                },
+                "type": "text",
+                "bind": {
+                  "role": "holder"
+                },
+                "font": "bold",
+                "size": [
+                  22,
+                  13
+                ],
+                "lines": 2,
+                "ls": -0.01,
+                "colour": "ink"
+              },
+              {
+                "id": "r-lead",
+                "type": "region",
+                "region": "lead",
+                "boxes": [
+                  {
+                    "l": 4,
+                    "t": 46,
+                    "w": 46,
+                    "h": 12
+                  },
+                  {
+                    "l": 4,
+                    "t": 59,
+                    "w": 46,
+                    "h": 12
+                  }
+                ],
+                "base": 8,
+                "max": 10,
+                "align": [
+                  "left"
+                ],
+                "gap": 2
+              },
+              {
+                "id": "foot-bar",
+                "box": {
+                  "l": 0,
+                  "t": 78,
+                  "w": 54,
+                  "h": 7.6
+                },
+                "type": "fill",
+                "role": "accent",
+                "bleed": true
+              }
+            ],
+            "regions": {
+              "details": "none",
+              "stub": "none",
+              "info": "none",
+              "foot": "none",
+              "cutout": "none"
+            },
+            "baseline": {
+              "lead": [
+                {
+                  "id": "role",
+                  "kind": "field",
+                  "label": "Role",
+                  "text": "{{pass.type}}"
+                },
+                {
+                  "id": "valid",
+                  "keep": true,
+                  "kind": "field",
+                  "label": "Valid until",
+                  "text": "{{pass.validUntil|date}}"
+                },
+                {
+                  "id": "facts",
+                  "kind": "columns",
+                  "source": "fields"
+                }
+              ]
+            }
+          },
+          "back": {
+            "slots": [
+              {
+                "id": "bg",
+                "box": {
+                  "l": 0,
+                  "t": 0,
+                  "r": 0,
+                  "b": 0
+                },
+                "type": "fill",
+                "role": "paper",
+                "bleed": true
+              },
+              {
+                "id": "strip",
+                "box": {
+                  "l": 0,
+                  "t": 0,
+                  "w": 54,
+                  "h": 21
+                },
+                "type": "fill",
+                "role": "bg",
+                "bleed": true
+              },
+              {
+                "id": "seam",
+                "box": {
+                  "l": 0,
+                  "t": 21,
+                  "w": 54,
+                  "h": 0.8
+                },
+                "type": "fill",
+                "role": "ink"
+              },
+              {
+                "id": "logo",
+                "box": {
+                  "l": 4,
+                  "t": 4,
+                  "w": 8,
+                  "h": 8
+                },
+                "type": "logo",
+                "plate": "paper"
+              },
+              {
+                "id": "kicker",
+                "box": {
+                  "l": 4,
+                  "t": 14.4,
+                  "w": 46,
+                  "h": 3.2
+                },
+                "type": "text",
+                "bind": {
+                  "role": "brand"
+                },
+                "font": "bold",
+                "size": [
+                  8,
+                  7
+                ],
+                "lines": 1,
+                "case": "upper",
+                "ls": 0.06,
+                "colour": "fg"
+              },
+              {
+                "id": "code",
+                "box": {
+                  "l": 10,
+                  "t": 22.4,
+                  "w": 34,
+                  "h": 34
+                },
+                "type": "code",
+                "symbology": "qr",
+                "dots": 12
+              },
+              {
+                "id": "typed",
+                "box": {
+                  "l": 9,
+                  "t": 57.4,
+                  "w": 36,
+                  "h": 9.5
+                },
+                "type": "typed",
+                "lines": 2,
+                "size": 8
+              },
+              {
+                "id": "r-details",
+                "type": "region",
+                "region": "details",
+                "boxes": [
+                  {
+                    "l": 4,
+                    "t": 68.4,
+                    "w": 22.4,
+                    "h": 5
+                  }
+                ],
+                "base": 8,
+                "max": 10,
+                "align": [
+                  "left"
+                ],
+                "gap": 2,
+                "overflow": "info"
+              },
+              {
+                "id": "r-info",
+                "type": "region",
+                "region": "info",
+                "boxes": [
+                  {
+                    "l": 4,
+                    "t": 74.4,
+                    "w": 46,
+                    "h": 7
+                  }
+                ],
+                "base": 8,
+                "max": 10,
+                "align": [
+                  "left"
+                ],
+                "gap": 2,
+                "overflow": "foot"
+              },
+              {
+                "id": "r-foot",
+                "type": "region",
+                "region": "foot",
+                "boxes": [
+                  {
+                    "l": 27.6,
+                    "t": 68.4,
+                    "w": 22.4,
+                    "h": 5
+                  }
+                ],
+                "base": 6,
+                "max": 7,
+                "align": [
+                  "left"
+                ],
+                "gap": 2
+              }
+            ],
+            "regions": {
+              "lead": "none",
+              "stub": "details",
+              "cutout": "none"
+            },
+            "baseline": {
+              "info": [
+                {
+                  "id": "contact",
+                  "kind": "note",
+                  "title": "If found",
+                  "text": "{{fields.contact}}"
+                }
+              ],
+              "foot": [
+                {
+                  "id": "terms",
+                  "kind": "terms"
+                }
+              ]
+            }
+          },
+          "solo": {
+            "slots": [
+              {
+                "id": "bg",
+                "box": {
+                  "l": 0,
+                  "t": 0,
+                  "r": 0,
+                  "b": 0
+                },
+                "type": "fill",
+                "role": "paper",
+                "bleed": true
+              },
+              {
+                "id": "strip",
+                "box": {
+                  "l": 0,
+                  "t": 0,
+                  "w": 54,
+                  "h": 18.6
+                },
+                "type": "fill",
+                "role": "bg",
+                "bleed": true
+              },
+              {
+                "id": "seam",
+                "box": {
+                  "l": 0,
+                  "t": 18.6,
+                  "w": 54,
+                  "h": 0.8
+                },
+                "type": "fill",
+                "role": "ink"
+              },
+              {
+                "id": "logo",
+                "box": {
+                  "l": 4,
+                  "t": 4,
+                  "w": 8,
+                  "h": 8
+                },
+                "type": "logo",
+                "plate": "paper"
+              },
+              {
+                "id": "kicker",
+                "box": {
+                  "l": 4,
+                  "t": 14.2,
+                  "w": 46,
+                  "h": 3.2
+                },
+                "type": "text",
+                "bind": {
+                  "role": "brand"
+                },
+                "font": "bold",
+                "size": [
+                  8,
+                  7
+                ],
+                "lines": 1,
+                "case": "upper",
+                "ls": 0.06,
+                "colour": "fg"
+              },
+              {
+                "id": "hero",
+                "box": {
+                  "l": 4,
+                  "t": 21.4,
+                  "w": 46,
+                  "h": 6
+                },
+                "type": "text",
+                "bind": {
+                  "role": "holder"
+                },
+                "font": "bold",
+                "size": [
+                  17,
+                  10
+                ],
+                "lines": 1,
+                "ls": -0.01,
+                "colour": "ink"
+              },
+              {
+                "id": "r-lead",
+                "type": "region",
+                "region": "lead",
+                "boxes": [
+                  {
+                    "l": 4,
+                    "t": 28,
+                    "w": 23,
+                    "h": 5
+                  },
+                  {
+                    "l": 27,
+                    "t": 28,
+                    "w": 23,
+                    "h": 5
+                  }
+                ],
+                "base": 8,
+                "max": 8,
+                "align": [
+                  "left"
+                ],
+                "gap": 2
+              },
+              {
+                "id": "r-details",
+                "type": "region",
+                "region": "details",
+                "boxes": [
+                  {
+                    "l": 36.4,
+                    "t": 35.4,
+                    "w": 13.6,
+                    "h": 5
+                  },
+                  {
+                    "l": 36.4,
+                    "t": 41,
+                    "w": 13.6,
+                    "h": 5
+                  }
+                ],
+                "base": 6,
+                "max": 8,
+                "align": [
+                  "left"
+                ],
+                "gap": 2,
+                "overflow": "drop"
+              },
+              {
+                "id": "code",
+                "box": {
+                  "l": 4,
+                  "t": 35.4,
+                  "w": 30.8,
+                  "h": 30.8
+                },
+                "type": "code",
+                "symbology": "qr",
+                "dots": 11
+              },
+              {
+                "id": "typed",
+                "box": {
+                  "l": 4,
+                  "t": 66.4,
+                  "w": 36,
+                  "h": 9.5
+                },
+                "type": "typed",
+                "lines": 2,
+                "size": 8
+              },
+              {
+                "id": "r-foot",
+                "type": "region",
+                "region": "foot",
+                "boxes": [
+                  {
+                    "l": 4,
+                    "t": 77.6,
+                    "w": 46,
+                    "h": 5
+                  }
+                ],
+                "base": 6,
+                "max": 6,
+                "align": [
+                  "left"
+                ],
+                "gap": 2
+              }
+            ],
+            "regions": {
+              "stub": "details",
+              "info": "details",
+              "cutout": "none"
+            },
+            "baseline": {
+              "lead": [
+                {
+                  "id": "role",
+                  "kind": "field",
+                  "label": "Role",
+                  "text": "{{pass.type}}"
+                },
+                {
+                  "id": "valid",
+                  "keep": true,
+                  "kind": "field",
+                  "label": "Valid until",
+                  "text": "{{pass.validUntil|date}}"
+                }
+              ],
+              "foot": [
+                {
+                  "id": "terms",
+                  "kind": "terms"
+                }
+              ]
+            }
+          },
+          "codeFace": "back"
+        },
+        "card-landscape": {
+          "front": {
+            "slots": [
+              {
+                "id": "bg",
+                "box": {
+                  "l": 0,
+                  "t": 0,
+                  "r": 0,
+                  "b": 0
+                },
+                "type": "fill",
+                "role": "paper",
+                "bleed": true
+              },
+              {
+                "id": "strip",
+                "box": {
+                  "l": 0,
+                  "t": 0,
+                  "w": 85.6,
+                  "h": 13
+                },
+                "type": "fill",
+                "role": "bg",
+                "bleed": true
+              },
+              {
+                "id": "seam",
+                "box": {
+                  "l": 0,
+                  "t": 13,
+                  "w": 85.6,
+                  "h": 0.8
+                },
+                "type": "fill",
+                "role": "ink"
+              },
+              {
+                "id": "logo",
+                "box": {
+                  "l": 4,
+                  "t": 3,
+                  "w": 8,
+                  "h": 8
+                },
+                "type": "logo",
+                "plate": "paper"
+              },
+              {
+                "id": "kicker",
+                "box": {
+                  "l": 14,
+                  "t": 3.2,
+                  "w": 15.5,
+                  "h": 8
+                },
+                "type": "text",
+                "bind": {
+                  "role": "brand"
+                },
+                "font": "bold",
+                "size": [
+                  8,
+                  7
+                ],
+                "lines": 2,
+                "case": "upper",
+                "ls": 0.06,
+                "colour": "fg"
+              },
+              {
+                "id": "foot-bar",
+                "box": {
+                  "l": 0,
+                  "t": 50.4,
+                  "w": 85.6,
+                  "h": 3.6
+                },
+                "type": "fill",
+                "role": "accent",
+                "bleed": true
+              },
+              {
+                "id": "hero",
+                "box": {
+                  "l": 4,
+                  "t": 15.6,
+                  "w": 77.6,
+                  "h": 10
+                },
+                "type": "text",
+                "bind": {
+                  "role": "holder"
+                },
+                "font": "bold",
+                "size": [
+                  22,
+                  13
+                ],
+                "lines": 1,
+                "ls": -0.01,
+                "colour": "ink"
+              },
+              {
+                "id": "r-lead",
+                "type": "region",
+                "region": "lead",
+                "boxes": [
+                  {
+                    "l": 4,
+                    "t": 30,
+                    "w": 34,
+                    "h": 15
+                  },
+                  {
+                    "l": 42,
+                    "t": 30,
+                    "w": 39.6,
+                    "h": 15
+                  }
+                ],
+                "base": 8,
+                "max": 10,
+                "align": [
+                  "left"
+                ],
+                "gap": 2
+              }
+            ],
+            "regions": {
+              "details": "none",
+              "stub": "none",
+              "info": "none",
+              "foot": "none",
+              "cutout": "none"
+            },
+            "baseline": {
+              "lead": [
+                {
+                  "id": "role",
+                  "kind": "field",
+                  "label": "Role",
+                  "text": "{{pass.type}}"
+                },
+                {
+                  "id": "valid",
+                  "keep": true,
+                  "kind": "field",
+                  "label": "Valid until",
+                  "text": "{{pass.validUntil|date}}"
+                },
+                {
+                  "id": "facts",
+                  "kind": "columns",
+                  "source": "fields"
+                }
+              ]
+            }
+          },
+          "back": {
+            "slots": [
+              {
+                "id": "bg",
+                "box": {
+                  "l": 0,
+                  "t": 0,
+                  "r": 0,
+                  "b": 0
+                },
+                "type": "fill",
+                "role": "paper",
+                "bleed": true
+              },
+              {
+                "id": "strip",
+                "box": {
+                  "l": 0,
+                  "t": 0,
+                  "w": 85.6,
+                  "h": 13
+                },
+                "type": "fill",
+                "role": "bg",
+                "bleed": true
+              },
+              {
+                "id": "seam",
+                "box": {
+                  "l": 0,
+                  "t": 13,
+                  "w": 85.6,
+                  "h": 0.8
+                },
+                "type": "fill",
+                "role": "ink"
+              },
+              {
+                "id": "logo",
+                "box": {
+                  "l": 4,
+                  "t": 3,
+                  "w": 8,
+                  "h": 8
+                },
+                "type": "logo",
+                "plate": "paper"
+              },
+              {
+                "id": "kicker",
+                "box": {
+                  "l": 56,
+                  "t": 3.2,
+                  "w": 25.6,
+                  "h": 8
+                },
+                "type": "text",
+                "bind": {
+                  "role": "brand"
+                },
+                "font": "bold",
+                "size": [
+                  8,
+                  7
+                ],
+                "lines": 2,
+                "case": "upper",
+                "ls": 0.06,
+                "align": "right",
+                "valign": "top",
+                "colour": "fg"
+              },
+              {
+                "id": "code",
+                "box": {
+                  "l": 4,
+                  "t": 14.66,
+                  "w": 36.33,
+                  "h": 36.33
+                },
+                "type": "code",
+                "symbology": "qr",
+                "dots": 13
+              },
+              {
+                "id": "typed",
+                "box": {
+                  "l": 42,
+                  "t": 17,
+                  "w": 36,
+                  "h": 9.5
+                },
+                "type": "typed",
+                "lines": 2,
+                "size": 8
+              },
+              {
+                "id": "r-details",
+                "type": "region",
+                "region": "details",
+                "boxes": [
+                  {
+                    "l": 42,
+                    "t": 45.2,
+                    "w": 19.4,
+                    "h": 5
+                  },
+                  {
+                    "l": 62.2,
+                    "t": 45.2,
+                    "w": 19.4,
+                    "h": 5
+                  }
+                ],
+                "base": 8,
+                "max": 10,
+                "align": [
+                  "left"
+                ],
+                "gap": 2,
+                "overflow": "info"
+              },
+              {
+                "id": "r-info",
+                "type": "region",
+                "region": "info",
+                "boxes": [
+                  {
+                    "l": 42,
+                    "t": 28.4,
+                    "w": 39.6,
+                    "h": 7
+                  }
+                ],
+                "base": 10,
+                "max": 10,
+                "align": [
+                  "left"
+                ],
+                "gap": 2,
+                "overflow": "drop"
+              },
+              {
+                "id": "r-foot",
+                "type": "region",
+                "region": "foot",
+                "boxes": [
+                  {
+                    "l": 42,
+                    "t": 36.4,
+                    "w": 39.6,
+                    "h": 8.6
+                  }
+                ],
+                "base": 8,
+                "max": 8,
+                "align": [
+                  "left"
+                ],
+                "gap": 2
+              }
+            ],
+            "regions": {
+              "lead": "none",
+              "stub": "details",
+              "cutout": "none"
+            },
+            "baseline": {
+              "info": [
+                {
+                  "id": "contact",
+                  "kind": "note",
+                  "title": "If found",
+                  "text": "{{fields.contact}}"
+                }
+              ],
+              "foot": [
+                {
+                  "id": "terms",
+                  "kind": "terms"
+                }
+              ]
+            }
+          },
+          "solo": {
+            "slots": [
+              {
+                "id": "bg",
+                "box": {
+                  "l": 0,
+                  "t": 0,
+                  "r": 0,
+                  "b": 0
+                },
+                "type": "fill",
+                "role": "paper",
+                "bleed": true
+              },
+              {
+                "id": "strip",
+                "box": {
+                  "l": 0,
+                  "t": 0,
+                  "w": 85.6,
+                  "h": 13
+                },
+                "type": "fill",
+                "role": "bg",
+                "bleed": true
+              },
+              {
+                "id": "seam",
+                "box": {
+                  "l": 0,
+                  "t": 13,
+                  "w": 85.6,
+                  "h": 0.8
+                },
+                "type": "fill",
+                "role": "ink"
+              },
+              {
+                "id": "logo",
+                "box": {
+                  "l": 4,
+                  "t": 3,
+                  "w": 8,
+                  "h": 8
+                },
+                "type": "logo",
+                "plate": "paper"
+              },
+              {
+                "id": "kicker",
+                "box": {
+                  "l": 56,
+                  "t": 3.2,
+                  "w": 25.6,
+                  "h": 8
+                },
+                "type": "text",
+                "bind": {
+                  "role": "brand"
+                },
+                "font": "bold",
+                "size": [
+                  8,
+                  7
+                ],
+                "lines": 2,
+                "case": "upper",
+                "ls": 0.06,
+                "align": "right",
+                "valign": "top",
+                "colour": "fg"
+              },
+              {
+                "id": "hero",
+                "box": {
+                  "l": 4,
+                  "t": 16,
+                  "w": 46,
+                  "h": 6.4
+                },
+                "type": "text",
+                "bind": {
+                  "role": "holder"
+                },
+                "font": "bold",
+                "size": [
+                  17,
+                  10
+                ],
+                "lines": 1,
+                "ls": -0.01,
+                "colour": "ink"
+              },
+              {
+                "id": "r-lead",
+                "type": "region",
+                "region": "lead",
+                "boxes": [
+                  {
+                    "l": 4,
+                    "t": 23.2,
+                    "w": 22,
+                    "h": 5.4
+                  },
+                  {
+                    "l": 28,
+                    "t": 23.2,
+                    "w": 22,
+                    "h": 5.4
+                  }
+                ],
+                "base": 8,
+                "max": 8,
+                "align": [
+                  "left"
+                ],
+                "gap": 2
+              },
+              {
+                "id": "r-details",
+                "type": "region",
+                "region": "details",
+                "boxes": [
+                  {
+                    "l": 4,
+                    "t": 29.2,
+                    "w": 22,
+                    "h": 5
+                  },
+                  {
+                    "l": 28,
+                    "t": 29.2,
+                    "w": 22,
+                    "h": 5
+                  }
+                ],
+                "base": 6,
+                "max": 8,
+                "align": [
+                  "left"
+                ],
+                "gap": 2,
+                "overflow": "drop"
+              },
+              {
+                "id": "code",
+                "box": {
+                  "l": 53.6,
+                  "t": 14.8,
+                  "w": 28,
+                  "h": 28
+                },
+                "type": "code",
+                "symbology": "qr"
+              },
+              {
+                "id": "typed",
+                "box": {
+                  "l": 4,
+                  "t": 41.5,
+                  "w": 36,
+                  "h": 9.5
+                },
+                "type": "typed",
+                "lines": 2,
+                "size": 8
+              },
+              {
+                "id": "r-foot",
+                "type": "region",
+                "region": "foot",
+                "boxes": [
+                  {
+                    "l": 59.5,
+                    "t": 44.6,
+                    "w": 22.1,
+                    "h": 6
+                  }
+                ],
+                "base": 6,
+                "max": 6,
+                "align": [
+                  "left"
+                ],
+                "gap": 2
+              }
+            ],
+            "regions": {
+              "stub": "details",
+              "info": "details",
+              "cutout": "none"
+            },
+            "baseline": {
+              "lead": [
+                {
+                  "id": "role",
+                  "kind": "field",
+                  "label": "Role",
+                  "text": "{{pass.type}}"
+                },
+                {
+                  "id": "valid",
+                  "keep": true,
+                  "kind": "field",
+                  "label": "Valid until",
+                  "text": "{{pass.validUntil|date}}"
+                }
+              ],
+              "foot": [
+                {
+                  "id": "terms",
+                  "kind": "terms"
+                }
+              ]
+            }
+          },
+          "codeFace": "back"
+        }
+      }
+    },
+    {
       "id": "plain-k",
       "aliases": [],
       "name": "Plain K",
@@ -8089,4 +9226,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","title","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","title","typed"]},"scan-first":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","seam","slab","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","title","typed"]},"pass-twin":{"aliases":[],"slots":["bg","code","foot-bar","hero","kicker","logo","r-details","r-foot","r-info","r-lead","seam","strip","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","title","typed"]},"scan-first":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","seam","slab","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};
