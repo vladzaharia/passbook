@@ -243,11 +243,17 @@ export function resolveBase(
   input: BaseInput,
   git: { mergeBaseWithMain: () => string; parent: () => string },
 ): string {
-  if (input.eventName === 'pull_request' && !isZeros(input.prBaseSha))
-    return input.prBaseSha as string;
-  if (input.eventName === 'push' && input.ref.startsWith('refs/heads/land/'))
-    return git.mergeBaseWithMain();
-  return isZeros(input.before) ? git.parent() : (input.before as string);
+  const sha =
+    input.eventName === 'pull_request' && !isZeros(input.prBaseSha)
+      ? (input.prBaseSha as string)
+      : input.eventName === 'push' && input.ref.startsWith('refs/heads/land/')
+        ? git.mergeBaseWithMain()
+        : isZeros(input.before)
+          ? git.parent()
+          : (input.before as string);
+  // An empty or odd value would make the base-ref checks pass vacuously.
+  if (!/^[0-9a-f]{40}$/.test(sha)) throw new Error(`base is not a commit sha: "${sha}"`);
+  return sha;
 }
 
 function main() {

@@ -115,7 +115,8 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: |
           git fetch --no-tags origin '+refs/heads/main:refs/remotes/origin/main'
-          echo "OPENAPI_BASE=$(node tools/ci-reuse-verdict.ts base)" >> "$GITHUB_ENV"
+          base=$(node tools/ci-reuse-verdict.ts base)
+          echo "OPENAPI_BASE=$base" >> "$GITHUB_ENV"
       # Every install is bounded and tried twice: a stalled registry fetch (10 min, 2026-12-03) cost a main run a shard.
       - run: timeout 180 npm ci || timeout 420 npm ci
       - name: Audit production dependencies

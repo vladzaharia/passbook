@@ -308,37 +308,49 @@ describe('gateProblems', () => {
 });
 
 describe('resolveBase', () => {
-  const git = { mergeBaseWithMain: () => 'mergebase', parent: () => 'parent' };
+  const sha = (c: string) => c.repeat(40);
+  const git = { mergeBaseWithMain: () => sha('c'), parent: () => sha('d') };
   const ZEROS = '0'.repeat(40);
   it('uses the base of a pull request', () => {
-    expect(
-      resolveBase(
-        { eventName: 'pull_request', ref: 'refs/pull/1/merge', prBaseSha: 'b', before: 'x' },
-        git,
-      ),
-    ).toBe('b');
+    const input = {
+      eventName: 'pull_request',
+      ref: 'refs/pull/1/merge',
+      prBaseSha: sha('b'),
+      before: sha('e'),
+    };
+    expect(resolveBase(input, git)).toBe(sha('b'));
   });
   it('uses the merge base with main on a land push, whatever before says', () => {
-    for (const before of ['prevtip', ZEROS, undefined]) {
+    for (const before of [sha('e'), ZEROS, undefined]) {
       expect(resolveBase({ eventName: 'push', ref: 'refs/heads/land/sweep-17', before }, git)).toBe(
-        'mergebase',
+        sha('c'),
       );
     }
   });
   it('uses the previous tip on main and release pushes', () => {
-    expect(resolveBase({ eventName: 'push', ref: 'refs/heads/main', before: 'prevtip' }, git)).toBe(
-      'prevtip',
-    );
-    expect(
-      resolveBase({ eventName: 'push', ref: 'refs/heads/release', before: 'prevtip' }, git),
-    ).toBe('prevtip');
+    for (const ref of ['refs/heads/main', 'refs/heads/release']) {
+      expect(resolveBase({ eventName: 'push', ref, before: sha('e') }, git)).toBe(sha('e'));
+    }
   });
   it('falls back to HEAD^ when before is all zeros or empty', () => {
     expect(resolveBase({ eventName: 'push', ref: 'refs/heads/main', before: ZEROS }, git)).toBe(
-      'parent',
+      sha('d'),
     );
     expect(resolveBase({ eventName: 'push', ref: 'refs/heads/main', before: '' }, git)).toBe(
-      'parent',
+      sha('d'),
     );
+  });
+  it('rejects anything that is not a 40-hex sha', () => {
+    const land = { eventName: 'push', ref: 'refs/heads/land/x' };
+    expect(() => resolveBase(land, { ...git, mergeBaseWithMain: () => '' })).toThrow(
+      /not a commit sha/,
+    );
+    expect(() => resolveBase(land, { ...git, mergeBaseWithMain: () => 'HEAD^' })).toThrow();
+    expect(() =>
+      resolveBase({ eventName: 'push', ref: 'refs/heads/main', before: 'prevtip' }, git),
+    ).toThrow();
+    expect(() =>
+      resolveBase({ eventName: 'pull_request', ref: 'r', prBaseSha: 'abc' }, git),
+    ).toThrow();
   });
 });
