@@ -98,6 +98,8 @@ export const MyDataRequestSchema = z.object({
   exportReady: z.boolean(),
   /** An erasure still inside its 15-minute grace: when it starts. Withdraw works until then; null otherwise. */
   startsAt: TimestampSchema.nullable(),
+  /** The org's time zone: where the holder reads times. */
+  timeZone: z.string(),
 });
 export const MyDataRequestListSchema = z.object({ items: z.array(MyDataRequestSchema) });
 

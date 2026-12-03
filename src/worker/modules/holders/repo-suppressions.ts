@@ -11,7 +11,7 @@ export const suppressionDigest = (env: object, orgId: string, email: string): Pr
 
 /**
  * Idempotent. An erased holder stays out of automated issuance (connection sync and import). It does not
- * block a person who is added on purpose: an API, manual or join create lifts it (`liftHolderSuppression`).
+ * block a person who is added on purpose: only a tenant manual or API create lifts it (`liftHolderSuppression`).
  */
 export async function suppressHolder(
   ctx: ServiceContext,
