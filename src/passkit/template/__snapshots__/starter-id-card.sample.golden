@@ -1,6 +1,6 @@
 {
   "authenticationToken": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-  "backgroundColor": "rgb(244,244,240)",
+  "backgroundColor": "rgb(20,20,22)",
   "barcodes": [
     {
       "altText": "290014",
@@ -11,7 +11,8 @@
   ],
   "description": "ID card",
   "expirationDate": "2030-08-31T00:00:00Z",
-  "foregroundColor": "rgb(20,20,22)",
+  "featuredActions": [],
+  "foregroundColor": "rgb(255,255,255)",
   "formatVersion": 1,
   "generic": {
     "auxiliaryFields": [
@@ -35,6 +36,11 @@
         "key": "terms",
         "label": "Terms",
         "value": "Carry this card. It is yours only."
+      },
+      {
+        "key": "lost",
+        "label": "Lost card",
+        "value": "Report it to the issuer at once so it can be cancelled."
       },
       {
         "key": "contact",
@@ -74,10 +80,69 @@
       }
     ]
   },
-  "labelColor": "rgb(196,30,58)",
+  "labelColor": "rgb(242,103,127)",
   "logoText": "Organization",
   "organizationName": "PassBook",
   "passTypeIdentifier": "pass.im.plrs.wallet",
+  "posterGeneric": {
+    "additionalInfoFields": [
+      {
+        "key": "number-poster",
+        "label": "Number",
+        "value": "290014"
+      },
+      {
+        "key": "unit-poster",
+        "label": "Year",
+        "value": "Year 9"
+      }
+    ],
+    "backFields": [
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "Carry this card. It is yours only."
+      },
+      {
+        "key": "lost-poster",
+        "label": "Lost card",
+        "value": "Report it to the issuer at once so it can be cancelled."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ],
+    "footerFields": [
+      {
+        "dateStyle": "PKDateStyleMedium",
+        "ignoresTimeZone": true,
+        "key": "until-poster",
+        "label": "Valid until",
+        "timeStyle": "PKDateStyleNone",
+        "value": "2030-08-31T00:00:00Z"
+      }
+    ],
+    "headerFields": [
+      {
+        "key": "role-poster",
+        "label": "Role",
+        "value": "Student"
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "holder-poster",
+        "value": "Maya Chen"
+      }
+    ]
+  },
   "serialNumber": "SNAPSHOT-SERIAL",
   "sharingProhibited": true,
   "teamIdentifier": "48H7CLBV8Y",
