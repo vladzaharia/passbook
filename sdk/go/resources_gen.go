@@ -4000,6 +4000,11 @@ func newPassesAgreementsResource(c *core) *PassesAgreementsResource {
 	}
 }
 
+// DownloadSignature The signature image of one accepted agreement `GET /api/v1/passes/{id}/agreements/{aid}/signature`
+func (r *PassesAgreementsResource) DownloadSignature(ctx context.Context, id string, aid string, opts ...RequestOption) (*http.Response, error) {
+	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/agreements/" + pathEscape(aid) + "/signature"}, opts)
+}
+
 // List The agreements a pass has accepted, newest first `GET /api/v1/passes/{id}/agreements`
 func (r *PassesAgreementsResource) List(ctx context.Context, id string, opts ...RequestOption) (*PassesAgreementsListResult, error) {
 	var out PassesAgreementsListResult

@@ -3682,6 +3682,15 @@ class PassesAgreementsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
+    def download_signature(
+        self,
+        id: str,
+        aid: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> httpx.Response:
+        """The signature image of one accepted agreement `GET /api/v1/passes/{id}/agreements/{aid}/signature`"""
+        return self._core.request("GET", f"/api/v1/passes/{_p(id)}/agreements/{_p(aid)}/signature", raw=True, **opts)
+
     def list(
         self,
         id: str,

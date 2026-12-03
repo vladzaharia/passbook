@@ -7959,6 +7959,15 @@
       ]
     },
     {
+      "code": "SIGNATURE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan-agreements"
+      ]
+    },
+    {
       "code": "SIMULATE_DEVICE_NOT_FOUND",
       "statuses": [
         404

@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  FileSignature,
   Lock,
   MonitorPause,
   MonitorPlay,
@@ -23,6 +24,7 @@ export const KIOSK_ACTIONS = {
   'scan.kiosk.admit': a('Guest admitted from the kiosk', UserCheck, 'info'),
   'scan.kiosk.unpair': a('Kiosk unpaired at the device', Unplug, 'warning'),
   'scan.kiosk.pin_lock_clear': a('Kiosk PIN lock lifted', Lock, 'info'),
+  'scan_agreement.signature.read': a('Agreement signature viewed', FileSignature, 'neutral'),
   'scan.device.pause': a('Device paused', MonitorPause, 'warning'),
   'scan.device.resume': a('Device resumed', MonitorPlay, 'success'),
 };

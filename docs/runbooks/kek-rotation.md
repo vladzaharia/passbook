@@ -25,7 +25,7 @@ Back the new key up outside Cloudflare before step 1.
 
 ## 1. Set KEK_V2
 
-New envelopes use V2 at once, and the minute cron `keys.rewrap` starts. It moves the 25 envelope places (every table in `src/worker/modules/keys/rewrap-tables.ts`, plus captured test emails) to V2, keeping each DEK, iv and ciphertext, so no signing-identity revision or other epoch moves. About 200 rows a minute: 100,000 passes take about 17 hours. Logs: `KEK_REWRAP_RUN` (`moved`, `raced`, `unreadable`).
+New envelopes use V2 at once, and the minute cron `keys.rewrap` starts. It moves the 27 envelope places (every table in `src/worker/modules/keys/rewrap-tables.ts`, plus captured test emails) to V2, keeping each DEK, iv and ciphertext, so no signing-identity revision or other epoch moves. About 200 rows a minute: 100,000 passes take about 17 hours. Logs: `KEK_REWRAP_RUN` (`moved`, `raced`, `unreadable`).
 
 ```sh name=put-kek-v2 confirm="Set KEK_V2 on the production Worker? New envelopes will use it."
 : "${KEK_V2:?add it to the profile}" && printf %s "$KEK_V2" | npx wrangler secret put KEK_V2

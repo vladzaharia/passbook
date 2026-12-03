@@ -1326,6 +1326,9 @@ POST /api/v1/passes/:id/guest-code
 GET /api/v1/passes/:id/agreements
 GET /api/v1/passes/:id/agreements
 GET /api/v1/passes/:id/agreements
+GET /api/v1/passes/:id/agreements/:aid/signature
+GET /api/v1/passes/:id/agreements/:aid/signature
+GET /api/v1/passes/:id/agreements/:aid/signature
 POST /api/v1/passes/:id/stamps
 POST /api/v1/passes/:id/stamps
 POST /api/v1/passes/:id/stamps

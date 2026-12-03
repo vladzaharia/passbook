@@ -5899,6 +5899,17 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "passes get /{id}/agreements/{aid}/signature": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PASS_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "SIGNATURE_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "passes get /{id}/assets": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",

@@ -10535,6 +10535,30 @@
   }
  },
  {
+  "id": "passes.getPassesByIdAgreementsByAidSignature",
+  "call": "passes.agreements.download_signature",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/passes/{id}/agreements/{aid}/signature",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "aid",
+    "py": "aid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": true,
+  "cursor": null
+ },
+ {
   "id": "passes.getPassesByIdAssets",
   "call": "passes.assets.list",
   "published": true,

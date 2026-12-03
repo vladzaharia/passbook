@@ -106,7 +106,7 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/modules/scan/scan-conjunction.ts',
       'src/worker/platform/race-tag.ts',
     ],
-    hash: '64800c5ce32e',
+    hash: 'b183cf4c6e82',
   },
   'src/worker/modules/webhooks/repo-retention.ts': {
     reason:

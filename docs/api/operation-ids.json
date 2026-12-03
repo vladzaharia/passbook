@@ -386,6 +386,7 @@
   "passes.getPassesBulkRunsCurrent",
   "passes.getPassesById",
   "passes.getPassesByIdAgreements",
+  "passes.getPassesByIdAgreementsByAidSignature",
   "passes.getPassesByIdAssets",
   "passes.getPassesByIdChannels",
   "passes.getPassesByIdCheckIn",
