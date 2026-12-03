@@ -1,6 +1,6 @@
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
-import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { OperationRunner, OperationRunners } from '../operations/registry.ts';
+import { limitIdpOps } from './ops-limit.ts';
 import { offboardRun } from './ops-offboard.ts';
 import { breakerRun, checkRun, restoreRun } from './ops-runs.ts';
 import { setupRun } from './setup-run.ts';
@@ -27,7 +27,7 @@ const authorizeRetry: NonNullable<OperationRunner['authorizeRetry']> = async (ct
       'Sign in with Polaris ID as a platform admin.',
       'IDP_SIGN_IN_REQUIRED',
     );
-  await enforceRateLimit(ctx.env, 'RL_REFRESH', `RL_REFRESH:idp-ops:${caller.userId}`);
+  await limitIdpOps(ctx.env, caller.userId);
 };
 
 export const operationRunners: OperationRunners = {

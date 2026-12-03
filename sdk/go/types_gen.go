@@ -14496,17 +14496,36 @@ type PlatformIdpSetupStartResult = PlatformIdpSetupStartResponse
 
 type PlatformInvitationsCreateParams struct {
 	Email     string   `json:"email"`
+	Name      *string  `json:"name,omitempty"`
 	Groups    []string `json:"groups,omitempty"`
 	Developer *bool    `json:"developer,omitempty"`
+	Support   *bool    `json:"support,omitempty"`
 	Personal  *bool    `json:"personal,omitempty"`
+	Org       any      `json:"org,omitempty"`
+}
+
+type PlatformInvitationsCreateParamsOrg1 struct {
+	Mode  string   `json:"mode"`
+	OrgID string   `json:"orgId"`
+	Roles []string `json:"roles"`
+}
+
+type PlatformInvitationsCreateParamsOrg2 struct {
+	Mode   string  `json:"mode"`
+	Name   string  `json:"name"`
+	Slug   string  `json:"slug"`
+	Preset *string `json:"preset,omitempty"`
 }
 
 type PlatformInvitationsCreateResponse struct {
 	ID         string                                     `json:"id"`
 	Email      string                                     `json:"email"`
+	Name       *string                                    `json:"name"`
 	Groups     []string                                   `json:"groups"`
 	Developer  bool                                       `json:"developer"`
+	Support    bool                                       `json:"support"`
 	Personal   bool                                       `json:"personal"`
+	Org        map[string]any                             `json:"org"`
 	State      string                                     `json:"state"`
 	CreatedAt  int64                                      `json:"createdAt"`
 	ExpiresAt  int64                                      `json:"expiresAt"`
@@ -14525,9 +14544,12 @@ type PlatformInvitationsCreateResponseCreatedBy struct {
 type PlatformInvitationsListItem struct {
 	ID         string                               `json:"id"`
 	Email      string                               `json:"email"`
+	Name       *string                              `json:"name"`
 	Groups     []string                             `json:"groups"`
 	Developer  bool                                 `json:"developer"`
+	Support    bool                                 `json:"support"`
 	Personal   bool                                 `json:"personal"`
+	Org        map[string]any                       `json:"org"`
 	State      string                               `json:"state"`
 	CreatedAt  int64                                `json:"createdAt"`
 	ExpiresAt  int64                                `json:"expiresAt"`
@@ -14544,6 +14566,8 @@ type PlatformInvitationsListItemCreatedBy struct {
 
 type PlatformInvitationsListQuery struct {
 	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+	State  *string `json:"state,omitempty"`
 }
 
 type PlatformInvitationsListResponse struct {
@@ -14554,9 +14578,12 @@ type PlatformInvitationsListResponse struct {
 type PlatformInvitationsListResponseItemsItem struct {
 	ID         string                                            `json:"id"`
 	Email      string                                            `json:"email"`
+	Name       *string                                           `json:"name"`
 	Groups     []string                                          `json:"groups"`
 	Developer  bool                                              `json:"developer"`
+	Support    bool                                              `json:"support"`
 	Personal   bool                                              `json:"personal"`
+	Org        map[string]any                                    `json:"org"`
 	State      string                                            `json:"state"`
 	CreatedAt  int64                                             `json:"createdAt"`
 	ExpiresAt  int64                                             `json:"expiresAt"`
@@ -14574,9 +14601,12 @@ type PlatformInvitationsListResponseItemsItemCreatedBy struct {
 type PlatformInvitationsResendResponse struct {
 	ID         string                                     `json:"id"`
 	Email      string                                     `json:"email"`
+	Name       *string                                    `json:"name"`
 	Groups     []string                                   `json:"groups"`
 	Developer  bool                                       `json:"developer"`
+	Support    bool                                       `json:"support"`
 	Personal   bool                                       `json:"personal"`
+	Org        map[string]any                             `json:"org"`
 	State      string                                     `json:"state"`
 	CreatedAt  int64                                      `json:"createdAt"`
 	ExpiresAt  int64                                      `json:"expiresAt"`

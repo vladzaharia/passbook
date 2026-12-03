@@ -1,6 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
+import { CLEAR_STAFF_BINDING } from './staff-binding-clear.ts';
 
 /** The mode move is the one write that sets `mode`; the new value is validated input, not a tenant. A pending pair code dies with the move. */
 export const addScannerMode = (
@@ -38,9 +39,7 @@ export const addScannerRevoke = (
       updated_at: maxNow(now),
       pair_code_hash: null,
       pair_expires_at: null,
-      staff_id: null,
-      staff_since: null,
-      staff_seen_at: null,
+      ...CLEAR_STAFF_BINDING,
     },
     where: { id, revoked_at: null },
     require: 'one',

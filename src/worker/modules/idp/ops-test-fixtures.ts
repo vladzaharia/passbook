@@ -24,7 +24,7 @@ export function installOpsRig(): void {
     installFakeIdp(rig.h.env, rig.idp);
     rig.queue = captureQueue();
     Object.assign(rig.h.env, { JOBS: rig.queue.binding });
-    (rig.h.env as { RL_REFRESH: unknown }).RL_REFRESH = { limit: async () => ({ success: true }) };
+    (rig.h.env as { RL_IDP_OPS: unknown }).RL_IDP_OPS = { limit: async () => ({ success: true }) };
   });
   afterEach(() => rig.h.restore());
 }

@@ -101,6 +101,7 @@ export const RATE_LIMITS = [
   'RL_CLI_POLL',
   'RL_AI_RUN',
   'RL_PRINT_CLAIM',
+  'RL_IDP_OPS',
 ] as const satisfies readonly RateLimitName[];
 
 /**
