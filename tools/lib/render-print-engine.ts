@@ -7,6 +7,7 @@ import { WORST_ORG_SITE, worstContent } from '../../src/passkit/print/blocks/wor
 import { DOT_MM } from '../../src/passkit/print/check-types.ts';
 import { facesOf, frameFor, pageRect, placeSlots } from '../../src/passkit/print/frames.ts';
 import { layoutScene } from '../../src/passkit/print/layout.ts';
+import type { LayoutContent } from '../../src/passkit/print/layout-types.ts';
 import { printContext, resolveId } from '../../src/passkit/print/registry.ts';
 import {
   SAMPLE_CODE,
@@ -51,13 +52,23 @@ export function declaredGround(
   return 'plate';
 }
 
+/** The sample with a title that does not contain the org name, and no logo (the tool draws none). */
+export function plainContent(): LayoutContent {
+  const c = sampleContent();
+  return { ...c, roles: { ...c.roles, title: 'Night Two' } };
+}
+
 export function sceneFor(design: PrintDesign, c: Combo, accent: string | undefined): Scene<Drawn> {
   const worst = c.content === 'worst';
   return layoutScene<Drawn>({
     design,
     size: c.size as never,
     faces: c.run,
-    content: worst ? worstContent(SAMPLE_FIELD_KEYS) : sampleContent(),
+    content: worst
+      ? worstContent(SAMPLE_FIELD_KEYS)
+      : c.content === 'plain'
+        ? plainContent()
+        : sampleContent(),
     colours: { pass: { bg: '#1d3557', fg: '#ffffff', label: accent ?? '#e63946' } },
     mode: 'live',
     ink: c.ink,
