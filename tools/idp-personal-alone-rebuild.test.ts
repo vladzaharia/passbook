@@ -1,4 +1,4 @@
-// 0474 rebuilds platform_invitations again to widen two CHECKs (personal stands alone). The rebuild must keep every
+// 0483 rebuilds platform_invitations again to widen two CHECKs (personal stands alone). The rebuild must keep every
 // column of every row (0473 added five the first draft forgot), leave every index, trigger and child table as it was,
 // and change only the table's own CHECK text.
 import { describe, expect, it } from 'vitest';
@@ -10,7 +10,7 @@ import {
   withoutTriggers,
 } from './wallet-instances-fixtures.ts';
 
-const MIGRATION = '0474';
+const MIGRATION = '0483';
 const file = read(migrationFile(MIGRATION));
 const key = (r: string) => r.split('|').slice(0, 2).join('|');
 const CHILDREN = ['platform_invitation_setups', 'idp_group_members', 'idp_invite_claims'];
@@ -66,7 +66,7 @@ function migrate(db: Db) {
   db.exec('COMMIT');
 }
 
-describe('0474 rebuild of platform_invitations', { timeout: 180_000 }, () => {
+describe('0483 rebuild of platform_invitations', { timeout: 180_000 }, () => {
   it('names every column the table has before it, in both lists', () => {
     const before = columns(migratedBefore(MIGRATION));
     const lists =
