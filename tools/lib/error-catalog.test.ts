@@ -47,7 +47,7 @@ describe('error catalog statuses', () => {
 
   it('shows a multi-status code with its most common raise site', () => {
     expect(Object.fromEntries(multi.map((c) => [c.code, c.statuses[0]]))).toEqual(COMMON);
-    expect(multi).toHaveLength(17);
+    expect(multi).toHaveLength(18);
   });
 
   it('carries the tied set where raise sites tie', () => {
