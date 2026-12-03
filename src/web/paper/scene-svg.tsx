@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { type ReactNode, useId } from 'react';
 import {
   isBarDrawing,
   type Scene,
@@ -191,6 +191,7 @@ export function SceneSvg({
   images = {},
   embedFonts = false,
   label,
+  children,
 }: {
   scene: Scene<SceneCodeDrawing>;
   page?: number;
@@ -199,6 +200,8 @@ export function SceneSvg({
   embedFonts?: boolean;
   /** Accessible name for the drawing. */
   label: string;
+  /** Drawn over the page in its millimetre frame (the designer's block outlines). */
+  children?: ReactNode;
 }) {
   const prefix = `ps${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const p = scene.pages[page];
@@ -217,6 +220,7 @@ export function SceneSvg({
     >
       {embedFonts && <style>{PRINT_FONT_CSS}</style>}
       <Items items={p.items} ctx={ctx} />
+      {children}
     </svg>
   );
 }
