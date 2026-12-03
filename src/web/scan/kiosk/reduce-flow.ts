@@ -39,7 +39,14 @@ function onView(s: KioskState, e: Ev<'view'>): Step {
   const next = { ...s, lock, halt: s.halt === 'closed' ? null : s.halt };
   if (e.view.screen === 'paused' || e.view.screen === 'closed')
     return { state: { ...next, halt: e.view.screen, screen: HOME }, effects: [] };
-  return to(next, { s: 'view', view: e.view, since: e.now, picked: [], via: e.source });
+  const sc = s.screen;
+  // A real miss shows the panel's own "couldn't find you" with an empty form, whatever missed; the lock that this miss engaged is the paused screen instead (flows 3.5, 3.6).
+  if (counts && isMiss(e.view) && e.view.screen !== 'locked' && lock.until === s.lock.until) {
+    if (sc.s === 'lookup') return to(next, { ...sc, value: '', busy: false, missed: true });
+    if (sc.s === 'code') return to(next, { ...sc, value: '', busy: false, failed: true });
+  }
+  const view: KioskView = counts && lock.until !== s.lock.until ? { screen: 'locked' } : e.view;
+  return to(next, { s: 'view', view, since: e.now, picked: [], via: e.source });
 }
 
 function onFail(s0: KioskState, e: Ev<'fail'>): Step {
@@ -50,13 +57,9 @@ function onFail(s0: KioskState, e: Ev<'fail'>): Step {
   if (capped)
     s = { ...s, lock: { misses: 0, until: e.now + (e.retryAfterMs ?? T.LOOKUP_CAP_LOCK) } };
   const net = e.kind === 'network' && s.net.online ? { online: false, since: e.now } : s.net;
-  if (e.kind === 'server' && (sc.s === 'lookup' || sc.s === 'code' || sc.s === 'walkin')) {
-    if (sc.s === 'walkin') return to({ ...s, net }, { ...sc, step: 'form', failed: true });
-    return to(
-      { ...s, net },
-      { ...sc, busy: false, ...(sc.s === 'lookup' ? { missed: true } : { failed: true }) },
-    );
-  }
+  // A transport or server error is not a miss: lookup and code go to the desk slate, walk-in stays on its form.
+  if (e.kind === 'server' && sc.s === 'walkin')
+    return to({ ...s, net }, { ...sc, step: 'form', failed: true });
   return to(
     { ...s, net },
     {
@@ -262,12 +265,12 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
       return keep;
     case 'lookupGo':
       if (sc.s !== 'lookup' || sc.busy || !sc.value.trim()) return keep;
-      return to(s, { ...sc, busy: true, missed: false }, [
+      return to(s, { ...sc, value: '', busy: true, missed: false }, [
         { t: 'lookup', epoch: s.epoch, kind: sc.kind, value: sc.value, direction: sc.direction },
       ]);
     case 'codeGo':
       if (sc.s !== 'code' || sc.busy || !sc.value.trim()) return keep;
-      return to(s, { ...sc, busy: true, failed: false }, [
+      return to(s, { ...sc, value: '', busy: true, failed: false }, [
         { t: 'code', epoch: s.epoch, code: sc.value },
       ]);
     case 'pick': {

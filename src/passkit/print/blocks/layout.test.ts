@@ -85,7 +85,7 @@ describe('region slot', () => {
   it('protects only the first three `keep` blocks', () => {
     const long = 'word '.repeat(40);
     const list = ['a', 'b', 'c', 'd', 'e'].map((id) => note(id, long, { keep: true }));
-    const events = draw(list).scene.fit ?? [];
+    const events = layoutScene(inputFor(EXTRAS, 'cr80', { blocks: { details: list } })).fit ?? [];
     expect(events.some((e) => e.event === 'dropped' && e.block === 'e')).toBe(true);
     expect(events.some((e) => e.event === 'dropped' && ['a', 'b', 'c'].includes(e.block))).toBe(
       false,
@@ -109,9 +109,9 @@ describe('region slot', () => {
     expect(text).toContain('word');
   });
   it('reports a saved region no slot maps', () => {
-    const scene = layoutScene(inputFor(EXTRAS, 'cr80', { blocks: { lead: [note('x', 'Hi')] } }));
+    const scene = layoutScene(inputFor(EXTRAS, 'cr80', { blocks: { cutout: [note('x', 'Hi')] } }));
     expect(scene.fit).toContainEqual(
-      expect.objectContaining({ event: 'unmapped', region: 'lead', size: 'cr80' }),
+      expect.objectContaining({ event: 'unmapped', region: 'cutout', size: 'cr80' }),
     );
   });
   it('is deterministic', () => {

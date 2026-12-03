@@ -8,7 +8,7 @@ Spec: `docs/design/platform-architecture.md`. Audits: `docs/audits/2026-10-31/`.
 - `npm run format` fixes style. `npm run test:unit|worker|web` run one project. `npm run test:e2e` needs `npm run dev:vars` once.
 - `npm run dev` starts vite with the Worker and local D1 (`npm run db:local` first). `npm run dev:oidc` starts the mock Pocket ID.
 - `npm run gen` rewrites `src/generated/*` and `worker-configuration.d.ts`. Commit the result. A changed API field also gets its entry in the branch's own file in `docs/api/changelog/<date>-<branch>.json`: write the one-line `note` there (`check-developers` fails without it); there is no `unreleased.json` and no release step.
-- `npm run coverage` (v8 for unit and web, istanbul for worker). `npm run deploy:check` and `npm run deploy` refuse placeholder ids; never run `deploy -- --apply` or anything `--remote` from an agent. CI deploys every green `main` commit (`.github/workflows/deploy.yml`); you never deploy. Operations: `docs/operations.md`.
+- `npm run coverage` (v8 for unit and web, istanbul for worker). `npm run deploy:check` and `npm run deploy` refuse placeholder ids; never run `deploy -- --apply` or anything `--remote` from an agent. CI deploys every green `main` commit, the auxiliary Workers under `workers/*` first, then the main Worker (`.github/workflows/deploy.yml`); you never deploy by hand. They deploy first, so an RPC change must stay compatible with the previous main Worker for one deploy. Operations: `docs/operations.md`.
 - Worker tests block unmocked `fetch` (`test/setup/block-network.ts`); stub `globalThis.fetch` in the test and restore it.
 
 ## Layering

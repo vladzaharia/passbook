@@ -6,6 +6,7 @@ import type { KioskController } from '../controller.ts';
 import { entriesOf, offlineDesk } from '../reduce.ts';
 import type { KioskState } from '../types.ts';
 import { Attract } from './attract.tsx';
+import { GuestPanel, panelOpen } from './guest-panel.tsx';
 import { IdleWarning } from './idle-warning.tsx';
 import type { Brand } from './kiosk-chrome.tsx';
 import { OpenedCard, ResultCard } from './kiosk-greeting-card.tsx';
@@ -63,8 +64,14 @@ export function KioskStage({
   const drift = useBurnIn();
   const { dispatch } = controller;
   const scr = state.screen;
+  // A pass scanned while a panel is open interrupts it: the core wipes the panel and reads the pass.
   const onScreen =
-    scr.s === 'home' || scr.s === 'checking' || scr.s === 'view' || scr.s === 'opened';
+    scr.s === 'home' ||
+    scr.s === 'checking' ||
+    scr.s === 'view' ||
+    scr.s === 'opened' ||
+    scr.s === 'lookup' ||
+    scr.s === 'code';
   // Offline past the grace, with no roster to scan from, the guest is sent to the desk: input is off.
   const desk = offlineDesk(state) && !state.rosterQualifies;
   const readable = state.halt !== 'paused' && onScreen && entriesOf(state).pass && !desk;
@@ -110,7 +117,8 @@ export function KioskStage({
             ? KIOSK_COPY.state.paused
             : v.screen === 'locked'
               ? lockedTitle
-              : v.screen === 'see_desk'
+              : v.screen === 'see_desk' ||
+                  ((v.screen === 'choose' || v.screen === 'partial') && !panelOpen(state))
                 ? KIOSK_COPY.failure.seeDesk
                 : null;
       if (title)
@@ -161,6 +169,7 @@ export function KioskStage({
       className="kiosk"
       data-testid="kiosk-root"
       data-screen={scr.s}
+      data-panel={!state.halt && panelOpen(state) ? '' : undefined}
       data-dim={dimmed(state) ? dimKind(state) : undefined}
       style={accent}
       onPointerDown={() => dispatch({ type: 'touch' })}
@@ -168,6 +177,7 @@ export function KioskStage({
       <div className="kiosk-shift" style={{ translate: `${drift.x}px ${drift.y}px` }}>
         {body}
       </div>
+      {!state.halt ? <GuestPanel state={state} dispatch={dispatch} panels={panels} /> : null}
       <div
         ref={(p) => {
           park.current = p;

@@ -136,10 +136,14 @@ async function recorded(passId: string) {
   return { ok: scans?.ok ?? 0, refused: scans?.refused ?? 0, rejected: events?.rejected ?? 0 };
 }
 
-/** A door write whose org is suspended at its commit is refused and records nothing. */
-async function denied(response: Response) {
+/**
+ * A door write whose org is suspended at its commit is refused and records nothing. When the change
+ * lands at the claim grant of a warm guard, the guard re-runs once from a fresh read (G2) and answers
+ * as a request that starts after the suspension does: ORG_INACTIVE.
+ */
+async function denied(response: Response, code = 'ORG_ACCESS_CHANGED') {
   expect(response.status).toBe(403);
-  expect(await response.json()).toMatchObject({ code: 'ORG_ACCESS_CHANGED' });
+  expect(await response.json()).toMatchObject({ code });
 }
 
 describe('org config epoch at the door', () => {
@@ -153,7 +157,7 @@ describe('org config epoch at the door', () => {
     expect(await recorded(during.pass.id)).toMatchObject({ ok: 2 });
     const suspended = await held('Held suspended');
     try {
-      await denied(await racing(COMMIT, 'suspend', suspended.approve));
+      await denied(await racing(COMMIT, 'suspend', suspended.approve), 'ORG_INACTIVE');
     } finally {
       await restore();
     }

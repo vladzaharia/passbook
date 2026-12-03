@@ -239,6 +239,8 @@ export function OperatorVisual({
         emit: () => undefined,
         checkIn: () => undefined,
         camera: { start: () => undefined, stop: () => undefined },
+        tapCamera: () => undefined,
+        closeCamera: () => undefined,
         fields,
       }) as unknown as ScanRuntime,
     [fields],

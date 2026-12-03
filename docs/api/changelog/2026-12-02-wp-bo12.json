@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "GET /api/v1/scanner-apps new operation",
+      "class": "additive",
+      "operationId": "me.getScannerApps",
+      "op": "GET /api/v1/scanner-apps",
+      "change": "new operation",
+      "note": "Scanner app links for a signed-in session: iOS and Android channels with a label, URL and availability."
+    }
+  ]
+}

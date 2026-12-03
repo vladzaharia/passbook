@@ -63,6 +63,10 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/kiosk-presets',
   // The objects one connector type can sync: a fixed catalog of the type, not a page.
   '/api/v1/connectors/{type}/objects',
+  // A pass's agreement acceptances: the newest 100, bounded by the frozen contract.
+  '/api/v1/passes/{id}/agreements',
+  // A staff member's badges: at most 3 active plus a history capped at 50, not a page.
+  '/api/v1/scan-staff/{id}/badges',
 ]);
 /** Streams keep `after`: a position in an ordered log, not a page. */
 const STREAMS = new Set(['/api/v1/events', '/api/v1/scan/live']);

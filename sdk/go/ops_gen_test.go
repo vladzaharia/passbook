@@ -723,6 +723,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"connections.createZapierKey", "POST", "/api/v1/connections/id1/zapier-key", false,
+		"", `{"id":"x","orgId":"x","name":"x","prefix":"x","scopes":["passes:read"],"createdBy":"x","createdAt":0,"lastUsedAt":0,"expiresAt":0,"revokedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Connections.CreateZapierKey(ctx, "id1")
+		},
+	},
+	{
 		"connectors.list", "GET", "/api/v1/connectors", false,
 		"", `{"items":[{"type":"x","version":0,"displayName":"x","capabilities":{"poll":false,"delta":false,"webhook":false,"import":false,"snapshot":false},"outputFields":{},"defaults":{"intervalSeconds":0,"maxConcurrency":0,"requestsPerMinute":0,"timeoutMs":0},"entitled":false}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -1362,7 +1369,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"billing.createEventPass", "POST", "/api/v1/orgs/id1/billing/event-passes", false,
-		`{"size":"S","templateIds":["x"],"onSaleFrom":"x","doorDays":["x"]}`, `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0}`,
+		`{"size":"S","templateIds":["x"],"onSaleFrom":"x","doorDays":["x"]}`, `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0,"attendees":0,"emails":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b BillingCreateEventPassBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -1373,7 +1380,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"billing.retrieveEventPass", "GET", "/api/v1/orgs/id1/billing/event-passes/id2", false,
-		"", `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0}`,
+		"", `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0,"attendees":0,"emails":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Billing.RetrieveEventPass(ctx, "id1", "id2")
 		},
@@ -1398,7 +1405,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"billing.setPlan", "POST", "/api/v1/orgs/id1/billing/plan-change", false,
-		`{"plan":"x","interval":"month"}`, `{"kind":"upgrade","state":"applied","subscriptionId":"x","effectiveAt":0,"effectiveOn":"x","preview":{"kind":"upgrade","plan":"x","interval":"month","effectiveAt":0,"effectiveOn":"x","timeZone":"x","lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"deltaMinor":0,"prorationMinor":0,"ends":[{"addonId":"x","creditMinor":0}],"keep":[{"addonId":"x","inUse":0,"priceMinor":0,"requires":["x"],"ticked":false}],"allowances":[{"meter":"live_passes","from":0,"to":0}],"holdEnds":"x","annualCreditMinor":0}}`,
+		`{"plan":"x","interval":"month"}`, `{"kind":"upgrade","state":"applied","subscriptionId":"x","effectiveAt":0,"effectiveOn":"x","preview":{"kind":"upgrade","plan":"x","interval":"month","effectiveAt":0,"effectiveOn":"x","timeZone":"x","lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"deltaMinor":0,"prorationMinor":0,"ends":[{"addonId":"x","creditMinor":0}],"keep":[{"addonId":"x","inUse":0,"quantity":0,"priceMinor":0,"requires":["x"],"ticked":false}],"allowances":[{"meter":"live_passes","from":0,"to":0}],"holdEnds":"x","annualCreditMinor":0}}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b BillingSetPlanBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -1409,7 +1416,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"billing.previewPlanChange", "GET", "/api/v1/orgs/id1/billing/plan-change/preview", false,
-		"", `{"kind":"upgrade","plan":"x","interval":"month","effectiveAt":0,"effectiveOn":"x","timeZone":"x","lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"deltaMinor":0,"prorationMinor":0,"ends":[{"addonId":"x","creditMinor":0}],"keep":[{"addonId":"x","inUse":0,"priceMinor":0,"requires":["x"],"ticked":false}],"allowances":[{"meter":"live_passes","from":0,"to":0}],"holdEnds":"x","annualCreditMinor":0}`,
+		"", `{"kind":"upgrade","plan":"x","interval":"month","effectiveAt":0,"effectiveOn":"x","timeZone":"x","lines":[{"kind":"plan","amountMinor":0}],"totalMinor":0,"deltaMinor":0,"prorationMinor":0,"ends":[{"addonId":"x","creditMinor":0}],"keep":[{"addonId":"x","inUse":0,"quantity":0,"priceMinor":0,"requires":["x"],"ticked":false}],"allowances":[{"meter":"live_passes","from":0,"to":0}],"holdEnds":"x","annualCreditMinor":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Billing.PreviewPlanChange(ctx, "id1", nil)
 		},
@@ -2063,6 +2070,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"passes.agreements.list", "GET", "/api/v1/passes/id1/agreements", false,
+		"", `{"items":[{"id":"x","agreementId":"x","versionId":"x","version":0,"kind":"agreement","title":"x","acceptedAt":0,"signerRole":"self","typedName":"x","minorName":"x","hasSignature":false,"current":false}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Passes.Agreements.List(ctx, "id1")
+		},
+	},
+	{
 		"passes.assets.list", "GET", "/api/v1/passes/id1/assets", false,
 		"", `{"items":[{"name":"x","sha1":"x","size":0,"width":0,"height":0,"createdAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -2415,6 +2429,86 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"platform.billing.quotes.list", "GET", "/api/v1/platform/billing/quotes", false,
+		"", `{"items":[{"id":"x","status":"draft","customer":{"orgId":"x","orgName":"x","prospect":"x"},"suggestedMinor":0,"quotedMinor":0,"marginPct":0,"expiresOn":"x","updatedAt":0}],"nextCursor":null}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Billing.Quotes.List(ctx, nil).All(ctx)
+		},
+	},
+	{
+		"platform.billing.quotes.save", "POST", "/api/v1/platform/billing/quotes", false,
+		`{"input":{"customer":{"orgId":"x","prospect":"x","budget":{"lowMinor":0,"highMinor":0},"discountClass":false},"volumes":{"livePeak":0,"peakMonths":0,"issuedPerMonth":0,"emailsPerMonth":0,"scanners":0,"doorStaff":0,"teamMembers":0,"developerSeats":0,"orgs":0,"webAddresses":0,"managedIds":0,"apiPeakPerMinute":0},"features":{"uptimePct":"99.5","teamSync":false,"auditSevenYears":false,"namedContact":false,"dpa":false,"stagingOrgs":false,"orgApi":false},"terms":{"termMonths":12,"billing":"annual","netDays":30}}}`, `{"id":"x","revision":0,"status":"draft","customer":{"orgId":"x","orgName":"x","prospect":"x"},"input":{"customer":{"orgId":"x","prospect":"x","budget":{"lowMinor":0,"highMinor":0},"discountClass":false},"volumes":{"livePeak":0,"peakMonths":0,"issuedPerMonth":0,"emailsPerMonth":0,"scanners":0,"doorStaff":0,"teamMembers":0,"developerSeats":0,"orgs":0,"webAddresses":0,"managedIds":0,"apiPeakPerMinute":0},"features":{"uptimePct":"99.5","teamSync":false,"auditSevenYears":false,"namedContact":false,"dpa":false,"stagingOrgs":false,"orgApi":false},"terms":{"termMonths":12,"billing":"annual","netDays":30}},"figures":{"cost":{"totalMinor":0,"lines":[{"line":"live_passes","minor":0}]},"floorMinor":0,"listEquivalent":{"plan":"x","totalMinor":0,"addons":[{"id":"x","quantity":0}]},"valueMinor":0,"suggestedMinor":0,"quotedMinor":0,"rates":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"rateFloors":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"allowances":{"live_passes":0,"passes_issued":0,"emails":0},"marginPct":{"suggested":0,"quoted":0},"flags":{"belowFloor":false,"belowBudget":false,"marginTooLow":false,"apiAboveTiers":false}},"quotedMinor":0,"suggestedMinor":0,"note":"x","catalogVersion":0,"zone":"x","expiresOn":"x","expiresAt":0,"created":{"at":0,"by":"x"},"updated":{"at":0,"by":"x"},"sent":{"at":0,"by":"x"},"accepted":{"at":0,"by":"x","overlayId":"x"},"expired":{"at":0,"by":"x"}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformBillingQuotesSaveBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Billing.Quotes.Save(ctx, &b)
+		},
+	},
+	{
+		"platform.billing.quotes.preview", "POST", "/api/v1/platform/billing/quotes/estimate", false,
+		`{"customer":{"orgId":"x","prospect":"x","budget":{"lowMinor":0,"highMinor":0},"discountClass":false},"volumes":{"livePeak":0,"peakMonths":0,"issuedPerMonth":0,"emailsPerMonth":0,"scanners":0,"doorStaff":0,"teamMembers":0,"developerSeats":0,"orgs":0,"webAddresses":0,"managedIds":0,"apiPeakPerMinute":0},"features":{"uptimePct":"99.5","teamSync":false,"auditSevenYears":false,"namedContact":false,"dpa":false,"stagingOrgs":false,"orgApi":false},"terms":{"termMonths":12,"billing":"annual","netDays":30}}`, `{"cost":{"totalMinor":0,"lines":[{"line":"live_passes","minor":0}]},"floorMinor":0,"listEquivalent":{"plan":"x","totalMinor":0,"addons":[{"id":"x","quantity":0}]},"valueMinor":0,"suggestedMinor":0,"quotedMinor":0,"rates":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"rateFloors":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"allowances":{"live_passes":0,"passes_issued":0,"emails":0},"marginPct":{"suggested":0,"quoted":0},"flags":{"belowFloor":false,"belowBudget":false,"marginTooLow":false,"apiAboveTiers":false}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformBillingQuotesPreviewBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Billing.Quotes.Preview(ctx, &b)
+		},
+	},
+	{
+		"platform.billing.quotes.retrieve", "GET", "/api/v1/platform/billing/quotes/id1", false,
+		"", `{"id":"x","revision":0,"status":"draft","customer":{"orgId":"x","orgName":"x","prospect":"x"},"input":{"customer":{"orgId":"x","prospect":"x","budget":{"lowMinor":0,"highMinor":0},"discountClass":false},"volumes":{"livePeak":0,"peakMonths":0,"issuedPerMonth":0,"emailsPerMonth":0,"scanners":0,"doorStaff":0,"teamMembers":0,"developerSeats":0,"orgs":0,"webAddresses":0,"managedIds":0,"apiPeakPerMinute":0},"features":{"uptimePct":"99.5","teamSync":false,"auditSevenYears":false,"namedContact":false,"dpa":false,"stagingOrgs":false,"orgApi":false},"terms":{"termMonths":12,"billing":"annual","netDays":30}},"figures":{"cost":{"totalMinor":0,"lines":[{"line":"live_passes","minor":0}]},"floorMinor":0,"listEquivalent":{"plan":"x","totalMinor":0,"addons":[{"id":"x","quantity":0}]},"valueMinor":0,"suggestedMinor":0,"quotedMinor":0,"rates":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"rateFloors":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"allowances":{"live_passes":0,"passes_issued":0,"emails":0},"marginPct":{"suggested":0,"quoted":0},"flags":{"belowFloor":false,"belowBudget":false,"marginTooLow":false,"apiAboveTiers":false}},"quotedMinor":0,"suggestedMinor":0,"note":"x","catalogVersion":0,"zone":"x","expiresOn":"x","expiresAt":0,"created":{"at":0,"by":"x"},"updated":{"at":0,"by":"x"},"sent":{"at":0,"by":"x"},"accepted":{"at":0,"by":"x","overlayId":"x"},"expired":{"at":0,"by":"x"}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Billing.Quotes.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"platform.billing.quotes.update", "PATCH", "/api/v1/platform/billing/quotes/id1", false,
+		`{"revision":0}`, `{"id":"x","revision":0,"status":"draft","customer":{"orgId":"x","orgName":"x","prospect":"x"},"input":{"customer":{"orgId":"x","prospect":"x","budget":{"lowMinor":0,"highMinor":0},"discountClass":false},"volumes":{"livePeak":0,"peakMonths":0,"issuedPerMonth":0,"emailsPerMonth":0,"scanners":0,"doorStaff":0,"teamMembers":0,"developerSeats":0,"orgs":0,"webAddresses":0,"managedIds":0,"apiPeakPerMinute":0},"features":{"uptimePct":"99.5","teamSync":false,"auditSevenYears":false,"namedContact":false,"dpa":false,"stagingOrgs":false,"orgApi":false},"terms":{"termMonths":12,"billing":"annual","netDays":30}},"figures":{"cost":{"totalMinor":0,"lines":[{"line":"live_passes","minor":0}]},"floorMinor":0,"listEquivalent":{"plan":"x","totalMinor":0,"addons":[{"id":"x","quantity":0}]},"valueMinor":0,"suggestedMinor":0,"quotedMinor":0,"rates":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"rateFloors":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"allowances":{"live_passes":0,"passes_issued":0,"emails":0},"marginPct":{"suggested":0,"quoted":0},"flags":{"belowFloor":false,"belowBudget":false,"marginTooLow":false,"apiAboveTiers":false}},"quotedMinor":0,"suggestedMinor":0,"note":"x","catalogVersion":0,"zone":"x","expiresOn":"x","expiresAt":0,"created":{"at":0,"by":"x"},"updated":{"at":0,"by":"x"},"sent":{"at":0,"by":"x"},"accepted":{"at":0,"by":"x","overlayId":"x"},"expired":{"at":0,"by":"x"}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformBillingQuotesUpdateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Billing.Quotes.Update(ctx, "id1", &b)
+		},
+	},
+	{
+		"platform.billing.quotes.accept", "POST", "/api/v1/platform/billing/quotes/id1/accept", false,
+		`{"orgId":"x"}`, `{"quote":{"id":"x","revision":0,"status":"draft","customer":{"orgId":"x","orgName":"x","prospect":"x"},"input":{"customer":{"orgId":"x","prospect":"x","budget":{"lowMinor":0,"highMinor":0},"discountClass":false},"volumes":{"livePeak":0,"peakMonths":0,"issuedPerMonth":0,"emailsPerMonth":0,"scanners":0,"doorStaff":0,"teamMembers":0,"developerSeats":0,"orgs":0,"webAddresses":0,"managedIds":0,"apiPeakPerMinute":0},"features":{"uptimePct":"99.5","teamSync":false,"auditSevenYears":false,"namedContact":false,"dpa":false,"stagingOrgs":false,"orgApi":false},"terms":{"termMonths":12,"billing":"annual","netDays":30}},"figures":{"cost":{"totalMinor":0,"lines":[{"line":"live_passes","minor":0}]},"floorMinor":0,"listEquivalent":{"plan":"x","totalMinor":0,"addons":[{"id":"x","quantity":0}]},"valueMinor":0,"suggestedMinor":0,"quotedMinor":0,"rates":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"rateFloors":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"allowances":{"live_passes":0,"passes_issued":0,"emails":0},"marginPct":{"suggested":0,"quoted":0},"flags":{"belowFloor":false,"belowBudget":false,"marginTooLow":false,"apiAboveTiers":false}},"quotedMinor":0,"suggestedMinor":0,"note":"x","catalogVersion":0,"zone":"x","expiresOn":"x","expiresAt":0,"created":{"at":0,"by":"x"},"updated":{"at":0,"by":"x"},"sent":{"at":0,"by":"x"},"accepted":{"at":0,"by":"x","overlayId":"x"},"expired":{"at":0,"by":"x"}},"overlay":{"id":"x","orgId":"x","catalogVersion":0,"basePlan":"enterprise","subscriptionId":"x","terms":{"interval":"month","priceMinor":0,"termMonths":0,"netDays":0,"meters":{"live_passes":{"kind":"hard","included":0},"passes_issued":{"kind":"hard","included":0},"emails":{"kind":"hard","included":0},"pass_updates":{"kind":"hard","included":0},"scans":{"kind":"hard","included":0},"api_calls":{"kind":"hard","included":0},"webhook_deliveries":{"kind":"hard","included":0}},"includedAddons":[{"addonId":"x","quantity":0}],"values":{},"contract":{"uptimePct":0,"credits":[{"belowPct":0,"creditPct":0}],"namedContact":false}},"note":"x","acceptedAt":0,"projection":"pending"}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformBillingQuotesAcceptBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Billing.Quotes.Accept(ctx, "id1", &b)
+		},
+	},
+	{
+		"platform.billing.quotes.end", "POST", "/api/v1/platform/billing/quotes/id1/expire", false,
+		`{"revision":0}`, `{"id":"x","revision":0,"status":"draft","customer":{"orgId":"x","orgName":"x","prospect":"x"},"input":{"customer":{"orgId":"x","prospect":"x","budget":{"lowMinor":0,"highMinor":0},"discountClass":false},"volumes":{"livePeak":0,"peakMonths":0,"issuedPerMonth":0,"emailsPerMonth":0,"scanners":0,"doorStaff":0,"teamMembers":0,"developerSeats":0,"orgs":0,"webAddresses":0,"managedIds":0,"apiPeakPerMinute":0},"features":{"uptimePct":"99.5","teamSync":false,"auditSevenYears":false,"namedContact":false,"dpa":false,"stagingOrgs":false,"orgApi":false},"terms":{"termMonths":12,"billing":"annual","netDays":30}},"figures":{"cost":{"totalMinor":0,"lines":[{"line":"live_passes","minor":0}]},"floorMinor":0,"listEquivalent":{"plan":"x","totalMinor":0,"addons":[{"id":"x","quantity":0}]},"valueMinor":0,"suggestedMinor":0,"quotedMinor":0,"rates":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"rateFloors":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"allowances":{"live_passes":0,"passes_issued":0,"emails":0},"marginPct":{"suggested":0,"quoted":0},"flags":{"belowFloor":false,"belowBudget":false,"marginTooLow":false,"apiAboveTiers":false}},"quotedMinor":0,"suggestedMinor":0,"note":"x","catalogVersion":0,"zone":"x","expiresOn":"x","expiresAt":0,"created":{"at":0,"by":"x"},"updated":{"at":0,"by":"x"},"sent":{"at":0,"by":"x"},"accepted":{"at":0,"by":"x","overlayId":"x"},"expired":{"at":0,"by":"x"}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformBillingQuotesEndBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Billing.Quotes.End(ctx, "id1", &b)
+		},
+	},
+	{
+		"platform.billing.quotes.send", "POST", "/api/v1/platform/billing/quotes/id1/send", false,
+		`{"revision":0}`, `{"id":"x","revision":0,"status":"draft","customer":{"orgId":"x","orgName":"x","prospect":"x"},"input":{"customer":{"orgId":"x","prospect":"x","budget":{"lowMinor":0,"highMinor":0},"discountClass":false},"volumes":{"livePeak":0,"peakMonths":0,"issuedPerMonth":0,"emailsPerMonth":0,"scanners":0,"doorStaff":0,"teamMembers":0,"developerSeats":0,"orgs":0,"webAddresses":0,"managedIds":0,"apiPeakPerMinute":0},"features":{"uptimePct":"99.5","teamSync":false,"auditSevenYears":false,"namedContact":false,"dpa":false,"stagingOrgs":false,"orgApi":false},"terms":{"termMonths":12,"billing":"annual","netDays":30}},"figures":{"cost":{"totalMinor":0,"lines":[{"line":"live_passes","minor":0}]},"floorMinor":0,"listEquivalent":{"plan":"x","totalMinor":0,"addons":[{"id":"x","quantity":0}]},"valueMinor":0,"suggestedMinor":0,"quotedMinor":0,"rates":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"rateFloors":{"live_passes":{"per":0,"minor":0},"passes_issued":{"per":0,"minor":0},"emails":{"per":0,"minor":0}},"allowances":{"live_passes":0,"passes_issued":0,"emails":0},"marginPct":{"suggested":0,"quoted":0},"flags":{"belowFloor":false,"belowBudget":false,"marginTooLow":false,"apiAboveTiers":false}},"quotedMinor":0,"suggestedMinor":0,"note":"x","catalogVersion":0,"zone":"x","expiresOn":"x","expiresAt":0,"created":{"at":0,"by":"x"},"updated":{"at":0,"by":"x"},"sent":{"at":0,"by":"x"},"accepted":{"at":0,"by":"x","overlayId":"x"},"expired":{"at":0,"by":"x"}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformBillingQuotesSendBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Billing.Quotes.Send(ctx, "id1", &b)
+		},
+	},
+	{
 		"platform.catalog.listVersions", "GET", "/api/v1/platform/catalog/versions", false,
 		"", `{"items":[{"version":0,"status":"draft","createdAt":0,"publishedAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -2512,7 +2606,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.idp.retrieve", "GET", "/api/v1/platform/idp", false,
-		"", `{"connected":false,"mode":"dry_run","frozen":false,"keyExpiresAt":0,"problems":["x"],"budget":{},"lastScimAt":0,"drift":{},"breakerOpen":false}`,
+		"", `{"connected":false,"state":"absent","transport":"service_binding","layout":"x","origin":"x","mode":"dry_run","frozen":false,"keyExpiresAt":0,"problems":["x"],"setupBlock":["x"],"issues":[{"code":"x","role":"x","severity":"blocks_setup","fix":"setup"}],"signup":{"allowUserSignups":"disabled","emailVerification":"disabled","requireUserEmail":false,"emailsVerified":false,"defaultGroups":0,"mail":false},"client":{"name":"x","id":"x","restricted":false,"allowedRoles":["x"],"logo":false,"callbacks":0},"budget":{},"lastScimAt":0,"drift":{},"breakerOpen":false}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Idp.Retrieve(ctx)
 		},
@@ -2658,8 +2752,26 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"platform.orgs.credits.list", "GET", "/api/v1/platform/orgs/id1/billing/credits", false,
+		"", `{"items":[{"id":"x","orgId":"x","amountMinor":0,"remainingMinor":0,"currency":"usd","reason":"goodwill","note":"x","expiresAt":0,"createdAt":0,"createdBy":{"kind":"user","id":"x"},"revokedAt":0}],"nextCursor":null}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Orgs.Credits.List(ctx, "id1", nil).All(ctx)
+		},
+	},
+	{
+		"platform.orgs.credits.create", "POST", "/api/v1/platform/orgs/id1/billing/credits", false,
+		`{"amountMinor":0,"currency":"usd","reason":"goodwill","note":"x","expiresAt":0}`, `{"id":"x","orgId":"x","amountMinor":0,"remainingMinor":0,"currency":"usd","reason":"goodwill","note":"x","expiresAt":0,"createdAt":0,"createdBy":{"kind":"user","id":"x"},"revokedAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformOrgsCreditsCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Orgs.Credits.Create(ctx, "id1", &b)
+		},
+	},
+	{
 		"platform.orgs.billing.startEventPass", "POST", "/api/v1/platform/orgs/id1/billing/event-passes/id2/start", false,
-		"", `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0}`,
+		"", `{"id":"x","orgId":"x","size":"x","status":"pending","timeZone":"x","onSaleFrom":"x","templateIds":["x"],"doorDays":["x"],"releasedDoorDays":["x"],"feeMinor":0,"acceptedTotalMinor":0,"startsAt":0,"endsAt":0,"attendees":0,"emails":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Orgs.Billing.StartEventPass(ctx, "id1", "id2")
 		},

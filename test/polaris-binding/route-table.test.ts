@@ -90,7 +90,7 @@ describe.each(['v2', 'admin'] as const)('route table (%s layout)', (layout) => {
     const built = [
       r.group('g1'),
       r.config,
-      r.apiKeys,
+      r.apiKeysPage(1),
       r.client(CLIENT_ID),
       r.me,
       r.users('a@b.test', 1),
@@ -130,11 +130,27 @@ describe.each(['v2', 'admin'] as const)('route table (%s layout)', (layout) => {
       ['POST', `${base}/oidc/clients/${CLIENT_ID}/refresh`],
       ['DELETE', `${base}/scim/service-provider/sp1`],
       ['GET', `${base}/scim/service-provider`],
-      ['PUT', `${base}/application-configuration`],
       ['POST', '/api/api-keys'],
       ['DELETE', '/api/api-keys/k1'],
     ] as const)
       expect(hits(method, path), `${method} ${path}`).toHaveLength(0);
+  });
+
+  it('allows the one configuration write on the v2 layout only, and no sub-path of it', () => {
+    const table = allowedRoutes(layout, CLIENT_ID);
+    const puts = table.filter(
+      (t) => t.method === 'PUT' && /application-configuration/.test(t.path.source),
+    );
+    if (layout === 'admin') return expect(puts).toHaveLength(0);
+    expect(puts).toHaveLength(1);
+    const hit = (p: string) => puts.some((t) => t.path.test(p));
+    expect(hit('/api/application-configuration')).toBe(true);
+    for (const p of [
+      '/api/application-configuration/all',
+      '/api/application-configuration/x',
+      '/api/application-configuration/',
+    ])
+      expect(hit(p), p).toBe(false);
   });
 });
 
@@ -169,6 +185,7 @@ describe('the allow-list is exactly the list of design 2 5.7', () => {
         ['PUT', `${base}/custom-claims/user/(?!me$)${id}`],
         ['PUT', `${base}/custom-claims/user-group/${id}`],
         ['GET', config],
+        ...(layout === 'admin' ? [] : [['PUT', '/api/application-configuration']]),
         ['GET', '/api/api-keys'],
         ['GET', `${base}/oidc/clients/${CLIENT_ID}`],
         ['PUT', `${base}/oidc/clients/${CLIENT_ID}`],

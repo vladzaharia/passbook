@@ -9,12 +9,14 @@ import type { Credentials } from './guard.ts';
 import type { SlotEdits } from './layout-edits.ts';
 import type { Palette, PaletteSource } from './palette.ts';
 import type { SceneItem } from './scene.ts';
-import type { Face, PrintDesign, PrintMotif, PrintPart } from './schema.ts';
+import type { Face, Frame, PrintDesign, PrintMotif, PrintPart } from './schema.ts';
 
 /** Display strings, already formatted by the content builder. */
 export interface LayoutContent {
   roles: Readonly<Record<string, string | readonly string[] | undefined>>;
   fields?: Readonly<Record<string, string | readonly string[] | undefined>>;
+  /** The template's print fields (`paper.fields`) with their own labels: what `columns` reads. */
+  extras?: readonly { label?: string; text: string }[];
   /** Cell states by role, one token per cell or chip, row-major (`layout-state.ts`). */
   states?: Readonly<Record<string, readonly string[] | undefined>>;
   /** The org name: logo initials. */
@@ -92,6 +94,12 @@ export interface FaceCtx<D = unknown> {
   twoSided: boolean;
   page: Rect;
   options: Readonly<Record<string, string>>;
+  /** The frame's baseline block lists, drawn until the org saves one. */
+  baseline?: Frame['baseline'];
+  /** The frame's region aliases and `none`s (03 3.2). */
+  regions?: Frame['regions'];
+  /** The region being laid out: block sizes are steps from its `base`, up to its `max` (03 3.3). */
+  scale?: { base: number; max: number };
   /** The face's slots by id, for stacks. */
   slots: ReadonlyMap<string, Placed>;
   /** Records a slot the guard emptied. */

@@ -7,7 +7,7 @@ profile: passbook-polaris-binding
 
 Owner only. Agents never deploy or use `--remote` (AGENTS.md).
 
-Settings, Polaris ID has Freeze; use it first if the card is reachable. First turn-on: [[Polaris Binding Turn On]].
+Platform › Polaris ID has Freeze; use it first if the card is reachable. First turn-on: [[Polaris Binding Turn On]].
 
 Use when the binding's Polaris ID API key may have leaked. On Polaris ID v2.19.3 the key is a full admin key, so treat it as identity provider compromise. Order matters: revoke first, review, then replace.
 
@@ -33,4 +33,4 @@ Since the last good `idp_calls` row, review changes to users, groups, signup tok
 
 ## 4. Create a new key and set it
 
-Follow [[Polaris Binding Key Rotation]] from step 1. Never give CI a Cloudflare token that can deploy `polaris-binding`: anyone who can redeploy it can read the key.
+Follow [[Polaris Binding Key Rotation]] from step 1. CI deploys `polaris-binding` from `main`: anyone who can redeploy it can read the key, so protect the CI token.

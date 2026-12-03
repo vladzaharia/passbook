@@ -29,6 +29,8 @@ interface Deps {
   snapshot(): { state: ScanState };
   nfcReader(): boolean;
   syncCameraMode(): void;
+  /** Close or open the camera as the console comes on or off screen with a fold. */
+  turnCamera(): void;
   /** Restart a running camera so it picks from the cameras the device has now. */
   refreshCamera(): void;
   /** `POST /scan/device/diagnostics`. */
@@ -94,6 +96,7 @@ export function createNativeRuntime(d: Deps) {
       void setNativeCapabilities(value).then((snapshot) => {
         // A fold or a display change can add or drop cameras: look again, not on the first snapshot.
         const nextLayout = JSON.stringify(snapshot?.layout ?? null);
+        d.turnCamera();
         if (layoutKey !== undefined && layoutKey !== nextLayout) d.refreshCamera();
         layoutKey = nextLayout;
         // Android reads tags continuously: ask for them with every start from now on.

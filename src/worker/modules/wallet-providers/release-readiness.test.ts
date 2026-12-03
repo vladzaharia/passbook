@@ -3,14 +3,18 @@ import { env } from 'cloudflare:workers';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { fakeAuth, makeSession } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
+import { jobGrant } from '../../platform/authority.ts';
 import { systemClock } from '../../platform/clock.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { createJobContext } from '../../platform/service-context.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { savePlatformCredential } from './credential-service.ts';
 import { holdEnrolment, releaseEnrolment } from './enrolment-hold.ts';
 import { disableEnrolment, enableEnrolment, setEnrolmentSource } from './enrolment-service.ts';
+import { newEnrolmentKeyColumns } from './enrolment-source-key.ts';
 import { legacyOn, seedLegacyAccount } from './legacy-on-test-fixtures.ts';
 import { setWalletReleaseForTest } from './provider-policy.ts';
+import { commitEnrolmentStep, ENROLMENT_TABLES } from './repo-enrolments.ts';
 import { addCheck } from './repo-wallet-credentials-test-fixtures.ts';
 import { type Kit, kit } from './wallet-wa1b-test-fixtures.ts';
 
@@ -136,6 +140,65 @@ describe('GET /platform/wallet-release', () => {
       'blocked',
     );
     expect(g?.instances).toEqual({ open: 0, retired: 0 });
+  });
+
+  it('lists an org once when it also has a brand enrolment', async () => {
+    const o = await org('off');
+    await run(
+      env.DB,
+      `INSERT INTO brands (id, org_id, name, branding, status, revision, created_at, updated_at)
+       VALUES (?, ?, 'b', '{}', 'active', 1, 1, 1)`,
+      [`b-${o.id}`, o.id],
+    );
+    const seed = createJobContext(env as typeof k.env, 'test', { clock: systemClock });
+    const accountId = seed.ids.id();
+    await commitEnrolmentStep(
+      seed,
+      jobGrant(seed, {
+        purpose: 'org_mode.job.wallet.credential_migrate',
+        job: 'wallet-google-issuer',
+        orgId: o.id,
+        mode: 'test',
+        tables: ENROLMENT_TABLES,
+        codes: { config: 'WALLET_ACCOUNT_CONFLICT' },
+      }),
+      {
+        accountId,
+        isNew: true,
+        brandId: `b-${o.id}`,
+        provider: 'google',
+        expectedRevision: 0,
+        revision: 1,
+        event: {
+          id: seed.ids.id(),
+          kind: 'source',
+          credentialId: source.id,
+          actor: { type: 'system', id: null },
+        },
+        set: {
+          credential_source_id: source.id,
+          identity_hash: (
+            await first<{ h: string | null }>(
+              env.DB,
+              'SELECT identity_hash AS h FROM wallet_credentials WHERE id = ?',
+              [source.id],
+            )
+          )?.h,
+          enabled_at: null,
+          ...(await newEnrolmentKeyColumns(seed, {
+            id: accountId,
+            orgId: o.id,
+            mode: 'test',
+            provider: 'google',
+          })),
+        },
+      },
+    );
+    await addCheck(source.id, source.versionId);
+    const report = (await (
+      await call(await headers(['admin', 'user']), 'GET', '/wallet-release')
+    ).json()) as Report;
+    expect(googleTest(report)?.enrolments.filter((e) => e.orgId === o.id)).toHaveLength(1);
   });
 
   it('is for platform admins only', async () => {

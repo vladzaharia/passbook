@@ -1557,6 +1557,32 @@
     },
     "description": "Registers or unregisters the vendor-side webhooks of a connector that manages them; `action` is `register` or `unregister`. Register replaces earlier registrations; a vendor refusal on unregister keeps them so the call can be repeated. The connection must be in webhook mode. Needs connections:write."
   },
+  "connections.postConnectionsByIdZapierKey": {
+    "description": "Makes the key a Zapier connection's hooks are made with and returns its secret once. The key holds `zapier:hooks` only, is bound to this connection for life, never expires and takes no api.keys slot. Calling it again replaces the earlier key and turns the connection's hooks back on. Needs integrations:manage; a key needs connections:write and api-keys:write. 422 CONNECTION_NOT_ZAPIER for any other connection.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000021",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "name": "Zapier: Order hooks",
+      "prefix": "k3Qx9Zt2",
+      "secretPrefix": "pb_test_k3Qx9Zt2",
+      "scopes": ["zapier:hooks"],
+      "mode": "test",
+      "createdBy": "0193a1b2-7c00-7000-8000-000000000011",
+      "createdByName": "Sam Rivera",
+      "createdAt": 1795572000000,
+      "lastUsedAt": null,
+      "expiresAt": null,
+      "revokedAt": null,
+      "kind": "service",
+      "retireAt": null,
+      "ipAllow": [],
+      "templateIds": [],
+      "passStyles": [],
+      "rateTier": "t60",
+      "parentKeyId": null,
+      "rotatedFrom": null
+    }
+  },
   "connections.getConnectionsByIdOutbound": {
     "description": "Reads whether outbound sync is on, whether a voided pass deletes the vendor record, and the backlog: pending and dead operations. Needs connections:read.",
     "response": {
