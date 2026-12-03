@@ -7,6 +7,7 @@ const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone 
 
 /** Plan changes, overage caps, closing billing and linked orgs, recorded by the billing module. */
 export const BILLING_ACTIONS = {
+  'billing.credit_create': a('Credit added', I.create, 'success'),
   'billing.linkage_combine': a('Orgs combined on one bill', Link2, 'info'),
   'billing.linkage_dismiss': a('Linked orgs dismissed', X, 'info'),
   'org.billing_close': a('Billing closed', Pause, 'warning'),
