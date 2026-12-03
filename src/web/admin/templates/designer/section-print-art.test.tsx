@@ -52,7 +52,7 @@ describe('Designer print images', () => {
   it('groups the print slots under Print, with sponsors folded until one is set', async () => {
     show();
     const list = await screen.findByRole('list', { name: 'Print images' });
-    expect(within(list).getAllByRole('listitem')).toHaveLength(3);
+    expect(within(list).getAllByRole('listitem')).toHaveLength(7);
     expect(within(list).getByText('1012 × 638 px', { selector: 'li:first-child *' })).toBeTruthy();
     const print = screen.getByText('Print').closest('details') as HTMLDetailsElement;
     const sponsors = screen.getByText('Sponsors').closest('details') as HTMLDetailsElement;
