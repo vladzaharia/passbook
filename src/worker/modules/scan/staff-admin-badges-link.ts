@@ -13,6 +13,7 @@ import { lookupHashOf } from '../passes/scan-code.ts';
 import { prepareSetup, type SetupIssue, shownOnce } from './badge-setup-issue.ts';
 import { audited } from './repo-admin-grant.ts';
 import { disownedLinkOf } from './repo-approvals.ts';
+import { getBadgePin } from './repo-badge-pin.ts';
 import { type BadgePassFacts, badgePassById, badgePassVisibleCheck } from './repo-badge-reads.ts';
 import {
   badgeHolderMatches,
@@ -188,12 +189,11 @@ export async function linkBadge(
     throw tagsChanged();
   const id = ctx.ids.id();
   const now = ctx.clock.now();
-  const setup = await prepareSetup(ctx, {
-    orgId,
-    badgeId: id,
-    staffId,
-    issuedByUserId: authority.userId,
-  });
+  // A person who already has a badge PIN needs no code: none is made or stored (`setup: null`).
+  const hasPin = (await getBadgePin(ctx.env.DB, orgId, staffId))?.setAt != null;
+  const setup = hasPin
+    ? null
+    : await prepareSetup(ctx, { orgId, badgeId: id, staffId, issuedByUserId: authority.userId });
   const g = badgeGrant(
     ctx,
     'org_mode.scan.badge.link',
@@ -213,7 +213,7 @@ export async function linkBadge(
     passId,
     createdByUserId: authority.userId,
     now,
-    setup: setup.columns,
+    ...(setup ? { setup: setup.columns } : {}),
   });
   for (const bindingId of accepted) addStaffBadgeTag(g, { badgeId: id, bindingId, now });
   g.add(
@@ -242,5 +242,10 @@ export async function linkBadge(
     staffName: staff.name,
     passIds: [passId],
   });
-  return { ...badgeDto(row), tags, ...shownOnce(setup) };
+  // No code: the expiry reads as now, so a client sees it as already past.
+  return {
+    ...badgeDto(row),
+    tags,
+    ...(setup ? shownOnce(setup) : { setupCode: null, setupExpiresAt: now }),
+  };
 }

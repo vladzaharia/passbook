@@ -1,5 +1,6 @@
+import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
-import type { BadgeOnboarding } from '../../../shared/contracts/scan-badges.ts';
+import type { BadgeOnboardingSchema } from '../../../shared/contracts/scan-badges.ts';
 import {
   activeBadgesOf,
   type BadgeAuditRow,
@@ -11,6 +12,7 @@ import {
 /** D1 binds at most 100 values a statement. */
 const SLICE = 40;
 
+type BadgeOnboarding = z.infer<typeof BadgeOnboardingSchema>;
 type BadgeState = BadgeOnboarding['state'];
 
 /** Worst-first, for a person with several badges in one mode. */

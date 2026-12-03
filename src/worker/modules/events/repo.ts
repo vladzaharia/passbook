@@ -14,7 +14,7 @@ export interface EventRow {
   org_id: string;
   pass_id: string;
   mode: Mode;
-  kind: EventKind | InternalEventKind;
+  kind: EventKind;
   device: string | null;
   actor_type: string | null;
   actor_id: string | null;
@@ -29,7 +29,7 @@ export interface EventRow {
  */
 export function insertEventStmt(
   db: D1Database,
-  row: EventRow,
+  row: Omit<EventRow, 'kind'> & { kind: EventKind | InternalEventKind },
   /** An extra condition on the insert, e.g. that the receipt it reports was stored. */
   guard?: { sql: string; params: SqlValue[] },
 ): D1PreparedStatement {
