@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { cardWith } from '@/passkit/print/layout-drawn-fixtures.ts';
+import { SAMPLE_CODE } from '@/passkit/print/sample-content.ts';
 import type { SceneCode } from '@/passkit/print/scene.ts';
 import { toSvg } from '@/shared/pass-view/barcode-svg.ts';
-import { SAMPLE_CODE } from '@/passkit/print/sample-content.ts';
 import { drawPaperCode } from '../../../paper/drawing.ts';
 import type { SceneCodeDrawing } from '../../../paper/scene-svg.tsx';
 import { layoutPrint } from './print-layout.ts';
