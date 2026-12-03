@@ -3417,6 +3417,15 @@ class PrintDesignsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
 
+    def check_fit(
+        self,
+        org_id: str,
+        body: m.PrintDesignsCheckFitBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PrintDesignsCheckFitResult:
+        """What fitting and the save checks say about blocks on a design, without saving `POST /api/v1/orgs/{orgId}/print-designs/fit`"""
+        return self._core.request("POST", f"/api/v1/orgs/{_p(org_id)}/print-designs/fit", body=body, result=m.PrintDesignsCheckFitResult, **opts)
+
     def download_calibration_pdf(
         self,
         org_id: str,
@@ -3456,10 +3465,11 @@ class PrintDesignsResource:
         id: str,
         *,
         size: _Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | None = None,
+        faces: _Literal["both", "front"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.PrintDesignsRetrieveResult:
         """One print design, with its slots at a size `GET /api/v1/orgs/{orgId}/print-designs/{id}`"""
-        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/{_p(id)}", query={"size": size}, result=m.PrintDesignsRetrieveResult, **opts)
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/{_p(id)}", query={"size": size, "faces": faces}, result=m.PrintDesignsRetrieveResult, **opts)
 
 
 class WalletAccountsGoogleManagedResource:
@@ -5022,6 +5032,17 @@ class TemplatesResource:
         self.channels = TemplatesChannelsResource(core)
         self.releases = TemplatesReleasesResource(core)
         self.versions = TemplatesVersionsResource(core)
+
+    def apply_ops(
+        self,
+        id: str,
+        body: m.TemplatesApplyOpsBody | _Dict[str, _Any],
+        *,
+        dry_run: _Literal["0", "1", "true", "false"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.TemplatesApplyOpsResult:
+        """Apply designer ops to the newest version; dryRun only validates and builds `POST /api/v1/templates/{id}/ops`"""
+        return self._core.request("POST", f"/api/v1/templates/{_p(id)}/ops", body=body, query={"dryRun": dry_run}, result=m.TemplatesApplyOpsResult, **opts)
 
     def download_package(
         self,

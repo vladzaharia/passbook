@@ -3720,6 +3720,15 @@ func newPrintDesignsResource(c *core) *PrintDesignsResource {
 	}
 }
 
+// CheckFit What fitting and the save checks say about blocks on a design, without saving `POST /api/v1/orgs/{orgId}/print-designs/fit`
+func (r *PrintDesignsResource) CheckFit(ctx context.Context, orgId string, body *PrintDesignsCheckFitBody, opts ...RequestOption) (*PrintDesignsCheckFitResult, error) {
+	var out PrintDesignsCheckFitResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/fit", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // DownloadCalibrationPDF The card printer calibration card as a PDF `GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf`
 func (r *PrintDesignsResource) DownloadCalibrationPDF(ctx context.Context, orgId string, query *PrintDesignsDownloadCalibrationPdfQuery, opts ...RequestOption) (*http.Response, error) {
 	return r.c.download(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/calibration.pdf", query: queryValues(query)}, opts)
@@ -5395,6 +5404,15 @@ func newTemplatesResource(c *core) *TemplatesResource {
 		Releases:   newTemplatesReleasesResource(c),
 		Versions:   newTemplatesVersionsResource(c),
 	}
+}
+
+// ApplyOps Apply designer ops to the newest version; dryRun only validates and builds `POST /api/v1/templates/{id}/ops`
+func (r *TemplatesResource) ApplyOps(ctx context.Context, id string, body *TemplatesApplyOpsBody, query *TemplatesApplyOpsQuery, opts ...RequestOption) (*TemplatesApplyOpsResult, error) {
+	var out TemplatesApplyOpsResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/templates/" + pathEscape(id) + "/ops", query: queryValues(query), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // DownloadPackage The active version or unpublished draft as an uploadable zip `GET /api/v1/templates/{id}/package`

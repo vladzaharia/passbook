@@ -18,6 +18,7 @@ type Report = (
 export interface KindCheck {
   size: PaperSize;
   images?: readonly string[];
+  orgSite?: string | null | undefined;
   error: Report;
   warn: Report;
 }
@@ -72,6 +73,11 @@ export function kindIssues(c: KindCheck, design: PrintDesign | undefined, lists:
       }
       if (b.kind === 'code' && b.link !== 'org-site' && !CODE_FIELD_LINKS)
         c.error('PAPER_BLOCK_CODE', 'A code links to the org site only.', `${at}.link`, {
+          name: b.id,
+        });
+      // A warning even when kept: an unchanged template must not stop saving because an org setting changed.
+      if (b.kind === 'code' && b.link === 'org-site' && c.orgSite === null)
+        c.warn('PAPER_BLOCK_CODE', 'The org has no site; this code prints blank.', at, {
           name: b.id,
         });
       if (b.kind === 'image' && c.images && !c.images.includes(b.slot))

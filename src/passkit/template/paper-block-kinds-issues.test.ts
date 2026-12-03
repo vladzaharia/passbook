@@ -16,6 +16,7 @@ function runIn(
   regions: Record<string, unknown[]>,
   images?: string[],
   size: 'cr80' | 'letter' = 'cr80',
+  orgSite?: string | null,
 ) {
   const got: string[] = [];
   const report = (kind: string) => (code: string, _m: string, path: string) =>
@@ -24,6 +25,7 @@ function runIn(
     {
       size,
       images,
+      ...(orgSite === undefined ? {} : { orgSite }),
       extras: {
         blocks: {
           regions: Object.fromEntries(
@@ -116,5 +118,18 @@ describe('media kind checks', () => {
     expect(got.some((g) => /^warn:PAPER_BLOCK_REGION:paper\.blocks\.regions\.\w+$/.test(g))).toBe(
       true,
     );
+  });
+  it('an org-site code with no org site is a warning, kept or not', () => {
+    const at = 'paper.blocks.regions.details.blocks.0';
+    for (const o of [{ keep: true }, {}]) {
+      const got = runIn({ details: [code(o)] }, undefined, 'cr80', null);
+      expect(got).toContain(`warn:PAPER_BLOCK_CODE:${at}`);
+      expect(got.some((g) => g.startsWith('error:PAPER_BLOCK_CODE'))).toBe(false);
+    }
+  });
+  it('an org site, or no org at all, adds nothing', () => {
+    const blocks = { details: [code({ keep: true })] };
+    const none = runIn(blocks);
+    expect(runIn(blocks, undefined, 'cr80', 'https://x.test')).toEqual(none);
   });
 });

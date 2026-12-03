@@ -155,7 +155,78 @@
             "align": "left"
           }
         ]
+      },
+      "regionFaces": {
+        "lead": "front",
+        "details": "front",
+        "stub": "front",
+        "info": "front",
+        "cutout": "front",
+        "foot": "front"
+      },
+      "regionRules": {
+        "lead": {
+          "allow": ["heading"],
+          "cap": 37
+        },
+        "details": {
+          "allow": ["heading"],
+          "cap": 37
+        },
+        "stub": {
+          "allow": ["heading"],
+          "cap": 37
+        },
+        "info": {
+          "allow": ["heading"],
+          "cap": 37
+        },
+        "cutout": {
+          "allow": ["heading"],
+          "cap": 37
+        },
+        "foot": {
+          "allow": ["heading"],
+          "cap": 37
+        }
       }
+    }
+  },
+  "print-designs.postOrgsByOrgIdPrintDesignsFit": {
+    "description": "What fitting and the save checks say about a design's blocks on sample content, without saving. Nothing is printed.",
+    "request": {
+      "design": "daypass-bold",
+      "size": "letter",
+      "faces": "both",
+      "face": "all",
+      "options": {
+        "tier": "thin"
+      }
+    },
+    "response": {
+      "faces": [
+        {
+          "face": "front",
+          "fit": [
+            {
+              "slot": "logo",
+              "block": "notes",
+              "event": "shrunk",
+              "face": "front",
+              "size": "cr80",
+              "pt": 13
+            }
+          ]
+        }
+      ],
+      "issues": [
+        {
+          "severity": "error",
+          "code": "PAPER_BLOCK_KEEP",
+          "message": "Terms did not fit and cannot be cut.",
+          "path": "paper.blocks.regions.details.blocks[0]"
+        }
+      ]
     }
   }
 }

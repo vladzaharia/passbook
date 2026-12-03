@@ -28,18 +28,23 @@ export function usePrintDesigns(
 }
 
 /** One design with the slots each face draws at this size. */
-export function usePrintDesign(orgId: string | undefined, id: string | undefined, size: PaperSize) {
+export function usePrintDesign(
+  orgId: string | undefined,
+  id: string | undefined,
+  size: PaperSize,
+  faces?: 'both' | 'front',
+) {
   const api = useToolApi();
   const mode = useToolMode();
   const toolKey = useToolKey();
   return useQuery({
-    queryKey: ['admin', 'templates', 'print-design', orgId, id, size, mode, ...toolKey],
+    queryKey: ['admin', 'templates', 'print-design', orgId, id, size, faces, mode, ...toolKey],
     enabled: Boolean(orgId && id),
     retry: false,
     queryFn: ({ signal }) =>
       api.get(`/api/v1/orgs/${orgId}/print-designs/${id}`, PrintDesignDetailSchema, {
         signal,
-        query: { size },
+        query: faces ? { size, faces } : { size },
       }),
   });
 }

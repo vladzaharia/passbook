@@ -42,6 +42,8 @@ const detail = {
   defaultFor: [],
   slots: [],
   baseline: { details: BASELINE },
+  regionFaces: { details: 'back' },
+  regionRules: { details: { allow: ['note', 'heading', 'field', 'divider'], cap: 8 } },
 };
 
 const start = (withSeat: boolean): DesignDoc => {

@@ -14190,6 +14190,746 @@ export type PlatformWalletReleaseRetrieveResponse = {
   }>;
 };
 
+export type PrintDesignsCheckFitParams = {
+  design: string;
+  size: "letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl";
+  faces?: "both" | "front";
+  face?: "all" | "front" | "back";
+  options?: Record<string, string>;
+  palette?: {
+    bg: string;
+    fg: string;
+    accent: string;
+  };
+  mono?: boolean;
+  edits?: Record<string, {
+    hide?: true;
+    bind?: {
+      role: string;
+    } | {
+      field: string;
+    };
+    label?: string;
+  }>;
+  fields?: Record<string, string | Array<string>>;
+  back?: Array<string>;
+  blocks?: {
+    lead?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    details?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    stub?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    info?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    cutout?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+    foot?: Array<{
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "heading";
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      align?: "left" | "center" | "right";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "note";
+      title?: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+      align?: "left" | "center" | "right";
+      lines?: number;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "field";
+      label: string;
+      text: string;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+      emphasis?: "plain" | "strong" | "accent" | "band";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "divider";
+      weight?: 1 | 2;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "spacer";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "list";
+      title?: string;
+      role?: "bring" | "items" | "help" | "sessions" | "stops" | "extras";
+      lines?: Array<string>;
+      style?: "bullet" | "check" | "number" | "plain";
+      max?: number;
+      columns?: 1 | 2;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "chips";
+      items: Array<string>;
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "columns";
+      title?: string;
+      pairs?: Array<{
+        label: string;
+        text: string;
+      }>;
+      source?: "fields";
+      columns?: 1 | 2 | 3 | 4 | "auto";
+      size?: "xs" | "s" | "m" | "l" | "xl";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "terms";
+      text?: string;
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "logo";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "image";
+      slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
+      fit?: "contain" | "cover";
+      height?: "s" | "m" | "l";
+    } | {
+      id: string;
+      from?: string;
+      fromHash?: string;
+      keep?: true;
+      kind: "code";
+      link: "org-site" | {
+        field: string;
+      };
+      symbology?: "qr";
+      size?: "s" | "m";
+    }>;
+  };
+};
+
+export type PrintDesignsCheckFitResponse = {
+  faces: Array<{
+    face: "front" | "back" | "solo";
+    fit: Array<{
+      slot: string;
+      block: string;
+      event: string;
+      face: string;
+      size: string;
+      pt?: number;
+      rows?: number;
+      to?: string;
+      region?: string;
+    }>;
+  }>;
+  issues: Array<{
+    severity: "error" | "warning" | "info";
+    code: string;
+    message: string;
+    path?: string;
+  }>;
+};
+
 export type PrintDesignsDownloadPreviewPdfParams = {
   design: string;
   size: "letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl";
@@ -14958,6 +15698,40 @@ export type PrintDesignsRetrieveResponse = {
       symbology?: "qr";
       size?: "s" | "m";
     }>;
+  };
+  regionFaces: {
+    lead?: "front" | "back" | "solo";
+    details?: "front" | "back" | "solo";
+    stub?: "front" | "back" | "solo";
+    info?: "front" | "back" | "solo";
+    cutout?: "front" | "back" | "solo";
+    foot?: "front" | "back" | "solo";
+  };
+  regionRules: {
+    lead?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    details?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    stub?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    info?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    cutout?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
+    foot?: {
+      allow: Array<"heading" | "note" | "field" | "divider" | "spacer" | "list" | "chips" | "columns" | "terms" | "logo" | "image" | "code">;
+      cap: number;
+    };
   };
 };
 

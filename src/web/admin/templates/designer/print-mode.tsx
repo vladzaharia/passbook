@@ -67,7 +67,14 @@ export function PrintMode({
   const designId = typeof paper.design === 'string' ? paper.design : undefined;
   const card = stockOf(size) === 'card';
   const region: BlockRegion = regionOf(card);
-  const detail = usePrintDesign(orgId, designId, size);
+  const detail = usePrintDesign(
+    orgId,
+    designId,
+    size,
+    paper.faces === 'front' || paper.faces === 'both' ? paper.faces : undefined,
+  );
+  const faces = detail.data?.regionFaces;
+  const rules = detail.data?.regionRules;
   const fetched = detail.data?.baseline;
   // The same filter the draw path and the server's ops use, over the document being edited.
   const scope = useMemo(
@@ -109,17 +116,25 @@ export function PrintMode({
     (op: PaperBlockOp, merge?: string): boolean => {
       if (readOnly) return false;
       try {
-        applyOpWith(doc, op, { baselines: known });
+        applyOpWith(doc, op, { baselines: known, faces, rules });
       } catch (e) {
         if (!(e instanceof BlockOpError)) throw e;
         setError(COPY.blockError[e.code]);
         return false;
       }
       setError(null);
-      dispatch({ type: 'edit', op, at: Date.now(), baselines: known, ...(merge ? { merge } : {}) });
+      dispatch({
+        type: 'edit',
+        op,
+        at: Date.now(),
+        baselines: known,
+        faces,
+        rules,
+        ...(merge ? { merge } : {}),
+      });
       return true;
     },
-    [doc, dispatch, known, readOnly],
+    [doc, dispatch, known, faces, rules, readOnly],
   );
   const remove = (id: string) => {
     if (run({ op: 'paper-block-remove', id }))

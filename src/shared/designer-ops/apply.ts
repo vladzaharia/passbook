@@ -25,7 +25,12 @@ import {
   updateInput,
 } from '@/shared/designer-ops/apply-more.ts';
 import { setPaper } from '@/shared/designer-ops/apply-paper.ts';
-import { applyPaperBlockOp, type Baselines } from '@/shared/designer-ops/apply-paper-blocks.ts';
+import {
+  applyPaperBlockOp,
+  type Baselines,
+  type RegionFaces,
+  type RegionRules,
+} from '@/shared/designer-ops/apply-paper-blocks.ts';
 import { setPaperBack, setPaperSlot } from '@/shared/designer-ops/apply-paper-extras.ts';
 import {
   addGenericLayout,
@@ -71,6 +76,10 @@ function renameReferences(doc: DesignDoc, from: string, to: string): DesignDoc {
 /** What `applyOp` may need beyond the op: the designs' own block lists, by region. */
 export interface OpContext {
   baselines?: Baselines | undefined;
+  /** The face each region is drawn on (the design detail's `regionFaces`): a move needs it. */
+  faces?: RegionFaces | undefined;
+  /** What each region takes (the detail's `regionRules`): its slot's kinds and block cap. */
+  rules?: RegionRules | undefined;
 }
 
 export function applyOp(doc: DesignDoc, o: Op): DesignDoc {
@@ -144,7 +153,10 @@ export function applyOpWith(doc: DesignDoc, o: Op, ctx?: OpContext): DesignDoc {
     case 'paper-block-remove':
     case 'paper-block-nudge':
     case 'paper-block-set':
-      return applyPaperBlockOp(doc, o, ctx?.baselines);
+    case 'paper-block-move':
+    case 'paper-block-duplicate':
+    case 'paper-region-reset':
+      return applyPaperBlockOp(doc, o, ctx?.baselines, ctx?.faces, ctx?.rules);
     case 'image':
       return setSlotImage(doc, o.slot, o.asset);
     case 'brand':
