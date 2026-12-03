@@ -298,32 +298,10 @@
     },
     {
       "to": {
-        "pointer": "/semantics/attendeeName"
-      },
-      "value": "{{name}}"
-    },
-    {
-      "to": {
         "pointer": "/semantics/venueRegionName"
       },
       "value": "{{venueRegion}}",
       "omitIfEmpty": true
-    },
-    {
-      "to": {
-        "pointer": "/semantics/venueRoom"
-      },
-      "value": "{{venueName}}"
-    },
-    {
-      "to": {
-        "pointer": "/semantics/venueRoom"
-      },
-      "value": "Entrance {{entrance}}",
-      "when": {
-        "input": "entrance",
-        "empty": false
-      }
     }
   ],
   "display": {
