@@ -41,11 +41,19 @@ describe('first set: order of checks', () => {
       authTime: h.clock.now() - 700_000,
     });
     const issuedAt = await issue(badgeId);
+    const row = await first<{ e: number }>(
+      h.env.DB,
+      'SELECT setup_expires_at AS e FROM scan_staff_badges WHERE id = ?',
+      [badgeId],
+    );
+    expect(row?.e).toBeGreaterThan(issuedAt);
     await run(h.env.DB, 'INSERT INTO counters (key, window_start, count) VALUES (?, ?, 5)', [
       `scan:bsetup:${org.id}:${badgeId}:${issuedAt}`,
-      issuedAt,
+      row?.e ?? 0,
     ]);
+    // The product reads the row dated by the expiry, so the helper sees the 5.
     expect(await codeCount(h, user.id, org.id, badgeId)).toBe(5);
+    expect((await counts(h, user.id, org.id))[0]?.window_start).toBe(row?.e);
     const res = await put(staff.id, session.headers, firstBody(badgeId));
     expect(res.status).toBe(403);
     expect(await codeOf(res)).toBe('STEP_UP_REQUIRED');
@@ -117,6 +125,17 @@ describe('first set: no oracle before ownership', () => {
         await run(h.env.DB, "UPDATE passes SET status = 'voided' WHERE id = ?", [c.passId]);
         return c.user.id;
       },
+      'an owner whose pass was deleted': async (c) => {
+        await run(h.env.DB, 'UPDATE passes SET deleted_at = ? WHERE id = ?', [
+          h.clock.now(),
+          c.passId,
+        ]);
+        return c.user.id;
+      },
+      'an owner whose pass is quarantined test data': async (c) => {
+        await run(h.env.DB, 'UPDATE passes SET test_data_quarantined = 1 WHERE id = ?', [c.passId]);
+        return c.user.id;
+      },
       'an owner whose pass was removed': async (c) => {
         await run(h.env.DB, 'UPDATE passes SET removed_at = ? WHERE id = ?', [
           h.clock.now(),
@@ -157,6 +176,21 @@ describe('first set: no oracle before ownership', () => {
       expect(await pinAudit(h, c.org.id)).toEqual([]);
     },
   );
+});
+
+describe('first set: a revoked sign-in', () => {
+  it('is refused as signed out and spends nothing', async () => {
+    const c = await setupFirstSet(h);
+    await run(h.env.DB, 'UPDATE sessions SET revoked_at = ? WHERE user_id = ?', [
+      h.clock.now(),
+      c.user.id,
+    ]);
+    const res = await put(c.staff.id, c.session.headers, firstBody(c.badgeId));
+    expect(res.status).toBe(401);
+    expect(await counts(h, c.user.id, c.org.id)).toEqual([]);
+    expect((await staffRow(h, c.staff.id))?.h).toBeNull();
+    expect(await pinAudit(h, c.org.id)).toEqual([]);
+  });
 });
 
 describe('first set: modes do not mix', () => {
@@ -205,7 +239,7 @@ describe('first set: the staff PIN is no proof', () => {
   const arms: [string, unknown][] = [
     ['the change arm with the staff PIN as current', { current: STAFF_PIN, pin: NEW_PIN }],
     ['a first-set arm with the staff PIN as the code', { setupCode: STAFF_PIN, pin: NEW_PIN }],
-    ['a first-set arm with a current PIN and no code', { current: STAFF_PIN, pin: NEW_PIN }],
+    ['a first-set arm with a current PIN and no code', { current: NEW_PIN, pin: NEW_PIN }],
     ['both a code and a current PIN', { setupCode: GOOD, current: STAFF_PIN, pin: NEW_PIN }],
     ['a badge and a PIN only', { pin: NEW_PIN }],
   ];
