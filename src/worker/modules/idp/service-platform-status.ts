@@ -47,7 +47,7 @@ function issueOf(entry: string, blocks: boolean): IdpIssue {
 const issuesOf = (entries: string[], setupBlock: string[]): IdpIssue[] =>
   [...new Set([...setupBlock, ...entries])].map((e) => issueOf(e, setupBlock.includes(e)));
 
-/** No live admin grant and no pin: nobody can sign in as platform admin. */
+/** No live admin grant and no pin: nobody is platform admin until the first admin-group sign-in bootstraps a grant. */
 async function noAdminIssues(ctx: ServiceContext): Promise<string[]> {
   if (configuredNames(ctx.env, 'OIDC_PLATFORM_ADMIN_SUBJECTS').length > 0) return [];
   return (await anyLiveGrant(ctx.env.DB, 'platform_admin')) ? [] : ['no_platform_admin'];

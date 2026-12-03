@@ -74,6 +74,18 @@ export const liveAdminGrantSubjects = (db: D1Database, limit: number) =>
     [limit],
   );
 
+/** The groups the person's Polaris ID accounts carried at their last sign-in. */
+export async function ownGroupsOf(db: D1Database, userId: string): Promise<string[]> {
+  const rows = await all<{ groups: string }>(
+    db,
+    "SELECT groups FROM auth_identities WHERE user_id = ? AND provider = 'pocketid' AND json_valid(groups)",
+    [userId],
+  );
+  return rows.flatMap((r) =>
+    (JSON.parse(r.groups) as unknown[]).filter((g): g is string => typeof g === 'string'),
+  );
+}
+
 /** Every grant of a user, newest first: history for the Access card. */
 export const grantHistory = (db: D1Database, userId: string) =>
   all<PlatformGrantRow>(

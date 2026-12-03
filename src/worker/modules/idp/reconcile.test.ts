@@ -252,7 +252,8 @@ describe('reconcile: platform admins', () => {
     await reconcileIdp(r.ctx);
     expect(await liveGrantOf(env.DB, p.id, 'platform_admin')).not.toBeNull();
     expect(await driftKinds(p.subject)).toContain('admin_changed:console');
-    expect(r.logs.some((l) => l.code === 'IDP_ADMIN_GROUP_MISMATCH')).toBe(true);
+    expect(r.logs.some((l) => l.code === 'IDP_LAST_ADMIN')).toBe(true);
+    expect(r.logs.some((l) => l.code === 'IDP_ADMIN_GROUP_MISMATCH')).toBe(false);
   });
 
   it('counts only active holders: a disabled holder does not make the owner grant spare', async () => {
@@ -264,12 +265,36 @@ describe('reconcile: platform admins', () => {
     r.fake.addAccount(p.subject);
     adminGroup(r);
     r.fake.addAccount(keeper.subject, { roles: ['platform_admin'], isAdmin: true });
+    r.fake.addAccount(off.subject, { roles: ['platform_admin'], isAdmin: true });
     await grantAdmin(p.id);
     await grantAdmin(off.id);
     await run(env.DB, "UPDATE users SET status = 'disabled' WHERE id = ?", [off.id]);
     await clearMarks();
     await reconcileIdp(r.ctx);
+    // Were the disabled holder counted, p would be spare (the disabled one is in the group) and end.
     expect(await liveGrantOf(env.DB, p.id, 'platform_admin')).not.toBeNull();
+    expect(r.logs.some((l) => l.code === 'IDP_LAST_ADMIN')).toBe(true);
+  });
+
+  it('keeps a grant whose holder is only in another configured admin group', async () => {
+    await endAllAdminGrants();
+    configured.OIDC_PLATFORM_ADMIN_GROUP = 'platform_admin,passbook_platform_admins';
+    const r = await rig();
+    const alias = await person(r.f, { lastRoles: ['admin', 'user'] });
+    const gone = await person(r.f, { lastRoles: ['admin', 'user'] });
+    const keeper = await person(r.f);
+    await run(env.DB, 'UPDATE auth_identities SET groups = ? WHERE user_id = ?', [
+      '["passbook_platform_admins"]',
+      alias.id,
+    ]);
+    for (const x of [alias, gone]) r.fake.addAccount(x.subject);
+    adminGroup(r);
+    r.fake.addAccount(keeper.subject, { roles: ['platform_admin'], isAdmin: true });
+    for (const x of [alias, gone, keeper]) await grantAdmin(x.id);
+    await clearMarks();
+    await reconcileIdp(r.ctx);
+    expect(await liveGrantOf(env.DB, alias.id, 'platform_admin')).not.toBeNull();
+    expect(await liveGrantOf(env.DB, gone.id, 'platform_admin')).toBeNull();
   });
 
   it('ends nothing when the snapshot group is not a configured admin group', async () => {

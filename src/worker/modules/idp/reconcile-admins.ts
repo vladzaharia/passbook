@@ -1,7 +1,7 @@
 import { configuredNames } from '../auth/service.ts';
 import { auditEffect, endSessions, noteDrift, type Who } from './effects.ts';
 import { type DriftRow, resolveDrift } from './repo-drift.ts';
-import { liveAdminGrantSubjects, revokeGrant } from './repo-role-grants.ts';
+import { liveAdminGrantSubjects, ownGroupsOf, revokeGrant } from './repo-role-grants.ts';
 import { linkedAdmins } from './repo-sync.ts';
 import type { RunEnv } from './run-env.ts';
 
@@ -69,9 +69,10 @@ async function retireSessions(
 
 /**
  * Ends the `platform_admin` grant of everyone who holds one, none of whose Polaris ID accounts is in the admin
- * group, on a snapshot that positively holds the group (never a dry run, a failed read or an empty group). The last
- * live grant is never ended and more than a handful at once are a feed fault: both are reported as a difference
- * and a stable error code. A person already reported is judged all the same. The person's own id is the revoker
+ * group, on a snapshot that positively holds the group (never a dry run, a failed read or an empty group). A holder
+ * whose own recorded groups still name a configured admin group (an alias the snapshot does not hold) is not gone.
+ * The last live grant is never ended and more than a handful at once are a feed fault: both are reported as a
+ * difference and a stable error code. A person already reported is judged all the same. The person's own id is the revoker
  * (the table has no system actor); nothing here adds a grant back.
  */
 async function retireAdminGrants(
@@ -98,30 +99,42 @@ async function retireAdminGrants(
   }
   const byUser = new Map<string, string[]>();
   for (const h of held) byUser.set(h.user_id, [...(byUser.get(h.user_id) ?? []), h.subject]);
-  const gone = [...byUser].filter(([, subjects]) => !subjects.some((s) => admins.has(s)));
+  const names = configuredNames(ctx.env, 'OIDC_PLATFORM_ADMIN_GROUP');
+  const gone: [string, string[]][] = [];
+  for (const [userId, subjects] of byUser) {
+    if (subjects.some((s) => admins.has(s))) continue;
+    if ((await ownGroupsOf(db, userId)).some((g) => names.includes(g))) continue;
+    gone.push([userId, subjects]);
+  }
   if (gone.length === 0) return;
-  // No holder in the group at all reads as a bad snapshot, not as every holder leaving.
   if (gone.length === byUser.size) {
+    // The only holder is out of the group: keep the grant so someone can still sign in, and report it.
+    const [only] = gone;
+    if (byUser.size === 1 && only) {
+      ctx.log.error('idp.reconcile.last_admin_grant', { code: 'IDP_LAST_ADMIN', userId: only[0] });
+      await noteDrift(
+        ctx,
+        env.runId,
+        { subject: only[1][0] ?? '', userId: only[0] },
+        'console',
+        'admin_changed',
+      );
+      return;
+    }
+    // No holder in the group at all reads as a bad snapshot, not as every holder leaving.
     ctx.log.error('idp.reconcile.admin_group_mismatch', { code: 'IDP_ADMIN_GROUP_MISMATCH' });
     return;
   }
-  let remaining = byUser.size;
   const storm = gone.length > ADMIN_BREAKER;
   if (storm)
     ctx.log.error('idp.reconcile.admin_breaker', { code: 'IDP_BREAKER', count: gone.length });
   for (const [userId, subjects] of gone) {
     const who: Who = { subject: subjects[0] ?? '', userId };
-    if (storm || remaining <= 1) {
-      if (!storm)
-        ctx.log.error('idp.reconcile.last_admin_grant', { code: 'IDP_LAST_ADMIN', userId });
+    if (storm) {
       await noteDrift(ctx, env.runId, who, 'console', 'admin_changed');
       continue;
     }
-    if (
-      await revokeGrant(db, { userId, role: 'platform_admin', by: userId, now: ctx.clock.now() })
-    ) {
-      remaining--;
+    if (await revokeGrant(db, { userId, role: 'platform_admin', by: userId, now: ctx.clock.now() }))
       await auditEffect(ctx, 'idp.platform_admin_ended', who, { reason: 'idp_removed' });
-    }
   }
 }
