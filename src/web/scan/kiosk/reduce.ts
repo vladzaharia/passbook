@@ -49,6 +49,7 @@ export function toHome(state: KioskState, now: number): Step {
       ...state,
       screen: HOME,
       epoch: state.epoch + 1,
+      lastRefusal: null,
       now,
       idle: { lastInputAt: now, warning: false },
     },
