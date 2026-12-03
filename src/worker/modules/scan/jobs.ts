@@ -28,6 +28,7 @@ import {
   parseBackfillState,
   saveBackfillState,
 } from './repo-lookup-backfill.ts';
+import { deleteOverridesBefore } from './repo-override.ts';
 import {
   deleteHelpBefore,
   deleteNotesBefore,
@@ -36,6 +37,8 @@ import {
 } from './repo-scans.ts';
 
 const DAY = 86_400_000;
+/** Spent and lapsed overrides are kept this long for the approver's receipt and "Not me", then deleted. */
+const OVERRIDE_KEEP_DAYS = 30;
 const RECONCILE_AFTER_MS = 60_000;
 const RECONCILE_BATCH = 100;
 const BACKFILL_BATCH = 200;
@@ -251,6 +254,7 @@ export async function dailyScans(ctx: ServiceContext): Promise<void> {
     'test',
     now - settings['sandbox.purgeDays'] * DAY,
   );
+  const overrides = await deleteOverridesBefore(ctx.env.DB, now - OVERRIDE_KEEP_DAYS * DAY);
   ctx.log.info('scan.retention', {
     live,
     test,
@@ -261,6 +265,7 @@ export async function dailyScans(ctx: ServiceContext): Promise<void> {
     testHelp,
     gates,
     presence,
+    overrides,
   });
   await sweepEnrollments(ctx);
   await dailyPinDigest(ctx);

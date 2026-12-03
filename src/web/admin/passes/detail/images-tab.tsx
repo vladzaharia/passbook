@@ -86,7 +86,8 @@ function SlotTile({
     }
   }
   const label = SLOT_LABEL[slot] ?? slot;
-  const url = file ? `${pass.assetBaseUrl.replace(/\/?$/, '/')}${file}` : null;
+  // A linked badge pass has no image base: its images show on the card, not here.
+  const url = file && pass.assetBaseUrl ? `${pass.assetBaseUrl.replace(/\/?$/, '/')}${file}` : null;
   return (
     <ImageSlotRow
       label={label}

@@ -13,7 +13,6 @@ import {
   UploadConnectionFileSchema,
   UploadConnectionRevisionQuerySchema,
 } from '../../../shared/contracts/connection-files.ts';
-import { modeOf } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { actorOf } from '../../platform/context.ts';
 import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
@@ -21,7 +20,7 @@ import { idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf } from '../passes/http.ts';
-import { authorizeConnection, authorizeStoredConnection } from './access.ts';
+import { assertLive, authorizeConnection, authorizeStoredConnection } from './access.ts';
 import { FileNotFoundError } from './files-errors.ts';
 import * as revisions from './files-revisions.ts';
 import * as files from './files-service.ts';
@@ -34,11 +33,6 @@ type Router = OpenAPIHono<AppBindings>;
 const TAG = 'connections';
 const FileParamSchema = z.object({ fileId: IdSchema });
 const RevisionParamSchema = z.object({ id: IdSchema, fileId: IdSchema });
-
-/** Stored files have no Test environment. */
-function assertLive(c: C): void {
-  if (modeOf(c.var.auth) !== 'live') throw new FileNotFoundError();
-}
 
 /** A draft by id: a caller with no access to its org learns nothing about it, so it reads as missing. */
 async function draftAuthority(
@@ -83,7 +77,7 @@ export function registerConnectionFileRoutes(router: Router): void {
       response: ConnectionFileSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth, () => new FileNotFoundError());
       const ctx = serviceContext(c);
       const body = c.req.valid('json');
       const authority = await authorizeConnection(
@@ -112,7 +106,7 @@ export function registerConnectionFileRoutes(router: Router): void {
       response: ConnectionFileSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth, () => new FileNotFoundError());
       const id = c.req.valid('param').fileId;
       const authority = await draftAuthority(c, id, 'integrations:read');
       return c.json(await files.readDraft(serviceContext(c), authority.orgId, id));
@@ -130,7 +124,7 @@ export function registerConnectionFileRoutes(router: Router): void {
       response: ConnectionFileSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth, () => new FileNotFoundError());
       const id = c.req.valid('param').fileId;
       const authority = await draftAuthority(c, id, 'integrations:manage');
       return c.json(
@@ -149,7 +143,7 @@ export function registerConnectionFileRoutes(router: Router): void {
       response: OkSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth, () => new FileNotFoundError());
       const id = c.req.valid('param').fileId;
       const authority = await draftAuthority(c, id, 'integrations:manage');
       await files.discardDraft(serviceContext(c), actorOf(c.var.auth), authority, id);
@@ -169,7 +163,7 @@ export function registerConnectionFileRoutes(router: Router): void {
       response: ConnectionFileUploadResultSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth, () => new FileNotFoundError());
       const ctx = serviceContext(c);
       const id = c.req.valid('param').id;
       const body = c.req.valid('json');
@@ -201,7 +195,7 @@ export function registerConnectionFileRoutes(router: Router): void {
       response: ConnectionFileRevisionListSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth, () => new FileNotFoundError());
       const id = c.req.valid('param').id;
       const authority = await connectionAuthority(c, id, 'integrations:read');
       return c.json(
@@ -220,7 +214,7 @@ export function registerConnectionFileRoutes(router: Router): void {
       response: ApplyConnectionFileResponseSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth, () => new FileNotFoundError());
       const { id, fileId } = c.req.valid('param');
       const authority = await connectionAuthority(c, id, 'integrations:manage');
       return c.json(
@@ -245,7 +239,7 @@ export function registerConnectionFileRoutes(router: Router): void {
       response: OkSchema,
     },
     async (c) => {
-      assertLive(c);
+      assertLive(c.var.auth, () => new FileNotFoundError());
       const { id, fileId } = c.req.valid('param');
       const authority = await connectionAuthority(c, id, 'integrations:manage');
       await revisions.discardRevision(

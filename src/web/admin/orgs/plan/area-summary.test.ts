@@ -15,7 +15,7 @@ describe('areaSummary', () => {
     string,
     string,
     InclusionItem[],
-    { changed: number; headline: string; on: number },
+    { changed: number; headline: string; on: number; total?: number },
   ][] = [
     [
       'limits read value and noun, lead keys in order',
@@ -45,7 +45,7 @@ describe('areaSummary', () => {
       'wallets lead with the channels',
       'Wallets and delivery',
       [item('wallet.google', 1), item('wallet.samsung', 1), item('print', 1), item('nfc', 'basic')],
-      { changed: 0, headline: 'Google, Samsung, paper · Basic tags', on: 4 },
+      { changed: 0, headline: 'Google, Samsung, paper · Basic NFC tags', on: 4, total: 5 },
     ],
     [
       'days read as years or months',
@@ -75,9 +75,9 @@ describe('areaSummary', () => {
       const got = areaSummary(title, items);
       expect(got.changed).toBe(want.changed);
       expect(got.on).toBe(want.on);
-      expect(got.total).toBe(items.length);
+      expect(got.total).toBe(want.total ?? items.length);
       expect(got.headline).toBe(want.headline);
-      expect(got.dots).toHaveLength(items.length);
+      expect(got.dots).toHaveLength(want.total ?? items.length);
     });
   }
 
@@ -86,5 +86,18 @@ describe('areaSummary', () => {
     expect(areaSummary('Data', [item('audit.export', 1, 'override')]).text).toMatch(
       /^1 changed · /,
     );
+  });
+
+  it('counts option lines, and never says Off while a line is on', () => {
+    const s = areaSummary('API', [item('api', 'read'), item('api.keys', 0)]);
+    expect(s.total).toBe(3);
+    expect(s.on).toBe(1);
+    expect(s.dots).toEqual([true, false, false]);
+    expect(s.headline).toBe('API read');
+  });
+
+  it('counts changed lines, not features', () => {
+    const planned = { ...item('api', 'full', 'override'), planValue: 'read' as EntitlementValue };
+    expect(areaSummary('API', [planned]).changed).toBe(1);
   });
 });

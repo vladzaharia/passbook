@@ -11,6 +11,8 @@ export type EventName =
   | 'pass.unregistered'
   | 'push.result'
   | 'email.result'
+  // A pass or bundle mail skipped for a suppressed recipient; outcome is the scope (org or platform).
+  | 'email.suppressed'
   | 'sync.run'
   | 'refresh.requested'
   | 'auth.sign_in'

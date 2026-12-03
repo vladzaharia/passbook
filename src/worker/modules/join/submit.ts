@@ -3,10 +3,10 @@ import { JOIN_NAME_MESSAGE, JoinSubmitSchema } from '../../../shared/contracts/j
 import { JOIN_COPY } from '../../../shared/copy/join.ts';
 import { EMAIL_INVALID_MESSAGE } from '../../../shared/email.ts';
 import { TURNSTILE_JOIN_ACTION } from '../../../shared/turnstile.ts';
-import { revealToken } from '../../platform/capability-token.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { verifyTurnstile } from '../auth/turnstile.ts';
+import { passLinkToken } from '../passes/pass-links.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import {
   countPlatformCard,
@@ -93,7 +93,7 @@ async function cardOf(ctx: ServiceContext, passId: string): Promise<string | nul
   // A card staff voided or removed since it was made is not handed back.
   if (pass?.status !== 'active' || pass.removedAt !== null) return null;
   try {
-    return await revealToken(ctx.env, 'pass', pass.id, pass.orgId, pass.downloadToken);
+    return await passLinkToken(ctx, pass, 'view');
   } catch (error) {
     if (error instanceof AppError && error.code.startsWith('TOKEN_SEAL_')) return null;
     throw error;

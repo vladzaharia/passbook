@@ -64,7 +64,8 @@ describe('pass email buddy (email.buddy)', () => {
     expect(on.html).toContain(`src="${top}"`);
     expect(on.html).toContain('-legs-2x.png');
     // The words stay the org's: the plain-text part is the same with or without the buddy.
-    expect(on.text.replace(/\/p\/[\w-]+/g, '/p/T')).toBe(off.text.replace(/\/p\/[\w-]+/g, '/p/T'));
+    const words = (text: string) => text.replace(/\/[pu]\/[\w.-]+/g, '/p/T');
+    expect(words(on.text)).toBe(words(off.text));
 
     await saveOrgSettings(kit.ctx.env.DB, kit.org.id, { 'email.buddy': null }, kit.ctx.clock.now());
     expect((await sendOne()).html).not.toContain('/email/buddy-');

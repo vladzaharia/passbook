@@ -9,6 +9,7 @@ import {
   makeUser,
   withoutTrigger,
 } from '../../../../test/helpers/index.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import { ApiKeyListSchema, CreatedApiKeySchema } from '../../../shared/contracts/api-keys.ts';
 import type { OrgRole } from '../../../shared/contracts/org-membership.ts';
 import { all, first, run } from '../../platform/db.ts';
@@ -23,7 +24,7 @@ beforeEach(async () => {
   h = await harness();
   // Storage lasts for the whole file; these tests assert on platform-wide key lists and audit rows.
   await run(h.env.DB, 'DELETE FROM api_keys');
-  await run(h.env.DB, 'DELETE FROM audit_log');
+  await editAuditLog(h.env.DB, 'DELETE FROM audit_log');
 });
 afterEach(() => h.restore());
 

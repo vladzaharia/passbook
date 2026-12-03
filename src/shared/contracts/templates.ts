@@ -58,6 +58,10 @@ export const TemplateSummarySchema = z.object({
   icon: z.string().nullable().default(null),
   /** `display.group` of the shown version: a blueprint's gallery group. */
   group: z.string().nullable().default(null),
+  /** `display.family` of the shown version: blueprints of one family share a gallery tile. */
+  family: z.object({ id: z.string(), label: z.string() }).optional(),
+  /** `display.variant` of the shown version: this blueprint's label inside its family. */
+  variant: z.string().optional(),
   /** `display.aliases` of the shown version: extra words the gallery search matches. */
   aliases: z.array(z.string()).default([]),
   /** The draft's brand; null is the organization itself. Live passes follow their release's brand. */

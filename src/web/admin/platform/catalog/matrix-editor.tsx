@@ -1,5 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { optionLines } from '@/shared/entitlement-options.ts';
 import { UnsavedChangesDialog, useUnsavedChangesGuard } from '@/web/ui/index.ts';
 import { changedMessage, withChanged } from './draft-conflicts.ts';
 import {
@@ -9,6 +10,7 @@ import {
   NO_EDITS,
   placeViolations,
   revertEdit,
+  revertOption,
   reviewItems,
   setEdit,
 } from './draft-edits.ts';
@@ -178,7 +180,13 @@ export function MatrixEditor({
           onDirty={setTyping}
           onCommit={commit}
           onRevert={(ref) => {
-            setEdits((e) => revertEdit(e, ref.plan, ref.key));
+            const line = optionLines(ref.key)?.find((l) => l.id === ref.line);
+            const cell = find(ref);
+            setEdits((e) =>
+              line && cell
+                ? revertOption(e, ref.plan, line, cell)
+                : revertEdit(e, ref.plan, ref.key),
+            );
             setEditing(null);
           }}
         />

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeAuth } from '../../../../test/helpers/index.ts';
+import { fakeAuth, makeScanStaff } from '../../../../test/helpers/index.ts';
 import type { createApp as CreateApp } from '../../app.ts';
+import { run } from '../../platform/db.ts';
 import type {
   NotFoundError as NotFound,
   UnavailableError as Unavailable,
@@ -204,6 +205,25 @@ describe('bundle save links for native wallets', () => {
       );
       expect(await (await get(`/b/${token}`)).text()).not.toContain('/wallet/google?part');
       expect((await hit(token)).status).toBe(404);
+    });
+
+    it('leaves a linked badge pass out of the offered list and never issues its offer', async () => {
+      const { passes, token } = await bundleOfTwo();
+      list.mockImplementation(async (_ctx, passId) => offered(passId));
+      scoped.mockImplementation(async (_ctx, tokenOf) => ok(String(tokenOf)));
+      expect((await hit(token)).status).toBe(302);
+      scoped.mockClear();
+      const staff = await makeScanStaff(kit.fx, { orgId: kit.org.id, role: 'desk' });
+      await run(
+        kit.env.DB,
+        `INSERT INTO scan_staff_badges (id, org_id, staff_id, pass_id, mode, created_by_user_id, created_at)
+         VALUES (?, ?, ?, ?, 'live', NULL, ?)`,
+        [kit.fx.ids.id(), kit.org.id, staff.id, passes[0]?.id, kit.clock.now()],
+      );
+      // One member is left: no combined link on the page, none from the route, no offer issued.
+      expect(await (await get(`/b/${token}`)).text()).not.toContain('/wallet/google?part');
+      expect((await hit(token)).status).toBe(404);
+      expect(scoped).not.toHaveBeenCalled();
     });
 
     it('answers 503 while a member is preparing, and leaves out one that failed for good', async () => {

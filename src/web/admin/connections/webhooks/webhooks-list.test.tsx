@@ -119,3 +119,20 @@ describe('endpoint detail for a reader', () => {
     expect(await screen.findByText(/not found/i)).toBeVisible();
   });
 });
+
+describe('webhooks tab owned endpoints', () => {
+  it('lists only endpoints no connection owns', async () => {
+    const calls: Calls[] = [];
+    const state = {
+      endpoints: [
+        endpoint({ id: 'a', urlMasked: 'a.example.com/…aaaa' }),
+        endpoint({ id: 'z', urlMasked: 'zapier.example.com/…zzzz', ownerConnectionId: 'c1' }),
+      ],
+    };
+    await open('/admin/connections?tab=webhooks', calls, hooks(calls, state));
+    const table = await screen.findByRole('table', { name: 'Webhook endpoints' });
+    expect(within(table).getByText('a.example.com/…aaaa')).toBeVisible();
+    expect(within(table).queryByText('zapier.example.com/…zzzz')).toBeNull();
+    expect(calls[0]?.search).toContain('owner=none');
+  });
+});

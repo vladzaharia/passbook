@@ -14,6 +14,7 @@ import { imagesFromBinding } from './images-binding.ts';
 import { audit, resolveCurrentTemplate } from './mutations.ts';
 import { cloneSourceOptions, commitClonedVersion, prepareClone } from './mutations-clone.ts';
 import type { ImageTools } from './package/images.ts';
+import { withoutFamily } from './package/manifest-identity.ts';
 import { commitVersion } from './persist.ts';
 import { createTemplateRegistry, r2Key } from './registry.ts';
 import { getVersion, latestVersionName } from './repo.ts';
@@ -34,10 +35,10 @@ export function notBlueprint(): ValidationError {
   );
 }
 
-/** The draft as a template's: the name it gets, and never a blueprint flag or an org key. */
+/** The draft as a template's: the name it gets, and never a blueprint flag, an org key or a blueprint family. */
 export function asTemplate(draft: Draft, name: string): Draft {
   const { blueprint: _flag, org: _org, ...manifest } = draft.manifest;
-  return { ...draft, manifest: { ...manifest, name } };
+  return { ...draft, manifest: withoutFamily({ ...manifest, name }) };
 }
 
 /** The target of a fork: a copy needs an author in the org; "Use blueprint" also needs an offered blueprint. */

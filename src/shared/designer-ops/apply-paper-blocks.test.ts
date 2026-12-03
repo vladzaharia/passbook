@@ -4,6 +4,7 @@ import { applyOp, applyOpWith } from '@/shared/designer-ops/apply.ts';
 import { BlockOpError } from '@/shared/designer-ops/apply-paper-blocks.ts';
 import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { OpSchema } from '@/shared/designer-ops/index.ts';
+import { expectSound } from '@/shared/designer-ops/paper-ops-fixtures.ts';
 import type { Op } from '@/shared/designer-ops/types.ts';
 
 const doc = (): DesignDoc => ({
@@ -25,7 +26,12 @@ const note = (text = 'Doors at 7.'): Op => ({
   region: 'info',
   block: { kind: 'note', text },
 });
-const run = (d: DesignDoc, ...ops: Op[]) => ops.reduce((acc, o) => applyOp(acc, o), d);
+const run = (d: DesignDoc, ...ops: Op[]) =>
+  ops.reduce((acc, o) => {
+    const next = applyOp(acc, o);
+    expectSound(next, {});
+    return next;
+  }, d);
 const code = (fn: () => unknown) => {
   try {
     fn();
@@ -92,7 +98,7 @@ describe('paper-block-add', () => {
   it('rejects an unknown region or kind in the schema', () => {
     const bad = (o: unknown) => OpSchema.safeParse(o).success;
     expect(bad({ op: 'paper-block-add', region: 'lead', block: { kind: 'note', text: 'x' } })).toBe(
-      false,
+      true,
     );
     expect(bad({ op: 'paper-block-add', region: 'nope', block: { kind: 'note', text: 'x' } })).toBe(
       false,

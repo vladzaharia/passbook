@@ -12,8 +12,10 @@ import { staticStore } from './machine/static-store.ts';
 import type { Recent, ScanOutcome } from './machine/types.ts';
 import { ScanStoreContext } from './machine/use-scan-machine.ts';
 import { OperatorPanel } from './operator/operator-panel.tsx';
+import { duoPosture } from './platform/duo-division.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
+import { useNativeCapabilities } from './platform/use-native-capabilities.ts';
 import { CheckingCard } from './result/checking-card.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
 import type { Tint } from './result/verdict-ring.tsx';
@@ -175,12 +177,15 @@ export function ScanPreviewScreen({
         camera: { hasTorch: () => false, toggleTorch: async () => false },
       }) as unknown as ScanRuntime,
   );
+  const layout = useNativeCapabilities()?.layout;
+  const shown = duoPosture(layout) ? 'duo' : surface;
   const mood = moodOf(outcome?.kind ?? 'ready');
   return (
     <ScanStoreContext.Provider value={store}>
       <ScanAppView
         screen={{ s: 'loop' }}
-        surface={surface}
+        surface={shown}
+        layout={layout}
         branding={branding}
         tint={tint}
         look={look}
@@ -198,7 +203,7 @@ export function ScanPreviewScreen({
         }}
         camera={camera ?? <div className="scan-visual-camera" />}
         sidebar={
-          surface === 'operator' ? (
+          shown !== 'phone' ? (
             <OperatorSidebar outcome={outcome} orgName={orgName} runtime={runtime} />
           ) : null
         }

@@ -242,6 +242,8 @@ export async function enqueuePassEmail(
     /** Reserved for the durable issuance scheduler. */
     issuanceIntentId?: string;
     schedule?: boolean;
+    /** The stepped-up admin resend of a linked badge pass. */
+    linkedResend?: boolean;
     /** The mail answers a join link: it carries the "You asked for this card" line. */
     joined?: boolean;
     /** A channel went off or codes were replaced: the mail says so. */
@@ -288,6 +290,7 @@ export async function enqueuePassEmail(
     ...(also ? { also } : {}),
     ...(input.issuanceIntentId ? { issuanceId: input.issuanceIntentId } : {}),
     ...(input.joined ? { joined: true } : {}),
+    ...(input.linkedResend ? { linkedResend: true } : {}),
     ...(input.notice ? { notice: input.notice } : {}),
   };
   const _recipient = await recipientKey(ctx.env, to);

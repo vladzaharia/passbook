@@ -1,7 +1,6 @@
 import { connectors } from '../../connectors/registry.ts';
-import { envString } from '../../platform/env.ts';
+import type { ListWindow } from '../../connectors/types.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
-import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { activeByInstance } from '../operations/repo.ts';
 import { failStarted } from '../operations/start-org.ts';
@@ -23,34 +22,13 @@ import {
 import { SyncRunOpenError } from './repo-sync-enqueue.ts';
 import { openRunOf } from './repo-sync-open.ts';
 import { closeLostRun, instanceLost, STUCK_MS } from './run-lost.ts';
+import { runningError, windowOf } from './schedule-ids.ts';
 import { alreadyExists, continuationId } from './sync-chain.ts';
 import { type SyncOperation, syncOperation } from './sync-operation.ts';
 
 const DUE_BATCH = 100;
-const ADMIN_BUCKET_MS = 30_000;
-
-/** `ADMIN_SYNC_BUCKET_MS` shortens the window for e2e runs; unset or invalid keeps 30 s. */
-export function adminBucketMs(env: object): number {
-  const n = Number(envString(env, 'ADMIN_SYNC_BUCKET_MS'));
-  return Number.isInteger(n) && n >= 100 ? n : ADMIN_BUCKET_MS;
-}
-
 export function scheduledInstanceId(conn: Pick<ConnectionRow, 'id' | 'nextRunAt'>): string {
   return `sync-${conn.id}-${conn.nextRunAt}`;
-}
-
-/** Same-bucket requests for the same org and generation share an instance. */
-export async function adminInstanceId(
-  conn: Pick<ConnectionRow, 'id' | 'orgId' | 'generation'>,
-  now: number,
-  bucketMs: number,
-  /** Names what the run is for (an applied file): its own requests never share an instance with others. */
-  purpose?: string,
-): Promise<string> {
-  const scope = await sha256Hex(
-    JSON.stringify([conn.orgId, conn.id, conn.generation, ...(purpose ? [purpose] : [])]),
-  );
-  return `sync-${scope.slice(0, 32)}-admin-${Math.floor(now / bucketMs)}`;
 }
 
 /**
@@ -86,7 +64,8 @@ async function ensureInstance(
   conn: ConnectionRow,
   open: NonNullable<Awaited<ReturnType<typeof openRunOf>>>,
 ): Promise<void> {
-  if (open.status !== 'queued' || !open.keyset) return;
+  // A backfill without its window would be a plain sync: it is never recreated.
+  if (open.trigger === 'backfill' || open.status !== 'queued' || !open.keyset) return;
   try {
     await sctx.env.CONNECTION_SYNC.get(open.id);
     return;
@@ -115,12 +94,14 @@ async function ensureInstance(
 export async function startSync(
   sctx: ServiceContext,
   conn: ConnectionRow,
-  trigger: 'schedule' | 'webhook' | 'admin',
+  trigger: 'schedule' | 'webhook' | 'admin' | 'backfill',
   instanceId: string,
   actorId: string | null = null,
   authority?: ConnectionAuthority,
   /** A user's Sync now reports as an operation: a new one for `actor`, or the one a retry restarts. */
   operation?: SyncOperation,
+  /** A backfill's range: the run lists only it and leaves the connection's cursor alone. */
+  window?: ListWindow,
 ): Promise<{ runId: string; workflowInstanceId: string }> {
   if (authority && authority.orgId !== conn.orgId) throw new ForbiddenError();
   await assertConnectionAuthority(sctx, authority);
@@ -137,6 +118,11 @@ export async function startSync(
         (sctx.clock.now() - open.startedAt < STUCK_MS ||
           !(await instanceLost(sctx, open.id, open.tipSeq)));
       if (alive) {
+        if (window || open.trigger === 'backfill') {
+          if (window && open.trigger === 'backfill' && windowOf(open.id) === windowOf(instanceId))
+            return { runId: open.id, workflowInstanceId: open.id };
+          throw runningError();
+        }
         await ensureInstance(sctx, conn, open);
         return { runId: open.id, workflowInstanceId: open.id };
       }
@@ -170,8 +156,12 @@ export async function startSync(
     );
   } catch (error) {
     // A racing request opened the connection's run first.
-    if (error instanceof SyncRunOpenError)
+    if (error instanceof SyncRunOpenError) {
+      if (window && windowOf(error.runId) === windowOf(instanceId))
+        return { runId: error.runId, workflowInstanceId: error.runId };
+      if (window || error.trigger === 'backfill') throw runningError();
       return { runId: error.runId, workflowInstanceId: error.runId };
+    }
     throw error;
   }
   if (!committed) {
@@ -199,12 +189,16 @@ export async function startSync(
         credentialKeysetCommitment,
         trigger,
         runId: instanceId,
+        ...(window ? { window } : {}),
         ...(op ? { operationId: op.id, operationAttempt: op.attempt } : {}),
       },
     });
   } catch (error) {
     if (!alreadyExists(error)) {
       if (op && !operation?.existing) await failStarted(sctx, op, error);
+      // Never left queued: nothing may recreate it without its window.
+      if (window)
+        await closeLostRun(sctx, { orgId: conn.orgId, connectionId: conn.id, runId: instanceId });
       throw error;
     }
   }
@@ -312,6 +306,11 @@ export async function reconcileConnections(sctx: ServiceContext): Promise<void> 
       }
       await startSync(sctx, conn, 'schedule', instanceId);
     } catch (error) {
+      // A backfill holds the connection's one run: the next tick tries again.
+      if (error instanceof ConflictError && error.code === 'CONNECTION_SYNC_RUNNING') {
+        sctx.log.info('connection.schedule_skipped', { connectionId: conn.id, code: error.code });
+        continue;
+      }
       sctx.log.error('connection.schedule_failed', { connectionId: conn.id, error });
     }
   }

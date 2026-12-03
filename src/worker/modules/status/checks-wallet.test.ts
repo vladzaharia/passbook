@@ -15,6 +15,10 @@ import {
 import { type Kit, kit } from '../wallet-providers/wallet-wa1b-test-fixtures.ts';
 import { checkWalletCredentials } from './checks-wallet.ts';
 
+const ROTATOR = JSON.stringify({
+  serviceAccountEmail: 'rotator@example-project.iam.gserviceaccount.com',
+  privateKeyPem: 'pem',
+});
 let k: Kit;
 beforeAll(async () => {
   k = await kit();
@@ -67,7 +71,28 @@ describe('wallet credential status', () => {
 
     await record(platform.id, 1, null);
     expect((await statusOf())[0]).toMatchObject({ state: 'verified', detail: null });
-    expect(await statusOf()).toHaveLength(1);
+    expect((await statusOf()).map((r) => r.id)).toEqual([
+      'wallet-credentials',
+      'wallet-key-rotation',
+    ]);
+    expect((await statusOf())[1]).toMatchObject({
+      state: 'degraded',
+      detail: "Rotation uses the Wallet service account's own key.",
+    });
+    const withRotator = await checkWalletCredentials(
+      createServiceContext(
+        { ...k.env, GOOGLE_KEY_ROTATOR_CREDENTIALS: ROTATOR },
+        { clock: new ManualClock(now()) },
+      ),
+    );
+    expect(withRotator).toHaveLength(1);
+    const malformed = await checkWalletCredentials(
+      createServiceContext(
+        { ...k.env, GOOGLE_KEY_ROTATOR_CREDENTIALS: '{}' },
+        { clock: new ManualClock(now()) },
+      ),
+    );
+    expect(malformed.map((r) => r.id)).toContain('wallet-key-rotation');
     expect((await statusOf(now() + 3 * 86_400_000))[0]).toMatchObject({ state: 'degraded' });
   });
 

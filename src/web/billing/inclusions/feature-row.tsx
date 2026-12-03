@@ -4,11 +4,12 @@ import { Badge, ListRow } from '@/web/ui/index.ts';
 import { RowIcon } from '@/web/ui/row-icon.tsx';
 import {
   type InclusionItem,
-  isChanged,
-  isOffValue,
-  labelOf,
+  isLineChanged,
+  itemId,
+  itemIsOff,
+  itemLabel,
+  itemValueText,
   sourceLabel,
-  valueText,
 } from './item.ts';
 import { includedText } from './meter-included.ts';
 import { rowIconFor } from './row-icons.ts';
@@ -30,15 +31,15 @@ export function FeatureRow({
   included?: number;
 }) {
   const icon = rowIconFor(item.key, group);
-  const off = isOffValue(item.key, item.value);
+  const off = itemIsOff(item);
   return (
     <ListRow
-      rowId={item.key}
+      rowId={itemId(item)}
       className="first:pt-3 last:pb-3"
       leading={icon ? <RowIcon icon={icon} /> : undefined}
-      title={<span className={cn(off && 'text-fg-muted')}>{labelOf(item.key)}</span>}
+      title={<span className={cn(off && 'text-fg-muted')}>{itemLabel(item)}</span>}
       pills={
-        pills && isChanged(item) ? (
+        pills && isLineChanged(item) ? (
           <Badge tone={item.source === 'override' ? 'info' : 'neutral'}>
             {sourceLabel(item.source)}
           </Badge>
@@ -54,7 +55,7 @@ export function FeatureRow({
           >
             {included !== undefined && item.value === null
               ? includedText(included)
-              : valueText(item.key, item.value)}
+              : itemValueText(item)}
           </span>
           {action}
         </>

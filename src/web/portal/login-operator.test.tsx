@@ -14,22 +14,24 @@ afterEach(() => {
 });
 
 describe('login for Developers and Admin', () => {
-  it('leads with Polaris ID and says email links are for pass holders', async () => {
+  it('is the same card: email, Continue, no Polaris ID button, no holder line', async () => {
     await renderApp('/login?next=%2Fdevelopers', { session: 'anon' });
-    const polaris = await screen.findByRole('link', { name: 'Sign in with Polaris ID' });
-    expect(polaris).toHaveAttribute('href', '/auth/oidc/start?next=%2Fdevelopers');
-    const email = screen.getByLabelText('Email');
-    expect(polaris.compareDocumentPosition(email) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByText('Pass holder? Email links open My passes only.')).toBeVisible();
-    expect(document.activeElement).not.toBe(email);
+    const email = await screen.findByLabelText('Email');
+    expect(screen.getByRole('button', { name: 'Continue' })).toBeVisible();
+    expect(screen.queryByRole('link', { name: /Polaris ID/ })).toBeNull();
+    expect(screen.queryByText(/Pass holder\?/)).toBeNull();
+    expect(document.activeElement).toBe(email);
   });
 
-  it('keeps an email session here with the reason, Polaris ID only', async () => {
+  it('keeps an email session here with the reason and one Continue button', async () => {
     await renderApp('/login?next=%2Fdevelopers', { session: 'user', amr: 'magic_link' });
     expect(
       await screen.findByText('Email links open My passes only. Use Polaris ID.'),
     ).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Sign in with Polaris ID' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Continue with Polaris ID' })).toHaveAttribute(
+      'href',
+      '/auth/sign-in/continue?next=%2Fdevelopers',
+    );
     expect(screen.queryByLabelText('Email')).toBeNull();
     expect(goTo).not.toHaveBeenCalled();
   });
@@ -42,8 +44,10 @@ describe('login for Developers and Admin', () => {
   it.each([
     ['link', 'That pass link does not work. Sign in to see your current passes.'],
     ['pass', 'Use the email this pass was sent to.'],
+    ['polaris', 'Email links open My passes only. Use Polaris ID.'],
   ])('says why for ?reason=%s', async (reason, line) => {
     await renderApp(`/login?reason=${reason}`, { session: 'anon' });
     expect(await screen.findByText(line)).toBeVisible();
+    expect(await screen.findByLabelText('Email')).toBeVisible();
   });
 });

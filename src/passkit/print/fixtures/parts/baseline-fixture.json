@@ -1,0 +1,9 @@
+{
+  "id": "baseline-fixture",
+  "regions": {
+    "lead": [
+      { "id": "leh", "kind": "heading", "text": "Lead" },
+      { "id": "len", "kind": "note", "text": "Kept as the design left it." }
+    ]
+  }
+}

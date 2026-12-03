@@ -1,4 +1,5 @@
 import { beforeEach } from 'vitest';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import { first, run } from '../../platform/db.ts';
 import { admin, installOpsRig, opOf, read, rig, runNext, start } from './ops-test-fixtures.ts';
 import { resetScimTokenCache } from './scim-auth.ts';
@@ -20,9 +21,12 @@ export function installSetupRig(): void {
       'DELETE FROM idp_scim_tokens',
       'DELETE FROM idp_directory_users',
       'DELETE FROM idp_directory_groups',
-      "DELETE FROM audit_log WHERE action LIKE 'idp.setup%' OR action = 'idp.scim_rotate'",
     ])
       await run(db, sql);
+    await editAuditLog(
+      db,
+      "DELETE FROM audit_log WHERE action LIKE 'idp.setup%' OR action = 'idp.scim_rotate'",
+    );
     resetScimTokenCache();
   });
 }
