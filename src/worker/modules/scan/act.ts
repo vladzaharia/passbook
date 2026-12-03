@@ -25,8 +25,10 @@ import {
 import {
   executeClaimedAction,
   replayOrReopenClaim,
+  settingsMissing,
   staleScanAuthority,
 } from './act-claim-lifecycle.ts';
+import { FastClaimDenied, finalRefusal, GRANT_DENIED } from './act-fast-denial.ts';
 import { overrideEvidenceStmt, StaleScanAuthority } from './act-override.ts';
 import { passRaced, ScanAttemptRaced, staleActorRefusal } from './act-stale-refusal.ts';
 import { recordTagStop } from './act-tag-stop.ts';
@@ -61,6 +63,22 @@ export async function act(
   request: ActRequestInput,
   tag?: TagAct,
 ): Promise<ScanEvaluation> {
+  try {
+    return await actOnce(ctx, actor, request, tag, null);
+  } catch (error) {
+    if (!(error instanceof FastClaimDenied)) throw error;
+    return await actOnce(ctx, actor, request, tag, error.refusal);
+  }
+}
+
+async function actOnce(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  request: ActRequestInput,
+  tag: TagAct | undefined,
+  /** Null: try the fast path. A refusal: the fast path's grant raised it, so read first. */
+  denied: AppError | null,
+): Promise<ScanEvaluation> {
   ctx = capturingContext(ctx);
   refuseKeyApproval(actor, request);
   if (request.approval && !request.approval.staffId && actor.settings.staffSignIn)
@@ -77,6 +95,8 @@ export async function act(
       'PIN_ALONE_NOT_SELF',
     );
   let credentials: CredentialTombstoneSnapshot | null = null;
+  // Once the read or the claim grant held, a later refusal is a real race, not a stale guard cache.
+  let held = false;
   try {
     const [hash, derived] = await Promise.all([
       requestHashOf(request, tag?.ref),
@@ -86,47 +106,65 @@ export async function act(
     credentials = captured;
     // A device with no role or an invalid scope accepts nothing; the rest of the actor is read now.
     if (actor.role === null || actor.invalidScannerScope) throw staleScanAuthority();
-    const authority = scanReadAuthority(actor, { now: ctx.clock.now() });
-    const initial = await ctx.env.DB.batch<{ authorized?: unknown }>([
-      replayScanByKeyStmt(ctx.env.DB, actor.actorKey, request.idempotencyKey),
-      platformSettingsStmt(ctx.env.DB),
-      scanAuthorizedStmt(ctx.env.DB, authority),
-      credentialTombstonesClearStmt(
-        ctx.env.DB,
-        actor.orgId,
-        actor.mode,
-        captured.credentialTombstoneRefs,
-        captured.credentialKeysetCommitment,
-      ),
-      entitlementRowsStmt(ctx.env.DB, actor.orgId),
-      ...(tag?.stmts ?? []),
-    ]);
-    if (!initial[1] || initial[2]?.results?.[0]?.authorized !== 1) throw staleScanAuthority();
-    seedEntitlements(
-      ctx,
-      actor.orgId,
-      (initial[4]?.results ?? []) as { key: string; value: string }[],
-    );
+    // The door fast path (no tag, one event) skips the first batch: the claim's grant is the same
+    // authority check, and settings, entitlements, the replay and the tombstone clear ride its reads.
+    const direct = 'tag' in request.input ? null : request.input;
+    const fast = denied === null && direct !== null && !actor.events;
+    let initial: D1Result[] = [];
     let req: ActRequest;
     // The actor as the guard saw it: a tag refusal is recorded without the tag the read chose.
     const unchosen = actor;
-    if ('tag' in request.input) {
-      if (!tag) throw staleScanAuthority();
-      // A finished scan replays with its stored pass (none for a refused tag), whatever the tag reads
-      // now. A claim that did not finish is retried on the pass the tag chooses now.
-      const replayed = replayScanFromResult(initial[0]);
-      const chosen =
-        replayed?.state === 'done'
-          ? { actor, input: { passId: replayed.passId ?? '', method: 'nfc' as const } }
-          : await tag.choose(initial.slice(5));
-      if (!('input' in chosen))
-        return replayed
-          ? unknownOutcome(captured)
-          : await recordTagStop(ctx, actor, request, hash, captured, chosen);
-      actor = chosen.actor;
-      req = { ...request, input: chosen.input };
-    } else req = { ...request, input: request.input };
-    const undoWindow = decodePlatformSettings(initial[1])['scan.undoWindowMinutes'];
+    let undoWindow = 0;
+    if (fast) req = { ...request, input: direct };
+    else {
+      const authority = scanReadAuthority(actor, { now: ctx.clock.now() });
+      initial = await ctx.env.DB.batch<{ authorized?: unknown }>([
+        replayScanByKeyStmt(ctx.env.DB, actor.actorKey, request.idempotencyKey),
+        platformSettingsStmt(ctx.env.DB),
+        scanAuthorizedStmt(ctx.env.DB, authority),
+        credentialTombstonesClearStmt(
+          ctx.env.DB,
+          actor.orgId,
+          actor.mode,
+          captured.credentialTombstoneRefs,
+          captured.credentialKeysetCommitment,
+        ),
+        entitlementRowsStmt(ctx.env.DB, actor.orgId),
+        ...(tag?.stmts ?? []),
+      ]);
+      const settings = initial[1];
+      if (!settings || (initial[2]?.results?.[0] as { authorized?: unknown })?.authorized !== 1) {
+        // After a refused grant the change landed between the guard and now: it is that refusal.
+        if (denied) {
+          const moved = await staleActorRefusal(ctx, actor, false);
+          if (moved) throw moved;
+        }
+        throw staleScanAuthority();
+      }
+      held = true;
+      undoWindow = decodePlatformSettings(settings)['scan.undoWindowMinutes'];
+      seedEntitlements(
+        ctx,
+        actor.orgId,
+        (initial[4]?.results ?? []) as { key: string; value: string }[],
+      );
+      if ('tag' in request.input) {
+        if (!tag) throw staleScanAuthority();
+        // A finished scan replays with its stored pass (none for a refused tag), whatever the tag reads
+        // now. A claim that did not finish is retried on the pass the tag chooses now.
+        const replayed = replayScanFromResult(initial[0]);
+        const chosen =
+          replayed?.state === 'done'
+            ? { actor, input: { passId: replayed.passId ?? '', method: 'nfc' as const } }
+            : await tag.choose(initial.slice(5));
+        if (!('input' in chosen))
+          return replayed
+            ? unknownOutcome(captured)
+            : await recordTagStop(ctx, actor, request, hash, captured, chosen);
+        actor = chosen.actor;
+        req = { ...request, input: chosen.input };
+      } else req = { ...request, input: request.input };
+    }
     actor = { ...actor, credentialKeysetCommitment: captured.credentialKeysetCommitment };
     if (!credentialInputValid(req.input, captured)) return unknownOutcome(captured);
     // A mixed scope claims, replays and admits under the one entry that admits the pass.
@@ -134,7 +172,7 @@ export async function act(
       const found = await findCandidates(ctx, actor, req.input, captured);
       actor = narrowForCandidates(actor, found, ctx.clock.now());
     }
-    const previous = replayScanFromResult(initial[0]);
+    const previous = fast ? null : replayScanFromResult(initial[0]);
     if (previous)
       return await replayOrReopenClaim(ctx, actor, req, hash, captured, undoWindow, {
         row: previous,
@@ -188,9 +226,16 @@ export async function act(
             captured.credentialTombstoneRefs,
             captured.credentialKeysetCommitment,
           ),
+          ...(fast
+            ? [platformSettingsStmt(ctx.env.DB), entitlementRowsStmt(ctx.env.DB, actor.orgId)]
+            : []),
         ]),
       );
     } catch (error) {
+      // The grant is the fast path's authority check. Its refusal takes the path that reads first, so a
+      // replay, a stale actor and a lost credential are told apart as they always were.
+      if (fast && error instanceof AppError && GRANT_DENIED.has(error.code))
+        throw new FastClaimDenied(error);
       // A read used in between: recorded against the tag, like a sequential replay, without using anything up.
       if (tagId && error instanceof AppError && error.code === 'TAG_SUN_REPLAY') {
         ctx.log.info('scan.tag_refused', { orgId: actor.orgId, code: 'TAG_SUN_REPLAY' });
@@ -202,14 +247,25 @@ export async function act(
       }
       throw error;
     }
+    held = true;
     const results = done.after;
+    const acquired = (done.writes[g.indexOf(claimed)]?.results ?? [])[0] as
+      | { id?: unknown; at?: unknown }
+      | undefined;
     const candidates = plan.finish(results.slice(0, plan.stmts.length));
     if (plan.capacityStmt) rememberHistoryCapacities(candidates, results[plan.stmts.length]);
     const overrideIndex = plan.stmts.length + (plan.capacityStmt ? 1 : 0);
     const collisionIndex = overrideIndex + (overrideQuery ? 1 : 0) + (req.approval ? 1 : 0);
-    const acquired = (done.writes[g.indexOf(claimed)]?.results ?? [])[0] as
-      | { id?: unknown; at?: unknown }
-      | undefined;
+    if (fast) {
+      const settings = results[collisionIndex + 2];
+      if (!settings) return await settingsMissing(ctx, actor, req, hash, acquired);
+      undoWindow = decodePlatformSettings(settings)['scan.undoWindowMinutes'];
+      seedEntitlements(
+        ctx,
+        actor.orgId,
+        (results[collisionIndex + 3]?.results ?? []) as { key: string; value: string }[],
+      );
+    }
     if (!acquired) {
       return await replayOrReopenClaim(ctx, actor, req, hash, captured, undoWindow, {
         row: replayScanFromResult(results[collisionIndex]),
@@ -236,6 +292,7 @@ export async function act(
       req.approval ? results[overrideIndex + (overrideQuery ? 1 : 0)] : undefined,
     );
   } catch (error) {
+    if (error instanceof FastClaimDenied) throw error;
     // A scanner whose scope accepts nothing (an invalid or empty event-bound session) is told so.
     const accepts =
       actor.principal !== 'scanner' ||
@@ -256,7 +313,7 @@ export async function act(
     if (error instanceof StaleScanAuthority) {
       const raced = error instanceof ScanAttemptRaced;
       const refusal = await staleActorRefusal(ctx, actor, raced);
-      if (refusal) throw refusal;
+      if (refusal) throw finalRefusal(refusal, held);
       if (!accepts) return notAcceptedOutcome(credentials);
       if (raced) throw passRaced();
       return unknownOutcome(credentials);
@@ -266,6 +323,6 @@ export async function act(
     // Another override holds this heads-up (pending or won): `scans_override_once` at the claim.
     if (isOverrideOnceViolation(error))
       throw new ConflictError('Someone else already let them in.', 'SCAN_OVERRIDE_TAKEN');
-    throw await scannerRefusal(ctx, actor, error);
+    throw finalRefusal(await scannerRefusal(ctx, actor, error), held);
   }
 }
