@@ -24,6 +24,7 @@ import { dropSignatures, storeAcceptances } from './walk-in-signatures.ts';
 import { checkWalkIn, type WalkInSettings } from './walk-in-validity.ts';
 
 type View = z.infer<typeof KioskViewSchema>;
+const HandoffView = KioskViewSchema.shape.handoff.unwrap();
 type Body = z.infer<typeof KioskWalkInSchema>;
 
 const SEE_DESK: View = { screen: 'see_desk' };
@@ -250,20 +251,19 @@ export function kioskWalkIn(ctx: ServiceContext, actor: ScanActor, body: Body): 
     const { passId, ...shown } = done.body as Settled;
     const view = KioskViewSchema.parse(shown);
     if (view.screen !== 'welcome' || !passId) return view;
-    const handoff = await runSeam(ctx, actor, 'handoff', () =>
-      walkInSeams.handoff(ctx, actor, passId, done.replayed),
-    );
+    const handoff = await runSeam(ctx, actor, 'handoff', async () => {
+      const h = await walkInSeams.handoff(ctx, actor, passId, done.replayed);
+      return h && HandoffView.parse({ id: h.id, url: h.url, expiresAt: h.expiresAt });
+    });
     const notified = done.replayed
       ? null
       : await runSeam(ctx, actor, 'hostNotice', () =>
           walkInSeams.hostNotice(ctx, actor, passId, body.hostId),
         );
-    return KioskViewSchema.parse({
+    return {
       ...view,
-      ...(handoff
-        ? { handoff: { id: handoff.id, url: handoff.url, expiresAt: handoff.expiresAt } }
-        : {}),
+      ...(handoff ? { handoff } : {}),
       ...(typeof notified === 'boolean' ? { hostNotified: notified } : {}),
-    });
+    };
   });
 }
