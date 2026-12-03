@@ -44,6 +44,30 @@ describe('catalog seed (0265)', () => {
       expect(planValues[plan]?.['passes.rolling']).toEqual(presetValues(plan)['passes.rolling']);
   });
 
+  it('keeps a per-plan removal in a published version', async () => {
+    const base = await getVersionRow(env.DB, 1);
+    await env.DB.prepare(
+      "INSERT INTO catalog_versions (version, status, doc_json, created_at) VALUES (97, 'draft', ?, 1)",
+    )
+      .bind(base?.doc_json ?? '{}')
+      .run();
+    await env.DB.prepare(
+      "INSERT INTO catalog_plans (version, id, name, rank, monthly_minor, annual_minor, sellable, quoted, billable, quote_floor_minor, icon_key) SELECT 97, id, name, rank, monthly_minor, annual_minor, sellable, quoted, billable, quote_floor_minor, icon_key FROM catalog_plans WHERE version = 1 AND id IN ('starter', 'standard')",
+    ).run();
+    await env.DB.prepare(
+      "INSERT INTO catalog_plan_values (version, plan, key, value) VALUES (97, 'starter', 'api.keys', '2'), (97, 'standard', 'templates', '5')",
+    ).run();
+    await env.DB.prepare(
+      "UPDATE catalog_versions SET status = 'published', published_at = 1 WHERE version = 97",
+    ).run();
+    const row = await getVersionRow(env.DB, 97);
+    if (!row) throw new Error('no version 97');
+    const { planValues } = await loadCatalog(env.DB, row);
+    expect(planValues.starter?.['api.keys']).toBe(2);
+    expect(planValues.standard).not.toHaveProperty('api.keys');
+    expect(planValues.standard).toHaveProperty('passes.rolling');
+  });
+
   it('turns autoUp on for the three plans and records each add-on includedFrom', async () => {
     const { catalog } = await load();
     expect(catalog.switches.autoUp.plans).toEqual(['starter', 'standard', 'business']);

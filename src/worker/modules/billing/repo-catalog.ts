@@ -9,14 +9,22 @@ import {
 import type { EntitlementPreset } from '../../../shared/contracts/entitlements/presets.ts';
 import { presetValues } from '../../../shared/contracts/entitlements/registry.ts';
 
-/** Published versions only: in a draft an absent key is a removal. A version holds the keys that existed when it was published; a newer key reads the registry's plan value. */
+/** Published versions only (in a draft an absent key is a removal). A key no plan of the version stores is newer than it and reads the registry's plan value; a key held by some plan stays as stored, so a per-plan removal stays a removal. */
 function withNewerKeys(
   planValues: Record<string, Record<string, unknown>>,
 ): Record<string, Record<string, unknown>> {
+  const stored = new Set(Object.values(planValues).flatMap((own) => Object.keys(own)));
   return Object.fromEntries(
     Object.entries(planValues).map(([plan, own]) => [
       plan,
-      { ...presetValues(plan as EntitlementPreset), ...own },
+      {
+        ...Object.fromEntries(
+          Object.entries(presetValues(plan as EntitlementPreset)).filter(
+            ([key]) => !stored.has(key),
+          ),
+        ),
+        ...own,
+      },
     ]),
   );
 }
