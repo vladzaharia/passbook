@@ -1,6 +1,6 @@
 // Fails when a log.warn or log.error call in src/worker has neither a stable `code` nor an error,
 // or when src/shared/alert-codes.ts and the code or docs/operations.md disagree.
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import ts from 'typescript';
 import { ALERT_CODES, type AlertRule } from '../src/shared/alert-codes.ts';
@@ -128,6 +128,7 @@ export function alertProblems({ rules, wallet, aux, doc }: AlertInputs): string[
         out.push(`${r.code}: field "${f}" must not be copied into a mail.`);
   }
   const known = new Set(rules.map((r) => r.code));
+  // Kept on purpose: a future doc sentence saying "alert on `CODE`" must name a real code.
   const { alertOn, table } = docCodes(doc);
   for (const c of alertOn)
     if (!known.has(c))
@@ -152,9 +153,10 @@ if (import.meta.main) {
   );
   const aux: AlertInputs['aux'] = {};
   for (const w of readdirSync(join(root, 'workers')))
-    aux[w] = [...sources(join(root, 'workers', w, 'src'))].flatMap((f) =>
-      aliasedAlerts(readFileSync(f, 'utf8')),
-    );
+    if (existsSync(join(root, 'workers', w, 'src')))
+      aux[w] = [...sources(join(root, 'workers', w, 'src'))].flatMap((f) =>
+        aliasedAlerts(readFileSync(f, 'utf8')),
+      );
   const problems = alertProblems({
     rules: ALERT_CODES,
     wallet,

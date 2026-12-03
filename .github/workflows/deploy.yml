@@ -205,6 +205,14 @@ jobs:
           # shellcheck disable=SC2086
           npm run deploy -- --apply $FLAG 2>&1 | tee "$RUNNER_TEMP/deploy.log"
 
+      # `wrangler versions deploy` reapplies tail_consumers; a producer without them logs to nobody, so read the live script settings. Runs before the deploy tag moves.
+      - name: Alerts tail check
+        if: steps.deploy.outcome == 'success' && always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/deploy-workers.ts tails wallet polaris-binding apple-provisioner
+
       - name: Mark deployed
         if: steps.deploy.outcome == 'success'
         run: |
@@ -230,14 +238,6 @@ jobs:
           check https://developers.passbook.mobile/ 308
           check https://wallet.plrs.im/ 308
           exit $fail
-
-      # `wrangler versions upload` may not apply tail_consumers, and a producer without it logs to nobody: read the live script settings.
-      - name: Alerts tail check
-        if: steps.deploy.outcome == 'success' && always()
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: node tools/deploy-workers.ts tails wallet polaris-binding apple-provisioner
 
       - name: Summary
         if: always() && steps.order.outputs.run == 'true'
