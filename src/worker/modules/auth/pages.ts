@@ -13,10 +13,6 @@ import {
   type SignInErrorCode,
 } from '../../../shared/copy/sign-in.ts';
 import { STATE_COPY } from '../../../shared/copy/states.ts';
-import {
-  STEP_UP_NOT_FRESH_COPY,
-  STEP_UP_WRONG_ACCOUNT_COPY,
-} from '../../../shared/copy/step-up.ts';
 import { maskEmail } from '../../../shared/email.ts';
 import { backToSignIn } from '../../ssr/error-page.tsx';
 import type { PageTheme } from '../../ssr/head.ts';

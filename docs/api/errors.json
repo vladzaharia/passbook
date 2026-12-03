@@ -7902,6 +7902,15 @@
       ]
     },
     {
+      "code": "STEP_UP_WRONG_ACCOUNT",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "auth"
+      ]
+    },
+    {
       "code": "STUB_ONE_PER_ADMIN",
       "statuses": [
         409
