@@ -50,7 +50,11 @@ async function sendLink(
     link: `${baseUrl(ctx.env)}/admin/o/${encodeURIComponent(orgId)}/settings?confirmReplyTo=${token}`,
   });
   try {
-    const result = await depsOf(ctx.env).mailer.send({ to: address, ...email, fromName: 'PassBook' });
+    const result = await depsOf(ctx.env).mailer.send({
+      to: address,
+      ...email,
+      fromName: 'PassBook',
+    });
     if (result.suppressed) {
       ctx.log.warn('reply_to.confirm_suppressed', { orgId, code: 'RECIPIENT_SUPPRESSED' });
     }
