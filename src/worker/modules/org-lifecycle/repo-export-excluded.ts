@@ -13,7 +13,12 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   api_key_terminals: 'links an API key to a scanner; keys are never exported',
   api_keys: 'key hashes: mint a new key after a restore',
   authority_grants: BOOKKEEPING,
+  billing_inbound_events: BOOKKEEPING,
+  billing_outbox: BOOKKEEPING,
   billing_overage_alerts: BOOKKEEPING,
+  billing_quotes:
+    'platform sales record: cost and margin are internal; the accepted terms export as catalog_overlays',
+  billing_provider_refs: BOOKKEEPING,
   branding_gc_queue: BOOKKEEPING,
   broadcast_targets: BOOKKEEPING,
   bundle_remac_marks: BOOKKEEPING,
