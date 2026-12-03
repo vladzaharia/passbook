@@ -31,6 +31,14 @@ export const created = {
 };
 const status = (connected: boolean, mode = 'live') => ({
   connected,
+  state: connected ? 'ok' : 'absent',
+  transport: 'service_binding',
+  layout: 'v2',
+  origin: null,
+  setupBlock: [],
+  issues: [],
+  signup: null,
+  client: null,
   mode,
   frozen: false,
   keyExpiresAt: null,

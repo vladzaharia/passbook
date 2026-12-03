@@ -22,6 +22,14 @@ const invitation = (over: Record<string, unknown>) => ({
 });
 const idp = {
   connected: true,
+  state: 'ok',
+  transport: 'service_binding',
+  layout: 'v2',
+  origin: null,
+  setupBlock: [],
+  issues: [],
+  signup: null,
+  client: null,
   mode: 'live',
   frozen: false,
   keyExpiresAt: null,
