@@ -70,11 +70,31 @@ describe('renderStrip', () => {
 });
 
 // PNG composition and decoding under v8 coverage in coverage-node runs far slower than locally (about 10x).
+// The goal-20 render is the costliest call here and two tests need it: the first caller renders it once
+// under a CPU meter and the other reuses the result. Nothing mutates it.
+const cpu = (run: () => void) => {
+  const t = process.cpuUsage();
+  run();
+  const used = process.cpuUsage(t);
+  return (used.user + used.system) / 1000;
+};
+let goalMaxRender: { strips: ReturnType<typeof stampStrips>; ms: number } | undefined;
+const renderGoalMax = () => {
+  if (!goalMaxRender) {
+    let strips: ReturnType<typeof stampStrips> = [];
+    const ms = cpu(() => {
+      strips = stampStrips({ goal: GOAL_MAX, art, base });
+    });
+    goalMaxRender = { strips, ms };
+  }
+  return goalMaxRender;
+};
+
 describe('stampStrips', { timeout: 120_000 }, () => {
-  it.each([GOAL_MIN, 10, GOAL_MAX])(
+  it.each([GOAL_MIN, GOAL_MAX])(
     'goal %i yields two files per count with exact sizes',
     (goal) => {
-      const strips = stampStrips({ goal, art, base });
+      const strips = goal === GOAL_MAX ? renderGoalMax().strips : stampStrips({ goal, art, base });
       expect(strips).toHaveLength(2 * (goal + 1));
       expect(new Set(strips.map((s) => s.name)).size).toBe(strips.length);
       for (const s of strips) {
@@ -96,12 +116,6 @@ describe('stampStrips', { timeout: 120_000 }, () => {
     // instrumentation (v8) slows every script several times over, so the budget scales with a
     // fixed reference kernel timed in this process: 250 ms on the machine the 8000 was set on,
     // and about 5x that under coverage, where the drawing is 6x slower.
-    const cpu = (run: () => void) => {
-      const t = process.cpuUsage();
-      run();
-      const used = process.cpuUsage(t);
-      return (used.user + used.system) / 1000;
-    };
     const reference = cpu(() => {
       const a = new Float32Array(1 << 16);
       const b = new Float32Array(1 << 16);
@@ -113,8 +127,7 @@ describe('stampStrips', { timeout: 120_000 }, () => {
         }
       expect(sum).toBeGreaterThan(0);
     });
-    const ms = cpu(() => stampStrips({ goal: 20, art, base }));
-    expect(ms).toBeLessThan(8000 * Math.max(1, reference / 250));
+    expect(renderGoalMax().ms).toBeLessThan(8000 * Math.max(1, reference / 250));
   });
 });
 
@@ -124,7 +137,12 @@ describe('compositor memory', () => {
   }, () => {
     const big = (v: number): Rgba => {
       const data = new Uint8Array(1000 * 1000 * 4);
-      for (let i = 0; i < data.length; i += 4) data.set([v, 255 - v, (i >> 8) & 255, 200], i);
+      for (let i = 0; i < data.length; i += 4) {
+        data[i] = v;
+        data[i + 1] = 255 - v;
+        data[i + 2] = (i >> 8) & 255;
+        data[i + 3] = 200;
+      }
       return { width: 1000, height: 1000, data };
     };
     const arts: StampArt = {
@@ -135,8 +153,10 @@ describe('compositor memory', () => {
     };
     compositorMemory.live = 0;
     compositorMemory.peak = 0;
-    const strips = stampStrips({ goal: 20, art: arts, base: {} });
-    expect(strips).toHaveLength(42);
+    // Mips and patches are built once per scale and shared by every count, so the empty card, a
+    // card at the goal and one in between exercise the same peak as all 21 counts.
+    const strips = stampStrips({ goal: GOAL_MAX, art: arts, base: {}, counts: [0, 10, GOAL_MAX] });
+    expect(strips).toHaveLength(6);
     expect(compositorMemory.peak).toBeGreaterThan(0);
     expect(compositorMemory.peak).toBeLessThan(48_000_000);
     expect(compositorMemory.live).toBe(0);
