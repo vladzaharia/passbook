@@ -118,3 +118,8 @@ export const updateHost = (db: D1Database, h: HostRow) =>
      WHERE id = ? AND org_id = ? AND mode = ?`,
     [h.displayName, h.email, h.notify ? 1 : 0, h.active ? 1 : 0, h.id, h.orgId, h.mode],
   );
+
+/** Whether the org is open: a suspended or closed org sends no mail. */
+export const orgIsActive = async (db: D1Database, orgId: string): Promise<boolean> =>
+  (await first(db, "SELECT 1 AS ok FROM orgs WHERE id = ? AND status = 'active'", [orgId])) !==
+  null;

@@ -4,7 +4,6 @@ import { strictEmail } from '../../../shared/email.ts';
 import { kioskHostEmail } from '../../email/kiosk-host.ts';
 import type { JobOf } from '../../jobs/types.ts';
 import { bump } from '../../platform/counters.ts';
-import { first } from '../../platform/db.ts';
 import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
@@ -15,7 +14,7 @@ import { orgNameOf } from '../scan/repo-pin-only.ts';
 import { getVersion } from '../templates/repo.ts';
 import { claimHostNotice } from './host-caps.ts';
 import { firstNameOf, lastNameOf } from './lookup-keys.ts';
-import { hostById } from './repo-hosts.ts';
+import { hostById, orgIsActive } from './repo-hosts.ts';
 import { type KioskPassRow, passRowById } from './repo-lookup.ts';
 
 /** Ids only: the address and the names are read again where they are used. */
@@ -46,10 +45,7 @@ async function recipientOf(ctx: ServiceContext, ids: HostNoticeIds): Promise<Rec
   if (!scanner || !sameScope(scanner, ids) || scanner.revokedAt !== null) return null;
   const pass = (await passRowById(db, ids.orgId, ids.passId)).find((p) => p.mode === ids.mode);
   if (pass?.status !== 'active') return null;
-  if (
-    !(await first(db, "SELECT 1 AS ok FROM orgs WHERE id = ? AND status = 'active'", [ids.orgId]))
-  )
-    return null;
+  if (!(await orgIsActive(db, ids.orgId))) return null;
   if (ids.hostId) {
     const host = await hostById(db, ids.orgId, ids.hostId);
     if (!host || !sameScope(host, ids) || !host.active || !host.notify) return null;
