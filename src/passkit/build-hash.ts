@@ -1,9 +1,10 @@
+import { fail } from './plan.ts';
 import type { PassJson } from './types.ts';
 
 const MAX_DEPTH = 32;
 
 function canonical(value: unknown, depth = 0): string {
-  if (depth > MAX_DEPTH) throw new RangeError(`pass.json is nested deeper than ${MAX_DEPTH}`);
+  if (depth > MAX_DEPTH) fail('INVALID_PASS', `pass.json is nested deeper than ${MAX_DEPTH}`);
   if (Array.isArray(value)) return `[${value.map((v) => canonical(v, depth + 1)).join(',')}]`;
   if (value && typeof value === 'object') {
     const record = value as Record<string, unknown>;

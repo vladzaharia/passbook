@@ -7,6 +7,9 @@ describe('contentHashOf depth', () => {
     let deep: unknown = 1;
     for (let i = 0; i < 40; i++) deep = { a: deep };
     expect(() => contentHashOf(deep as PassJson, {})).toThrow(/nested deeper/);
+    expect(() => contentHashOf(deep as PassJson, {})).toThrow(
+      expect.objectContaining({ code: 'INVALID_PASS' }),
+    );
   });
 
   it('hashes ordinary input', async () => {

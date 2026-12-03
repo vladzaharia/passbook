@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Json } from '../../types.ts';
+import { mergeManifest } from './manifest.ts';
 import { mapOf } from './map.ts';
 import type { Cx } from './types.ts';
 
@@ -26,5 +27,15 @@ describe('mapOf with prototype-named keys', () => {
   it('does not pick Object.prototype members as rules', () => {
     const doc = parse('{"constructor":{"k":1}}');
     expect(mapOf({})(cx, [], undefined, doc, doc)).toEqual(doc);
+  });
+});
+
+describe('mergeManifest with prototype-named keys', () => {
+  it('treats __proto__, constructor and toString as plain keys', () => {
+    const doc = parse('{"__proto__":{"x":1},"constructor":2,"toString":3}');
+    const out = mergeManifest(cx, undefined, doc, doc) as Record<string, Json>;
+    expect(out.constructor).toBe(2);
+    expect(out.toString).toBe(3);
+    expect(({} as Record<string, unknown>).x).toBeUndefined();
   });
 });

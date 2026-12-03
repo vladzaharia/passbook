@@ -134,6 +134,18 @@ describe('collectBaked', () => {
     ).rejects.toThrow(/symlinks/);
   });
 
+  it('refuses a symlinked package directory', async () => {
+    const outside = mkdtempSync(join(tmpdir(), 'baked-out-'));
+    try {
+      symlinkSync(outside, join(templatesDir(), 'linked'));
+      await expect(
+        collectBaked({ templatesDir: templatesDir(), publicDir: publicDir() }),
+      ).rejects.toThrow(/symlinks/);
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
+    }
+  });
+
   it('handles an empty or missing templates directory', async () => {
     rmSync(templatesDir(), { recursive: true });
     expect(await collectBaked({ templatesDir: templatesDir(), publicDir: publicDir() })).toEqual(

@@ -214,8 +214,9 @@ export function evaluate(
     if (part.literal !== undefined) out += part.literal;
     else if (part.path) {
       const text = stringify(lookupPath(part.path, scope));
-      const filter = part.filter ?? (opts.escapeHtml ? 'html' : undefined);
-      out += filter ? (FILTERS[filter]?.(text) ?? text) : text;
+      const filtered = part.filter ? (FILTERS[part.filter]?.(text) ?? text) : text;
+      const skip = part.filter === 'html' || part.filter === 'raw';
+      out += opts.escapeHtml && !skip ? (FILTERS.html?.(filtered) ?? filtered) : filtered;
     }
     if (out.length > EXPR_LIMITS.output)
       throw new ExprError(`Result is longer than ${EXPR_LIMITS.output} characters`, expr);
