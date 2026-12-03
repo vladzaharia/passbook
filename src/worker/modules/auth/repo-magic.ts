@@ -45,6 +45,17 @@ export async function isKnownAddress(db: Db, email: string, now: number): Promis
   return row !== null;
 }
 
+/** The org of the pass that made this address known, if one did. */
+export async function passOrgOfAddress(db: Db, email: string): Promise<string | null> {
+  const row = await first<{ org_id: string }>(
+    db,
+    `SELECT org_id FROM passes WHERE holder_email = ? AND deleted_at IS NULL
+     ORDER BY created_at, id LIMIT 1`,
+    [email],
+  );
+  return row?.org_id ?? null;
+}
+
 /**
  * A newer verify_email link replaces older ones. Sign-in links never invalidate each other, so a
  * stranger's request cannot kill a live link.

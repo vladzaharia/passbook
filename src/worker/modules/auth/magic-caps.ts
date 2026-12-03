@@ -4,6 +4,8 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import * as repo from './repo-magic.ts';
 
 export const DEFAULT_DAILY_CAP = 2000;
+/** Per org, so one tenant's passes cannot spend the whole platform budget. */
+export const ORG_DAILY_CAP = 200;
 export const EMAIL_HOURLY_CAP = 5;
 export const IP_DAILY_CAP = 30;
 export const VERIFY_USER_DAILY_CAP = 10;
@@ -33,6 +35,12 @@ export async function withinCaps(ctx: ServiceContext, email: string): Promise<bo
 export async function withinDailyCap(ctx: ServiceContext): Promise<boolean> {
   const now = ctx.clock.now();
   return (await repo.bumpCounter(ctx.env.DB, 'magic:daily', dayStart(now))) <= dailyCapOf(ctx.env);
+}
+
+/** The org-scoped share of the daily budget; same silent refusal as the global cap. */
+export async function withinOrgDailyCap(ctx: ServiceContext, orgId: string): Promise<boolean> {
+  const count = await repo.bumpCounter(ctx.env.DB, `magic:org:${orgId}`, dayStart(ctx.clock.now()));
+  return count <= ORG_DAILY_CAP;
 }
 
 /** Per-network sends for known addresses. Requests with no usable address are not capped. */

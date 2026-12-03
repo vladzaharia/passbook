@@ -8,7 +8,7 @@ import { safeEqual, sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { createEmailBindingMailer, type Mailer } from '../delivery/mailer.ts';
 import { getPlatformSettings } from '../settings/service.ts';
-import { withinCaps, withinDailyCap, withinIpCap } from './magic-caps.ts';
+import { withinCaps, withinDailyCap, withinIpCap, withinOrgDailyCap } from './magic-caps.ts';
 import * as repo from './repo-magic.ts';
 import {
   linkIdentityByMail,
@@ -108,6 +108,11 @@ export async function processSignInRequest(
     }
     if (!(await withinCaps(ctx, input.email))) {
       ctx.log.warn('auth.magic_throttled', { code: 'MAGIC_THROTTLED' });
+      return;
+    }
+    const orgId = await repo.passOrgOfAddress(ctx.env.DB, input.email);
+    if (orgId && !(await withinOrgDailyCap(ctx, orgId))) {
+      ctx.log.error('auth.magic_daily_cap', { code: 'MAGIC_DAILY_CAP', orgId });
       return;
     }
     if (!(await withinDailyCap(ctx))) {

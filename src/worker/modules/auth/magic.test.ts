@@ -8,6 +8,7 @@ import {
   makeTemplate,
   makeUser,
 } from '../../../../test/helpers/index.ts';
+import { bump as bumpCounter } from '../../platform/counters.ts';
 import { keyedDigest } from '../../platform/crypto.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
@@ -275,6 +276,18 @@ describe('request', () => {
     expect(h.mail).toHaveLength(0);
     for (let i = 0; i < 3; i++) expect((await requestLink(await knownEmail())).status).toBe(202);
     expect(h.mail).toHaveLength(2);
+  });
+
+  it('caps the daily budget per org of the pass that made the address known', async () => {
+    const org = await makeOrg(f());
+    const email = addr();
+    await makePass(f(), { orgId: org.id, template: makeTemplate().resolved, holderEmail: email });
+    const start = h.clock.now() - (h.clock.now() % 86_400_000);
+    for (let i = 0; i < 200; i++) await bumpCounter(h.env.DB, `magic:org:${org.id}`, start);
+    expect((await requestLink(email)).status).toBe(202);
+    expect(h.mail).toHaveLength(0);
+    expect((await requestLink(await knownEmail())).status).toBe(202);
+    expect(h.mail).toHaveLength(1);
   });
 
   it('keeps an earlier link live when another request arrives', async () => {
