@@ -3,6 +3,7 @@ import type { BlockLists } from '../../../passkit/print/blocks/schema.ts';
 import { facesOf, frameFor, hasFrame } from '../../../passkit/print/frames.ts';
 import { layoutScene } from '../../../passkit/print/layout.ts';
 import { printContext } from '../../../passkit/print/registry.ts';
+import { SAMPLE_CODE, sampleContent } from '../../../passkit/print/sample-content.ts';
 import type { Scene } from '../../../passkit/print/scene.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { formatOf, isCard } from '../../../passkit/print/schema-base.ts';
@@ -14,7 +15,6 @@ import type { AssetSource } from '../prints/pdf-fonts.ts';
 import { renderScene } from '../prints/pdf-scene.ts';
 import type { SceneDrawing } from '../prints/pdf-scene-code.ts';
 import { findDesign } from './catalogue.ts';
-import { SAMPLE_CODE, sampleContent } from './preview-sample.ts';
 
 /** The door code and its typed form: never edited. */
 const LOCKED = new Set(['code', 'typed']);

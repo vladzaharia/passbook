@@ -12,6 +12,7 @@
     "tools/dev/operation-story/vite.config.ts",
     "tools/dev/webhook-setup-story/vite.config.ts",
     "tools/*.ts",
+    "tools/lib/render-print-engine.ts",
     "tools/dev/visual-sweep.ts",
     "tools/dev/visual-scan-devices.ts",
     "tools/dev/pass-parity.ts",
