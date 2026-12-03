@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { CONNECTOR_NAME } from '@/shared/copy/connectors.ts';
 import {
+  changedOptions,
   type OptionLine,
   optionLines,
+  optionRows,
   optionText,
   readOption,
   writeOption,
@@ -148,5 +150,51 @@ describe('allow-list options', () => {
     const v = ['mystery', 'mystery/x', 'demo'];
     expect(writeOption(shopify, v, on)).toEqual(['mystery', 'mystery/x', 'demo', 'shopify']);
     expect(writeOption(line('connectors', 'demo'), v, off)).toEqual(['mystery', 'mystery/x']);
+  });
+});
+
+describe('optionRows', () => {
+  const ids = (key: string, value: Parameters<typeof optionRows>[1]) =>
+    optionRows(key, value)?.map((r) => `${r.line.label}=${r.read.state}`);
+
+  it('reads every option of a split feature, the base line on', () => {
+    expect(ids('nfc', 'basic')).toEqual(['Basic NFC tags=on', 'Secure NFC tags=off']);
+    expect(ids('scanning.rules', 'inout')).toEqual([
+      'Check-in=on',
+      'Check-out=on',
+      'Hard limits=off',
+    ]);
+    expect(ids('api.keys', 3)).toBeUndefined();
+  });
+
+  it('shows All connectors alone when it is on, else the types without it', () => {
+    expect(ids('connectors', ['*'])).toEqual(['All connectors=on']);
+    const some = optionRows('connectors', ['demo', 'csv-url/sheet']);
+    expect(some?.some((r) => r.line.connector === '*')).toBe(false);
+    expect(some?.length).toBe(TYPES.length);
+    expect(some?.find((r) => r.line.connector === 'csv-url')?.read).toEqual({
+      state: 'limited',
+      recipes: ['sheet'],
+    });
+  });
+});
+
+describe('changedOptions', () => {
+  it('names each option whose state changed, with its words', () => {
+    expect(changedOptions('nfc', 'basic', 'secure')).toMatchObject([
+      { line: { label: 'Secure NFC tags' }, from: 'Off', to: 'On' },
+    ]);
+    expect(changedOptions('templates.stylesBlocked', [], ['coupon'])).toMatchObject([
+      { line: { label: 'Coupons' }, from: 'On', to: 'Off' },
+    ]);
+    expect(changedOptions('connectors', ['demo'], ['demo/x'])).toMatchObject([
+      { from: 'On', to: 'Limited: x' },
+    ]);
+  });
+
+  it('is empty when no option changed or the feature is not split', () => {
+    expect(changedOptions('nfc', 'basic', 'basic')).toEqual([]);
+    expect(changedOptions('connectors', ['demo'], ['demo', 'mystery'])).toEqual([]);
+    expect(changedOptions('api.keys', 1, 2)).toEqual([]);
   });
 });

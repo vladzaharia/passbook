@@ -117,4 +117,28 @@ describe('InclusionsByArea', () => {
     expect(live.textContent).toContain('7,500 included');
     expect(live.textContent).not.toContain('No limit');
   });
+
+  it('one row per option, like a flag; limited connectors name their recipes', () => {
+    render(
+      <InclusionsByArea
+        mode="customer"
+        items={items({ nfc: 'secure', connectors: ['demo', 'csv-url/sheet'], api: 'read' })}
+      />,
+    );
+    const row = (id: string) => document.querySelector(`[data-row-id="${id}"]`) as HTMLElement;
+    expect(row('nfc#basic').textContent).toContain('On');
+    expect(row('nfc#secure').textContent).toContain('Secure NFC tags');
+    expect(row('api#read').textContent).toContain('API read');
+    expect(row('api#full')).toBeNull();
+    expect(row('scanning.rules#basic').textContent).toContain('Check-in');
+    expect(row('connectors#csv-url').textContent).toContain('sheet');
+    expect(row('connectors#*')).toBeNull();
+    expect(document.querySelector('[data-row-id="nfc"]')).toBeNull();
+  });
+
+  it('All connectors on: that one row, no per-type rows', () => {
+    render(<InclusionsByArea mode="customer" items={items({ connectors: ['*'] })} />);
+    expect(document.querySelector('[data-row-id="connectors#*"]')).not.toBeNull();
+    expect(document.querySelector('[data-row-id="connectors#demo"]')).toBeNull();
+  });
 });

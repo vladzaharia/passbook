@@ -157,7 +157,7 @@ function PlanBody({
               mode="admin"
               renderAction={(i) => (
                 <IconButton
-                  label={`Override ${ENTITLEMENT_LABEL[i.key]}`}
+                  label={`Override ${i.option?.line.label ?? ENTITLEMENT_LABEL[i.key]}`}
                   icon={<Pencil aria-hidden />}
                   variant="ghost"
                   disabled={save.isPending}

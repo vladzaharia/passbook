@@ -40,12 +40,24 @@ describe('settingChanges', () => {
     ).toEqual([
       { key: 'print', label: 'Paper and card', from: 'On', to: 'Off' },
       { key: 'passes.live', label: 'Live passes', from: 'No limit', to: '100' },
-      { key: 'nfc', label: 'NFC tags', from: 'Basic and Secure tags', to: 'Basic tags' },
+      { key: 'nfc#secure', label: 'Secure NFC tags', from: 'On', to: 'Off' },
     ]);
   });
 
   it('is undefined for details without changes', () => {
     expect(settingChanges({ scope: 'org' })).toBeUndefined();
     expect(settingChanges(null)).toBeUndefined();
+  });
+
+  it('reads a split feature as one line per changed option', () => {
+    expect(settingChanges({ changes: { nfc: { from: 'basic', to: 'secure' } } })).toEqual([
+      { key: 'nfc#secure', label: 'Secure NFC tags', from: 'Off', to: 'On' },
+    ]);
+  });
+
+  it('keeps the whole-value text when no option changed', () => {
+    const [c] =
+      settingChanges({ changes: { connectors: { from: ['demo'], to: ['demo', 'x'] } } }) ?? [];
+    expect(c?.key).toBe('connectors');
   });
 });

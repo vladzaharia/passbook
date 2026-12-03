@@ -38,6 +38,15 @@ const many = (n: number): ChangedRow[] =>
 const props = { timeZone: 'UTC', onEdit: vi.fn(), onReset: vi.fn(), now: NOW };
 
 describe('ChangedCard', () => {
+  it('shows one line per changed option, not the bundled value', () => {
+    const nfc: ChangedRow = { ...row, key: 'nfc', planValue: 'basic', value: 'secure' };
+    render(<ChangedCard rows={[nfc]} {...props} />);
+    const r = document.querySelector('[data-row-id="nfc"]') as HTMLElement;
+    expect(within(r).getByText('Secure NFC tags')).toBeTruthy();
+    expect(within(r).queryByText('Basic NFC tags')).toBeNull();
+    expect(r.querySelector('s')?.textContent).toBe('Off');
+  });
+
   it('shows the designed empty state with the plan name and a zero count', () => {
     render(<ChangedCard rows={[]} {...props} planName="Season Pass" />);
     expect(screen.getByText('Nothing changed for this org.')).toBeTruthy();
