@@ -58,7 +58,7 @@ export function previewScene(
       })),
       'PRINT_SLOT_LOCKED',
     );
-  const base = sampleContent();
+  const base = sampleContent(card ? 'card' : 'paper');
   const content = {
     ...base,
     ...(body.fields ? { fields: body.fields } : {}),
