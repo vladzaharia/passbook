@@ -5,6 +5,7 @@ import { bump } from '../../platform/counters.ts';
 import {
   ConflictError,
   FeatureNotIncludedError,
+  ForbiddenError,
   NotFoundError,
   RateLimitedError,
 } from '../../platform/errors.ts';
@@ -44,11 +45,25 @@ const codeOf = async (ctx: ServiceContext, pass: Pass, print: PassPrint): Promis
   });
 
 /** Spends one change of the hour's allowance; the increment is the check, so concurrent calls cannot overshoot. */
-async function spend(ctx: ServiceContext, pass: Pass, limit: number): Promise<void> {
+async function spend(ctx: ServiceContext, pass: Pass, caller: PrintCaller): Promise<void> {
   const now = ctx.clock.now();
   const window = now - (now % HOUR);
-  if ((await bump(ctx.env.DB, `prints:${pass.id}`, window)) > limit)
+  // Holder and staff spend separate allowances: a forwarded link cannot use up the staff's.
+  const key = `prints:${caller.writer.by === 'holder' ? 'holder' : 'staff'}:${pass.id}`;
+  if ((await bump(ctx.env.DB, key, window)) > caller.limit)
     throw new RateLimitedError(Math.ceil((window + HOUR - now) / 1000));
+}
+
+/** A holder's link may not end a print that staff issued; the organizer replaces it. */
+async function assertHolderMayChange(
+  ctx: ServiceContext,
+  caller: PrintCaller,
+  pass: Pass,
+  printId: string,
+): Promise<void> {
+  if (caller.writer.by !== 'holder') return;
+  if ((await repo.printCreator(ctx.env.DB, pass.id, printId)) !== 'holder')
+    throw new ForbiddenError('Ask the organizer to replace it.', 'PRINT_STAFF_ISSUED');
 }
 
 /**
@@ -74,13 +89,14 @@ export async function mintPrint(
     await refreshActivePrint(ctx, caller.writer, pass);
     return { ...existing, stale: false, code: await codeOf(ctx, pass, existing) };
   }
+  if (replace && existing) await assertHolderMayChange(ctx, caller, pass, existing.id);
   // A new print needs the plan; the holder is not told to ask PassBook.
   if ((await passChannels(ctx, pass)).effective.paper.reason === 'not_included')
     throw new FeatureNotIncludedError(
       'print',
       caller.writer.by === 'holder' ? PRINT_UNAVAILABLE : featureNotIncluded('print'),
     );
-  await spend(ctx, pass, caller.limit);
+  await spend(ctx, pass, caller);
   // A claimed print has a copy on a phone: rotate the credential before the new print exists, since the rotation voids the active one.
   const rotated = replace && existing ? await rotateIfClaimed(ctx, pass, caller.rotation) : null;
   if (rotated) {
@@ -149,7 +165,8 @@ export async function voidPrint(
   if (!target) throw new NotFoundError('Print not found.', 'PRINT_NOT_FOUND');
   if (target.status !== 'active')
     throw new ConflictError('This print is already voided.', 'PRINT_NOT_ACTIVE');
-  await spend(ctx, pass, caller.limit);
+  await assertHolderMayChange(ctx, caller, pass, target.id);
+  await spend(ctx, pass, caller);
   // A claimed print has a copy on a phone: the rotation ends it and voids the print with it.
   if (await rotateIfClaimed(ctx, pass, caller.rotation)) await dropPrintPdfs(ctx, pass, target.id);
   else {

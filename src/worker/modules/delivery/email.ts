@@ -170,14 +170,19 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
   };
   await loadManifests(db, manifests, [templateKey]);
   const manifestJson = manifests.get(manifestCacheKey(templateKey));
+  const joined = intent.joined === true || (await isJoinCard(db, pass.id));
+  const fallbackSubject = `Your ${orgName} pass`;
   const email = renderPassEmail({
     orgName,
     ...support,
-    subject: renderEmailSubject(
-      manifestJson ? JSON.parse(manifestJson) : null,
-      pass.personalization,
-      `Your ${orgName} pass`,
-    ),
+    // A join card's personalization is typed by an anonymous visitor: it never reaches the subject.
+    subject: joined
+      ? fallbackSubject
+      : renderEmailSubject(
+          manifestJson ? JSON.parse(manifestJson) : null,
+          pass.personalization,
+          fallbackSubject,
+        ),
     fromName,
     downloadUrl: channels.effective.apple.on ? `${base}/p/${plainToken}/pass.pkpass` : null,
     printUrl: channels.holderPrint ? `${base}/p/${plainToken}/print` : null,
@@ -201,7 +206,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
       branding.logoHasName || typeof passJson.logoText !== 'string' ? null : passJson.logoText,
     senderName: platform['email.senderName'],
     mode: pass.mode,
-    joined: intent.joined === true || (await isJoinCard(db, pass.id)),
+    joined,
     ...(intent.notice ? { notice: holderNoticeCopy(intent.notice) } : {}),
     buddyBase: orgSettings['email.buddy'] ? base : null,
     brand: emailBrandOf(ctx.env, brand),

@@ -145,8 +145,8 @@ export async function createBundle(
   if (input.sendEmail && !holderEmail)
     throw new ValidationError('Add an email to send the bundle.', [], 'NO_RECIPIENT');
   const passes = await checkPasses(ctx, input.orgId, mode, input.passIds);
-  // A key mails pass links only to their holder, as resendEmail does: here, every member's.
-  const holdersOnly = actor.type !== 'user';
+  // Only an org admin mails pass links to another address, as resendEmail does: others reach each member's holder only.
+  const holdersOnly = !mayMailElsewhere(actor, authority);
   if (input.sendEmail && holdersOnly && passes.some((p) => p.holderEmail !== holderEmail))
     throw new ValidationError(RECIPIENT_NOT_HOLDER, [], 'RECIPIENT_NOT_HOLDER');
   const id = ctx.ids.id();

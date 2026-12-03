@@ -1,5 +1,10 @@
 import { issueToken } from '../../platform/capability-token.ts';
-import { appSessionScope, ConflictError, ValidationError } from '../../platform/errors.ts';
+import {
+  AppError,
+  appSessionScope,
+  ConflictError,
+  ValidationError,
+} from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { DeliveryActor } from '../delivery/delivery-actor.ts';
@@ -46,6 +51,26 @@ export async function rotateLink(
   const rotated = { ...pass, downloadToken: token.mac, linkGeneration: pass.linkGeneration + 1 };
   const { publicUrl, downloadUrl } = await linksOf(ctx, rotated, token.token);
   await assertPassDetailReadable(ctx, rotated, authority);
+  // The old link is dead: the holder gets the new one at their own address.
+  if (rotated.holderEmail && rotated.removedAt === null) {
+    try {
+      await enqueuePassEmail(ctx, {
+        passId,
+        to: rotated.holderEmail,
+        attach: false,
+        expected: rotated,
+        ...(authority ? { authority } : {}),
+      });
+    } catch (error) {
+      if (!(error instanceof AppError)) throw error;
+      // The new link is returned to the caller either way; a refused mail is logged, not fatal.
+      ctx.log.warn('pass.rotate_link_mail_failed', {
+        orgId: pass.orgId,
+        code: 'PASS_ROTATE_MAIL_FAILED',
+        cause: error.code,
+      });
+    }
+  }
   return { publicUrl, downloadUrl };
 }
 

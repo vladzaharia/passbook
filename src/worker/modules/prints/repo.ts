@@ -75,6 +75,20 @@ export async function activePrint(
   return r ? toPrint(r, hash) : null;
 }
 
+/** Who made the print: the user or key id, or `holder`. */
+export async function printCreator(
+  db: D1Database,
+  passId: string,
+  id: string,
+): Promise<string | null> {
+  const r = await first<{ created_by: string }>(
+    db,
+    'SELECT created_by FROM pass_prints WHERE pass_id = ? AND id = ?',
+    [passId, id],
+  );
+  return r?.created_by ?? null;
+}
+
 export async function printById(
   db: D1Database,
   passId: string,

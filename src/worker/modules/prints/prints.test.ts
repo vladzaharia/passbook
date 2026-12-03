@@ -202,4 +202,21 @@ describe('prints: holder', () => {
     await api('PUT', `/passes/${on.id}/channels`, { channels: { paper: 'off' } });
     expect((await holder(token)).status).toBe(409);
   });
+
+  it("cannot void or replace a staff-issued print, and holder tries leave the staff's allowance alone", async () => {
+    const { api, withPaper, holder, tokenOf, rows } = await setup();
+    const pass = await withPaper();
+    const token = await tokenOf(pass);
+    const staff = (await (await api('POST', `/passes/${pass.id}/prints`)).json()) as Minted;
+    for (const path of ['/void', '/reprint']) {
+      const res = await holder(token, path);
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ code: 'PRINT_STAFF_ISSUED' });
+    }
+    expect(await rows('SELECT status FROM pass_prints WHERE id = ?', staff.id)).toEqual([
+      { status: 'active' },
+    ]);
+    const keys = await rows('SELECT key FROM counters WHERE key LIKE ?', `prints:%${pass.id}`);
+    expect(keys.map((k) => k.key)).toEqual([`prints:staff:${pass.id}`]);
+  });
 });
