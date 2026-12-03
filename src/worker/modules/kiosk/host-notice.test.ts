@@ -220,6 +220,17 @@ describe('a chosen host', () => {
   });
 });
 
+describe('the guest name in the mail', () => {
+  it('is cut to 24 characters', async () => {
+    const pass = await guest({ firstName: `${'A'.repeat(40)}   B`, lastName: 'Reed' });
+    await handleKioskHostNotice(
+      { kind: 'kiosk.host_notice', ...ids(pass.id), at: kit.clock.now() },
+      kit.ctx,
+    );
+    expect(mail[0]?.subject).toMatch(/^A{24} R\. has arrived/);
+  });
+});
+
 describe('the mail', () => {
   const a = {
     guest: 'Anna R.',

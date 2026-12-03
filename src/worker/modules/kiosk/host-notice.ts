@@ -117,7 +117,8 @@ export async function handleKioskHostNotice(
   const org = to && (await orgNameOf(ctx.env.DB, ids.orgId));
   if (!to || !org) return;
   const guest = [
-    firstNameOf(to.pass.personalization) ?? 'A guest',
+    (firstNameOf(to.pass.personalization) ?? 'A guest').replace(/\s+/g, ' ').slice(0, 24).trim() ||
+      'A guest',
     lastInitial(lastNameOf(to.pass.personalization)),
   ]
     .filter(Boolean)
