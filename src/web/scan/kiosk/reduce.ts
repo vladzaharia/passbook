@@ -20,6 +20,7 @@ export function initialState(config: KioskConfig | null, now: number): KioskStat
     net: { online: true, since: now },
     lock: { misses: 0, until: null },
     rosterQualifies: false,
+    lastRefusal: null,
   };
 }
 

@@ -5,6 +5,7 @@ import type { ScanInput } from '../machine/types.ts';
 import { scanId } from '../platform/id.ts';
 import type { KioskApi } from './api.ts';
 import { type EffectEnv, runEffect } from './effects.ts';
+import { guardKioskApi } from './guard.ts';
 import { heartbeatBody, type KioskCameraState, type KioskHeartbeat } from './heartbeat.ts';
 import { createKioskOffline, rosterQualifies } from './offline.ts';
 import { initialState, nextDeadline } from './reduce.ts';
@@ -35,7 +36,8 @@ const unreachable = (error: unknown): boolean =>
  * `subscribe` and `getState` and send events through `dispatch`.
  */
 export function createKioskController(deps: KioskDeps) {
-  const { api, clock } = deps;
+  const { clock } = deps;
+  const api = guardKioskApi(deps.api, () => deps.onExit?.());
   const newId = deps.newId ?? scanId;
   let state = initialState(null, clock.now());
   let listFresh = false;
@@ -205,14 +207,21 @@ export function createKioskController(deps: KioskDeps) {
     hosts: () => api.hosts(),
     staff: {
       lookup: (q: string) => staffCall(() => api.staffLookup({ q })),
-      admit: (body: Parameters<KioskApi['staffAdmit']>[0]) => staffCall(() => api.staffAdmit(body)),
+      /** The guest sees the answer: welcome, or the desk again. */
+      async admit(body: Parameters<KioskApi['staffAdmit']>[0]) {
+        const view = await staffCall(() => api.staffAdmit(body));
+        dispatch({ type: 'view', epoch: state.epoch, source: 'pass', view });
+      },
+      /** Pauses, then locks the menu so the slate shows. */
       async pause() {
         await staffCall(() => api.staffPause());
         dispatch({ type: 'halt', halt: 'paused' });
+        dispatch({ type: 'done' });
       },
       async resume() {
         await staffCall(() => api.staffResume());
         dispatch({ type: 'halt', halt: null });
+        dispatch({ type: 'done' });
       },
       async exit(pin: string) {
         await staffCall(() => api.staffExit({ pin }));

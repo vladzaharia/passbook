@@ -36,7 +36,9 @@ function onView(s: KioskState, e: Ev<'view'>): Step {
         ? { misses, until: e.now + T.LOOKUP_LOCK }
         : { misses, until: lock.until };
   }
-  const next = { ...s, lock, halt: s.halt === 'closed' ? null : s.halt };
+  const lastRefusal =
+    e.source === 'pass' ? (e.view.screen === 'see_desk' ? e.now : null) : s.lastRefusal;
+  const next = { ...s, lock, lastRefusal, halt: s.halt === 'closed' ? null : s.halt };
   if (e.view.screen === 'paused' || e.view.screen === 'closed')
     return { state: { ...next, halt: e.view.screen, screen: HOME }, effects: [] };
   const sc = s.screen;
