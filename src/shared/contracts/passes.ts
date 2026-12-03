@@ -151,8 +151,9 @@ export const PassDetailSchema = PassSummarySchema.extend({
   term: PassTermSchema.nullable().optional(),
   /** Users removed this pass from their account; hook B skips them until cleared. */
   blockedUsers: z.array(z.object({ id: IdSchema, name: z.string().nullable() })),
-  downloadUrl: z.string(),
-  publicUrl: z.string(),
+  /** Null for a linked staff badge pass: an admin gets a link only by rotating it. */
+  downloadUrl: z.string().nullable(),
+  publicUrl: z.string().nullable(),
   /** A test pass of a developer org: a preview only, shown with the TEST PREVIEW band on every channel. */
   testPreview: z.boolean().default(false),
   /** What each delivery channel offers this pass, with its source, reason and retirement. */

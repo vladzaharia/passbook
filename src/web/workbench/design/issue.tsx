@@ -37,7 +37,7 @@ export function useIssue() {
     setBusy(true);
     try {
       const pass = await issueTest({ templateId: id, input: sampleOf(doc) });
-      return { id: pass.id, downloadUrl: pass.downloadUrl };
+      return { id: pass.id, downloadUrl: pass.downloadUrl ?? '' };
     } catch (cause) {
       toast.error(cause, WB_DESIGN.phone.failed);
       return null;

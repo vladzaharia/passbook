@@ -14,6 +14,7 @@ import { resolveTemplate } from './builder.ts';
 import { pushBudgetOf } from './change-messages.ts';
 import { warningsFor } from './detail-warnings.ts';
 import type { TenantPassWrite } from './http.ts';
+import { guardLinkedOutlet } from './linked-delivery.ts';
 import { getVersion, lastVoidEvent, listPassDevices, listVersions, type Pass } from './repo.ts';
 import { passDetailReadState } from './repo-detail-read.ts';
 import { listAssets } from './repo-history-assets.ts';
@@ -202,7 +203,14 @@ export async function detailOf(
     personalization: pass.personalization,
     fieldSources: pass.fieldSources,
     passJson,
-    ...(await linksOf(ctx, pass)),
+    // A linked staff badge pass shows no live link: only a stepped-up admin's rotate or resend makes one.
+    ...(await linksOf(ctx, pass).then(async (links) =>
+      (
+        await guardLinkedOutlet(ctx, pass, 'withhold')
+      ).linked
+        ? { ...links, downloadUrl: null, publicUrl: null }
+        : links,
+    )),
     testPreview: pass.mode === 'test' && (await isPreviewOnlyOrg(db, pass.orgId)),
     channels: (await holderChannels(ctx, pass)).effective,
     assetNames: await assetNamesOf(ctx, pass),

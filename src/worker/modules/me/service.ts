@@ -10,6 +10,7 @@ import { type HolderChannels, holderChannels, holderChannelsMany } from '../chan
 import { voidedAt } from '../events/repo-voided.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { assetNamesOf } from '../passes/detail.ts';
+import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { canPresent } from '../public/presentation.ts';
 import { supportContacts } from '../public/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
@@ -90,6 +91,11 @@ async function toPass(
   const brand = row.brand_id ? await brandOf(row.org_id, row.brand_id) : null;
   const passJson = parsePassJson(ctx, row);
   const readOnly = row.read_only === 1;
+  const { linked } = await guardLinkedOutlet(
+    ctx,
+    { id: row.id, linkGeneration: row.link_generation },
+    'withhold',
+  );
   const { effective: channels, holderPrint } = known ?? (await holderChannels(ctx, gateKey(row)));
   const presentationEligible =
     row.org_status === 'active' &&
@@ -144,7 +150,8 @@ async function toPass(
     removalMessage: row.removal_message,
     lastRefreshedAt: row.last_refreshed_at,
     refreshRequestedAt: row.refresh_requested_at,
-    downloadUrl: base === null || readOnly || !channels.apple.on ? null : `${base}/pass.pkpass`,
+    downloadUrl:
+      base === null || readOnly || !channels.apple.on || linked ? null : `${base}/pass.pkpass`,
     pageUrl: base,
     presentationEligible,
     channels,

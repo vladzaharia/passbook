@@ -4,6 +4,7 @@ import { revealToken } from '../../platform/capability-token.ts';
 import { AppError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { holderChannelsMany } from '../channels/gate.ts';
+import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import type { Pass } from '../passes/repo.ts';
 import { GoogleWalletError } from '../wallet-providers/google-errors.ts';
 import {
@@ -92,7 +93,10 @@ export async function bundleGoogleLocation(
   const members = await bundleMembers(ctx, bundle);
   const passes = members.map(({ pass }) => pass);
   const providers = await bundleWalletProvidersMany(ctx, passes);
-  const offered = passes.filter((_, i) => providers[i]?.includes('google'));
+  const linked = await Promise.all(
+    passes.map(async (pass) => (await guardLinkedOutlet(ctx, pass, 'withhold')).linked),
+  );
+  const offered = passes.filter((_, i) => providers[i]?.includes('google') && !linked[i]);
   if (part >= googleBundleParts(offered.length)) throw notFound();
   const chunk = offered.slice(part * GOOGLE_BUNDLE_LINK_SIZE, (part + 1) * GOOGLE_BUNDLE_LINK_SIZE);
   const issued = await Promise.allSettled(

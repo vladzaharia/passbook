@@ -1,7 +1,9 @@
 import type { Context } from 'hono';
+import { isRecentSignIn } from '../../../shared/sign-in.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { peekBody, requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
-import { hasActiveBadgeLink } from './repo-linked.ts';
+import { assertOrg, passScopeOf, svc } from './http.ts';
+import { badgeLinkOrgOf } from './repo-linked.ts';
 
 /** A person session voiding or removing more passes than this in one call is asked to sign in again. */
 export const BULK_STEP_UP_OVER = 25;
@@ -38,9 +40,27 @@ export function voidChangeNeedsStepUp(body: Record<string, unknown>): boolean {
 }
 
 /** A staff badge pass's resend and new link ask a person session to sign in again; a key is refused by the service. */
-export const linkedPassStepUp = requireStepUp(STEP_UP_SECONDS, (c: Context<AppBindings>) =>
-  hasActiveBadgeLink(c.env.DB, c.req.param('id') ?? ''),
-);
+export const linkedPassStepUp = requireStepUp(STEP_UP_SECONDS, async (c: Context<AppBindings>) => {
+  // Scoped to the caller's org: another org's pass id answers like an unlinked one.
+  const linkOrg = await badgeLinkOrgOf(c.env.DB, c.req.param('id') ?? '');
+  if (!linkOrg) return false;
+  const pinned = passScopeOf(c).orgId;
+  if (pinned && pinned !== linkOrg) return false;
+  try {
+    assertOrg(c, linkOrg);
+  } catch {
+    return false;
+  }
+  return true;
+});
+
+/** True when a person session signed in again inside the step-up window: the proof the service is handed. */
+export const steppedUpNow = (c: Context<AppBindings>): boolean => {
+  const auth = c.var.auth;
+  return (
+    auth?.kind === 'session' && isRecentSignIn(auth.authTime, svc(c).clock.now(), STEP_UP_SECONDS)
+  );
+};
 
 export const stepUpWhen = (needs: (body: Record<string, unknown>) => boolean) =>
   requireStepUp(STEP_UP_SECONDS, async (c: Context<AppBindings>) => needs(await peekBody(c)));

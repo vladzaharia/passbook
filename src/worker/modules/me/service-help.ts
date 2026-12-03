@@ -190,7 +190,11 @@ export async function lostMyPhone(
       await waitOnWallets(op.progress, ctx.clock.now());
     } else {
       await op.progress.step('wallets').skip();
-      await queueMail(ctx, userId, passId, 'lost_phone', op.id);
+      // A badge pass gets its new link from an admin, never by mail: the holder is told so on screen.
+      if (await hasActiveBadgeLink(ctx.env.DB, passId)) {
+        await op.progress.step('mail').skip();
+        await op.progress.succeed();
+      } else await queueMail(ctx, userId, passId, 'lost_phone', op.id);
     }
   } catch (error) {
     await op.progress.fail(error);

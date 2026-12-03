@@ -5,7 +5,7 @@ import { lastRotationAt, noticeQueuedSince } from '../channels/repo-replace.ts';
 import { dispatchSafely, enqueuePassEmail } from '../delivery/issuance-intent.ts';
 import { hasPendingIssuanceTransfer } from '../delivery/repo-issuance-recovery.ts';
 import { progressOf } from '../operations/progress.ts';
-import { hasActiveBadgeLink, holderResendRefused } from '../passes/linked-delivery.ts';
+import { guardLinkedOutlet, holderResendRefused } from '../passes/linked-delivery.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 
 const MAIL_ACTION = {
@@ -40,7 +40,8 @@ export async function handleHolderMail(
     await progress.fail(new AppError('PASS_NOT_FOUND', 404, 'Pass not found.'));
     return;
   }
-  if (job.reason === 'resend' && (await hasActiveBadgeLink(ctx.env.DB, pass.id))) {
+  // Read here, not at queue time: the link may have started since. Every holder mail reason carries a live link.
+  if ((await guardLinkedOutlet(ctx, pass, 'withhold')).linked) {
     await progress.fail(holderResendRefused());
     return;
   }

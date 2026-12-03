@@ -76,7 +76,11 @@ const post = (headers: Record<string, string>, path: string, body: object = {}) 
     b.kit.env,
   );
 const download = async (pass: Parameters<typeof linkToken>[1]) =>
-  app.request(`${ORIGIN}/p/${await linkToken(b.kit.env, pass)}/pass.pkpass`, {}, b.kit.env);
+  app.request(
+    `${ORIGIN}/p/${await linkToken(b.kit.env, pass)}/pass.pkpass`,
+    { method: 'POST', headers: { origin: ORIGIN } },
+    b.kit.env,
+  );
 const codeOf = async (res: Response) => ((await res.json()) as { code?: string }).code;
 const generationOf = async (id: string) =>
   (await first<{ g: number }>(b.db, 'SELECT link_generation AS g FROM passes WHERE id = ?', [id]))

@@ -78,13 +78,13 @@ export async function resendEmail(
   if (ctx.client === 'app' && (input.to !== undefined || input.attach !== undefined))
     throw appSessionScope();
   let pass = await getPassForWrite(ctx.env.DB, passId, scope);
-  // A badge pass's old link may be spent: the mail carries a new one, and only an admin who just signed in sends it.
-  if (
-    await assertLinkedDeliveryAdmin(ctx, pass, actor, authority, steppedUp && !runId && !queuedFor)
-  ) {
-    await rotateLink(ctx, actor, passId, scope, authority, true);
-    pass = await getPassForWrite(ctx.env.DB, passId, scope);
-  }
+  const linked = await assertLinkedDeliveryAdmin(
+    ctx,
+    pass,
+    actor,
+    authority,
+    steppedUp && !runId && !queuedFor,
+  );
   if (pass.removedAt !== null)
     throw new ConflictError('This pass was removed from Wallet. Restore it first.', 'PASS_REMOVED');
   const to = input.to ?? pass.holderEmail;
@@ -92,11 +92,17 @@ export async function resendEmail(
   // Only an organization admin may send the pass link to another address; keys and operators send to the holder.
   if (to.toLowerCase() !== pass.holderEmail?.toLowerCase() && !mayMailElsewhere(actor, authority))
     throw new ValidationError('Only the holder email can be used.', [], 'RECIPIENT_NOT_HOLDER');
+  // A badge pass's old link may be spent: the mail carries a new one, after every check that can refuse.
+  if (linked) {
+    await rotateLink(ctx, actor, passId, scope, authority, true);
+    pass = await getPassForWrite(ctx.env.DB, passId, scope);
+  }
   await enqueuePassEmail(ctx, {
     passId,
     to,
     // A developer org's mail carries no pass file, whatever the caller asks.
-    attach: (input.attach ?? false) && !(await isPreviewOnlyOrg(ctx.env.DB, pass.orgId)),
+    // A badge pass is mailed as a link only: a file in the mailbox would outlive the single use.
+    attach: (input.attach ?? false) && !linked && !(await isPreviewOnlyOrg(ctx.env.DB, pass.orgId)),
     expected: pass,
     auditEntry: {
       orgId: pass.orgId,
