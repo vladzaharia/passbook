@@ -2,7 +2,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import { STEP_UP_COPY } from '@/shared/copy/step-up.ts';
 import { dismissStepUp, stepUpState, subscribeStepUp } from '../lib/step-up.ts';
 import { restoreDraft } from '../lib/step-up-draft.ts';
-import { startStepUpSignIn } from '../lib/step-up-window.ts';
+import { consumeStepUpReturn, startStepUpSignIn } from '../lib/step-up-window.ts';
 import { ConfirmDialog } from './alert-dialog.tsx';
 import { Button } from './button.tsx';
 import { Sheet, SheetContent } from './sheet.tsx';
@@ -12,7 +12,10 @@ export function StepUpDialog({ size = 'dialog' }: { size?: 'dialog' | 'sheet' })
   const { phase } = useSyncExternalStore(subscribeStepUp, stepUpState);
   const confirming = useRef(false);
   // Back from Polaris ID: put the typed fields back, once.
-  useEffect(() => restoreDraft(`${window.location.pathname}${window.location.search}`), []);
+  useEffect(() => {
+    consumeStepUpReturn();
+    return restoreDraft(`${window.location.pathname}${window.location.search}`);
+  }, []);
   // The redesigned dialog (P5) shows Confirmed; this one just closes.
   useEffect(() => {
     if (phase === 'confirmed') dismissStepUp();

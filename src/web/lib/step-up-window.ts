@@ -4,7 +4,13 @@ import {
   STEP_UP_DONE_PATH,
   type StepUpOutcome,
 } from '@/shared/step-up-window.ts';
-import { setStepUpPhase, stepUpSessionPort, stepUpState, subscribeStepUp } from './step-up.ts';
+import {
+  setStepUpPhase,
+  setStepUpReturned,
+  stepUpSessionPort,
+  stepUpState,
+  subscribeStepUp,
+} from './step-up.ts';
 import { saveDraft } from './step-up-draft.ts';
 import { stepUpExit, stepUpHref } from './step-up-exit.ts';
 
@@ -51,11 +57,12 @@ function leave(next: string, signInUrl: string): void {
   else stepUpExit.go(stepUpHref(signInUrl, next));
 }
 
-/** True once after a full-page sign-in returned. */
+/** True once after a full-page sign-in returned; the dialog then opens in Confirmed (without a retry). */
 export function consumeStepUpReturn(): boolean {
   try {
     const was = sessionStorage.getItem(RETURNED_KEY) === '1';
     sessionStorage.removeItem(RETURNED_KEY);
+    if (was) setStepUpReturned();
     return was;
   } catch {
     return false;
