@@ -215,4 +215,17 @@ describe('big-name on the product sample', () => {
     };
     expect(sizeOf('Li Wu')).toBeGreaterThan(sizeOf('Alex Morgan'));
   });
+
+  it.each(SIZES)('%s: no text on any face sets below 6 pt', (size) => {
+    for (const faces of ['both', 'front'] as const) {
+      const scene = layoutScene(input(size, faces));
+      for (const page of scene.pages) {
+        const sizes = page.items.flatMap((t) => (t.type === 'text' ? [t.size] : []));
+        const min = Math.min(...sizes) / 0.352778;
+        if (process.env.PRINT_MIN)
+          process.stderr.write(`MIN ${size} ${faces} ${page.face} ${min.toFixed(1)}\n`);
+        expect(min).toBeGreaterThanOrEqual(5.95);
+      }
+    }
+  });
 });

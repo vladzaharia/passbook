@@ -173,8 +173,7 @@ describe('role-band on the product sample', () => {
           for (const id of ids) drawn.add(id);
         }
         expect((scene.fit ?? []).filter((e) => e.event === 'dropped')).toEqual([]);
-        const expected =
-          faces === 'both' ? ['holder', 'valid', 'contact', 'terms'] : ['holder', 'valid', 'terms'];
+        const expected = faces === 'both' ? ['valid', 'contact', 'terms'] : ['valid', 'terms'];
         for (const id of expected)
           expect(drawn.has(id), `${size} ${faces}: ${id} not drawn`).toBe(true);
       }
@@ -208,5 +207,18 @@ describe('role-band on the product sample', () => {
     );
     expect(word.length).toBeGreaterThan(0);
     expect(Math.max(...word)).toBeGreaterThan(2);
+  });
+
+  it.each(SIZES)('%s: no text on any face sets below 6 pt', (size) => {
+    for (const faces of ['both', 'front'] as const) {
+      const scene = layoutScene(input(size, faces));
+      for (const page of scene.pages) {
+        const sizes = page.items.flatMap((t) => (t.type === 'text' ? [t.size] : []));
+        const min = Math.min(...sizes) / 0.352778;
+        if (process.env.PRINT_MIN)
+          process.stderr.write(`MIN ${size} ${faces} ${page.face} ${min.toFixed(1)}\n`);
+        expect(min).toBeGreaterThanOrEqual(5.95);
+      }
+    }
   });
 });
