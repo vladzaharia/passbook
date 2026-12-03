@@ -19,6 +19,7 @@ import { acceptanceStmts, hasAcceptances } from './repo-walk-in.ts';
 import { refundWalkIn, reserveWalkIn } from './walk-in-caps.ts';
 import { committedWalkInPass } from './walk-in-committed.ts';
 import { walkInInput } from './walk-in-pass.ts';
+import { issueWalkInHandoff, noticeWalkInHost } from './walk-in-seams.ts';
 import { dropSignatures, storeAcceptances } from './walk-in-signatures.ts';
 import { checkWalkIn, type WalkInSettings } from './walk-in-validity.ts';
 
@@ -47,24 +48,19 @@ export function maskEmail(email: string): string | undefined {
  */
 export const walkInSeams = {
   /** K7a: issues the guest's handoff for the pass; `replay` when the same key came again. */
-  handoff: async (
-    _ctx: ServiceContext,
-    _actor: ScanActor,
-    _passId: string,
-    _replay: boolean,
-  ): Promise<void> => {},
+  handoff: issueWalkInHandoff,
   /** K7b: tells the picked host the guest arrived (first answer only). */
-  hostNotice: async (_ctx: ServiceContext, _actor: ScanActor, _passId: string): Promise<void> => {},
+  hostNotice: noticeWalkInHost,
 };
 
-async function runSeam(
+async function runSeam<T>(
   ctx: ServiceContext,
   actor: ScanActor,
   name: 'handoff' | 'hostNotice',
-  run: () => Promise<void>,
-) {
+  run: () => Promise<T>,
+): Promise<T | null> {
   try {
-    await run();
+    return await run();
   } catch (error) {
     ctx.log.error(`kiosk.walk_in.${name}_failed`, {
       orgId: actor.orgId,
@@ -72,6 +68,7 @@ async function runSeam(
       code: name === 'handoff' ? 'KIOSK_HANDOFF_FAILED' : 'KIOSK_HOST_NOTICE_FAILED',
       cause: error instanceof Error ? error.name : 'unknown',
     });
+    return null;
   }
 }
 
@@ -252,13 +249,21 @@ export function kioskWalkIn(ctx: ServiceContext, actor: ScanActor, body: Body): 
     );
     const { passId, ...shown } = done.body as Settled;
     const view = KioskViewSchema.parse(shown);
-    if (view.screen === 'welcome' && passId) {
-      await runSeam(ctx, actor, 'handoff', () =>
-        walkInSeams.handoff(ctx, actor, passId, done.replayed),
-      );
-      if (!done.replayed)
-        await runSeam(ctx, actor, 'hostNotice', () => walkInSeams.hostNotice(ctx, actor, passId));
-    }
-    return view;
+    if (view.screen !== 'welcome' || !passId) return view;
+    const handoff = await runSeam(ctx, actor, 'handoff', () =>
+      walkInSeams.handoff(ctx, actor, passId, done.replayed),
+    );
+    const notified = done.replayed
+      ? null
+      : await runSeam(ctx, actor, 'hostNotice', () =>
+          walkInSeams.hostNotice(ctx, actor, passId, body.hostId),
+        );
+    return KioskViewSchema.parse({
+      ...view,
+      ...(handoff
+        ? { handoff: { id: handoff.id, url: handoff.url, expiresAt: handoff.expiresAt } }
+        : {}),
+      ...(typeof notified === 'boolean' ? { hostNotified: notified } : {}),
+    });
   });
 }
