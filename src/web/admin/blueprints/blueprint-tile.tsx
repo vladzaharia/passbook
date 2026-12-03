@@ -10,31 +10,42 @@ import { blueprintGlyph } from './glyph.ts';
 import { blueprintVars } from './identity.ts';
 import { BlueprintGlyph } from './identity.tsx';
 
-/** The most variants the segmented control carries; more go in a select. */
-export const MAX_SEGMENTS = 4;
-const NARROW_PX = 224;
-
 /**
  * A blueprint: its pass on a drafting grid with a glow in its own colour, the glyph, the name, a
  * two-line description and Use. The whole tile is the link; Use sits above it. The pass lifts once
- * as the tile arrives and again on a click. A family tile (Access, Events, Travel) is titled by the
- * family and holds its variants, which swap the blueprint the tile stands for: a segmented control
- * up to MAX_SEGMENTS, a select beyond that, where the segments would not fit a phone-width tile.
+ * as the tile arrives and again on a click. A family tile (Access, Events, Travel) reads like any
+ * other: the chosen member's glyph and name. Its variants swap the blueprint the tile stands for,
+ * named by the family: segments for two, a select for three or more. A search that finds a member
+ * selects it until the person picks another; clearing the search leaves the last pick.
  */
 export function BlueprintTile({
   entry,
   index,
   rise,
+  match,
   onUse,
 }: {
   entry: Entry;
   index: number;
   /** First load: the stills deal in and the footer rises after them. */
   rise: boolean;
+  /** The variant the current search found, if it found one. */
+  match?: number;
   onUse: (blueprint: Entry['variants'][number]['blueprint']) => void;
 }) {
-  const [pick, setPick] = useState(0);
-  const [narrow, setNarrow] = useState(false);
+  const [manual, setManual] = useState(0);
+  // A new search match shows its member until the person picks one themselves.
+  const [seen, setSeen] = useState(match);
+  const [chosen, setChosen] = useState(false);
+  if (seen !== match) {
+    setSeen(match);
+    setChosen(false);
+  }
+  const pick = !chosen && match !== undefined ? match : manual;
+  const choose = (v: string) => {
+    setManual(Number(v));
+    setChosen(true);
+  };
   const b = (entry.variants[pick] ?? entry.variants[0])?.blueprint;
   const stage = useRef<HTMLDivElement>(null);
   const preview = useBlueprintPreview(b?.id ?? '');
@@ -52,23 +63,11 @@ export function BlueprintTile({
     if (first.current) first.current = false;
     else play();
   }, [pick]);
-  const tile = useRef<HTMLLIElement>(null);
-  // Three segments do not fit a phone-width tile: the select takes over below NARROW_PX.
-  useEffect(() => {
-    const el = tile.current;
-    if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(([e]) =>
-      setNarrow((e?.contentRect.width ?? 0) < NARROW_PX && (e?.contentRect.width ?? 0) > 0),
-    );
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
   if (!b) return null;
   const choices = entry.variants.length > 1;
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: the click only replays the tile's motion; the link and buttons are the keyboard controls.
     <li
-      ref={tile}
       style={{ '--i': index, ...blueprintVars(preview.data?.passJson) } as CSSProperties}
       onClick={play}
       className={cn(
@@ -99,20 +98,20 @@ export function BlueprintTile({
         </div>
         {choices ? (
           <div className="pointer-events-auto absolute inset-x-2 bottom-2 z-10 flex justify-center">
-            {entry.variants.length > MAX_SEGMENTS || (narrow && entry.variants.length > 2) ? (
+            {entry.variants.length > 2 ? (
               <Select
                 className="w-full max-sm:h-11 [@media(pointer:coarse)]:h-11"
-                aria-label={`${entry.title} variant`}
+                aria-label={entry.title}
                 value={String(pick)}
-                onValueChange={(v) => setPick(Number(v))}
+                onValueChange={choose}
                 options={entry.variants.map((v, i) => ({ value: String(i), label: v.label }))}
               />
             ) : (
               <SegmentedControl
                 block
-                label={`${entry.title} variant`}
+                label={entry.title}
                 value={String(pick)}
-                onValueChange={(v) => setPick(Number(v))}
+                onValueChange={choose}
                 options={entry.variants.map((v, i) => ({ value: String(i), label: v.label }))}
               />
             )}
@@ -130,17 +129,10 @@ export function BlueprintTile({
           <Link
             to="/admin/blueprints/$blueprintId"
             params={{ blueprintId: b.id }}
-            aria-label={choices ? `${entry.title}, ${b.name}` : undefined}
             className="block truncate text-sm font-medium text-fg-strong after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
           >
-            {entry.title}
+            {b.name}
           </Link>
-          {choices ? (
-            <>
-              <p className="truncate text-xs text-fg-muted">{b.name}</p>
-              <p className="line-clamp-1 min-h-4 text-xs text-fg-subtle">{b.description}</p>
-            </>
-          ) : null}
         </div>
         <Button
           size="sm"

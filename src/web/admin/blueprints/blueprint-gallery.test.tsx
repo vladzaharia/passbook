@@ -148,17 +148,36 @@ describe('gallery groups and search', () => {
       ...access,
       handlers: catalog([...CATALOG, staff({ aliases: ['employee'] })]),
     });
-    expect(await screen.findByRole('link', { name: 'Access, Access card' })).toHaveTextContent(
-      'Access',
-    );
+    expect(await screen.findByRole('link', { name: 'Access card' })).toBeInTheDocument();
+    expect(screen.queryByText('Access')).toBeNull();
     expect(screen.queryByRole('link', { name: /Staff badge/ })).toBeNull();
-    const choice = screen.getByRole('radiogroup', { name: 'Access variant' });
+    const choice = screen.getByRole('radiogroup', { name: 'Access' });
     await user.click(within(choice).getByRole('radio', { name: 'Staff' }));
-    expect(screen.getByRole('link', { name: 'Access, Staff badge' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Staff badge' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Use Staff badge' })).toBeInTheDocument();
-    // The alias of either one finds the tile.
-    await user.type(screen.getByRole('searchbox', { name: 'Search blueprints' }), 'employee');
-    expect(screen.getByRole('link', { name: 'Access, Staff badge' })).toBeInTheDocument();
+  });
+
+  it('shows the member a search finds, and keeps the last pick when it is cleared', async () => {
+    const user = userEvent.setup();
+    await renderApp('/admin/blueprints', {
+      session: 'admin',
+      ...access,
+      handlers: catalog([...CATALOG, staff({ aliases: ['employee'] })]),
+    });
+    const search = await screen.findByRole('searchbox', { name: 'Search blueprints' });
+    // Fresh render: the tile stands for Access card until the search finds Staff badge.
+    expect(await screen.findByRole('button', { name: 'Use Access card' })).toBeInTheDocument();
+    await user.type(search, 'employee');
+    expect(screen.getByRole('button', { name: 'Use Staff badge' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Staff' })).toBeChecked();
+    await user.clear(search);
+    expect(screen.getByRole('button', { name: 'Use Access card' })).toBeInTheDocument();
+    // A manual pick survives a search for the other member and its clearing.
+    await user.click(screen.getByRole('radio', { name: 'Staff' }));
+    await user.type(search, 'gym');
+    expect(screen.getByRole('button', { name: 'Use Access card' })).toBeInTheDocument();
+    await user.clear(search);
+    expect(screen.getByRole('button', { name: 'Use Staff badge' })).toBeInTheDocument();
   });
 
   it('keeps the variant choice above the tile cover and Use carries the choice', async () => {
@@ -168,7 +187,7 @@ describe('gallery groups and search', () => {
       ...access,
       handlers: catalog([...CATALOG, staff()]),
     });
-    const choice = await screen.findByRole('radiogroup', { name: 'Access variant' });
+    const choice = await screen.findByRole('radiogroup', { name: 'Access' });
     // jsdom has no layout: the stage must sit above the link's ::after cover and pass clicks through.
     const stage = choice.closest('.bp-stage');
     expect(stage).toHaveClass('z-10', 'pointer-events-none');
@@ -192,14 +211,15 @@ describe('gallery groups and search', () => {
       ...access,
       handlers: catalog([...CATALOG, staff()]),
     });
-    const choice = await screen.findByRole('radiogroup', { name: 'Access variant' });
+    const choice = await screen.findByRole('radiogroup', { name: 'Access' });
     const tile = choice.closest('li') as HTMLElement;
     expect(within(tile).getByText('Access card')).toBeInTheDocument();
+    expect(within(tile).queryByText('Access')).toBeNull();
     await user.click(within(choice).getByRole('radio', { name: 'Staff' }));
     expect(within(tile).getByText('Staff badge')).toBeInTheDocument();
     within(choice).getByRole('radio', { name: 'Staff' }).focus();
     await user.tab();
-    const link = within(tile).getByRole('link', { name: 'Access, Staff badge' });
+    const link = within(tile).getByRole('link', { name: 'Staff badge' });
     expect(link).toHaveFocus();
     await user.keyboard('{Enter}');
     await waitFor(() =>
@@ -214,10 +234,10 @@ describe('gallery groups and search', () => {
       handlers: catalog(CATALOG.filter((b) => b.id !== 'baked:starter-access-card')),
     });
     await screen.findByRole('link', { name: 'Event ticket' });
-    expect(screen.queryByRole('radiogroup', { name: / variant/ })).toBeNull();
+    expect(screen.queryByRole('radiogroup', { name: 'Access' })).toBeNull();
   });
 
-  it('switches two, three and six variants: segments up to four, a select beyond', async () => {
+  it('switches two, three and six variants: segments for two, a select for three or more', async () => {
     const user = userEvent.setup();
     const travel = [
       bp('boarding-pass', 'Boarding pass', {
@@ -257,22 +277,23 @@ describe('gallery groups and search', () => {
       screen.getAllByRole('listitem').filter((li) => li.classList.contains('bp-tile')),
     ).toHaveLength(3);
 
-    const flights = screen.getByRole('radiogroup', { name: 'Travel variant' });
+    const flights = screen.getByRole('radiogroup', { name: 'Travel' });
     expect(within(flights).getAllByRole('radio')).toHaveLength(2);
     await user.click(within(flights).getByRole('radio', { name: 'Transit' }));
     expect(screen.getByRole('button', { name: 'Use Transit ticket' })).toBeInTheDocument();
 
-    const timed = screen.getByRole('radiogroup', { name: 'Events variant' });
-    expect(within(timed).getAllByRole('radio')).toHaveLength(3);
-    await user.click(within(timed).getByRole('radio', { name: 'Timed' }));
+    expect(screen.queryByRole('radiogroup', { name: 'Events' })).toBeNull();
+    await user.click(screen.getByRole('combobox', { name: /^Events/ }));
+    expect(screen.getAllByRole('option')).toHaveLength(3);
+    await user.click(screen.getByRole('option', { name: 'Timed' }));
     expect(screen.getByRole('button', { name: 'Use Timed ticket' })).toBeInTheDocument();
 
-    expect(screen.queryByRole('radiogroup', { name: 'Access variant' })).toBeNull();
-    await user.click(screen.getByRole('combobox', { name: /Access variant/ }));
+    expect(screen.queryByRole('radiogroup', { name: 'Access' })).toBeNull();
+    await user.click(screen.getByRole('combobox', { name: /^Access/ }));
     expect(screen.getAllByRole('option')).toHaveLength(6);
     await user.click(screen.getByRole('option', { name: 'Visitor' }));
     expect(screen.getByRole('button', { name: 'Use Visitor pass' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Access, Visitor pass' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Visitor pass' })).toBeInTheDocument();
   });
 });
 

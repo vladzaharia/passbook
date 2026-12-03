@@ -132,9 +132,7 @@ describe('gallery metadata', () => {
       validateManifest(
         { ...base, display: { title: 'x', ...display } } as unknown as TemplateManifest,
         pass,
-        {
-          uploaded: true,
-        },
+        { uploaded: true },
       )
         .filter((i) => i.severity === 'error')
         .map((i) => i.code);
@@ -153,11 +151,11 @@ describe('gallery metadata', () => {
       bindings: [],
     };
     const pass = { generic: { primaryFields: [] } } as never;
-    const codes = (display: Record<string, unknown>) =>
+    const codes = (display: Record<string, unknown>, uploaded = false) =>
       validateManifest(
         { ...base, display: { title: 'x', ...display } } as unknown as TemplateManifest,
         pass,
-        { uploaded: true },
+        { uploaded },
       )
         .filter((i) => i.severity === 'error')
         .map((i) => i.code);
@@ -170,6 +168,10 @@ describe('gallery metadata', () => {
     expect(codes({ family: 'access' })).toContain('MANIFEST_FAMILY');
     expect(codes({ variant: 'Member' })).toContain('MANIFEST_VARIANT');
     expect(codes({ family, variant: '' })).toContain('MANIFEST_VARIANT');
+    // An uploaded template cannot set them at all: they belong to built-in blueprints.
+    expect(codes({ family, variant: 'Member' }, true)).toEqual(['MANIFEST_FAMILY']);
+    expect(codes({ variant: 'Member' }, true)).toEqual(['MANIFEST_FAMILY']);
+    expect(codes({}, true)).toEqual([]);
   });
 
   it('lists the family and variant of the access, events and travel blueprints', async () => {
@@ -212,6 +214,21 @@ describe('use a blueprint', () => {
       [body.id],
     );
     expect(JSON.parse(audit?.detail ?? '{}')).toMatchObject({ sourceId: STORE });
+  });
+
+  it('drops the family and variant of a blueprint from the template made of it', async () => {
+    const res = await kit.post('/baked:starter-staff-badge/use', {
+      orgId: kit.org.id,
+      name: 'Badge Copy',
+    });
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as Detail;
+    expect(body.family).toBeUndefined();
+    expect(body.variant).toBeUndefined();
+    const display = body.manifest.display as Record<string, unknown>;
+    expect(display).not.toHaveProperty('family');
+    expect(display).not.toHaveProperty('variant');
+    expect(display).toMatchObject({ group: 'get-in' });
   });
 
   it('lists the new template for its org only, never as a blueprint', async () => {

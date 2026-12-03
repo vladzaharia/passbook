@@ -13,7 +13,8 @@ export const GROUPS: readonly { id: BlueprintGroup | 'more'; label: string }[] =
 ];
 
 /** Order inside the groups; a blueprint not listed follows, by name. */
-const ORDER = [
+/** The one place variant order comes from: a family's members show in this order. */
+export const ORDER = [
   'event-ticket',
   'multi-day-pass',
   'boarding-pass',
@@ -94,6 +95,18 @@ export function matches(entry: Entry, query: string): boolean {
     .join(' ')
     .toLowerCase();
   return words.every((w) => hay.includes(w));
+}
+
+/** The first variant that alone holds every word of the query; undefined for no query or no such variant. */
+export function matchIndex(entry: Entry, query: string): number | undefined {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  if (words.length === 0 || entry.variants.length < 2) return undefined;
+  const i = entry.variants.findIndex((v) => {
+    const b = v.blueprint;
+    const hay = [v.label, b.name, b.description ?? '', ...b.aliases].join(' ').toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+  return i < 0 ? undefined : i;
 }
 
 export function groupEntries(entries: readonly Entry[]) {

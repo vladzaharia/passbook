@@ -29,7 +29,13 @@ export function checkIdentity(
       'display.aliases must be up to 12 words of 32 characters.',
       'display.aliases',
     );
-  checkFamily(display, error);
+  if (uploaded && (display?.family !== undefined || display?.variant !== undefined))
+    error(
+      'MANIFEST_FAMILY',
+      'Only built-in templates can set display.family and display.variant.',
+      'display.family',
+    );
+  else checkFamily(display, error);
   const icon = display?.icon;
   if (icon !== undefined && (typeof icon !== 'string' || !ICONS.has(icon)))
     error('MANIFEST_ICON', 'display.icon must be one of the curated icons.', 'display.icon');
@@ -71,4 +77,12 @@ function checkFamily(
     else if (family === undefined)
       error('MANIFEST_VARIANT', 'display.variant needs display.family.', 'display.variant');
   }
+}
+
+/** A template made from a blueprint is not a blueprint's family member: drop `display.family` and `display.variant`. */
+export function withoutFamily<T extends object>(manifest: T): T {
+  const display = (manifest as { display?: Record<string, unknown> }).display;
+  if (!display) return manifest;
+  const { family: _family, variant: _variant, ...rest } = display;
+  return { ...manifest, display: rest };
 }

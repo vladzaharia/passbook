@@ -38,42 +38,64 @@ test('issuing from a blueprint is refused; a template made from it issues', asyn
   }
 });
 
-test('one tile per family: Access holds six variants in a select, Travel two in segments', async ({
+test('one tile per family: Access and Events hold their variants in a select, Travel two in segments', async ({
   page,
 }) => {
   const seed = readSeed();
   await page.goto(`/admin/blueprints?orgId=${encodeURIComponent(seed.org.id)}`);
   await expect(page.getByRole('heading', { level: 1, name: 'Blueprints' })).toBeVisible();
-  const tileOf = (family: string) =>
+  const tileWith = (control: 'radiogroup' | 'combobox', family: string) =>
     page.getByRole('listitem').filter({
-      has: page.getByRole('link', { name: new RegExp(`^${family},`) }),
+      has: page.getByRole(control, {
+        name: control === 'combobox' ? new RegExp(`^${family}`) : family,
+      }),
     });
   // A real pointer click: the tile's link cover must not swallow it.
-  const travel = tileOf('Travel');
-  const flightOrTransit = travel.getByRole('radiogroup', { name: 'Travel variant' });
-  await flightOrTransit.getByRole('radio', { name: 'Transit', exact: true }).click();
-  await expect(
-    travel.getByRole('button', { name: 'Use Transit ticket', exact: true }),
-  ).toBeVisible();
-  const events = tileOf('Events');
-  await events
-    .getByRole('radiogroup', { name: 'Events variant' })
-    .getByRole('radio', { name: 'Timed', exact: true })
-    .click();
-  await expect(events.getByRole('button', { name: 'Use Timed ticket', exact: true })).toBeVisible();
-  const access = tileOf('Access');
-  await access.getByRole('combobox', { name: /Access variant/ }).click();
-  await page.getByRole('option', { name: 'Staff', exact: true }).click();
-  await expect(access.getByRole('button', { name: 'Use Staff badge', exact: true })).toBeVisible();
-  await expect(page.getByRole('link', { name: /^Staff badge$/ })).toHaveCount(0);
+  const travel = tileWith('radiogroup', 'Travel');
+  for (const [variant, blueprint] of [
+    ['Transit', 'Transit ticket'],
+    ['Flight', 'Boarding pass'],
+  ] as const) {
+    await travel.getByRole('radio', { name: variant, exact: true }).click();
+    await expect(
+      travel.getByRole('button', { name: `Use ${blueprint}`, exact: true }),
+    ).toBeVisible();
+    await expect(travel.getByRole('link', { name: blueprint, exact: true })).toBeVisible();
+  }
+  const pickAll = async (family: string, picks: readonly (readonly [string, string])[]) => {
+    const tile = tileWith('combobox', family);
+    for (const [variant, blueprint] of picks) {
+      await tile.getByRole('combobox', { name: new RegExp(`^${family}`) }).click();
+      await page.getByRole('option', { name: variant, exact: true }).click();
+      await expect(
+        tile.getByRole('button', { name: `Use ${blueprint}`, exact: true }),
+      ).toBeVisible();
+      await expect(tile.getByRole('link', { name: blueprint, exact: true })).toBeVisible();
+    }
+  };
+  await pickAll('Events', [
+    ['Timed', 'Timed ticket'],
+    ['Multi-day', 'Multi-day pass'],
+    ['Event', 'Event ticket'],
+  ]);
+  await pickAll('Access', [
+    ['Staff', 'Staff badge'],
+    ['Monthly', 'Monthly pass'],
+    ['Day', 'Day pass'],
+    ['Guest', 'Guest pass'],
+    ['Visitor', 'Visitor pass'],
+    ['Member', 'Access card'],
+  ]);
 });
 
-test('a blueprint page still opens for any family member', async ({ page }) => {
+test('a blueprint page opens for a non-default family member and offers Use', async ({ page }) => {
   const seed = readSeed();
   await page.goto(
-    `/admin/blueprints/${encodeURIComponent('baked:starter-staff-badge')}?orgId=${encodeURIComponent(seed.org.id)}`,
+    `/admin/blueprints/${encodeURIComponent('baked:starter-timed-ticket')}?orgId=${encodeURIComponent(seed.org.id)}`,
   );
-  await expect(page.getByRole('heading', { level: 1, name: 'Staff badge' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Timed ticket' })).toBeVisible();
+  await page.getByRole('button', { name: 'Use blueprint' }).click();
+  await expect(page.getByRole('dialog', { name: 'Use blueprint' })).toBeVisible();
 });
 
 test('Use blueprint: designer draft, Create template, release, then a pass', async ({ page }) => {
