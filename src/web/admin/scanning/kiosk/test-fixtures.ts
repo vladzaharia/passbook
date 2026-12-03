@@ -47,5 +47,7 @@ export const kioskStatus = (over: Partial<KioskStatus> = {}): KioskStatus =>
     today: { pass: 12, findMe: 5, code: 2, walkIn: 0, group: 1, leaving: 3 },
     help: { opened: 2, medianAnswerS: 40 },
     misses: { today: 1, locked: false },
+    pinLocked: false,
+    pinLockScope: null,
     ...over,
   });

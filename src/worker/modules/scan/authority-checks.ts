@@ -27,7 +27,7 @@ import {
 import type { ScanEventRow } from './repo-scope.ts';
 import { bindingNotEnded } from './repo-staff-binding-check.ts';
 import { scanEpochsOf } from './scan-epochs.ts';
-import { STAFF_IDLE_MS } from './staff-binding.ts';
+import { staffLimitsOf } from './staff-limits.ts';
 
 /** The principal a scan write or read is granted to. Throws `SCAN_EPOCHS_MISSING` when the guard did not capture epochs. */
 export function scanPrincipal(actor: ScanActor): Principal {
@@ -139,12 +139,12 @@ export function scanActorChecks(actor: ScanActor, input: ScanChecksInput): Check
               id: scanner.id,
               staff_id: actor.staff.id,
               staff_auth_epoch: epochs.staff.auth,
-              staff_seen_at: gt(input.now - STAFF_IDLE_MS - 1),
+              staff_seen_at: gt(input.now - staffLimitsOf(scanner.deviceRole).idleMs - 1),
             },
             undefined,
             'staff',
           ),
-          bindingNotEnded(scanner.id, input.now),
+          bindingNotEnded(scanner.id, input.now, scanner.deviceRole),
         );
       }
       // No staff was derived: the device must still have no valid binding (none, expired or disabled).

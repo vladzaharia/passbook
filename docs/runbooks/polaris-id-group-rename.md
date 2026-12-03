@@ -53,4 +53,4 @@ export RECORD_KEY="${RECORD_KEY:-}"
 
 ## Verify
 
-Settings, Polaris ID in the admin console shows the group lists. Sign in as a member of each group.
+Platform, Polaris ID in the admin console shows the group lists. Sign in as a member of each group.

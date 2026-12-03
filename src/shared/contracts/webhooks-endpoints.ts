@@ -39,6 +39,8 @@ export const WebhookEndpointSchema = z.object({
   secretCreatedAt: TimestampSchema.nullable(),
   /** A rotated secret that still signs until this time; null when none was rotated. */
   previousSecretExpiresAt: TimestampSchema.nullable(),
+  /** The Zapier connection that owns this endpoint, which only that connection's Zaps change; null for your own. */
+  ownerConnectionId: IdSchema.nullable(),
   createdAt: TimestampSchema,
 });
 export type WebhookEndpointDto = z.infer<typeof WebhookEndpointSchema>;
