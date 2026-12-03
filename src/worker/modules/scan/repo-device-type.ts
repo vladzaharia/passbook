@@ -39,7 +39,7 @@ export interface TypeSwitchWrite {
 /**
  * The one batch of a switch, in order: the scanner's role (and binding), the device's layout, then the
  * history row. The history insert carries the side effects (help, push, handles, feed) through its trigger
- * (0464), so they commit or fail with the role change.
+ * (0474), so they commit or fail with the role change.
  */
 export function addTypeSwitch(g: Grant, w: TypeSwitchWrite): GrantedStatement[] {
   const cols = columnsOf(w.to);

@@ -177,5 +177,18 @@
         "signature_mismatch": "The secret isn't the one signing these. Copy it again."
       }
     }
+  },
+  "connectors.getConnectorsByTypeObjects": {
+    "description": "Lists the objects a connector type can sync. Required objects are always on; pass the others as objects when you create a connection.",
+    "response": {
+      "items": [
+        {
+          "key": "records",
+          "label": "Records",
+          "required": true,
+          "scope": null
+        }
+      ]
+    }
   }
 }
