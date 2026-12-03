@@ -1,5 +1,4 @@
 /** Checks of `paper.blocks` (print designs 03 3.4, 3.8): a region the design has, text paper may print, no credential. */
-
 import { bindProblem } from '../print/blocks/bind.ts';
 import { linkIssues } from '../print/blocks/code-link.ts';
 import { blockTexts } from '../print/blocks/kinds.ts';

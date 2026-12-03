@@ -37430,6 +37430,18 @@
                   ],
                   "additionalProperties": {}
                 },
+                "label": {
+                  "type": "string"
+                },
+                "order": {
+                  "type": "integer"
+                },
+                "locked": {
+                  "type": "boolean"
+                },
+                "hideable": {
+                  "type": "boolean"
+                },
                 "editable": {
                   "type": "boolean"
                 }
@@ -37439,6 +37451,10 @@
                 "type",
                 "face",
                 "bind",
+                "label",
+                "order",
+                "locked",
+                "hideable",
                 "editable"
               ]
             }
@@ -146906,6 +146922,7 @@
           "resource": "printDesigns",
           "method": "checkFit"
         },
+        "description": "What fitting and the save checks say about a design's blocks on sample content, without saving. Nothing is printed.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -147075,6 +147092,10 @@
                       "bind": {
                         "role": "title"
                       },
+                      "label": "Day pass, bold",
+                      "order": 15,
+                      "locked": false,
+                      "hideable": false,
                       "editable": true
                     }
                   ],
@@ -147218,7 +147239,7 @@
           "resource": "printDesigns",
           "method": "retrieve"
         },
-        "description": "One print design by id or retired alias. With `size` it lists the slots each face draws there, the ids `paper-slot` edits.",
+        "description": "One print design by id or retired alias. With `size` it lists the content slots each face draws there in reading order, each with a `label`; `locked` ones (code, pass code, footer) take no edit. Decor is not listed.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

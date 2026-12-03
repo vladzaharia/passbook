@@ -9,6 +9,7 @@ import { CHANNEL_LABEL } from '@/shared/copy/channels.ts';
 import { scanLine } from '@/shared/copy/scan-line.ts';
 import { TEMPLATE_BRAND_COPY } from '@/shared/copy/template-brand.ts';
 import { WALLETS_COPY } from '@/shared/copy/wallets.ts';
+import type { OpContext } from '@/shared/designer-ops/apply.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import type { DraftAsset } from '@/shared/designer-ops/doc.ts';
 import type { PassTarget } from '@/shared/pass-view/index.ts';
@@ -44,7 +45,7 @@ export function DesignerStage({
   manifest: Record<string, unknown>;
   templateId?: string | undefined;
   orgId?: string | undefined;
-  onPaper?: ((patch: PaperPatch) => void) | undefined;
+  onPaper?: ((patch: PaperPatch, ctx?: OpContext) => void) | undefined;
   target?: PassTarget | undefined;
   passJson: Record<string, unknown> | null | undefined;
   assets: readonly DraftAsset[];
