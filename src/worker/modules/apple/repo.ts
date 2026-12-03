@@ -1,6 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, batch, chunk, first, placeholders, run, stmt } from '../../platform/db.ts';
 import { ORG_SERVES_SQL } from '../orgs/repo.ts';
+import type { SealedPushToken } from './push-token-seal.ts';
 import {
   type AppleCredential,
   appleCredentialParams,
@@ -73,16 +74,28 @@ export function registrationCountStmt(db: D1Database, passId: string) {
  */
 export async function addRegistration(
   db: D1Database,
-  r: { deviceId: string; pass: AppleCredential; pushToken: string; now: number },
+  r: {
+    deviceId: string;
+    pass: AppleCredential;
+    pushToken: SealedPushToken;
+    now: number;
+  },
 ): Promise<boolean> {
   const { pass } = r;
   const results = await batch(db, [
     stmt(
       db,
-      `INSERT INTO devices (device_id, identity_id, push_token, updated_at)
-       SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM passes p WHERE ${appleCredentialSql} AND p.deleted_at IS NULL)
+      `INSERT INTO devices (device_id, identity_id, push_token, push_token_sealed, updated_at)
+       SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM passes p WHERE ${appleCredentialSql} AND p.deleted_at IS NULL)
        ON CONFLICT (device_id, identity_id) DO UPDATE SET updated_at = excluded.updated_at`,
-      [r.deviceId, pass.identityId, r.pushToken, r.now, ...appleCredentialParams(pass)],
+      [
+        r.deviceId,
+        pass.identityId,
+        r.pushToken.mac,
+        r.pushToken.sealed,
+        r.now,
+        ...appleCredentialParams(pass),
+      ],
     ),
     stmt(
       db,
@@ -99,14 +112,15 @@ export async function addRegistration(
     ),
     stmt(
       db,
-      `INSERT INTO registrations (device_id, identity_id, pass_id, push_token, created_at, credential_generation)
-       SELECT ?, ?, ?, ?, ?, ?
+      `INSERT INTO registrations (device_id, identity_id, pass_id, push_token, push_token_sealed, created_at, credential_generation)
+       SELECT ?, ?, ?, ?, ?, ?, ?
        WHERE EXISTS (SELECT 1 FROM passes p WHERE ${appleCredentialSql} AND p.deleted_at IS NULL)`,
       [
         r.deviceId,
         pass.identityId,
         pass.id,
-        r.pushToken,
+        r.pushToken.mac,
+        r.pushToken.sealed,
         r.now,
         pass.credentialGeneration,
         ...appleCredentialParams(pass),
@@ -118,16 +132,17 @@ export async function addRegistration(
 
 export async function updatePushToken(
   db: D1Database,
-  r: { deviceId: string; pass: AppleCredential; pushToken: string },
+  r: { deviceId: string; pass: AppleCredential; pushToken: SealedPushToken },
 ): Promise<boolean> {
   const { pass } = r;
   const result = await run(
     db,
-    `UPDATE registrations SET push_token = ?
+    `UPDATE registrations SET push_token = ?, push_token_sealed = ?
      WHERE device_id = ? AND identity_id = ? AND pass_id = ? AND credential_generation = ?
        AND EXISTS (SELECT 1 FROM passes p WHERE ${appleCredentialSql})`,
     [
-      r.pushToken,
+      r.pushToken.mac,
+      r.pushToken.sealed,
       r.deviceId,
       pass.identityId,
       pass.id,

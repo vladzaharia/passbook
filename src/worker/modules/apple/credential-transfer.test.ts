@@ -5,6 +5,7 @@ import { installKeysetTestEnv } from '../../../../test/helpers/credential-keyset
 import { authTokenOf, deviceToken, rememberAuthToken } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { isTokenMac } from '../../platform/capability-token.ts';
+import { keyedDigest } from '../../platform/crypto.ts';
 import { first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
@@ -312,7 +313,9 @@ describe('Apple credential transfer fences', () => {
         'SELECT push_token FROM registrations WHERE device_id = ? AND pass_id = ?',
         ['new-wallet', fresh.id],
       ),
-    ).toEqual({ push_token: push('b') });
+    ).toEqual({
+      push_token: await keyedDigest(kit.env, 'apple-push-token.v1', push('b')),
+    });
     expect(JSON.stringify(passJson)).toContain('Next Holder');
     expect((await http.latest(old)).status).toBe(401);
     expect((await http.list('old-wallet')).status).toBe(204);

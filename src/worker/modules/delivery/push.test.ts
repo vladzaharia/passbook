@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { isolatedKeysetDatabase } from '../../../../test/helpers/credential-keyset.ts';
 import { deviceToken, makeOrg, rememberAuthToken } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
+import { keyedDigest } from '../../platform/crypto.ts';
 import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { beginTransfer, interveneAtD1 } from '../apple/credential-transfer-test-fixtures.ts';
@@ -961,7 +962,10 @@ describe('push credential transfer fences', () => {
       WHERE pass_id = ? AND device_id = ?`,
         [pass.id, device],
       ),
-    ).toEqual({ credential_generation: pass.credentialGeneration + 1, push_token: A });
+    ).toEqual({
+      credential_generation: pass.credentialGeneration + 1,
+      push_token: await keyedDigest(kit.env, 'apple-push-token.v1', A),
+    });
   });
 
   it('rejects an old outbox if a previously claimed delivery is reclaimed after transfer', async () => {
@@ -988,7 +992,10 @@ describe('push credential transfer fences', () => {
       WHERE pass_id = ? AND device_id = ?`,
         [pass.id, device],
       ),
-    ).toEqual({ credential_generation: pass.credentialGeneration + 1, push_token: A });
+    ).toEqual({
+      credential_generation: pass.credentialGeneration + 1,
+      push_token: await keyedDigest(kit.env, 'apple-push-token.v1', A),
+    });
   });
 
   it('keeps the new registration after an in-flight bad-token response and rejects the old Apple credential', async () => {
@@ -1017,7 +1024,10 @@ describe('push credential transfer fences', () => {
       WHERE pass_id = ? AND device_id = ?`,
         [pass.id, device],
       ),
-    ).toEqual({ credential_generation: current.credentialGeneration, push_token: A });
+    ).toEqual({
+      credential_generation: current.credentialGeneration,
+      push_token: await keyedDigest(kit.env, 'apple-push-token.v1', A),
+    });
     expect(
       await first(kit.env.DB, 'SELECT 1 FROM push_results WHERE outbox_id = ?', [outboxId]),
     ).toBeNull();

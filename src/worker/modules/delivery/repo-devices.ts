@@ -9,7 +9,9 @@ export interface RegistrationSnapshot {
 
 export interface DeviceTarget extends RegistrationSnapshot {
   deviceId: string;
+  /** The stored value: a keyed digest, or a legacy plain token. Fences compare this, never the APNs token. */
   pushToken: string;
+  pushTokenSealed: string | null;
   /** Registrations sharing this token at the time the push was prepared. */
   registrations: RegistrationSnapshot[];
 }
@@ -59,6 +61,7 @@ export async function devicesForPass(
   const rows = await all<{
     device_id: string;
     push_token: string;
+    push_token_sealed: string | null;
     pass_id: string;
     credential_generation: number;
     shared_pass_id: string;
@@ -66,6 +69,8 @@ export async function devicesForPass(
   }>(
     db,
     `SELECT r.device_id, COALESCE(r.push_token, d.push_token) AS push_token,
+       CASE WHEN r.push_token IS NOT NULL THEN r.push_token_sealed ELSE d.push_token_sealed END
+         AS push_token_sealed,
        r.pass_id, r.credential_generation, shared.pass_id AS shared_pass_id,
        shared.credential_generation AS shared_generation
      FROM registrations r
@@ -94,6 +99,7 @@ export async function devicesForPass(
       device = {
         deviceId: row.device_id,
         pushToken: row.push_token,
+        pushTokenSealed: row.push_token_sealed,
         passId: row.pass_id,
         credentialGeneration: row.credential_generation,
         registrations: [],

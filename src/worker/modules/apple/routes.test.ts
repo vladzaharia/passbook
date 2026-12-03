@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { deviceToken, fakeAuth, fakeRateLimiter, makeOrg } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
+import { keyedDigest } from '../../platform/crypto.ts';
 import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
@@ -85,7 +86,7 @@ describe('quarantined legacy test passes', () => {
       'SELECT push_token FROM registrations WHERE device_id = ? AND pass_id = ?',
       ['quarantine-shared', blocked.id],
     );
-    expect(stored?.push_token).toBe(token('a'));
+    expect(stored?.push_token).toBe(await keyedDigest(kit.env, 'apple-push-token.v1', token('a')));
     expect((await call(`/devices/quarantine-only/registrations/${TYPE}`)).status).toBe(204);
     const updates = await call(`/devices/quarantine-shared/registrations/${TYPE}`);
     expect(updates.status).toBe(200);
@@ -115,7 +116,9 @@ describe('register', () => {
       'SELECT push_token FROM registrations WHERE device_id = ?',
       ['dev-1'],
     );
-    expect(registration?.push_token).toBe(token('b'));
+    expect(registration?.push_token).toBe(
+      await keyedDigest(kit.env, 'apple-push-token.v1', token('b')),
+    );
     const count = await first<{ n: number }>(
       kit.env.DB,
       'SELECT count(*) AS n FROM registrations WHERE pass_id = ?',
@@ -139,8 +142,8 @@ describe('register', () => {
           ['dev-shared', pass.id],
         )
       )?.push_token;
-    expect(await tokenOf(a)).toBe(token('a'));
-    expect(await tokenOf(b)).toBe(token('d'));
+    expect(await tokenOf(a)).toBe(await keyedDigest(kit.env, 'apple-push-token.v1', token('a')));
+    expect(await tokenOf(b)).toBe(await keyedDigest(kit.env, 'apple-push-token.v1', token('d')));
     expect(
       (await all(kit.env.DB, 'SELECT push_token FROM registrations WHERE pass_id = ?', [a.id]))
         .length,
