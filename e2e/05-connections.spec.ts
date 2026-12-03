@@ -1,8 +1,12 @@
-import { expect, test } from '@playwright/test';
-import { apiAs, requireActiveTemplateRelease, seedTemplateId, uid } from './helpers/api.ts';
+import { expect } from '@playwright/test';
+import {
+  recentAdminApi,
+  requireActiveTemplateRelease,
+  seedTemplateId,
+  uid,
+} from './helpers/api.ts';
+import { test } from './helpers/recent-test.ts';
 import { readSeed } from './helpers/seed.ts';
-
-test.use({ storageState: 'e2e/.auth/admin.json' });
 
 /** ADMIN_SYNC_BUCKET_MS in tools/e2e-server.ts. */
 const SYNC_BUCKET_MS = 2_000;
@@ -11,7 +15,7 @@ test('demo connection: create, test, sync creates passes, resync updates them', 
   page,
 }) => {
   const seed = readSeed();
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const release = await requireActiveTemplateRelease(api, seed.org.id, seedTemplateId(), 'live');
   const name = `E2E Demo ${uid('c')}`;
   const domain = `${uid('d')}.example.test`;

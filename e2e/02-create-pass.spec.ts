@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { apiAs, requireActiveTemplateRelease, uid } from './helpers/api.ts';
+import { recentAdminApi, requireActiveTemplateRelease, uid } from './helpers/api.ts';
 import { MAC_SAFARI } from './helpers/devices.ts';
 import { readPkpass } from './helpers/pkpass.ts';
 import { addOrgMember } from './helpers/seed.ts';
@@ -12,7 +12,7 @@ test("admin creates a Henry's pass with the wizard and downloads a valid .pkpass
   context,
 }) => {
   // The baked Henry's organization is separate from the freshly created seed organization.
-  const admin = await apiAs('admin');
+  const admin = await recentAdminApi();
   const templateId = 'baked:henrys-blue';
   let orgId: string;
   let release: { id: string; generation: number; version: string };
