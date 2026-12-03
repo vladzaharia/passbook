@@ -126,6 +126,15 @@ export function printRegistryAssets(
       : [];
   return { files: hits, total, errors };
 }
+/** The files of a tool route that carry the print registry: none may, the designer loads it with print mode. */
+export function toolPrintRegistry(
+  read: (url: string) => string,
+  files: readonly string[],
+): string[] {
+  return files
+    .filter((f) => f.endsWith('.js') && read(f).includes(PRINT_DESIGNS_MARKER))
+    .map((f) => `${f} carries the print registry`);
+}
 /** The scan entry also never pulls the SPA router tree or the e2e hook. */
 export const SCAN_FORBIDDEN = [...FORBIDDEN, 'routeTree', '__passbookScan'] as const;
 /** The portal never pulls the SPA's router tree either. */
@@ -381,6 +390,9 @@ if (import.meta.main) {
     const total = gz(tool.files);
     process.stdout.write(`workbench tool ${stem} gzip: ${total} B (${tool.files.length} files)\n`);
     benchErrors.push(...tool.errors);
+    benchErrors.push(
+      ...toolPrintRegistry(read, tool.files).map((e) => `workbench tool ${stem}: ${e}`),
+    );
     if (total > limit)
       benchErrors.push(`workbench tool ${stem} gzip ${total} B exceeds budget ${limit} B`);
   }
