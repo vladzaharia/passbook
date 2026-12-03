@@ -54,6 +54,7 @@ const PUBLIC = [
   'GET /auth/oidc/callback',
   'GET /auth/oidc/client-metadata.json',
   'GET /auth/oidc/start',
+  'GET /auth/sign-in/continue',
   'GET /b/:token',
   'GET /b/:token/:passId',
   'GET /b/:token/:passId/',

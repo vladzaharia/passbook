@@ -36,6 +36,7 @@
   "auth.getAuthOidcCallback",
   "auth.getAuthOidcClientMetadataJson",
   "auth.getAuthOidcStart",
+  "auth.getAuthSignInContinue",
   "auth.postAuthBreakglass",
   "auth.postAuthLogout",
   "auth.postAuthMagicConsume",

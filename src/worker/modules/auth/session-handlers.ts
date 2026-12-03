@@ -45,6 +45,7 @@ export async function getSession(c: Context<AppBindings>): Promise<SessionRespon
     authenticated: false,
     turnstileSiteKey: c.env.TURNSTILE_SITE_KEY,
     oidcEnabled: oidcConfig(c.env) !== null,
+    ssoEnabled: oidcConfig(c.env) !== null,
     magicLinkEnabled: settings['auth.magicLinkEnabled'],
   };
 }

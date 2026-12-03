@@ -169,7 +169,7 @@ describe('hosted auth pages', () => {
     expect(primaries(html)).toBe(0);
     expect(outline(html)).toEqual([['/login?next=%2Faccount', 'Back to sign in']]);
     expect(outline(oidcFailurePage(NONCE, 'expired', '/admin'))).toEqual([
-      ['/login?next=%2Fadmin', 'Back to sign in'],
+      ['/login?use=email&amp;next=%2Fadmin', 'Back to sign in'],
     ]);
     expect(html).toContain(HOLDER_COPY.signInFooter);
   });
@@ -226,7 +226,7 @@ describe('hosted auth pages', () => {
     const html = noAccessPage(NONCE);
     expect(html).toContain('<h1>You do not have access</h1>');
     expect(html).toContain('This Polaris ID account cannot use PassBook.');
-    expect(html).toMatch(/<a class="btn" href="\/login\?focus=email">Sign in with email instead/);
+    expect(html).toMatch(/<a class="btn" href="\/login\?use=email">Sign in with email instead/);
     expect(html).toMatch(/<a class="btn outline" href="[^"]*prompt=login">Use another Polaris ID/);
   });
 
