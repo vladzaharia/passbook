@@ -4,7 +4,6 @@ import {
   type EntitlementValue,
   entitlementDef,
 } from '@/shared/contracts/entitlements.ts';
-import { connectorName } from '@/shared/copy/connectors.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import { type OptionRow, optionRows } from '@/shared/entitlement-options.ts';
 import { formatValue, isOff } from '@/web/admin/orgs/features/values.ts';
@@ -76,10 +75,6 @@ export const valueText = (key: string, value: EntitlementValue | undefined): str
     value > 0
   )
     return span(value);
-  if (key === 'connectors' && Array.isArray(value))
-    return value.length === 0 || value.includes('*')
-      ? formatValue(key, value)
-      : value.map((id) => connectorName(id) ?? id).join(', ');
   return formatValue(key, value);
 };
 

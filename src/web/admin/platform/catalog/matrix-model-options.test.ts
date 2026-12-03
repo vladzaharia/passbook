@@ -66,8 +66,8 @@ describe('option rows in buildMatrix', () => {
         plan: 'standard',
         key: 'nfc',
         label: 'NFC tags',
-        from: 'Basic and Secure tags',
-        to: 'Off',
+        from: 'Basic NFC tags, Secure NFC tags',
+        to: 'None',
       }),
     ]);
   });

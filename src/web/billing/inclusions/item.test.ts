@@ -33,12 +33,12 @@ describe('span', () => {
 });
 
 describe('connector labels', () => {
-  it('shows labels, falls back to the id, keeps All and None', () => {
+  it('shows labels in display order, never a raw id, keeps All and None', () => {
     expect(valueText('connectors', ['csv-url', 'file-upload', 'demo'])).toBe(
-      'CSV sheet link, File upload, Demo',
+      'CSV sheet link, Demo, File upload',
     );
-    expect(valueText('connectors', ['mystery'])).toBe('mystery');
-    expect(valueText('connectors', ['*'])).toBe('Any');
+    expect(valueText('connectors', ['mystery'])).toBe('None');
+    expect(valueText('connectors', ['*'])).toBe('All connectors');
     expect(valueText('connectors', [])).toBe('None');
   });
 });

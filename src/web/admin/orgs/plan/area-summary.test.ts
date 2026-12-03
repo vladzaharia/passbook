@@ -45,7 +45,7 @@ describe('areaSummary', () => {
       'wallets lead with the channels',
       'Wallets and delivery',
       [item('wallet.google', 1), item('wallet.samsung', 1), item('print', 1), item('nfc', 'basic')],
-      { changed: 0, headline: 'Google, Samsung, paper · Basic tags', on: 4 },
+      { changed: 0, headline: 'Google, Samsung, paper · Basic NFC tags', on: 4 },
     ],
     [
       'days read as years or months',

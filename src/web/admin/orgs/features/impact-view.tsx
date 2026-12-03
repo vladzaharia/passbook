@@ -3,8 +3,8 @@ import { type ReactNode, useState } from 'react';
 import { IMPACT_LABEL, IMPACT_ORDER, NO_FEATURE_CHANGE } from '@/shared/copy/entitlement-admin.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import type { EntitlementImpact, ImpactKind } from '@/shared/entitlement-impact.ts';
+import { changedOptions } from '@/shared/entitlement-options.ts';
 import { Badge, Button } from '@/web/ui/index.ts';
-import { optionChanges } from './option-changes.ts';
 import { formatValue } from './values.ts';
 
 const TONE: Record<ImpactKind, 'warning' | 'success' | 'neutral'> = {
@@ -50,7 +50,7 @@ export function ImpactList({ impact }: { impact: EntitlementImpact }) {
     <div className="flex flex-col gap-2">
       <ul aria-label="What changes" className="flex flex-col divide-y divide-border text-sm">
         {rows.map((c) => {
-          const options = optionChanges(c.key, c.from, c.to);
+          const options = changedOptions(c.key, c.from, c.to);
           return options.length === 0 ? (
             <ImpactRow key={c.key} label={ENTITLEMENT_LABEL[c.key]}>
               <span className="break-all line-through decoration-fg-subtle">
@@ -61,7 +61,7 @@ export function ImpactList({ impact }: { impact: EntitlementImpact }) {
             </ImpactRow>
           ) : (
             options.map((o) => (
-              <ImpactRow key={`${c.key}#${o.label}`} label={o.label}>
+              <ImpactRow key={o.line.id} label={o.line.label}>
                 <span className="break-all line-through decoration-fg-subtle">{o.from}</span>
                 <ArrowRight aria-hidden className="size-3.5 shrink-0" />
                 <span className="break-all text-fg-strong">{o.to}</span>

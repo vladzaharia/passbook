@@ -8,6 +8,8 @@ const impact = {
   changes: [
     { key: 'nfc', from: 'basic', to: 'secure', kind: 'up' },
     { key: 'passes.live', from: 5, to: 10, kind: 'up' },
+    { key: 'connectors', from: ['csv-url'], to: ['csv-url', 'shopify/orders'], kind: 'changed' },
+    { key: 'templates.stylesBlocked', from: [], to: ['posterGeneric'], kind: 'down' },
   ],
 } as unknown as EntitlementImpact;
 
@@ -17,5 +19,7 @@ describe('ImpactList', () => {
     const rows = screen.getAllByRole('listitem').map((r) => r.textContent);
     expect(rows[0]).toBe('Secure NFC tagsOffOn');
     expect(rows[1]).toMatch(/^Live passes?|5.*10/);
+    expect(rows[2]).toBe('ShopifyOffLimited: orders');
+    expect(rows[3]).toBe('Poster passesOnOff');
   });
 });

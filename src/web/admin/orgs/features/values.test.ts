@@ -16,15 +16,16 @@ describe('formatValue', () => {
   it('reads each kind in words', () => {
     expect(formatValue('print', 1)).toBe('On');
     expect(formatValue('print', 0)).toBe('Off');
-    expect(formatValue('api', 'read')).toBe('Read only');
+    expect(formatValue('api', 'read')).toBe('API read');
     expect(formatValue('passes.live', null)).toBe('No limit');
     expect(formatValue('passes.live', 0)).toBe('Off');
     expect(formatValue('passes.live', 5000)).toBe('5,000');
-    expect(formatValue('connectors', ['*'])).toBe('Any');
+    expect(formatValue('connectors', ['*'])).toBe('All connectors');
     expect(formatValue('connectors', ['csv-url', 'webhook-push/*'])).toBe(
-      'csv-url, webhook-push/*',
+      'CSV sheet link, Webhook push',
     );
-    expect(formatValue('templates.stylesBlocked', [])).toBe('None');
+    expect(formatValue('templates.stylesBlocked', [])).toContain('Poster passes');
+    expect(formatValue('templates.stylesBlocked', ['*'])).toBe('None');
     expect(formatValue('print', undefined)).toBe('Off');
   });
 
