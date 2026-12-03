@@ -42,7 +42,9 @@ const unsessioned = (scannerId: string): Check =>
 export function bindChecks(
   scanner: ScannerRow,
   staff: { id: string; authEpoch: number },
-  session?: { id: string; configEpoch: number },
+  session: { id: string; configEpoch: number } | undefined,
+  /** The device roles this bind accepts: each caller names its own, so one widening cannot reach the other. */
+  roles: readonly string[],
 ): Check[] {
   const epochs = scannerEpochsOf(scanner);
   return [
@@ -51,7 +53,7 @@ export function bindChecks(
       'scanners',
       {
         id: scanner.id,
-        device_role: inList(['scan']),
+        device_role: inList([...roles]),
         kind: inList(['device', 'display']),
         revoked_at: null,
       },
@@ -81,7 +83,7 @@ export async function bindStaff(
 ): Promise<void> {
   const epochs = scannerEpochsOf(scanner);
   const now = ctx.clock.now();
-  const checks = bindChecks(scanner, staff, session);
+  const checks = bindChecks(scanner, staff, session, ['scan']);
   const g = grant(ctx, {
     purpose: 'org_mode.scan.staff.bind',
     principal: { kind: 'scanner', scannerId: scanner.id, credentialEpoch: epochs.credential },

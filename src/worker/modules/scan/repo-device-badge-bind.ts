@@ -70,6 +70,7 @@ export function badgeBindGrant(
             scanner,
             { id: commit.staffId, authEpoch: commit.staffEpoch },
             input.session,
+            ['scan'],
           ),
           ...checks,
         ],
