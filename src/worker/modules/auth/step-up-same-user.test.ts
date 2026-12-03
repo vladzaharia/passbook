@@ -93,7 +93,7 @@ describe('a step-up keeps the signed-in person', () => {
     const after = await sessions();
     expect(after).toEqual(before);
     expect(byId(after, await idOf(jar))?.revoked_at).toBeNull();
-    const me2 = await h.call('/auth/session', { cookies: jar });
+    const me2 = await h.call('/api/v1/session', { cookies: jar });
     expect(((await me2.json()) as { authenticated: boolean }).authenticated).toBe(true);
   });
 
