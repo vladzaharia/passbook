@@ -1,27 +1,27 @@
 import { first } from '../../platform/db.ts';
 
-/** The breaker of an instance's credential is open: the account's source credential is rate limited past `?`. */
+/**
+ * The breaker of an instance's credential is open: some instance on the same source credential is rate limited past
+ * `?`. The finish step writes `rate_limited_until` on the instance row under its own grant; the siblings share it.
+ */
 export const breakerOpenSql = (instanceId: string) =>
   `EXISTS (SELECT 1 FROM wallet_provider_instances bi
     JOIN wallet_provider_accounts ba ON ba.id = bi.account_id
-    JOIN wallet_credentials bc ON bc.id = ba.credential_source_id
-    WHERE bi.id = ${instanceId} AND bc.rate_limited_until > ?)`;
+    WHERE bi.rate_limited_until > ? AND ba.credential_source_id = (
+      SELECT sa.credential_source_id FROM wallet_provider_instances si
+      JOIN wallet_provider_accounts sa ON sa.id = si.account_id WHERE si.id = ${instanceId}))`;
 
-/**
- * Opens the breaker of the instance's credential until `until`; an open breaker is never shortened. Returns the
- * credential and its scope, or null when the instance has no credential source (a legacy account).
- */
-export function openRateBreaker(
+/** The credential and scope an instance draws on, or null for a legacy account with no credential source. */
+export function credentialOfInstance(
   db: D1Database,
-  p: { instanceId: string; until: number },
+  instanceId: string,
 ): Promise<{ id: string; scope: string } | null> {
   return first(
     db,
-    `UPDATE wallet_credentials SET rate_limited_until = MAX(COALESCE(rate_limited_until, 0), ?)
-    WHERE id = (SELECT ba.credential_source_id FROM wallet_provider_instances bi
-      JOIN wallet_provider_accounts ba ON ba.id = bi.account_id WHERE bi.id = ?)
-    RETURNING id, scope`,
-    [p.until, p.instanceId],
+    `SELECT c.id, c.scope FROM wallet_provider_instances i
+    JOIN wallet_provider_accounts a ON a.id = i.account_id
+    JOIN wallet_credentials c ON c.id = a.credential_source_id WHERE i.id = ?`,
+    [instanceId],
   );
 }
 
@@ -32,8 +32,10 @@ export async function countOpenBreakers(
 ): Promise<{ platform: number; org: number }> {
   const row = await first<{ platform: number; org: number }>(
     db,
-    `SELECT COALESCE(SUM(scope = 'platform'), 0) AS platform, COALESCE(SUM(scope <> 'platform'), 0) AS org
-    FROM wallet_credentials WHERE rate_limited_until > ?`,
+    `SELECT COALESCE(SUM(c.scope = 'platform'), 0) AS platform, COALESCE(SUM(c.scope <> 'platform'), 0) AS org
+    FROM wallet_credentials c WHERE EXISTS (SELECT 1 FROM wallet_provider_accounts a
+      JOIN wallet_provider_instances i ON i.account_id = a.id
+      WHERE a.credential_source_id = c.id AND i.rate_limited_until > ?)`,
     [now],
   );
   return { platform: row?.platform ?? 0, org: row?.org ?? 0 };

@@ -14,7 +14,6 @@ import { fixture } from './instance-test-fixtures.ts';
 import { reconcileWalletInstance } from './lifecycle.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
 import { readWalletHealthRows } from './repo-health.ts';
-import { openRateBreaker } from './repo-rate-breaker.ts';
 import { listStrandedRevokes } from './repo-revoke-retry.ts';
 import { MAX_REVOKE_RETRIES, sweepStrandedRevokes } from './revoke-retry.ts';
 
@@ -174,7 +173,10 @@ describe('stranded revoke sweep', () => {
       WHERE id = (SELECT account_id FROM wallet_provider_instances WHERE id = ?)`,
       [instanceId],
     );
-    await openRateBreaker(db, { instanceId, until: t0 + 2 * H });
+    await run(db, 'UPDATE wallet_provider_instances SET rate_limited_until = ? WHERE id = ?', [
+      t0 + 2 * H,
+      instanceId,
+    ]);
     const s = sweeper(f);
     f.kit.clock.set(t0 + H);
     expect(await listed(db, t0 + H, instanceId)).toHaveLength(0);

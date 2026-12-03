@@ -12,7 +12,6 @@ import {
   newWalletClaimHandle,
 } from './instance.ts';
 import { issueWalletOffer } from './offers.ts';
-import { openRateBreaker } from './repo-rate-breaker.ts';
 
 afterEach(() => {
   for (const undo of restore.splice(0).reverse()) undo();
@@ -80,7 +79,8 @@ async function pending(f: World, credentialId: string) {
 const until = (f: World, id: string) =>
   first<{ until: number | null }>(
     f.kit.env.DB,
-    'SELECT rate_limited_until AS until FROM wallet_credentials WHERE id = ?',
+    `SELECT MAX(i.rate_limited_until) AS until FROM wallet_provider_instances i
+    JOIN wallet_provider_accounts a ON a.id = i.account_id WHERE a.credential_source_id = ?`,
     [id],
   ).then((r) => r?.until);
 const attempts = (f: World, id: string) =>
@@ -146,17 +146,20 @@ describe('per-credential rate breaker', () => {
   it('never shortens an open breaker', async () => {
     const { f } = await fixture();
     const p = await pending(f, 'solo-credential');
-    const db = f.kit.env.DB;
+    const ctx = jobCtxOf(f.kit);
+    const claim = { ...p.ref, claimHandle: newWalletClaimHandle(), now: nowOf(f) };
+    expect(await claimWalletOperation(ctx, claim)).toBe('claimed');
     const T = nowOf(f);
-    expect(
-      await openRateBreaker(db, { instanceId: p.ref.instanceId, until: T + 100 }),
-    ).toMatchObject({
-      id: p.credentialId,
-    });
-    await openRateBreaker(db, { instanceId: p.ref.instanceId, until: T + 50 });
-    expect(await until(f, p.credentialId)).toBe(T + 100);
-    await openRateBreaker(db, { instanceId: p.ref.instanceId, until: T + 200 });
-    expect(await until(f, p.credentialId)).toBe(T + 200);
+    await run(
+      f.kit.env.DB,
+      'UPDATE wallet_provider_instances SET rate_limited_until = ? WHERE id = ?',
+      [T + 500_000, p.ref.instanceId],
+    );
+    await completeWalletOperation(ctx, {
+      ...claim,
+      result: { kind: 'failure', reason: 'rate_limited', retryable: true },
+    } as never);
+    expect(await until(f, p.credentialId)).toBe(T + 500_000);
   });
 
   it('a long hint on an upsert is refused and opens no breaker', async () => {
@@ -240,7 +243,7 @@ describe('per-credential rate breaker', () => {
     expect(await until(f, p.credentialId)).toBeNull();
   });
 
-  it('an account with no credential source opens nothing', async () => {
+  it('an account with no credential source logs no breaker', async () => {
     const { f } = await fixture();
     const p = await pending(f, 'legacy-credential');
     await run(
@@ -249,9 +252,15 @@ describe('per-credential rate breaker', () => {
       WHERE id = (SELECT account_id FROM wallet_provider_instances WHERE id = ?)`,
       [p.ref.instanceId],
     );
-    expect(
-      await openRateBreaker(f.kit.env.DB, { instanceId: p.ref.instanceId, until: nowOf(f) + 100 }),
-    ).toBeNull();
+    const ctx = jobCtxOf(f.kit);
+    const warn = vi.spyOn(ctx.log, 'warn');
+    const claim = { ...p.ref, claimHandle: newWalletClaimHandle(), now: nowOf(f) };
+    expect(await claimWalletOperation(ctx, claim)).toBe('claimed');
+    await completeWalletOperation(ctx, {
+      ...claim,
+      result: { kind: 'failure', reason: 'rate_limited', retryable: true },
+    } as never);
+    expect(warn).not.toHaveBeenCalledWith('wallet.rate_breaker_open', expect.anything());
     expect(await until(f, p.credentialId)).toBeNull();
   });
 });

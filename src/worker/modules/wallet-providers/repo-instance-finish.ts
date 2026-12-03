@@ -1,6 +1,6 @@
 import { writePart } from '../../platform/authority-include.ts';
 import type { Envelope } from '../../platform/crypto.ts';
-import { classifyD1Error, first } from '../../platform/db.ts';
+import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { WalletOperationState, WalletProviderResult } from './instance-types.ts';
 import {
@@ -16,7 +16,7 @@ import {
 import { instanceCheck } from './repo-instance-current.ts';
 import { pinnedKeysetSql } from './repo-keyset-pin.ts';
 import { commitWalletGrant, walletQueueGrant } from './repo-queue-grant.ts';
-import { openRateBreaker } from './repo-rate-breaker.ts';
+import { credentialOfInstance } from './repo-rate-breaker.ts';
 import { MAX_REVOKE_RATE_LIMIT_MS } from './retry-limits.ts';
 import { SAMSUNG_UNCONFIRMED_SERVE_MS } from './samsung-limits.ts';
 
@@ -167,6 +167,24 @@ export async function finishOperation(
         [p.now, p.now, p.instanceId, p.provider, p.operationId, p.hash, p.attempt, p.now],
       ),
     );
+  // Same grant as the result, so the breaker is atomic with it; every instance on the credential reads this column.
+  const breakerUntil =
+    p.provider === 'google' && reason === 'rate_limited'
+      ? p.now + Math.min(Math.max(retryMs, MIN_BREAKER_MS), MAX_REVOKE_RATE_LIMIT_MS)
+      : null;
+  if (breakerUntil !== null)
+    g.include(
+      writePart(
+        `UPDATE wallet_provider_instances AS i SET rate_limited_until = MAX(COALESCE(i.rate_limited_until, 0), ?)
+    WHERE i.id = ? AND org_id = {org} AND mode = {mode} AND i.provider = 'google'
+    AND pass_id IN (SELECT pass.id FROM passes pass WHERE pass.org_id = {org} AND pass.mode = {mode})
+    AND i.credential_keyset_commitment = ${pinnedKeysetSql}
+    AND EXISTS (SELECT 1 FROM wallet_provider_instance_operations op WHERE op.id = ? AND op.state IN ('retry', 'failed')
+      AND op.reason_code = 'rate_limited' AND op.claim_hash = ? AND op.attempts = ? AND op.last_result_at = ?
+      AND ${PART_CURRENT}) AND {grant}`,
+        [breakerUntil, p.instanceId, p.operationId, p.hash, p.attempt, p.now],
+      ),
+    );
   const committed = await commitWalletGrant(g);
   if (!('results' in committed)) return null;
   if (committed.results[(p.raw ? 1 : 0) + (confirms ? 1 : 0)]?.results.length !== 1) return null;
@@ -177,25 +195,14 @@ export async function finishOperation(
       AND op.id = ? AND op.version = ? AND op.attempts = ? AND op.claim_hash = ?`,
     [...scope(p), p.operationId, p.version, p.attempt, p.hash],
   );
-  if (p.provider === 'google' && reason === 'rate_limited') {
-    try {
-      const opened = await openRateBreaker(db, {
-        instanceId: p.instanceId,
-        until: p.now + Math.min(Math.max(retryMs, MIN_BREAKER_MS), MAX_REVOKE_RATE_LIMIT_MS),
+  if (breakerUntil !== null) {
+    const credential = await credentialOfInstance(db, p.instanceId);
+    if (credential)
+      ctx.log.warn('wallet.rate_breaker_open', {
+        code: 'WALLET_RATE_BREAKER_OPEN',
+        credentialId: credential.id,
+        scope: credential.scope,
       });
-      if (opened)
-        ctx.log.warn('wallet.rate_breaker_open', {
-          code: 'WALLET_RATE_BREAKER_OPEN',
-          credentialId: opened.id,
-          scope: opened.scope,
-        });
-    } catch (error) {
-      // The result is already recorded; a missed breaker only costs the other orgs one attempt each.
-      ctx.log.error('wallet.rate_breaker_write_failed', {
-        code: 'WALLET_RATE_BREAKER_WRITE_FAILED',
-        d1: classifyD1Error(error)?.kind,
-      });
-    }
   }
   if (stored?.state === 'failed' && stored.kind === 'revoke')
     ctx.log.error('wallet.revoke_failed', {
