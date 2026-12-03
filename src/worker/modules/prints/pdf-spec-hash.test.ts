@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { facesOf } from '../../../passkit/print/frames.ts';
 import { PARTS, REGIONS } from '../../../passkit/print/layout-fixtures.ts';
-import type { PrintDesign, PrintPart } from '../../../passkit/print/schema.ts';
+import type { PrintPart } from '../../../passkit/print/schema.ts';
 import { designHash } from './pdf-spec.ts';
 
 /** The fixture design with one front frame that uses the code tile part. */
