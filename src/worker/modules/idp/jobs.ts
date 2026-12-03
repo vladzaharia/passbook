@@ -135,8 +135,12 @@ export async function drainIdp(
   await leased(ctx, db, 'idp.drain', async (renew) => {
     const rpc = idpClient(counter.env, ctx.log);
     const gate = await openGate(ctx, rpc, 'idp.drain');
-    if (!gate.ok) return;
-    if (!gate.dry) {
+    // A frozen or dry binding stops writes toward Polaris ID, not PassBook-side revocations after a lookup.
+    if (!gate.ok && gate.why !== 'frozen') return;
+    if (!gate.ok || gate.dry) {
+      await sweepRevocations(counted);
+      if (!gate.ok) return;
+    } else {
       await sweepClaims(db, claims, ctx.clock.now());
       await sweepRevocations(counted);
       await sweepSetups(counted, rpc, swept);
