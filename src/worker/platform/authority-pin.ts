@@ -9,6 +9,20 @@ const override = (message: string) => new AuthorityError('GRANT_SCOPE_OVERRIDE',
 
 /** The one purpose through which a holder writes `scan_staff`, and the only columns it may set. */
 export const HOLDER_BADGE_PIN_PURPOSE = 'org_mode.scan.staff.holder_badge_pin';
+
+/** `scan_staff` has no pass column: only `update()` may reach it under a pinned grant, and only as a badge PIN. */
+export function staffWriteGuard(
+  purpose: string,
+  pinned: boolean,
+  table: string,
+  staffPin: boolean,
+) {
+  if (pinned && table === 'scan_staff' && !staffPin)
+    throw override('scan_staff is not written under a pinned grant except by update().');
+  if (purpose === HOLDER_BADGE_PIN_PURPOSE && table !== 'scan_staff')
+    throw override('The badge PIN purpose writes scan_staff only.');
+}
+
 const BADGE_PIN_COLUMNS = [
   'badge_pin_hash',
   'badge_pin_set_at',
