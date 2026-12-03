@@ -1,0 +1,183 @@
+import { describe, expect, it } from 'vitest';
+import {
+  CI_WORKFLOW_PATH,
+  decide,
+  FULL_JOBS,
+  resolveVerdict,
+  type VerdictInput,
+  type VerdictJob,
+  type VerdictRun,
+} from './ci-reuse-verdict.ts';
+
+const REPO = 'owner/wallet';
+const fullJobs = (): VerdictJob[] =>
+  FULL_JOBS.flatMap((name) =>
+    name === 'e2e'
+      ? [1, 2, 3].map((n) => ({ name: `e2e (${n})`, conclusion: 'success' }))
+      : [{ name, conclusion: 'success' }],
+  );
+const run = (over: Partial<VerdictRun> = {}): VerdictRun => ({
+  id: 10,
+  name: 'ci',
+  path: CI_WORKFLOW_PATH,
+  status: 'completed',
+  conclusion: 'success',
+  headSha: 'pr',
+  headRepository: REPO,
+  runAttempt: 1,
+  jobs: fullJobs(),
+  jobsAttempt: 1,
+  ...over,
+});
+const input = (runs: VerdictRun[], over: Partial<VerdictInput> = {}): VerdictInput => ({
+  repo: REPO,
+  currentRunId: 99,
+  headTree: 'T',
+  candidates: [
+    { sha: 'merge', tree: 'T', runs: [] },
+    { sha: 'pr', tree: 'T', runs },
+    { sha: 'main-prev', tree: 'OLD', runs: [run({ id: 1, headSha: 'main-prev' })] },
+  ],
+  ...over,
+});
+
+describe('ci reuse verdict', () => {
+  it('reuses a full success on an identical tree', () => {
+    expect(decide(input([run()]))).toMatchObject({ reuse: true, runId: 10 });
+  });
+
+  it('does not reuse when no commit has the same tree', () => {
+    expect(decide(input([run()], { headTree: 'OTHER' })).reuse).toBe(false);
+  });
+
+  it('does not reuse while a run is in progress', () => {
+    const v = decide(input([run(), run({ id: 11, status: 'in_progress', conclusion: null })]));
+    expect(v).toMatchObject({ reuse: false });
+    expect(v.reason).toMatch(/not finished/);
+  });
+
+  it('does not reuse a failed or cancelled run', () => {
+    expect(decide(input([run({ conclusion: 'failure' })])).reuse).toBe(false);
+    expect(decide(input([run({ conclusion: 'cancelled' })])).reuse).toBe(false);
+  });
+
+  it('does not reuse a run that lacks a full-lane job or has a skipped one', () => {
+    const without = fullJobs().filter((j) => j.name !== 'coverage-worker-merge');
+    expect(decide(input([run({ jobs: without })])).reason).toMatch(
+      /coverage-worker-merge did not run/,
+    );
+    const skipped = fullJobs().map((j) =>
+      j.name === 'camera' ? { ...j, conclusion: 'skipped' } : j,
+    );
+    expect(decide(input([run({ jobs: skipped })])).reuse).toBe(false);
+    const oneLeg = fullJobs().map((j) =>
+      j.name === 'e2e (2)' ? { ...j, conclusion: 'failure' } : j,
+    );
+    expect(decide(input([run({ jobs: oneLeg })])).reuse).toBe(false);
+  });
+
+  it('does not count a reused (skipped) run as full', () => {
+    const reused = fullJobs().map((j) =>
+      ['lane', 'secrets', 'gate'].includes(j.name) ? j : { ...j, conclusion: 'skipped' },
+    );
+    expect(decide(input([run({ jobs: reused })])).reuse).toBe(false);
+  });
+
+  it('never counts a fork run', () => {
+    expect(decide(input([run({ headRepository: 'fork/wallet' })])).reuse).toBe(false);
+    expect(decide(input([run({ headRepository: null })])).reuse).toBe(false);
+  });
+
+  it('never counts another workflow, even one named ci', () => {
+    expect(decide(input([run({ path: '.github/workflows/other.yml' })])).reuse).toBe(false);
+    expect(decide(input([run({ path: '.github/workflows/ci.yml.bak' })])).reuse).toBe(false);
+    expect(decide(input([run({ path: `${CI_WORKFLOW_PATH}@refs/heads/main` })])).reuse).toBe(true);
+  });
+
+  it('counts only the latest attempt', () => {
+    // Attempt 1 passed, attempt 2 failed: the run reports the latest conclusion.
+    expect(
+      decide(input([run({ runAttempt: 2, jobsAttempt: 2, conclusion: 'failure' })])).reuse,
+    ).toBe(false);
+    // Attempt 2 still running.
+    expect(
+      decide(
+        input([run({ runAttempt: 2, jobsAttempt: 1, status: 'in_progress', conclusion: null })]),
+      ).reuse,
+    ).toBe(false);
+    // Jobs read from an earlier attempt do not prove the latest one.
+    expect(decide(input([run({ runAttempt: 2, jobsAttempt: 1 })])).reuse).toBe(false);
+    expect(decide(input([run({ runAttempt: 2, jobsAttempt: 2 })])).reuse).toBe(true);
+  });
+
+  it('ignores the current run', () => {
+    expect(decide(input([run({ id: 99 })])).reuse).toBe(false);
+  });
+});
+
+describe('resolveVerdict', () => {
+  const git = (args: string[]) => {
+    if (args[0] === 'rev-list') return 'merge pr main-prev\n';
+    const sha = args[1]?.replace('^{tree}', '') ?? '';
+    return sha === 'HEAD' || sha === 'merge' || sha === 'pr' ? 'T\n' : 'OLD\n';
+  };
+  const gh = (args: string[]) =>
+    args.some((a) => a.includes('/jobs'))
+      ? fullJobs()
+          .map((j) => JSON.stringify(j))
+          .join('\n')
+      : JSON.stringify({
+          total: 1,
+          runs: [
+            {
+              id: 10,
+              name: 'ci',
+              path: CI_WORKFLOW_PATH,
+              status: 'completed',
+              conclusion: 'success',
+              headSha: 'pr',
+              headRepository: REPO,
+              runAttempt: 1,
+            },
+          ],
+        });
+
+  it('asks for the latest attempt jobs and reuses', () => {
+    const calls: string[] = [];
+    const v = resolveVerdict(
+      {
+        git,
+        gh: (a) => {
+          calls.push(a.join(' '));
+          return gh(a);
+        },
+      },
+      { repo: REPO, runId: 99 },
+    );
+    expect(v).toMatchObject({ reuse: true, runId: 10 });
+    expect(calls.some((c) => c.includes('runs/10/attempts/1/jobs'))).toBe(true);
+  });
+
+  it('does not reuse on an API error', () => {
+    const v = resolveVerdict(
+      {
+        git,
+        gh: () => {
+          throw new Error('HTTP 502');
+        },
+      },
+      { repo: REPO, runId: 99 },
+    );
+    expect(v.reuse).toBe(false);
+    expect(v.reason).toMatch(/lookup failed: HTTP 502/);
+  });
+
+  it('does not reuse when the run list is truncated or unparsable', () => {
+    const trunc = (a: string[]) =>
+      a.some((x) => x.includes('/jobs')) ? '' : JSON.stringify({ total: 300, runs: [] });
+    expect(resolveVerdict({ git, gh: trunc }, { repo: REPO, runId: 99 }).reuse).toBe(false);
+    expect(resolveVerdict({ git, gh: () => 'not json' }, { repo: REPO, runId: 99 }).reuse).toBe(
+      false,
+    );
+  });
+});

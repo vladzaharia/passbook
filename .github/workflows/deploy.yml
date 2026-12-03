@@ -73,7 +73,7 @@ jobs:
         run: timeout 180 npm ci || timeout 420 npm ci
 
       # typecheck, biome and check:rules are not repeated here (3.5 min of a 5 min deploy): the ci run that triggered
-      # this deploy ran them on exactly this commit. Prove that from its jobs, then re-run only the cheap gen drift check.
+      # this deploy ran them on exactly this commit, or its `gate` reused a full run on an identical tree. Prove that from its jobs, then re-run only the cheap gen drift check.
       - name: ci passed for this commit
         id: proof
         if: steps.order.outputs.run == 'true'
@@ -86,9 +86,7 @@ jobs:
           [ "$(jq -r .conclusion <<<"$run")" = success ] || { echo "::error::ci run $RUN_ID did not succeed"; exit 1; }
           jobs=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID/jobs?per_page=100" --jq '.jobs[] | [.name, .conclusion] | @tsv')
           printf '%s\n' "$jobs"
-          for j in check coverage-node-merge coverage-worker-merge; do
-            printf '%s\n' "$jobs" | grep -qx "$j"$'\tsuccess' || { echo "::error::ci job $j did not succeed for $SHA"; exit 1; }
-          done
+          printf '%s\n' "$jobs" | grep -qx 'gate'$'\tsuccess' || { echo "::error::ci job gate did not succeed for $SHA"; exit 1; }
 
       - name: Gates
         if: steps.order.outputs.run == 'true'

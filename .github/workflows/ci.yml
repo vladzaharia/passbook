@@ -14,6 +14,29 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  lane:
+    # Decides whether a push to main can reuse the full verdict of the sweep run on the same tree. Never fails on a lookup problem: no reuse means the full suite runs.
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # lists runs and jobs of this repository
+    outputs:
+      reuse: ${{ steps.reuse.outputs.reuse }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # HEAD and its parents, to compare trees
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+      - id: reuse
+        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node tools/ci-reuse-verdict.ts >> "$GITHUB_OUTPUT" || echo "reuse=false" >> "$GITHUB_OUTPUT"
+
   secrets:
     # A secret anywhere in the tree fails the build. Config and the demo-shape allowlist: .gitleaks.toml.
     if: ${{ !github.event.pull_request.draft }}
@@ -36,7 +59,9 @@ jobs:
 
   check:
     # Draft PRs skip CI; marking a PR ready runs it.
-    if: ${{ !github.event.pull_request.draft }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ !github.event.pull_request.draft && needs.lane.outputs.reuse != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -65,7 +90,9 @@ jobs:
 
   sdk:
     # The Python and Go SDKs run their own tests; `npm run check` only proves their generated files are current.
-    if: ${{ !github.event.pull_request.draft }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ !github.event.pull_request.draft && needs.lane.outputs.reuse != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -102,7 +129,9 @@ jobs:
 
   e2e:
     # Draft PRs skip CI; marking a PR ready runs it.
-    if: ${{ !github.event.pull_request.draft }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ !github.event.pull_request.draft && needs.lane.outputs.reuse != 'true' }}
     runs-on: ubuntu-latest
     # Three shards: with two, shard 2 reached 27.5 of 30 minutes on 2026-11-27.
     timeout-minutes: 30
@@ -140,7 +169,9 @@ jobs:
 
   camera:
     # Draft PRs skip CI; marking a PR ready runs it.
-    if: ${{ !github.event.pull_request.draft }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ !github.event.pull_request.draft && needs.lane.outputs.reuse != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     # Browsers ship in the image (no apt on the hot path); keep the tag in step with @playwright/test.
@@ -174,7 +205,9 @@ jobs:
   wallets:
     # Google and Samsung against the mock wallets, on a server built with the e2e release
     # (docs/design/wallet-providers/e2e-release.md). Draft PRs skip CI; marking a PR ready runs it.
-    if: ${{ !github.event.pull_request.draft }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ !github.event.pull_request.draft && needs.lane.outputs.reuse != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     # Browsers ship in the image (no apt on the hot path); keep the tag in step with @playwright/test.
@@ -208,7 +241,9 @@ jobs:
   # the merge job applies the thresholds, as for the worker suite.
   combined:
     # The cross-cutting tests (inventories, snapshots, budgets) on one runner, first verdict on a combined head. Does not gate the shards.
-    if: ${{ !github.event.pull_request.draft }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ !github.event.pull_request.draft && needs.lane.outputs.reuse != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -226,7 +261,9 @@ jobs:
 
   coverage-node:
     # Draft PRs skip CI; marking a PR ready runs it.
-    if: ${{ !github.event.pull_request.draft }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ !github.event.pull_request.draft && needs.lane.outputs.reuse != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     strategy:
@@ -274,7 +311,9 @@ jobs:
   # The worker suite runs once, here, under istanbul; the merge job applies the thresholds.
   coverage-worker:
     # Draft PRs skip CI; marking a PR ready runs it.
-    if: ${{ !github.event.pull_request.draft }}
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ !github.event.pull_request.draft && needs.lane.outputs.reuse != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -322,6 +361,27 @@ jobs:
           merge-multiple: true
       - name: Coverage thresholds (worker)
         run: npm run coverage:worker -- --merge-reports --silent
+
+  # The one verdict deploy.yml reads. On a reuse the heavy jobs are skipped and lane vouches for them; otherwise every job must have succeeded.
+  gate:
+    if: ${{ always() && !github.event.pull_request.draft }}
+    needs: [lane, secrets, check, sdk, e2e, camera, wallets, combined, coverage-node-merge, coverage-worker-merge]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Every job passed
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          REUSE: ${{ needs.lane.outputs.reuse }}
+        run: |
+          node -e '
+            const needs = JSON.parse(process.env.NEEDS);
+            const reuse = process.env.REUSE === "true";
+            const bad = Object.entries(needs).filter(([name, n]) =>
+              n.result !== "success" && !(reuse && n.result === "skipped" && !["lane", "secrets"].includes(name)));
+            for (const [name, n] of bad) console.log(name + ": " + n.result);
+            console.log(reuse ? "reused a full verdict" : "ran in full");
+            process.exit(bad.length ? 1 : 0);'
 
   predeploy:
     if: github.ref == 'refs/heads/release'
