@@ -267,6 +267,7 @@
     "TEMPLATE_VERSION_CONTENT_CONFLICT",
     "TEMPLATE_VERSION_NOT_FOUND",
     "UNAUTHENTICATED",
+    "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
   "assistant get /status": [
@@ -7685,6 +7686,19 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "print-designs post /{orgId}/print-designs/fit": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRINT_DESIGN_FACE",
+    "PRINT_DESIGN_NOT_FOUND",
+    "PRINT_DESIGN_SIZE",
+    "PRINT_SLOT_LOCKED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "print-designs post /{orgId}/print-designs/preview": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
@@ -11839,6 +11853,7 @@
     "TEMPLATE_VERSION_CONTENT_CONFLICT",
     "TEMPLATE_VERSION_NOT_FOUND",
     "UNAUTHENTICATED",
+    "VALIDATION",
     "VERSION_INVALID",
     "WORKBENCH_TEST_ONLY"
   ],

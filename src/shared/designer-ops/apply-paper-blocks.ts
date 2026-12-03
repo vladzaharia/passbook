@@ -31,20 +31,15 @@ import {
   freshId,
   type Lists,
   locate,
+  refused,
 } from '@/shared/designer-ops/paper-block-lists.ts';
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
 
 export {
   type Baselines,
-  BlockOpError,
   type BlockOpCode,
+  BlockOpError,
 } from '@/shared/designer-ops/paper-block-lists.ts';
-
-const refused = (r: {
-  ok: false;
-  code: ConstructorParameters<typeof BlockOpError>[0];
-  message: string;
-}) => new BlockOpError(r.code, r.message);
 
 function apply(
   lists: Lists,

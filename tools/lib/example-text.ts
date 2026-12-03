@@ -173,6 +173,8 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
     message: [
       "Apple passes sign with PassBook's shared ID.",
       'Annual price is not ten times the monthly price.',
+      // print-designs fit: a save-time block issue (passkit/template/paper-block-issues.ts).
+      'Terms did not fit and cannot be cut.',
     ],
     // An operation's current line and a waiting step's words (shared/operations/text.ts).
     'operation.text': ['Removing Test passes · 4 of 12'],

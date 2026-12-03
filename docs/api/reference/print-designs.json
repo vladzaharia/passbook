@@ -157,5 +157,41 @@
         ]
       }
     }
+  },
+  "print-designs.postOrgsByOrgIdPrintDesignsFit": {
+    "request": {
+      "design": "daypass-bold",
+      "size": "letter",
+      "faces": "both",
+      "face": "all",
+      "options": {
+        "tier": "thin"
+      }
+    },
+    "response": {
+      "faces": [
+        {
+          "face": "front",
+          "fit": [
+            {
+              "slot": "logo",
+              "block": "notes",
+              "event": "shrunk",
+              "face": "front",
+              "size": "cr80",
+              "pt": 13
+            }
+          ]
+        }
+      ],
+      "issues": [
+        {
+          "severity": "error",
+          "code": "PAPER_BLOCK_KEEP",
+          "message": "Terms did not fit and cannot be cut.",
+          "path": "paper.blocks.regions.details.blocks[0]"
+        }
+      ]
+    }
   }
 }

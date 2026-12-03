@@ -75,3 +75,9 @@ export function checkKeep(lists: Lists, drawn: ReadonlySet<BlockRegion> | undefi
   if (counted(lists, drawn).filter((b) => b.keep).length > MAX_KEEP)
     throw new BlockOpError('BLOCK_KEEP_LIMIT', `At most ${MAX_KEEP} blocks can be kept.`);
 }
+
+export const refused = (r: { ok: false; code: string; message: string }) =>
+  new BlockOpError(
+    (r.code === 'PAPER_BASELINE' ? 'BLOCK_INVALID' : r.code) as BlockOpCode,
+    r.message,
+  );

@@ -1736,6 +1736,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"printDesigns.checkFit", "POST", "/api/v1/orgs/id1/print-designs/fit", false,
+		`{"design":"x","size":"letter"}`, `{"faces":[{"face":"front","fit":[{"slot":"x","block":"x","event":"x","face":"x","size":"x"}]}],"issues":[{"severity":"error","code":"x","message":"x"}]}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PrintDesignsCheckFitBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.PrintDesigns.CheckFit(ctx, "id1", &b)
+		},
+	},
+	{
 		"printDesigns.downloadPreviewPdf", "POST", "/api/v1/orgs/id1/print-designs/preview", false,
 		`{"design":"x","size":"letter"}`, "",
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -3711,6 +3722,17 @@ var generatedOps = []opCase{
 		"", `{}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Templates.RetrieveInputSchema(ctx, "id1")
+		},
+	},
+	{
+		"templates.applyOps", "POST", "/api/v1/templates/id1/ops", false,
+		`{"baseVersion":"x","ops":[{}]}`, `{"saved":false,"version":"x","created":false,"displayOnly":false,"report":{"ok":false,"issues":[{"severity":"error","code":"x","message":"x"}]},"assets":[{"name":"x","slot":"x","scale":1,"size":0,"sha1":"x","crc32":0}],"passJson":{},"template":null}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b TemplatesApplyOpsBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Templates.ApplyOps(ctx, "id1", &b, nil)
 		},
 	},
 	{

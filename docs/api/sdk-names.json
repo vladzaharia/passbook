@@ -1869,6 +1869,10 @@
     "resource": "printDesigns",
     "method": "downloadCalibrationPdf"
   },
+  "print-designs.postOrgsByOrgIdPrintDesignsFit": {
+    "resource": "printDesigns",
+    "method": "checkFit"
+  },
   "print-designs.postOrgsByOrgIdPrintDesignsPreview": {
     "resource": "printDesigns",
     "method": "downloadPreviewPdf"

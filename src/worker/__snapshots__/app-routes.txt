@@ -318,6 +318,11 @@ POST /api/v1/orgs/:orgId/print-designs/preview
 POST /api/v1/orgs/:orgId/print-designs/preview
 POST /api/v1/orgs/:orgId/print-designs/preview
 POST /api/v1/orgs/:orgId/print-designs/preview
+POST /api/v1/orgs/:orgId/print-designs/fit
+POST /api/v1/orgs/:orgId/print-designs/fit
+POST /api/v1/orgs/:orgId/print-designs/fit
+POST /api/v1/orgs/:orgId/print-designs/fit
+POST /api/v1/orgs/:orgId/print-designs/fit
 GET /api/v1/orgs/:orgId/print-designs/:id
 GET /api/v1/orgs/:orgId/print-designs/:id
 GET /api/v1/orgs/:orgId/print-designs/:id
@@ -1097,6 +1102,7 @@ POST /api/v1/templates/:id/versions
 POST /api/v1/templates/:id/versions
 POST /api/v1/templates/:id/versions
 POST /api/v1/templates/:id/versions
+POST /api/v1/templates/:id/ops
 POST /api/v1/templates/:id/ops
 POST /api/v1/templates/:id/ops
 POST /api/v1/templates/:id/ops

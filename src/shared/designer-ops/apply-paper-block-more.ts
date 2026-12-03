@@ -15,6 +15,7 @@ import {
   freshId,
   type Lists,
   locate,
+  refused,
 } from '@/shared/designer-ops/paper-block-lists.ts';
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
 
@@ -96,7 +97,7 @@ export function applyRegionOp(
       const baseline = baselines[o.region];
       if (!baseline) throw new BlockOpError('BLOCK_INVALID', 'Reset needs the design loaded.');
       const r = resetRegion(baseline, lists[o.region], takenIds(lists, o.region));
-      if (!r.ok) throw new BlockOpError(r.code, r.message);
+      if (!r.ok) throw refused(r);
       lists[o.region] = r.value.list;
       checkRoom(lists, o.region, drawn);
       checkKeep(lists, drawn);

@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "POST /api/v1/orgs/{orgId}/print-designs/fit new operation",
+      "class": "additive",
+      "operationId": "print-designs.postOrgsByOrgIdPrintDesignsFit",
+      "op": "POST /api/v1/orgs/{orgId}/print-designs/fit",
+      "change": "new operation",
+      "note": "Returns what fitting does to the blocks on each face of a print design and the block issues a save would raise, without saving."
+    }
+  ]
+}

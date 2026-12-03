@@ -462,6 +462,7 @@
   "print-designs.getOrgsByOrgIdPrintDesigns",
   "print-designs.getOrgsByOrgIdPrintDesignsById",
   "print-designs.getOrgsByOrgIdPrintDesignsCalibrationPdf",
+  "print-designs.postOrgsByOrgIdPrintDesignsFit",
   "print-designs.postOrgsByOrgIdPrintDesignsPreview",
   "public.getA",
   "public.getBByToken",

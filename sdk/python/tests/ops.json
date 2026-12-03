@@ -8704,6 +8704,52 @@
   "cursor": null
  },
  {
+  "id": "print-designs.postOrgsByOrgIdPrintDesignsFit",
+  "call": "print_designs.check_fit",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{orgId}/print-designs/fit",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "design": "x",
+   "size": "letter"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "faces": [
+    {
+     "face": "front",
+     "fit": [
+      {
+       "slot": "x",
+       "block": "x",
+       "event": "x",
+       "face": "x",
+       "size": "x"
+      }
+     ]
+    }
+   ],
+   "issues": [
+    {
+     "severity": "error",
+     "code": "x",
+     "message": "x"
+    }
+   ]
+  }
+ },
+ {
   "id": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
   "call": "print_designs.download_preview_pdf",
   "published": true,
@@ -20189,6 +20235,59 @@
   "raw": false,
   "cursor": null,
   "result": {}
+ },
+ {
+  "id": "templates.postTemplatesByIdOps",
+  "call": "templates.apply_ops",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/templates/{id}/ops",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "baseVersion": "x",
+   "ops": [
+    {}
+   ]
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "saved": false,
+   "version": "x",
+   "created": false,
+   "displayOnly": false,
+   "report": {
+    "ok": false,
+    "issues": [
+     {
+      "severity": "error",
+      "code": "x",
+      "message": "x"
+     }
+    ]
+   },
+   "assets": [
+    {
+     "name": "x",
+     "slot": "x",
+     "scale": 1,
+     "size": 0,
+     "sha1": "x",
+     "crc32": 0
+    }
+   ],
+   "passJson": {},
+   "template": null
+  }
  },
  {
   "id": "templates.getTemplatesByIdPackage",
