@@ -2110,6 +2110,9 @@ ALL /api/v1/scan/role
 ALL /api/v1/scan/session/open-now
 ALL /api/v1/scan/staff
 ALL /api/v1/scan/staff/pin
+ALL /api/v1/scan/staff/badge
+ALL /api/v1/scan/staff/badge/pin
+ALL /api/v1/scan/staff/step-up
 ALL /api/v1/scan/staff/extend
 ALL /api/v1/scan/actions
 ALL /api/v1/scan/draft
@@ -2128,6 +2131,15 @@ ALL /api/v1/scan/scans/:scanId/undo
 ALL /api/v1/scan/*
 GET /api/v1/scan/session
 GET /api/v1/scan/session
+POST /api/v1/scan/staff/badge
+POST /api/v1/scan/staff/badge
+POST /api/v1/scan/staff/badge
+POST /api/v1/scan/staff/badge/pin
+POST /api/v1/scan/staff/badge/pin
+POST /api/v1/scan/staff/badge/pin
+POST /api/v1/scan/staff/step-up
+POST /api/v1/scan/staff/step-up
+POST /api/v1/scan/staff/step-up
 GET /api/v1/scan/staff
 GET /api/v1/scan/staff
 POST /api/v1/scan/staff

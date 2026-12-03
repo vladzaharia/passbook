@@ -14,6 +14,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { scanActorOf } from './guard.ts';
+import { registerScanStaffBadgeRoutes } from './routes-staff-badge.ts';
 import { extendStaff } from './staff-extend.ts';
 import { setOwnPin } from './staff-self-pin.ts';
 import { searchStaff, signInStaff, signOutStaff } from './staff-session.ts';
@@ -21,6 +22,7 @@ import { searchStaff, signInStaff, signOutStaff } from './staff-session.ts';
 const RosterQuery = z.object({ q: z.string().trim().min(1).max(80) });
 
 export function registerScanStaffRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {
+  registerScanStaffBadgeRoutes(scanRoutes);
   register(
     scanRoutes,
     'scan',

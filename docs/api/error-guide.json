@@ -5243,6 +5243,42 @@
     "fix": "Use the web console for this.",
     "retryable": false
   },
+  "KIOSK_NETWORK": {
+    "title": "Kiosk network",
+    "when": "The kiosk's request came from outside the network it is locked to.",
+    "fix": "Use the kiosk on its configured network, or change the lock in its settings.",
+    "retryable": false
+  },
+  "KIOSK_NOT_ALLOWED": {
+    "title": "Not for a kiosk",
+    "when": "The kiosk key called an endpoint a kiosk may not use.",
+    "fix": "Use the kiosk endpoints, or call from a staff device.",
+    "retryable": false
+  },
+  "KIOSK_PAUSED": {
+    "title": "Kiosk paused",
+    "when": "The kiosk is paused, so it refuses guest requests.",
+    "fix": "Resume the kiosk, then repeat the request.",
+    "retryable": false
+  },
+  "KIOSK_PIN_LOCKED": {
+    "title": "Kiosk PIN locked",
+    "when": "Too many wrong staff PINs were entered at this kiosk, or at the org's kiosks, today.",
+    "fix": "Try again later, or sign in on a staff device.",
+    "retryable": false
+  },
+  "KIOSK_PIN_RESET": {
+    "title": "PIN reset needed",
+    "when": "The staff member must set a new PIN, which a kiosk cannot do.",
+    "fix": "Set the PIN on a staff device, then sign in at the kiosk.",
+    "retryable": false
+  },
+  "KIOSK_STAFF_SIGN_IN_OFF": {
+    "title": "Kiosk staff sign-in off",
+    "when": "Staff sign-in is not available on this kiosk, or the org has more staff than PIN-only sign-in allows.",
+    "fix": "Sign in on a staff device.",
+    "retryable": false
+  },
   "BADGE_PASS_AMBIGUOUS": {
     "title": "Member number matches more than one pass",
     "when": "More than one active pass of that template has this member number.",
@@ -5271,6 +5307,30 @@
     "title": "Too many badges",
     "when": "The staff member already has 3 active badges.",
     "fix": "Unlink one with DELETE /api/v1/scan-staff/{id}/badges/{badgeId}.",
+    "retryable": false
+  },
+  "BADGE_CHALLENGE_INVALID": {
+    "title": "PIN challenge not valid",
+    "when": "The challenge is unknown, expired, already used or belongs to another scanner or staff member.",
+    "fix": "Read the badge again for a new challenge.",
+    "retryable": false
+  },
+  "BADGE_NOT_ACCEPTED": {
+    "title": "Badge not accepted",
+    "when": "The badge cannot sign in here: it is inactive, belongs to another organization or mode, or changed since it was read.",
+    "fix": "Use another badge, or relink it in the staff list.",
+    "retryable": false
+  },
+  "LEVEL_TOO_LOW": {
+    "title": "Sign-in level too low",
+    "when": "The session's assurance level is below what this action needs.",
+    "fix": "Confirm with the PIN or a badge read at POST /api/v1/scan/staff/step-up, then repeat the action.",
+    "retryable": false
+  },
+  "PIN_LOCKED": {
+    "title": "PIN locked",
+    "when": "Too many wrong PIN attempts.",
+    "fix": "Ask a manager to unlock the PIN, or wait for the lock to end.",
     "retryable": false
   },
   "BADGE_NOT_FOUND": {

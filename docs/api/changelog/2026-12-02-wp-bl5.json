@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/staff/badge new operation",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "new operation",
+      "note": "Sign a staff member in with a badge pass; a PIN challenge may follow."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin new operation",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "new operation",
+      "note": "Answer a badge PIN challenge with the PIN."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up new operation",
+      "class": "additive",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "new operation",
+      "note": "Raise the session assurance level with the PIN or a badge read."
+    }
+  ]
+}

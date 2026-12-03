@@ -1,6 +1,7 @@
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { safeEqual } from '../../platform/ids.ts';
 import { cacheEvict, type GuardCacheEntry } from './guard-cache.ts';
-import { scannerEpochsOf } from './repo-device.ts';
+import { type ScannerRow as ScanScannerRow, scannerEpochsOf } from './repo-device.ts';
 import type { GuardReads } from './repo-guard.ts';
 import { hitStatements } from './repo-guard-hit.ts';
 import type { StaffRaw } from './repo-staff.ts';
@@ -16,6 +17,14 @@ interface Moving {
   staff_seen_at: number | null;
   staff_confirmed_at: number | null;
   staff_until: number | null;
+  staff_via: string | null;
+  staff_badge_id: string | null;
+  staff_badge_credential_generation: number | null;
+  staff_badge_lifecycle_generation: number | null;
+  staff_level: ScanScannerRow['staffLevel'];
+  staff_step_level: ScanScannerRow['staffStepLevel'];
+  staff_step_seen_at: number | null;
+  paused_at: number | null;
   token_hash: string | null;
   csrf_secret: string | null;
   has_screens: number;
@@ -78,7 +87,8 @@ export async function revalidateHit(
   const { scanner } = entry.reads;
   const staffMatters = scanner.kind !== 'terminal' && entry.staffSignIn !== false;
   // Nothing is read here, so whether screens watch the device is unknown: the publish reads it itself.
-  if (options.grant && !staffMatters) {
+  // Never for a kiosk: its gate (network, allow-list, pause) must see this request's epochs and settings.
+  if (options.grant && !staffMatters && !isKioskRole(scanner.deviceRole)) {
     return { ...entry.reads, scanner: { ...scanner, hasScreens: undefined } };
   }
   const statements = hitStatements(
@@ -110,6 +120,7 @@ export async function revalidateHit(
   }
   return {
     ...entry.reads,
+    pausedAt: moving.paused_at,
     scanner: {
       ...scanner,
       csrfSecret: moving.csrf_secret,
@@ -120,6 +131,13 @@ export async function revalidateHit(
       staffSeenAt: moving.staff_seen_at,
       staffConfirmedAt: moving.staff_confirmed_at,
       staffUntil: moving.staff_until,
+      staffVia: moving.staff_via,
+      staffBadgeId: moving.staff_badge_id,
+      staffBadgeCredentialGeneration: moving.staff_badge_credential_generation,
+      staffBadgeLifecycleGeneration: moving.staff_badge_lifecycle_generation,
+      staffLevel: moving.staff_level,
+      staffStepLevel: moving.staff_step_level,
+      staffStepSeenAt: moving.staff_step_seen_at,
     },
     ...(staffMatters ? { staff: (results[1]?.results?.[0] as StaffRaw | undefined) ?? null } : {}),
   };
