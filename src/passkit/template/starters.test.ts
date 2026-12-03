@@ -130,10 +130,7 @@ describe.each(Object.entries(STYLE_OF))('%s', (slug, style) => {
     const fg = parseColor(template.passJson.foregroundColor) ?? [255, 255, 255];
     for (const a of pkg.assets.filter((x) => x.slot === 'artwork')) {
       const map = decodePixels(pkg.bytes[a.name] as Uint8Array);
-      expect(
-        headerContrast(map as NonNullable<typeof map>, fg),
-        a.name,
-      ).toBeGreaterThan(4.5);
+      expect(headerContrast(map as NonNullable<typeof map>, fg), a.name).toBeGreaterThan(4.5);
     }
   });
 
