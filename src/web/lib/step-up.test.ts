@@ -69,6 +69,18 @@ describe('step-up store', () => {
     expect(stepUpState()).toMatchObject({ phase: 'waiting', signInUrl: '/auth/step-up?next=x' });
   });
 
+  it('keeps the first retry and its label while asked', async () => {
+    const first = vi.fn();
+    const second = vi.fn();
+    requestStepUp({ label: 'First', retry: { label: 'Do first', run: first } });
+    requestStepUp({ label: 'Second', retry: { label: 'Do second', run: second } });
+    expect(stepUpState()).toMatchObject({ label: 'First', retry: { label: 'Do first' } });
+    setStepUpPhase('confirmed');
+    await runStepUpRetry();
+    expect(first).toHaveBeenCalledTimes(1);
+    expect(second).not.toHaveBeenCalled();
+  });
+
   it('runs the retry only on the click, once, and only from Confirmed', async () => {
     const run = vi.fn();
     requestStepUp({ retry: { label: 'Apply', run } });

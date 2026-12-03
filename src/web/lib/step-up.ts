@@ -54,7 +54,8 @@ export function requestStepUp(request?: string | StepUpRequest): void {
   const req: StepUpRequest = typeof request === 'object' ? request : { signInUrl: request };
   if (state.phase === 'waiting') return; // late refusals from calls already in flight
   if (state.phase === 'asked') {
-    if (req.retry || req.label) {
+    // The first action named stays until the dialog closes: Confirmed must run what the label says.
+    if (!state.retry && (req.retry || req.label)) {
       set({
         ...state,
         ...(req.label ? { label: req.label } : {}),
