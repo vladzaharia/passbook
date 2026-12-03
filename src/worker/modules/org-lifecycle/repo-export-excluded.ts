@@ -137,6 +137,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
     'short-lived approval and help requests: the decision is in the audit log, the scan in scans',
   pass_guest_codes:
     'digests of short-lived guest codes: the pass and its expiry are in the archive',
+  scan_kiosk_handoffs: 'single-use hashed pass hand-off links that expire within minutes',
   scan_kiosk_handles: 'single-use hashed kiosk handles that expire within minutes',
   scan_kiosk_lookup_keys: DERIVED,
   scan_kiosk_status:

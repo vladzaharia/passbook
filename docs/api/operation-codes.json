@@ -8135,6 +8135,9 @@
     "WALLET_ART_MISMATCH",
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
+  "public post /{token}": [
+    "TOKEN_SEAL_MISMATCH"
+  ],
   "retention get /orgs/{orgId}/retention/holds": [
     "FORBIDDEN",
     "MISSING_SCOPE",
@@ -8781,6 +8784,10 @@
   "scan get /kiosk/hosts": [
     "KIOSK_ONLY",
     "KIOSK_TOO_MANY_LOOKUPS",
+    "SCANNER_UNAUTHENTICATED"
+  ],
+  "scan get /kiosk/live": [
+    "KIOSK_ONLY",
     "SCANNER_UNAUTHENTICATED"
   ],
   "scan get /passes/{passId}/assets/member.png": [
@@ -9477,6 +9484,11 @@
     "VALIDATION",
     "VERSION_CONFLICT",
     "WALLET_PROJECTION_UNSUPPORTED"
+  ],
+  "scan post /kiosk/handoff/{id}/revoke": [
+    "HANDOFF_NOT_FOUND",
+    "KIOSK_ONLY",
+    "SCANNER_UNAUTHENTICATED"
   ],
   "scan post /kiosk/heartbeat": [
     "KIOSK_ONLY",
