@@ -85,7 +85,7 @@ const params = (r: Reseal): SqlValue[] => [
 ];
 
 /** One statement per place: `?` are the new envelope, the key, then the envelope as read. */
-const CAS: Record<Exclude<PlaceTable, 'scan_agreement_acceptances'>, string> = {
+const CAS: Record<string, string> = {
   credentials: `UPDATE credentials SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   pass_personalizations: `UPDATE pass_personalizations SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
@@ -162,7 +162,7 @@ export async function resealRows(
        ON CONFLICT (place, pk) DO UPDATE SET ciphertext = excluded.ciphertext`,
       [table, r.pk, r.to.ciphertext],
     ),
-    stmt(db, CAS[table as keyof typeof CAS], params(r)),
+    stmt(db, CAS[table] as string, params(r)),
   ]);
   statements.push(stmt(db, 'DELETE FROM key_reseal_marks WHERE place = ?', [table]));
   const results = await batch(db, statements);
