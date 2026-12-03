@@ -171,7 +171,8 @@ function read(
   aux.files.clear();
 
   // One sheet at a time: each is freed before the next is inflated.
-  for (const s of chosen) {
+  // Each empty sheet is inflated uncharged, so only the first few are tried.
+  for (const s of chosen.slice(0, MAX_EMPTY_TRIES)) {
     const path = s.part?.target;
     if (!path) throw damaged();
     const part = take((n) => n === path, false);
@@ -183,6 +184,8 @@ function read(
   }
   throw new TabularError('FILE_EMPTY', 'The spreadsheet is empty.');
 }
+
+const MAX_EMPTY_TRIES = 3;
 
 function table(names: string[], sheet: string, rows: XlsxValue[][]): XlsxTable {
   const head = rows[0] ?? [];

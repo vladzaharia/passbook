@@ -1,4 +1,5 @@
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
+import type { AuditRow } from '../../platform/authority-audit.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { gt } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -68,8 +69,10 @@ export async function insertDraft(
   ctx: ServiceContext,
   actor: ConnectionActor,
   row: FileRow,
+  audit: AuditRow,
 ): Promise<void> {
   const g = connectionGrant(ctx, actor, 'file_upload', [], row.id);
+  g.audit(audit);
   g.insertSelect('connection_files', COLUMNS, values(row));
   await g.commit();
 }
@@ -117,6 +120,7 @@ export async function discardFile(
   actor: ConnectionActor,
   row: FileRow,
   now: number,
+  audit: AuditRow,
 ): Promise<void> {
   const g = connectionGrant(
     ctx,
@@ -125,6 +129,7 @@ export async function discardFile(
     [exactlyOne('connection_files', { id: row.id, state: row.state }, undefined, 'stale')],
     row.id,
   );
+  g.audit(audit);
   g.update('connection_files', {
     where: { id: row.id, state: row.state },
     set: { state: 'discarded', expires_at: now },
@@ -198,6 +203,7 @@ export async function insertPending(
   connectionId: string,
   row: FileRow,
   now: number,
+  audit: AuditRow,
 ): Promise<string[]> {
   const g = connectionGrant(
     ctx,
@@ -206,6 +212,7 @@ export async function insertPending(
     [connectionIs({ id: connectionId })],
     row.id,
   );
+  g.audit(audit);
   const discard = g.update('connection_files', {
     where: { connection_id: connectionId, state: 'pending' },
     set: { state: 'discarded', expires_at: now },
@@ -223,6 +230,7 @@ export async function promotePending(
   connectionId: string,
   file: FileRow,
   now: number,
+  audit: AuditRow,
 ): Promise<void> {
   const g = connectionGrant(
     ctx,
@@ -239,6 +247,7 @@ export async function promotePending(
     ],
     file.id,
   );
+  g.audit(audit);
   g.update('connection_files', {
     where: { connection_id: connectionId, state: 'current' },
     set: { state: 'superseded', superseded_at: now },

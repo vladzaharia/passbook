@@ -203,7 +203,8 @@ export async function update(
       input.webhookSecret !== undefined && pastesSecret(def, conn.config)
         ? await secretFingerprint(sctx, input.webhookSecret)
         : null;
-    if (patch.webhookSecretFp) await assertSecretFree(sctx, patch.webhookSecretFp, conn.id, conn);
+    if (patch.webhookSecretFp)
+      await assertSecretFree(sctx, patch.webhookSecretFp, conn.id, conn, actor);
     changed.add('webhookSecret');
   }
 
@@ -265,7 +266,7 @@ export async function update(
   } catch (error) {
     // A reported failure can still follow a committed update; preserve any linked credentials.
     await dropCredentials(sctx, [...newCredentials, ...staleCredentials]);
-    return rethrowSecretReuse(sctx, error);
+    return rethrowSecretReuse(sctx, error, { actor, orgId: conn.orgId, connectionId: conn.id });
   }
   await dropCredentials(sctx, staleCredentials);
   await recordAudit(sctx, {

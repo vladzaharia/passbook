@@ -8,10 +8,10 @@ import type { Actor } from '../../platform/context.ts';
 import { bump } from '../../platform/counters.ts';
 import { RateLimitedError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { recordAudit } from '../audit/service.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import type { ConnectionAuthority } from './access.ts';
 import { requireConnectorEntitled } from './entitlement.ts';
+import { auditFile } from './files-audit.ts';
 import { draftDto, type FileDto } from './files-dto.ts';
 import {
   FileExpiredError,
@@ -43,7 +43,6 @@ import {
 import { usableZone } from './files-values.ts';
 import { type FileRow, getFile, openDrafts } from './repo-files.ts';
 import { type Bind, discardFile, insertDraft, updateDraft } from './repo-files-writes.ts';
-import { auditActor } from './service-shared.ts';
 
 type Upload = z.infer<typeof UploadConnectionFileSchema>;
 type Patch = z.infer<typeof UpdateConnectionFileSchema>;
@@ -125,25 +124,6 @@ export const rowOf = (
   supersededAt: null,
 });
 
-const audit = (
-  ctx: ServiceContext,
-  actor: Actor,
-  orgId: string,
-  action: 'connection.file_upload' | 'connection.file_discard',
-  targetId: string | null,
-  row: FileRow,
-) =>
-  recordAudit(ctx, {
-    orgId,
-    ...auditActor(actor),
-    action,
-    targetType: 'connection',
-    targetId,
-    detail: { fileId: row.id, format: row.format, rows: row.rows, bytes: row.bytes },
-  });
-
-export { audit as auditFile };
-
 /** A draft of this org that can still be read or bound. An expired one answers FILE_EXPIRED, a bound one 404. */
 export async function requireDraft(
   ctx: ServiceContext,
@@ -187,12 +167,16 @@ export async function createDraft(
   try {
     await putSource(ctx, orgId, row.id, bytes);
     await putSummary(ctx, orgId, row.id, summary);
-    await insertDraft(ctx, { orgId, authority }, row);
+    await insertDraft(
+      ctx,
+      { orgId, authority },
+      row,
+      auditFile(ctx, actor, orgId, 'connection.file_upload', null, row),
+    );
   } catch (error) {
     await deleteFileObjects(ctx, orgId, row.id).catch(() => undefined);
     throw error;
   }
-  await audit(ctx, actor, orgId, 'connection.file_upload', null, row);
   return draftDto(row, summary);
 }
 
@@ -249,9 +233,14 @@ export async function discardDraft(
   const orgId = authority.orgId;
   const row = await getFile(ctx.env.DB, orgId, id);
   if (row?.state !== 'draft') throw new FileNotFoundError();
-  await discardFile(ctx, { orgId, authority }, row, ctx.clock.now());
+  await discardFile(
+    ctx,
+    { orgId, authority },
+    row,
+    ctx.clock.now(),
+    auditFile(ctx, actor, orgId, 'connection.file_discard', null, row),
+  );
   await deleteFileObjects(ctx, orgId, id);
-  await audit(ctx, actor, orgId, 'connection.file_discard', null, row);
 }
 
 /** What the create grant needs to turn a draft into revision 1: the pages are written here, before the commit. */

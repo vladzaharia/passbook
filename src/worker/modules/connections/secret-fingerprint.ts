@@ -1,9 +1,11 @@
 import type { AnyConnector } from '../../connectors/types.ts';
 import { RECIPES } from '../../connectors/webhook-push/recipes/index.ts';
+import type { Actor } from '../../platform/context.ts';
 import { keyedDigest } from '../../platform/crypto.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { recordAudit } from '../audit/service.ts';
 import { secretFingerprintHolders } from './repo-credentials.ts';
 
 /** A recipe whose sender makes the secret, so the admin pastes it (Shopify, Stripe). */
@@ -42,9 +44,24 @@ export function secretFingerprint(sctx: ServiceContext, secret: string): Promise
   return keyedDigest(sctx.env, 'connection.webhook-secret-fp.v1', secret);
 }
 
+/** Who was refused and where, for the audit row: ids only, never the secret or what holds it. */
+export interface Refusal {
+  actor: Actor;
+  orgId: string;
+  connectionId: string | null;
+}
+
 /** The same answer whoever holds the secret: it must not confirm that a secret is live elsewhere. */
-function refused(sctx: ServiceContext, where: string): never {
+async function refused(sctx: ServiceContext, where: string, who: Refusal): Promise<never> {
   sctx.log.info('connection.webhook_secret_refused', { code: 'WEBHOOK_SECRET_REUSED', where });
+  await recordAudit(sctx, {
+    orgId: who.orgId,
+    actorType: who.actor.type,
+    actorId: who.actor.id,
+    action: 'connection.secret_refused',
+    targetType: 'connection',
+    targetId: who.connectionId,
+  });
   throw new ValidationError('This signing secret cannot be used.', [
     { path: 'webhookSecret', message: 'Not allowed.' },
   ]);
@@ -59,17 +76,22 @@ export async function assertSecretFree(
   fp: string,
   ownConnectionId: string | null,
   share: { orgId: string; config: unknown },
+  actor: Actor,
 ): Promise<void> {
   const holders = await secretFingerprintHolders(sctx.env.DB, fp, ownConnectionId);
   if (holders.length === 0) return;
   const family = accountFamily((share.config as { recipe?: unknown } | null)?.recipe);
   if (family && holders.every((h) => h.orgId === share.orgId && accountFamily(h.recipe) === family))
     return;
-  refused(sctx, 'check');
+  return refused(sctx, 'check', { actor, orgId: share.orgId, connectionId: ownConnectionId });
 }
 
 /** Turns the unique-index violation (a race past the check) into the same answer. Rethrows anything else. */
-export function rethrowSecretReuse(sctx: ServiceContext, error: unknown): never {
-  if (classifyD1Error(error)?.detail?.includes('secret_fp')) refused(sctx, 'index');
+export async function rethrowSecretReuse(
+  sctx: ServiceContext,
+  error: unknown,
+  who: Refusal,
+): Promise<never> {
+  if (classifyD1Error(error)?.detail?.includes('secret_fp')) return refused(sctx, 'index', who);
   throw error;
 }

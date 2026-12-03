@@ -260,6 +260,12 @@ describe('review hardening', () => {
     const err = await stripeConn(secret, 'Other').catch((e: Error) => e);
     expect(err).toMatchObject({ status: 422, message: 'This signing secret cannot be used.' });
     expect(JSON.stringify(err)).not.toContain('another connection');
+    const audited = await all<{ detail: string | null }>(
+      kit.env.DB,
+      "SELECT detail FROM audit_log WHERE action = 'connection.secret_refused'",
+    );
+    expect(audited).toHaveLength(1);
+    expect(audited[0]?.detail).toBeNull();
   });
 
   it('a demoted secret stays unique until its overlap ends', async () => {
