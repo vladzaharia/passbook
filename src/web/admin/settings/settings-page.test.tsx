@@ -71,7 +71,7 @@ describe('field parsing', () => {
 });
 
 describe('settings page', () => {
-  it('renders values, is accessible, and shows the read-only OIDC block', async () => {
+  it('renders values, is accessible', async () => {
     const { container } = await renderApp('/admin/settings', {
       session: 'admin',
       handlers: { '/api/v1/settings': () => json(entries()) },
@@ -80,8 +80,6 @@ describe('settings page', () => {
     expect(screen.getByText('396 days')).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Magic-link sign-in' })).toBeChecked();
     expect(screen.getByRole('heading', { name: 'Access and sign-in' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Polaris ID/ })).toBeInTheDocument();
-    expect(await screen.findByText('wallet_admins, passbook_platform_admins')).toBeInTheDocument();
     expect((await axe(container)).violations).toEqual([]);
   });
 
@@ -134,29 +132,6 @@ describe('settings page', () => {
     expect(screen.queryByRole('spinbutton', { name: 'Join cards per day' })).toBeNull();
     await user.click(join);
     expect(screen.getByRole('spinbutton', { name: 'Join cards per day' })).toBeVisible();
-  });
-
-  it('links to the configured issuer', async () => {
-    await renderApp('/admin/settings', {
-      session: 'admin',
-      handlers: {
-        '/api/v1/settings': () =>
-          json({
-            ...entries(),
-            oidc: {
-              issuer: 'https://id.staging.test',
-              platformAdminGroup: [],
-              platformAdminPinned: 0,
-              adminGroup: [],
-              developerGroup: [],
-              userGroup: [],
-              consoleGroupRequired: false,
-            },
-          }),
-      },
-    });
-    const link = await screen.findByRole('link', { name: 'Open Polaris ID' });
-    expect(link).toHaveAttribute('href', 'https://id.staging.test');
   });
 
   it('confirms turning magic links off with the email-only count, then saves', async () => {

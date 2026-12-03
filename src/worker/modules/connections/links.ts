@@ -53,8 +53,8 @@ export async function listConnectionLinks(
   query: Query,
 ): Promise<Page> {
   const conn = await requireConnection(ctx, connectionId);
-  const { objectType, externalId } = query;
-  return findLinks(ctx, conn.orgId, { connectionId, objectType, externalId }, query);
+  const { objectType, externalId, state, role } = query;
+  return findLinks(ctx, conn.orgId, { connectionId, objectType, externalId, state, role }, query);
 }
 
 /** Links a pass to another upstream object. The pass's own binding is the primary link and is never added here. */

@@ -33,6 +33,21 @@ async function desiredValues(
   return out;
 }
 
+/** True while the version's values differ from the preset and organizations still wait for its last edit. */
+async function editWaits(
+  ctx: ServiceContext,
+  preset: string,
+  values: Record<string, never>,
+  revision: number,
+): Promise<boolean> {
+  if ((await pendingCount(ctx.env.DB, preset, revision)) === 0) return false;
+  const current = (await loadPresetValues(ctx)).get(preset) ?? {};
+  return Object.entries(values).some(
+    ([key, value]) =>
+      JSON.stringify((current as Record<string, unknown>)[key]) !== JSON.stringify(value),
+  );
+}
+
 interface Step {
   presetDone: boolean;
   moved: number;
@@ -51,6 +66,21 @@ async function stepPreset(ctx: ServiceContext, run: RunRow, preset: string): Pro
     return meta;
   };
   let meta = await metaOf();
+  // A preset with no recorded edit refuses a new one while orgs wait: move those first, then the next call applies
+  // it. With a recorded edit, waiting orgs still fail the run (`PRESET_MOVING`): that cut is not this version's.
+  if (meta.previous_values === null && (await editWaits(ctx, preset, values, meta.revision))) {
+    const carried = await setPreset(
+      ctx,
+      actor,
+      mover,
+      { preset, expectedRevision: meta.revision, values: {} } as never,
+      FANOUT_MAX,
+    );
+    const left = await pendingCount(db, preset, meta.revision);
+    if (carried.moved === 0 && left > 0)
+      throw new AppError('PRESET_MOVE_FAILED', 500, 'No organization moved. Resume the publish.');
+    return { presetDone: false, moved: carried.moved, notices: 0 };
+  }
   // Applies the edit when the preset differs; with limit 0 no org moves yet.
   await setPreset(
     ctx,

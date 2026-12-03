@@ -9,7 +9,7 @@ import type { Credentials } from './guard.ts';
 import type { SlotEdits } from './layout-edits.ts';
 import type { Palette, PaletteSource } from './palette.ts';
 import type { SceneItem } from './scene.ts';
-import type { Face, PrintDesign, PrintMotif, PrintPart } from './schema.ts';
+import type { Face, Frame, PrintDesign, PrintMotif, PrintPart } from './schema.ts';
 
 /** Display strings, already formatted by the content builder. */
 export interface LayoutContent {
@@ -92,6 +92,8 @@ export interface FaceCtx<D = unknown> {
   twoSided: boolean;
   page: Rect;
   options: Readonly<Record<string, string>>;
+  /** The frame's baseline block lists, drawn until the org saves one. */
+  baseline?: Frame['baseline'];
   /** The face's slots by id, for stacks. */
   slots: ReadonlyMap<string, Placed>;
   /** Records a slot the guard emptied. */

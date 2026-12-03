@@ -1,5 +1,5 @@
 import { callerPrincipal, type PlatformCaller } from '../../platform/actor.ts';
-import { grant } from '../../platform/authority.ts';
+import { type Grant, grant } from '../../platform/authority.ts';
 import { BILLING_OVERLAY_ACCEPT_PURPOSE } from '../../platform/authority-restricted/billing-accounts.ts';
 import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -37,6 +37,10 @@ export const activeOverlay = (db: D1Database, orgId: string) =>
     [orgId],
   );
 
+/** One overlay by id, in force or not. */
+export const overlayById = (db: D1Database, id: string) =>
+  first<OverlayRow>(db, `SELECT ${COLUMNS} FROM catalog_overlays o WHERE o.id = ?`, [id]);
+
 export interface OverlayWrite {
   orgId: string;
   admin: PlatformCaller;
@@ -69,9 +73,13 @@ export interface OverlayWrite {
 
 /**
  * `platform.billing.overlay_accept`: the old subscription ends, the enterprise one starts, its overlay is stored,
- * the account follows and the audit row lands in one batch, only while the subscription and account are the ones read.
+ * the account follows and the audit row lands in one batch (with `extra`'s statements, for a quote), only while the subscription and account are the ones read.
  */
-export async function writeOverlay(ctx: ServiceContext, w: OverlayWrite): Promise<void> {
+export async function writeOverlay(
+  ctx: ServiceContext,
+  w: OverlayWrite,
+  extra?: (g: Grant) => void,
+): Promise<void> {
   const g = grant(ctx, {
     purpose: BILLING_OVERLAY_ACCEPT_PURPOSE,
     principal: callerPrincipal(w.admin),
@@ -164,5 +172,6 @@ export async function writeOverlay(ctx: ServiceContext, w: OverlayWrite): Promis
     require: 'one',
   });
   grantedAudit(g, ctx, w.audit);
+  extra?.(g);
   await g.commit();
 }
