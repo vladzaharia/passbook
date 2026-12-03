@@ -9,6 +9,7 @@ import type { Block, BlockLists } from '../blocks/schema.ts';
 import { findings, keepIds, longText, worstCase, worstContent } from '../blocks/worst-case.ts';
 import { facesOf } from '../frames.ts';
 import { layoutScene } from '../layout.ts';
+import { PT } from '../layout-types.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { PrintDesign } from '../schema.ts';
@@ -183,19 +184,59 @@ describe('portrait-frame on the product sample', () => {
     },
   );
 
-  it.each(SIZES)('%s: no face prints the org name twice', (size) => {
+  type Item = { type: string; size?: number; runs?: { text: string }[] };
+  const texts = (items: readonly object[]): Item[] =>
+    (items as Item[]).flatMap((i) => {
+      const inner = (i as { items?: object[] }).items;
+      return [i, ...(inner ? texts(inner) : [])];
+    });
+  const drawn = (i: Item) => (i.runs ?? []).map((r) => r.text).join('');
+
+  it.each(SIZES)('%s: every face draws the brand once, from the brand role', (size) => {
     for (const faces of ['both', 'front'] as const) {
       const scene = layoutScene(input(size, faces));
       for (const [i, page] of scene.pages.entries()) {
-        const text = JSON.stringify(page.items);
-        const brand = /Zzq Corp/i.test(text.replace(/Zzq Corp: /gi, ''));
-        const title = /Harbour Lights: Night Two/i.test(text);
-        expect(brand && title, `${size} ${faces} page ${i}: brand and title`).toBe(false);
-        // The portrait back gives its height to the QR and carries the logo only.
-        if (!(size === 'cr80p' && page.face === 'back'))
-          expect(brand || title, `${size} ${faces} page ${i}: no org name`).toBe(true);
+        const text = texts(page.items).filter((t) => t.type === 'text');
+        // The title carries "Harbour Lights"; only the brand role carries "Zzq Corp".
+        const hits = text.filter((t) => /Zzq Corp/i.test(drawn(t)));
+        expect(hits.length, `${size} ${faces} page ${i} (${page.face}): brand item`).toBe(1);
+        expect(
+          text.filter((t) => /Harbour Lights/i.test(drawn(t))),
+          `${size} ${faces} page ${i}: the title is drawn beside the brand`,
+        ).toEqual([]);
       }
     }
+  });
+
+  it.each(SIZES)('%s: the holder name is the largest text on the faces that show it', (size) => {
+    const shown = [
+      ...layoutScene(input(size, 'both')).pages.filter((p) => p.face === 'front'),
+      ...layoutScene(input(size, 'front')).pages,
+    ];
+    expect(shown.length).toBeGreaterThan(0);
+    for (const page of shown) {
+      const text = texts(page.items).filter((t) => t.type === 'text');
+      const hero = text.filter((t) => /Alex Morgan/.test(drawn(t)));
+      expect(hero.length, `${size} ${page.face}: holder drawn`).toBe(1);
+      const heroSize = hero[0]?.size ?? 0;
+      for (const t of text.filter((q) => q !== hero[0]))
+        expect(heroSize, `${size} ${page.face}: "${drawn(t)}"`).toBeGreaterThan(t.size ?? 0);
+    }
+  });
+
+  it.each(SIZES)('%s: no text on any face sets below 6 pt', (size) => {
+    for (const faces of ['both', 'front'] as const)
+      for (const ink of ['colour', 'mono'] as const) {
+        const scene = layoutScene(input(size, faces, ink));
+        for (const page of scene.pages) {
+          const sizes = texts(page.items).flatMap((t) => (t.type === 'text' ? [t.size ?? 0] : []));
+          expect(sizes.length).toBeGreaterThan(0);
+          expect(
+            Math.min(...sizes) / PT,
+            `${size} ${faces} ${ink} ${page.face}`,
+          ).toBeGreaterThanOrEqual(5.95);
+        }
+      }
   });
 });
 
@@ -220,4 +261,46 @@ describe('portrait-frame photo', () => {
       list.filter((i) => 'radius' in i && Number((i as { radius: number }).radius) > 1).length;
     expect(rounded(without)).toBeGreaterThanOrEqual(4);
   });
+  it.each(SIZES)(
+    '%s: the photo is drawn inside the frame ring on the faces that show it',
+    (size) => {
+      type Clip = {
+        type: string;
+        ref?: string;
+        x: number;
+        y: number;
+        w: number;
+        h: number;
+        items?: Clip[];
+      };
+      const flat = (l: Clip[]): Clip[] => l.flatMap((i) => [i, ...flat(i.items ?? [])]);
+      const draw = (faces: 'both' | 'front') => {
+        const base = inputFor(PF, size, { faces });
+        return layoutScene({
+          ...base,
+          content: sampleContent(),
+          images: { ...base.images, photo: 'photo' },
+        });
+      };
+      const scenes = { front: draw('both'), solo: draw('front') };
+      for (const face of ['front', 'solo'] as const) {
+        const frame = facesOf(PF).find((f) => f.size === size && f.face === face);
+        const ring = (frame?.frame.slots ?? []).find((s) => s.id === 'ring');
+        const box = (ring as { box: Box } | undefined)?.box;
+        expect(box, `${size} ${face}: a ring slot`).toBeDefined();
+        const page = scenes[face].pages.find((p) => p.face === face);
+        const images = flat((page?.items ?? []) as Clip[]).filter(
+          (i) => i.type === 'image' && i.ref === 'photo',
+        );
+        expect(images.length, `${size} ${face}: a photo is drawn`).toBe(1);
+        const im = images[0] as Clip;
+        const b = box as Box;
+        const e = REGION_TOL_MM;
+        expect(im.x).toBeGreaterThanOrEqual(b.l - e);
+        expect(im.y).toBeGreaterThanOrEqual(b.t - e);
+        expect(im.x + im.w).toBeLessThanOrEqual(b.l + b.w + e);
+        expect(im.y + im.h).toBeLessThanOrEqual(b.t + b.h + e);
+      }
+    },
+  );
 });

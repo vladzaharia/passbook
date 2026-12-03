@@ -861,9 +861,9 @@ const REGISTRY: {
                 "id": "kicker",
                 "box": {
                   "l": 44.4,
-                  "t": 14.6,
+                  "t": 4,
                   "w": 5.6,
-                  "h": 37.9
+                  "h": 59.1
                 },
                 "type": "text",
                 "bind": {
@@ -1339,7 +1339,7 @@ const REGISTRY: {
                 "shape": "circle"
               },
               {
-                "id": "title",
+                "id": "kicker",
                 "box": {
                   "l": 40,
                   "t": 14.6,
@@ -1348,7 +1348,7 @@ const REGISTRY: {
                 },
                 "type": "text",
                 "bind": {
-                  "role": "title"
+                  "role": "brand"
                 },
                 "font": "medium",
                 "size": [
@@ -3508,4 +3508,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","title","typed","who-body","who-head"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","title","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","title","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};

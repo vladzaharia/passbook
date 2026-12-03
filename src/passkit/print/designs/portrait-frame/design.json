@@ -95,10 +95,10 @@
             }
           },
           {
-            "id": "title",
+            "id": "kicker",
             "type": "text",
             "bind": {
-              "role": "title"
+              "role": "brand"
             },
             "font": "medium",
             "size": [8, 6],
@@ -755,9 +755,9 @@
             "lines": 1,
             "box": {
               "l": 44.4,
-              "t": 14.6,
+              "t": 4,
               "w": 5.6,
-              "h": 37.9
+              "h": 59.1
             },
             "case": "upper",
             "ls": 0.06,
