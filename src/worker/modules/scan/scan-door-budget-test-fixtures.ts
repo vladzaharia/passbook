@@ -18,7 +18,7 @@ export async function setupDoorBudget() {
   await setupScanningAuthorityFixture();
   const templateId = await kit.scanTemplate('Door budget', { actions: [CHECK_IN] });
   const event = await kit.event({ templateIds: [templateId] });
-  const session = await sessionWithDevice({ eventId: event.id }, 'auto');
+  const session = await sessionWithDevice({ eventId: event.id }, 'phone');
   const free = await kit.scanner({ templateIds: [templateId] });
   return { templateId, sessionHeaders: session.headers, freeHeaders: free.headers };
 }

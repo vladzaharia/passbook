@@ -60,9 +60,7 @@
       "affects": "Integrations that send surface auto when adding or updating a scanning device.",
       "before": "surface accepted auto.",
       "after": "surface is phone or operator. Stored auto rows become operator or phone.",
-      "action": [
-        "Send phone or operator."
-      ]
+      "action": ["Send phone or operator."]
     }
   ]
 }
