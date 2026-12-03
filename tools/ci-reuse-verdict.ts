@@ -90,12 +90,13 @@ export function decide(input: VerdictInput): Verdict {
   if (runs.some((r) => r.status !== 'completed'))
     return no('a ci run on a matching tree is not finished');
 
+  // One red run on this tree outweighs any green one: a green re-run elsewhere does not clear it.
+  const red = runs.find((r) => r.conclusion !== 'success');
+  if (red)
+    return no(`ci run ${red.id} on a matching tree concluded ${red.conclusion ?? 'unknown'}`);
+
   let why = 'no successful ci run on a matching tree';
   for (const run of runs) {
-    if (run.conclusion !== 'success') {
-      why = `ci run ${run.id} concluded ${run.conclusion ?? 'unknown'}`;
-      continue;
-    }
     // Only the latest attempt counts: jobs of an earlier attempt prove nothing about a re-run.
     if (!run.jobs || run.jobsAttempt !== run.runAttempt) {
       why = `ci run ${run.id} has no jobs for its latest attempt`;

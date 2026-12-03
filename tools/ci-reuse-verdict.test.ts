@@ -62,6 +62,16 @@ describe('ci reuse verdict', () => {
     expect(decide(input([run({ conclusion: 'cancelled' })])).reuse).toBe(false);
   });
 
+  it('does not reuse when a red and a green run share the tree', () => {
+    const v = decide(input([run(), run({ id: 12, conclusion: 'failure' })]));
+    expect(v.reuse).toBe(false);
+    expect(decide(input([run(), run({ id: 12, conclusion: 'cancelled' })])).reuse).toBe(false);
+    // The red run may sit on another commit with the same tree.
+    const other = input([run()]);
+    other.candidates[0].runs = [run({ id: 13, headSha: 'merge', conclusion: 'failure' })];
+    expect(decide(other).reuse).toBe(false);
+  });
+
   it('does not reuse a run that lacks a full-lane job or has a skipped one', () => {
     const without = fullJobs().filter((j) => j.name !== 'coverage-worker-merge');
     expect(decide(input([run({ jobs: without })])).reason).toMatch(
