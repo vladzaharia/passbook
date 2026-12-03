@@ -154,7 +154,7 @@ describe('scan-first on the product sample', () => {
   const input = (
     size: (typeof SIZES)[number],
     faces: 'both' | 'front',
-    ink = 'colour' as const,
+    ink: 'colour' | 'mono' = 'colour',
   ) => {
     const base = inputFor(SCAN_FIRST, size, { faces, ink });
     const content = sampleContent();
@@ -181,10 +181,7 @@ describe('scan-first on the product sample', () => {
           faces === 'both'
             ? ['role', 'valid', 'facts', 'contact', 'terms']
             : ['role', 'valid', 'terms'];
-        // cr80 front sets the role as the panel band text, not as a baseline block
-        for (const id of expected.filter(
-          (e) => !(e === 'role' && size === 'cr80' && faces === 'both'),
-        ))
+        for (const id of expected.filter((e) => e !== 'role'))
           expect(drawn.has(id), `${size} ${faces}: ${id} not drawn`).toBe(true);
       }
     },
@@ -259,14 +256,53 @@ describe('scan-first on the product sample', () => {
     }
   });
 
-  it.each(SIZES)('%s: the code face keeps the scan window slab and its ink seam', (size) => {
-    for (const faces of ['both', 'front'] as const) {
-      const scene = layoutScene(input(size, faces));
-      for (const page of scene.pages) {
-        const rects = page.items.filter((i) => i.type === 'rect').length;
-        expect(rects, `${size} ${faces} ${page.face}: slab or seam missing`).toBeGreaterThanOrEqual(
-          3,
-        );
+  /** Dots per module of the door code on each face: a regression to a smaller code fails here. */
+  const DOTS: Record<(typeof SIZES)[number], { both: number; front: number }> = {
+    cr80: { both: 13, front: 13 },
+    cr80p: { both: 13, front: 12 },
+  };
+  const dotsOf = (size: (typeof SIZES)[number], faces: 'both' | 'front') => {
+    const scene = layoutScene(input(size, faces));
+    return scene.pages.flatMap((p) =>
+      p.items.flatMap((i) => (i.type === 'code' ? [Math.round(i.module / (25.4 / 300))] : [])),
+    );
+  };
+  it.each(SIZES)('%s: the door code is as large as the face allows', (size) => {
+    expect(dotsOf(size, 'both')).toEqual([DOTS[size].both]);
+    expect(dotsOf(size, 'front')).toEqual([DOTS[size].front]);
+  });
+
+  it.each(SIZES)('%s: the role is set whole on the front, long or short', (size) => {
+    for (const faces of ['both'] as const) {
+      for (const type of ['General admission', 'Technical crew, all stages']) {
+        const base = input(size, faces);
+        const scene = layoutScene({
+          ...base,
+          content: { ...base.content, roles: { ...base.content.roles, type } },
+        });
+        const text = (scene.pages[0]?.items ?? [])
+          .flatMap((t) => (t.type === 'text' ? t.runs.map((r) => r.text) : []))
+          .join(' ');
+        for (const word of type.split(' '))
+          expect(text, `${size} ${faces}: ${type}`).toContain(word);
+        expect(text).not.toContain('\u2026');
+      }
+    }
+  });
+
+  it.each(SIZES)('%s: the scan panel and its ink seam survive in colour and mono', (size) => {
+    for (const ink of ['colour', 'mono'] as const) {
+      for (const faces of ['both', 'front'] as const) {
+        const scene = layoutScene(input(size, faces, ink));
+        for (const page of scene.pages) {
+          const rects = page.items.flatMap((i) => (i.type === 'rect' ? [i] : []));
+          expect(rects.length, `${size} ${ink} ${faces} ${page.face}`).toBeGreaterThanOrEqual(3);
+          // the panel carries a keyline of its own, so mono keeps more than a double rule
+          expect(
+            rects.filter((r) => r.stroke && r.stroke.width >= 0.35).length,
+            `${size} ${ink} ${faces} ${page.face}: panel keyline missing`,
+          ).toBeGreaterThanOrEqual(1);
+        }
       }
     }
   });
