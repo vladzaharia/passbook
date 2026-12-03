@@ -49,7 +49,7 @@ import { captureScanEpochs } from './authority-checks.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import { admit } from './guard-admit.ts';
 import { API_KEY_TOKEN, type KeyTerminal, keyActor, keyTerminalOf } from './guard-api-key.ts';
-import { type KioskGate, kioskGate, kioskRole } from './guard-kiosk.ts';
+import { type KioskGate, kioskGate, kioskRole, withKioskRefusal } from './guard-kiosk.ts';
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
 import { assertSessionAdmits } from './guard-session-admits.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
@@ -141,7 +141,8 @@ export interface GuardOptions {
  * the checks that need no rows have passed: the scanner row comes from the store's own read, and
  * the event, templates and staff share one batch.
  */
-export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<AppBindings> {
+export const requireScanActor = (o: GuardOptions = {}) => withKioskRefusal(scanGuard(o));
+function scanGuard(options: GuardOptions): MiddlewareHandler<AppBindings> {
   return createMiddleware(async (c, next) => {
     const context = serviceContext(c);
     const ctx = { ...context, env: snapshotCredentialEnv(context.env) };

@@ -7,6 +7,7 @@ import type { ScanActor } from '../scan/guard.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { reserveOrgCodeMiss } from './code-caps.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
+import { markNetworkRefusal, noteNetworkRefusal, resetRefusalMemory } from './network-refusal.ts';
 import { sweepKioskOffline } from './offline-sweep.ts';
 import { upsertKioskStatus } from './repo-status-write.ts';
 
@@ -15,6 +16,7 @@ let templateId: string;
 
 let baseline = 0;
 beforeEach(async () => {
+  resetRefusalMemory();
   kit = await setupScanKit();
   baseline =
     (await first<{ n: number }>(kit.env.DB, 'SELECT COALESCE(MAX(seq), 0) AS n FROM event_feed'))
@@ -130,6 +132,67 @@ describe('offline and online', () => {
   });
 });
 
+describe('feed conditions', () => {
+  const offlineWith = async (set: string, restore: string) => {
+    const k = await paired();
+    await beat(k.headers);
+    await run(kit.env.DB, set, [kit.org.id]);
+    try {
+      kit.clock.advance(200_000);
+      await sweep();
+      return await events('offline');
+    } finally {
+      await run(kit.env.DB, restore, [kit.org.id]);
+    }
+  };
+
+  it('writes nothing for a developer org in Live', async () => {
+    const rows = await offlineWith(
+      "UPDATE orgs SET kind = 'developer' WHERE id = ?",
+      "UPDATE orgs SET kind = 'standard' WHERE id = ?",
+    );
+    expect(rows).toHaveLength(0);
+  });
+
+  it('writes nothing for a suspended org', async () => {
+    const rows = await offlineWith(
+      "UPDATE orgs SET status = 'suspended' WHERE id = ?",
+      "UPDATE orgs SET status = 'active' WHERE id = ?",
+    );
+    expect(rows).toHaveLength(0);
+  });
+
+  it('keeps offline_at through a plain heartbeat write; only the claim clears it', async () => {
+    const k = await paired();
+    await beat(k.headers);
+    kit.clock.advance(200_000);
+    await sweep();
+    await seed(k);
+    const row = await first<{ offline_at: number | null }>(
+      kit.env.DB,
+      'SELECT offline_at FROM scan_kiosk_status WHERE scanner_id = ?',
+      [k.id],
+    );
+    expect(row?.offline_at).not.toBeNull();
+    expect(await events('online')).toHaveLength(0);
+  });
+
+  it('a failed sweep is logged with a code and does not throw', async () => {
+    const errors: string[] = [];
+    const base = jobCtxOf(kit);
+    const ctx = {
+      ...base,
+      env: { ...kit.env, DB: { prepare: () => Promise.reject(new Error('down')) } },
+      log: {
+        ...base.log,
+        error: (_e: string, f?: { code?: string }) => void errors.push(f?.code ?? ''),
+      },
+    } as unknown as typeof base;
+    await expect(sweepKioskOffline(ctx)).resolves.toBeUndefined();
+    expect(errors).toEqual(['KIOSK_OFFLINE_SWEEP_FAILED']);
+  });
+});
+
 describe('lookup_locked', () => {
   it('fires once per lock', async () => {
     const k = await paired();
@@ -169,17 +232,47 @@ describe('lookup_locked', () => {
 });
 
 describe('network_refused', () => {
-  it('fires once an hour per kiosk', async () => {
+  const collector = () => {
+    const queued: Promise<unknown>[] = [];
+    return {
+      queued,
+      exec: {
+        waitUntil: (p: Promise<unknown>) => void queued.push(p),
+        passThroughOnException: () => undefined,
+      } as unknown as ExecutionContext,
+    };
+  };
+  const lookup = (out: Record<string, string>, exec: ExecutionContext) =>
+    kit.post(out, '/kiosk/lookup', { kind: 'email', value: 'a@example.com' }, exec);
+
+  it('fires once an hour per kiosk, queued off the request and not awaited by the guard', async () => {
     const k = await paired({ network: { cidrs: ['203.0.113.0/24'] } });
     await seed(k);
     const out = { ...k.headers, 'cf-connecting-ip': '198.51.100.7' };
-    for (let i = 0; i < 2; i++) {
-      const res = await kit.post(out, '/kiosk/lookup', { kind: 'email', value: 'a@example.com' });
-      expect(res.status).toBe(403);
-    }
+    const c = collector();
+    for (let i = 0; i < 100; i++) expect((await lookup(out, c.exec)).status).toBe(403);
+    expect(c.queued).toHaveLength(1);
+    await Promise.all(c.queued);
     expect(await events('network_refused')).toHaveLength(1);
     kit.clock.advance(3_600_001);
-    await kit.post(out, '/kiosk/lookup', { kind: 'email', value: 'a@example.com' });
+    await lookup(out, c.exec);
+    expect(c.queued).toHaveLength(2);
+    await Promise.all(c.queued);
     expect(await events('network_refused')).toHaveLength(2);
+  });
+
+  it('queues once for one refusal however often it is noted (a redo)', async () => {
+    const k = await paired();
+    const c = collector();
+    const error = markNetworkRefusal(new Error('refused'), {
+      scannerId: k.id,
+      orgId: kit.org.id,
+      mode: 'live',
+    });
+    const ctx = { ...jobCtxOf(kit), waitUntil: (p: Promise<unknown>) => void c.queued.push(p) };
+    noteNetworkRefusal(ctx, error);
+    noteNetworkRefusal(ctx, error);
+    expect(c.queued).toHaveLength(1);
+    await Promise.all(c.queued);
   });
 });
