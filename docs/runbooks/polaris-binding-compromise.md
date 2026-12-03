@@ -22,23 +22,7 @@ Signed in with `npx wrangler login` (or `CLOUDFLARE_API_TOKEN` in the profile `p
 
 Revoke the key in Polaris ID first.
 
-## 2. Find the last good call
-
-The ledger lists the binding's own calls only; anything else came from outside it.
-
-```sh name=last-calls confirm=no
-npx wrangler d1 execute polaris-binding --config workers/polaris-binding/wrangler.jsonc --remote --command "SELECT * FROM idp_calls ORDER BY rowid DESC LIMIT 100"
-```
-
-## 3. Review the Polaris ID audit log (UI)
-
-Since the last good `idp_calls` row, review changes to users, groups, signup tokens and OIDC clients. Remove any group membership or admin you did not add. Delete unknown signup tokens.
-
-## 4. Create a new key and set it
-
-Follow [[Polaris Binding Key Rotation]] from step 1. CI deploys `polaris-binding` from `main`: anyone who can redeploy it can read the key, so protect the CI token.
-
-## 5. Freeze the binding
+## 2. Freeze the binding
 
 Stops every Polaris ID write from PassBook while you work (`IDP_FROZEN`); reads continue. Needs the Polaris ID sign-in above.
 
@@ -63,9 +47,29 @@ npx wrangler d1 execute polaris-binding --config workers/polaris-binding/wrangle
 
 Lift it later with [[Polaris Binding Thaw]].
 
-## 6. List platform-admin sign-ins in the window
+## 3. Find the last good call
 
-Set `WINDOW_FROM` to the last good call from step 2, in milliseconds since the epoch. A sign-in whose roles include `admin` that you do not recognise means the identity provider was used against PassBook.
+The ledger lists the binding's own calls only; anything else came from outside it.
+
+**Owner-run** (`--remote`):
+
+```sh name=last-calls confirm=no
+npx wrangler d1 execute polaris-binding --config workers/polaris-binding/wrangler.jsonc --remote --command "SELECT * FROM idp_calls ORDER BY rowid DESC LIMIT 100"
+```
+
+## 4. Review the Polaris ID audit log (UI)
+
+Since the last good `idp_calls` row, review changes to users, groups, signup tokens and OIDC clients. Remove any group membership or admin you did not add. Delete unknown signup tokens.
+
+Group names too. The binding renames `wallet_admins`, `wallet_users` and `wallet_org_admins` to their `passbook_*` names (a name-only PUT), and the ledger records those renames. A rename of any role group that is not in the ledger came from outside: rename it back, because sign-in roles go by name (the three `OIDC_*_GROUP` vars). **Owner-run** (`--remote`), read-only: the ledger's group PUTs.
+
+```sh name=ledger-group-renames confirm=no
+npx wrangler d1 execute polaris-binding --config workers/polaris-binding/wrangler.jsonc --remote --command "SELECT at, phase, target, role, delta, status, actor FROM idp_calls WHERE method = 'PUT' AND target LIKE '%user-groups/%' ORDER BY rowid DESC LIMIT 100"
+```
+
+## 5. List platform-admin sign-ins in the window
+
+Set `WINDOW_FROM` to the last good call from step 3, in milliseconds since the epoch. A sign-in whose roles include `admin` that you do not recognise means the identity provider was used against PassBook.
 
 ```sh name=set-window confirm=no
 export WINDOW_FROM="${WINDOW_FROM:-}"
@@ -78,9 +82,9 @@ export WINDOW_TO="${WINDOW_TO:-$(($(date +%s) * 1000))}"
 
 If the output has `nextCursor`, repeat with `&cursor=<value>`.
 
-## 7. End sessions
+## 6. End sessions
 
-End the sessions of one user, by their PassBook user id (from step 6). Ending a platform admin's sessions needs the fresh sign-in above.
+End the sessions of one user, by their PassBook user id (from step 5). Ending a platform admin's sessions needs the fresh sign-in above.
 
 ```sh name=set-actor confirm=no
 export ACTOR_ID="${ACTOR_ID:-}"
@@ -102,7 +106,7 @@ To start from a Polaris ID subject (the `sub` claim), look the user up first. **
 npx wrangler d1 execute "$DB_NAME" --remote --command "UPDATE sessions SET revoked_at = $(date +%s)000 WHERE revoked_at IS NULL"
 ```
 
-## 8. Revoke credentials minted in the window
+## 7. Revoke credentials minted in the window
 
 Ending sessions does not end keys. A platform admin session made through the compromised identity provider could have created API keys, Platform keys or CLI test keys. List them from the audit log, then revoke each one you do not recognise.
 
@@ -122,15 +126,19 @@ If an output has `nextCursor`, repeat with `&cursor=<value>`.
 api -X POST -H "content-type: application/json" --data '{}' "$BASE_URL/api/v1/platform/cli-tokens/revoke" | jq .
 ```
 
-## 9. Check the admin pin
+## 8. Check the admin pin
 
-`OIDC_PLATFORM_ADMIN_SUBJECTS` limits platform admin to named subjects, so a forged group membership alone does not make an admin. Platform, Polaris ID shows how many subjects are pinned (a count only). Zero means group membership alone grants admin: set it with [[Polaris ID Pin Platform Admins]] before you thaw.
+`OIDC_PLATFORM_ADMIN_SUBJECTS` limits platform admin to named subjects, so a forged group membership alone does not make an admin. Platform › Polaris ID shows how many subjects are pinned (a count only); the same number is `oidc.platformAdminPinned` in the platform settings read. Zero means group membership alone grants admin: set it with [[Polaris ID Pin Platform Admins]] before you thaw.
 
 ```sh name=pin-count confirm=no
-api "$BASE_URL/api/v1/platform/idp" | jq .
+api "$BASE_URL/api/v1/platform/settings" | jq '.oidc.platformAdminPinned'
 ```
 
-Also review who is in the admin group in Polaris ID and remove anyone unexpected, then end their sessions (step 7).
+Also review who is in the admin group in Polaris ID and remove anyone unexpected, then end their sessions (step 6).
+
+## 9. Create a new key and set it
+
+Follow [[Polaris Binding Key Rotation]] from step 1. CI deploys `polaris-binding` from `main`: anyone who can redeploy it can read the key, so protect the CI token.
 
 ## 10. Thaw
 
