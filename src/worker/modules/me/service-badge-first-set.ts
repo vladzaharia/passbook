@@ -49,35 +49,51 @@ export async function setFirstBadgePin(
   const now = ctx.clock.now();
   const badge = await ownedBadge(env.DB, session.userId, staffId, session.sessionId, input.badgeId);
   if (!badge) throw new NotFoundError('Badge not found.', 'BADGE_NOT_FOUND');
+  // One line per refusal: a stable event and reason, ids only.
+  const refuse = <E extends Error>(reason: string, err: E): E => {
+    ctx.log.warn('scan.badge_setup.refused', {
+      reason,
+      orgId: badge.orgId,
+      staffId,
+      badgeId: badge.badgeId,
+      userId: session.userId,
+    });
+    return err;
+  };
   const test = badge.mode === 'test';
   const signedAt = session.authTime ?? badge.sessionAt;
   if (signedAt == null || now - signedAt > STEP_UP_SECONDS * 1000)
-    throw new ForbiddenError('Sign in again to set a PIN.', 'STEP_UP_REQUIRED');
+    throw refuse('step_up', new ForbiddenError('Sign in again to set a PIN.', 'STEP_UP_REQUIRED'));
   const setup = await getBadgeSetup(env.DB, badge.orgId, badge.badgeId);
   const attempt: SetupAttempt = {
     orgId: badge.orgId,
     badgeId: badge.badgeId,
     userId: session.userId,
     issuedAt: setup?.issuedAt ?? 0,
+    expiresAt: setup?.expiresAt ?? 0,
   };
   const reserved = await reserveSetupAttempt(env.DB, attempt, now);
   if (!reserved.reserved) {
     const wait = reserved.codeSpent
       ? Math.max(reserved.retryAfterMs, (setup?.expiresAt ?? now) - now)
       : reserved.retryAfterMs;
-    throw new AppError('PIN_LOCKED', 429, 'Too many wrong codes. Try again later.', {
-      headers: { 'retry-after': String(Math.max(1, Math.ceil(wait / 1000))) },
-    });
+    throw refuse(
+      'locked',
+      new AppError('PIN_LOCKED', 429, 'Too many wrong codes. Try again later.', {
+        headers: { 'retry-after': String(Math.max(1, Math.ceil(wait / 1000))) },
+      }),
+    );
   }
   const code = normaliseSetupCode(input.setupCode);
   if (!setup?.hash || setup.macVersion == null || setup.expiresAt == null || code === null)
-    throw invalid();
+    throw refuse('no_code', invalid());
   // Decided from the row before any compare.
-  if (setup.expiresAt <= now) throw expired();
+  if (setup.expiresAt <= now) throw refuse('expired', expired());
   if (!test) {
     // A PIN exists, or the code is older than the last PIN change: it is dead.
     const changedAt = (await getBadgePinChangedAt(env.DB, badge.orgId, staffId)) ?? 0;
-    if (badge.badgePinHash !== null || (setup.issuedAt ?? 0) <= changedAt) throw invalid();
+    if (badge.badgePinHash !== null || (setup.issuedAt ?? 0) <= changedAt)
+      throw refuse('dead_code', invalid());
   }
   let match = false;
   try {
@@ -89,13 +105,13 @@ export async function setFirstBadgePin(
   } catch {
     // A retired or missing MAC root cannot check the code: it counts as expired, never a 500.
     ctx.log.error('scan.badge_setup', { orgId: badge.orgId, code: 'BADGE_SETUP_FAILED' });
-    throw expired();
+    throw refuse('mac_unavailable', expired());
   }
-  if (!match) throw invalid();
+  if (!match) throw refuse('mismatch', invalid());
   await releaseSetupAttempt(env.DB, attempt);
   if (test) return { ok: true, dryRun: true };
   if (await pinMatches(env, staffId, input.pin, badge.staffPinHash))
-    throw new BadRequestError(SCAN_BADGE_COPY.pinWeak, 'PIN_WEAK');
+    throw refuse('pin_weak', new BadRequestError(SCAN_BADGE_COPY.pinWeak, 'PIN_WEAK'));
   const hash = await hashBadgePin(env, staffId, input.pin);
   const g = grant(ctx, {
     purpose: HOLDER_BADGE_PIN_PURPOSE,
@@ -135,7 +151,10 @@ export async function setFirstBadgePin(
   const results = await g.commit();
   // Two first sets cannot both win: the loser's conditions fail, nothing is written or audited.
   if (!results[g.indexOf(write)]?.results?.length)
-    throw new ConflictError('The badge changed. Try again.', 'BADGE_CHANGED');
+    throw refuse(
+      'badge_changed',
+      new ConflictError('The badge changed. Try again.', 'BADGE_CHANGED'),
+    );
   await mailBadgeNotice(ctx, {
     orgId: badge.orgId,
     mode: badge.mode,
