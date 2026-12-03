@@ -2821,6 +2821,8 @@ __all__ = [
     "ScanRosterSubjectsItemPItem",
     "ScanSession",
     "ScanSessionLevels",
+    "ScanSessionOrKiosk",
+    "ScanSessionOrKiosk2",
     "ScanSessionStaffListItem",
     "ScanSessionTemplatesItem",
     "ScanSessionTemplatesItemActionsItem",
@@ -2933,6 +2935,8 @@ __all__ = [
     "ScanSummaryOverridesLatestItem",
     "ScanTemplateRef",
     "ScanWorkspace",
+    "ScanWorkspaceOrKiosk",
+    "ScanWorkspaceOrKiosk2",
     "ScanZonesArchiveResponse",
     "ScanZonesArchiveResponseCheckedAtItem",
     "ScanZonesArchiveResponsePlansItem",
@@ -3047,6 +3051,8 @@ __all__ = [
     "ScanningSessionsCreateParamsSettingsCheckIn",
     "ScanningSessionsCreateParamsSettingsCustomer",
     "ScanningSessionsCreateParamsSettingsTags",
+    "ScanningSessionsDevicesClearPinLockResponse",
+    "ScanningSessionsDevicesClearPinLockResult",
     "ScanningSessionsDevicesCreateBody",
     "ScanningSessionsDevicesCreateParams",
     "ScanningSessionsDevicesCreateParamsKiosk",
@@ -3548,6 +3554,14 @@ __all__ = [
     "WebhookTestEventHelpRequest",
     "WebhookTestEventLinksItem",
     "WebhookTestResult",
+    "ZapierHooksCreateBody",
+    "ZapierHooksCreateParams",
+    "ZapierHooksCreateResponse",
+    "ZapierHooksCreateResult",
+    "ZapierRetrieveCurrentResponse",
+    "ZapierRetrieveCurrentResult",
+    "ZapierSamplesRetrieveResponse",
+    "ZapierSamplesRetrieveResult",
 ]
 
 class ApiKeyActivity(_Model):
@@ -20537,6 +20551,10 @@ class ScanSessionLevels(_Model):
     approve: _Literal["low", "medium", "high", "top"] | str
     access: _Literal["low", "medium"] | str
 
+class ScanSessionOrKiosk2(_Model):
+    staff: _Dict[str, _Any] | None
+    expiresAt: int | None
+
 class ScanSessionStaffListItem(_Model):
     id: str
     name: str
@@ -21264,6 +21282,10 @@ class ScanSummaryOverridesLatestItem(_Model):
     staffName: str | None
     approvedBy: str | None
     reason: str | None
+
+class ScanWorkspaceOrKiosk2(_Model):
+    staff: _Dict[str, _Any] | None
+    expiresAt: int | None
 
 class ScanZonesArchiveResponse(_Model):
     occupancy: _Literal["off", "track", "enforce"] | str
@@ -22132,6 +22154,11 @@ class ScanningSessionsCreateParamsSettingsTags(_Model):
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
     offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
+class ScanningSessionsDevicesClearPinLockResponse(_Model):
+    scannerId: str
+    pinLocked: bool
+    pinLockScope: _Literal["device", "org", None] | str
+
 class ScanningSessionsDevicesCreateParams(_Model):
     name: str | None = None
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str | None = None
@@ -22197,6 +22224,8 @@ class ScanningSessionsDevicesKioskStatusResponse(_Model):
     today: ScanningSessionsDevicesKioskStatusResponseToday
     help: ScanningSessionsDevicesKioskStatusResponseHelp
     misses: ScanningSessionsDevicesKioskStatusResponseMisses
+    pinLocked: bool
+    pinLockScope: _Literal["device", "org", None] | str
 
 class ScanningSessionsDevicesKioskStatusResponseHelp(_Model):
     opened: int
@@ -24699,6 +24728,7 @@ class WebhookEndpoint(_Model):
     lastStatus: int | None
     secretCreatedAt: int | None
     previousSecretExpiresAt: int | None
+    ownerConnectionId: str | None
     createdAt: int
 
 class WebhookEndpointCreated(_Model):
@@ -24904,6 +24934,22 @@ class WebhookTestResult(_Model):
     durationMs: int
     errorCode: str | None
     captureId: str | None
+
+class ZapierHooksCreateParams(_Model):
+    hookUrl: str
+    event: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str
+    templateIds: _List[str] | None = None
+
+class ZapierHooksCreateResponse(_Model):
+    id: str
+    event: _Literal["pass.issued", "pass.updated", "pass.voided", "pass.unvoided", "pass.removed", "pass.restored", "pass.replaced", "pass.installed", "pass.uninstalled", "pass.scanned", "pass.scan_refused", "pass.scan_undone", "pass.channels_changed", "pass.printed", "pass.print_voided", "push.failed", "email.failed", "connection.run_failed", "connection.health_changed", "connection.conflict", "connection.op_failed", "help_request.opened", "help_request.escalated", "help_request.resolved", "help_request.expired", "scanner.status_changed"] | str
+    createdAt: int
+
+class ZapierRetrieveCurrentResponse(_Model):
+    orgId: str
+    orgName: str
+    connectionId: str
+    mode: _Literal["live", "test"] | str
 
 class UnknownWebhookEvent(_Model):
     """An event this SDK has no type for; the fields it does not name are kept as attributes."""
@@ -26006,6 +26052,8 @@ ScanHostsUpdateResult = ScanHostsUpdateResponse
 
 ScanPrevious = _Dict[str, _Any] | None
 
+ScanSessionOrKiosk = ScanSession | ScanSessionOrKiosk2
+
 ScanSetupAnswer = ScanSetupAnswer1 | ScanSetupAnswer2
 
 ScanSetupsListResult = ScanSetupsListResponse
@@ -26027,6 +26075,8 @@ ScanStaffUpdateResult = ScanStaff
 ScanTemplateRef = _Dict[str, _Any] | None
 
 ScanWorkspace = _Dict[str, _Any] | None
+
+ScanWorkspaceOrKiosk = ScanWorkspace | ScanWorkspaceOrKiosk2 | None
 
 ScanZonesArchiveResult = ScanZonesArchiveResponse
 
@@ -26063,6 +26113,8 @@ ScannersSetModeResult = Scanner
 ScannersUpdateBody = ScannersUpdateParams
 
 ScannersUpdateResult = Scanner
+
+ScanningSessionsDevicesClearPinLockResult = ScanningSessionsDevicesClearPinLockResponse
 
 ScanningSessionsDevicesCreateBody = ScanningSessionsDevicesCreateParams
 
@@ -26269,3 +26321,13 @@ WebhookEndpointsTestsListResult = WebhookTestAttemptPage
 WebhookEndpointsUpdateBody = WebhookEndpointsUpdateParams
 
 WebhookEndpointsUpdateResult = WebhookEndpoint
+
+ZapierHooksCreateBody = ZapierHooksCreateParams
+
+ZapierHooksCreateResult = ZapierHooksCreateResponse
+
+ZapierRetrieveCurrentResult = ZapierRetrieveCurrentResponse
+
+ZapierSamplesRetrieveResponse = _List[WebhookEvent]
+
+ZapierSamplesRetrieveResult = ZapierSamplesRetrieveResponse

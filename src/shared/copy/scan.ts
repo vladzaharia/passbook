@@ -1,12 +1,12 @@
 import type { ScanReason } from '../contracts/scan.ts';
 import { BADGE_REASON_COPY } from './scan-badges.ts';
 import { CUSTOMER_COPY } from './scan-customer.ts';
+import { SESSION_ENDED_COPY, TRY_AGAIN_COPY } from './scan-ended.ts';
 import { SCAN_HELP_COPY } from './scan-help.ts';
 import { SCAN_READER_COPY } from './scan-readers.ts';
 import { SCAN_TAG_COPY } from './scan-tags.ts';
 
 export { scanLine } from './scan-line.ts';
-
 /** Reasons that only the client makes: they never reach the wire. */
 export type ClientScanReason =
   | 'network'
@@ -214,7 +214,7 @@ export const SCAN_COPY = {
     undo: 'Undo',
     redeemReward: 'Redeem reward',
     lookUp: 'Look up',
-    tryAgain: 'Try again',
+    tryAgain: TRY_AGAIN_COPY,
     startScanning: 'Start scanning',
     pair: 'Pair',
     join: 'Join',
@@ -276,7 +276,7 @@ export const SCAN_COPY = {
     saved: '{n} waiting to sync',
   },
   sessionPaused: { line: 'Paused by a manager. Ask them to resume.', check: 'Try again' },
-  sessionEnded: { title: 'Session ended', line: 'Ask a manager to open a new session.' },
+  sessionEnded: SESSION_ENDED_COPY,
   changeMode: {
     menu: 'Change mode',
     title: 'Change mode',
