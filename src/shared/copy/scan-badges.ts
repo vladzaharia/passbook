@@ -92,6 +92,11 @@ export const BADGE_SETUP_COPY = {
   inviteSubject: 'Set up your staff badge for {org}',
   inviteLine: '{name} can now sign in to scanning at {org}.',
   inviteFooter: 'PassBook never asks for a PIN or code by email.',
+  expires: 'Expires',
+  firstSignIn: 'First sign-in',
+  otherPhone: 'Other phone',
+  notMeSubject: 'Staff badge PIN reported as not theirs at {org}',
+  notMeLine: '{name} says the PIN set on their badge was not theirs. Review the badge.',
 } as const;
 
 /** Admin staff-list chips, by `badgeState`. `none` shows no chip. */

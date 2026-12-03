@@ -20178,6 +20178,7 @@ class ScanStaffBadgesListResponseItemsItemOnboarding(_Model):
 class ScanStaffBadgesListResponseItemsItemOnboardingWallet(_Model):
     devices: int
     takeovers: int
+    google: bool
 
 class ScanStaffBadgesListResponseItemsItemTagsItem(_Model):
     id: str
@@ -20232,6 +20233,7 @@ class ScanStaffBadgesRetrieveResponseOnboarding(_Model):
 class ScanStaffBadgesRetrieveResponseOnboardingWallet(_Model):
     devices: int
     takeovers: int
+    google: bool
 
 class ScanStaffBadgesRetrieveResponseTagsItem(_Model):
     id: str

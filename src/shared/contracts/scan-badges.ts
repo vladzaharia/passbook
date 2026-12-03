@@ -231,15 +231,19 @@ export const StaffBadgePreviewQuerySchema = z.object({
 export const StaffBadgePreviewSchema = z.strictObject({
   passId: IdSchema,
   tags: z.array(StaffBadgeTagSchema).max(50),
-  /** `j•••@g•••.com`, or null when the pass has no holder email (the link is then refused). */
-  holderEmailMasked: z.string().nullable().optional(),
+  /** `j•••@g•••.com` from `maskEmail`, or null when the pass has no holder email. A full address cannot match. */
+  holderEmailMasked: z
+    .string()
+    .max(80)
+    .regex(/^[^@•]?•••@[^@•]?•••(\.[A-Za-z0-9-]+)*$/)
+    .nullable()
+    .optional(),
   holderMismatch: z.boolean().optional(),
 });
 /** With `{badgeId}` the reset also issues a fresh code for that link, once. */
 export const ResetBadgePinResponseSchema = z.strictObject({
   badgePinSet: z.literal(false),
-  setupCode: z.string().nullable().optional(),
-  setupExpiresAt: TimestampSchema.optional(),
+  setup: SetupCodeIssueSchema.optional(),
 });
 
 /** One digit repeated, or a straight run up or down. The server also refuses the staff PIN. */

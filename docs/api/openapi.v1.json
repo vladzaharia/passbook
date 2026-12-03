@@ -115541,11 +115541,15 @@
                         "takeovers": {
                           "type": "integer",
                           "minimum": 0
+                        },
+                        "google": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
                         "devices",
-                        "takeovers"
+                        "takeovers",
+                        "google"
                       ],
                       "additionalProperties": false
                     },
@@ -115768,11 +115772,15 @@
                   "takeovers": {
                     "type": "integer",
                     "minimum": 0
+                  },
+                  "google": {
+                    "type": "boolean"
                   }
                 },
                 "required": [
                   "devices",
-                  "takeovers"
+                  "takeovers",
+                  "google"
                 ],
                 "additionalProperties": false
               },
@@ -115886,7 +115894,9 @@
             "type": [
               "string",
               "null"
-            ]
+            ],
+            "maxLength": 80,
+            "pattern": "^[^@•]?•••@[^@•]?•••(\\.[A-Za-z0-9-]+)*$"
           },
           "holderMismatch": {
             "type": "boolean"
@@ -129453,7 +129463,6 @@
           "REMOVAL_NOT_FOUND",
           "SESSION_NOT_FOUND",
           "SETUP_CODE_INVALID",
-          "STEP_UP_REQUIRED",
           "TAG_LENT",
           "TAG_NOT_FOUND",
           "UNAUTHENTICATED",
@@ -130645,6 +130654,11 @@
                       "items": {
                         "type": "object",
                         "properties": {
+                          "badgeId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
                           "staffId": {
                             "type": "string",
                             "minLength": 1,
@@ -130711,6 +130725,7 @@
                           }
                         },
                         "required": [
+                          "badgeId",
                           "staffId",
                           "orgName",
                           "role",
@@ -130731,6 +130746,7 @@
                 "example": {
                   "items": [
                     {
+                      "badgeId": "0193a1b2-7c00-7000-8000-3c9602d64d3b",
                       "staffId": "0193a1b2-7c00-7000-8000-000000000022",
                       "orgName": "Northwind Climbing",
                       "role": "door",
@@ -130815,7 +130831,7 @@
                       },
                       "setupCode": {
                         "type": "string",
-                        "pattern": "^[A-Za-z0-9 -]{8,32}$"
+                        "maxLength": 32
                       },
                       "pin": {
                         "type": "string",
@@ -130851,7 +130867,7 @@
               },
               "example": {
                 "badgeId": "0193a1b2-7c00-7000-8000-26203c16ecef",
-                "setupCode": "7KQM-4XHD",
+                "setupCode": "7KCM-4XHF",
                 "pin": "303548"
               }
             }
@@ -130918,7 +130934,6 @@
           "PIN_WEAK",
           "RATE_LIMITED",
           "SETUP_CODE_INVALID",
-          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -245525,11 +245540,15 @@
                             "takeovers": {
                               "type": "integer",
                               "minimum": 0
+                            },
+                            "google": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "devices",
-                            "takeovers"
+                            "takeovers",
+                            "google"
                           ],
                           "additionalProperties": false
                         },
@@ -245607,7 +245626,8 @@
                     "pinSetAt": 1795570500000,
                     "wallet": {
                       "devices": 4,
-                      "takeovers": 6
+                      "takeovers": 6,
+                      "google": false
                     },
                     "firstSignInAt": 1795570500000,
                     "setupExpiresAt": 1795570500000,
@@ -245745,7 +245765,8 @@
                         "pinSetAt": 1795570500000,
                         "wallet": {
                           "devices": 4,
-                          "takeovers": 6
+                          "takeovers": 6,
+                          "google": false
                         },
                         "firstSignInAt": 1795570500000,
                         "setupExpiresAt": 1795570500000,
@@ -246010,11 +246031,15 @@
                             "takeovers": {
                               "type": "integer",
                               "minimum": 0
+                            },
+                            "google": {
+                              "type": "boolean"
                             }
                           },
                           "required": [
                             "devices",
-                            "takeovers"
+                            "takeovers",
+                            "google"
                           ],
                           "additionalProperties": false
                         },
@@ -246092,7 +246117,8 @@
                     "pinSetAt": 1795570500000,
                     "wallet": {
                       "devices": 4,
-                      "takeovers": 6
+                      "takeovers": 6,
+                      "google": false
                     },
                     "firstSignInAt": 1795570500000,
                     "setupExpiresAt": 1795570500000,
@@ -246213,7 +246239,8 @@
                     "pinSetAt": 1795570500000,
                     "wallet": {
                       "devices": 4,
-                      "takeovers": 6
+                      "takeovers": 6,
+                      "google": false
                     },
                     "firstSignInAt": 1795570500000,
                     "setupExpiresAt": 1795570500000,
@@ -246310,15 +246337,26 @@
                         false
                       ]
                     },
-                    "setupCode": {
-                      "type": [
-                        "string",
-                        "null"
-                      ]
-                    },
-                    "setupExpiresAt": {
-                      "type": "integer",
-                      "minimum": 0
+                    "setup": {
+                      "type": "object",
+                      "properties": {
+                        "setupCode": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
+                        },
+                        "setupExpiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "setupCode",
+                        "setupExpiresAt"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -246328,8 +246366,10 @@
                 },
                 "example": {
                   "badgePinSet": false,
-                  "setupCode": "7KQM-4XHD",
-                  "setupExpiresAt": 1795570500000
+                  "setup": {
+                    "setupCode": "7KCM-4XHF",
+                    "setupExpiresAt": 1795570500000
+                  }
                 }
               }
             }
@@ -246455,7 +246495,7 @@
                       }
                     }
                   ],
-                  "holderEmailMasked": "ada@example.com",
+                  "holderEmailMasked": "s•••@e•••.com",
                   "holderMismatch": false
                 }
               }

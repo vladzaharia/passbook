@@ -66,20 +66,12 @@
       "note": "Person badge state: none, invited, claimed, pin_set, ready, code_expired or review."
     },
     {
-      "key": "POST /api/v1/scan-staff/{id}/badge-pin/reset 200.setupCode: field added",
+      "key": "POST /api/v1/scan-staff/{id}/badge-pin/reset 200.setup: field added",
       "class": "additive",
       "operationId": "scan-staff.postScanStaffByIdBadgePinReset",
       "op": "POST /api/v1/scan-staff/{id}/badge-pin/reset",
-      "change": "200.setupCode: field added",
-      "note": "Fresh setup code for the named badge, returned once."
-    },
-    {
-      "key": "POST /api/v1/scan-staff/{id}/badge-pin/reset 200.setupExpiresAt: field added",
-      "class": "additive",
-      "operationId": "scan-staff.postScanStaffByIdBadgePinReset",
-      "op": "POST /api/v1/scan-staff/{id}/badge-pin/reset",
-      "change": "200.setupExpiresAt: field added",
-      "note": "When the new setup code expires."
+      "change": "200.setup: field added",
+      "note": "Fresh setup code and expiry for the named badge, returned once."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/badges 201.onboarding: field added",

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { normaliseSetupCode } from '../print-code.ts';
 import { IdSchema, TimestampSchema } from './common.ts';
 
 /**
@@ -10,11 +11,15 @@ import { IdSchema, TimestampSchema } from './common.ts';
 /** Typed `XXXX-XXXX` or pasted; the server normalizes case, the dash and print-code aliases. */
 export const SetupCodeInputSchema = z
   .string()
-  .regex(/^[A-Za-z0-9 -]{8,32}$/, 'Enter the 8-character setup code.');
+  .max(32)
+  .refine((v) => normaliseSetupCode(v) !== null, 'Enter the 8-character setup code.');
 
 /** Issued once at link, new code or reset. A replay answers `setupCode: null`. */
 export const SetupCodeIssueSchema = z.strictObject({
-  setupCode: z.string().nullable(),
+  setupCode: z
+    .string()
+    .regex(/^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$/)
+    .nullable(),
   setupExpiresAt: TimestampSchema,
 });
 
@@ -43,6 +48,7 @@ export const BadgeOnboardingSchema = z.strictObject({
   wallet: z.strictObject({
     devices: z.number().int().nonnegative(),
     takeovers: z.number().int().nonnegative(),
+    google: z.boolean(),
   }),
   firstSignInAt: TimestampSchema.nullable(),
   setupExpiresAt: TimestampSchema.nullable(),
@@ -61,10 +67,7 @@ export const MyBadgeOnboardingSchema = z.strictObject({
 export const BadgeInviteResponseSchema = z.strictObject({ invitedAt: TimestampSchema });
 
 /** `POST /me/badges/{staffId}/not-me`: opens a review and mails admins; the PIN is unchanged. */
-export const BadgeNotMeRequestSchema = z.strictObject({
-  badgeId: IdSchema,
-  note: z.string().max(500).optional(),
-});
+export const BadgeNotMeRequestSchema = z.strictObject({ badgeId: IdSchema });
 export const BadgeNotMeResponseSchema = z.strictObject({ ok: z.literal(true) });
 
 /** `PUT /me/badges/{staffId}/pin` answers `{ok:true}`; a Test badge adds `dryRun` and saves nothing. */

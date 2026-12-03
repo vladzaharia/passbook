@@ -321,6 +321,7 @@
     "response": {
       "items": [
         {
+          "badgeId": "0193a1b2-7c00-7000-8000-3c9602d64d3b",
           "staffId": "0193a1b2-7c00-7000-8000-000000000022",
           "orgName": "Northwind Climbing",
           "role": "door",
@@ -340,7 +341,7 @@
   "me.putMeBadgesByStaffIdPin": {
     "request": {
       "badgeId": "0193a1b2-7c00-7000-8000-26203c16ecef",
-      "setupCode": "7KQM-4XHD",
+      "setupCode": "7KCM-4XHF",
       "pin": "303548"
     },
     "response": {

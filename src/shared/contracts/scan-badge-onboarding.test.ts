@@ -8,6 +8,7 @@ import {
   MyBadgeOnboardingSchema,
   MyBadgesSchema,
   SetBadgePinSchema,
+  SetupCodeInputSchema,
   SetupCodeIssueSchema,
   StaffBadgeListSchema,
   StaffBadgePreviewSchema,
@@ -16,7 +17,7 @@ import {
 import { ScanStaffSchema } from './scanners.ts';
 
 const id = '0192f3a0-0000-7000-8000-000000000001';
-const SAMPLE_CODE = 'ABCD-EFGH';
+const SAMPLE_CODE = '7KCM-4XHF';
 
 describe('PUT /me/badges/{staffId}/pin', () => {
   it('first set takes the setup code; change takes the current PIN', () => {
@@ -59,7 +60,7 @@ describe('onboarding reads', () => {
       inviteCount: 1,
       claimedAt: null,
       pinSetAt: null,
-      wallet: { devices: 0, takeovers: 0 },
+      wallet: { devices: 0, takeovers: 0, google: false },
       firstSignInAt: null,
       setupExpiresAt: 2,
       review: false,
@@ -85,16 +86,6 @@ describe('onboarding reads', () => {
   });
 });
 
-/** Every key a read schema may carry that looks like a credential, with the reason it is safe. */
-const ALLOWED_KEYS: Record<string, string> = {
-  pinSet: 'boolean: whether a personal PIN exists',
-  pinSetAt: 'timestamp of the first set',
-  badgePinSet: 'boolean on the staff row',
-  pinResetRequired: 'boolean on the staff row',
-  pinLockedToday: 'boolean on the staff row',
-  setupCodeExpiresAt: 'timestamp only, never the code',
-};
-
 const keysOf = (node: unknown, out: Set<string> = new Set()): Set<string> => {
   if (Array.isArray(node)) for (const n of node) keysOf(n, out);
   else if (node && typeof node === 'object') {
@@ -107,7 +98,8 @@ const keysOf = (node: unknown, out: Set<string> = new Set()): Set<string> => {
   return out;
 };
 
-describe('no setup code, PIN or secret in a read schema', () => {
+/** The whole-document walk is `openapi-secret-keys.test.ts`; this pins the one shape that carries a code. */
+describe('the setup code', () => {
   const READS: Record<string, z.ZodType> = {
     StaffBadgeSchema,
     StaffBadgeListSchema,
@@ -118,17 +110,7 @@ describe('no setup code, PIN or secret in a read schema', () => {
     ScanStaffSchema,
   };
 
-  it('fails on a key matching pin, code or secret outside the allowlist', () => {
-    for (const [name, schema] of Object.entries(READS)) {
-      const json = z.toJSONSchema(schema, { unrepresentable: 'any', io: 'output' });
-      const bad = [...keysOf(json)].filter(
-        (k) => /pin|code|secret/i.test(k) && !(k in ALLOWED_KEYS),
-      );
-      expect(bad, name).toEqual([]);
-    }
-  });
-
-  it('the issue response is the only shape that carries the code', () => {
+  it('appears only in the issue response', () => {
     const issue = keysOf(z.toJSONSchema(LinkStaffBadgeResponseSchema, { io: 'output' }));
     expect(issue.has('setupCode')).toBe(true);
     for (const [name, schema] of Object.entries(READS))
@@ -136,5 +118,24 @@ describe('no setup code, PIN or secret in a read schema', () => {
         keysOf(z.toJSONSchema(schema, { unrepresentable: 'any', io: 'output' })).has('setupCode'),
         name,
       ).toBe(false);
+  });
+
+  it('input is normalised to 8 alphabet symbols; the issued shape is in-alphabet', () => {
+    expect(SetupCodeInputSchema.safeParse('7kcm 4xhf').success).toBe(true);
+    expect(SetupCodeInputSchema.safeParse('7KCM-4XH').success).toBe(false);
+    expect(SetupCodeInputSchema.safeParse('7KCM-4XHFF').success).toBe(false);
+    expect(
+      SetupCodeIssueSchema.safeParse({ setupCode: 'ABCD-EFGH', setupExpiresAt: 1 }).success,
+    ).toBe(false);
+  });
+
+  it('a masked holder email cannot be a full address', () => {
+    const p = { passId: id, tags: [] };
+    expect(
+      StaffBadgePreviewSchema.safeParse({ ...p, holderEmailMasked: 'j•••@e•••.com' }).success,
+    ).toBe(true);
+    expect(
+      StaffBadgePreviewSchema.safeParse({ ...p, holderEmailMasked: 'ada@example.com' }).success,
+    ).toBe(false);
   });
 });

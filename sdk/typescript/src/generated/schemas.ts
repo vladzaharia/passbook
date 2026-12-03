@@ -17459,6 +17459,7 @@ export type ScanStaffBadgesListResponse = {
       wallet: {
         devices: number;
         takeovers: number;
+        google: boolean;
       };
       firstSignInAt: number | null;
       setupExpiresAt: number | null;
@@ -17510,6 +17511,7 @@ export type ScanStaffBadgesRetrieveResponse = {
     wallet: {
       devices: number;
       takeovers: number;
+      google: boolean;
     };
     firstSignInAt: number | null;
     setupExpiresAt: number | null;

@@ -20500,6 +20500,7 @@ type ScanStaffBadgesListResponseItemsItemOnboarding struct {
 type ScanStaffBadgesListResponseItemsItemOnboardingWallet struct {
 	Devices   int64 `json:"devices"`
 	Takeovers int64 `json:"takeovers"`
+	Google    bool  `json:"google"`
 }
 
 type ScanStaffBadgesListResponseItemsItemTagsItem struct {
@@ -20562,6 +20563,7 @@ type ScanStaffBadgesRetrieveResponseOnboarding struct {
 type ScanStaffBadgesRetrieveResponseOnboardingWallet struct {
 	Devices   int64 `json:"devices"`
 	Takeovers int64 `json:"takeovers"`
+	Google    bool  `json:"google"`
 }
 
 type ScanStaffBadgesRetrieveResponseTagsItem struct {

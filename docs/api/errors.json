@@ -7766,7 +7766,7 @@
     {
       "code": "SETUP_CODE_INVALID",
       "statuses": [
-        400
+        403
       ],
       "modules": [
         "me"
@@ -8041,7 +8041,6 @@
         403
       ],
       "modules": [
-        "me",
         "platform"
       ]
     },
