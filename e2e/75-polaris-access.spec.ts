@@ -12,6 +12,7 @@ import {
   polarisGroups,
   signInLinkAs,
   snapshotWindow,
+  thawBinding,
 } from './helpers/polaris.ts';
 import { readSeed } from './helpers/seed.ts';
 import { stubTurnstile } from './helpers/turnstile.ts';
@@ -19,8 +20,8 @@ import { stubTurnstile } from './helpers/turnstile.ts';
 /**
  * Polaris access, end to end (pocketid-binding-design.md section 9, PB-E): the real Polaris ID binding Worker runs beside the app
  * over a mock Polaris ID (test/mock-oidc/admin-api.ts), writes are live, and the minute cron drains. Journeys run in order on one
- * person, then on groups, claims, platform invitations, the operations and the SCIM breaker. Freeze is last: the binding has
- * no thaw, so a rerun needs a fresh server (tools/e2e-server.ts starts one).
+ * person, then on groups, claims, platform invitations, the operations and the SCIM breaker. Freeze is last, and thawed after: later
+ * specs (98) send invitations, which a frozen binding refuses.
  */
 test.describe.configure({ mode: 'serial' });
 
@@ -423,6 +424,8 @@ test.describe('the SCIM breaker', () => {
 });
 
 test.describe('freeze', () => {
+  test.afterAll(thawBinding);
+
   test('Pause changes stops writes and disables Check now', async ({ browser }) => {
     const { page, context } = await adminPage(browser);
     await page.goto('/admin/platform/polaris-id');

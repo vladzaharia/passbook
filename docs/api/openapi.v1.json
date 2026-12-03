@@ -57215,6 +57215,11 @@
           "email": {
             "type": "string"
           },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
           "groups": {
             "type": "array",
             "items": {
@@ -57228,9 +57233,93 @@
             "type": "boolean",
             "default": false
           },
-          "personal": {
+          "support": {
             "type": "boolean",
             "default": false
+          },
+          "personal": {
+            "type": "boolean"
+          },
+          "org": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "existing"
+                    ]
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "roles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "org_admin",
+                        "integration_admin",
+                        "template_author",
+                        "template_reviewer",
+                        "template_publisher",
+                        "pass_operator",
+                        "read_only"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 7
+                  }
+                },
+                "required": [
+                  "mode",
+                  "orgId",
+                  "roles"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "new"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+                  },
+                  "preset": {
+                    "type": "string",
+                    "enum": [
+                      "trial",
+                      "starter",
+                      "standard",
+                      "business",
+                      "premium",
+                      "enterprise",
+                      "legacy"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode",
+                  "name",
+                  "slug"
+                ],
+                "additionalProperties": false
+              }
+            ]
           }
         },
         "required": [
@@ -57249,6 +57338,12 @@
           "email": {
             "type": "string"
           },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "groups": {
             "type": "array",
             "items": {
@@ -57258,8 +57353,58 @@
           "developer": {
             "type": "boolean"
           },
+          "support": {
+            "type": "boolean"
+          },
           "personal": {
             "type": "boolean"
+          },
+          "org": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "existing",
+                  "new"
+                ]
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "name": {
+                "type": "string"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "org_admin",
+                    "integration_admin",
+                    "template_author",
+                    "template_reviewer",
+                    "template_publisher",
+                    "pass_operator",
+                    "read_only"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "mode",
+              "id",
+              "name",
+              "roles"
+            ]
           },
           "state": {
             "type": "string",
@@ -57327,9 +57472,12 @@
         "required": [
           "id",
           "email",
+          "name",
           "groups",
           "developer",
+          "support",
           "personal",
+          "org",
           "state",
           "createdAt",
           "expiresAt",
@@ -57354,6 +57502,12 @@
                 "email": {
                   "type": "string"
                 },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "groups": {
                   "type": "array",
                   "items": {
@@ -57363,8 +57517,58 @@
                 "developer": {
                   "type": "boolean"
                 },
+                "support": {
+                  "type": "boolean"
+                },
                 "personal": {
                   "type": "boolean"
+                },
+                "org": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "existing",
+                        "new"
+                      ]
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "org_admin",
+                          "integration_admin",
+                          "template_author",
+                          "template_reviewer",
+                          "template_publisher",
+                          "pass_operator",
+                          "read_only"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "id",
+                    "name",
+                    "roles"
+                  ]
                 },
                 "state": {
                   "type": "string",
@@ -57429,9 +57633,12 @@
               "required": [
                 "id",
                 "email",
+                "name",
                 "groups",
                 "developer",
+                "support",
                 "personal",
+                "org",
                 "state",
                 "createdAt",
                 "expiresAt",
@@ -57478,6 +57685,12 @@
           "email": {
             "type": "string"
           },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "groups": {
             "type": "array",
             "items": {
@@ -57487,8 +57700,58 @@
           "developer": {
             "type": "boolean"
           },
+          "support": {
+            "type": "boolean"
+          },
           "personal": {
             "type": "boolean"
+          },
+          "org": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "existing",
+                  "new"
+                ]
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "name": {
+                "type": "string"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "org_admin",
+                    "integration_admin",
+                    "template_author",
+                    "template_reviewer",
+                    "template_publisher",
+                    "pass_operator",
+                    "read_only"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "mode",
+              "id",
+              "name",
+              "roles"
+            ]
           },
           "state": {
             "type": "string",
@@ -57556,9 +57819,12 @@
         "required": [
           "id",
           "email",
+          "name",
           "groups",
           "developer",
+          "support",
           "personal",
+          "org",
           "state",
           "createdAt",
           "expiresAt",
@@ -142550,6 +142816,7 @@
           "IDP_SCIM_MISSING",
           "INVITATION_INVALID",
           "INVITATION_SETUP_CAPPED",
+          "PROVISION_ORG_INVITATION_ENDED",
           "RATE_LIMITED",
           "TURNSTILE_FAILED",
           "VALIDATION"
@@ -142651,6 +142918,8 @@
           "INVITATION_CONFLICT",
           "INVITATION_INVALID",
           "INVITATION_NO_ACCOUNT",
+          "PROVISION_ORG_INVITATION_ENDED",
+          "PROVISION_SLUG_TAKEN",
           "RATE_LIMITED",
           "TURNSTILE_FAILED",
           "VALIDATION"
@@ -142892,6 +143161,8 @@
           "INVITATION_CONFLICT",
           "INVITATION_EMAIL_MISMATCH",
           "INVITATION_INVALID",
+          "PROVISION_ORG_INVITATION_ENDED",
+          "PROVISION_SLUG_TAKEN",
           "RATE_LIMITED",
           "STUB_ONE_PER_ADMIN",
           "UNAUTHENTICATED",
@@ -142989,6 +143260,8 @@
           "INVITATION_EMAIL_UNVERIFIED",
           "INVITATION_INVALID",
           "INVITATION_NOT_STARTED",
+          "PROVISION_ORG_INVITATION_ENDED",
+          "PROVISION_SLUG_TAKEN",
           "RATE_LIMITED",
           "VALIDATION"
         ]
@@ -158013,7 +158286,7 @@
         ],
         "x-human-only": true,
         "x-platform-scope": "platform:users",
-        "summary": "Invite a person to Polaris ID groups",
+        "summary": "Provision a person: Polaris ID access, roles and an organization",
         "tags": [
           "platform-invitations"
         ],
@@ -158025,12 +158298,12 @@
                 "$ref": "#/components/schemas/PlatformInvitationsCreateParams"
               },
               "example": {
-                "email": "ada@example.com",
+                "email": "priya@example.com",
+                "name": "Priya Nair",
                 "groups": [
                   "northwind"
                 ],
-                "developer": false,
-                "personal": false
+                "developer": false
               }
             }
           }
@@ -158045,12 +158318,22 @@
                 },
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-3b86ce635676",
-                  "email": "ada@example.com",
+                  "email": "priya@example.com",
+                  "name": "Priya Nair",
                   "groups": [
                     "Access"
                   ],
                   "developer": false,
+                  "support": false,
                   "personal": false,
+                  "org": {
+                    "mode": "existing",
+                    "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "name": "Northwind Climbing",
+                    "roles": [
+                      "org_admin"
+                    ]
+                  },
                   "state": "accepted",
                   "createdAt": 1794362400000,
                   "expiresAt": 1798790399999,
@@ -158060,8 +158343,7 @@
                     "kind": "user",
                     "id": "0193a1b2-7c00-7000-8000-000000000011",
                     "name": null
-                  },
-                  "link": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                  }
                 }
               }
             }
@@ -158104,7 +158386,15 @@
           "IDP_SIGN_IN_REQUIRED",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_SLUG_RESERVED",
+          "ORG_SLUG_TAKEN",
+          "PERSON_REQUIRED",
           "PLATFORM_INVITE_PENDING",
+          "PROVISION_ORG_NOT_FOUND",
+          "PROVISION_ORG_PERSONAL",
+          "PROVISION_RATE",
+          "PROVISION_SLUG_TAKEN",
+          "PROVISION_SUPPORT_ALONE",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
@@ -158141,6 +158431,31 @@
             "required": false,
             "name": "cursor",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "accepted",
+                "expired",
+                "revoked"
+              ]
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
           }
         ],
         "responses": {
@@ -158155,12 +158470,22 @@
                   "items": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-6497f7759aeb",
-                      "email": "ada@example.com",
+                      "email": "priya@example.com",
+                      "name": "Priya Nair",
                       "groups": [
                         "Access"
                       ],
                       "developer": false,
+                      "support": false,
                       "personal": false,
+                      "org": {
+                        "mode": "existing",
+                        "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                        "name": "Northwind Climbing",
+                        "roles": [
+                          "org_admin"
+                        ]
+                      },
                       "state": "accepted",
                       "createdAt": 1794362400000,
                       "expiresAt": 1798790399999,
@@ -158323,12 +158648,22 @@
                 },
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-613edac7b152",
-                  "email": "ada@example.com",
+                  "email": "priya@example.com",
+                  "name": "Priya Nair",
                   "groups": [
                     "Access"
                   ],
                   "developer": false,
+                  "support": false,
                   "personal": false,
+                  "org": {
+                    "mode": "existing",
+                    "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "name": "Northwind Climbing",
+                    "roles": [
+                      "org_admin"
+                    ]
+                  },
                   "state": "accepted",
                   "createdAt": 1794362400000,
                   "expiresAt": 1798790399999,
@@ -158338,8 +158673,7 @@
                     "kind": "user",
                     "id": "0193a1b2-7c00-7000-8000-000000000011",
                     "name": null
-                  },
-                  "link": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                  }
                 }
               }
             }
@@ -158382,7 +158716,15 @@
           "IDP_SIGN_IN_REQUIRED",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_SLUG_RESERVED",
+          "ORG_SLUG_TAKEN",
+          "PERSON_REQUIRED",
           "PLATFORM_INVITE_CONFLICT",
+          "PLATFORM_INVITE_PENDING",
+          "PROVISION_ORG_NOT_FOUND",
+          "PROVISION_ORG_PERSONAL",
+          "PROVISION_RATE",
+          "PROVISION_SLUG_TAKEN",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",

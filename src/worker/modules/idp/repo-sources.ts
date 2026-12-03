@@ -1,5 +1,5 @@
 import { all, first } from '../../platform/db.ts';
-import { madeByLiveKey } from './repo-key-creator.ts';
+import { platformInviteStands } from './repo-key-creator.ts';
 
 /** The PassBook user behind a Polaris ID subject, with what the desired state needs of them. */
 export interface IdentityRow {
@@ -133,6 +133,8 @@ export interface ClaimSource {
   /** Platform invitations: the chosen group keys and whether developer is chosen. */
   groups: string | null;
   developer: number | null;
+  /** Platform invitations: 1 when it brings an org (console until the membership explains it). Support is never claimed. */
+  org: number | null;
 }
 
 /**
@@ -140,14 +142,15 @@ export interface ClaimSource {
  * or accepted). An accepted invitation moves its reason to the membership, sponsorship or group row.
  */
 export const claimSources = (db: D1Database, subject: string, now: number) => {
-  const byLive = madeByLiveKey('pi', now);
+  const byLive = platformInviteStands('pi', now);
   return all<ClaimSource>(
     db,
     `SELECT c.id,
        CASE WHEN c.org_invitation_id IS NOT NULL THEN 'member'
             WHEN c.developer_invitation_id IS NOT NULL THEN 'developer' ELSE 'platform' END AS invitation,
        COALESCE(oi.org_id, po.org_id) AS org_id, COALESCE(oi.roles, po.roles) AS org_roles,
-       pi.groups, pi.developer
+       pi.groups, pi.developer,
+       CASE WHEN pi.org_invitation_id IS NOT NULL OR pi.new_org IS NOT NULL THEN 1 ELSE 0 END AS org
      FROM idp_invite_claims c
      LEFT JOIN org_invitations oi ON oi.id = c.org_invitation_id
        AND oi.revoked_at IS NULL AND oi.accepted_at IS NULL AND oi.expires_at > ?

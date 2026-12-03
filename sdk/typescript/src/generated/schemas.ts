@@ -12114,17 +12114,37 @@ export type PlatformIdpSetupStartResponse = {
 
 export type PlatformInvitationsCreateParams = {
   email: string;
+  name?: string;
   groups?: Array<string>;
   developer?: boolean;
+  support?: boolean;
   personal?: boolean;
+  org?: {
+    mode: "existing";
+    orgId: string;
+    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  } | {
+    mode: "new";
+    name: string;
+    slug: string;
+    preset?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy";
+  };
 };
 
 export type PlatformInvitationsCreateResponse = {
   id: string;
   email: string;
+  name: string | null;
   groups: Array<string>;
   developer: boolean;
+  support: boolean;
   personal: boolean;
+  org: {
+    mode: "existing" | "new";
+    id: string | null;
+    name: string;
+    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  } | null;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
   expiresAt: number;
@@ -12142,9 +12162,17 @@ export type PlatformInvitationsListResponse = {
   items: Array<{
     id: string;
     email: string;
+    name: string | null;
     groups: Array<string>;
     developer: boolean;
+    support: boolean;
     personal: boolean;
+    org: {
+      mode: "existing" | "new";
+      id: string | null;
+      name: string;
+      roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    } | null;
     state: "pending" | "accepted" | "expired" | "revoked";
     createdAt: number;
     expiresAt: number;
@@ -12162,9 +12190,17 @@ export type PlatformInvitationsListResponse = {
 export type PlatformInvitationsResendResponse = {
   id: string;
   email: string;
+  name: string | null;
   groups: Array<string>;
   developer: boolean;
+  support: boolean;
   personal: boolean;
+  org: {
+    mode: "existing" | "new";
+    id: string | null;
+    name: string;
+    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  } | null;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
   expiresAt: number;
