@@ -162,6 +162,12 @@ describe('gallery groups and search', () => {
     expect(choice.parentElement).toHaveClass('pointer-events-auto');
     await user.click(within(choice).getByRole('radio', { name: 'Staff' }));
     expect(within(choice).getByRole('radio', { name: 'Staff' })).toBeChecked();
+    // Keyboard: Tab reaches the choice, an arrow switches it back.
+    within(choice).getByRole('radio', { name: 'Staff' }).focus();
+    await user.keyboard('{ArrowLeft}');
+    expect(within(choice).getByRole('radio', { name: 'Member' })).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Use Access card' })).toBeInTheDocument();
+    await user.click(within(choice).getByRole('radio', { name: 'Staff' }));
     await user.click(screen.getByRole('button', { name: 'Use Staff badge' }));
     expect(screen.queryByRole('button', { name: 'Use Access card' })).toBeNull();
   });
