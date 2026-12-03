@@ -17,7 +17,11 @@ const stored = async (id: string) => {
     'SELECT settings FROM scanners WHERE id = ?',
     [id],
   );
-  return JSON.parse(row?.settings ?? '{}') as { kiosk?: unknown; lookup?: boolean };
+  return JSON.parse(row?.settings ?? '{}') as {
+    kiosk?: unknown;
+    lookup?: boolean;
+    reloadedAt?: number;
+  };
 };
 
 describe('kiosk settings on every device row', () => {
@@ -68,6 +72,11 @@ describe('kiosk settings on every device row', () => {
     for (const role of ['scan', 'customer', 'monitor'])
       expect(kioskSettingsOf(actorOf(role, await raw()))).toBeNull();
 
+    await run(
+      fx.kit.env.DB,
+      "UPDATE scanners SET settings = json_set(settings, '$.reloadedAt', 12345) WHERE id = ?",
+      [k.id],
+    );
     const patch = await fx.call(
       'PATCH',
       `/scanning-sessions/${s.id}/devices/${k.id}`,
@@ -78,10 +87,54 @@ describe('kiosk settings on every device row', () => {
     const dto = (await patch.json()) as Record<string, unknown>;
     expect(dto).not.toHaveProperty('kiosk');
     expect(JSON.stringify(dto)).not.toContain('presetId');
-    expect((await stored(k.id)).kiosk).toEqual(before);
+    expect(await stored(k.id)).toMatchObject({ kiosk: before, reloadedAt: 12345 });
 
     await run(fx.kit.env.DB, "UPDATE scanners SET device_role = 'kiosk' WHERE id = ?", [k.id]);
     expect((await stored(k.id)).kiosk).toEqual(before);
     expect(kioskSettingsOf(actorOf('kiosk', await raw()))).not.toBeNull();
+  });
+});
+
+describe('a device settings row that is not an object', () => {
+  it('blocks neither a name-only device edit nor a session settings edit', async () => {
+    const admin = fx.fake.admin();
+    const res = await fx.call(
+      'POST',
+      '/scanning-sessions',
+      { orgId: fx.kit.org.id, name: 'C', timeZone: 'UTC' },
+      admin,
+    );
+    const s = (await res.json()) as { id: string };
+    const add = await fx.call(
+      'POST',
+      `/scanning-sessions/${s.id}/devices`,
+      {
+        deviceRole: 'kiosk',
+        name: 'Gate',
+        kiosk: { ...preset?.settings, walkIn: null, presetId: preset?.id },
+      },
+      admin,
+    );
+    const k = (await add.json()) as { id: string };
+    await run(
+      fx.kit.env.DB,
+      "UPDATE scanners SET device_role = 'scan', settings = 'null' WHERE id = ?",
+      [k.id],
+    );
+    const rename = await fx.call(
+      'PATCH',
+      `/scanning-sessions/${s.id}/devices/${k.id}`,
+      { name: 'Gate 2' },
+      admin,
+    );
+    expect(rename.status, await rename.clone().text()).toBe(200);
+    const edit = await fx.call(
+      'PATCH',
+      `/scanning-sessions/${s.id}`,
+      { settings: { lookup: false } },
+      admin,
+    );
+    expect(edit.status, await edit.clone().text()).toBe(200);
+    expect(await stored(k.id)).toMatchObject({ lookup: false });
   });
 });
