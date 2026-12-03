@@ -36,12 +36,8 @@
   "auth.getAuthOidcCallback",
   "auth.getAuthOidcClientMetadataJson",
   "auth.getAuthOidcStart",
-<<<<<<< HEAD
   "auth.getAuthSignInContinue",
-||||||| 9b19da170
-=======
   "auth.getAuthStepUpDone",
->>>>>>> origin/wp/step-up-server
   "auth.postAuthBreakglass",
   "auth.postAuthLogout",
   "auth.postAuthMagicConsume",

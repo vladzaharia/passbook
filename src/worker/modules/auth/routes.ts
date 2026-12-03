@@ -23,12 +23,8 @@ import { exchangeNative, returnNative, startNative } from './native-handlers.ts'
 import { clientMetadataDocument } from './oidc-cimd.ts';
 import { callbackOidc, noAccess, startOidc } from './oidc-handlers.ts';
 import { getSession, logout } from './session-handlers.ts';
-<<<<<<< HEAD
 import { signIn } from './sign-in-handlers.ts';
-||||||| 9b19da170
-=======
 import { stepUpDone } from './step-up-done.ts';
->>>>>>> origin/wp/step-up-server
 
 /** /auth */
 // The default body limit is mounted below, after the native guard, so an oversized native body is refused with the native page too.
