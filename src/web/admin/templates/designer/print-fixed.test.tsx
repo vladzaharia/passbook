@@ -49,7 +49,9 @@ describe('fixed group', () => {
   it('shows API labels in reading order, not ids', () => {
     const shuffled = [slots[3], slots[0], slots[2], slots[1]] as typeof slots;
     render(<PrintFixed slots={shuffled} face="front" edits={{}} onEdit={vi.fn()} />);
-    const names = screen.getAllByText(/^(Title|Pass code|Door code|Footer)$/).map((n) => n.textContent);
+    const names = screen
+      .getAllByText(/^(Title|Pass code|Door code|Footer)$/)
+      .map((n) => n.textContent);
     expect(names).toEqual(['Title', 'Pass code', 'Door code', 'Footer']);
   });
 

@@ -114,14 +114,17 @@ describe('choose design wizard', () => {
     await screen.findByRole('dialog');
     expect(screen.queryByRole('button', { name: 'Colours' })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Content' })).toBeNull();
-    const steps = [
-      ['Size', 'Size and faces'],
-      ['Review', 'Review'],
-    ] as const;
-    for (const [step, heading] of steps) {
-      const [rail] = screen.getAllByRole('button', { name: step });
-      await user.click(rail as HTMLElement);
-      expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
-    }
+    const buttons = () => screen.getAllByRole('button').map((b) => b.textContent);
+    expect(buttons()).toContain('Next');
+    expect(buttons()).not.toContain('Use design');
+    expect(screen.queryByText('Done')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByRole('heading', { name: 'Size and faces' })).toBeInTheDocument();
+    expect(buttons()).toContain('Back');
+    expect(buttons()).not.toContain('Use design');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByRole('heading', { name: 'Review' })).toBeInTheDocument();
+    expect(buttons()).toContain('Use design');
+    expect(buttons()).not.toContain('Next');
   });
 });

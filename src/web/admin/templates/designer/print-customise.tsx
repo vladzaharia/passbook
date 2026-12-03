@@ -10,6 +10,7 @@ import { usePaperDesignSwitch } from './print-design-switch.tsx';
 import { PrintDesignPicker } from './print-designs.tsx';
 import type { PrintLook } from './print-look.ts';
 import { PrintReview, type PrintStep } from './print-review.tsx';
+import { isDrawable, NoPreview } from './print-drawable.tsx';
 import { PrintScene } from './print-scene.tsx';
 
 type Dict = Record<string, unknown>;
@@ -42,13 +43,19 @@ function Preview({
           key={face}
           className="w-28 overflow-hidden rounded-md border border-border bg-white @[34rem]:w-full [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
         >
-          <PrintScene
-            designId={designId}
-            size={size}
-            look={look}
-            face={face}
-            label={`${COPY.preview}: ${COPY.face[face === 0 ? 'front' : 'back']}`}
-          />
+          {isDrawable(designId) ? (
+            <PrintScene
+              designId={designId}
+              size={size}
+              look={look}
+              face={face}
+              label={`${COPY.preview}: ${COPY.face[face === 0 ? 'front' : 'back']}`}
+            />
+          ) : (
+            <span className="block aspect-[1.586]">
+              <NoPreview />
+            </span>
+          )}
         </div>
       ))}
     </div>
@@ -89,7 +96,6 @@ export function PrintCustomise({
     steps: STEPS,
     errors: {},
     fieldStep: {},
-    mode: 'edit',
     open,
     onFinish: () => onOpenChange(false),
   });
@@ -169,10 +175,12 @@ export function PrintCustomise({
         onOpenChange={onOpenChange}
         title={COPY.customise}
         wizard={wizard}
-        finishLabel={COPY.done}
+        finishLabel={COPY.finish}
       >
         <div className="flex flex-col gap-4 @[34rem]:flex-row @[34rem]:gap-6 @[43.5rem]:h-[36rem] @[43.5rem]:overflow-y-auto">
-          {designId ? <Preview designId={designId} size={size} look={look} card={card} /> : null}
+          {designId && wizard.id !== 'design' ? (
+            <Preview designId={designId} size={size} look={look} card={card} />
+          ) : null}
           <div className="min-w-0 flex-1">{body[wizard.id]}</div>
         </div>
       </WizardDialog>

@@ -22,7 +22,7 @@ export function useDisclosures(selection: Selection, tick: number): Disclosures 
     const key = selection.key;
     const base = key.split(':')[0] ?? key;
     setOpen((o) => (o.has(base) ? o : new Set([...o, base])));
-    const target = key.startsWith('fixed:') ? `print-design:${key}` : `scan-display:${base}`;
+    const target = `print-design:${key.startsWith('fixed:') ? key : base}`;
     // Two frames: the disclosure renders its rows after it opens.
     requestAnimationFrame(() =>
       requestAnimationFrame(() => (find(target) ?? find(`scan-display:${base}`))?.focus()),

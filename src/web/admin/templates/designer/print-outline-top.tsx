@@ -52,7 +52,7 @@ function DesignRow({
         ) : null}
         <span
           id={label}
-          data-target="scan-display:design"
+          data-target="print-design:design"
           tabIndex={-1}
           className="min-w-0 flex-1 truncate text-sm font-semibold text-fg-strong"
         >
