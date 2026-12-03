@@ -96,6 +96,7 @@ const audit = (
 export async function createMyDataRequest(
   ctx: ServiceContext,
   userId: string,
+  sessionIdHash: string,
   body: z.infer<typeof CreateDataRequestSchema>,
 ): Promise<My> {
   await enforceRateLimit(ctx.env, 'RL_LOGIN', `data-request:user:${userId}`);
@@ -121,7 +122,8 @@ export async function createMyDataRequest(
     (await getOrgSettings(ctx, body.orgId))['privacy.erasureAutoApprove'] !== false;
   try {
     await insertHolderRequest(
-      ctx.env.DB,
+      ctx,
+      sessionIdHash,
       {
         id,
         orgId: body.orgId,
@@ -141,7 +143,7 @@ export async function createMyDataRequest(
     throw e;
   }
   if (await lostRace(ctx.env.DB, id)) {
-    await withdrawHolderRequest(ctx.env.DB, userId, id, now);
+    await withdrawHolderRequest(ctx, { userId, sessionIdHash, orgId: body.orgId }, id, now);
     await audit(ctx, userId, body.orgId, id, 'withdraw', { kind: body.kind, reason: 'duplicate' });
     throw duplicate();
   }
@@ -163,11 +165,19 @@ export async function createMyDataRequest(
 export async function withdrawMyDataRequest(
   ctx: ServiceContext,
   userId: string,
+  sessionIdHash: string,
   id: string,
 ): Promise<My> {
   const row = await getMine(ctx.env.DB, userId, id);
   if (!row) throw new NotFoundError('Request not found.', 'DATA_REQUEST_NOT_FOUND');
-  if (!(await withdrawHolderRequest(ctx.env.DB, userId, id, ctx.clock.now())))
+  if (
+    !(await withdrawHolderRequest(
+      ctx,
+      { userId, sessionIdHash, orgId: row.org_id },
+      id,
+      ctx.clock.now(),
+    ))
+  )
     throw new ConflictError('This request can no longer be withdrawn.', 'DATA_REQUEST_STATE');
   await audit(ctx, userId, row.org_id, id, 'withdraw', { kind: row.kind });
   return toMine(

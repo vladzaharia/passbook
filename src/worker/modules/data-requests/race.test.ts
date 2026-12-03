@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { setupTenantTestAuth, type TenantTestAuth } from '../passes/tenant-test-fixtures.ts';
 import { ACCESS, accessTemplate } from '../scan/access-test-fixtures.ts';
@@ -54,13 +55,17 @@ async function competitor(n: string, passId: string, at: number) {
 describe('two filings for one pass', () => {
   it('withdraws and audits the holder request that loses, and the earlier one stays', async () => {
     const user = await makeUser(kit.fx);
+    const session = await makeSession(kit.fx, { userId: user.id, amr: 'magic_link' });
     const pass = await kit.scanPass(tpl, { plan: 'guest' }, { holderEmail: user.primaryEmail });
     await run(db(), 'UPDATE passes SET owner_user_id = ? WHERE id = ?', [user.id, pass.id]);
     const first_ = await competitor('early', pass.id, 1);
     skip.overlap = true;
     try {
       await expect(
-        createMyDataRequest(jobCtxOf(kit), user.id, { orgId: org(), kind: 'erasure' }),
+        createMyDataRequest(jobCtxOf(kit), user.id, await sha256Hex(session.cookieValue), {
+          orgId: org(),
+          kind: 'erasure',
+        }),
       ).rejects.toMatchObject({ code: 'DATA_REQUEST_DUPLICATE' });
     } finally {
       skip.overlap = false;

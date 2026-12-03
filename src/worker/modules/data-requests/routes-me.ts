@@ -1,3 +1,4 @@
+import type { Context } from 'hono';
 import { IdParamSchema } from '../../../shared/contracts/common.ts';
 import {
   CreateDataRequestSchema,
@@ -7,6 +8,7 @@ import {
 } from '../../../shared/contracts/data-requests.ts';
 import { currentUserId, requireHolderSession } from '../../platform/auth.ts';
 import { limitBody } from '../../platform/body-limit.ts';
+import type { AppBindings } from '../../platform/context.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import {
@@ -16,6 +18,9 @@ import {
   myExport,
   withdrawMyDataRequest,
 } from './service-holder.ts';
+
+const sessionId = (c: Context<AppBindings>) =>
+  c.var.auth?.kind === 'session' ? c.var.auth.sessionId : '';
 
 /** A holder's own data requests: /api/v1/me/data-requests. */
 export const myDataRequestRoutes = createRouter();
@@ -71,7 +76,12 @@ register(
   },
   async (c) =>
     c.json(
-      await createMyDataRequest(serviceContext(c), currentUserId(c), c.req.valid('json')),
+      await createMyDataRequest(
+        serviceContext(c),
+        currentUserId(c),
+        sessionId(c),
+        c.req.valid('json'),
+      ),
       201,
     ),
 );
@@ -88,6 +98,11 @@ register(
   },
   async (c) =>
     c.json(
-      await withdrawMyDataRequest(serviceContext(c), currentUserId(c), c.req.valid('param').id),
+      await withdrawMyDataRequest(
+        serviceContext(c),
+        currentUserId(c),
+        sessionId(c),
+        c.req.valid('param').id,
+      ),
     ),
 );

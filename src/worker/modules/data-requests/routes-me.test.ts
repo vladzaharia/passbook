@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { fakeRateLimiter } from '../../../../test/helpers/fakes.ts';
 import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
-import { first, run } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { setupTenantTestAuth, type TenantTestAuth } from '../passes/tenant-test-fixtures.ts';
 import { ACCESS, accessTemplate } from '../scan/access-test-fixtures.ts';
@@ -56,6 +56,74 @@ const file = async (h: Hdrs, kind: 'export' | 'erasure') =>
 
 const endGrace = (id: string) =>
   run(db(), 'UPDATE data_requests SET erase_lease_until = 1 WHERE id = ?', [id]);
+
+describe('a holder withdraws', () => {
+  const withdraw = (h: Hdrs, id: string) => send('POST', `/me/data-requests/${id}/withdraw`, h);
+
+  it('their own open request, and an erasure inside its grace, with the email and note gone', async () => {
+    const h = await holder();
+    const exp = await file(h.headers, 'export');
+    const era = await file(h.headers, 'erasure');
+    expect((await withdraw(h.headers, exp.id)).status).toBe(200);
+    expect(await (await withdraw(h.headers, era.id)).json()).toMatchObject({ state: 'withdrawn' });
+    const rows = await all<{ state: string; closed_by: string; note: string | null; v: number }>(
+      db(),
+      'SELECT state, closed_by, note, row_version AS v FROM data_requests WHERE user_id = ?',
+      [h.user.id],
+    );
+    expect(rows).toHaveLength(2);
+    for (const r of rows)
+      expect(r).toMatchObject({
+        state: 'withdrawn',
+        closed_by: `u:${h.user.id}`,
+        note: null,
+        v: 1,
+      });
+  });
+
+  it('not once the erasure has started, nor twice', async () => {
+    const h = await holder();
+    const era = await file(h.headers, 'erasure');
+    await endGrace(era.id);
+    expect((await withdraw(h.headers, era.id)).status).toBe(409);
+    const exp = await file(h.headers, 'export');
+    expect((await withdraw(h.headers, exp.id)).status).toBe(200);
+    expect((await withdraw(h.headers, exp.id)).status).toBe(409);
+  });
+
+  it("not another person's request", async () => {
+    const mine = await holder();
+    const other = await holder();
+    const req = await file(mine.headers, 'export');
+    expect((await withdraw(other.headers, req.id)).status).toBe(404);
+    expect(
+      (
+        await first<{ state: string }>(db(), 'SELECT state FROM data_requests WHERE id = ?', [
+          req.id,
+        ])
+      )?.state,
+    ).toBe('open');
+  });
+
+  it('files the request and its pass rows under the holder and org', async () => {
+    const h = await holder();
+    const req = await file(h.headers, 'export');
+    expect(
+      await first(
+        db(),
+        'SELECT 1 AS n FROM data_requests WHERE id = ? AND user_id = ? AND org_id = ?',
+        [req.id, h.user.id, kit.org.id],
+      ),
+    ).not.toBeNull();
+    expect(
+      await first(
+        db(),
+        'SELECT 1 AS n FROM data_request_passes WHERE request_id = ? AND pass_id = ?',
+        [req.id, h.pass.id],
+      ),
+    ).not.toBeNull();
+  });
+});
 
 describe('a holder erasure', () => {
   it('erases the pass rows and fences the snapshot, and leaves a pass that changed hands', async () => {
