@@ -3,11 +3,8 @@ import { zonedInstant } from '../../../shared/zoned.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
 import { first, run } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
-import {
-  planSignatureReseal,
-  resealSignatures,
-  selectSignatures,
-} from '../keys/reseal-signatures.ts';
+import { selectSignatures } from '../keys/repo-reseal.ts';
+import { planSignatureReseal, resealSignatures } from '../keys/reseal-signatures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { expiredSignatures, stillDeletable } from './repo-signature-retention.ts';

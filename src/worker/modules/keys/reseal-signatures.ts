@@ -1,8 +1,8 @@
 import { decryptSecret, encryptSecret, type KekRing } from '../../platform/crypto.ts';
-import { all } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { signatureAad, signatureKey } from '../kiosk/signature-store.ts';
-import { resealSignatureRow, type SignatureMove } from './repo-reseal.ts';
+import { resealSignatureRow, type SignatureMove, type SignatureRaw } from './repo-reseal.ts';
+
 import { type Step, unreadable } from './reseal-plan.ts';
 
 // Reseal of the signatures (docs/runbooks/kek-compromise.md): the ciphertext is an R2 object, the key data is
@@ -17,34 +17,10 @@ const bytes = (v: unknown): Uint8Array =>
       ? new Uint8Array(v)
       : Uint8Array.from(v as number[]);
 
-interface SignatureRaw {
-  pk: string;
-  org_id: string;
-  signature_gen: number;
-  kek_version: number;
-  wrapped_dek: unknown;
-  iv: unknown;
-}
-
 /** A signature ready to move: the row's move and the new object's ciphertext. */
 export interface SignatureReseal extends SignatureMove {
   orgId: string;
   ciphertext: Uint8Array;
-}
-
-/** The live signatures with key data after `after`, in key order. */
-export function selectSignatures(
-  db: D1Database,
-  after: string | null,
-  limit: number,
-): Promise<SignatureRaw[]> {
-  return all<SignatureRaw>(
-    db,
-    `SELECT id AS pk, org_id, signature_gen, kek_version, wrapped_dek, iv FROM scan_agreement_acceptances
-      WHERE id > ? AND kek_version IS NOT NULL AND signature_key IS NOT NULL AND signature_deleted_at IS NULL
-      ORDER BY id LIMIT ?`,
-    [after ?? '', limit],
-  );
 }
 
 /** Opens each signature and seals it again; one whose object is gone or does not open gets no write. */

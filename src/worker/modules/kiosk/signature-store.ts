@@ -1,6 +1,6 @@
 import { credentialAad, decryptSecret, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
-import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { holdsSignature } from './repo-signature-held.ts';
 
 /**
  * The R2 key of one acceptance's signature at one generation, always built here, never read from a row. A
@@ -58,13 +58,7 @@ export async function putSignature(
   const { orgId, acceptanceId, png } = input;
   if (png.length > MAX_SIGNATURE_BYTES || !hasPngMagic(png))
     throw new RangeError('The signature is not a PNG within 64 KiB.');
-  if (
-    await first(
-      ctx.env.DB,
-      'SELECT 1 AS x FROM scan_agreement_acceptances WHERE id = ? AND kek_version IS NOT NULL',
-      [acceptanceId],
-    )
-  )
+  if (await holdsSignature(ctx.env.DB, acceptanceId))
     throw new Error('The acceptance already holds a signature.');
   const sealed = await encryptSecret(
     await loadKekRing(ctx.env),

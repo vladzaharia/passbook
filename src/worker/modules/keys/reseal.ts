@@ -31,6 +31,7 @@ import {
   type Reseal,
   resealRows,
   selectReseal,
+  selectSignatures,
 } from './repo-reseal.ts';
 import {
   type CaptureReseal,
@@ -52,7 +53,6 @@ import {
   planSignatureReseal,
   resealSignatures,
   type SignatureReseal,
-  selectSignatures,
 } from './reseal-signatures.ts';
 import { ENVELOPE_TABLES, PLACES, type PlaceTable, R2_BACKED } from './rewrap-tables.ts';
 

@@ -235,7 +235,6 @@ export async function seedEnvelopes(t: Samsung): Promise<Seeded> {
     kind: googleKind,
     text: 'google-body',
   });
-
   plain.push(await seedWalletCredentialVersion(db, { orgId: org, now, id, seal }));
 
   const account = {

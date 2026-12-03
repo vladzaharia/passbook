@@ -218,3 +218,27 @@ export async function claimResealCursor(
   );
   return won.length > 0;
 }
+
+export interface SignatureRaw {
+  pk: string;
+  org_id: string;
+  signature_gen: number;
+  kek_version: number;
+  wrapped_dek: unknown;
+  iv: unknown;
+}
+
+/** The live signatures with key data after `after`, in key order. */
+export function selectSignatures(
+  db: D1Database,
+  after: string | null,
+  limit: number,
+): Promise<SignatureRaw[]> {
+  return all<SignatureRaw>(
+    db,
+    `SELECT id AS pk, org_id, signature_gen, kek_version, wrapped_dek, iv FROM scan_agreement_acceptances
+      WHERE id > ? AND kek_version IS NOT NULL AND signature_key IS NOT NULL AND signature_deleted_at IS NULL
+      ORDER BY id LIMIT ?`,
+    [after ?? '', limit],
+  );
+}
