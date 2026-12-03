@@ -191,6 +191,7 @@ export function createScanApi(deps: ScanApiDeps) {
             ...(problem.detail ? { detail: problem.detail } : {}),
             ...(problem.requestId ? { requestId: problem.requestId } : {}),
             ...(problem.fields ? { fields: problem.fields } : {}),
+            ...(problem.reason ? { reason: problem.reason } : {}),
           },
           wait,
         );
