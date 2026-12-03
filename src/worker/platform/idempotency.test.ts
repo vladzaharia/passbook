@@ -74,6 +74,16 @@ describe('withIdempotency', () => {
     ).rejects.toMatchObject({ status: 422, code: 'IDEMPOTENCY_KEY_REUSED' });
   });
 
+  it('rejects the same key with another query string as 422', async () => {
+    const { ctx, scope } = setup();
+    const at = (query: string) =>
+      scope({ key: 'query', request: { method: 'POST', path: '/passes', query, body: { a: 1 } } });
+    await withIdempotency(ctx, at('dry=1'), async () => ({ status: 200, body: 1 }));
+    await expect(
+      withIdempotency(ctx, at('dry=0'), async () => ({ status: 200, body: 2 })),
+    ).rejects.toMatchObject({ status: 422, code: 'IDEMPOTENCY_KEY_REUSED' });
+  });
+
   it('never shares a key between principals, orgs, modes or operations', async () => {
     const { ctx, scope } = setup();
     let runs = 0;

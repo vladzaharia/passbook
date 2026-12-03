@@ -9,7 +9,8 @@ export async function cachedPublic(
   c: Context<AppBindings>,
   build: () => Promise<Response>,
 ): Promise<Response> {
-  const key = new Request(c.req.url, { method: 'GET' });
+  const { origin, pathname } = new URL(c.req.url);
+  const key = new Request(`${origin}${pathname}`, { method: 'GET' });
   const hit = await caches.default.match(key);
   const res = hit ?? (await build());
   if (!hit && res.ok) {
