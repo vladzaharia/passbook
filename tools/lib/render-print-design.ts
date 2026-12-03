@@ -12,11 +12,13 @@ export interface RenderArgs {
   ink: (typeof INK_ARGS)[number];
   content: (typeof CONTENT_ARGS)[number];
   accent?: string;
+  /** A picture file drawn as the holder photo; none by default. */
+  photo?: string;
   out: string;
 }
 
 export const USAGE =
-  'usage: npx tsx tools/render-print-design.ts --design <id> [--size <size>|all] [--faces both|front|solo|all] [--ink colour|mono|both] [--content sample|worst|both] [--accent <hex>] --out <dir>';
+  'usage: npx tsx tools/render-print-design.ts --design <id> [--size <size>|all] [--faces both|front|solo|all] [--ink colour|mono|both] [--content sample|worst|both] [--accent <hex>] [--photo <file>] --out <dir>';
 
 const oneOf = <T extends string>(flag: string, value: string, allowed: readonly T[]): T => {
   if (!(allowed as readonly string[]).includes(value))
@@ -33,7 +35,7 @@ export function parseArgs(argv: readonly string[]): RenderArgs {
       throw new Error(`bad argument "${flag}"\n${USAGE}`);
     given.set(flag.slice(2), value);
   }
-  const known = ['design', 'size', 'faces', 'ink', 'content', 'accent', 'out'];
+  const known = ['design', 'size', 'faces', 'ink', 'content', 'accent', 'photo', 'out'];
   for (const k of given.keys())
     if (!known.includes(k)) throw new Error(`unknown flag --${k}\n${USAGE}`);
   const design = given.get('design');
@@ -42,6 +44,7 @@ export function parseArgs(argv: readonly string[]): RenderArgs {
   const accent = given.get('accent');
   if (accent !== undefined && !/^#[0-9a-fA-F]{6}$/.test(accent))
     throw new Error(`--accent takes a #rrggbb colour, not "${accent}"`);
+  const photo = given.get('photo');
   return {
     design,
     size: given.get('size') ?? 'all',
@@ -49,6 +52,7 @@ export function parseArgs(argv: readonly string[]): RenderArgs {
     ink: oneOf('ink', given.get('ink') ?? 'both', INK_ARGS),
     content: oneOf('content', given.get('content') ?? 'both', CONTENT_ARGS),
     ...(accent ? { accent: accent.toLowerCase() } : {}),
+    ...(photo ? { photo } : {}),
     out,
   };
 }
@@ -153,3 +157,17 @@ export function formatTable(rows: readonly string[][]): string {
 /** Exit code: 1 on any decode failure or clipped box. */
 export const exitCode = (pages: readonly PageReport[]): 0 | 1 =>
   pages.some((p) => (p.hasCode && p.decoded === null) || p.clipped.length > 0) ? 1 : 0;
+
+const PHOTO_TYPES: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  svg: 'image/svg+xml',
+};
+
+/** A picture file as a data URI the SVG page can draw. */
+export function photoRef(file: string, bytes: Uint8Array): string {
+  const type = PHOTO_TYPES[file.split('.').pop()?.toLowerCase() ?? ''];
+  if (!type) throw new Error(`--photo takes a png, jpg or svg file, not "${file}"`);
+  return `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;
+}

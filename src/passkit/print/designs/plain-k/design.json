@@ -2,7 +2,7 @@
   "id": "plain-k",
   "name": "Plain K",
   "fits": {
-    "kinds": ["badge", "credential", "membership", "permit", "coupon", "admission"]
+    "kinds": ["badge", "credential", "membership", "permit", "coupon"]
   },
   "rank": 42,
   "punch": true,
@@ -25,74 +25,80 @@
           },
           {
             "id": "cell-1",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 76.85,
-              "t": 0,
-              "w": 8.75,
-              "h": 8.75
+              "l": 78.6,
+              "t": 2.0,
+              "w": 5,
+              "h": 8.083
             }
           },
           {
             "id": "cell-2",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 76.85,
-              "t": 9.05,
-              "w": 8.75,
-              "h": 8.75
+              "l": 78.6,
+              "t": 10.383,
+              "w": 5,
+              "h": 8.083
             }
           },
           {
             "id": "cell-3",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 76.85,
-              "t": 18.1,
-              "w": 8.75,
-              "h": 8.75
+              "l": 78.6,
+              "t": 18.766,
+              "w": 5,
+              "h": 8.083
             }
           },
           {
             "id": "cell-4",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 76.85,
-              "t": 27.15,
-              "w": 8.75,
-              "h": 8.75
+              "l": 78.6,
+              "t": 27.149,
+              "w": 5,
+              "h": 8.083
             }
           },
           {
             "id": "cell-5",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 76.85,
-              "t": 36.2,
-              "w": 8.75,
-              "h": 8.75
+              "l": 78.6,
+              "t": 35.532,
+              "w": 5,
+              "h": 8.083
             }
           },
           {
             "id": "cell-6",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 76.85,
-              "t": 45.25,
-              "w": 8.75,
-              "h": 8.75
+              "l": 78.6,
+              "t": 43.915,
+              "w": 5,
+              "h": 8.083
             }
           },
           {
@@ -271,110 +277,119 @@
           },
           {
             "id": "cell-1",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 48.5,
-              "t": 0,
-              "w": 5.5,
-              "h": 9.244
+              "l": 47.0,
+              "t": 2.0,
+              "w": 5,
+              "h": 8.8
             }
           },
           {
             "id": "cell-2",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 48.5,
-              "t": 9.544,
-              "w": 5.5,
-              "h": 9.244
+              "l": 47.0,
+              "t": 11.1,
+              "w": 5,
+              "h": 8.8
             }
           },
           {
             "id": "cell-3",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 48.5,
-              "t": 19.088,
-              "w": 5.5,
-              "h": 9.244
+              "l": 47.0,
+              "t": 20.2,
+              "w": 5,
+              "h": 8.8
             }
           },
           {
             "id": "cell-4",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 48.5,
-              "t": 28.632,
-              "w": 5.5,
-              "h": 9.244
+              "l": 47.0,
+              "t": 29.3,
+              "w": 5,
+              "h": 8.8
             }
           },
           {
             "id": "cell-5",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 48.5,
-              "t": 38.176,
-              "w": 5.5,
-              "h": 9.244
+              "l": 47.0,
+              "t": 38.4,
+              "w": 5,
+              "h": 8.8
             }
           },
           {
             "id": "cell-6",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 48.5,
-              "t": 47.72,
-              "w": 5.5,
-              "h": 9.244
+              "l": 47.0,
+              "t": 47.5,
+              "w": 5,
+              "h": 8.8
             }
           },
           {
             "id": "cell-7",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 48.5,
-              "t": 57.264,
-              "w": 5.5,
-              "h": 9.244
+              "l": 47.0,
+              "t": 56.6,
+              "w": 5,
+              "h": 8.8
             }
           },
           {
             "id": "cell-8",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 48.5,
-              "t": 66.808,
-              "w": 5.5,
-              "h": 9.244
+              "l": 47.0,
+              "t": 65.7,
+              "w": 5,
+              "h": 8.8
             }
           },
           {
             "id": "cell-9",
-            "type": "fill",
+            "type": "rule",
             "role": "ink",
-            "bleed": true,
+            "weight": 5,
+            "dir": "v",
             "box": {
-              "l": 48.5,
-              "t": 76.352,
-              "w": 5.5,
-              "h": 9.244
+              "l": 47.0,
+              "t": 74.8,
+              "w": 5,
+              "h": 8.8
             }
           },
           {
@@ -401,7 +416,7 @@
             "box": {
               "l": 4,
               "t": 13.6,
-              "w": 42,
+              "w": 40,
               "h": 3.2
             },
             "case": "upper",
@@ -420,7 +435,7 @@
             "box": {
               "l": 4,
               "t": 17.2,
-              "w": 42,
+              "w": 40,
               "h": 7.8
             },
             "ls": -0.01
@@ -432,14 +447,14 @@
             "boxes": [
               {
                 "l": 4,
-                "t": 25.6,
-                "w": 20.4,
+                "t": 25.2,
+                "w": 19.4,
                 "h": 5
               },
               {
-                "l": 25.6,
-                "t": 25.6,
-                "w": 20.4,
+                "l": 24.6,
+                "t": 25.2,
+                "w": 19.4,
                 "h": 5
               }
             ],
@@ -454,8 +469,8 @@
             "boxes": [
               {
                 "l": 4,
-                "t": 31.2,
-                "w": 42,
+                "t": 30.6,
+                "w": 40,
                 "h": 5
               }
             ],
@@ -469,7 +484,7 @@
             "type": "code",
             "symbology": "qr",
             "box": {
-              "l": 4,
+              "l": 10,
               "t": 38,
               "w": 28,
               "h": 28
@@ -483,8 +498,8 @@
             "size": 8,
             "box": {
               "l": 4,
-              "t": 73,
-              "w": 36,
+              "t": 66.4,
+              "w": 40,
               "h": 9.5
             }
           },
@@ -495,8 +510,8 @@
             "boxes": [
               {
                 "l": 4,
-                "t": 67.6,
-                "w": 44,
+                "t": 77.4,
+                "w": 40,
                 "h": 5
               }
             ],

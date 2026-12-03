@@ -17,6 +17,7 @@ import {
   formatTable,
   type PageReport,
   parseArgs,
+  photoRef,
   reportRows,
 } from './lib/render-print-design.ts';
 
@@ -65,6 +66,7 @@ await prepareZXingModule({
   fireImmediately: true,
 });
 
+const photo = args.photo ? photoRef(args.photo, readFileSync(resolve(args.photo))) : undefined;
 const scenes = new Map<string, ReturnType<typeof engine.sceneFor>>();
 const reports: PageReport[] = [];
 const cells: { name: string; png: Buffer }[] = [];
@@ -75,7 +77,7 @@ try {
     const key = `${c.size}|${c.run}|${c.content}|${c.ink}`;
     let scene = scenes.get(key);
     if (!scene) {
-      scene = engine.sceneFor(design, c, args.accent);
+      scene = engine.sceneFor(design, c, args.accent, photo !== undefined);
       scenes.set(key, scene);
     }
     const index = scene.pages.findIndex((p) => p.face === c.face);
@@ -86,6 +88,7 @@ try {
       index,
       `${design.name} ${c.name}`,
       fontCss(engine.usedFaces(scene, index)),
+      photo,
     );
     writeFileSync(resolve(out, `${c.name}.svg`), svg);
     // One CSS pixel per print dot, so a module of whole dots is whole pixels.
