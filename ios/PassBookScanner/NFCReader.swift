@@ -41,17 +41,17 @@ final class NFCReader: NSObject, NFCNDEFReaderSessionDelegate {
     }
 
     nonisolated func readerSession(_ session: NFCNDEFReaderSession, didDetectNDEFs messages: [NFCNDEFMessage]) {
-        let text = messages.lazy.flatMap(\.records).compactMap(Self.decode).first
+        let record = messages.lazy.flatMap(\.records).compactMap(Self.decode).first
         Task { @MainActor in
-            guard Self.current === self, let text else { return }
+            guard Self.current === self, let record else { return }
             Self.current = nil
             self.session = nil
             self.owner?.setNFCReading(false)
-            self.owner?.onRead?(text, "nfc")
+            self.owner?.onTag?(UUID().uuidString, TagReadResult(uid: nil, uidRandom: false, tech: "unknown", ndef: record))
         }
     }
 
-    private nonisolated static func decode(_ record: NFCNDEFPayload) -> String? {
-        TagRecordParser.record(wellKnown: record.typeNameFormat == .nfcWellKnown, type: record.type, payload: record.payload, maxBytes: 2048)?.value
+    private nonisolated static func decode(_ record: NFCNDEFPayload) -> TagRecordParser.Record? {
+        TagRecordParser.record(wellKnown: record.typeNameFormat == .nfcWellKnown, type: record.type, payload: record.payload, maxBytes: 2048)
     }
 }

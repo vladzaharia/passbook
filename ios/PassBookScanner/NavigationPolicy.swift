@@ -26,6 +26,12 @@ enum NavigationPolicy {
         return scheme == "https" && host == trustedHost && [nil, 0, 443].contains(port)
     }
 
+    /// The bridge answers the scanner at `/scan` and below, not the rest of the origin.
+    static func isScanPath(_ path: String?) -> Bool {
+        guard let path else { return false }
+        return path == "/scan" || path.hasPrefix("/scan/")
+    }
+
     static func isBridgeURL(_ url: URL?) -> Bool {
         guard let url else { return false }
         return url.user == nil && isBridgeOrigin(scheme: url.scheme, host: url.host, port: url.port)

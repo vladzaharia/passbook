@@ -56,6 +56,11 @@ final class ShellNavigationTests: XCTestCase {
         XCTAssertFalse(ok("http://localhost:5391/scan"))
         XCTAssertTrue(NavigationPolicy.isBridgeOrigin(scheme: "https", host: "passbook.mobile", port: 0, debugOrigin: nil))
         XCTAssertFalse(NavigationPolicy.isBridgeOrigin(scheme: "https", host: "wallet.plrs.im", port: 0, debugOrigin: nil))
+        XCTAssertTrue(NavigationPolicy.isScanPath("/scan"))
+        XCTAssertTrue(NavigationPolicy.isScanPath("/scan/pair"))
+        XCTAssertFalse(NavigationPolicy.isScanPath("/scanner"))
+        XCTAssertFalse(NavigationPolicy.isScanPath("/admin"))
+        XCTAssertFalse(NavigationPolicy.isScanPath(nil))
     }
 
     func testDebugOriginIsExactlyOneOrigin() {

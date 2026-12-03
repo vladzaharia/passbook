@@ -10,7 +10,7 @@ final class WebViewEmitter: BridgeEmitter {
     init(state: BridgeState) { self.state = state }
 
     func emit(_ fields: [String: Any]) {
-        guard let webView, NavigationPolicy.isBridgeURL(webView.url) else { return }
+        guard let webView, NavigationPolicy.isBridgeURL(webView.url), NavigationPolicy.isScanPath(webView.url?.path) else { return }
         #if DEBUG
         Log.bridge.debug("tx event=\((fields["event"] as? String) ?? (fields["type"] as? String) ?? "?", privacy: .public)")
         #endif

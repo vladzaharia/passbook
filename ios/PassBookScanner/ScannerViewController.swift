@@ -2,6 +2,22 @@ import AVFoundation
 import UIKit
 import WebKit
 
+/// The scanner's and the customer display's web data: its own store, kept out of iCloud and device backups.
+enum ScannerDataStore {
+    static let identifier = UUID(uuidString: "5C4A9E3B-7D21-4F6A-9B58-2E0D1A7C3F64")!
+
+    static func excludeFromBackup() {
+        guard var dir = FileManager.default.urls(for: .libraryDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("WebKit", isDirectory: true) else { return }
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        do {
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            try dir.setResourceValues(values)
+        } catch { Log.bridge.error("webdata.backupExclude") }
+    }
+}
+
 @MainActor
 final class ScannerViewController: UIViewController, WKScriptMessageHandler {
     private let hardware: ScannerHardware
@@ -56,9 +72,10 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         content.addUserScript(WKUserScript(source: """
           (() => { const bridge={onmessage:null,postMessage(message){window.webkit.messageHandlers.passbookNative.postMessage(message)}}; Object.defineProperty(window,'PassBookNative',{value:bridge,configurable:false}); })();
           """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        ScannerDataStore.excludeFromBackup()
         let config = WKWebViewConfiguration()
         config.userContentController = content
-        config.websiteDataStore = .default()
+        config.websiteDataStore = WKWebsiteDataStore(forIdentifier: ScannerDataStore.identifier)
         config.allowsInlineMediaPlayback = true
         config.mediaTypesRequiringUserActionForPlayback = []
         config.applicationNameForUserAgent = NativeUserAgent.bundleApplicationName
@@ -172,6 +189,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
               NavigationPolicy.isBridgeOrigin(scheme: message.frameInfo.securityOrigin.protocol,
                                               host: message.frameInfo.securityOrigin.host,
                                               port: message.frameInfo.securityOrigin.port),
+              NavigationPolicy.isScanPath(message.frameInfo.request.url?.path),
               let raw = message.body as? String, raw.utf8.count <= 8192 else { return }
         router.receive(raw: raw)
     }
