@@ -86,7 +86,8 @@ export const WB_TOOLS_MEASURED: Readonly<Record<string, number>> = {
   logs: WB_TOOL_BUDGET_BYTES,
   console: WB_TOOL_BUDGET_BYTES,
   events: WB_TOOL_BUDGET_BYTES,
-  home: 80_500,
+  // 80_800: the portal approvals route (BL6) adds its registration to the entry every tool route loads (+265 B gzip measured).
+  home: 80_800,
   keys: WB_TOOL_BUDGET_BYTES,
   passes: WB_TOOL_BUDGET_BYTES,
   sandbox: WB_TOOL_BUDGET_BYTES,
