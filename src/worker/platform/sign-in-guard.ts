@@ -136,6 +136,14 @@ export function stepUpStartFor(session: Pick<SessionAuth, 'amr'>, next?: string)
   return `/auth/oidc/start?prompt=login&max_age=0${query ? `&${query}` : ''}`;
 }
 
+/** The refusal that tells the client to sign in again: the one place a `StepUpRequiredError` is built. */
+export function stepUpRequired(
+  session: Pick<SessionAuth, 'amr'>,
+  next?: string,
+): StepUpRequiredError {
+  return new StepUpRequiredError(stepUpStartFor(session, next));
+}
+
 /**
  * A sensitive action needs a recent sign-in: the session's `auth_time` within `maxAgeSec`. A session
  * with no `auth_time` (an email link, or a provider that sent none) is always stale. A try token is its
@@ -148,7 +156,7 @@ export function assertStepUp(
 ): void {
   const now = serviceContext(c).clock.now();
   if (isRecentSignIn(session.authTime, now, maxAgeSec)) return;
-  throw new StepUpRequiredError(stepUpStartFor(session, stepUpNext(c)));
+  throw stepUpRequired(session, stepUpNext(c));
 }
 
 const moneyGuards = new WeakMap<object, { conditional: boolean }>();

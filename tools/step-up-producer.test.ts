@@ -6,6 +6,7 @@ const ROOT = join(import.meta.dirname, '..', 'src', 'worker');
 // The producer itself, and the sign-in flow that receives the request (its pages link to it).
 const ALLOWED = [/^platform\/sign-in-guard\.ts$/, /^modules\/auth\//];
 const BY_HAND = /max_age=0|\/auth\/breakglass\?/;
+const CONSTRUCTS = /new\s+StepUpRequiredError\b/;
 
 function sources(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -22,12 +23,32 @@ function handBuiltStepUpUrls(files: Record<string, string>): string[] {
     .map(([rel]) => rel);
 }
 
+/** Files that construct the refusal themselves instead of calling `stepUpRequired`. */
+function constructedByHand(files: Record<string, string>): string[] {
+  return Object.entries(files)
+    .filter(
+      ([rel, text]) =>
+        !/^platform\/(sign-in-guard|errors-denial)\.ts$/.test(rel) && CONSTRUCTS.test(text),
+    )
+    .map(([rel]) => rel);
+}
+
 describe('one producer for step-up start URLs', () => {
   it('no worker file builds the URL by hand', () => {
     const files = Object.fromEntries(
       sources(ROOT).map((p) => [relative(ROOT, p).replaceAll('\\', '/'), readFileSync(p, 'utf8')]),
     );
     expect(handBuiltStepUpUrls(files)).toEqual([]);
+  });
+
+  it('no worker file constructs StepUpRequiredError outside the producer', () => {
+    const files = Object.fromEntries(
+      sources(ROOT).map((p) => [relative(ROOT, p).replaceAll('\\', '/'), readFileSync(p, 'utf8')]),
+    );
+    expect(constructedByHand(files)).toEqual([]);
+    expect(constructedByHand({ 'modules/x/a.ts': 'throw new StepUpRequiredError(u);' })).toEqual([
+      'modules/x/a.ts',
+    ]);
   });
 
   it('finds a planted hand-built URL', () => {
