@@ -64,12 +64,9 @@ export function addSessionPropagation(
         JSON.parse(session.settings),
         withoutFollows(JSON.parse(device.overrides)),
       ) as Json;
-      if (device.device_role === 'kiosk') {
-        // A kiosk's own settings are not session policy: keep them across the edit.
-        const own = JSON.parse(device.settings) as Json;
-        for (const key of ['kiosk', 'reloadedAt'])
-          if (own[key] !== undefined) merged[key] = own[key];
-      }
+      // A device's own kiosk settings are not session policy: keep them on every row, so a later switch to Kiosk finds them.
+      const own = JSON.parse(device.settings) as Json;
+      for (const key of ['kiosk', 'reloadedAt']) if (own[key] !== undefined) merged[key] = own[key];
       set.settings = JSON.stringify(merged);
     }
     if (patch.timeZone) set.time_zone = session.time_zone;

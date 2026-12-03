@@ -185,6 +185,11 @@ export async function updateScanningDevice(
         ...(scope.restricted ? { acceptAllTemplates: false } : {}),
       })
     : null;
+  // The schema strips the device's own kiosk settings; they stay on every row.
+  const own = JSON.parse(device.settings) as Record<string, unknown>;
+  const kept = Object.fromEntries(
+    ['kiosk', 'reloadedAt'].flatMap((key) => (own[key] === undefined ? [] : [[key, own[key]]])),
+  );
   const now = ctx.clock.now();
   const g = adminGrant(
     ctx,
@@ -212,7 +217,7 @@ export async function updateScanningDevice(
     id,
     {
       ...(input.name === undefined ? {} : { name: input.name }),
-      ...(settings ? { settings: JSON.stringify(settings) } : {}),
+      ...(settings ? { settings: JSON.stringify({ ...settings, ...kept }) } : {}),
       ...staff.patch,
     },
     now,
