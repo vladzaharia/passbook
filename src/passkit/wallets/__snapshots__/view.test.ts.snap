@@ -530,15 +530,24 @@ exports[`resolveWalletView over every starter and baked template > starter-crede
   "featured": [],
   "fields": [
     "headerFields.status",
+    "headerFields.status-poster",
     "primaryFields.credential",
+    "primaryFields.credential-poster",
+    "primaryFields.holder-poster",
     "secondaryFields.holder",
     "secondaryFields.until",
     "auxiliaryFields.number",
     "auxiliaryFields.issued",
+    "additionalInfoFields.number-poster",
+    "additionalInfoFields.issued-poster",
+    "footerFields.until-poster",
     "backFields.message",
     "backFields.terms",
     "backFields.contact",
     "backFields.pass-service",
+    "backFields.terms-poster",
+    "backFields.contact-poster",
+    "backFields.pass-service-poster",
   ],
   "flags": [
     true,
@@ -546,6 +555,10 @@ exports[`resolveWalletView over every starter and baked template > starter-crede
     false,
   ],
   "images": {
+    "artwork": [
+      "artwork@3x.png",
+      "artwork@2x.png",
+    ],
     "icon": [
       "icon@3x.png",
       "icon@2x.png",
@@ -553,6 +566,10 @@ exports[`resolveWalletView over every starter and baked template > starter-crede
     "logo": [
       "logo@3x.png",
       "logo@2x.png",
+    ],
+    "primaryLogo": [
+      "primaryLogo@3x.png",
+      "primaryLogo@2x.png",
     ],
     "thumbnail": [
       "thumbnail@3x.png",
@@ -562,6 +579,7 @@ exports[`resolveWalletView over every starter and baked template > starter-crede
   "messaging": {
     "fields": [
       "headerFields.status",
+      "headerFields.status-poster",
       "backFields.message",
     ],
     "input": "message",
@@ -789,13 +807,21 @@ exports[`resolveWalletView over every starter and baked template > starter-gener
   "fields": [
     "headerFields.tier",
     "headerFields.status",
+    "headerFields.tier-poster",
     "primaryFields.holder",
+    "primaryFields.holder-poster",
     "secondaryFields.since",
     "auxiliaryFields.guests",
+    "additionalInfoFields.status-poster",
+    "additionalInfoFields.guests-poster",
+    "footerFields.since-poster",
     "backFields.message",
     "backFields.terms",
     "backFields.contact",
     "backFields.pass-service",
+    "backFields.terms-poster",
+    "backFields.contact-poster",
+    "backFields.pass-service-poster",
   ],
   "flags": [
     true,
@@ -803,6 +829,10 @@ exports[`resolveWalletView over every starter and baked template > starter-gener
     false,
   ],
   "images": {
+    "artwork": [
+      "artwork@3x.png",
+      "artwork@2x.png",
+    ],
     "icon": [
       "icon@3x.png",
       "icon@2x.png",
@@ -810,6 +840,10 @@ exports[`resolveWalletView over every starter and baked template > starter-gener
     "logo": [
       "logo@3x.png",
       "logo@2x.png",
+    ],
+    "primaryLogo": [
+      "primaryLogo@3x.png",
+      "primaryLogo@2x.png",
     ],
     "thumbnail": [
       "thumbnail@3x.png",
@@ -820,6 +854,8 @@ exports[`resolveWalletView over every starter and baked template > starter-gener
     "fields": [
       "headerFields.tier",
       "headerFields.status",
+      "headerFields.tier-poster",
+      "additionalInfoFields.status-poster",
       "backFields.message",
     ],
     "input": "message",
@@ -1341,16 +1377,26 @@ exports[`resolveWalletView over every starter and baked template > starter-permi
   "featured": [],
   "fields": [
     "headerFields.zone",
+    "headerFields.zone-poster",
     "primaryFields.plate",
+    "primaryFields.plate-poster",
     "secondaryFields.until",
     "secondaryFields.type",
     "auxiliaryFields.bay",
     "auxiliaryFields.holder",
+    "additionalInfoFields.type-poster",
+    "additionalInfoFields.bay-poster",
+    "additionalInfoFields.holder-poster",
+    "footerFields.until-poster",
     "backFields.status",
     "backFields.message",
     "backFields.terms",
     "backFields.contact",
     "backFields.pass-service",
+    "backFields.status-poster",
+    "backFields.terms-poster",
+    "backFields.contact-poster",
+    "backFields.pass-service-poster",
   ],
   "flags": [
     true,
@@ -1358,6 +1404,10 @@ exports[`resolveWalletView over every starter and baked template > starter-permi
     false,
   ],
   "images": {
+    "artwork": [
+      "artwork@3x.png",
+      "artwork@2x.png",
+    ],
     "icon": [
       "icon@3x.png",
       "icon@2x.png",
@@ -1365,6 +1415,10 @@ exports[`resolveWalletView over every starter and baked template > starter-permi
     "logo": [
       "logo@3x.png",
       "logo@2x.png",
+    ],
+    "primaryLogo": [
+      "primaryLogo@3x.png",
+      "primaryLogo@2x.png",
     ],
     "thumbnail": [
       "thumbnail@3x.png",
@@ -1375,6 +1429,7 @@ exports[`resolveWalletView over every starter and baked template > starter-permi
     "fields": [
       "backFields.status",
       "backFields.message",
+      "backFields.status-poster",
     ],
     "input": "message",
   },

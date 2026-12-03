@@ -16,7 +16,7 @@ beforeAll(async () => {
 }, 120_000); // PNG composition and decoding under v8 coverage in coverage-node runs far slower than locally (about 10x)
 
 const STYLE_OF: Record<string, string> = {
-  'starter-generic': 'generic',
+  'starter-generic': 'posterGeneric',
   'starter-poster-generic': 'posterGeneric',
   'starter-store-card': 'storeCard',
   'starter-stamp-card': 'storeCard',
@@ -29,14 +29,14 @@ const STYLE_OF: Record<string, string> = {
   'starter-transit-ticket': 'boardingPass',
   'starter-booking': 'generic',
   'starter-pickup': 'generic',
-  'starter-permit': 'generic',
+  'starter-permit': 'posterGeneric',
   'starter-id-card': 'generic',
   'starter-monthly-pass': 'generic',
   'starter-day-pass': 'generic',
   'starter-guest-pass': 'generic',
   'starter-multi-day-pass': 'eventTicket',
   'starter-hotel-stay': 'generic',
-  'starter-credential': 'generic',
+  'starter-credential': 'posterGeneric',
   'starter-staff-badge': 'generic',
   'starter-visitor-pass': 'generic',
 };
