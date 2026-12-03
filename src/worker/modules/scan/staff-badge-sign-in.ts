@@ -12,6 +12,7 @@ import { bump } from '../../platform/counters.ts';
 import { AppError, ForbiddenError, RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
+import { badgeSignInEventStmt } from '../events/repo-badge-sign-in.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
 import { type BadgeCommit, badgeCommit, badgeCommitGrant } from './badge-commit.ts';
@@ -108,7 +109,16 @@ async function bind(
     rehash,
   });
   try {
-    await grantedBatchWith(ctx.env.DB, [done.g], []);
+    const at = ctx.clock.now();
+    const firstSignIn = badgeSignInEventStmt(ctx.env.DB, {
+      id: ctx.ids.ordered(at),
+      orgId: commit.orgId,
+      passId: commit.passId,
+      mode: scanner.mode,
+      badgeId: commit.linkId,
+      at,
+    });
+    await grantedBatchWith(ctx.env.DB, [done.g], [], [firstSignIn]);
   } catch (error) {
     const refused = await scannerRefusal(ctx, actor, error);
     if (refused instanceof AppError && refused.code === 'BADGE_NOT_ACCEPTED') throw notAccepted();
