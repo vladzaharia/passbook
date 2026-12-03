@@ -102,6 +102,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/d',
   '/developers',
   '/door',
+  '/h',
   '/health',
   '/hooks',
   '/j',

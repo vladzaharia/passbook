@@ -13,6 +13,7 @@ CREATE TABLE scan_kiosk_handoffs (
   revoked_at INTEGER
 );
 CREATE INDEX scan_kiosk_handoffs_pass ON scan_kiosk_handoffs (pass_id);
+CREATE INDEX scan_kiosk_handoffs_org ON scan_kiosk_handoffs (org_id);
 CREATE INDEX scan_kiosk_handoffs_scanner ON scan_kiosk_handoffs (scanner_id, opened_at);
 
 -- A handoff's pass and kiosk share its org and mode, and the scanner is a kiosk.

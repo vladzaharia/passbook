@@ -150,6 +150,7 @@ const SCANNER = [
   'GET /api/v1/scan/stats',
   // Kiosk screens: the kiosk scanner's own token (requireScanActor), like the rest of /scan.
   'GET /api/v1/scan/kiosk/config',
+  'GET /api/v1/scan/kiosk/live',
   'GET /api/v1/scan/kiosk/hosts',
   'GET /api/v1/scan/summary',
   'GET /api/v1/scan/tag-enrollments/pending',
@@ -158,6 +159,7 @@ const SCANNER = [
   'POST /api/v1/scan/batch',
   'POST /api/v1/scan/device',
   'POST /api/v1/scan/kiosk/code',
+  'POST /api/v1/scan/kiosk/handoff/:id/revoke',
   'POST /api/v1/scan/kiosk/confirm',
   'POST /api/v1/scan/kiosk/heartbeat',
   'POST /api/v1/scan/kiosk/lookup',
