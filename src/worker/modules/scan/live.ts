@@ -15,6 +15,7 @@ import { receiptOf } from './live-receipt.ts';
 import type { LiveRingRow } from './live-ring.ts';
 import { feedOfferKind, isOverridable } from './outcome.ts';
 import { CREDENTIAL_REF_PREFIX } from './repo-credential-tombstones.ts';
+import { scannerHasScreens } from './repo-device.ts';
 import type { Candidate } from './repo-lookup.ts';
 import { scanEpochsOf } from './scan-epochs.ts';
 import {
@@ -190,7 +191,12 @@ export function publishScan(
   /** A desk override's row: what it overrides, who did it, which customer body it replaces. */
   extra: Partial<ScanLiveRow> = {},
 ) {
-  if (!actor.scanner || (!actor.scanningSession && !actor.scanner.hasScreens) || out.replay) return;
+  if (
+    !actor.scanner ||
+    (!actor.scanningSession && actor.scanner.hasScreens === false) ||
+    out.replay
+  )
+    return;
   // A supplied pass must stay bound to the outcome; never downgrade it to a passless event.
   if (out.card && (!evaluatedSnapshot || out.card.passId !== evaluatedSnapshot.pass.id)) return;
   const source = cloneObservedScanActor(actor);
@@ -223,6 +229,12 @@ export function publishScan(
   };
   ctx.waitUntil(
     (async () => {
+      // A cached guard that read nothing leaves it unknown: read whether a screen is watching once the
+      // response has gone, so the door's own trips stay as they were.
+      if (!actor.scanningSession && actor.scanner?.hasScreens === undefined) {
+        await new Promise((r) => setTimeout(r, 0));
+        if (!(await scannerHasScreens(ctx.env.DB, scanner.id))) return;
+      }
       // Derived from the scan so a later override can name this row (`replaces`) without a scan id on the wire.
       const row = out.scanId ? { ...base, id: await liveRowId(out.scanId) } : base;
       const entry = await liveRingRow(

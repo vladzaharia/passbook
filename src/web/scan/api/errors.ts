@@ -1,4 +1,5 @@
 import { ApiError, type ApiErrorInit } from '../../lib/errors.ts';
+import { holdsSetupUrl } from '../input/setup-url.ts';
 
 /** An `ApiError` that also carries the `Retry-After` of a 429 or 409, in ms. */
 export class ScanApiError extends ApiError {
@@ -20,4 +21,9 @@ export function canReload(
   call: { signal?: AbortSignal },
 ): boolean {
   return Boolean(deps.refreshConfig) && !call.signal?.aborted && path.split('?')[0] !== '/session';
+}
+
+/** A setup card URL never leaves the device: refused before the request, as a not found. */
+export function refuseSetupUrl(path: string, body: unknown): void {
+  if (holdsSetupUrl([path, body])) throw new ScanApiError({ status: 404, code: 'not_found' });
 }

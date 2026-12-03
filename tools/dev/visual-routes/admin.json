@@ -291,6 +291,11 @@
   },
   {
     "role": "platform",
+    "path": "/admin/platform/polaris-id",
+    "name": "admin-polaris-id"
+  },
+  {
+    "role": "platform",
     "path": "/admin/platform/audit",
     "name": "admin-platform-audit"
   },

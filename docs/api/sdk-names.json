@@ -3618,5 +3618,63 @@
   "scanners.getKioskPresets": {
     "resource": "scanningSessions",
     "method": "kioskPresets"
+  },
+  "billing.postPlatformBillingQuotesEstimate": {
+    "resource": "platform.billing.quotes",
+    "method": "preview"
+  },
+  "billing.postPlatformBillingQuotes": {
+    "resource": "platform.billing.quotes",
+    "method": "save"
+  },
+  "billing.getPlatformBillingQuotes": {
+    "resource": "platform.billing.quotes",
+    "method": "list"
+  },
+  "billing.getPlatformBillingQuotesById": {
+    "resource": "platform.billing.quotes",
+    "method": "retrieve"
+  },
+  "billing.patchPlatformBillingQuotesById": {
+    "resource": "platform.billing.quotes",
+    "method": "update"
+  },
+  "billing.postPlatformBillingQuotesByIdSend": {
+    "resource": "platform.billing.quotes",
+    "method": "send"
+  },
+  "billing.postPlatformBillingQuotesByIdExpire": {
+    "resource": "platform.billing.quotes",
+    "method": "end"
+  },
+  "billing.postPlatformBillingQuotesByIdAccept": {
+    "resource": "platform.billing.quotes",
+    "method": "accept"
+  },
+  "hooks.postHooksBillingByProvider": {
+    "resource": "hooks",
+    "method": "receiveBillingWebhook",
+    "sdk": false,
+    "reason": "Inbound billing provider webhook, authenticated by the provider's signature, not an API key."
+  },
+  "billing.postPlatformOrgsByIdBillingCredits": {
+    "resource": "platform.orgs.credits",
+    "method": "create"
+  },
+  "billing.getPlatformOrgsByIdBillingCredits": {
+    "resource": "platform.orgs.credits",
+    "method": "list"
+  },
+  "connections.getConnectionsByIdOutbound": {
+    "resource": "connections.outbound",
+    "method": "retrieve"
+  },
+  "connectors.getConnectorsByTypeObjects": {
+    "resource": "connectors.objects",
+    "method": "list"
+  },
+  "connections.postConnectionsByIdZapierKey": {
+    "resource": "connections",
+    "method": "createZapierKey"
   }
 }

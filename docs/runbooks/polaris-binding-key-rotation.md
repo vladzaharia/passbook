@@ -7,9 +7,9 @@ profile: passbook-polaris-binding
 
 Owner only. Agents never deploy or use `--remote` (AGENTS.md).
 
-Settings, Polaris ID shows the key expiry; rotate before it. First turn-on: [[Polaris Binding Turn On]].
+Platform › Polaris ID shows the key expiry; rotate before it, or when it is not a short key. First turn-on: [[Polaris Binding Turn On]].
 
-Rotate the Polaris ID API key every 90 days. `health().keyExpiresAt` is the nearest expiry among the binding user's keys. Order: create the new key, set it, check health, then revoke the old one.
+Rotate the Polaris ID API key before it expires; keep it short-lived. `health().keyExpiresAt` is the nearest expiry among the binding user's keys. Order: create the new key, set it, check health, then revoke the old one.
 
 ## Prerequisites
 
@@ -17,7 +17,7 @@ Signed in with `npx wrangler login` (or `CLOUDFLARE_API_TOKEN` in the profile), 
 
 ## 1. Create the new key (UI)
 
-In Polaris ID, as the `passbook-binding` user, create a new API key named `passbook-binding` with a 90-day expiry. Replace `POCKET_ID_API_KEY` in the profile with it.
+In Polaris ID, as the `passbook-binding` user, create a new API key named `passbook-binding` with a short expiry (90 days). Replace `POCKET_ID_API_KEY` in the profile with it.
 
 ## 2. Set it
 

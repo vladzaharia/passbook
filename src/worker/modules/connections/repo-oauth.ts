@@ -101,6 +101,23 @@ export async function consumeFlow(
   };
 }
 
+/** A flow of this user and session whose ten minutes ran out unspent; the state is spent by the lookup. */
+export async function lapsedFlow(
+  db: D1Database,
+  c: { stateHash: string; userId: string; sessionId: string; connectorType: string; now: number },
+): Promise<{ connectionId: string } | null> {
+  const r = await first<{ connection_id: string }>(
+    db,
+    `UPDATE oauth_flows SET consumed_at = ?
+     WHERE state_hash = ? AND user_id = ? AND session_id = ? AND connector_type = ?
+       AND consumed_at IS NULL AND expires_at <= ?
+       AND EXISTS (SELECT 1 FROM connections WHERE id = oauth_flows.connection_id AND org_id = oauth_flows.org_id)
+     RETURNING connection_id`,
+    [c.now, c.stateHash, c.userId, c.sessionId, c.connectorType, c.now],
+  );
+  return r ? { connectionId: r.connection_id } : null;
+}
+
 /** Spent flows are kept an hour for support, then go with the expired ones. */
 export async function purgeFlows(db: D1Database, now: number): Promise<number> {
   const r = await run(
