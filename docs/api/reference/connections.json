@@ -1591,5 +1591,8 @@
       "pending": 2,
       "dead": 0
     }
+  },
+  "connections.deleteConnectionsByIdZapierHooksByHookId": {
+    "description": "Removes one hook of a Zapier connection; its Zap stops getting events. Needs connections:write and integrations:manage; a session also needs a recent sign-in."
   }
 }

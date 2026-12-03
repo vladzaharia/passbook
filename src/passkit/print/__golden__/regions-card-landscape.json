@@ -54,9 +54,9 @@
         {
           "type": "text",
           "x": 4,
-          "baseline": 18.258,
-          "width": 6.703,
-          "size": 2.822,
+          "baseline": 18.822,
+          "width": 8.378,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -69,9 +69,9 @@
         {
           "type": "text",
           "x": 4,
-          "baseline": 21.716,
-          "width": 24.488,
-          "size": 2.117,
+          "baseline": 23.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -154,7 +154,7 @@
         {
           "type": "text",
           "x": 4,
-          "baseline": 40.716,
+          "baseline": 41.016,
           "width": 24.488,
           "size": 2.117,
           "color": "#000000",
@@ -169,9 +169,9 @@
         {
           "type": "text",
           "x": 34,
-          "baseline": 37.258,
-          "width": 5.568,
-          "size": 2.822,
+          "baseline": 37.822,
+          "width": 6.96,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -184,9 +184,9 @@
         {
           "type": "text",
           "x": 34,
-          "baseline": 40.716,
-          "width": 24.488,
-          "size": 2.117,
+          "baseline": 42.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -199,30 +199,15 @@
         {
           "type": "text",
           "x": 4,
-          "baseline": 45.976,
-          "width": 5.578,
-          "size": 2.469,
+          "baseline": 46.822,
+          "width": 7.969,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
             {
               "text": "Foot",
               "face": "Rubik-SemiBold"
-            }
-          ]
-        },
-        {
-          "type": "text",
-          "x": 4,
-          "baseline": 49.363,
-          "width": 24.488,
-          "size": 2.117,
-          "color": "#000000",
-          "letterSpacing": 0,
-          "runs": [
-            {
-              "text": "Kept as the design left it.",
-              "face": "Rubik-Regular"
             }
           ]
         }
@@ -232,12 +217,27 @@
   "lossy": false,
   "fit": [
     {
-      "slot": "r-foot",
-      "block": "foh",
+      "slot": "r-details",
+      "block": "deh",
       "event": "shrunk",
       "face": "back",
       "size": "cr80",
-      "pt": 7
+      "pt": 8
+    },
+    {
+      "slot": "r-details",
+      "block": "den",
+      "event": "shrunk",
+      "face": "back",
+      "size": "cr80",
+      "pt": 6
+    },
+    {
+      "slot": "r-foot",
+      "block": "fon",
+      "face": "back",
+      "size": "cr80",
+      "event": "dropped"
     }
   ]
 }

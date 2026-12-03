@@ -2,6 +2,7 @@
 import { createServer } from 'node:http';
 import { createMockPolaris } from './admin-api.ts';
 import { createMockOidc } from './index.ts';
+import { mockTurnstile } from './turnstile.ts';
 
 const port = Number(process.argv[2] ?? process.env.MOCK_OIDC_PORT ?? 5174);
 const issuer = `http://localhost:${port}`;
@@ -92,7 +93,10 @@ createServer(async (req, res) => {
     body,
     redirect: 'manual',
   });
-  const response = (await polaris.handle(request.clone())) ?? (await oidc.handle(request));
+  const response =
+    (await mockTurnstile(request)) ??
+    (await polaris.handle(request.clone())) ??
+    (await oidc.handle(request));
   res.writeHead(response.status, Object.fromEntries(response.headers));
   res.end(Buffer.from(await response.arrayBuffer()));
 }).listen(port, () => console.log(`mock oidc on ${issuer}`));
