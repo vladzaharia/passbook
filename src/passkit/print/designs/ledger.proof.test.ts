@@ -310,7 +310,7 @@ describe('ledger faces on the sample: every size and face', () => {
           expect(min, where).toBeGreaterThanOrEqual(FLOOR[STOCK[size]]);
           const key = `${size}/${page.face}`;
           smallest[key] = Math.min(smallest[key] ?? 99, Math.round(min * 100) / 100);
-          if (faces === 'front' && ink === 'colour') {
+          if (ink === 'colour') {
             const codes = all.filter((c) => c.type === 'code') as unknown as {
               module: number;
               role: string;
@@ -329,7 +329,9 @@ describe('ledger faces on the sample: every size and face', () => {
         "a4/front": 19,
         "a6/front": 15,
         "atb/front": 15,
+        "cr80/back": 12,
         "cr80/solo": 10,
+        "cr80p/back": 13,
         "cr80p/solo": 10,
         "dl/front": 15,
         "half-letter/front": 15,
