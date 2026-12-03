@@ -56,6 +56,15 @@ describe('budgetHostOf', () => {
     expect(budgetHostOf('https://a.github.io/')).toBe('a.github.io');
     expect(budgetHostOf('https://b.github.io/')).not.toBe(budgetHostOf('https://a.github.io/'));
   });
+  it.each([
+    'https://abc.m.pipedream.net/x',
+    'https://acme.n8n.cloud/x',
+    'https://hook.eu1.make.com/x',
+    'https://acme.webhook.office.com/x',
+    'https://acme.inngest.com/x',
+  ])('keeps the multi-tenant receiver %s on its full host', (u) => {
+    expect(budgetHostOf(u)).toBe(new URL(u).hostname);
+  });
   it('keys IP literals and localhost as themselves', () => {
     expect(budgetHostOf('https://203.0.113.5/')).toBe('203.0.113.5');
     expect(budgetHostOf('https://[2001:db8::1]/')).toBe('[2001:db8::1]');
