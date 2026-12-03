@@ -2437,15 +2437,15 @@ class ScanningSessionsDevicesResource:
         """Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/resume", result=m.ScanningSessionsDevicesResumeResult, **opts)
 
-    def switch_type(
+    def set_type(
         self,
         id: str,
         device_id: str,
-        body: m.ScanningSessionsDevicesSwitchTypeBody | _Dict[str, _Any],
+        body: m.ScanningSessionsDevicesSetTypeBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
-    ) -> m.ScanningSessionsDevicesSwitchTypeResult:
+    ) -> m.ScanningSessionsDevicesSetTypeResult:
         """Switch a device to another type `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type`"""
-        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/type", body=body, result=m.ScanningSessionsDevicesSwitchTypeResult, **opts)
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/type", body=body, result=m.ScanningSessionsDevicesSetTypeResult, **opts)
 
     def update(
         self,

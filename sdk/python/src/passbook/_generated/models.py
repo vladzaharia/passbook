@@ -2917,25 +2917,25 @@ __all__ = [
     "ScanningSessionsDevicesReloadResult",
     "ScanningSessionsDevicesResumeResponse",
     "ScanningSessionsDevicesResumeResult",
-    "ScanningSessionsDevicesSwitchTypeBody",
-    "ScanningSessionsDevicesSwitchTypeParams",
-    "ScanningSessionsDevicesSwitchTypeParamsKiosk",
-    "ScanningSessionsDevicesSwitchTypeParamsKioskEntries",
-    "ScanningSessionsDevicesSwitchTypeParamsKioskHelp",
-    "ScanningSessionsDevicesSwitchTypeParamsKioskIdle",
-    "ScanningSessionsDevicesSwitchTypeParamsKioskNetwork",
-    "ScanningSessionsDevicesSwitchTypeResponse",
-    "ScanningSessionsDevicesSwitchTypeResponseAllowedTypesItem",
-    "ScanningSessionsDevicesSwitchTypeResponseOverrides",
-    "ScanningSessionsDevicesSwitchTypeResponseOverridesDisplay",
-    "ScanningSessionsDevicesSwitchTypeResponseResolved",
-    "ScanningSessionsDevicesSwitchTypeResponseSettings",
-    "ScanningSessionsDevicesSwitchTypeResponseSettingsCheckIn",
-    "ScanningSessionsDevicesSwitchTypeResponseSettingsTags",
-    "ScanningSessionsDevicesSwitchTypeResponseView",
-    "ScanningSessionsDevicesSwitchTypeResponseViewSuspended",
-    "ScanningSessionsDevicesSwitchTypeResponseWarningsItem",
-    "ScanningSessionsDevicesSwitchTypeResult",
+    "ScanningSessionsDevicesSetTypeBody",
+    "ScanningSessionsDevicesSetTypeParams",
+    "ScanningSessionsDevicesSetTypeParamsKiosk",
+    "ScanningSessionsDevicesSetTypeParamsKioskEntries",
+    "ScanningSessionsDevicesSetTypeParamsKioskHelp",
+    "ScanningSessionsDevicesSetTypeParamsKioskIdle",
+    "ScanningSessionsDevicesSetTypeParamsKioskNetwork",
+    "ScanningSessionsDevicesSetTypeResponse",
+    "ScanningSessionsDevicesSetTypeResponseAllowedTypesItem",
+    "ScanningSessionsDevicesSetTypeResponseOverrides",
+    "ScanningSessionsDevicesSetTypeResponseOverridesDisplay",
+    "ScanningSessionsDevicesSetTypeResponseResolved",
+    "ScanningSessionsDevicesSetTypeResponseSettings",
+    "ScanningSessionsDevicesSetTypeResponseSettingsCheckIn",
+    "ScanningSessionsDevicesSetTypeResponseSettingsTags",
+    "ScanningSessionsDevicesSetTypeResponseView",
+    "ScanningSessionsDevicesSetTypeResponseViewSuspended",
+    "ScanningSessionsDevicesSetTypeResponseWarningsItem",
+    "ScanningSessionsDevicesSetTypeResult",
     "ScanningSessionsDevicesUpdateBody",
     "ScanningSessionsDevicesUpdateParams",
     "ScanningSessionsDevicesUpdateParamsKiosk",
@@ -20739,47 +20739,47 @@ class ScanningSessionsDevicesResumeResponse(_Model):
     paused: bool
     at: int
 
-class ScanningSessionsDevicesSwitchTypeParams(_Model):
+class ScanningSessionsDevicesSetTypeParams(_Model):
     type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
     arrangement: str | None = None
-    kiosk: ScanningSessionsDevicesSwitchTypeParamsKiosk | None = None
+    kiosk: ScanningSessionsDevicesSetTypeParamsKiosk | None = None
     revision: int
     dryRun: bool | None = None
 
-class ScanningSessionsDevicesSwitchTypeParamsKiosk(_Model):
-    entries: ScanningSessionsDevicesSwitchTypeParamsKioskEntries
+class ScanningSessionsDevicesSetTypeParamsKiosk(_Model):
+    entries: ScanningSessionsDevicesSetTypeParamsKioskEntries
     findMeKinds: _List[_Literal["name_phone", "email", "member"] | str]
     direction: _Literal["in", "out", "both"] | str
     hours: _Dict[str, _Any] | None
     staffedHours: _Dict[str, _Any] | None
-    idle: ScanningSessionsDevicesSwitchTypeParamsKioskIdle
-    help: ScanningSessionsDevicesSwitchTypeParamsKioskHelp
+    idle: ScanningSessionsDevicesSetTypeParamsKioskIdle
+    help: ScanningSessionsDevicesSetTypeParamsKioskHelp
     walkIn: _Dict[str, _Any] | None
     kioskExitRole: _Literal["door", "desk", "manager"] | str
     kioskOverrideRole: _Literal["door", "desk", "manager"] | str
-    network: ScanningSessionsDevicesSwitchTypeParamsKioskNetwork
+    network: ScanningSessionsDevicesSetTypeParamsKioskNetwork
     signatureRetentionDays: int | None
     presetId: _Literal["gym_front_door", "office_lobby", "event_entry", "museum", "coworking", "clinic", "club", "campus", "box_office", None] | str
     nfcReader: NfcReaderSettings | None = None
 
-class ScanningSessionsDevicesSwitchTypeParamsKioskEntries(_Model):
+class ScanningSessionsDevicesSetTypeParamsKioskEntries(_Model):
     pass_: bool = _Field(alias="pass")
     findMe: bool
     code: bool
     walkIn: bool
     leaving: bool
 
-class ScanningSessionsDevicesSwitchTypeParamsKioskHelp(_Model):
+class ScanningSessionsDevicesSetTypeParamsKioskHelp(_Model):
     unstaffedText: str
 
-class ScanningSessionsDevicesSwitchTypeParamsKioskIdle(_Model):
+class ScanningSessionsDevicesSetTypeParamsKioskIdle(_Model):
     warnS: int
     resetS: int
 
-class ScanningSessionsDevicesSwitchTypeParamsKioskNetwork(_Model):
+class ScanningSessionsDevicesSetTypeParamsKioskNetwork(_Model):
     cidrs: _List[str]
 
-class ScanningSessionsDevicesSwitchTypeResponse(_Model):
+class ScanningSessionsDevicesSetTypeResponse(_Model):
     id: str
     sessionId: str
     name: str
@@ -20788,8 +20788,8 @@ class ScanningSessionsDevicesSwitchTypeResponse(_Model):
     effectiveSurface: _Literal["phone", "operator", None] | str
     allowedSurfaces: _List[_Literal["phone", "operator"] | str] | None = None
     type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
-    view: ScanningSessionsDevicesSwitchTypeResponseView | None = None
-    allowedTypes: _List[ScanningSessionsDevicesSwitchTypeResponseAllowedTypesItem] | None = None
+    view: ScanningSessionsDevicesSetTypeResponseView | None = None
+    allowedTypes: _List[ScanningSessionsDevicesSetTypeResponseAllowedTypesItem] | None = None
     typeStatus: _Dict[str, _Any] | None
     input: _Literal["auto", "touch", "keys", None] | str = None
     ownership: _Literal["shared", "personal"] | str | None = None
@@ -20797,8 +20797,8 @@ class ScanningSessionsDevicesSwitchTypeResponse(_Model):
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
     alerts: _Literal["ring", "badge", "off"] | str | None = None
     coverage: _List[str] | None = None
-    overrides: ScanningSessionsDevicesSwitchTypeResponseOverrides
-    settings: ScanningSessionsDevicesSwitchTypeResponseSettings
+    overrides: ScanningSessionsDevicesSetTypeResponseOverrides
+    settings: ScanningSessionsDevicesSetTypeResponseSettings
     kiosk: _Dict[str, _Any] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
@@ -20812,11 +20812,11 @@ class ScanningSessionsDevicesSwitchTypeResponse(_Model):
     configRevision: int
     signIn: _Literal["paired", "admin"] | str
     adminName: str | None
-    resolved: ScanningSessionsDevicesSwitchTypeResponseResolved
-    warnings: _List[ScanningSessionsDevicesSwitchTypeResponseWarningsItem]
+    resolved: ScanningSessionsDevicesSetTypeResponseResolved
+    warnings: _List[ScanningSessionsDevicesSetTypeResponseWarningsItem]
     refusal: _Dict[str, _Any] | None
 
-class ScanningSessionsDevicesSwitchTypeResponseAllowedTypesItem(_Model):
+class ScanningSessionsDevicesSetTypeResponseAllowedTypesItem(_Model):
     type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
     allowed: bool
     fallback: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str | None = None
@@ -20825,7 +20825,7 @@ class ScanningSessionsDevicesSwitchTypeResponseAllowedTypesItem(_Model):
     includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", None] | str = None
     addonId: str | None = None
 
-class ScanningSessionsDevicesSwitchTypeResponseOverrides(_Model):
+class ScanningSessionsDevicesSetTypeResponseOverrides(_Model):
     flow: _Literal["auto", "choose"] | str | None = None
     reader: _Literal["none", "barcode", "nfc"] | str | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
@@ -20833,19 +20833,19 @@ class ScanningSessionsDevicesSwitchTypeResponseOverrides(_Model):
     showPhoto: bool | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
-    display: ScanningSessionsDevicesSwitchTypeResponseOverridesDisplay | None = None
+    display: ScanningSessionsDevicesSetTypeResponseOverridesDisplay | None = None
     follows: _List[str] | None = None
 
-class ScanningSessionsDevicesSwitchTypeResponseOverridesDisplay(_Model):
+class ScanningSessionsDevicesSetTypeResponseOverridesDisplay(_Model):
     arrangement: str | None = None
 
-class ScanningSessionsDevicesSwitchTypeResponseResolved(_Model):
+class ScanningSessionsDevicesSetTypeResponseResolved(_Model):
     type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
     shows: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
     reason: _Literal["plan", "operator-too-small", "no-input", "capability-unknown", None] | str
 
-class ScanningSessionsDevicesSwitchTypeResponseSettings(_Model):
-    checkIn: ScanningSessionsDevicesSwitchTypeResponseSettingsCheckIn | None = None
+class ScanningSessionsDevicesSetTypeResponseSettings(_Model):
+    checkIn: ScanningSessionsDevicesSetTypeResponseSettingsCheckIn | None = None
     direction: _Literal["in", "out", "both"] | str | None = None
     showPhoto: bool | None = None
     acceptAllTemplates: bool | None = None
@@ -20861,12 +20861,12 @@ class ScanningSessionsDevicesSwitchTypeResponseSettings(_Model):
     dailyAmount: int | None
     hardLimit: bool | None = None
     approvals: _Literal["managers", "desk"] | str | None = None
-    tags: ScanningSessionsDevicesSwitchTypeResponseSettingsTags | None = None
+    tags: ScanningSessionsDevicesSetTypeResponseSettingsTags | None = None
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
 
-class ScanningSessionsDevicesSwitchTypeResponseSettingsCheckIn(_Model):
+class ScanningSessionsDevicesSetTypeResponseSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
     eventId: str | None = None
     validFrom: int | None = None
@@ -20875,7 +20875,7 @@ class ScanningSessionsDevicesSwitchTypeResponseSettingsCheckIn(_Model):
     durationFrom: _Literal["first_scan", "issued"] | str | None = None
     days: int | None = None
 
-class ScanningSessionsDevicesSwitchTypeResponseSettingsTags(_Model):
+class ScanningSessionsDevicesSetTypeResponseSettingsTags(_Model):
     assign: _Literal["desk", "manager", "never"] | str | None = None
     assignAll: _Literal["desk", "manager", "never"] | str | None = None
     level: _Literal["off", "basic", "secure"] | str | None = None
@@ -20884,15 +20884,15 @@ class ScanningSessionsDevicesSwitchTypeResponseSettingsTags(_Model):
     chooseSeconds: _Literal[0] | _Literal[3] | _Literal[5] | _Literal[10] | None = None
     offlineRecordMaxAge: _Literal[30] | _Literal[120] | _Literal[480] | _Literal[1440] | None = None
 
-class ScanningSessionsDevicesSwitchTypeResponseView(_Model):
+class ScanningSessionsDevicesSetTypeResponseView(_Model):
     type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
-    suspended: ScanningSessionsDevicesSwitchTypeResponseViewSuspended | None = None
+    suspended: ScanningSessionsDevicesSetTypeResponseViewSuspended | None = None
 
-class ScanningSessionsDevicesSwitchTypeResponseViewSuspended(_Model):
+class ScanningSessionsDevicesSetTypeResponseViewSuspended(_Model):
     key: _Literal["scanning.desk", "scanning.display", "scanning.selfCheckIn"] | str
     includedFrom: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy", "developer", None] | str
 
-class ScanningSessionsDevicesSwitchTypeResponseWarningsItem(_Model):
+class ScanningSessionsDevicesSetTypeResponseWarningsItem(_Model):
     code: _Literal["kiosk-settings-required", "kiosk-reference-missing", "no-camera", "network-outside", "operator-too-small", "lock-unavailable", "capability-unknown", "anyone-can-scan"] | str
     detail: str | None = None
 
@@ -24749,9 +24749,9 @@ ScanningSessionsDevicesReloadResult = ScanningSessionsDevicesReloadResponse
 
 ScanningSessionsDevicesResumeResult = ScanningSessionsDevicesResumeResponse
 
-ScanningSessionsDevicesSwitchTypeBody = ScanningSessionsDevicesSwitchTypeParams
+ScanningSessionsDevicesSetTypeBody = ScanningSessionsDevicesSetTypeParams
 
-ScanningSessionsDevicesSwitchTypeResult = ScanningSessionsDevicesSwitchTypeResponse
+ScanningSessionsDevicesSetTypeResult = ScanningSessionsDevicesSetTypeResponse
 
 ScanningSessionsDevicesUpdateBody = ScanningSessionsDevicesUpdateParams
 

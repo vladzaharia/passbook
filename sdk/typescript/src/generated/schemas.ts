@@ -18231,7 +18231,7 @@ export type ScanningSessionsDevicesResumeResponse = {
   at: number;
 };
 
-export type ScanningSessionsDevicesSwitchTypeParams = {
+export type ScanningSessionsDevicesSetTypeParams = {
   type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
   arrangement?: string;
   kiosk?: {
@@ -18294,7 +18294,7 @@ export type ScanningSessionsDevicesSwitchTypeParams = {
   dryRun?: boolean;
 };
 
-export type ScanningSessionsDevicesSwitchTypeResponse = {
+export type ScanningSessionsDevicesSetTypeResponse = {
   id: string;
   sessionId: string;
   name: string;

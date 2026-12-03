@@ -110192,7 +110192,7 @@
         },
         "additionalProperties": false
       },
-      "ScanningSessionsDevicesSwitchTypeParams": {
+      "ScanningSessionsDevicesSetTypeParams": {
         "type": "object",
         "properties": {
           "type": {
@@ -110627,7 +110627,7 @@
         ],
         "additionalProperties": false
       },
-      "ScanningSessionsDevicesSwitchTypeResponse": {
+      "ScanningSessionsDevicesSetTypeResponse": {
         "type": "object",
         "properties": {
           "id": {
@@ -233502,7 +233502,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ScanningSessionsDevicesSwitchTypeParams"
+                "$ref": "#/components/schemas/ScanningSessionsDevicesSetTypeParams"
               },
               "example": {
                 "type": "operator",
@@ -233517,7 +233517,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanningSessionsDevicesSwitchTypeResponse"
+                  "$ref": "#/components/schemas/ScanningSessionsDevicesSetTypeResponse"
                 },
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-000000000031",
@@ -233716,7 +233716,7 @@
         "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
         "x-sdk": {
           "resource": "scanningSessions.devices",
-          "method": "switchType"
+          "method": "setType"
         },
         "description": "Switches a paired device to another type in place, with no re-pair. Send the type and the revision you last read. Add dryRun to check without changing it.",
         "x-sign-in": "idp",

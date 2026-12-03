@@ -3547,14 +3547,14 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"scanningSessions.devices.switchType", "POST", "/api/v1/scanning-sessions/id1/devices/id2/type", false,
+		"scanningSessions.devices.setType", "POST", "/api/v1/scanning-sessions/id1/devices/id2/type", false,
 		`{"type":"scanner","revision":0}`, `{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","typeStatus":{"state":"pending","requestedAt":0,"appliedAt":0,"reason":"unknown-type"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x","resolved":{"type":"scanner","shows":"scanner","reason":"plan"},"warnings":[{"code":"kiosk-settings-required"}],"refusal":{"code":"DEVICE_TYPE_UNSUPPORTED"}}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b ScanningSessionsDevicesSwitchTypeBody
+			var b ScanningSessionsDevicesSetTypeBody
 			if err := json.Unmarshal(body, &b); err != nil {
 				return nil, err
 			}
-			return c.ScanningSessions.Devices.SwitchType(ctx, "id1", "id2", &b)
+			return c.ScanningSessions.Devices.SetType(ctx, "id1", "id2", &b)
 		},
 	},
 	{
