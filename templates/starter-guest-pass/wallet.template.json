@@ -105,37 +105,52 @@
     "memberId": "GUEST-0001",
     "plan": "guest",
     "status": "Active",
-    "sponsor": "Alex Morgan"
+    "sponsor": "Robin Hale"
   },
   "bindings": [
     {
       "to": {
-        "field": "holder"
+        "field": [
+          "holder-poster",
+          "holder"
+        ]
       },
       "value": "{{memberName}}"
     },
     {
       "to": {
-        "field": "member"
+        "field": [
+          "member-poster",
+          "member"
+        ]
       },
       "value": "{{memberId}}"
     },
     {
       "to": {
-        "field": "guestOf"
+        "field": [
+          "guestOf-poster",
+          "guestOf"
+        ]
       },
       "value": "{{sponsor}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "message"
+        "field": [
+          "message-poster",
+          "message"
+        ]
       },
       "value": "{{message}}"
     },
     {
       "to": {
-        "field": "note"
+        "field": [
+          "note-poster",
+          "note"
+        ]
       },
       "value": "{{note}}",
       "remove": {

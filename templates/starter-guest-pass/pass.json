@@ -15,6 +15,60 @@
       "altText": "GUEST-0001"
     }
   ],
+  "posterGeneric": {
+    "headerFields": [
+      {
+        "key": "plan-poster",
+        "label": "Pass",
+        "value": "Guest"
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "holder-poster",
+        "value": "Jordan Lee"
+      }
+    ],
+    "footerFields": [
+      {
+        "key": "member-poster",
+        "label": "Pass ID",
+        "value": "GUEST-0001"
+      }
+    ],
+    "backFields": [
+      {
+        "key": "message-poster",
+        "label": "Message",
+        "value": ""
+      },
+      {
+        "key": "note-poster",
+        "label": "Note",
+        "value": ""
+      },
+      {
+        "key": "guestOf-poster",
+        "label": "Guest of",
+        "value": ""
+      },
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "Good for one visit. It's for you only."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ]
+  },
   "generic": {
     "headerFields": [
       {
@@ -27,7 +81,7 @@
       {
         "key": "holder",
         "label": "Name",
-        "value": "Alex Morgan"
+        "value": "Jordan Lee"
       }
     ],
     "secondaryFields": [],

@@ -6,29 +6,29 @@
   "templates": {
     "henrys-blue": "4dfe97e3b3012cdf",
     "henrys-copper": "909d21c565517698",
-    "starter-access-card": "56728a7297fbe0ef",
+    "starter-access-card": "a5e8a8346f05b4a2",
     "starter-boarding-pass": "e3dc5b98b441b08e",
     "starter-booking": "0fd771b3e8d1495b",
     "starter-coupon": "17171d981ad39c0d",
-    "starter-credential": "257083cd22dc976c",
-    "starter-day-pass": "82145a0c79763ee6",
+    "starter-credential": "2ecffa68862e71e4",
+    "starter-day-pass": "24c2fdbd3be040fd",
     "starter-event-ticket": "87a4a5c38dc7e1f4",
-    "starter-generic": "dc5c103140ae16d5",
-    "starter-guest-pass": "d9b1a5dd0156b554",
-    "starter-hotel-stay": "513f483517b6bbab",
-    "starter-id-card": "bd1b89aa50de5750",
-    "starter-monthly-pass": "a2d7972fd107fdfe",
+    "starter-generic": "d0da706a9cebfaac",
+    "starter-guest-pass": "d85cdf627ec7e218",
+    "starter-hotel-stay": "24767e1e66f98b54",
+    "starter-id-card": "9bbf26fb0a8e9aab",
+    "starter-monthly-pass": "6088ea6936fd37ed",
     "starter-multi-day-pass": "b57692c67a1308f7",
     "starter-pack": "57cec2225caf740f",
-    "starter-permit": "7760e99676445707",
+    "starter-permit": "1999df9ba0fb9697",
     "starter-pickup": "69016951a17b6314",
     "starter-poster-generic": "c077d4216f270414",
-    "starter-staff-badge": "c1ad2ecf3aaf812b",
+    "starter-staff-badge": "89863cbb8e89cc9c",
     "starter-stamp-card": "5413bb143d21b7a5",
     "starter-store-card": "d9ecf0831e2b1201",
     "starter-timed-ticket": "f02e3c28ff4f3c8d",
     "starter-transit-ticket": "4a89c8b9914f6ee8",
-    "starter-visitor-pass": "2ce30d9c0037f49b"
+    "starter-visitor-pass": "a6d63a1d67c965af"
   },
   "reports": {
     "henrys-blue": {
@@ -40,8 +40,8 @@
       "samsung": "d272d8354d8938c4a253bba5d7f14b026b5d273313477908c241fd50e707376c"
     },
     "starter-access-card": {
-      "google": "252de9377795180e121a64cf4a1bc2e1f67101e389ffd28631330c9edbc44c30",
-      "samsung": "f2ad8b921a54c056a502d30fda72f494b8061ca98a8961090ede2d7383d40505"
+      "google": "7293dc49674ff5880cca15a17e4b8d8795f71187eaa540dae981597617aef312",
+      "samsung": "90fd9ba08a295b519fc901e5dcbe55e11c00da95220ab7273394e8d7862c2663"
     },
     "starter-boarding-pass": {
       "google": "f59f26c689cafe503c59f66afcd17e5e1eebb38045c49371859659e3d20b9cef",
@@ -56,8 +56,8 @@
       "samsung": "6edb3c77af2e32827b872cd5f02c07070203b6e2aadf8feaa2d06601b8567bb7"
     },
     "starter-credential": {
-      "google": "5e6e999159ec85eced7a9f52b4677351c1b013cc6f292943ae41a9ddd45ed81e",
-      "samsung": "e397c66234734f22e87d2017df6b0704dcede1918da2c699c1426004cf0bca7e"
+      "google": "f0765c5377317972fe77333d036353593767b2cd199e0dd497bf9050e3c18cfe",
+      "samsung": "a31fbe794c977300e4ebfbb32d11e1c66d7d667812b1cd0f00b89ed1c4521819"
     },
     "starter-day-pass": {
       "google": "465070b4ea2410fa1ad4c961ee6494a663cf2aae96c9de93a2446ce6f6893a4c",
@@ -68,23 +68,23 @@
       "samsung": "aa4ae7f4df0307406ccee887cbff1d45bc410fa4a31b5e33ea94976a1c25eef1"
     },
     "starter-generic": {
-      "google": "252de9377795180e121a64cf4a1bc2e1f67101e389ffd28631330c9edbc44c30",
-      "samsung": "c322abe6c70919219de88a878e82dd4c4aba2f2686e2ad644a81474185b015b2"
+      "google": "cf28949e5ae1cde2c2c80d9cafcc243d6902c2b2268d9890e410353261ae8aa9",
+      "samsung": "6a27ec440df1ddc8fb8961772432f4f4b33bae4b328955afc2d9e40c48d42ce7"
     },
     "starter-guest-pass": {
       "google": "465070b4ea2410fa1ad4c961ee6494a663cf2aae96c9de93a2446ce6f6893a4c",
       "samsung": "36687c8d3865f0bbc69b28f0a5fda59af56250b4b4ae209f0600834ecfbb8276"
     },
     "starter-hotel-stay": {
-      "google": "13b7163a56cbe2016e7c708f68d03daf196c3235273b53e935985fab08d0cb2e",
+      "google": "5727ff1aaf04740e8d1f97568727949d1521d8336ebf88fa7ec95e69cf7905f6",
       "samsung": "36687c8d3865f0bbc69b28f0a5fda59af56250b4b4ae209f0600834ecfbb8276"
     },
     "starter-id-card": {
-      "google": "51372f8d123d4972d5643db45da99f7d25c3880e106dec97219a0f4b35b6e974",
-      "samsung": "36687c8d3865f0bbc69b28f0a5fda59af56250b4b4ae209f0600834ecfbb8276"
+      "google": "e004ee0a1a4d145dfddf0eb83f6cc3c04e1ff5f47d5be06d2f22edde42e94247",
+      "samsung": "dff57a692661a3ba91e8964e5db584206cc7c15ddec1775f1c1aa8ab0cec77e9"
     },
     "starter-monthly-pass": {
-      "google": "465070b4ea2410fa1ad4c961ee6494a663cf2aae96c9de93a2446ce6f6893a4c",
+      "google": "d90ac13acadbb01c09f4ce39da67d05cb20957bdfa1dc6f1024533ac4bd489d4",
       "samsung": "36687c8d3865f0bbc69b28f0a5fda59af56250b4b4ae209f0600834ecfbb8276"
     },
     "starter-multi-day-pass": {
@@ -96,8 +96,8 @@
       "samsung": "43747e0ebce6b351bc5771ff09c11a2c8df378b145f4b8593529a7f82d37f5c1"
     },
     "starter-permit": {
-      "google": "252de9377795180e121a64cf4a1bc2e1f67101e389ffd28631330c9edbc44c30",
-      "samsung": "466a95e8eb9e2348c1e4bff4a9e83e94ff7b935945e21020089a160056b1996b"
+      "google": "06a20fba2f8b46a2c9d802c85513f822a93b2bc28e5e0a703f770826619c533e",
+      "samsung": "36b398c843fee7b4d94a5f18935f93bb1f69f198317691d96e3bcdd84c0b17d1"
     },
     "starter-pickup": {
       "google": "4adb7b9b9aca458ac9581b99beee5275c6a93ee52bf32490cffe2acfb432062b",
@@ -128,7 +128,7 @@
       "samsung": "5ffde61ddc806f5e447f41f2c9c5c0506b0c4e9ca19a89da77f9ee458602df1e"
     },
     "starter-visitor-pass": {
-      "google": "46f6057dbc6e08e5fb6af2bfee6b3e56276f8050ebaf2995b3c8529e9185f152",
+      "google": "a3b0083a26957452ba5eaf68c707a3ceca0fd24875ffccb0e78e008dd62f96b7",
       "samsung": "36687c8d3865f0bbc69b28f0a5fda59af56250b4b4ae209f0600834ecfbb8276"
     }
   }
