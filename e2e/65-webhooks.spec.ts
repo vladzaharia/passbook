@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { apiAs, createPass, freshAdminApi, uid } from './helpers/api.ts';
-import { stepUpAdmin } from './helpers/auth.ts';
+import { apiAs, createPass, freshAdminApi, stepUpAdmin, uid } from './helpers/api.ts';
 import { readSeed } from './helpers/seed.ts';
 
 test.use({ storageState: 'e2e/.auth/admin.json' });
