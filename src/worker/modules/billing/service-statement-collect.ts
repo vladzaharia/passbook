@@ -73,7 +73,11 @@ async function open(
     invoiceRank: facts.invoiceRank,
     replaced: false,
   });
-  if (!check.ok) throw new ConflictError(REFUSALS[check.code] ?? check.code, check.code);
+  if (!check.ok) {
+    if (check.code === 'PROVIDER_REMOTE_STATE')
+      throw new ConflictError(REFUSALS.PROVIDER_REMOTE_STATE as string, 'PROVIDER_REMOTE_STATE');
+    throw new ConflictError(REFUSALS[check.code] ?? check.code, check.code);
+  }
   if (!facts.customerRemoteId || !facts.invoiceRemoteId)
     throw new ConflictError(REFUSALS.INVOICE_NOT_READY as string, 'INVOICE_NOT_READY');
   return {
