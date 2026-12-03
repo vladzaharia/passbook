@@ -36,32 +36,32 @@ export const accessPoster: Painter = (x, y, W, H, s) => {
   return [...c, 255];
 };
 
-// ---------- Staff badge: a steel field, a lanyard and a badge with a teal rule ----------
+// ---------- Staff badge: a dark steel field, a lanyard and a badge with a teal rule ----------
 export const staffPoster: Painter = (x, y, W, H, s) => {
   const v = y / H;
-  let c = mixRgb(hex('#EEF2F6'), hex('#D2DAE2'), smooth(0.1, 0.55, v));
-  c = mixRgb(c, hex('#E2E8EE'), smooth(0.7, 0.95, v));
+  let c = mixRgb(hex('#141C24'), hex('#2B3A47'), smooth(0.12, 0.5, v));
+  c = mixRgb(c, hex('#141C24'), smooth(0.7, 0.92, v));
   const dots = (Math.floor(x / 14) + Math.floor(y / 14)) % 2 === 0 && hash(Math.floor(x / 14), Math.floor(y / 14)) > 0.5;
-  if (dots) c = over(c, hex('#B7C2CD'), cov(circle(x % 14, y % 14, 7, 7, 1), s) * 0.55 * smooth(0.12, 0.3, v) * (1 - smooth(0.7, 0.85, v)));
-  const teal = hex('#00766C');
+  if (dots) c = over(c, hex('#5A6C7C'), cov(circle(x % 14, y % 14, 7, 7, 1), s) * 0.5 * smooth(0.14, 0.3, v) * (1 - smooth(0.7, 0.85, v)));
+  const teal = hex('#0FA596');
   const ink = hex('#2A323A');
   const slotX = W * 0.5;
-  const slotY = H * 0.34;
+  const slotY = H * 0.25;
   for (const sx of [W * 0.18, W * 0.82]) {
     const strap = seg(x, y, sx, H * 0.04, slotX, slotY) - 8;
     const fade = smooth(0.1, 0.2, v);
     c = over(c, teal, cov(strap, s) * fade);
-    c = over(c, hex('#005A52'), cov(Math.abs(strap + 4) - 1, s) * 0.55 * fade);
+    c = over(c, hex('#0A6F65'), cov(Math.abs(strap + 4) - 1, s) * 0.55 * fade);
   }
-  const [rx, ry] = rot(x, y, slotX, H * 0.52, 5);
-  const badge = box(rx, ry, slotX, H * 0.52, W * 0.27, H * 0.21, 14);
-  c = over(c, hex('#8C98A5'), cov(box(rx + 3, ry + 5, slotX, H * 0.52, W * 0.27, H * 0.21, 14), s) * 0.45);
+  const [rx, ry] = rot(x, y, slotX, H * 0.43, 5);
+  const badge = box(rx, ry, slotX, H * 0.43, W * 0.27, H * 0.21, 14);
+  c = over(c, hex('#0B1117'), cov(box(rx + 3, ry + 5, slotX, H * 0.43, W * 0.27, H * 0.21, 14), s) * 0.45);
   c = over(c, hex('#FFFFFF'), cov(badge, s));
-  c = over(c, hex('#1E262E'), cov(box(rx, ry, slotX, H * 0.34 + H * 0.0, W * 0.07, 3.5, 3.5), s));
-  c = over(c, teal, cov(box(rx, ry, slotX, H * 0.6, W * 0.27, H * 0.035, 0), s) * cov(badge, s));
-  c = over(c, ink, cov(circle(rx, ry, slotX - W * 0.11, H * 0.505, W * 0.065), s));
+  c = over(c, hex('#1E262E'), cov(box(rx, ry, slotX, H * 0.25, W * 0.07, 3.5, 3.5), s));
+  c = over(c, teal, cov(box(rx, ry, slotX, H * 0.51, W * 0.27, H * 0.035, 0), s) * cov(badge, s));
+  c = over(c, ink, cov(circle(rx, ry, slotX - W * 0.11, H * 0.415, W * 0.065), s));
   for (const [i, w] of [[0, 0.17], [1, 0.12], [2, 0.15]] as const)
-    c = over(c, hex('#B7C2CD'), cov(box(rx, ry, slotX + W * 0.07, H * (0.475 + i * 0.03), W * w * 0.5, 2.2, 2.2), s));
+    c = over(c, hex('#B7C2CD'), cov(box(rx, ry, slotX + W * 0.07, H * (0.385 + i * 0.03), W * w * 0.5, 2.2, 2.2), s));
   return [...c, 255];
 };
 
@@ -69,15 +69,16 @@ export const staffPoster: Painter = (x, y, W, H, s) => {
 export const visitorPoster: Painter = (x, y, W, H, s) => {
   const v = y / H;
   const ink = hex('#281A08');
-  let c = mixRgb(hex('#FDD93A'), hex('#FACC15'), smooth(0.05, 0.5, v));
+  let c = mixRgb(hex('#2A1C06'), hex('#FDD93A'), smooth(0.1, 0.3, v));
+  c = mixRgb(c, hex('#FACC15'), smooth(0.3, 0.5, v));
   const cx = W * 0.5;
-  const cy = H * 0.47;
+  const cy = H * 0.37;
   const ang = Math.atan2(y - cy, x - cx);
   const burst = Math.floor(((ang + Math.PI) / TAU) * 28) % 2 === 0;
   const fade = smooth(0.1, 0.3, v) * (1 - smooth(0.62, 0.8, v));
   c = over(c, hex('#FFE77A'), (burst ? 0.55 : 0) * fade * clamp(1.15 - Math.hypot(x - cx, y - cy) / W));
-  c = mixRgb(c, hex('#F0B800'), smooth(0.72, 0.97, v) * 0.5);
-  const R = W * 0.27;
+  c = mixRgb(c, hex('#2A1C06'), smooth(0.68, 0.9, v));
+  const R = W * 0.24;
   const d = Math.hypot(x - cx, y - cy);
   c = over(c, hex('#B88A00'), cov(d - R - 4, s) * 0.4);
   c = over(c, hex('#FFF8DC'), cov(d - R, s));

@@ -2,7 +2,7 @@
 import type { BakedTemplate } from '../worker/modules/templates/baked-types.ts';
 
 /** Hash of every template id@version; syncBakedTemplates() runs once per isolate per value. */
-export const BAKED_BUILD_HASH = "78766cb0d7bacfe06c8d591dd0491ce29c1fe33c";
+export const BAKED_BUILD_HASH = "7c1d64810b1b43dab2473b2dbc3b79b25e3b959a";
 
 export const bakedTemplates: readonly BakedTemplate[] = [
   {
@@ -14156,7 +14156,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-staff-badge",
     "slug": "starter-staff-badge",
-    "version": "cdd17a10dcd0c929",
+    "version": "a3147e6d3957e54f",
     "name": "Staff badge",
     "description": "Opens your doors. Entry and attendance for your team.",
     "org": null,
@@ -14588,9 +14588,9 @@ export const bakedTemplates: readonly BakedTemplate[] = [
       "formatVersion": 1,
       "description": "Staff badge",
       "organizationName": "Organization",
-      "backgroundColor": "rgb(226,232,238)",
-      "foregroundColor": "rgb(20,24,28)",
-      "labelColor": "rgb(0,118,108)",
+      "backgroundColor": "rgb(24,32,40)",
+      "foregroundColor": "rgb(255,255,255)",
+      "labelColor": "rgb(72,214,196)",
       "logoText": "Organization",
       "sharingProhibited": true,
       "barcodes": [
@@ -14732,28 +14732,28 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "name": "artwork@2x.png",
         "slot": "artwork",
         "scale": 2,
-        "size": 34944,
-        "sha1": "25f47e3459d604cee219dc6879135a578d81abfe",
-        "crc32": 704604809,
+        "size": 28466,
+        "sha1": "a0ecc1217b69d145a093e2eb4117df53c341beaf",
+        "crc32": 3451652656,
         "width": 716,
         "height": 896,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/cdd17a10dcd0c929/artwork@2x.png"
+          "path": "/templates/starter-staff-badge/a3147e6d3957e54f/artwork@2x.png"
         }
       },
       {
         "name": "artwork@3x.png",
         "slot": "artwork",
         "scale": 3,
-        "size": 56665,
-        "sha1": "1b885b63352d52592f19a24b80e55d891c093073",
-        "crc32": 3801754834,
+        "size": 45274,
+        "sha1": "631dc966b46e534659773d8128fb6e2b99429f8a",
+        "crc32": 3289659671,
         "width": 1074,
         "height": 1344,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/cdd17a10dcd0c929/artwork@3x.png"
+          "path": "/templates/starter-staff-badge/a3147e6d3957e54f/artwork@3x.png"
         }
       },
       {
@@ -14766,7 +14766,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 1636045370,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/cdd17a10dcd0c929/en.lproj/pass.strings"
+          "path": "/templates/starter-staff-badge/a3147e6d3957e54f/en.lproj/pass.strings"
         }
       },
       {
@@ -14780,7 +14780,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/cdd17a10dcd0c929/icon@2x.png"
+          "path": "/templates/starter-staff-badge/a3147e6d3957e54f/icon@2x.png"
         }
       },
       {
@@ -14794,63 +14794,63 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/cdd17a10dcd0c929/icon@3x.png"
+          "path": "/templates/starter-staff-badge/a3147e6d3957e54f/icon@3x.png"
         }
       },
       {
         "name": "logo@2x.png",
         "slot": "logo",
         "scale": 2,
-        "size": 1080,
-        "sha1": "a5464f083c513708195b868fc37b764636c2b2cd",
-        "crc32": 2265578512,
+        "size": 1035,
+        "sha1": "5dd6733802c305eba3746a644b85dcb9d8110c6e",
+        "crc32": 1636103204,
         "width": 100,
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/cdd17a10dcd0c929/logo@2x.png"
+          "path": "/templates/starter-staff-badge/a3147e6d3957e54f/logo@2x.png"
         }
       },
       {
         "name": "logo@3x.png",
         "slot": "logo",
         "scale": 3,
-        "size": 1739,
-        "sha1": "55901ad40784cb8a89f2c0dc2ad566dee6ac255c",
-        "crc32": 4011628873,
+        "size": 1680,
+        "sha1": "77e8316fc92c6e30ea2c1e5e3b8cb9737bf82927",
+        "crc32": 765615860,
         "width": 150,
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/cdd17a10dcd0c929/logo@3x.png"
+          "path": "/templates/starter-staff-badge/a3147e6d3957e54f/logo@3x.png"
         }
       },
       {
         "name": "primaryLogo@2x.png",
         "slot": "primaryLogo",
         "scale": 2,
-        "size": 704,
-        "sha1": "b622e3e6f49db7c58af3855c27c96dabe4df4572",
-        "crc32": 1881288935,
+        "size": 681,
+        "sha1": "f452b875a737a19c3974758772b51b1eded52e6f",
+        "crc32": 1739579844,
         "width": 60,
         "height": 60,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/cdd17a10dcd0c929/primaryLogo@2x.png"
+          "path": "/templates/starter-staff-badge/a3147e6d3957e54f/primaryLogo@2x.png"
         }
       },
       {
         "name": "primaryLogo@3x.png",
         "slot": "primaryLogo",
         "scale": 3,
-        "size": 1092,
-        "sha1": "aac5e185c84457407543a9d0c24d024812a9289a",
-        "crc32": 2675466006,
+        "size": 1036,
+        "sha1": "a6577cf7fff623bd87d0d4b50b6763f72d76530e",
+        "crc32": 3292793453,
         "width": 90,
         "height": 90,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/cdd17a10dcd0c929/primaryLogo@3x.png"
+          "path": "/templates/starter-staff-badge/a3147e6d3957e54f/primaryLogo@3x.png"
         }
       },
       {
@@ -14864,7 +14864,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 180,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/cdd17a10dcd0c929/thumbnail@2x.png"
+          "path": "/templates/starter-staff-badge/a3147e6d3957e54f/thumbnail@2x.png"
         }
       },
       {
@@ -14878,21 +14878,21 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 270,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/cdd17a10dcd0c929/thumbnail@3x.png"
+          "path": "/templates/starter-staff-badge/a3147e6d3957e54f/thumbnail@3x.png"
         }
       },
       {
         "name": "wallets/google/logo.png",
         "slot": "source",
         "scale": 1,
-        "size": 9656,
-        "sha1": "b366aa96f1911a3c553adc3c221a1225ed00c5e5",
-        "crc32": 2281160852,
+        "size": 9620,
+        "sha1": "ca33a8a7a63e23f7d5852ba72dd5f6bf2f9747be",
+        "crc32": 1329927000,
         "width": 660,
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/cdd17a10dcd0c929/wallets/google/logo.png"
+          "path": "/templates/starter-staff-badge/a3147e6d3957e54f/wallets/google/logo.png"
         }
       },
       {
@@ -14906,7 +14906,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1860,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/cdd17a10dcd0c929/wallets/google/thumbnail.png"
+          "path": "/templates/starter-staff-badge/a3147e6d3957e54f/wallets/google/thumbnail.png"
         }
       }
     ],
@@ -18063,7 +18063,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-visitor-pass",
     "slug": "starter-visitor-pass",
-    "version": "787a975339a82d43",
+    "version": "d7b909c847342da9",
     "name": "Visitor pass",
     "description": "One day for a visitor, with their host. Ends at the time you set.",
     "org": null,
@@ -18496,9 +18496,9 @@ export const bakedTemplates: readonly BakedTemplate[] = [
       "formatVersion": 1,
       "description": "Visitor pass",
       "organizationName": "Organization",
-      "backgroundColor": "rgb(250,204,21)",
-      "foregroundColor": "rgb(40,26,8)",
-      "labelColor": "rgb(110,72,0)",
+      "backgroundColor": "rgb(42,28,6)",
+      "foregroundColor": "rgb(255,246,214)",
+      "labelColor": "rgb(250,204,21)",
       "logoText": "Organization",
       "sharingProhibited": true,
       "expirationDate": "2030-11-18T17:00:00-08:00",
@@ -18657,28 +18657,28 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "name": "artwork@2x.png",
         "slot": "artwork",
         "scale": 2,
-        "size": 49024,
-        "sha1": "62441062e5ff9ffca9e2acc17db8d1cf03df7994",
-        "crc32": 3079468373,
+        "size": 53369,
+        "sha1": "6ef552df66f33c8204da3d9a0768764301bb8c9e",
+        "crc32": 1850428949,
         "width": 716,
         "height": 896,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/787a975339a82d43/artwork@2x.png"
+          "path": "/templates/starter-visitor-pass/d7b909c847342da9/artwork@2x.png"
         }
       },
       {
         "name": "artwork@3x.png",
         "slot": "artwork",
         "scale": 3,
-        "size": 78737,
-        "sha1": "9144dcc6d71b9472da0accfb249604d1fb789494",
-        "crc32": 1428306140,
+        "size": 86263,
+        "sha1": "77c5170ddd8c122f0b4925e7c1b3e88e620fc8d3",
+        "crc32": 2077833122,
         "width": 1074,
         "height": 1344,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/787a975339a82d43/artwork@3x.png"
+          "path": "/templates/starter-visitor-pass/d7b909c847342da9/artwork@3x.png"
         }
       },
       {
@@ -18691,7 +18691,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 663697558,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/787a975339a82d43/en.lproj/pass.strings"
+          "path": "/templates/starter-visitor-pass/d7b909c847342da9/en.lproj/pass.strings"
         }
       },
       {
@@ -18705,7 +18705,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/787a975339a82d43/icon@2x.png"
+          "path": "/templates/starter-visitor-pass/d7b909c847342da9/icon@2x.png"
         }
       },
       {
@@ -18719,63 +18719,63 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/787a975339a82d43/icon@3x.png"
+          "path": "/templates/starter-visitor-pass/d7b909c847342da9/icon@3x.png"
         }
       },
       {
         "name": "logo@2x.png",
         "slot": "logo",
         "scale": 2,
-        "size": 1080,
-        "sha1": "ad65e4cc5cbb981286506e5c7b028f196e272a90",
-        "crc32": 914038639,
+        "size": 1035,
+        "sha1": "5dd6733802c305eba3746a644b85dcb9d8110c6e",
+        "crc32": 1636103204,
         "width": 100,
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/787a975339a82d43/logo@2x.png"
+          "path": "/templates/starter-visitor-pass/d7b909c847342da9/logo@2x.png"
         }
       },
       {
         "name": "logo@3x.png",
         "slot": "logo",
         "scale": 3,
-        "size": 1722,
-        "sha1": "45badbec1b1fbcaae3c02dbf21df2e07f0ac031f",
-        "crc32": 3686448858,
+        "size": 1680,
+        "sha1": "77e8316fc92c6e30ea2c1e5e3b8cb9737bf82927",
+        "crc32": 765615860,
         "width": 150,
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/787a975339a82d43/logo@3x.png"
+          "path": "/templates/starter-visitor-pass/d7b909c847342da9/logo@3x.png"
         }
       },
       {
         "name": "primaryLogo@2x.png",
         "slot": "primaryLogo",
         "scale": 2,
-        "size": 702,
-        "sha1": "448c9d53eb0de1d29784c33071aec563d7e0edff",
-        "crc32": 3580141455,
+        "size": 681,
+        "sha1": "f452b875a737a19c3974758772b51b1eded52e6f",
+        "crc32": 1739579844,
         "width": 60,
         "height": 60,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/787a975339a82d43/primaryLogo@2x.png"
+          "path": "/templates/starter-visitor-pass/d7b909c847342da9/primaryLogo@2x.png"
         }
       },
       {
         "name": "primaryLogo@3x.png",
         "slot": "primaryLogo",
         "scale": 3,
-        "size": 1090,
-        "sha1": "7661adf44f067c9b9390770b9db4835d8760ccce",
-        "crc32": 2925328329,
+        "size": 1036,
+        "sha1": "a6577cf7fff623bd87d0d4b50b6763f72d76530e",
+        "crc32": 3292793453,
         "width": 90,
         "height": 90,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/787a975339a82d43/primaryLogo@3x.png"
+          "path": "/templates/starter-visitor-pass/d7b909c847342da9/primaryLogo@3x.png"
         }
       },
       {
@@ -18789,7 +18789,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 180,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/787a975339a82d43/thumbnail@2x.png"
+          "path": "/templates/starter-visitor-pass/d7b909c847342da9/thumbnail@2x.png"
         }
       },
       {
@@ -18803,21 +18803,21 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 270,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/787a975339a82d43/thumbnail@3x.png"
+          "path": "/templates/starter-visitor-pass/d7b909c847342da9/thumbnail@3x.png"
         }
       },
       {
         "name": "wallets/google/logo.png",
         "slot": "source",
         "scale": 1,
-        "size": 9666,
-        "sha1": "50958de5c6b037c7e3e519e3809e87245f9ddcc4",
-        "crc32": 1379640046,
+        "size": 9620,
+        "sha1": "ca33a8a7a63e23f7d5852ba72dd5f6bf2f9747be",
+        "crc32": 1329927000,
         "width": 660,
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/787a975339a82d43/wallets/google/logo.png"
+          "path": "/templates/starter-visitor-pass/d7b909c847342da9/wallets/google/logo.png"
         }
       },
       {
@@ -18831,7 +18831,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1860,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-visitor-pass/787a975339a82d43/wallets/google/thumbnail.png"
+          "path": "/templates/starter-visitor-pass/d7b909c847342da9/wallets/google/thumbnail.png"
         }
       }
     ],
