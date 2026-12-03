@@ -1,8 +1,6 @@
 import { expect } from 'vitest';
 import { DOT_MM } from '../check-types.ts';
-import { facesOf } from '../frames.ts';
 import type { layoutScene } from '../layout.ts';
-import type { PrintDesign } from '../schema.ts';
 
 type Scene = ReturnType<typeof layoutScene>;
 
@@ -33,22 +31,24 @@ export function expectNoTruncation(scene: Scene, label: string): void {
     ).toBe(false);
 }
 
-/** Every face that carries the code draws it at the frame's module size, in whole dots. */
+/** Expected door-code module size in whole dots, per size then face (`back` of a two-sided card, `solo` for a single-sided one). */
+export type DoorDotsTable = Record<string, Partial<Record<string, number>>>;
+
+/** Every face draws the code at the module size the design's table states, in whole dots; a face the table omits draws none. */
 export function expectDoorDots(
-  design: PrintDesign,
+  table: DoorDotsTable,
   size: string,
   scene: Scene,
   label: string,
 ): void {
   let checked = 0;
   for (const [i, page] of scene.pages.entries()) {
-    const frame = facesOf(design).find((f) => f.size === size && f.face === page.face);
-    const code = frame?.frame.slots?.find((s) => s.type === 'code');
-    if (code?.type !== 'code') continue;
-    expect(doorDots(page.items), `${label} page ${i} (${page.face}): QR dots per module`).toEqual([
-      code.dots,
-    ]);
-    checked += 1;
+    const face = scene.pages.length === 1 ? 'solo' : page.face;
+    const want = table[size]?.[face];
+    expect(doorDots(page.items), `${label} page ${i} (${face}): QR dots per module`).toEqual(
+      want === undefined ? [] : [want],
+    );
+    if (want !== undefined) checked += 1;
   }
   expect(checked, `${label}: a face with a code`).toBeGreaterThan(0);
 }

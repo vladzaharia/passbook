@@ -13,7 +13,7 @@ import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { PT } from '../layout-types.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { PrintDesign } from '../schema.ts';
-import { expectDoorDots, expectNoTruncation } from './proof-checks.ts';
+import { type DoorDotsTable, expectDoorDots, expectNoTruncation } from './proof-checks.ts';
 
 const seen = new Set<FaceFit>();
 vi.mock('../blocks/fit-face.ts', async (original) => {
@@ -30,6 +30,8 @@ vi.mock('../blocks/fit-face.ts', async (original) => {
 
 const PK = PRINT_DESIGNS.find((d) => d.id === 'plain-k') as PrintDesign;
 const SIZES = ['cr80', 'cr80p'] as const;
+
+const PK_DOTS: DoorDotsTable = { cr80: { solo: 11 }, cr80p: { solo: 10 } };
 const one = (id: string, keep: boolean): Block =>
   B({ id, kind: 'heading', text: 'Door 3', ...(keep ? { keep } : {}) });
 
@@ -242,7 +244,7 @@ describe('plain-k', () => {
     it('truncates nothing and keeps the QR dots', () => {
       const scene = layoutScene(input());
       expectNoTruncation(scene, size);
-      expectDoorDots(PK, size, scene, size);
+      expectDoorDots(PK_DOTS, size, scene, size);
     });
 
     it('draws the logo chip outline in colour and mono', () => {

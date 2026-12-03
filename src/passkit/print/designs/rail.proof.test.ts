@@ -13,7 +13,7 @@ import { layoutScene } from '../layout.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { PrintDesign } from '../schema.ts';
-import { expectDoorDots, expectNoTruncation } from './proof-checks.ts';
+import { type DoorDotsTable, expectDoorDots, expectNoTruncation } from './proof-checks.ts';
 
 const seen = new Set<FaceFit>();
 vi.mock('../blocks/fit-face.ts', async (original) => {
@@ -30,6 +30,11 @@ vi.mock('../blocks/fit-face.ts', async (original) => {
 
 const RAIL = PRINT_DESIGNS.find((d) => d.id === 'rail') as PrintDesign;
 const SIZES = ['cr80', 'cr80p'] as const;
+
+const RAIL_DOTS: DoorDotsTable = {
+  cr80: { back: 12, solo: 10 },
+  cr80p: { back: 13, solo: 10 },
+};
 const REGIONS = ['lead', 'details', 'info', 'foot'] as const;
 
 /** Eight heavy blocks per region at their limits; three keeps in all (the face limit). */
@@ -206,7 +211,7 @@ describe('rail on the product sample', () => {
     for (const faces of ['both', 'front'] as const) {
       const scene = layoutScene(input(size, faces));
       expectNoTruncation(scene, `${size} ${faces}`);
-      expectDoorDots(RAIL, size, scene, `${size} ${faces}`);
+      expectDoorDots(RAIL_DOTS, size, scene, `${size} ${faces}`);
     }
   });
 
