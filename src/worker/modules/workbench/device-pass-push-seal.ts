@@ -7,7 +7,6 @@ import {
   loadKekRing,
 } from '../../platform/crypto.ts';
 import {
-  type EnvelopeRow,
   envelopeOf,
   PushTokenUnsealableError,
   type SealedPushToken,
@@ -16,7 +15,7 @@ import {
 const MAC_LABEL = 'device-pass-push-token.v1';
 const KIND = 'device-pass-push-token';
 
-export { type EnvelopeRow, envelopeOf, type SealedPushToken };
+export { envelopeOf, type SealedPushToken };
 
 /** The AAD of a device pass phone's token: the device is the id, the device pass the scope. Also the keys.rewrap AAD builder. */
 export const devicePassPushAad = (devicePassId: string, deviceId: string) =>
