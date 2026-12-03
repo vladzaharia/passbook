@@ -6,8 +6,9 @@ import { checkRegions } from './check-regions.ts';
 import { at, type PlacedFace, type PrintIssue, stockClass } from './check-types.ts';
 import { checkText, checkZones } from './check-zones.ts';
 import { facesOf, pageRect, placeSlots } from './frames.ts';
-import type { Palette } from './palette.ts';
+import { INK, PAPER, type Palette } from './palette.ts';
 import type { PrintDesign, PrintMotif, PrintPart } from './schema.ts';
+import { INK_SLOTS } from './slot-rules.ts';
 
 export type { PrintIssue } from './check-types.ts';
 
@@ -21,6 +22,7 @@ export interface DesignContext extends CheckContext {
   palette?: Palette;
 }
 
+const MONO_PALETTE: Palette = { bg: PAPER, fg: INK, accent: INK, ink: INK, paper: PAPER };
 const EMPTY: DesignContext = { motifs: new Set(), parts: new Map() };
 
 /** The face that carries the door code (01 2.7). */
@@ -29,7 +31,46 @@ function isDoorFace(design: PrintDesign, face: PlacedFace): boolean {
   return face.ref.face === (design.formats[face.ref.format]?.codeFace ?? 'front');
 }
 
+/** Whether any slot of any face draws in one ink only. */
+const hasInkSlots = (design: PrintDesign): boolean =>
+  facesOf(design).some(({ frame }) => (frame.slots ?? []).some((s) => s.ink !== undefined));
+
+/**
+ * Every rule, once per ink when a slot draws in one only (so each face is judged as it prints:
+ * a mono-only slot with the mono palette, a colour-only one with the colour palette); once over
+ * every slot otherwise, which keeps a design without `ink` exactly as before.
+ */
 export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): PrintIssue[] {
+  const issues = hasInkSlots(design)
+    ? [
+        ...checkInk(design),
+        ...checkPass(design, ctx, 'colour'),
+        ...checkPass(design, { ...ctx, palette: MONO_PALETTE }, 'mono'),
+      ]
+    : checkPass(design, ctx);
+  const seen = new Set<string>();
+  return issues.filter((i) => {
+    const key = `${i.code}|${i.at}|${i.detail}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+/** `ink` is for decor only: a code, a typed code or a text slot is the same in both inks. */
+function checkInk(design: PrintDesign): PrintIssue[] {
+  return facesOf(design).flatMap((ref) =>
+    (ref.frame.slots ?? [])
+      .filter((s) => s.ink !== undefined && !INK_SLOTS.has(s.type))
+      .map((s) => ({
+        code: 'PRINT_SLOT_INK',
+        at: `${design.id}/${ref.format}/${ref.size}/${ref.face}/${s.id}`,
+        detail: `a ${s.type} slot cannot draw in one ink only`,
+      })),
+  );
+}
+
+function checkPass(design: PrintDesign, ctx: DesignContext, ink?: 'colour' | 'mono'): PrintIssue[] {
   const issues: PrintIssue[] = [];
   checkKeys(design, design.id, issues);
   checkOptionIds(design, issues);
@@ -37,7 +78,7 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
   if (refs.length === 0) issues.push({ code: 'PRINT_FORMAT', at: design.id, detail: 'no format' });
   const faces: PlacedFace[] = refs.map((ref) => {
     const page = pageRect(ref.size);
-    const { placed, missing } = placeSlots(ref.frame, page, ctx.parts);
+    const { placed, missing } = placeSlots(ref.frame, page, ctx.parts, ink);
     const face = { design, ref, page, placed, stock: stockClass(ref.format) };
     for (const part of missing)
       issues.push({ code: 'PRINT_PART', at: at(face), detail: `unknown part ${part}` });
@@ -93,7 +134,17 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
     const [first] = codes;
     if (first) {
       const door = checkDoorCode(face, first, issues);
-      checkGround(face, first, door, ctx.motifData, issues, ctx.registered, ctx.palette);
+      // The mono pass judges the fills and the slots that draw in mono alone; other patterns are judged in colour.
+      const judged =
+        ink === 'mono'
+          ? {
+              ...face,
+              placed: face.placed.filter(
+                (p) => p === first || p.slot.type === 'fill' || p.slot.ink === 'mono',
+              ),
+            }
+          : face;
+      checkGround(judged, first, door, ctx.motifData, issues, ctx.registered, ctx.palette);
       doors.set(`${face.ref.size}/${face.ref.twoSided}`, door);
       doorOf.set(face, door);
     }
@@ -110,11 +161,5 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
     checkRefs(face, ctx, issues);
   }
   checkRegions(faces, doorOf, issues);
-  const seen = new Set<string>();
-  return issues.filter((i) => {
-    const key = `${i.code}|${i.at}|${i.detail}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
+  return issues;
 }

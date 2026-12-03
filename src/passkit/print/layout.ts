@@ -168,7 +168,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
     const frame = frameFor(input.design, input.size, face);
     if (!frame) continue;
     const placed = applyEdits(
-      placeSlots(frame, page, input.parts ?? new Map()).placed,
+      placeSlots(frame, page, input.parts ?? new Map(), mono ? 'mono' : 'colour').placed,
       input.edits,
     );
     const shown = placed.filter(
