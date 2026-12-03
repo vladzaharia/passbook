@@ -5,6 +5,8 @@ import { SCAN_HELP_COPY } from './scan-help.ts';
 import { SCAN_READER_COPY } from './scan-readers.ts';
 import { SCAN_TAG_COPY } from './scan-tags.ts';
 
+export { scanLine } from './scan-line.ts';
+
 /** Reasons that only the client makes: they never reach the wire. */
 export type ClientScanReason =
   | 'network'
@@ -102,13 +104,6 @@ export const SCAN_REASON_COPY: Record<ScanReason | ClientScanReason, ScanLine> =
   not_listed: { headline: 'Not found', sub: 'Not on the offline list from {time}.' },
   add_link: { headline: 'Add-to-Wallet link', sub: 'Ask them to open the pass in Wallet.' },
 };
-
-/** Fills `{name}` markers. A missing value stays as its marker so a gap is visible in tests. */
-export function scanLine(text: string, values: Record<string, string | number> = {}): string {
-  return text.replace(/\{(\w+)\}/g, (marker, key: string) =>
-    key in values ? String(values[key]) : marker,
-  );
-}
 
 /** The display's system captions (DM 3.5). */
 export const SCAN_DISPLAY_COPY = {

@@ -1,14 +1,16 @@
 import {
-  PAPER_SHEETS,
   type PaperBarcode,
   type PaperInk,
   type PaperKind,
+  STAFF_ONLY_KINDS,
+} from '@/passkit/template/paper-schema.ts';
+import {
+  PAPER_SHEETS,
   type PaperSheet,
   type PaperSize,
-  STAFF_ONLY_KINDS,
   sheetApplies,
   sheetFits,
-} from '@/passkit/template/paper.ts';
+} from '@/passkit/template/paper-sizes.ts';
 import { carriedExtras } from '@/shared/designer-ops/apply-paper-extras.ts';
 import { copy } from '@/shared/designer-ops/apply-pass.ts';
 import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
