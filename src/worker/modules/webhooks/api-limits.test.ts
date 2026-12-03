@@ -62,6 +62,19 @@ describe('test sends and the org share', () => {
   });
 });
 
+describe('test sends and the org outbound cap', () => {
+  it('wait on the org total across hosts, and never charge the host key', async () => {
+    const o = await org();
+    const a = await o.create('https://one.example.com/a');
+    const host = fakeRateLimiter({ limit: 100 });
+    host.counts.set(`org:${o.orgId}`, 100);
+    Object.assign(api.rig.kit.env, { RL_WEBHOOK_HOST: host });
+    expect((await api.call('POST', `${BASE}/${a}/test`, undefined, o.admin)).status).toBe(429);
+    expect(host.counts.has('host:one.example.com')).toBe(false);
+    expect(net.calls).toHaveLength(0);
+  });
+});
+
 describe('creates', () => {
   it('stop at 20 an hour per org, and deleting does not reset the count', async () => {
     const o = await org();

@@ -1,5 +1,6 @@
 import type { Context } from 'hono';
 import type { AppBindings } from '../../platform/context.ts';
+import { noteKeyRefused, reportDenied } from '../../platform/denied.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { createRouter } from '../../platform/openapi.ts';
 import { peekBody, requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
@@ -25,11 +26,18 @@ function requireCredentialScope(when: (c: Context<AppBindings>) => Promise<boole
       auth?.kind === 'api_key' &&
       !auth.scopes.includes('connections:credentials') &&
       (await when(c))
-    )
+    ) {
+      reportDenied(c, 'MISSING_SCOPE', auth);
+      noteKeyRefused(c, {
+        code: 'MISSING_SCOPE',
+        keyId: auth.keyId,
+        scope: 'connections:credentials',
+      });
       throw new ForbiddenError(
         'This key needs the connections:credentials scope to change a connection secret or trust setting.',
         'CONNECTION_CREDENTIAL_SCOPE_REQUIRED',
       );
+    }
     await next();
   };
 }

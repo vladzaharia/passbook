@@ -28,6 +28,7 @@ export async function sendAllowed(
     // The org's own share first, so a tenant over it never spends the host's global budget.
     // Then the org's total across every host, so many subdomains of one domain never add up to many budgets.
     // It shares RL_WEBHOOK_HOST's 600 a minute under its own `org:` key.
+    // Trade-off: an org over its total never spends the host budget, but a host another tenant saturated still burns this org total.
     return (
       (await checkRateLimit(ctx.env, 'RL_WEBHOOK_HOST_ORG', `host:${host}:${endpoint.orgId}`)) &&
       (await checkRateLimit(ctx.env, 'RL_WEBHOOK_HOST', `org:${endpoint.orgId}`)) &&

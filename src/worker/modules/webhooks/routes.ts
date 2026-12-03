@@ -41,12 +41,12 @@ const CreateQuerySchema = z.object({ validate: z.literal('1').optional() });
  * `integrations:read` to view and `integrations:manage` to change, through its membership.
  */
 export const webhookEndpointsRoutes = createRouter();
-const readKey = requireTenantSessionOrApiKey(['webhooks:read', 'webhooks:manage']);
+const readKey = requireTenantSessionOrApiKey(['webhooks:manage', 'webhooks:read']);
 const writeKey = requireTenantSessionOrApiKey(['webhooks:manage']);
 guard(
   webhookEndpointsRoutes,
   declareKeyAccess((c, next) => (isRead(c) ? readKey(c, next) : writeKey(c, next)), {
-    read: ['webhooks:read', 'webhooks:manage'],
+    read: ['webhooks:manage', 'webhooks:read'],
     write: ['webhooks:manage'],
   }),
 );

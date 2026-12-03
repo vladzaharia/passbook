@@ -7,7 +7,7 @@
       "operationId": "api-keys.getApiKeys",
       "op": "GET /api/v1/api-keys",
       "change": "200.items[].scopes[]: enum value \"connections:credentials\" added",
-      "note": "New key scope: needed to change secrets, webhook secret, config or mode on a connection."
+      "note": "New key scope. Keys with only connections:write now get 403 CONNECTION_CREDENTIAL_SCOPE_REQUIRED when they change secrets, webhook secret, config or mode on a connection, rotate the webhook secret, or probe with config."
     },
     {
       "key": "GET /api/v1/api-keys 200.items[].scopes[]: enum value \"webhooks:read\" added",
@@ -23,7 +23,7 @@
       "operationId": "api-keys.getApiKeysById",
       "op": "GET /api/v1/api-keys/{id}",
       "change": "200.scopes[]: enum value \"connections:credentials\" added",
-      "note": "New key scope: needed to change secrets, webhook secret, config or mode on a connection."
+      "note": "New key scope. Keys with only connections:write now get 403 CONNECTION_CREDENTIAL_SCOPE_REQUIRED when they change secrets, webhook secret, config or mode on a connection, rotate the webhook secret, or probe with config."
     },
     {
       "key": "GET /api/v1/api-keys/{id} 200.scopes[]: enum value \"webhooks:read\" added",
@@ -39,7 +39,7 @@
       "operationId": "api-keys.getApiKeysMe",
       "op": "GET /api/v1/api-keys/me",
       "change": "200.scopes[]: enum value \"connections:credentials\" added",
-      "note": "New key scope: needed to change secrets, webhook secret, config or mode on a connection."
+      "note": "New key scope. Keys with only connections:write now get 403 CONNECTION_CREDENTIAL_SCOPE_REQUIRED when they change secrets, webhook secret, config or mode on a connection, rotate the webhook secret, or probe with config."
     },
     {
       "key": "GET /api/v1/api-keys/me 200.scopes[]: enum value \"webhooks:read\" added",
@@ -55,7 +55,7 @@
       "operationId": "developer.getHome",
       "op": "GET /api/v1/developer/home",
       "change": "200.keys[].scopes[]: enum value \"connections:credentials\" added",
-      "note": "New key scope: needed to change secrets, webhook secret, config or mode on a connection."
+      "note": "New key scope. Keys with only connections:write now get 403 CONNECTION_CREDENTIAL_SCOPE_REQUIRED when they change secrets, webhook secret, config or mode on a connection, rotate the webhook secret, or probe with config."
     },
     {
       "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"webhooks:read\" added",
@@ -71,7 +71,7 @@
       "operationId": "developer.getRail",
       "op": "GET /api/v1/developer/rail",
       "change": "200.scopes[]: enum value \"connections:credentials\" added",
-      "note": "New key scope: needed to change secrets, webhook secret, config or mode on a connection."
+      "note": "New key scope. Keys with only connections:write now get 403 CONNECTION_CREDENTIAL_SCOPE_REQUIRED when they change secrets, webhook secret, config or mode on a connection, rotate the webhook secret, or probe with config."
     },
     {
       "key": "GET /api/v1/developer/rail 200.scopes[]: enum value \"webhooks:read\" added",
@@ -87,7 +87,7 @@
       "operationId": "api-keys.postApiKeys",
       "op": "POST /api/v1/api-keys",
       "change": "201.scopes[]: enum value \"connections:credentials\" added",
-      "note": "New key scope: needed to change secrets, webhook secret, config or mode on a connection."
+      "note": "New key scope. Keys with only connections:write now get 403 CONNECTION_CREDENTIAL_SCOPE_REQUIRED when they change secrets, webhook secret, config or mode on a connection, rotate the webhook secret, or probe with config."
     },
     {
       "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"webhooks:read\" added",
@@ -103,7 +103,7 @@
       "operationId": "api-keys.postApiKeys",
       "op": "POST /api/v1/api-keys",
       "change": "body.scopes[]: enum value \"connections:credentials\" added",
-      "note": "New key scope: needed to change secrets, webhook secret, config or mode on a connection."
+      "note": "New key scope. Keys with only connections:write now get 403 CONNECTION_CREDENTIAL_SCOPE_REQUIRED when they change secrets, webhook secret, config or mode on a connection, rotate the webhook secret, or probe with config."
     },
     {
       "key": "POST /api/v1/api-keys body.scopes[]: enum value \"webhooks:read\" added",
@@ -119,7 +119,7 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.key|0.scopes[]: enum value \"connections:credentials\" added",
-      "note": "New key scope: needed to change secrets, webhook secret, config or mode on a connection."
+      "note": "New key scope. Keys with only connections:write now get 403 CONNECTION_CREDENTIAL_SCOPE_REQUIRED when they change secrets, webhook secret, config or mode on a connection, rotate the webhook secret, or probe with config."
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.key|0.scopes[]: enum value \"webhooks:read\" added",
@@ -135,7 +135,7 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.key|1.scopes[]: enum value \"connections:credentials\" added",
-      "note": "New key scope: needed to change secrets, webhook secret, config or mode on a connection."
+      "note": "New key scope. Keys with only connections:write now get 403 CONNECTION_CREDENTIAL_SCOPE_REQUIRED when they change secrets, webhook secret, config or mode on a connection, rotate the webhook secret, or probe with config."
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.key|1.scopes[]: enum value \"webhooks:read\" added",
@@ -151,7 +151,7 @@
       "operationId": "api-keys.postApiKeysByIdRotate",
       "op": "POST /api/v1/api-keys/{id}/rotate",
       "change": "201.previous.scopes[]: enum value \"connections:credentials\" added",
-      "note": "New key scope: needed to change secrets, webhook secret, config or mode on a connection."
+      "note": "New key scope. Keys with only connections:write now get 403 CONNECTION_CREDENTIAL_SCOPE_REQUIRED when they change secrets, webhook secret, config or mode on a connection, rotate the webhook secret, or probe with config."
     },
     {
       "key": "POST /api/v1/api-keys/{id}/rotate 201.previous.scopes[]: enum value \"webhooks:read\" added",
@@ -167,7 +167,7 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.key|0.scopes[]: enum value \"connections:credentials\" added",
-      "note": "New key scope: needed to change secrets, webhook secret, config or mode on a connection."
+      "note": "New key scope. Keys with only connections:write now get 403 CONNECTION_CREDENTIAL_SCOPE_REQUIRED when they change secrets, webhook secret, config or mode on a connection, rotate the webhook secret, or probe with config."
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.key|0.scopes[]: enum value \"webhooks:read\" added",
@@ -183,7 +183,7 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.key|1.scopes[]: enum value \"connections:credentials\" added",
-      "note": "New key scope: needed to change secrets, webhook secret, config or mode on a connection."
+      "note": "New key scope. Keys with only connections:write now get 403 CONNECTION_CREDENTIAL_SCOPE_REQUIRED when they change secrets, webhook secret, config or mode on a connection, rotate the webhook secret, or probe with config."
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.key|1.scopes[]: enum value \"webhooks:read\" added",
@@ -199,7 +199,7 @@
       "operationId": "api-keys.postApiKeysMeRotate",
       "op": "POST /api/v1/api-keys/me/rotate",
       "change": "201.previous.scopes[]: enum value \"connections:credentials\" added",
-      "note": "New key scope: needed to change secrets, webhook secret, config or mode on a connection."
+      "note": "New key scope. Keys with only connections:write now get 403 CONNECTION_CREDENTIAL_SCOPE_REQUIRED when they change secrets, webhook secret, config or mode on a connection, rotate the webhook secret, or probe with config."
     },
     {
       "key": "POST /api/v1/api-keys/me/rotate 201.previous.scopes[]: enum value \"webhooks:read\" added",
@@ -215,7 +215,7 @@
       "operationId": "connections.postConnectionsByIdZapierKey",
       "op": "POST /api/v1/connections/{id}/zapier-key",
       "change": "201.scopes[]: enum value \"connections:credentials\" added",
-      "note": "New key scope: needed to change secrets, webhook secret, config or mode on a connection."
+      "note": "New key scope. Keys with only connections:write now get 403 CONNECTION_CREDENTIAL_SCOPE_REQUIRED when they change secrets, webhook secret, config or mode on a connection, rotate the webhook secret, or probe with config."
     },
     {
       "key": "POST /api/v1/connections/{id}/zapier-key 201.scopes[]: enum value \"webhooks:read\" added",

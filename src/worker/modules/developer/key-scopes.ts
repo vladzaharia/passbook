@@ -26,7 +26,6 @@ export const TRY_REQUIRED_SCOPES: readonly string[] = [
   'scans:read',
   'connections:read',
   'connections:write',
-  'webhooks:read',
   'webhooks:manage',
   'brand:manage',
   'org:read',

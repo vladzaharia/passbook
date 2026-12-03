@@ -178,6 +178,14 @@ describe('API keys', () => {
     expect((await api.call('GET', `${BASE}/${id}`, undefined, manage)).json.url).toBe(GOOD.url);
   });
 
+  it('shows the full URL to a key holding both webhooks scopes', async () => {
+    const admin = await api.member(['org_admin']);
+    const id = (await create(admin)).json.endpoint.id as string;
+    const both = await api.key({ scopes: ['webhooks:read', 'webhooks:manage'] });
+    expect((await api.call('GET', `${BASE}/${id}`, undefined, both)).json.url).toBe(GOOD.url);
+    expect((await api.call('GET', BASE, undefined, both)).json.items[0].url).toBe(GOOD.url);
+  });
+
   it('keep a webhooks:manage key out of /connections', async () => {
     const key = await api.key({ scopes: ['webhooks:manage'] });
     for (const [m, p, b] of [

@@ -34,7 +34,7 @@ export const KEY_PRESETS = [
   },
   {
     id: 'sync',
-    label: 'Import and sync',
+    label: 'Import and sync (no secrets)',
     scopes: [
       'connections:read',
       'connections:write',
@@ -45,7 +45,7 @@ export const KEY_PRESETS = [
   },
   {
     id: 'integrations',
-    label: 'Integrations',
+    label: 'Integrations (no secrets)',
     scopes: ['connections:read', 'connections:write', 'webhooks:manage'],
   },
   { id: 'templates', label: 'Template authoring', scopes: ['templates:read', 'templates:write'] },
