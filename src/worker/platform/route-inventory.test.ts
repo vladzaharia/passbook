@@ -295,6 +295,7 @@ const HOLDER_ROUTES = [
   'GET /api/v1/developer/access',
   'GET /api/v1/me/approvals',
   'GET /api/v1/me/approvals/:id',
+  'GET /api/v1/me/badges',
   'GET /api/v1/me/emails',
   'GET /api/v1/me/pass-removals/:id',
   'GET /api/v1/me/passes',
@@ -313,6 +314,7 @@ const HOLDER_ROUTES = [
   'POST /api/v1/me/passes/:id/resend',
   'POST /api/v1/me/sessions/revoke-all',
   'POST /api/v1/me/tags/:id/lost',
+  'PUT /api/v1/me/badges/:staffId/pin',
 ];
 
 /**

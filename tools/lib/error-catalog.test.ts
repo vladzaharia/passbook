@@ -17,6 +17,7 @@ const COMMON: Record<string, number> = {
   IDENTITY_RUN_INCOMPLETE: 502,
   IDP_REFUSED: 409,
   OPERATION_NOT_RETRYABLE: 404,
+  PIN_INVALID: 400,
   SCANNER_REVOKED: 401,
   SCANNING_SESSION_CLOSED: 403,
   SCANNING_SESSION_PAUSED: 409,
@@ -47,7 +48,7 @@ describe('error catalog statuses', () => {
 
   it('shows a multi-status code with its most common raise site', () => {
     expect(Object.fromEntries(multi.map((c) => [c.code, c.statuses[0]]))).toEqual(COMMON);
-    expect(multi).toHaveLength(18);
+    expect(multi).toHaveLength(19);
   });
 
   it('carries the tied set where raise sites tie', () => {
