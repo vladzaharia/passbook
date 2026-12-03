@@ -322,3 +322,14 @@ describe('portrait-frame photo', () => {
     },
   );
 });
+
+describe('portrait-frame solo QR dots', () => {
+  it.each([
+    ['cr80', 11],
+    ['cr80p', 10],
+  ] as const)('%s solo draws the code at %i dots', (size, dots) => {
+    const frame = facesOf(PF).find((f) => f.size === size && f.face === 'solo');
+    const code = frame?.frame.slots?.find((s) => s.type === 'code');
+    expect(code?.type === 'code' ? code.dots : undefined).toBe(dots);
+  });
+});
