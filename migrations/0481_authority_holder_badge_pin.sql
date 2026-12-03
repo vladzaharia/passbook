@@ -1,7 +1,7 @@
 -- restates authority_grants: a later migration that restates it must carry `org_mode.scan.staff.holder_badge_pin`.
 -- A holder's session may hold the badge-PIN purpose (BL9). Rebuilt like 0110 (a rename would fail on the triggers of other tables that name it). Definition of 0110 plus `limit_key` (0152); the
 -- triggers are those of 0112, 0134 (deny) and 0156, since a dropped table takes its triggers with it.
-CREATE TABLE authority_grants_keep AS SELECT * FROM authority_grants;
+CREATE TABLE _keep_authority_grants AS SELECT * FROM authority_grants;
 DROP TABLE authority_grants;
 CREATE TABLE authority_grants (
   id TEXT PRIMARY KEY,
@@ -29,8 +29,8 @@ CREATE TABLE authority_grants (
     OR purpose NOT IN ('org_mode.pass.holder_remove', 'org_mode.pass.holder_attach', 'org_mode.pass.personalize', 'org_mode.nfc.tag.holder_lost', 'org_mode.pass.holder_print', 'org_mode.scan.staff.holder_badge_pin'))
 );
 INSERT INTO authority_grants (id, scope, org_id, mode, principal, purpose, target_id, denied, created_at, leak_guard, limit_key)
-  SELECT id, scope, org_id, mode, principal, purpose, target_id, denied, created_at, leak_guard, limit_key FROM authority_grants_keep;
-DROP TABLE authority_grants_keep;
+  SELECT id, scope, org_id, mode, principal, purpose, target_id, denied, created_at, leak_guard, limit_key FROM _keep_authority_grants;
+DROP TABLE _keep_authority_grants;
 CREATE INDEX authority_grants_leak_guard ON authority_grants(leak_guard);
 CREATE TRIGGER authority_grants_deny BEFORE INSERT ON authority_grants WHEN NEW.denied IS NOT NULL
 BEGIN SELECT CASE NEW.denied
