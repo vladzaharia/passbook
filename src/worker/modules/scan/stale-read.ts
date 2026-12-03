@@ -12,7 +12,7 @@ import { staffEpochStmt } from './repo-authority-capture.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import { scanEpochsOf } from './scan-epochs.ts';
 import { scannerCredentialLost } from './scanner-credential-lost.ts';
-import { STAFF_IDLE_MS, STAFF_MAX_MS } from './staff-binding.ts';
+import { staffLimitsOf } from './staff-limits.ts';
 
 /** An admin whose session or access ended signs in again; a re-paired or removed managed device is gone. */
 async function adminAccessLost(ctx: ServiceContext, actor: ScanActor): Promise<AppError | null> {
@@ -30,10 +30,11 @@ async function adminAccessLost(ctx: ServiceContext, actor: ScanActor): Promise<A
 }
 
 /** The device's signed-in staff member is no longer the one the actor was derived with, or timed out. */
-async function staffChanged(ctx: ServiceContext, actor: ScanActor): Promise<boolean> {
+export async function staffChanged(ctx: ServiceContext, actor: ScanActor): Promise<boolean> {
   const { scanner, staff } = actor;
   if (actor.principal !== 'scanner' || actor.terminal || !scanner || !staff) return false;
   const now = ctx.clock.now();
+  const { idleMs, maxMs } = staffLimitsOf(scanner.deviceRole);
   const [fresh, row] = await Promise.all([
     getScanner(ctx.env.DB, scanner.id),
     staffEpochStmt(ctx.env.DB, staff.id, actor.orgId).first<{
@@ -46,8 +47,8 @@ async function staffChanged(ctx: ServiceContext, actor: ScanActor): Promise<bool
     !row ||
     fresh.staffId !== staff.id ||
     fresh.staffSince !== scanner.staffSince ||
-    (fresh.staffSeenAt ?? 0) < now - STAFF_IDLE_MS ||
-    (fresh.staffSince ?? 0) < now - STAFF_MAX_MS ||
+    (fresh.staffSeenAt ?? 0) < now - idleMs ||
+    (fresh.staffSince ?? 0) < now - maxMs ||
     row.disabled_at !== null ||
     row.auth_epoch !== scanEpochsOf(actor)?.staff?.auth
   );

@@ -1,8 +1,9 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
-import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import {
   AppError,
+  BadRequestError,
   ConflictError,
   ForbiddenError,
   UnauthenticatedError,
@@ -76,7 +77,7 @@ export async function staffSession(
       throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
     if (scanner.mode !== actor.mode)
       throw new ConflictError('Configuration changed. Reload and retry.', 'SCAN_CONFIG_CHANGED');
-    if (!isStaffDeviceRole(scanner.deviceRole))
+    if (!isStaffDeviceRole(scanner.deviceRole) && !isKioskRole(scanner.deviceRole))
       throw new ForbiddenError('This device is a screen.', 'SCREEN_ONLY');
     if (!scanner.csrfSecret || !actor.scannerCsrfProof)
       throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
@@ -182,11 +183,25 @@ export async function signInStaff(
 ): Promise<ScanSession> {
   const scanner = requireSignIn(actor);
   const { staffId, pin } = input;
+  // A kiosk signs in by PIN alone; a name would route around its own counters.
+  if (isKioskRole(scanner.deviceRole) && staffId)
+    throw new BadRequestError('A kiosk signs in with a PIN only.');
   // With no name, the PIN picks the person among the org's active staff.
   const staff = staffId
     ? await getStaff(ctx.env.DB, actor.orgId, staffId)
     : await checkPinOnly(ctx, scanner, pin);
   if (staffId) await verifyNamedPin(ctx, scanner, staff, staffId, pin);
+  // An unattended screen never shows the new PIN the server sets: that is fetched on a staff device.
+  if (
+    isKioskRole(scanner.deviceRole) &&
+    staff &&
+    (await getStaff(ctx.env.DB, actor.orgId, staff.id))?.pinResetRequired
+  )
+    throw new AppError(
+      'KIOSK_PIN_RESET',
+      409,
+      'Set your PIN on a staff device, then sign in here.',
+    );
   if (staff) await checkSignInFence(ctx, scanner, staff);
   const bound = actor.scanningSession;
   const sessionEpoch = scanEpochsOf(actor)?.session;

@@ -97,9 +97,9 @@
         {
           "type": "text",
           "x": 50,
-          "baseline": 25.669,
-          "width": 15.652,
-          "size": 4.586,
+          "baseline": 24.822,
+          "width": 12.04,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -112,9 +112,9 @@
         {
           "type": "text",
           "x": 50,
-          "baseline": 31.344,
-          "width": 32.65,
-          "size": 2.822,
+          "baseline": 30.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -127,9 +127,9 @@
         {
           "type": "text",
           "x": 50,
-          "baseline": 38.669,
-          "width": 10.36,
-          "size": 4.586,
+          "baseline": 37.822,
+          "width": 7.969,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -142,9 +142,9 @@
         {
           "type": "text",
           "x": 50,
-          "baseline": 44.344,
-          "width": 32.65,
-          "size": 2.822,
+          "baseline": 43.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -214,30 +214,6 @@
       "face": "front",
       "size": "stub",
       "pt": 8
-    },
-    {
-      "slot": "r-lead",
-      "block": "len",
-      "event": "shrunk",
-      "face": "front",
-      "size": "stub",
-      "pt": 7
-    },
-    {
-      "slot": "r-stub",
-      "block": "sth",
-      "event": "shrunk",
-      "face": "front",
-      "size": "stub",
-      "pt": 10
-    },
-    {
-      "slot": "r-stub",
-      "block": "stn",
-      "event": "shrunk",
-      "face": "front",
-      "size": "stub",
-      "pt": 7
     }
   ]
 }

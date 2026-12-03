@@ -8,7 +8,8 @@ const PROVIDER_ORIGINS = new Set([
   'https://tsapi-card.walletsvc.samsung.com',
 ]);
 
-function loopbackHttp(value: string | undefined): URL | null {
+/** A plain-http loopback URL without credentials, else null. */
+export function loopbackHttp(value: string | undefined): URL | null {
   if (!value) return null;
   try {
     const url = new URL(value);

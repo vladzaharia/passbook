@@ -31,9 +31,9 @@
         {
           "type": "text",
           "x": 12,
-          "baseline": 37.669,
-          "width": 10.892,
-          "size": 4.586,
+          "baseline": 36.822,
+          "width": 8.378,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -46,9 +46,9 @@
         {
           "type": "text",
           "x": 12,
-          "baseline": 43.344,
-          "width": 32.65,
-          "size": 2.822,
+          "baseline": 42.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -61,9 +61,9 @@
         {
           "type": "text",
           "x": 12,
-          "baseline": 51.669,
-          "width": 15.652,
-          "size": 4.586,
+          "baseline": 50.822,
+          "width": 12.04,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -76,9 +76,9 @@
         {
           "type": "text",
           "x": 12,
-          "baseline": 57.344,
-          "width": 32.65,
-          "size": 2.822,
+          "baseline": 56.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -91,9 +91,9 @@
         {
           "type": "text",
           "x": 12,
-          "baseline": 133.669,
-          "width": 9.048,
-          "size": 4.586,
+          "baseline": 132.822,
+          "width": 6.96,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -106,9 +106,9 @@
         {
           "type": "text",
           "x": 12,
-          "baseline": 139.344,
-          "width": 32.65,
-          "size": 2.822,
+          "baseline": 138.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -121,9 +121,9 @@
         {
           "type": "text",
           "x": 12,
-          "baseline": 175.669,
-          "width": 10.36,
-          "size": 4.586,
+          "baseline": 174.822,
+          "width": 7.969,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -136,9 +136,9 @@
         {
           "type": "text",
           "x": 12,
-          "baseline": 181.344,
-          "width": 32.65,
-          "size": 2.822,
+          "baseline": 180.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -151,9 +151,9 @@
         {
           "type": "text",
           "x": 144,
-          "baseline": 51.669,
-          "width": 15.831,
-          "size": 4.586,
+          "baseline": 50.822,
+          "width": 12.178,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -166,9 +166,9 @@
         {
           "type": "text",
           "x": 144,
-          "baseline": 57.344,
-          "width": 32.65,
-          "size": 2.822,
+          "baseline": 56.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [

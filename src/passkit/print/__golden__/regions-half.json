@@ -188,9 +188,9 @@
         {
           "type": "text",
           "x": 76,
-          "baseline": 43.669,
-          "width": 15.652,
-          "size": 4.586,
+          "baseline": 42.822,
+          "width": 12.04,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -203,9 +203,9 @@
         {
           "type": "text",
           "x": 76,
-          "baseline": 49.344,
-          "width": 32.65,
-          "size": 2.822,
+          "baseline": 48.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -218,9 +218,9 @@
         {
           "type": "text",
           "x": 10,
-          "baseline": 97.669,
-          "width": 9.048,
-          "size": 4.586,
+          "baseline": 96.822,
+          "width": 6.96,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -233,9 +233,9 @@
         {
           "type": "text",
           "x": 10,
-          "baseline": 103.344,
-          "width": 32.65,
-          "size": 2.822,
+          "baseline": 102.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -248,9 +248,9 @@
         {
           "type": "text",
           "x": 10,
-          "baseline": 119.669,
-          "width": 10.36,
-          "size": 4.586,
+          "baseline": 118.822,
+          "width": 7.969,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -263,9 +263,9 @@
         {
           "type": "text",
           "x": 10,
-          "baseline": 125.344,
-          "width": 32.65,
-          "size": 2.822,
+          "baseline": 124.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -305,14 +305,6 @@
       "face": "front",
       "size": "half",
       "pt": 8
-    },
-    {
-      "slot": "r-lead",
-      "block": "len",
-      "event": "shrunk",
-      "face": "front",
-      "size": "half",
-      "pt": 7
     }
   ]
 }
