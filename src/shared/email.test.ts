@@ -36,6 +36,17 @@ describe('maskEmail', () => {
     expect(maskEmail('anna@gmail.com')).toBe('a•••@g•••.com');
     expect(maskEmail(' Anna@Mail.Example.CO.uk ')).toBe('a•••@m•••.example.co.uk');
   });
+  it('keeps a one-character name whole and drops an astral first character', () => {
+    expect(maskEmail('a@b.co')).toBe('a•••@b•••.co');
+    expect(maskEmail('\u{1F600}x@\u{1F601}y.com')).toBe('•••@•••.com');
+  });
+  it('masks an IDN name on its Unicode label and shows later labels as ASCII', () => {
+    expect(maskEmail('jörg@münchen.example')).toBe('j•••@m•••.example');
+    expect(maskEmail('jo@host.münchen')).toBe('j•••@h•••.xn--mnchen-3ya');
+  });
+  it('drops a trailing dot, an empty label and a mask lookalike', () => {
+    expect(maskEmail('•x@y.com.')).toBe('•••@y•••.com');
+  });
   it('masks everything when there is no address to split', () => {
     expect(maskEmail('nope')).toBe('•••');
     expect(maskEmail('@x.co')).toBe('•••');
