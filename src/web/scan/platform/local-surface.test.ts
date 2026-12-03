@@ -7,13 +7,24 @@ const sessionOf = (device: Record<string, unknown> | null) =>
 
 describe('consoleSurface', () => {
   it('follows the window on an auto device, whatever the server last said', () => {
-    const auto = { surface: 'auto', effectiveSurface: 'phone' };
+    const auto = {
+      surface: 'auto',
+      effectiveSurface: 'phone',
+      allowedSurfaces: ['phone', 'operator'],
+    };
     expect(consoleSurface(sessionOf(auto), true)).toBe(true);
     expect(consoleSurface(sessionOf({ ...auto, effectiveSurface: 'operator' }), false)).toBe(false);
   });
   it('keeps Handheld where the plan allows no Console', () => {
     const device = { surface: 'auto', effectiveSurface: 'phone', allowedSurfaces: ['phone'] };
     expect(consoleSurface(sessionOf(device), true)).toBe(false);
+  });
+  it('keeps the server value when the plan names no allowed surfaces', () => {
+    const device = { surface: 'auto', effectiveSurface: 'phone' };
+    expect(consoleSurface(sessionOf(device), true)).toBe(false);
+    expect(consoleSurface(sessionOf({ ...device, effectiveSurface: 'operator' }), false)).toBe(
+      true,
+    );
   });
   it('keeps a pinned choice', () => {
     const pinned = (surface: string) => sessionOf({ surface, effectiveSurface: surface });
