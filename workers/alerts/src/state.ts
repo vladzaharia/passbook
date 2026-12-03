@@ -41,6 +41,6 @@ export class AlertState extends DurableObject<AlertsEnv> {
   }
 
   health(): AlertsHealth {
-    return this.engine.health();
+    return this.engine.health(Date.now());
   }
 }

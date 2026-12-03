@@ -100,6 +100,15 @@ describe('recipient sync hook', () => {
     await hourlyAlertSync(ctxWith({ ALERTS: fa.binding }, NOW));
     expect(fa.calls).toHaveLength(1);
   });
+
+  it('catches up on a later minute when the list is over an hour old', async () => {
+    const stale = fakeAlerts(healthy({ recipientsSyncedAt: NOW - 2 * 3_600_000 }));
+    await hourlyAlertSync(ctxWith({ ALERTS: stale.binding }, NOW + 60_000));
+    expect(stale.calls).toHaveLength(1);
+    const never = fakeAlerts(healthy({ recipientsSyncedAt: null }));
+    await hourlyAlertSync(ctxWith({ ALERTS: never.binding }, NOW + 60_000));
+    expect(never.calls).toHaveLength(1);
+  });
 });
 
 describe('POST /api/v1/platform/alerts/test', () => {

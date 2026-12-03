@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type { ComponentStatusSchema } from '../../../shared/contracts/status.ts';
 import type { Actor } from '../../platform/context.ts';
 import { UnavailableError } from '../../platform/errors.ts';
+import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, recordAudit } from '../audit/service.ts';
 import { platformAdminEmails } from '../identities/repo-provision.ts';
@@ -9,6 +10,7 @@ import { platformAdminEmails } from '../identities/repo-provision.ts';
 type Draft = Omit<z.infer<typeof ComponentStatusSchema>, 'checkedAt'>;
 
 const DAY = 86_400_000;
+const HOUR = 3_600_000;
 const SYNC_MINUTE = 23;
 const PRODUCERS = ['wallet', 'polaris-binding', 'apple-provisioner'] as const;
 
@@ -45,9 +47,19 @@ export async function syncAlertRecipients(ctx: ServiceContext): Promise<void> {
   }
 }
 
-/** Minute hook that acts once an hour, so the cron triggers stay as they are. */
+/** Minute hook that acts once an hour, so the cron triggers stay as they are. A late tick is caught by the list's age. */
 export async function hourlyAlertSync(ctx: ServiceContext): Promise<void> {
-  if (new Date(ctx.clock.now()).getUTCMinutes() === SYNC_MINUTE) await syncAlertRecipients(ctx);
+  const now = ctx.clock.now();
+  if (new Date(now).getUTCMinutes() === SYNC_MINUTE) return syncAlertRecipients(ctx);
+  const alerts = bindingOf(ctx.env);
+  if (!alerts) return;
+  let syncedAt: number | null;
+  try {
+    syncedAt = (await alerts.health()).recipientsSyncedAt;
+  } catch {
+    return;
+  }
+  if (syncedAt === null || now - syncedAt > HOUR + 5 * 60_000) await syncAlertRecipients(ctx);
 }
 
 export async function checkAlerts(ctx: ServiceContext): Promise<Draft> {
@@ -90,6 +102,8 @@ export async function checkAlerts(ctx: ServiceContext): Promise<Draft> {
 export async function sendTestAlert(ctx: ServiceContext, actor: Actor): Promise<void> {
   if (!bindingOf(ctx.env))
     throw new UnavailableError('No alerts binding: nothing is mailed.', 'ALERTS_UNAVAILABLE');
+  if (actor.type === 'user')
+    await enforceRateLimit(ctx.env, 'RL_PLATFORM_WRITE', `user:${actor.id}`);
   await syncAlertRecipients(ctx);
   await recordAudit(ctx, {
     ...auditActor(actor),

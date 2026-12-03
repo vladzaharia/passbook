@@ -152,7 +152,7 @@ The `alerts` Worker (`workers/alerts`) is a tail consumer of the main Worker, `p
 | `KEK_REWRAP_FAILED` | wallet | A key-encryption-key rewrap failed. |
 | `KEK_REWRAP_STATE_LOST` | wallet | The rewrap state was lost. |
 | `IDENTITY_ROTATION_FAILED` | wallet | A managed identity rotation failed. |
-| `ALERT_TEST` | wallet | The "Send test alert" button. |
+| `ALERT_TEST` | wallet | `POST /api/v1/platform/alerts/test` (platform admin, recent sign-in) sends a test alert. |
 | `binding.unsafe_config` | polaris-binding | The binding refused an unsafe config. |
 | `binding.drift` | polaris-binding | Polaris ID state drifted from the ledger. |
 | `binding.drift_storm` | polaris-binding | Many drifts in a short time. |

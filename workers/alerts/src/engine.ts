@@ -10,6 +10,7 @@ const DIGEST_BATCH = 50;
 const KEEP_WINDOWS = 30 * DAY;
 const KEEP_BUDGET = 2 * DAY;
 const MAX_RECIPIENTS = 100;
+const STALE_LIST = 2 * DAY;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export interface EngineDeps {
@@ -75,10 +76,10 @@ export class AlertEngine {
       const key = `${hit.code}|${hit.worker}|${windowStart}`;
       const g = groups.get(key);
       if (g) {
-        g.n += 1;
+        g.n += hit.n ?? 1;
         g.first = Math.min(g.first, at);
         g.last = Math.max(g.last, at);
-      } else groups.set(key, { hit, windowStart, n: 1, first: at, last: at });
+      } else groups.set(key, { hit, windowStart, n: hit.n ?? 1, first: at, last: at });
     }
     for (const g of groups.values()) {
       const { code, worker } = g.hit;
@@ -170,7 +171,8 @@ export class AlertEngine {
           code: row.code,
           worker: row.worker,
           count: row.count - row.mailed_count,
-          firstAt: row.mailed_at ?? row.first_at,
+          firstAt: row.mailed_count === 0 ? row.first_at : (row.mailed_at ?? row.first_at),
+          neverMailed: row.mailed_count === 0,
           lastAt: row.last_at,
           fields: JSON.parse(row.fields),
         },
@@ -185,18 +187,24 @@ export class AlertEngine {
     const clean = [
       ...new Set(emails.map((e) => e.trim().toLowerCase()).filter((e) => EMAIL.test(e))),
     ].slice(0, MAX_RECIPIENTS);
+    // An empty list never replaces a real one: a broken sync must not silence the mail.
+    if (
+      clean.length === 0 &&
+      this.sql.exec('SELECT 1 FROM recipients LIMIT 1').toArray().length > 0
+    )
+      return;
     this.sql.exec('DELETE FROM recipients');
     for (const email of clean)
       this.sql.exec('INSERT INTO recipients (email, synced_at) VALUES (?, ?)', email, now);
     this.setMeta('recipients_synced_at', now);
   }
 
-  health(): AlertsHealth {
+  health(now: number): AlertsHealth {
     const meta = (key: string) =>
       this.sql.exec<{ value: number }>('SELECT value FROM meta WHERE key = ?', key).toArray()[0]
         ?.value ?? null;
     return {
-      recipients: this.recipients().length,
+      recipients: this.recipients(now).length,
       recipientsSyncedAt: meta('recipients_synced_at'),
       hasAlertTo: this.deps.alertTo.length > 0,
       hasWebhook: this.deps.hasWebhook,
@@ -215,7 +223,14 @@ export class AlertEngine {
     };
   }
 
-  private recipients(): string[] {
+  /** A synced list older than 48 hours is not trusted when `ALERT_TO` is set: only `ALERT_TO` is mailed. */
+  private recipients(now: number): string[] {
+    const syncedAt =
+      this.sql
+        .exec<{ value: number }>('SELECT value FROM meta WHERE key = ?', 'recipients_synced_at')
+        .toArray()[0]?.value ?? null;
+    if (this.deps.alertTo.length > 0 && (syncedAt === null || now - syncedAt > STALE_LIST))
+      return [...this.deps.alertTo];
     const synced = this.sql
       .exec<{ email: string }>('SELECT email FROM recipients')
       .toArray()
@@ -259,7 +274,7 @@ export class AlertEngine {
   }
 
   private async send(message: Message, now: number): Promise<void> {
-    const failed = await this.deps.deliver(message, this.recipients());
+    const failed = await this.deps.deliver(message, this.recipients(now));
     if (failed.length === 0) return void this.setMeta('last_sent_at', now);
     for (const code of failed) this.deps.log('alerts.delivery_failed', code);
     this.sql.exec(

@@ -15,6 +15,8 @@ export interface Hit {
   worker: string;
   at: number;
   fields: Record<string, string>;
+  /** How many identical hits this stands for (default 1). */
+  n?: number;
 }
 
 export interface AlertsHealth {
