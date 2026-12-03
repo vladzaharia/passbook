@@ -91,19 +91,16 @@ const renderGoalMax = () => {
 };
 
 describe('stampStrips', { timeout: 120_000 }, () => {
-  it.each([GOAL_MIN, GOAL_MAX])(
-    'goal %i yields two files per count with exact sizes',
-    (goal) => {
-      const strips = goal === GOAL_MAX ? renderGoalMax().strips : stampStrips({ goal, art, base });
-      expect(strips).toHaveLength(2 * (goal + 1));
-      expect(new Set(strips.map((s) => s.name)).size).toBe(strips.length);
-      for (const s of strips) {
-        expect(s.width).toBe(375 * s.scale);
-        expect(s.height).toBe(144 * s.scale);
-        expect(s.bytes.length).toBeLessThan(400 * 1024);
-      }
-    },
-  );
+  it.each([GOAL_MIN, GOAL_MAX])('goal %i yields two files per count with exact sizes', (goal) => {
+    const strips = goal === GOAL_MAX ? renderGoalMax().strips : stampStrips({ goal, art, base });
+    expect(strips).toHaveLength(2 * (goal + 1));
+    expect(new Set(strips.map((s) => s.name)).size).toBe(strips.length);
+    for (const s of strips) {
+      expect(s.width).toBe(375 * s.scale);
+      expect(s.height).toBe(144 * s.scale);
+      expect(s.bytes.length).toBeLessThan(400 * 1024);
+    }
+  });
 
   it('renders the same bytes twice', async () => {
     const a = stampStrips({ goal: 6, art, base, counts: [3] });
