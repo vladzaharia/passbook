@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import migration from '../../../../migrations/0473_auth_step_up.sql?raw';
 import { fixtures, makeUser } from '../../../../test/helpers/index.ts';
-import { all, first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { resetOidcClientCaches } from './oidc-client.ts';
@@ -95,6 +95,25 @@ describe('a step-up keeps the signed-in person', () => {
     expect(byId(after, await idOf(jar))?.revoked_at).toBeNull();
     const me2 = await h.call('/api/v1/session', { cookies: jar });
     expect(((await me2.json()) as { authenticated: boolean }).authenticated).toBe(true);
+  });
+
+  it('a start whose next is the done page forces max_age=0 and the same-person guard without the query', async () => {
+    await setup();
+    const jar: Jar = new Map();
+    await oidcSignIn(h, jar, person());
+    const start = await h.call(
+      '/auth/oidc/start?next=%2Fauth%2Fstep-up%2Fdone%3Fa%3DabcdefghijklmnopqrSTUV',
+      {
+        cookies: jar,
+      },
+    );
+    const loc = new URL(start.headers.get('location') ?? '');
+    expect(loc.searchParams.get('max_age')).toBe('0');
+    const rows = await h.env.DB.prepare(
+      'SELECT count(*) AS n FROM oidc_flows WHERE step_up_user_id IS NOT NULL',
+    ).first<{ n: number }>();
+    expect(rows?.n).toBe(1);
+    await run(h.env.DB, 'DELETE FROM oidc_flows');
   });
 
   it('the passkey retry keeps the recorded account: another person is refused', async () => {

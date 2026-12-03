@@ -40,6 +40,7 @@ import { signInOidc } from './oidc-sign-in.ts';
 import { noAccessPage, oidcFailurePage, signInErrorPage } from './pages.ts';
 import { saveOidcFlow, takeOidcFlow } from './service.ts';
 import { heldStepUpUser, stepUpWrongAccount } from './step-up.ts';
+import { stepUpAttemptOf } from './step-up-attempt.ts';
 import { stepUpNotFreshPage } from './step-up-pages.ts';
 
 const FLOW_TTL_MS = 10 * 60 * 1000;
@@ -151,10 +152,12 @@ export async function startOidc(c: Context<AppBindings>) {
   // max_age=0 makes it re-authenticate and put a new auth_time in the ID token.
   // A step-up is max_age=0 from a browser holding a live session: that person must come back.
   // With no session it is an ordinary sign-in that still has to be fresh.
-  const stepUp = c.req.query('max_age') === '0';
+  // A `next` that is the step-up done page is a step-up whatever the query says: the guard cannot be dropped.
+  const next = safeNext(c.req.query('next'));
+  const stepUp = c.req.query('max_age') === '0' || stepUpAttemptOf(next) !== null;
   const stepUpUser = stepUp ? await heldStepUpUser(c, ctx) : undefined;
   return beginFlow(c, rp, discovered, {
-    next: safeNext(c.req.query('next')),
+    next,
     ...(c.req.query('prompt') === 'login' ? { prompt: 'login' as const } : {}),
     ...(stepUp ? { maxAge: 0 as const, stepUpStartedAt: ctx.clock.now() } : {}),
     ...(stepUpUser ? { stepUpUser } : {}),
