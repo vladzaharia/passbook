@@ -83,6 +83,28 @@ describe('groups item', () => {
     expect(planText(item)).toBe('Blocked 3');
   });
 
+  it('words a create past a blocked rename with its reason', () => {
+    const item = groups([
+      {
+        key: 'console',
+        state: 'needed',
+        name: 'passbook_console',
+        action: 'create',
+        from: 'wallet_org_admins',
+        reason: 'rename_shared:1',
+      },
+    ]);
+    render(
+      <ul>
+        <SetupRow item={item} n={4} origin={null} />
+      </ul>,
+    );
+    expect(chips().map((c) => c.textContent)).toEqual([
+      'passbook_consoleCreate · Used by 1 other app',
+    ]);
+    expect(planText(item)).toBe('Create 1');
+  });
+
   it('never offers to create the platform admin group, with or without a plan', () => {
     expect(planText(MIXED)).not.toMatch(/Create 3/);
     const old = groups([

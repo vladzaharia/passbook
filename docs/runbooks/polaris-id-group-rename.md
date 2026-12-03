@@ -6,7 +6,7 @@ confirm: true
 
 Owner only. Agents never deploy or use `--remote` (AGENTS.md).
 
-Platform › Polaris ID › Set up now renames these groups in place when a signed-in platform admin applies it. The steps below still apply when a group is used by another app, synced from LDAP, already linked, or when sign-in does not accept both names.
+Platform › Polaris ID › Set up now renames these groups in place when a signed-in platform admin applies it. The steps below still apply when a group is used by another app, synced from LDAP, already linked, or when sign-in does not accept both names. Set up sees only other apps that restrict by group; an app that reads the group name from the token is invisible to it, so check such apps before renaming.
 
 Optional. Set up works with the current names: the binding's `GROUPS` lists each role's names (`wallet_admins` and `passbook_platform_admins`, `wallet_users` and `passbook_users`, console `passbook_console`) and the registry accepts aliases, so a rename is only for tidiness. Do it if you want one name per role.
 

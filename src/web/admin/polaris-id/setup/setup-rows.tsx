@@ -85,11 +85,12 @@ export function planText(item: SetupItem): string | null {
   return todo.length > 0 ? `Create ${todo.length} ${todo.length === 1 ? 'group' : 'groups'}` : null;
 }
 
-/** The chip's word: the action, a rename with its old name, a blocked group with its reason. */
+/** The chip's word: the action, a rename with its old name, a blocked group (or a create past a blocked rename) with its reason. */
 function groupWord(row: NonNullable<SetupItem['rows']>[number]): string {
   if (!row.action) return SETUP_ROW_STATE[row.state] ?? row.state;
   if (row.action === 'blocked') return groupBlockText(row.reason);
   const word = SETUP_GROUP_ACTION[row.action] ?? row.action;
+  if (row.action === 'create' && row.reason) return `${word} · ${groupBlockText(row.reason)}`;
   return row.action === 'rename' && row.from ? `${word} from ${row.from}` : word;
 }
 
