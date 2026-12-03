@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { checkDesign } from './check.ts';
 import { DOT_MM } from './check-types.ts';
+import { layoutFaces } from './layout.ts';
 import { designOf, run, textsOf } from './layout-data-fixtures.ts';
-import { ASCENT } from './layout-types.ts';
+import { RULE_PAD, ruleWeight } from './layout-facts-rules.ts';
+import { inputFor } from './layout-fixtures.ts';
+import { LABEL_GAP } from './layout-text.ts';
+import { ASCENT, PT } from './layout-types.ts';
 import type { SceneItem, SceneLine, SceneText } from './scene.ts';
 
 const slot = (more: object = {}) => ({
@@ -42,6 +46,16 @@ const crosses = (items: SceneItem[]) =>
       );
     }),
   );
+
+/** The slot laid out alone: its items, its reported height and where it starts. */
+function laid(more: object, size: 'cr80' | 'half') {
+  const input = inputFor(designOf([{ id: 's', ...more }]), size, { faces: 'front' });
+  const content = { ...input.content, roles: { ...input.content.roles, ...roles } };
+  const p = layoutFaces({ ...input, content }).faces[0]?.slots.find(
+    (x) => x.placed.slot.id === 's',
+  );
+  return { items: p?.drawn?.items ?? [], h: p?.drawn?.h ?? 0, y: p?.placed.rect.y ?? 0 };
+}
 
 describe('facts rules', () => {
   it('draws the facts with a rule between rows and none through text', () => {
@@ -87,18 +101,87 @@ describe('facts rules', () => {
     );
   });
 
-  it('reports the real table height, with the frame inside it', () => {
-    const r = run(slot({ frame: true }), { roles });
-    const ys = hRules(r.items).map((l) => l.y1);
-    expect(ys).toHaveLength(3);
-    const h =
-      (ys[2] as number) +
-      (hRules(r.items)[2] as SceneLine).width / 2 -
-      (ys[0] as number) +
-      (hRules(r.items)[0] as SceneLine).width / 2;
-    const placed = run(slot({ frame: true, box: { l: 2, t: 2, w: 80, h: 40 } }), { roles });
-    expect(h).toBeLessThan(40);
-    expect(placed.items).toEqual(r.items);
+  it('puts every rule, the baselines and the reported height where the measured rows say', () => {
+    const r = laid(slot({ frame: true }), 'half');
+    const [lab, val] = texts(r.items);
+    // One row: label line + gap + one value line, from the measured sizes; pad and weight are the half defaults.
+    const c = (lab as SceneText).size + LABEL_GAP.half + (val as SceneText).size;
+    const pad = RULE_PAD.half;
+    const w = ruleWeight(slot() as Parameters<typeof ruleWeight>[0], 'half');
+    const e0 = r.y + w / 2;
+    const e1 = e0 + c + 2 * pad + w;
+    const e2 = e1 + c + 2 * pad + w;
+    expect(
+      hRules(r.items)
+        .map((l) => l.y1)
+        .sort((x, y) => x - y),
+    ).toEqual([e0, e1, e2].map((y) => expect.closeTo(y, 6)));
+    expect(box(lab as SceneText).top).toBeCloseTo(e0 + w / 2 + pad, 6);
+    expect(r.h).toBeCloseTo(e2 + w / 2 - r.y, 6);
+  });
+
+  it('starts a block stacked below at the table bottom', () => {
+    const f = laid(slot({ frame: true }), 'half');
+    const [lab, val] = texts(f.items);
+    const c = (lab as SceneText).size + LABEL_GAP.half + (val as SceneText).size;
+    const rowH =
+      c + 2 * RULE_PAD.half + ruleWeight(slot() as Parameters<typeof ruleWeight>[0], 'half');
+    const tableH = 2 * rowH + ruleWeight(slot() as Parameters<typeof ruleWeight>[0], 'half');
+    const stack = { id: 'st', type: 'stack', from: 'top', items: [{ slot: 's' }, { slot: 't' }] };
+    const text = {
+      id: 't',
+      type: 'text',
+      bind: { role: 'below' },
+      font: 'regular',
+      size: [10, 10],
+      colour: 'ink',
+      lines: 1,
+      box: { l: 2, t: 2, w: 80, h: 10 },
+    };
+    const input = inputFor(
+      designOf([{ id: 's', ...slot({ frame: true }) }, text, { ...stack, box: slot().box }]),
+      'half',
+      { faces: 'front' },
+    );
+    const content = {
+      ...input.content,
+      roles: { ...input.content.roles, ...{ facts: roles.facts, below: ['Below'] } },
+    };
+    const st = layoutFaces({ ...input, content }).faces[0]?.slots.find(
+      (x) => x.placed.slot.id === 'st',
+    );
+    const y = (st?.placed.rect.y ?? 0) + tableH;
+    const groups = (st?.drawn?.items ?? []).filter((i) => i.type === 'group');
+    const below = groups.at(-1);
+    const t = below?.type === 'group' ? texts(below.items)[0] : undefined;
+    expect((below?.type === 'group' ? below.y : 0) + (t?.baseline ?? 0)).toBeCloseTo(
+      y + ASCENT * (t?.size ?? 0),
+      6,
+    );
+  });
+
+  it('ends a table without a frame at its last row, with no trailing pad', () => {
+    const r = laid(slot(), 'half');
+    const [lab, val] = texts(r.items);
+    const c = (lab as SceneText).size + LABEL_GAP.half + (val as SceneText).size;
+    const w = ruleWeight(slot() as Parameters<typeof ruleWeight>[0], 'half');
+    const pad = RULE_PAD.half;
+    expect(r.h).toBeCloseTo(w / 2 + (c + 2 * pad + w) + w / 2 + pad + c, 6);
+  });
+
+  it('reports rows the slot cannot hold; plain facts report nothing', () => {
+    const tall = { roles: { facts: [...roles.facts, 'Row\n12', 'Zone\nA'] } };
+    const small = { box: { l: 2, t: 2, w: 80, h: 14 } };
+    const ruled = run(slot(small), tall, 'half');
+    expect(textsOf(ruled.items)).toHaveLength(4);
+    expect(ruled.scene.fit).toEqual([
+      expect.objectContaining({ slot: 's', block: 'facts', event: 'dropped', rows: 2 }),
+    ]);
+    const plain = run({ ...slot(small), rules: undefined }, tall, 'half');
+    expect(textsOf(plain.items).length).toBeGreaterThan(0);
+    expect(plain.scene.fit).toBeUndefined();
+    const fits = run(slot(), tall, 'half');
+    expect(fits.scene.fit).toBeUndefined();
   });
 
   it('cells draw the column rules and the frame', () => {
@@ -112,20 +195,26 @@ describe('facts rules', () => {
   });
 
   it('prints every rule #000000 in mono', () => {
-    const r = run(slot({ rules: 'cells', frame: true, ruleRole: 'accent' }), { roles }, 'cr80', {
+    const r = run(slot({ rules: 'cells', frame: true, ruleRole: 'bg' }), { roles }, 'cr80', {
       ink: 'mono',
     });
     expect(lines(r.items).length).toBeGreaterThan(0);
     for (const l of lines(r.items)) expect(l.color).toBe('#000000');
   });
 
-  it('snaps a card rule to whole dots', () => {
+  it('snaps a card rule, its position and the pad to whole dots', () => {
+    const dots = (mm: number) => expect(mm / DOT_MM).toBeCloseTo(Math.round(mm / DOT_MM), 6);
     for (const ruleWeight of [0.2, 0.3, undefined]) {
-      const r = run(slot({ ruleWeight }), { roles });
+      const r = run(slot({ ruleWeight, frame: true, rules: 'cells' }), { roles });
       for (const l of lines(r.items)) {
-        expect(l.width / DOT_MM).toBeCloseTo(Math.round(l.width / DOT_MM), 6);
+        dots(l.width);
         expect(l.width).toBeGreaterThan(0);
+        // The rule's own edge sits on a dot, on the axis it is placed along.
+        dots(l.y1 === l.y2 ? l.y1 - l.width / 2 : l.x1 - l.width / 2);
       }
+      const first = texts(r.items)[0] as SceneText;
+      const top = hRules(r.items).map((l) => l.y1 + l.width / 2);
+      dots(box(first).top - Math.min(...top));
     }
   });
 
@@ -144,6 +233,35 @@ describe('facts rules', () => {
       expect(texts(r.items).every((t) => t.runs.length > 0)).toBe(true);
       expect(all.join('|')).not.toContain('HL-4|');
     }
+  });
+
+  it('shrinks a word wider than the column, then cuts it with an ellipsis on one line', () => {
+    const long = 'Supercalifragilisticexpialidocious';
+    for (const value of [long, `ab ${long}`]) {
+      const r = run(
+        slot({ columns: 1, box: { l: 2, t: 2, w: 30, h: 40 } }),
+        { roles: { facts: [`Seat\n${value}`] } },
+        'half',
+      );
+      const ts = texts(r.items);
+      expect(ts).toHaveLength(2);
+      const v = ts[1] as SceneText;
+      expect(textsOf(r.items)[1]).toMatch(/(…|\.\.\.)$/);
+      expect(v.width).toBeLessThanOrEqual(30 + 1e-6);
+      expect(v.size).toBeCloseTo(7 * PT, 6);
+    }
+  });
+
+  it('cuts a label longer than its column with an ellipsis on one line', () => {
+    const r = run(
+      slot({ columns: 2, box: { l: 2, t: 2, w: 40, h: 40 } }),
+      { roles: { facts: ['Extraordinarily long heading text here\nx', 'B\ny'] } },
+      'half',
+    );
+    const [label] = texts(r.items) as SceneText[];
+    expect(textsOf(r.items)[0]).toMatch(/(…|\.\.\.)$/);
+    expect(label?.width).toBeLessThanOrEqual((40 - 3) / 2 + 1e-6);
+    expect(texts(r.items).filter((t) => t.baseline === label?.baseline)).toHaveLength(2);
   });
 
   it('plain facts still cut a long value mid-word, which the table avoids', () => {
@@ -173,5 +291,7 @@ describe('facts rules', () => {
     expect(issues({ ruleWeight: 0.1 })).not.toEqual([]);
     expect(issues({ ruleWeight: 0.3, pad: 0.1 })).not.toEqual([]);
     expect(issues({ rules: undefined, frame: true })).not.toEqual([]);
+    expect(issues({ ruleRole: 'accent' })).toEqual([]);
+    for (const ruleRole of ['bg', 'paper']) expect(issues({ ruleRole })).not.toEqual([]);
   });
 });
