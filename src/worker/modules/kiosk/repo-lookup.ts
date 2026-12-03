@@ -141,6 +141,23 @@ export async function passRowsByIds(
   return rows.map(rowOf);
 }
 
+/** The pass a scan was written for: a replay carries no card, so the stored row names it. */
+export async function passRowOfScan(
+  db: D1Database,
+  orgId: string,
+  mode: 'live' | 'test',
+  scanId: string,
+): Promise<KioskPassRow | null> {
+  const rows = await all<RawPass>(
+    db,
+    `SELECT ${PASS_COLUMNS} FROM scans s JOIN passes p ON p.id = s.pass_id
+     WHERE s.id = ? AND s.org_id = ? AND s.mode = ? AND p.org_id = ? AND p.deleted_at IS NULL`,
+    [scanId, orgId, mode, orgId],
+  );
+  const row = rows[0];
+  return row ? rowOf(row) : null;
+}
+
 /** One page of an org's passes after `after`, for the backfill. */
 export async function passPageAfter(
   db: D1Database,

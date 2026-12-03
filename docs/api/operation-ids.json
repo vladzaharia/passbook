@@ -591,6 +591,7 @@
   "scan.getScanSummary",
   "scan.getScanTagEnrollmentsPending",
   "scan.patchScanPassesByPassIdNotesByNoteId",
+  "scan.postScan",
   "scan.postScanActions",
   "scan.postScanApprovalsOverride",
   "scan.postScanApprovalsOverrideById",
