@@ -14,6 +14,19 @@ export default defineConfig({
   cacheDir: new URL('./.cache/vite', import.meta.url).pathname,
   resolve: { alias },
   test: {
+    // Replaces vitest's default (package.json, vitest/vite config); keep those. Files outside the import graph that
+    // can change any test's result, so `--changed` and `related` run everything when one of them changes.
+    forceRerunTriggers: [
+      '**/package.json',
+      '**/package-lock.json',
+      '**/{vitest,vite}.config.*',
+      'test/setup/**',
+      'test/helpers/**',
+      'migrations/**',
+      'src/generated/**',
+      'wrangler.jsonc',
+      'worker-configuration.d.ts',
+    ],
     projects: [
       {
         extends: true,
