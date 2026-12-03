@@ -63,6 +63,32 @@ final class ShellNavigationTests: XCTestCase {
         XCTAssertFalse(NavigationPolicy.isScanPath(nil))
     }
 
+    func testScannerPageAndBridgeMessageNeedTheScanPath() {
+        func page(_ url: String) -> Bool { NavigationPolicy.isScannerPage(URL(string: url)) }
+        XCTAssertTrue(page("https://passbook.mobile/scan"))
+        XCTAssertTrue(page("https://passbook.mobile/scan/pair"))
+        XCTAssertFalse(page("https://passbook.mobile/admin/scanning"))
+        XCTAssertFalse(page("https://passbook.mobile/login"))
+        XCTAssertFalse(page("https://wallet.plrs.im/scan"))
+        func accepts(name: String = "passbookNative", main: Bool = true, host: String = "passbook.mobile", path: String? = "/scan") -> Bool {
+            NavigationPolicy.acceptsBridgeMessage(name: name, isMainFrame: main, scheme: "https", host: host, port: 0, path: path, debugOrigin: nil)
+        }
+        XCTAssertTrue(accepts())
+        XCTAssertFalse(accepts(name: "other"))
+        XCTAssertFalse(accepts(main: false))
+        XCTAssertFalse(accepts(host: "wallet.plrs.im"))
+        XCTAssertFalse(accepts(path: "/login"))
+        XCTAssertFalse(accepts(path: nil))
+    }
+
+    @MainActor func testLegacyPurgeRunsOnce() {
+        let suite = UserDefaults(suiteName: "ShellCoreTests.purge")!
+        suite.removePersistentDomain(forName: "ShellCoreTests.purge")
+        ScannerDataStore.purgeLegacyOnce(defaults: suite)
+        XCTAssertTrue(suite.bool(forKey: ScannerDataStore.legacyPurgedKey))
+        suite.removePersistentDomain(forName: "ShellCoreTests.purge")
+    }
+
     func testDebugOriginIsExactlyOneOrigin() {
         XCTAssertEqual(main("http://localhost:5391/scan", debug: local), .allow)
         XCTAssertEqual(main("http://localhost:5392/scan", debug: local), .openExternally)

@@ -37,6 +37,18 @@ enum NavigationPolicy {
         return url.user == nil && isBridgeOrigin(scheme: url.scheme, host: url.host, port: url.port)
     }
 
+    /// The scanner page itself: a bridge origin at `/scan`. Camera permission and capability answers need this.
+    static func isScannerPage(_ url: URL?) -> Bool {
+        isBridgeURL(url) && isScanPath(url?.path)
+    }
+
+    /// A script message the bridge may read: main frame, bridge origin, scanner path.
+    static func acceptsBridgeMessage(name: String, isMainFrame: Bool, scheme: String?, host: String?, port: Int?,
+                                     path: String?, debugOrigin: WebOrigin? = DebugStartURL.origin) -> Bool {
+        name == "passbookNative" && isMainFrame
+            && isBridgeOrigin(scheme: scheme, host: host, port: port, debugOrigin: debugOrigin) && isScanPath(path)
+    }
+
     /// Polaris ID. Its web pages never load here and never reach Safari: sign-in is the native flow.
     static let issuerHost = "id.plrs.im"
 

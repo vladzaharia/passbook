@@ -229,6 +229,7 @@ private final class CustomerDisplayViewController: UIViewController, WKNavigatio
         symbol.image = UIImage(systemName: model.status.symbol)
         symbol.tintColor = model.status.color
         guard webView.url?.host == trustedHost, webView.url?.scheme == "https",
+              NavigationPolicy.isScanPath(webView.url?.path),
               let data = try? JSONSerialization.data(
                 withJSONObject: model.bridgePayload
               ),

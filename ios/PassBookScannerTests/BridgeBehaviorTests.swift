@@ -148,6 +148,33 @@ final class BridgeBehaviorTests: XCTestCase {
         XCTAssertTrue(emitter.events.isEmpty)
     }
 
+    // MARK: nfc reads
+
+    func testANonWedgeReadIsNotSentAsAScan() {
+        arm()
+        hardware.onRead?("x", "nfc")
+        XCTAssertTrue(emitter.events.isEmpty)
+    }
+
+    func testAnNdefOnlyReadIsAnNfcTagScanOnV2() throws {
+        arm()
+        let record = TagRecordParser.Record(type: "url", value: "https://example.com/t")
+        hardware.onTag?("t1", TagReadResult(uid: nil, uidRandom: false, tech: "unknown", ndef: record))
+        let scan = try XCTUnwrap(emitter.events.first)
+        XCTAssertEqual(scan["event"] as? String, "scan")
+        XCTAssertEqual(scan["source"] as? String, "nfc-tag")
+        XCTAssertEqual((scan["tag"] as? [String: Any])?["ndef"] as? [String: String], ["type": "url", "value": "https://example.com/t"])
+    }
+
+    func testAnNdefReadOnV1IsCancelled() {
+        hello(version: 1)
+        send("start", version: 1)
+        emitter.events.removeAll()
+        let record = TagRecordParser.Record(type: "url", value: "https://example.com/t")
+        hardware.onTag?("t1", TagReadResult(uid: nil, uidRandom: false, tech: "unknown", ndef: record))
+        XCTAssertEqual(names(), ["cancelled"])
+    }
+
     // MARK: tagRead
 
     func testTagReadNeedsWireV2() {
