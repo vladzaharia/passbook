@@ -179,6 +179,7 @@ const iso = (over: Record<string, unknown> = {}) => ({
   target: 'url',
   failingSince: null,
   disabledAt: null,
+  disabledReason: null,
   lastSuccessAt: NOW - 60_000,
   lastFailureAt: null,
   lastStatus: 200,

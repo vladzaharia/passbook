@@ -95,7 +95,8 @@ test('a blueprint page opens for a non-default family member and offers Use', as
   );
   await expect(page.getByRole('heading', { level: 1, name: 'Timed ticket' })).toBeVisible();
   await page.getByRole('button', { name: 'Use blueprint' }).click();
-  await expect(page.getByRole('dialog', { name: 'Use blueprint' })).toBeVisible();
+  // The org is in scope, so Use skips the organization question.
+  await expect(page.getByRole('heading', { level: 1, name: 'Make it yours' })).toBeVisible();
 });
 
 test('Use blueprint: designer draft, Create template, release, then a pass', async ({ page }) => {
