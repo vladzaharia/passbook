@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { type DeclineReason, DeclineReasonSchema } from '@/shared/contracts/data-requests.ts';
-import { DATA_REQUEST_COPY } from '@/shared/copy/data-requests.ts';
+import { DATA_REQUEST_COPY } from '@/shared/copy/privacy.ts';
 import { FormDialog, FormField, Select, Textarea, toast, useFormErrors } from '@/web/ui/index.ts';
 import { useRequestAction } from './queries.ts';
 
@@ -25,13 +25,13 @@ export function DeclineDialog({
   const [reason, setReason] = useState<DeclineReason | ''>('');
   const [message, setMessage] = useState('');
   const check = useFormErrors({
-    ...(reason ? {} : { reason: 'Choose a reason.' }),
-    ...(message.trim() ? {} : { message: 'Write the message.' }),
+    ...(reason ? {} : { reason: DATA_REQUEST_COPY.form.chooseReason }),
+    ...(message.trim() ? {} : { message: DATA_REQUEST_COPY.form.writeMessage }),
   });
   async function submit() {
     if (!reason) return;
     await action.mutateAsync({ kind: 'decline', id, body: { reason, message: message.trim() } });
-    toast.success('Request declined');
+    toast.success(DATA_REQUEST_COPY.toast.declined);
     onOpenChange(false);
   }
   return (

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { DATA_REQUEST_EXTENSION_DAYS } from '@/shared/contracts/data-requests.ts';
-import { DATA_REQUEST_COPY } from '@/shared/copy/data-requests.ts';
+import { DATA_REQUEST_COPY } from '@/shared/copy/privacy.ts';
 import { FormDialog, FormField, Input, Textarea, toast, useFormErrors } from '@/web/ui/index.ts';
 import { useRequestAction } from './queries.ts';
 
@@ -24,11 +24,11 @@ export function ExtendDialog({
     ...(Number.isInteger(n) && n >= 1 && n <= DATA_REQUEST_EXTENSION_DAYS
       ? {}
       : { days: `Enter 1 to ${DATA_REQUEST_EXTENSION_DAYS}.` }),
-    ...(message.trim() ? {} : { message: 'Write the message.' }),
+    ...(message.trim() ? {} : { message: DATA_REQUEST_COPY.form.writeMessage }),
   });
   async function submit() {
     await action.mutateAsync({ kind: 'extend', id, body: { days: n, message: message.trim() } });
-    toast.success('Request extended');
+    toast.success(DATA_REQUEST_COPY.toast.extended);
     onOpenChange(false);
   }
   return (

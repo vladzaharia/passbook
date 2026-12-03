@@ -99,6 +99,7 @@ export const MyDataRequestSchema = z.object({
   /** An erasure still inside its 15-minute grace: when it starts. Withdraw works until then; null otherwise. */
   startsAt: TimestampSchema.nullable(),
 });
+export type MyDataRequest = z.infer<typeof MyDataRequestSchema>;
 export const MyDataRequestListSchema = z.object({ items: z.array(MyDataRequestSchema) });
 
 /** Every org the holder has a pass in, voided or expired ones included: the orgs a request can be filed with. */

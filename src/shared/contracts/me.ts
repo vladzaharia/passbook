@@ -33,7 +33,7 @@ export const MyPassSchema = z.object({
   /** The brand's name on a branded pass, else the org's. */
   orgName: z.string(),
   /** The issuing organization, for requests that name it (data requests). */
-  orgId: IdSchema.optional(),
+  orgId: IdSchema,
   /** The brand the pass was issued under; null shows the org. The logo is the org's until brands carry one. */
   brand: z
     .object({

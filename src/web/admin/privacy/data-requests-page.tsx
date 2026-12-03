@@ -7,8 +7,7 @@ import {
   DataRequestStateSchema,
 } from '@/shared/contracts/data-requests.ts';
 import type { OrgMembership } from '@/shared/contracts/org-membership.ts';
-import { DATA_REQUEST_COPY } from '@/shared/copy/data-requests.ts';
-import { DATA_REQUEST_STATE_TEXT, PRIVACY_COPY } from '@/shared/copy/privacy.ts';
+import { DATA_REQUEST_COPY, DATA_REQUEST_STATE_TEXT, PRIVACY_COPY } from '@/shared/copy/privacy.ts';
 import { formatDay } from '@/web/lib/format.ts';
 import {
   Badge,
@@ -85,6 +84,7 @@ export function DataRequestsPage({
             options={STATES}
             value={state}
             onValueChange={setState}
+            className="w-auto min-w-36 max-w-56"
           />
         </div>
         <Card>

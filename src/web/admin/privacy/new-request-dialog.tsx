@@ -4,8 +4,7 @@ import {
   type VerifiedBy,
   VerifiedBySchema,
 } from '@/shared/contracts/data-requests.ts';
-import { DATA_REQUEST_COPY } from '@/shared/copy/data-requests.ts';
-import { VERIFIED_BY_TEXT } from '@/shared/copy/privacy.ts';
+import { DATA_REQUEST_COPY, VERIFIED_BY_TEXT } from '@/shared/copy/privacy.ts';
 import {
   FormDialog,
   FormField,
@@ -45,8 +44,8 @@ export function NewRequestDialog({
   const [verifiedBy, setVerifiedBy] = useState<VerifiedBy | ''>('');
   const [note, setNote] = useState('');
   const check = useFormErrors({
-    ...(email.trim() ? {} : { contactEmail: 'Enter their email.' }),
-    ...(verifiedBy ? {} : { verifiedBy: 'Choose how you checked.' }),
+    ...(email.trim() ? {} : { contactEmail: DATA_REQUEST_COPY.form.enterEmail }),
+    ...(verifiedBy ? {} : { verifiedBy: DATA_REQUEST_COPY.form.chooseChecked }),
   });
   const reset = () => {
     setKind('export');
@@ -63,7 +62,7 @@ export function NewRequestDialog({
       verifiedBy,
       ...(note.trim() ? { note: note.trim() } : {}),
     });
-    toast.success('Request filed');
+    toast.success(DATA_REQUEST_COPY.toast.filed);
     onOpenChange(false);
     onCreated(made.id);
   }

@@ -7,7 +7,7 @@
       "operationId": "me.getMePasses",
       "op": "GET /api/v1/me/passes",
       "change": "200.items[].orgId: field added",
-      "note": "The id of the organization that issued the pass."
+      "note": "The id of the organization that issued the pass; always present."
     },
     {
       "key": "GET /api/v1/me/passes/{id} 200.orgId: field added",
@@ -15,7 +15,7 @@
       "operationId": "me.getMePassesById",
       "op": "GET /api/v1/me/passes/{id}",
       "change": "200.orgId: field added",
-      "note": "The id of the organization that issued the pass."
+      "note": "The id of the organization that issued the pass; always present."
     }
   ]
 }

@@ -66,7 +66,8 @@ export function useRequestAction(orgId: string) {
   return useMutation({
     mutationFn: ({ kind, id, body }: Action) =>
       api.post(`${BASE}/${encodeURIComponent(id)}/${kind}`, DataRequestSchema, body, scope(orgId)),
-    onSuccess: () => client.invalidateQueries({ queryKey: root(orgId) }),
+    // A 409 on a stale row refetches it too, so the next try uses the current rowVersion.
+    onSettled: () => client.invalidateQueries({ queryKey: root(orgId) }),
   });
 }
 

@@ -1,8 +1,6 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import type { DataRequestKind } from '@/shared/contracts/data-requests.ts';
-import { DATA_REQUEST_COPY } from '@/shared/copy/data-requests.ts';
-import { PRIVACY_COPY } from '@/shared/copy/privacy.ts';
+import { DATA_REQUEST_COPY, PRIVACY_COPY } from '@/shared/copy/privacy.ts';
 import {
   Callout,
   FormDialog,
@@ -13,23 +11,20 @@ import {
   toast,
   useFormErrors,
 } from '@/web/ui/index.ts';
-import { myPassesQuery } from '../api.ts';
-import { useAskRequest } from './queries.ts';
+import { useAskableOrgs, useAskRequest } from './queries.ts';
 
 const KINDS = (['export', 'erasure'] as const).map((value) => ({
   value,
   label: DATA_REQUEST_COPY.kind[value],
 }));
 
-/** The organizations the holder has passes with, by the passes already loaded. */
-function useAskable() {
-  const passes = useInfiniteQuery(myPassesQuery);
-  return useMemo(() => {
-    const seen = new Map<string, string>();
-    for (const page of passes.data?.pages ?? [])
-      for (const p of page.items) if (p.orgId && !seen.has(p.orgId)) seen.set(p.orgId, p.orgName);
-    return [...seen].map(([value, label]) => ({ value, label }));
-  }, [passes.data]);
+/** The organizations the holder can ask, from the server, once the dialog opens. */
+function useAskable(open: boolean) {
+  const query = useAskableOrgs(open);
+  return useMemo(
+    () => (query.data?.items ?? []).map((o) => ({ value: o.orgId, label: o.name })),
+    [query.data],
+  );
 }
 
 /** Asks one organization for a copy of the holder's data, or to delete it. */
@@ -40,18 +35,18 @@ export function AskDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const orgs = useAskable();
+  const orgs = useAskable(open);
   const ask = useAskRequest();
   const [kind, setKind] = useState<DataRequestKind>('export');
   const [picked, setPicked] = useState('');
   const [note, setNote] = useState('');
   const orgId = picked || (orgs.length === 1 ? (orgs[0]?.value ?? '') : '');
   const orgName = orgs.find((o) => o.value === orgId)?.label ?? '';
-  const check = useFormErrors(orgId ? {} : { orgId: 'Choose an organization.' });
+  const check = useFormErrors(orgId ? {} : { orgId: DATA_REQUEST_COPY.form.chooseOrg });
 
   async function submit() {
     await ask.mutateAsync({ orgId, kind, ...(note.trim() ? { note: note.trim() } : {}) });
-    toast.success('Request sent');
+    toast.success(DATA_REQUEST_COPY.toast.sent);
     onOpenChange(false);
   }
 
@@ -63,7 +58,7 @@ export function AskDialog({
       dirty={note !== ''}
       check={check}
       onSubmit={submit}
-      submitLabel="Send request"
+      submitLabel={DATA_REQUEST_COPY.form.send}
       submitTone={kind === 'erasure' ? 'danger' : undefined}
       onClose={() => {
         setKind('export');
@@ -74,19 +69,25 @@ export function AskDialog({
       {({ errors: server }) => (
         <>
           <SegmentedControl
-            label="Kind"
+            label={DATA_REQUEST_COPY.form.kind}
             block
             options={KINDS}
             value={kind}
             onValueChange={setKind}
           />
-          <FormField label="Organization" required error={check.errors.orgId ?? server.orgId}>
+          <FormField
+            label={DATA_REQUEST_COPY.form.organization}
+            required
+            error={check.errors.orgId ?? server.orgId}
+          >
             {(p) => (
               <Select
                 id={p.id}
                 aria-describedby={p['aria-describedby']}
                 aria-invalid={p['aria-invalid']}
-                placeholder={orgs.length === 0 ? DATA_REQUEST_COPY.noOrgs : 'Choose'}
+                placeholder={
+                  orgs.length === 0 ? DATA_REQUEST_COPY.noOrgs : DATA_REQUEST_COPY.form.choose
+                }
                 disabled={orgs.length === 0}
                 options={orgs}
                 value={orgId}
@@ -94,7 +95,7 @@ export function AskDialog({
               />
             )}
           </FormField>
-          <FormField label="Note" error={server.note}>
+          <FormField label={DATA_REQUEST_COPY.form.note} error={server.note}>
             {(p) => (
               <Textarea
                 {...p}

@@ -34,6 +34,7 @@ const request = (over: Record<string, unknown> = {}) => ({
   phase: null,
   erasedCounts: null,
   receiptId: null,
+  startsAt: null,
   ...over,
 });
 
@@ -108,5 +109,37 @@ describe('data requests', () => {
     });
     expect(await screen.findByText('Verified')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull();
+  });
+
+  it.each(['passes', 'scrub', 'receipt'])(
+    'an erasing request in %s shows progress',
+    async (phase) => {
+      renderApp('/admin/o/o1/privacy/r1', {
+        session: 'user',
+        memberships: [membershipFixture('o1', { capabilities: ['org:read'] as never })],
+        handlers: {
+          '/api/v1/orgs/o1': () => json(org),
+          '/api/v1/data-requests/r1': () => json(request({ state: 'erasing', phase })),
+        },
+      });
+      expect(
+        await screen.findByText(/Waiting for Wallet|Deleting the data|Writing the receipt/),
+      ).toBeInTheDocument();
+    },
+  );
+
+  it('an erasure in its grace shows the time left and Withdraw', async () => {
+    renderApp('/admin/o/o1/privacy/r1', {
+      session: 'user',
+      memberships: [membershipFixture('o1', { capabilities: ['org:read', 'org:manage'] as never })],
+      handlers: {
+        '/api/v1/orgs/o1': () => json(org),
+        '/api/v1/data-requests/r1': () =>
+          json(request({ state: 'erasing', startsAt: Date.now() + 600_000 })),
+      },
+    });
+    expect(await screen.findByText(/Deletes in/)).toBeInTheDocument();
+    await userEvent.click(await screen.findByRole('button', { name: /More/ }));
+    expect(await screen.findByRole('menuitem', { name: 'Withdraw' })).toBeInTheDocument();
   });
 });
