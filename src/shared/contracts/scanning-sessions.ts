@@ -56,6 +56,7 @@ export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   showPhoto: true,
   monitorAudience: true,
   appearance: true,
+  display: true,
 })
   .extend({ follows: z.array(IdSchema).min(1).max(SESSION_DEVICE_CAP).optional() }) // absent: all
   .partial()
