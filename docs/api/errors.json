@@ -939,6 +939,15 @@
       ]
     },
     {
+      "code": "BADGE_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "me"
+      ]
+    },
+    {
       "code": "BADGE_LIMIT",
       "statuses": [
         409
@@ -990,6 +999,7 @@
         404
       ],
       "modules": [
+        "me",
         "scan"
       ]
     },
@@ -1027,6 +1037,15 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "BADGE_TEST_MODE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "me"
       ]
     },
     {
@@ -5950,9 +5969,11 @@
     {
       "code": "PIN_INVALID",
       "statuses": [
-        400
+        400,
+        403
       ],
       "modules": [
+        "me",
         "scan"
       ]
     },
@@ -5962,6 +5983,7 @@
         429
       ],
       "modules": [
+        "me",
         "scan"
       ]
     },
@@ -5972,6 +5994,15 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "PIN_WEAK",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "me"
       ]
     },
     {
@@ -8218,6 +8249,7 @@
         403
       ],
       "modules": [
+        "me",
         "platform"
       ]
     },

@@ -3997,6 +3997,9 @@
     "APPROVAL_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
+  "me get /badges": [
+    "UNAUTHENTICATED"
+  ],
   "me get /emails": [
     "UNAUTHENTICATED"
   ],
@@ -4164,6 +4167,16 @@
     "TAG_NOT_FOUND",
     "TAG_TYPE_NOT_FOUND",
     "UNAUTHENTICATED"
+  ],
+  "me put /badges/{staffId}/pin": [
+    "BADGE_CHANGED",
+    "BADGE_NOT_FOUND",
+    "BADGE_TEST_MODE",
+    "FORBIDDEN",
+    "PIN_INVALID",
+    "PIN_LOCKED",
+    "PIN_WEAK",
+    "STEP_UP_REQUIRED"
   ],
   "message-rules delete /{id}": [
     "CONSOLE_ACCESS_REQUIRED",
