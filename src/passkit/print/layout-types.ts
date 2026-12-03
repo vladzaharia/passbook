@@ -23,8 +23,6 @@ export interface LayoutContent {
   brand: string;
   /** Time roles as epoch ms, for gauges (the display strings in `roles` cannot be subtracted). */
   times?: Readonly<Record<string, number>>;
-  /** Display values for block text (`holder`, `title`, `venue`, `address`, `room`, `type`, `seat`), whether or not a slot binds them. */
-  scope?: Readonly<Record<string, string | undefined>>;
   /** The org's time zone: the wall clock and the calendar a gauge reads `times` in. */
   zone?: string;
 }

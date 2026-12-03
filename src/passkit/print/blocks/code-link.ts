@@ -10,7 +10,11 @@
 import { hasCapability } from '../../../shared/capability-patterns.ts';
 import type { Block } from './schema.ts';
 
-/** Why it is false: field links read pass data, and 6S has not yet cleared which fields may feed a link. */
+/**
+ * Dark. Before it may be on: wire L4 (`withBindings` gets `orgSite`, `layoutContent` keeps `link:`
+ * keys, `layoutCode` reads them); confine which fields may feed a link (6S: template-authored only,
+ * never a personalization-bound one); engine-guard the second code's payload and test that scene.
+ */
 export const CODE_FIELD_LINKS = false;
 
 export const MAX_LINK_LENGTH = 200;
@@ -19,14 +23,35 @@ export const MAX_LINK_LENGTH = 200;
 export const linkField = (b: Block): string | undefined =>
   b.kind === 'code' && typeof b.link === 'object' ? b.link.field : undefined;
 
-/** The URL a field value links to, or undefined when it is not an https link on the org's site. */
+export const MAX_PATH_LENGTH = 100;
+
+/** Control and whitespace characters, and the backslash a parser would turn into a slash. */
+const rawRefused = (raw: string): boolean =>
+  [...raw].some((ch) => {
+    const n = ch.charCodeAt(0);
+    return n <= 0x20 || (n >= 0x7f && n <= 0x9f) || ch === '\\';
+  });
+/** Unreserved characters and `/`: no percent-encoding, `@`, `:` or `?` can ride in a path. */
+const PATH_OK = /^\/[A-Za-z0-9._~/-]*$/;
+
+/**
+ * The URL a field value links to, or undefined when it is not an https link on the org's site. The
+ * URL it RETURNS is what is checked: parsed first, then host, port, path and credentials on the
+ * parsed parts. Only the org's exact host links, plus subdomains the org's site setting lists in
+ * `subdomains` (a shared-hosting parent such as `github.io` never admits its tenants).
+ */
 export function resolveCodeLink(
   value: string | undefined,
-  o: { orgSite: string | undefined; isCredential: (value: string) => boolean },
+  o: {
+    orgSite: string | undefined;
+    isCredential: (value: string) => boolean;
+    subdomains?: readonly string[];
+  },
 ): string | undefined {
   const raw = value?.trim();
   if (!raw || raw.length > MAX_LINK_LENGTH || !o.orgSite) return undefined;
-  if (o.isCredential(raw) || hasCapability(raw)) return undefined;
+  // `%` before the first slash is an encoded host: the parser would decode it.
+  if (rawRefused(raw) || /[?#]/.test(raw) || /^[^/]*\/\/[^/]*%/.test(raw)) return undefined;
   let url: URL;
   let site: URL;
   try {
@@ -38,10 +63,14 @@ export function resolveCodeLink(
   }
   if (url.protocol !== 'https:' || site.protocol !== 'https:') return undefined;
   if (url.username || url.password || url.port || url.search || url.hash) return undefined;
-  const host = url.hostname.toLowerCase();
   const own = site.hostname.toLowerCase();
-  if (!(host === own || host.endsWith(`.${own}`))) return undefined;
-  if (hasCapability(url.href)) return undefined;
+  const listed = (o.subdomains ?? []).map((h) => h.toLowerCase());
+  const allowed = [own, ...listed.filter((h) => h.endsWith(`.${own}`))];
+  if (!allowed.includes(url.hostname.toLowerCase())) return undefined;
+  const path = url.pathname;
+  if (path.length > MAX_PATH_LENGTH || !PATH_OK.test(path) || path.includes('//')) return undefined;
+  if (path.split('/').some((seg) => seg !== '' && o.isCredential(seg))) return undefined;
+  if (o.isCredential(path) || o.isCredential(url.href) || hasCapability(url.href)) return undefined;
   return url.href;
 }
 
