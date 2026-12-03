@@ -2126,7 +2126,7 @@
   "RATE_LIMITED": {
     "title": "Rate limited",
     "when": "The key went over its request limit.",
-    "fix": "Wait for Retry-After seconds, then retry. Back off on repeats.",
+    "fix": "Wait for Retry-After seconds, then retry. Back off on repeats. For a guest code, ask an org admin when the daily cap is reached.",
     "retryable": true
   },
   "RECEIPT_NOT_FOUND": {

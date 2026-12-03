@@ -1,6 +1,6 @@
 import { DEFAULT_TIME_ZONE, resolveOrgTimeZone } from '../../../shared/time-zone.ts';
 import { bump } from '../../platform/counters.ts';
-import { RateLimitedError } from '../../platform/errors.ts';
+import { AppError, RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { localDate, localMidnight, validZone } from '../usage/periods.ts';
@@ -20,6 +20,9 @@ export async function countGuestCodeRotate(
   orgId: string,
   actor: { type: string; id: string | null },
 ): Promise<void> {
+  // Every caller of the route holds a session, key or device id; a null id would share one bucket per type.
+  if (actor.id === null)
+    throw new AppError('GUEST_CODE_ACTOR_MISSING', 500, 'The caller has no id to count against.');
   const now = ctx.clock.now();
   const wanted = resolveOrgTimeZone((await getOrgSettings(ctx, orgId))['org.timeZone']);
   const zone = validZone(wanted) ? wanted : DEFAULT_TIME_ZONE;
@@ -29,7 +32,7 @@ export async function countGuestCodeRotate(
   const actorWindow = now - (now % ACTOR_WINDOW_MS);
   const perActor = await bump(
     ctx.env.DB,
-    `guest-code:actor:${orgId}:${actor.type}:${actor.id ?? '-'}`,
+    `guest-code:actor:${orgId}:${actor.type}:${actor.id}`,
     actorWindow,
   );
   if (perActor > ACTOR_ROTATES) {

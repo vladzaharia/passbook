@@ -29,6 +29,12 @@ describe('countGuestCodeRotate', () => {
     await countGuestCodeRotate(kit.ctx, org, user);
   });
 
+  it('refuses an actor without an id', async () => {
+    expect(
+      await code(() => countGuestCodeRotate(kit.ctx, kit.org.id, { type: 'system', id: null })),
+    ).toBe('500:GUEST_CODE_ACTOR_MISSING');
+  });
+
   const orgKey = () => `guest-code:org:${kit.org.id}`;
   const windowStart = async () =>
     (
