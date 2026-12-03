@@ -43,6 +43,9 @@ export const accountRow = (db: D1Database, orgId: string) =>
     [orgId],
   );
 
+export const accountProvider = (db: D1Database, orgId: string) =>
+  first<{ provider: string }>(db, 'SELECT provider FROM billing_accounts WHERE org_id = ?', [orgId]);
+
 const SUBSCRIPTION_COLUMNS =
   'id, catalog_version, plan_id, interval, status, starts_at, ends_at, term_ends_at, change_kind';
 

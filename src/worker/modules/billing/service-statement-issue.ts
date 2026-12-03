@@ -1,8 +1,8 @@
 import type { PlatformStatementDetailDto } from '../../../shared/contracts/billing-statement-actions.ts';
 import type { Actor } from '../../platform/actor.ts';
-import { first } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { accountProvider } from './repo-accounts.ts';
 import { commitIssue } from './repo-statement-actions.ts';
 import { statementDetail } from './service-statement-reads.ts';
 import { allow, seenStatement } from './service-statement-review.ts';
@@ -25,11 +25,7 @@ export async function issueStatement(
   const to = zero ? 'paid' : 'issued';
   let outbox: { provider: string } | undefined;
   if (!zero) {
-    const account = await first<{ provider: string }>(
-      ctx.env.DB,
-      'SELECT provider FROM billing_accounts WHERE org_id = ?',
-      [orgId],
-    );
+    const account = await accountProvider(ctx.env.DB, orgId);
     if (!account)
       throw new ConflictError('The organization has no billing account.', 'STATEMENT_CONFLICT');
     outbox = { provider: account.provider };

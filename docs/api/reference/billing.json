@@ -764,6 +764,7 @@
     }
   },
   "billing.postPlatformOrgsByIdBillingCreditsByCreditIdRevoke": {
+    "description": "Revokes a credit and zeroes its remaining balance. A note is required. Revoking a revoked credit is refused. Needs platform:billing.money on a key.",
     "request": {
       "note": "Pilot pricing through March."
     },
@@ -785,6 +786,7 @@
     }
   },
   "billing.getPlatformBillingStatements": {
+    "description": "Lists statements across organizations, newest first, with status and money totals. Filter by status, kind or organization. Needs platform:billing.money on a key.",
     "response": {
       "items": [
         {
@@ -822,6 +824,7 @@
     }
   },
   "billing.getPlatformBillingStatementsBySid": {
+    "description": "Retrieves a statement with its lines, invoice, payments and the actions it allows now. Needs platform:billing.money on a key.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-9e7904836a30",
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
@@ -933,6 +936,7 @@
     }
   },
   "billing.postPlatformBillingStatementsBySidApprove": {
+    "description": "Approves a rated statement. Send the revision you reviewed; a changed statement is refused. Repeating the same Idempotency-Key replays the first answer. Needs platform:billing.money on a key.",
     "request": {
       "revision": 3,
       "note": "Pilot pricing through March."
@@ -1048,6 +1052,7 @@
     }
   },
   "billing.postPlatformBillingStatementsBySidRerate": {
+    "description": "Re-rates a rated period statement on current data. It becomes a new reissue and the old one is replaced. Send the revision you reviewed. Needs platform:billing.money on a key.",
     "request": {
       "revision": 3
     },
@@ -1163,6 +1168,7 @@
     }
   },
   "billing.postPlatformBillingStatementsBySidIssue": {
+    "description": "Issues an approved statement and queues it for the billing provider. A total of zero is paid at once and nothing goes to the provider. Needs platform:billing.money on a key.",
     "request": {
       "revision": 3
     },

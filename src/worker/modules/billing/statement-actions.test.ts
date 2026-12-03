@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import type { PlatformStatementDetailDto } from '../../../shared/contracts/billing-statement-actions.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
-import { get, type Kit, kit, post, ratedStatement, root, sUrl } from './statement-test-kit.ts';
+import { get, type Kit, kit, post, ratedStatement, root, sUrl } from './statement-test-fixtures.ts';
 
 let k: Kit;
 let admin: Record<string, string>;
