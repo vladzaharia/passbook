@@ -57,7 +57,11 @@ const endAudit =
       params,
     );
 
-/** The kill switch (`POST /platform/cli-tokens/revoke`): every CLI token, or those of one org or person. */
+/**
+ * The kill switch (`POST /platform/cli-tokens/revoke`): every CLI token, or those of one org or person.
+ * Each token's end and audit row commit together, 40 tokens a batch; a very large sweep that fails partway
+ * has audited what it ended, and a retry continues until it returns 0.
+ */
 export async function revokeCliTokens(
   ctx: ServiceContext,
   admin: { userId: string },
@@ -77,6 +81,20 @@ export async function revokeCliTokens(
       detail: { reason: 'kill_switch', by: 'platform' },
     })),
   );
+  if (ended.length === 0)
+    await recordAudit(ctx, {
+      orgId: where.orgId ?? null,
+      actorType: 'user',
+      actorId: admin.userId,
+      action: 'cli_token.revoked',
+      targetType: 'cli_token',
+      detail: {
+        reason: 'kill_switch',
+        by: 'platform',
+        count: 0,
+        ...(where.userId !== undefined ? { userId: where.userId } : {}),
+      },
+    });
   return ended.length;
 }
 

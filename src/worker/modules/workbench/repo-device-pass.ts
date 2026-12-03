@@ -1,4 +1,4 @@
-import { all, batch, first, placeholders, run, stmt } from '../../platform/db.ts';
+import { all, batch, chunk, first, placeholders, run, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
 
@@ -195,34 +195,37 @@ export async function endDevicePassesOf(
     `SELECT id, org_id FROM device_passes WHERE user_id = ? AND state IN ('pending', 'active')`,
     [userId],
   );
-  if (open.length === 0) return [];
-  const audits = open.map((row) =>
-    auditStmtWhere(
+  const ended: { id: string; org_id: string; pass_id: string }[] = [];
+  for (const part of chunk(open, 40)) {
+    const audits = part.map((row) =>
+      auditStmtWhere(
+        db,
+        ctx,
+        {
+          orgId: row.org_id,
+          actorType: 'user',
+          actorId: adminId,
+          action: 'device_pass.voided',
+          targetType: 'device_pass',
+          targetId: row.id,
+          detail: { reason },
+        },
+        `EXISTS (SELECT 1 FROM device_passes WHERE id = ? AND state IN ('pending', 'active'))`,
+        [row.id],
+      ),
+    );
+    const update = stmt(
       db,
-      ctx,
-      {
-        orgId: row.org_id,
-        actorType: 'user',
-        actorId: adminId,
-        action: 'device_pass.voided',
-        targetType: 'device_pass',
-        targetId: row.id,
-        detail: { reason },
-      },
-      `EXISTS (SELECT 1 FROM device_passes WHERE id = ? AND state IN ('pending', 'active'))`,
-      [row.id],
-    ),
-  );
-  const update = stmt(
-    db,
-    `UPDATE device_passes SET state = 'voided', void_reason = ?, voided_at = ?, code_hash = NULL,
-       updated_at = MAX(updated_at + 1, ?)
-     WHERE user_id = ? AND state IN ('pending', 'active') AND id IN (${placeholders(open.length)})
-     RETURNING id, org_id, pass_id`,
-    [reason, now, now, userId, ...open.map((r) => r.id)],
-  );
-  const results = await batch(db, [...audits, update]);
-  return (results.at(-1)?.results ?? []) as { id: string; org_id: string; pass_id: string }[];
+      `UPDATE device_passes SET state = 'voided', void_reason = ?, voided_at = ?, code_hash = NULL,
+         updated_at = MAX(updated_at + 1, ?)
+       WHERE user_id = ? AND state IN ('pending', 'active') AND id IN (${placeholders(part.length)})
+       RETURNING id, org_id, pass_id`,
+      [reason, now, now, userId, ...part.map((r) => r.id)],
+    );
+    const results = await batch(db, [...audits, update]);
+    ended.push(...((results.at(-1)?.results ?? []) as typeof ended));
+  }
+  return ended;
 }
 
 /** Every open pass made in one sandbox org (its developer lost access or it closed). */

@@ -431,5 +431,12 @@ describe('flag off and the platform kill switch', () => {
     t.flag(true);
     expect(await stateOf(o.dp.id)).toEqual({ state: 'voided', void_reason: 'platform' });
     expect(await stateOf(second.dp.id)).toEqual({ state: 'voided', void_reason: 'platform' });
+    const rows = await all<{ target_id: string; actor_id: string }>(
+      t.kit.env.DB,
+      "SELECT target_id, actor_id FROM audit_log WHERE action = 'device_pass.voided' AND target_type = 'device_pass' AND target_id IN (?, ?)",
+      [o.dp.id, second.dp.id],
+    );
+    expect(rows.map((r) => r.target_id).sort()).toEqual([o.dp.id, second.dp.id].sort());
+    expect(new Set(rows.map((r) => r.actor_id))).toEqual(new Set([admin.user.id]));
   });
 });
