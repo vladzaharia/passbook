@@ -1,3 +1,5 @@
+import { IdpError } from './types.ts';
+
 export interface GroupRow {
   key: string;
   kind: 'role' | 'custom' | 'adopted';
@@ -37,6 +39,36 @@ export async function insertIntent(
     )
     .bind(row.key, row.kind, row.name, row.friendly, row.ref, row.at)
     .run();
+}
+
+/** An abandoned intent taken up again: same key, name and friendly name, so the row stays as it was written. */
+export async function reviveIntent(db: D1Database, key: string, ref: string): Promise<void> {
+  await db
+    .prepare(
+      "UPDATE idp_groups SET state = 'pending', ref = ? WHERE key = ? AND state = 'abandoned'",
+    )
+    .bind(ref, key)
+    .run();
+}
+
+/**
+ * The row a key already has, ready for its group: an abandoned intent is revived. `null` when the key is free;
+ * a conflict when the row is another group's, or already live.
+ */
+export async function takeIntent(
+  db: D1Database,
+  want: { key: string; name: string; friendly: string | null; ref: string },
+): Promise<GroupRow | null> {
+  const row = (await listGroupRows(db)).find((x) => x.key === want.key) ?? null;
+  if (!row) return null;
+  if (
+    row.name !== want.name ||
+    (want.friendly !== null && row.friendlyName !== want.friendly) ||
+    (row.state !== 'pending' && row.state !== 'abandoned')
+  )
+    throw new IdpError('IDP_CONFLICT', 'This group key is already recorded.');
+  if (row.state === 'abandoned') await reviveIntent(db, want.key, want.ref);
+  return row;
 }
 
 export async function setGroupLive(db: D1Database, key: string, groupId: string): Promise<void> {

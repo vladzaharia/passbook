@@ -8,7 +8,7 @@ import type { Registry } from './registry.ts';
 import type { Rename } from './registry-renames.ts';
 import type { GroupPlanRow } from './setup-types.ts';
 import type { Shared } from './shared.ts';
-import { recordRoleGroup } from './store-groups.ts';
+import { recordRoleGroup, setGroupLive, takeIntent } from './store-groups.ts';
 import { IdpError, type Role } from './types.ts';
 
 /** A legacy group the plan found renamable: the id is re-read and re-checked at apply. */
@@ -60,7 +60,9 @@ export async function planRename(
     s.env.PASSBOOK_CLIENT_ID,
     registry.allIds,
   );
-  if (why) return { row: { ...row, action: 'blocked', reason: why } };
+  // A blocked writable role still gets its new group made, so the row says create; a protected role keeps using the old one.
+  if (why)
+    return { row: { ...row, action: isProtected(rn.role) ? 'blocked' : 'create', reason: why } };
   return { row: { ...row, action: 'rename' }, ready: { ...rn, id: fromId } };
 }
 
@@ -84,7 +86,7 @@ export async function applyRename(
   if (why || (await exactHit(s.r, req, p.to)) !== null)
     throw new IdpError('IDP_CONFLICT', 'The group changed in Polaris ID since the plan.');
   await assertNotFrozen(s.db, x.m, s.deps.now());
-  const friendlyName = g.friendlyName ?? g.name;
+  const friendlyName = g.friendlyName;
   const put = await req('PUT', s.r.group(p.id), { name: p.to, friendlyName });
   if (!ok(put)) throw failure(put);
   const back = await req('GET', s.r.group(p.id));
@@ -100,11 +102,16 @@ export async function applyRename(
     !sameSet(after.claimKeys, g.claimKeys)
   )
     throw new IdpError('IDP_DRIFT', 'The group did not come back as renamed.');
-  await recordRoleGroup(s.db, {
-    key: isProtected(p.role) ? `${p.role}:${p.to}` : p.role,
-    groupId: p.id,
-    name: p.to,
-    ref: x.ref,
-    at: s.deps.now(),
-  });
+  const key = isProtected(p.role) ? `${p.role}:${p.to}` : p.role;
+  // An intent left on this key (pending, or abandoned) is the same group: it goes live instead of a second row.
+  if (await takeIntent(s.db, { key, name: p.to, friendly: null, ref: x.ref }))
+    await setGroupLive(s.db, key, p.id);
+  else
+    await recordRoleGroup(s.db, {
+      key,
+      groupId: p.id,
+      name: p.to,
+      ref: x.ref,
+      at: s.deps.now(),
+    });
 }

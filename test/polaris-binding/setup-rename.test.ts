@@ -57,12 +57,19 @@ describe('registry-renames', () => {
     ]);
     expect(parseRenames({ GROUPS: groups(NONE), GROUP_PREFIX: 'passbook_' })).toEqual([]);
   });
+  it('accepts an alias only for the console role', () => {
+    expect(parseRenames(env0({ wallet_org_admins: 'passbook_console' }))).toEqual([
+      { role: 'console', from: 'wallet_org_admins', to: 'passbook_console' },
+    ]);
+  });
   it.each([
     ['an unknown from', { nope: 'passbook_users' }],
     ['a to without the prefix', { wallet_users: 'wallet_members' }],
     ['a to that is not configured', { wallet_users: 'passbook_nothing' }],
     ['a to of another role', { wallet_users: 'passbook_console' }],
     ['a from of another role', { wallet_admins: 'passbook_users' }],
+    ['an alias to the platform admin name', { wallet_org_admins: 'passbook_platform_admins' }],
+    ['an alias to the users name', { wallet_org_admins: 'passbook_users' }],
     ['a non-string to', { wallet_users: 7 }],
     ['an array', ['wallet_users']],
     [
@@ -96,9 +103,9 @@ describe('groupPlan', () => {
       },
       { role: 'users', name: 'passbook_users', action: 'rename', from: 'wallet_users' },
     ]);
-    // The role map keeps today's values: a planned rename reads as an adoption.
+    // The role map is what an Apply without the flag does: the console group is created, nothing is renamed.
     expect((await h.api.setupStatus()).roles).toEqual({
-      console: 'adopt',
+      console: 'create',
       developer: 'adopt',
       platform_admin: 'adopt',
       users: 'adopt',
@@ -300,11 +307,22 @@ describe('placeRoleGroups with rename', () => {
     it('plans it blocked and sends no PUT', async () => {
       const h = legacy();
       arrange(h);
+      // A blocked writable role still gets its new group made, so its row says create; protected ones are used as found.
       expect((await status(h))?.find((r) => r.role === role)).toMatchObject({
-        action: 'blocked',
+        action: role === 'console' ? 'create' : 'blocked',
         reason,
       });
-      await h.api.placeRoleGroups(run('b1', { rename: true }));
+      const res = await h.api.placeRoleGroups(run('b1', { rename: true }));
+      if (role === 'console') expect(res.roles.console).toBe('created');
+      else {
+        const keys = (await rows('idp_groups')).map((g) => g.key);
+        expect(keys).toContain(
+          role === 'users' ? 'users:wallet_users' : 'platform_admin:wallet_admins',
+        );
+        expect(keys).not.toContain(
+          role === 'users' ? 'users:passbook_users' : 'platform_admin:passbook_platform_admins',
+        );
+      }
       expect(
         puts(h).some((p) =>
           p.path.endsWith(
@@ -415,5 +433,74 @@ describe('placeRoleGroups with rename', () => {
       code: 'IDP_FROZEN',
     });
     expect(puts(h)).toEqual([]);
+  });
+
+  it('a key or a system job gets no rename, as with no flag', async () => {
+    for (const actor of [
+      { kind: 'key' as const, id: 'k1' },
+      { kind: 'system' as const, job: 'j1' },
+    ]) {
+      await resetLedger();
+      const h = legacy();
+      await h.api.placeRoleGroups(run(`a-${actor.kind}`, { rename: true, actor } as never));
+      expect(puts(h)).toEqual([]);
+      expect((await rows('idp_groups')).map((g) => g.key)).toContain('users:wallet_users');
+    }
+  });
+
+  it('a person gets the rename', async () => {
+    const h = legacy();
+    await h.api.placeRoleGroups(run('pp', { rename: true }));
+    expect(puts(h).length).toBeGreaterThan(0);
+  });
+
+  it('sends the friendly name as read, null stays null', async () => {
+    const h = legacy();
+    h.pocket.s.meta.set('g-admins', {
+      friendly: null,
+      createdAt: 0,
+      claims: [],
+      clients: [],
+    } as never);
+    await h.api.placeRoleGroups(run('fn', { rename: true }));
+    const put = puts(h).find((p) => p.path.endsWith('/g-admins'));
+    expect(put?.body).toEqual({ name: 'passbook_platform_admins', friendlyName: null });
+  });
+
+  it('heals when recording failed after the PUT: the next plan uses the new name', async () => {
+    const h = legacy();
+    await env.DB.prepare(
+      "CREATE TRIGGER fail_record BEFORE INSERT ON idp_groups WHEN NEW.key = 'platform_admin:passbook_platform_admins' BEGIN SELECT RAISE(ABORT, 'boom'); END",
+    ).run();
+    await expect(h.api.placeRoleGroups(run('rf', { rename: true }))).rejects.toThrow();
+    await env.DB.prepare('DROP TRIGGER fail_record').run();
+    expect((await status(h))?.find((r) => r.role === 'platform_admin')).toMatchObject({
+      action: 'use',
+    });
+    await h.api.placeRoleGroups(run('rf2', { rename: true }));
+    expect(
+      (await rows('idp_groups')).find((g) => g.key === 'platform_admin:passbook_platform_admins'),
+    ).toMatchObject({ group_id: 'g-admins' });
+  });
+
+  it('a name taken between the check and the PUT is a conflict and records nothing', async () => {
+    const h = legacy();
+    h.pocket.s.failWith = { match: /^PUT .*user-groups\/g-users$/, status: 409 };
+    await expect(h.api.placeRoleGroups(run('tk', { rename: true }))).rejects.toMatchObject({
+      code: 'IDP_CONFLICT',
+    });
+    expect((await rows('idp_groups')).map((g) => g.key)).not.toContain('users:passbook_users');
+  });
+
+  it('a pending console intent goes live when the legacy group is renamed to it', async () => {
+    const h = legacy();
+    await env.DB.prepare(
+      "INSERT INTO idp_groups (key, kind, state, name, friendly_name, created_by_binding, ref, created_at) VALUES ('console', 'role', 'pending', 'passbook_console', NULL, 1, 'old', 1)",
+    ).run();
+    await h.api.placeRoleGroups(run('pc', { rename: true }));
+    expect((await rows('idp_groups')).find((g) => g.key === 'console')).toMatchObject({
+      state: 'live',
+      group_id: 'g-console',
+    });
   });
 });

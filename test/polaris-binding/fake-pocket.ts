@@ -42,7 +42,7 @@ interface User extends UserFields {
   claims?: { key: string; value: string }[];
 }
 interface GroupMeta {
-  friendly: string;
+  friendly: string | null;
   createdAt: number;
   claims: { key: string; value: string }[];
   clients: string[];

@@ -177,7 +177,9 @@ export function setupGroupsApi(s: Shared): Pick<SetupRpc, 'placeRoleGroups'> {
         { method: 'placeRoleGroups', delta: 'place', lease: 'setup:groups', bucket: 'group_write' },
         ctx,
         async ({ req, dry, registry, note, ref, m }): Promise<PlaceResult> => {
-          const rename = (ctx as { rename?: unknown } | null)?.rename === true;
+          // Only a person renames: a key or a system job gets today's behaviour.
+          const c = ctx as { rename?: unknown; actor?: { kind?: unknown } } | null;
+          const rename = c?.rename === true && c.actor?.kind === 'user';
           const plan = await planRoles(s, req, registry, { rename });
           const roles: Record<string, RolePlacement> = {};
           for (const [role, state] of Object.entries(plan.roles)) {

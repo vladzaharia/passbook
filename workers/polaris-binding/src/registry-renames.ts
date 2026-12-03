@@ -15,7 +15,7 @@ const ROLE_KEYS: readonly string[] = [...WRITABLE_ROLES, 'platform_admin', 'user
 
 /**
  * The renames in `GROUPS`, validated against the same JSON: `from` is a configured name or alias, `to` a
- * configured name of the same role that starts with `prefix`, one rename per role. `null` when the map is
+ * configured name of the same role that starts with `prefix`, one rename per role. An alias is only valid for `console`. `null` when the map is
  * malformed; no map is an empty list.
  */
 export function parseRenames(env: Pick<BindingEnv, 'GROUPS' | 'GROUP_PREFIX'>): Rename[] | null {
@@ -44,7 +44,8 @@ export function parseRenames(env: Pick<BindingEnv, 'GROUPS' | 'GROUP_PREFIX'>): 
     const role = names.get(to);
     if (!role) return null;
     const fromRole = names.get(from);
-    if (fromRole ? fromRole !== role : !aliases.includes(from)) return null;
+    // An alias names no role, so it may only feed the writable console role; a protected role needs a same-role name.
+    if (fromRole ? fromRole !== role : !(aliases.includes(from) && role === 'console')) return null;
     out.push({ role, from, to });
   }
   const roles = out.map((r) => r.role);

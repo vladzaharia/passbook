@@ -256,6 +256,32 @@ describe('placeRoleGroups creates the users group', () => {
     expect(writes(h)).toHaveLength(before);
   });
 
+  it.each(['abandoned', 'pending'])(
+    'takes up a %s users intent and creates the group',
+    async (state) => {
+      const h = withUsers(['wallet_users', 'passbook_users']);
+      await env.DB.prepare(
+        `INSERT INTO idp_groups (key, kind, state, name, friendly_name, created_by_binding, ref, created_at) VALUES (?, 'role', ?, 'passbook_users', 'PassBook users', 1, 'old', 1)`,
+      )
+        .bind(usersKey, state)
+        .run();
+      const res = await h.api.placeRoleGroups(run('re'));
+      expect(res.roles.users).toBe('created');
+      const found = (await rows('idp_groups')).filter((g) => g.key === usersKey);
+      expect(found).toHaveLength(1);
+      expect(found[0]).toMatchObject({ state: 'live' });
+    },
+  );
+
+  it('a key or a system job never renames, as with no flag', async () => {
+    const h = withUsers(['wallet_users', 'passbook_users'], false);
+    h.pocket.s.groupNames['g-users'] = 'wallet_users';
+    const res = await h.api.placeRoleGroups(
+      setupCtx({ ref: 'k', actor: { kind: 'key', id: 'k1' }, rename: true } as never),
+    );
+    expect(res.roles.users).toBe('recorded');
+  });
+
   it('never makes the users group writable for members', async () => {
     const h = withUsers(['passbook_users']);
     await h.api.placeRoleGroups(run('c1'));

@@ -3,7 +3,7 @@ import { failure, ok, type Req } from './pocket-http.ts';
 import { sameSet } from './policy.ts';
 import type { Routes } from './routes.ts';
 import type { Shared } from './shared.ts';
-import { abandonIntent, insertIntent, setGroupLive } from './store-groups.ts';
+import { abandonIntent, insertIntent, setGroupLive, takeIntent } from './store-groups.ts';
 import { IdpError } from './types.ts';
 
 /** Codes that mean the POST did not land: the pending intent is abandoned at once. */
@@ -45,14 +45,17 @@ export async function createRoleGroup(
   want: { name: string; friendlyName: string },
   ref: string,
 ): Promise<void> {
-  await insertIntent(s.db, {
-    key,
-    kind: 'role',
-    name: want.name,
-    friendly: want.friendlyName,
-    ref,
-    at: s.deps.now(),
-  });
+  // A pending or abandoned intent of this key is taken up again, not inserted twice.
+  const kept = await takeIntent(s.db, { key, name: want.name, friendly: want.friendlyName, ref });
+  if (!kept)
+    await insertIntent(s.db, {
+      key,
+      kind: 'role',
+      name: want.name,
+      friendly: want.friendlyName,
+      ref,
+      at: s.deps.now(),
+    });
   const g = await postGroup(s, req, key, want.name, want.friendlyName);
   const clients = [...new Set([...g.clients, s.env.PASSBOOK_CLIENT_ID])];
   const put = await req('PUT', s.r.groupClients(g.id), { oidcClientIds: clients });
