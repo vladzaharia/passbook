@@ -99,6 +99,10 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
     calls: { encryptSecret: 1 },
     tables: ['devices', 'registrations'],
   },
+  'modules/workbench/device-pass-push-seal.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['device_pass_devices'],
+  },
   'modules/bundles/repo-writes.ts': { calls: { sealPart: 2 }, tables: ['bundle_token_seals'] },
   'modules/bundles/service.ts': { calls: { issueToken: 2 }, tables: ['bundle_token_seals'] },
   'modules/connections/file-crypto.ts': {
