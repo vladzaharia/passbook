@@ -57,6 +57,16 @@ export const callSummary = (db: Db, keyId: string, since: number) =>
     [keyId, since],
   );
 
+/** The connection a Zapier key is bound to, or null. */
+export const connectionOf = async (db: Db, keyId: string) =>
+  (
+    await first<{ connection_id: string }>(
+      db,
+      'SELECT connection_id FROM api_key_connections WHERE key_id = ?',
+      [keyId],
+    )
+  )?.connection_id ?? null;
+
 /** The scanners a terminal key acts as: a rotated key acts as the same ones. */
 export const terminalsOf = async (db: Db, keyId: string) =>
   (

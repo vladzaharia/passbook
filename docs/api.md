@@ -78,7 +78,7 @@ Rollout: a key made before 1 December 2026 that is sent from a browser still wor
 
 **Roles.** `roles` holds role presets: `org_admin`, `integration_admin`, `template_author`, `template_reviewer`,
 `template_publisher`, `pass_operator`, `read_only`. The role's scopes are copied into the key's `scopes` when it is made and the role stays as a label: a bundle that gains a scope later never reaches an existing key. A creator can give a role only if every scope in it is within their own roles
-(`403 API_KEY_SCOPE_EXCEEDS_CREATOR`). The terminal scope `scans:write` and the credential scopes `scanning:admin` and `nfc:keys` are never in a role: name them in `scopes`.
+(`403 API_KEY_SCOPE_EXCEEDS_CREATOR`). The terminal scope `scans:write` and the credential scopes `scanning:admin` and `nfc:keys` are never in a role: name them in `scopes`. `zapier:hooks` is never in a role or a generic key (`422 API_KEY_SCOPE_CONNECTION_BOUND`): `POST /connections/{id}/zapier-key` makes it for one Zapier connection (`422 CONNECTION_NOT_ZAPIER` for any other), shows the secret once, ends the connection's earlier key, takes no `api.keys` slot, and needs `integrations:manage` (a key needs `connections:write` and `api-keys:write`).
 
 **Expiry and retirement.** `expiresAt` is fixed when the key is made. `POST /api-keys/{id}/retire` with
 `{"orgId": ..., "retireAt": <ms>}` ends the key at that instant, once, never after `expiresAt`

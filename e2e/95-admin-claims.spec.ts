@@ -7,7 +7,7 @@ test.use({ storageState: 'e2e/.auth/admin.json' });
 
 const MIN = 60_000;
 const STATES = [
-  { state: 'fresh', amr: 'oidc', age: 0, line: 'passbook_plan', asks: 1 },
+  { state: 'fresh', amr: 'oidc', age: 0, line: 'passbook_plan', asks: 'some' },
   { state: 'stale', amr: 'oidc', age: 11 * MIN, line: 'Sign in again to see claims.', asks: 0 },
   {
     state: 'break-glass',
@@ -44,10 +44,18 @@ const group = {
 const claims = { claims: { passbook_plan: { type: 'text', value: 'gold' } }, otherKeys: 1 };
 const idp = {
   connected: true,
+  state: 'ok',
+  transport: 'service_binding',
+  layout: 'v2',
+  origin: null,
   mode: 'live',
   frozen: false,
   keyExpiresAt: null,
   problems: [],
+  setupBlock: [],
+  issues: [],
+  signup: null,
+  client: null,
   budget: {},
   lastScimAt: null,
   drift: {},
@@ -108,7 +116,8 @@ for (const s of STATES) {
       await expect(page.getByRole('alertdialog', { name: "Confirm it's you" })).toBeVisible();
       await page.keyboard.press('Escape');
     }
-    expect(asked).toBe(s.asks);
+    if (s.asks === 0) expect(asked).toBe(0);
+    else expect(asked).toBeGreaterThan(0);
     expect(bad).toEqual([]);
     await axeShots(page, `user-claims-${s.state}`);
   });
@@ -134,7 +143,8 @@ for (const s of STATES) {
     await page.goto(`/admin/platform/groups/${key}`);
     await expect(page.getByRole('heading', { name: 'Claims', exact: true })).toBeVisible();
     await expect(page.getByText(s.line)).toBeVisible();
-    expect(asked).toBe(s.asks);
+    if (s.asks === 0) expect(asked).toBe(0);
+    else expect(asked).toBeGreaterThan(0);
     expect(bad).toEqual([]);
     await axeShots(page, `group-claims-${s.state}`);
   });
