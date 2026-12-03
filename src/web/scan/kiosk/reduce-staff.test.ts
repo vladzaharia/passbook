@@ -24,7 +24,12 @@ describe('the staff session ends whenever its screen is left', () => {
     const out = run(menu, [
       [
         T0 + 4,
-        { type: 'view', epoch: menu.epoch, source: 'pass', view: { screen: 'welcome', greet: 'M' } },
+        {
+          type: 'view',
+          epoch: menu.epoch,
+          source: 'pass',
+          view: { screen: 'welcome', greet: 'M' },
+        },
       ],
     ]);
     expect(out.state.screen.s).toBe('view');
@@ -59,7 +64,9 @@ describe('Admit anyway is for the most recent refusal only', () => {
   });
 
   it('is cleared by a pause', () => {
-    expect(run(refused(), [[T0 + 5, { type: 'halt', halt: 'paused' }]]).state.lastRefusal).toBeNull();
+    expect(
+      run(refused(), [[T0 + 5, { type: 'halt', halt: 'paused' }]]).state.lastRefusal,
+    ).toBeNull();
   });
 
   it('is replaced by any answer that is not a pass refusal', () => {

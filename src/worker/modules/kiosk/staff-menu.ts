@@ -1,10 +1,10 @@
 import type { z } from 'zod';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
-import { LAST_REFUSAL_FRESH_MS } from '../../../shared/kiosk-refusal.ts';
 import type {
   KioskStaffAdmitSchema,
   KioskViewSchema,
 } from '../../../shared/contracts/scan-kiosk.ts';
+import { LAST_REFUSAL_FRESH_MS } from '../../../shared/kiosk-refusal.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';

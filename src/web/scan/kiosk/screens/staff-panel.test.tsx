@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { LAST_REFUSAL_FRESH_MS } from '../../../../shared/kiosk-refusal.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { LAST_REFUSAL_FRESH_MS } from '../../../../shared/kiosk-refusal.ts';
 import { ScanApiError } from '../../api/scan-api.ts';
 import { fresh } from '../fixtures.test-support.ts';
 import { KIOSK_TIMING as T } from '../timing.ts';

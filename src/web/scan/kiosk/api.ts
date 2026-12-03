@@ -8,9 +8,9 @@ import {
   type KioskHeartbeatSchema,
   type KioskLookupSchema,
   KioskPausedSchema,
-  KioskStaffSessionSchema,
   type KioskStaffAdmitSchema,
   type KioskStaffExitSchema,
+  KioskStaffSessionSchema,
   KioskUnpairedSchema,
   KioskViewSchema,
   type KioskWalkInSchema,
@@ -37,9 +37,7 @@ const seg = encodeURIComponent;
  * function: same credential, CSRF, retries and typed answers. Lookup, code and confirm never auto-retry:
  * each send can spend a guess from the device's budget or a single-use handle. Paths are relative to `/api/v1/scan`.
  */
-export function createKioskApi(
-  api: Pick<ScanApi, 'request' | 'staffNewPin'>,
-) {
+export function createKioskApi(api: Pick<ScanApi, 'request' | 'staffNewPin'>) {
   const { request } = api;
   return {
     config: (call?: Call) => request('GET', '/kiosk/config', KioskConfigSchema, undefined, call),
