@@ -7,7 +7,6 @@ import { cn } from '@/web/lib/cn.ts';
 import { formatDateTime, formatDay, pluralize } from '@/web/lib/format.ts';
 import { Badge, CARD_SURFACE, ListRows, Skeleton } from '@/web/ui/index.ts';
 import { PlanIcon } from '@/web/ui/plan-icon.tsx';
-import { matrixPlans } from './matrix-model.ts';
 import { usePublishDiff } from './publish-queries.ts';
 import { type CatalogDraft, useCatalogVersion } from './queries.ts';
 
@@ -36,6 +35,11 @@ function VersionLink({
   );
 }
 
+const CARD =
+  'group relative wl-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus';
+const TITLE_LINK =
+  "cursor-pointer after:absolute after:inset-0 after:content-[''] focus-visible:outline-none";
+
 const Chevron = () => (
   <ChevronRight
     aria-hidden
@@ -46,16 +50,21 @@ const Chevron = () => (
 export function DraftCard({ item }: { item: VersionItem }) {
   const diff = usePublishDiff(item.version, true);
   return (
-    <VersionLink
-      version={item.version}
+    <div
       className={cn(
         CARD_SURFACE,
+        CARD,
         'flex items-center gap-3 border-warning-border bg-warning-subtle px-5 py-4 hover:border-warning',
       )}
     >
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          <span className="text-base font-semibold text-fg-strong">Version {item.version}</span>
+          <VersionLink
+            version={item.version}
+            className={cn(TITLE_LINK, 'text-base font-semibold text-fg-strong')}
+          >
+            Version {item.version}
+          </VersionLink>
           <Badge tone="warning">Draft</Badge>
           {diff.data ? (
             <span className="text-sm text-fg-muted">
@@ -66,7 +75,7 @@ export function DraftCard({ item }: { item: VersionItem }) {
         <p className="text-sm text-fg-muted">Started {formatDay(item.createdAt)}</p>
       </div>
       <Chevron />
-    </VersionLink>
+    </div>
   );
 }
 
@@ -95,16 +104,17 @@ function priceOf(p: CatalogDraft['plans'][number]): string | null {
 }
 
 function PlanCells({ draft }: { draft: CatalogDraft }) {
-  const ladder = matrixPlans(draft);
-  const byId = new Map(draft.plans.map((p) => [p.id, p]));
+  const ladder = draft.plans
+    .filter((p) => p.rank !== null)
+    .sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
   return (
     <ul className={cn(STRIP, 'mt-4')} aria-label="Plans">
       {ladder.map((p) => {
-        const price = priceOf(byId.get(p.id) as CatalogDraft['plans'][number]);
+        const price = priceOf(p);
         return (
           <li key={p.id} className={CELL}>
             <span className="flex min-w-0 items-center gap-2">
-              <PlanIcon id={p.iconId} className="size-5" />
+              <PlanIcon id={p.iconKey ?? p.id} className="size-5" />
               <span className="truncate text-sm font-medium text-fg-strong">{p.name}</span>
             </span>
             {price ? <span className="text-xs text-fg-muted tabular-nums">{price}</span> : null}
@@ -117,14 +127,16 @@ function PlanCells({ draft }: { draft: CatalogDraft }) {
 
 export function LiveCard({ item }: { item: VersionItem }) {
   return (
-    <VersionLink
-      version={item.version}
-      className={cn(CARD_SURFACE, 'border-success-border p-5 hover:border-success')}
-    >
+    <div className={cn(CARD_SURFACE, CARD, 'border-success-border p-5 hover:border-success')}>
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <span className="text-xl font-semibold text-fg-strong">Version {item.version}</span>
+            <VersionLink
+              version={item.version}
+              className={cn(TITLE_LINK, 'text-xl font-semibold text-fg-strong')}
+            >
+              Version {item.version}
+            </VersionLink>
             <Badge tone="success">Live</Badge>
           </div>
           <p className="text-sm text-fg-muted">
@@ -134,7 +146,7 @@ export function LiveCard({ item }: { item: VersionItem }) {
         <Chevron />
       </div>
       <PlanStrip version={item.version} />
-    </VersionLink>
+    </div>
   );
 }
 
