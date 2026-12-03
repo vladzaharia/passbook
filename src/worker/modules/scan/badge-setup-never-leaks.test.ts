@@ -87,7 +87,8 @@ describe('BO4 reads never carry the setup code', () => {
     expect(code).toHaveLength(8);
     for (const text of [list, one, preview]) {
       expect(text).not.toContain(code);
-      expect(text).not.toMatch(/setup/i);
+      // `onboarding.setupExpiresAt` is a timestamp, not a code: it is the one allowed mention.
+      expect(text.replace(/"setupExpiresAt":(\d+|null)/g, '')).not.toMatch(/setup/i);
     }
   });
 

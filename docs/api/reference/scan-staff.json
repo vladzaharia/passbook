@@ -304,5 +304,15 @@
       "setupCode": "7KCM-4XHF",
       "setupExpiresAt": 1795570500000
     }
+  },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite": {
+    "response": {
+      "invitedAt": 1795570500000
+    }
+  },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss": {
+    "response": {
+      "ok": true
+    }
   }
 }

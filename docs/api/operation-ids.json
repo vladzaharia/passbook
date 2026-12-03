@@ -547,6 +547,8 @@
   "scan-staff.postScanStaff",
   "scan-staff.postScanStaffByIdBadgePinReset",
   "scan-staff.postScanStaffByIdBadges",
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite",
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss",
   "scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode",
   "scan-staff.postScanStaffByIdResetPin",
   "scan-staff.postScanStaffByIdUnlockPin",

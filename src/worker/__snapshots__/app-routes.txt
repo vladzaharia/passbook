@@ -2641,6 +2641,14 @@ POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
 POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
 POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
 POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
+POST /api/v1/scan-staff/:id/badges/:badgeId/invite
+POST /api/v1/scan-staff/:id/badges/:badgeId/invite
+POST /api/v1/scan-staff/:id/badges/:badgeId/invite
+POST /api/v1/scan-staff/:id/badges/:badgeId/invite
+POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss
+POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss
+POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss
+POST /api/v1/scan-staff/:id/badges/:badgeId/review/dismiss
 ALL /api/v1/scan-staff/*
 ALL /api/v1/scan-staff/*
 GET /api/v1/scan-staff/:id/badges

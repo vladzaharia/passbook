@@ -8,7 +8,8 @@ export type BadgeNoticeKind =
   | 'pin_reset'
   | 'pin_set'
   | 'pin_not_me'
-  | 'override_not_me';
+  | 'override_not_me'
+  | 'invite';
 
 const HOLDER: Record<
   BadgeNoticeKind,
@@ -17,6 +18,12 @@ const HOLDER: Record<
   linked: {
     subject: 'Your pass is now a staff badge',
     body: (pass, org) => SCAN_BADGE_COPY.linkedNotice.replace('{name}', pass).replace('{org}', org),
+  },
+  // Stub: BO6 owns the invite template.
+  invite: {
+    subject: 'Set up your staff badge',
+    body: (pass, org) =>
+      `Your pass ${pass} is a staff badge at ${org}. Sign in to your account to set your badge PIN.`,
   },
   unlinked: {
     subject: 'Your pass is no longer a staff badge',
@@ -49,6 +56,11 @@ const ADMIN: Record<BadgeNoticeKind, { subject: string; body: (staff: string) =>
     subject: 'Staff badge linked',
     body: (staff) =>
       `A pass was linked to ${staff} as a badge. Check Activity if this was not expected.`,
+  },
+  // Admins are not mailed an invite; the entry keeps the record total.
+  invite: {
+    subject: 'Badge invite sent',
+    body: (staff) => `The badge invite for ${staff} was sent again.`,
   },
   unlinked: {
     subject: 'Staff badge unlinked',

@@ -217697,6 +217697,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -218140,6 +218141,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -218586,6 +218588,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -218953,6 +218956,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -219661,6 +219665,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -220035,6 +220040,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -230105,6 +230111,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -230431,6 +230438,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -239297,6 +239305,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -239605,6 +239614,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -239913,6 +239923,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -244469,6 +244480,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -244758,6 +244770,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -245745,7 +245758,10 @@
                       "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
                     },
                     "setupExpiresAt": {
-                      "type": "integer",
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
                       "minimum": 0
                     }
                   },
@@ -246543,7 +246559,10 @@
                           "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
                         },
                         "setupExpiresAt": {
-                          "type": "integer",
+                          "type": [
+                            "integer",
+                            "null"
+                          ],
                           "minimum": 0
                         }
                       },
@@ -246675,7 +246694,10 @@
                       "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
                     },
                     "setupExpiresAt": {
-                      "type": "integer",
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
                       "minimum": 0
                     }
                   },
@@ -246731,6 +246753,230 @@
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_NOT_FOUND",
           "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/{id}/badges/{badgeId}/invite": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:admin"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Send the badge invite again",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "badgeId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Optional for an org-bound key, which acts in its own organization."
+            },
+            "required": false,
+            "description": "Optional for an org-bound key, which acts in its own organization.",
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "invitedAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "invitedAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "invitedAt": 1795570500000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite",
+        "x-sdk": {
+          "resource": "scanStaff.badges",
+          "method": "invite",
+          "sdk": false,
+          "reason": "Sends the badge invite again; an admin action kept out of the SDK for now."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "BADGE_NOT_FOUND",
+          "BADGE_READY",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_MODE_LIVE_ONLY",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/{id}/badges/{badgeId}/review/dismiss": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Dismiss the review on a staff badge",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "badgeId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss",
+        "x-sdk": {
+          "resource": "scanStaff.badges",
+          "method": "dismissReview",
+          "sdk": false,
+          "reason": "Closing a Not me review is a person's call, never a key."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "BADGE_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -247871,6 +248117,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -248160,6 +248407,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
