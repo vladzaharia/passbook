@@ -12,6 +12,7 @@ import type { AppEnv } from '../../platform/env.ts';
 import { createLogger } from '../../platform/log.ts';
 import { createJobContext } from '../../platform/service-context.ts';
 import { readRollingSealed } from './repo-rolling.ts';
+import { reseedRolling } from './repo-rolling-reseed.ts';
 import { prepareRollingSeed, rollingKeyMaterial } from './rolling-keys.ts';
 import { rollingRotationPlan } from './rolling-plan.ts';
 import { handleRollingReseed, startRollingReseed } from './rolling-reseed-job.ts';
@@ -115,6 +116,54 @@ describe('passes.rolling_reseed', () => {
       after: '',
     });
     send.mockRestore();
+  });
+
+  it('two cron ticks queue one chain while a page keeps the lease, and a dead chain is replaced', async () => {
+    const kit = await setup();
+    await run(kit.base.DB, "DELETE FROM settings WHERE scope = 'system'");
+    const send = vi.spyOn(kit.base.JOBS, 'send').mockResolvedValue(undefined as never);
+    const tick = () =>
+      startRollingReseed(ctxOf({ ...kit.v2, ROLLING_RESEED: '1' } as AppEnv, kit.f));
+    await tick();
+    await tick();
+    expect(send).toHaveBeenCalledTimes(1);
+    kit.f.clock.advance(11 * 60_000);
+    await tick();
+    expect(send).toHaveBeenCalledTimes(2);
+    send.mockRestore();
+  });
+
+  it('only moves a row of its own org and mode', async () => {
+    const kit = await setup();
+    const plan = await prepareRollingSeed(
+      ctxOf(kit.v2, kit.f),
+      await loadKekRing(kit.v2),
+      kit.org.id,
+      kit.pass.id,
+    );
+    const cas = { oldHandleRef: kit.plan.handleRef, oldVersion: 1, now: 1 };
+    expect(
+      await reseedRolling(kit.base.DB, plan, { ...cas, orgId: 'org-other', mode: 'live' }),
+    ).toBe(false);
+    expect(
+      await reseedRolling(kit.base.DB, plan, { ...cas, orgId: kit.org.id, mode: 'test' }),
+    ).toBe(false);
+    expect(
+      await reseedRolling(kit.base.DB, plan, { ...cas, orgId: kit.org.id, mode: 'live' }),
+    ).toBe(true);
+  });
+
+  it('logs a done line with counts and no ids when the chain ends', async () => {
+    const kit = await setup();
+    const lines: string[] = [];
+    const ctx = createJobContext(kit.v2, 'test', {
+      clock: kit.f.clock,
+      log: createLogger({}, { sink: (line: unknown) => lines.push(String(line)) }),
+    });
+    await handleRollingReseed({ kind: 'passes.rolling_reseed', fromVersion: 1, after: '' }, ctx);
+    const done = lines.find((l) => l.includes('passes.rolling_reseed_done')) ?? '';
+    expect(done).toContain('"left":0');
+    expect(done).not.toContain(kit.pass.id);
   });
 });
 

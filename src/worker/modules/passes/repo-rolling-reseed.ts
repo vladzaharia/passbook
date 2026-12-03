@@ -5,6 +5,7 @@ export interface ReseedRow {
   passId: string;
   orgId: string;
   handleRef: string;
+  mode: string;
 }
 
 /** A page of seeds still on master `version` (an org's, or all), after `after` by pass id. */
@@ -15,14 +16,19 @@ export async function rowsOnMaster(
   after: string,
   limit: number,
 ): Promise<ReseedRow[]> {
-  const rows = await all<{ pass_id: string; org_id: string; handle_ref: string }>(
+  const rows = await all<{ pass_id: string; org_id: string; mode: string; handle_ref: string }>(
     db,
-    `SELECT pass_id, org_id, handle_ref FROM pass_rolling
+    `SELECT pass_id, org_id, mode, handle_ref FROM pass_rolling
      WHERE key_version = ? AND pass_id > ? ${orgId ? 'AND org_id = ?' : ''}
      ORDER BY pass_id LIMIT ?`,
     orgId ? [version, after, orgId, limit] : [version, after, limit],
   );
-  return rows.map((r) => ({ passId: r.pass_id, orgId: r.org_id, handleRef: r.handle_ref }));
+  return rows.map((r) => ({
+    passId: r.pass_id,
+    orgId: r.org_id,
+    mode: r.mode,
+    handleRef: r.handle_ref,
+  }));
 }
 
 /** How many seeds are still on master `version`. */
@@ -43,13 +49,13 @@ export async function countOnMaster(db: D1Database, version: number): Promise<nu
 export async function reseedRolling(
   db: D1Database,
   p: RollingSeedPlan,
-  s: { oldHandleRef: string; oldVersion: number; now: number },
+  s: { orgId: string; mode: string; oldHandleRef: string; oldVersion: number; now: number },
 ): Promise<boolean> {
   const r = await run(
     db,
     `UPDATE pass_rolling SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?, key_version = ?,
        handle_ref = ?, rotated_at = ?
-     WHERE pass_id = ? AND handle_ref = ? AND key_version = ?`,
+     WHERE pass_id = ? AND org_id = ? AND mode = ? AND handle_ref = ? AND key_version = ?`,
     [
       p.envelope.kekVersion,
       p.envelope.iv,
@@ -59,6 +65,8 @@ export async function reseedRolling(
       p.handleRef,
       s.now,
       p.passId,
+      s.orgId,
+      s.mode,
       s.oldHandleRef,
       s.oldVersion,
     ],

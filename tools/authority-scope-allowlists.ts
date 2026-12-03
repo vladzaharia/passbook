@@ -338,8 +338,8 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
   },
   'src/worker/modules/passes/repo-rolling-reseed.ts': {
     reason:
-      'job passes.rolling_reseed swaps in a fresh seed under the current master (compare-and-set on handle_ref and key_version); platform job with no tenant principal, clears the marks through the handle_ref trigger, and no authority column changes',
-    writes: ['pass_rolling:17d36c0608ed'],
+      'job passes.rolling_reseed swaps in a fresh seed under the current master (compare-and-set on org, mode, handle_ref and key_version); platform job with no tenant principal, clears the marks through the handle_ref trigger, and no authority column changes',
+    writes: ['pass_rolling:fdbcb08c77cd'],
   },
   'src/worker/modules/keys/repo-rewrap.ts': {
     reason:
