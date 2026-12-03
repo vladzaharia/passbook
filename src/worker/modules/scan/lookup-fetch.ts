@@ -1,4 +1,3 @@
-import type { SqlValue } from '../../platform/db.ts';
 import { entitlementsOfRows } from '../../platform/entitlements.ts';
 import { entitlementRowsStmt } from '../../platform/repo-entitlements.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -51,9 +50,3 @@ export async function readPage(
     history: await historyPlan.finish(results.slice(candidateStmts.length, results.length - 1)),
   };
 }
-
-/** The ids of a search page, as a subquery for statements that read the page's passes. */
-export const pageIds = (page: { sql: string; params: readonly SqlValue[] }) => ({
-  sql: `SELECT page.id FROM (${page.sql}) page`,
-  params: page.params,
-});

@@ -49,3 +49,9 @@ export function lookupHistoryPredicate(history: LookupHistoryProof): ScanPredica
     ],
   };
 }
+
+/** The last scan ids of a search page, as a subquery for the history statement. */
+export const historyPageScans = (page: { sql: string; params: readonly SqlValue[] }) => ({
+  sql: `SELECT page.last_scan_id FROM (${page.sql}) page WHERE page.last_scan_id IS NOT NULL`,
+  params: page.params,
+});

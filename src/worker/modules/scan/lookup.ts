@@ -17,13 +17,13 @@ import { scanCredentialKeys, snapshotCredentialEnv } from './credential-input.ts
 import { policyActor } from './dto.ts';
 import { cardPrivacy } from './dto-projection.ts';
 import type { ScanActor } from './guard.ts';
-import { type PageReads, pageIds, readPage } from './lookup-fetch.ts';
+import { type PageReads, readPage } from './lookup-fetch.ts';
 import { finalizeLookup } from './lookup-finalize.ts';
 import { attachLookupHistory, type LookupEntry } from './lookup-history.ts';
 import { planHistoryProofsOfPage } from './lookup-history-plan.ts';
 import { knownPhotoUrl } from './member-photo.ts';
 import { grantReadMiss, missCounterRead, refuseOverCap } from './misses.ts';
-import { byIdsInStmt, type Candidate, candidatesOf } from './repo-lookup.ts';
+import { byIdsInStmt, type Candidate, candidatesOf, pageIds } from './repo-lookup.ts';
 import { lookupGateStmt } from './repo-lookup-final.ts';
 import { scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import {

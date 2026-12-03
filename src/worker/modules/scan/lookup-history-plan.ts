@@ -9,7 +9,11 @@ import {
 } from './history-row.ts';
 import { privateValues } from './history-row-evidence.ts';
 import { validCredentialKeysetCommitment } from './repo-credential-tombstones.ts';
-import { type LookupHistoryProof, lookupHistoryPageStmt } from './repo-lookup-history.ts';
+import {
+  historyPageScans,
+  type LookupHistoryProof,
+  lookupHistoryPageStmt,
+} from './repo-lookup-history.ts';
 import { verifyScanEventProvenance } from './scan-event-proof.ts';
 
 export interface HistoryOrgScope {
@@ -130,17 +134,7 @@ export function planHistoryProofsOfPage(
 } {
   const captured = { ...scope };
   const stmts = validCredentialKeysetCommitment(captured.credentialKeysetCommitment)
-    ? [
-        lookupHistoryPageStmt(
-          ctx.env.DB,
-          captured,
-          {
-            sql: `SELECT page.last_scan_id FROM (${page.sql}) page WHERE page.last_scan_id IS NOT NULL`,
-            params: page.params,
-          },
-          ctx.clock.now(),
-        ),
-      ]
+    ? [lookupHistoryPageStmt(ctx.env.DB, captured, historyPageScans(page), ctx.clock.now())]
     : [];
   return {
     stmts,
