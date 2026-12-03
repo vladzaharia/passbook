@@ -148,7 +148,7 @@ export const SecurityNoticeSchema = z.object({
     .min(1)
     .max(150)
     // biome-ignore lint/suspicious/noControlCharactersInRegex: a subject is one line
-    .regex(/^[^\u0000-\u001f\u007f]+$/, 'One line.'),
+    .regex(/^[^\u0000-\u001f\u007f-\u009f\u2028\u2029]+$/, 'One line.'),
   body: z.string().trim().min(1).max(5000),
 });
 export const SecurityNoticeResultSchema = z.object({

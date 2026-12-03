@@ -5,8 +5,8 @@ import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor, recordAudit } from '../audit/service.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
-import { noticeEmail } from '../retention/email.ts';
 import { readOrgAdminEmails } from '../retention/repo.ts';
+import { securityNoticeEmail } from './security-notice-email.ts';
 import { requireOrg } from './service.ts';
 
 /**
@@ -21,7 +21,7 @@ export async function sendSecurityNotice(
 ): Promise<{ sent: number; failed: number }> {
   await requireOrg(ctx, orgId);
   const mailer = createEmailBindingMailer(ctx.env);
-  const message = noticeEmail(baseUrl(ctx.env), input.subject, input.body);
+  const message = securityNoticeEmail(baseUrl(ctx.env), input.subject, input.body);
   let sent = 0;
   let failed = 0;
   for (const to of await readOrgAdminEmails(ctx.env.DB, orgId)) {
@@ -34,13 +34,21 @@ export async function sendSecurityNotice(
       ctx.log.error('orgs.security_notice_failed', { orgId, code: 'ORG_SECURITY_NOTICE_FAILED' });
     }
   }
-  await recordAudit(ctx, {
-    ...auditActor(actor),
-    orgId,
-    action: 'org.security_notice',
-    targetType: 'org',
-    targetId: orgId,
-    detail: { sent, failed },
-  });
+  // The mail has gone: a failed audit write is logged, not thrown, so a retry cannot send the notice twice.
+  try {
+    await recordAudit(ctx, {
+      ...auditActor(actor),
+      orgId,
+      action: 'org.security_notice',
+      targetType: 'org',
+      targetId: orgId,
+      detail: { sent, failed },
+    });
+  } catch {
+    ctx.log.error('orgs.security_notice_audit_failed', {
+      orgId,
+      code: 'ORG_SECURITY_NOTICE_AUDIT',
+    });
+  }
   return { sent, failed };
 }

@@ -1,7 +1,14 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { fixtures, makeOrg, makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import {
+  fixtures,
+  makeApiKey,
+  makeOrg,
+  makeSession,
+  makeUser,
+} from '../../../../test/helpers/index.ts';
 import { all, run } from '../../platform/db.ts';
+import type { AppEnv } from '../../platform/env.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 
 let h: TestHarness;
@@ -54,6 +61,76 @@ describe('POST /platform/orgs/{id}/security-notice', () => {
     expect(rows[0]?.detail).not.toContain(a.email);
   });
 
+  it('splits paragraphs and shows no buddy', async () => {
+    const a = await orgWithAdmin('["org_admin"]');
+    const text = 'First para.\n\nSecond para.';
+    await post(a.org.id, await admin(), { ...body, body: text });
+    const html = h.mail[0]?.html ?? '';
+    expect(html).toContain('First para.</p>');
+    expect(html).toContain('Second para.</p>');
+    expect(html).not.toContain('happy');
+  });
+
+  it('counts a failed send and still sends the rest', async () => {
+    let n = 0;
+    await h.restore();
+    h = await harness({
+      EMAIL: {
+        send: async (m: { to: string; subject: string; html: string; text: string }) => {
+          n += 1;
+          if (n === 1) throw new Error('boom');
+          h.mail.push({ to: m.to, subject: m.subject, html: m.html, text: m.text });
+          return { messageId: `m-${n}` };
+        },
+      } as unknown as AppEnv['EMAIL'],
+    });
+    const a = await orgWithAdmin('["org_admin"]');
+    // A second admin in the same org.
+    const user = await makeUser(f());
+    const now = h.clock.now();
+    const inv = f().ids.id();
+    await run(
+      h.env.DB,
+      `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        inv,
+        a.org.id,
+        user.primaryEmail,
+        '["org_admin"]',
+        f().ids.token(),
+        now,
+        now + 3600_000,
+        now,
+      ],
+    );
+    await run(
+      h.env.DB,
+      `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+      [f().ids.id(), a.org.id, user.id, inv, '["org_admin"]', now],
+    );
+    const res = await post(a.org.id, await admin());
+    expect(await res.json()).toEqual({ sent: 1, failed: 1 });
+  });
+
+  it('refuses a Platform API key', async () => {
+    const a = await orgWithAdmin('["org_admin"]');
+    const key = await makeApiKey(f(), {
+      kind: 'platform',
+      orgId: null,
+      scopes: ['platform:orgs'],
+      expiresAt: h.clock.now() + 3600_000,
+      ipAllow: ['198.51.100.0/24'],
+    });
+    await expectProblem(
+      await post(a.org.id, { ...key.headers, 'cf-connecting-ip': '198.51.100.7' }),
+      403,
+      'PERSON_REQUIRED',
+    );
+    expect(h.mail).toHaveLength(0);
+  });
+
   it('skips a member who is not an org admin', async () => {
     const a = await orgWithAdmin('["read_only"]');
     const res = await post(a.org.id, await admin());
@@ -76,6 +153,9 @@ describe('POST /platform/orgs/{id}/security-notice', () => {
   it('refuses a one-line subject with a line break and an unknown org', async () => {
     const a = await orgWithAdmin('["org_admin"]');
     expect((await post(a.org.id, await admin(), { ...body, subject: 'a\nb' })).status).toBe(422);
+    expect((await post(a.org.id, await admin(), { ...body, subject: 'a\u2028b' })).status).toBe(
+      422,
+    );
     expect((await post(f().ids.id(), await admin())).status).toBe(404);
   });
 });
