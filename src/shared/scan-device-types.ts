@@ -38,7 +38,7 @@ export const LAPSED_TYPE: Partial<
 function includedFrom(key: DeviceTypeKey): EntitlementPreset | null {
   const presets = entitlementDef(key).presets;
   for (const id of ENTITLEMENT_PRESETS) {
-    if (id === 'legacy' || id === 'developer') continue;
+    if (id === 'legacy' || id === 'developer' || id === 'personal') continue;
     if (entitledValue(key, presets[id])) return id;
   }
   return null;

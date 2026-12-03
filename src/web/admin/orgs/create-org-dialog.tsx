@@ -65,7 +65,9 @@ export function CreateOrgDialog({
   const [preset, setPreset] = useState(DEFAULT_PLAN);
   const coarse = useMediaQuery('(pointer: coarse)');
   const presets = usePresets();
-  const plans = (presets.data?.presets ?? []).filter((p) => p.preset !== 'developer');
+  const plans = (presets.data?.presets ?? []).filter(
+    (p) => p.preset !== 'developer' && p.preset !== 'personal',
+  );
   const plan = plans.find((p) => p.preset === preset);
 
   const w = useWizard<StepId>({

@@ -104,8 +104,8 @@ export const CreateOrgSchema = z.object({
   defaultIdentityId: IdSchema.nullable().optional(),
   branding: OrgBrandingSchema.optional(),
   /** The org's Features (entitlements); `standard` when omitted. */
-  // The developer preset is for sandboxes, which are made through /developer/sandbox only.
-  preset: EntitlementPresetSchema.exclude(['developer']).optional(),
+  // The developer preset is for sandboxes, which are made through /developer/sandbox only; personal is for personal orgs.
+  preset: EntitlementPresetSchema.exclude(['developer', 'personal']).optional(),
   /** Join the new org as its admin, with the invitation and membership made in the same batch. On when omitted. */
   addMe: z.boolean().optional(),
 });
