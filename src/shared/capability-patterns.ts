@@ -16,7 +16,12 @@ export const CAPABILITY_SHAPES: [RegExp, string][] = [
   // The claim grant: /print-claims/<grant>/pass.pkpass and /google.
   [/(\/print-claims\/)[A-Za-z0-9_.~-]{12,}/gi, '$1[redacted]'],
   // ?t=, ?sig=, ?code= and the other query tokens.
-  [/([?&](?:t|token|code|key|state|sig|exp|p|m)=)[^&\s"]+/gi, '$1[redacted]'],
+  [
+    /([?&](?:[a-z_-]*token|[a-z_-]*secret|api[-_]?key|password|signature|x-amz-[a-z-]+|t|code|key|state|sig|exp|p|m)=)[^&\s"]+/gi,
+    '$1[redacted]',
+  ],
+  // Credentials in a URL: https://user:pass@host.
+  [/(\/\/)[^\s/@:]+:[^\s/@]+@/g, '$1[redacted]@'],
   // The badge setup code, in a fragment or a query.
   [/((?:[#?&]|%23|%26|%3F)setup[-_]?code(?:=|%3D))[^&%\s"#]+/gi, '$1[redacted]'],
   // The scanner pairing fragment.

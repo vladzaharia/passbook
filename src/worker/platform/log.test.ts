@@ -86,6 +86,14 @@ describe('redaction', () => {
     ).toBe('see /account/badges/setup#setupCode=[redacted] and ?setup_code=[redacted]&a=2');
   });
 
+  it('redacts secret-named query values and URL credentials', () => {
+    const out = redactString(
+      'https://u:hunter2@h.test/x?id_token=A1&api_key=B2&client-secret=C3&password=D4&X-Amz-Signature=E5&ok=1',
+    );
+    expect(out).not.toMatch(/hunter2|A1|B2|C3|D4|E5/);
+    expect(out).toContain('ok=1');
+  });
+
   it('redacts encoded setup code links', () => {
     for (const url of [
       'x%23setupCode%3DABCD1234',
