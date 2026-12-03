@@ -90,6 +90,7 @@ export function BlockMenu(p: BlockMenuProps) {
                 disabled={!!t.reason}
                 onSelect={() => p.onMove(t.region)}
               >
+                <MoveRight aria-hidden />
                 {t.label}
                 <Why>{t.reason}</Why>
               </DropdownMenuItem>
