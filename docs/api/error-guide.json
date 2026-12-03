@@ -5249,6 +5249,12 @@
     "fix": "Link by passId instead.",
     "retryable": false
   },
+  "BADGE_PASS_DISOWNED": {
+    "title": "Pass was disowned",
+    "when": "The holder said an approval made with this pass was not them, and its pass code has not changed since.",
+    "fix": "Rotate the pass code, then link it again.",
+    "retryable": false
+  },
   "BADGE_PASS_LINKED": {
     "title": "Pass is already a badge",
     "when": "The pass already has an active staff badge link.",
