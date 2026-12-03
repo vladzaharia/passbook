@@ -20,6 +20,7 @@ import { kioskLookup } from './lookup.ts';
 import { kioskActor, registerKioskDeviceRoutes } from './routes-device.ts';
 import { registerKioskHandoffRoutes } from './routes-handoff.ts';
 import { registerKioskScanRoute } from './routes-scan.ts';
+import { registerKioskStaffMenuRoutes } from './routes-staff-menu.ts';
 import { kioskStaffLookup } from './staff-lookup.ts';
 
 /** Find me and its confirm answer as the device, whoever is signed in on it (K-D4): no staff role applies. */
@@ -31,6 +32,7 @@ export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>):
   registerKioskDeviceRoutes(scanRoutes);
   registerKioskHandoffRoutes(scanRoutes);
   registerKioskScanRoute(scanRoutes);
+  registerKioskStaffMenuRoutes(scanRoutes);
   const device = requireScanActor({
     capability: 'passes:operate',
     staffOptional: true,

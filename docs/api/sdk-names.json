@@ -441,6 +441,10 @@
     "resource": "connections",
     "method": "revokePreviousWebhookSecret"
   },
+  "connections.deleteConnectionsByIdZapierHooksByHookId": {
+    "resource": "connections.zapierHooks",
+    "method": "delete"
+  },
   "connections.deleteConnectionsUploadsByFileId": {
     "resource": "connections.uploads",
     "method": "delete"
@@ -3607,52 +3611,6 @@
     "resource": "scanningSessions",
     "method": "kioskPresets"
   },
-  "scan.getScanKioskConfig": {
-    "resource": "terminal.kiosk",
-    "method": "retrieveConfig",
-    "sdk": false,
-    "reason": "Kiosk device protocol; needs a paired kiosk session."
-  },
-  "scan.postScan": {
-    "resource": "terminal.kiosk",
-    "method": "submitScan",
-    "sdk": false,
-    "reason": "Kiosk device protocol; needs a paired kiosk session."
-  },
-  "scan.postScanKioskHeartbeat": {
-    "resource": "terminal.kiosk",
-    "method": "submitHeartbeat",
-    "sdk": false,
-    "reason": "Kiosk device protocol; needs a paired kiosk session."
-  },
-  "scanners.postScanningSessionsByIdDevicesByDeviceIdClearPinLock": {
-    "resource": "scanningSessions.devices",
-    "method": "clearPinLock"
-  },
-  "scan.getScanKioskLive": {
-    "resource": "terminal.kiosk",
-    "method": "retrieveLive",
-    "sdk": false,
-    "reason": "Kiosk device protocol; needs a paired kiosk session."
-  },
-  "scan.postScanKioskHandoffByIdRevoke": {
-    "resource": "terminal.kiosk",
-    "method": "revokeHandoff",
-    "sdk": false,
-    "reason": "Kiosk device protocol; needs a paired kiosk session."
-  },
-  "public.getHByToken": {
-    "resource": "public.handoffs",
-    "method": "open",
-    "sdk": false,
-    "reason": "Public page or capability link; the token in the URL is the credential."
-  },
-  "public.postHByToken": {
-    "resource": "public.handoffs",
-    "method": "consume",
-    "sdk": false,
-    "reason": "Public page or capability link; the token in the URL is the credential."
-  },
   "billing.postPlatformBillingQuotesEstimate": {
     "resource": "platform.billing.quotes",
     "method": "preview"
@@ -3710,5 +3668,91 @@
   "connections.postConnectionsByIdZapierKey": {
     "resource": "connections",
     "method": "createZapierKey"
+  },
+  "zapier.deleteZapierHooksById": {
+    "resource": "zapier.hooks",
+    "method": "delete"
+  },
+  "zapier.getZapierMe": {
+    "resource": "zapier",
+    "method": "retrieveCurrent"
+  },
+  "zapier.getZapierSamplesByEvent": {
+    "resource": "zapier.samples",
+    "method": "retrieve"
+  },
+  "zapier.postZapierHooks": {
+    "resource": "zapier.hooks",
+    "method": "create"
+  },
+  "scan.getScanKioskConfig": {
+    "resource": "terminal.kiosk",
+    "method": "retrieveConfig",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScan": {
+    "resource": "terminal.kiosk",
+    "method": "submitScan",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskHeartbeat": {
+    "resource": "terminal.kiosk",
+    "method": "submitHeartbeat",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdClearPinLock": {
+    "resource": "scanningSessions.devices",
+    "method": "clearPinLock"
+  },
+  "scan.postScanKioskStaffAdmit": {
+    "resource": "terminal.kiosk",
+    "method": "approveEntry",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffPause": {
+    "resource": "terminal.kiosk",
+    "method": "pauseDevice",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffResume": {
+    "resource": "terminal.kiosk",
+    "method": "resumeDevice",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffExit": {
+    "resource": "terminal.kiosk",
+    "method": "unpairDevice",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.getScanKioskLive": {
+    "resource": "terminal.kiosk",
+    "method": "retrieveLive",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskHandoffByIdRevoke": {
+    "resource": "terminal.kiosk",
+    "method": "revokeHandoff",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "public.getHByToken": {
+    "resource": "public.handoffs",
+    "method": "open",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
+  },
+  "public.postHByToken": {
+    "resource": "public.handoffs",
+    "method": "consume",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
   }
 }

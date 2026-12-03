@@ -1,0 +1,430 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/scan/staff 200.admin: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.admin: field removed",
+      "note": "A kiosk gets the minimal staff session; admin is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.approvals: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.approvals: field removed",
+      "note": "A kiosk gets the minimal staff session; approvals is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.badges: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.badges: field removed",
+      "note": "A kiosk gets the minimal staff session; badges is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.branding: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.branding: field removed",
+      "note": "A kiosk gets the minimal staff session; branding is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.counts: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.counts: field removed",
+      "note": "A kiosk gets the minimal staff session; counts is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.csrfToken: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.csrfToken: field removed",
+      "note": "A kiosk gets the minimal staff session; csrfToken is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.event: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.event: field removed",
+      "note": "A kiosk gets the minimal staff session; event is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.formats: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.formats: field removed",
+      "note": "A kiosk gets the minimal staff session; formats is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.levels: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.levels: field removed",
+      "note": "A kiosk gets the minimal staff session; levels is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.pausedBy: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.pausedBy: field removed",
+      "note": "A kiosk gets the minimal staff session; pausedBy is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.principal: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.principal: field removed",
+      "note": "A kiosk gets the minimal staff session; principal is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.scanner: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.scanner: field removed",
+      "note": "A kiosk gets the minimal staff session; scanner is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.staff: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.staff: field removed",
+      "note": "A kiosk gets the minimal staff session; staff is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.staffEnded: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.staffEnded: field removed",
+      "note": "A kiosk gets the minimal staff session; staffEnded is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.staffList: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.staffList: field removed",
+      "note": "A kiosk gets the minimal staff session; staffList is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.staffTruncated: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.staffTruncated: field removed",
+      "note": "A kiosk gets the minimal staff session; staffTruncated is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.state: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.state: field removed",
+      "note": "A kiosk gets the minimal staff session; state is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.templates: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.templates: field removed",
+      "note": "A kiosk gets the minimal staff session; templates is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.undoWindowMinutes: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.undoWindowMinutes: field removed",
+      "note": "A kiosk gets the minimal staff session; undoWindowMinutes is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200.workspace: field removed",
+      "class": "breaking",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200.workspace: field removed",
+      "note": "A kiosk gets the minimal staff session; workspace is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/device 200.device: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200.device: field removed",
+      "note": "A kiosk gets the minimal staff session; device is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/device 200.session: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200.session: field removed",
+      "note": "A kiosk gets the minimal staff session; session is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/staff/admit new operation",
+      "class": "additive",
+      "operationId": "scan.postScanKioskStaffAdmit",
+      "op": "POST /api/v1/scan/kiosk/staff/admit",
+      "change": "new operation",
+      "note": "Kiosk staff menu action at the device, after a staff sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/staff/exit new operation",
+      "class": "additive",
+      "operationId": "scan.postScanKioskStaffExit",
+      "op": "POST /api/v1/scan/kiosk/staff/exit",
+      "change": "new operation",
+      "note": "Kiosk staff menu action at the device, after a staff sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/staff/pause new operation",
+      "class": "additive",
+      "operationId": "scan.postScanKioskStaffPause",
+      "op": "POST /api/v1/scan/kiosk/staff/pause",
+      "change": "new operation",
+      "note": "Kiosk staff menu action at the device, after a staff sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/staff/resume new operation",
+      "class": "additive",
+      "operationId": "scan.postScanKioskStaffResume",
+      "op": "POST /api/v1/scan/kiosk/staff/resume",
+      "change": "new operation",
+      "note": "Kiosk staff menu action at the device, after a staff sign-in."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.admin: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.admin: field removed",
+      "note": "A kiosk gets the minimal staff session; admin is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.approvals: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.approvals: field removed",
+      "note": "A kiosk gets the minimal staff session; approvals is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.badges: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.badges: field removed",
+      "note": "A kiosk gets the minimal staff session; badges is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.branding: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.branding: field removed",
+      "note": "A kiosk gets the minimal staff session; branding is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.counts: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.counts: field removed",
+      "note": "A kiosk gets the minimal staff session; counts is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.csrfToken: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.csrfToken: field removed",
+      "note": "A kiosk gets the minimal staff session; csrfToken is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.event: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.event: field removed",
+      "note": "A kiosk gets the minimal staff session; event is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.formats: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.formats: field removed",
+      "note": "A kiosk gets the minimal staff session; formats is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.levels: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.levels: field removed",
+      "note": "A kiosk gets the minimal staff session; levels is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.pausedBy: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.pausedBy: field removed",
+      "note": "A kiosk gets the minimal staff session; pausedBy is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.principal: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.principal: field removed",
+      "note": "A kiosk gets the minimal staff session; principal is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.scanner: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.scanner: field removed",
+      "note": "A kiosk gets the minimal staff session; scanner is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.staff: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.staff: field removed",
+      "note": "A kiosk gets the minimal staff session; staff is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.staffEnded: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.staffEnded: field removed",
+      "note": "A kiosk gets the minimal staff session; staffEnded is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.staffList: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.staffList: field removed",
+      "note": "A kiosk gets the minimal staff session; staffList is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.staffTruncated: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.staffTruncated: field removed",
+      "note": "A kiosk gets the minimal staff session; staffTruncated is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.state: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.state: field removed",
+      "note": "A kiosk gets the minimal staff session; state is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.templates: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.templates: field removed",
+      "note": "A kiosk gets the minimal staff session; templates is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.undoWindowMinutes: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.undoWindowMinutes: field removed",
+      "note": "A kiosk gets the minimal staff session; undoWindowMinutes is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200.workspace: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200.workspace: field removed",
+      "note": "A kiosk gets the minimal staff session; workspace is no longer returned to it.",
+      "notice": "kiosk-staff-projection"
+    }
+  ],
+  "breaking": [
+    {
+      "id": "kiosk-staff-projection",
+      "title": "A kiosk gets a minimal session from the staff routes and POST /scan/device",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Clients that read the workspace from POST /scan/staff, DELETE /scan/staff or POST /scan/device while paired as a kiosk.",
+      "before": "A kiosk received the full scanning workspace.",
+      "after": "A kiosk receives { staff, expiresAt }: the signed-in person name and role, and when the binding ends. Other device roles are unchanged.",
+      "action": [
+        "Read staff and expiresAt when the device role is kiosk.",
+        "Keep reading the workspace for scanner, operator and display devices."
+      ]
+    }
+  ]
+}

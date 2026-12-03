@@ -124,6 +124,7 @@
   "connections.deleteConnectionsByIdFilesByFileId",
   "connections.deleteConnectionsByIdLinksByLinkId",
   "connections.deleteConnectionsByIdWebhookSecretPrevious",
+  "connections.deleteConnectionsByIdZapierHooksByHookId",
   "connections.deleteConnectionsUploadsByFileId",
   "connections.getConnections",
   "connections.getConnectionsById",
@@ -601,7 +602,11 @@
   "scan.postScanKioskHandoffByIdRevoke",
   "scan.postScanKioskHeartbeat",
   "scan.postScanKioskLookup",
+  "scan.postScanKioskStaffAdmit",
+  "scan.postScanKioskStaffExit",
   "scan.postScanKioskStaffLookup",
+  "scan.postScanKioskStaffPause",
+  "scan.postScanKioskStaffResume",
   "scan.postScanLookup",
   "scan.postScanMarkOut",
   "scan.postScanOverrides",
@@ -822,5 +827,9 @@
   "workbench.getResolve",
   "workbench.getSummary",
   "workbench.listRequestLogs",
-  "workbench.postToken"
+  "workbench.postToken",
+  "zapier.deleteZapierHooksById",
+  "zapier.getZapierMe",
+  "zapier.getZapierSamplesByEvent",
+  "zapier.postZapierHooks"
 ]
