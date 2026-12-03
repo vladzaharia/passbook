@@ -46,8 +46,29 @@ export async function newPassCode(
   const now = ctx.clock.now();
   const window = now - (now % HOUR);
   const key = `passes:newcode:${pass.id}`;
-  if ((await read(ctx.env.DB, key, window)) >= NEW_CODES_PER_HOUR)
+  // Counted before the work, refunded on failure, so parallel requests cannot all pass the check.
+  if ((await bump(ctx.env.DB, key, window)) > NEW_CODES_PER_HOUR) {
+    await bump(ctx.env.DB, key, window, -1);
     throw new RateLimitedError(Math.ceil((window + HOUR - now) / 1000));
+  }
+  try {
+    await issueNewCode(ctx, actor, pass, scope, authority);
+  } catch (err) {
+    await bump(ctx.env.DB, key, window, -1);
+    throw err;
+  }
+  // The rotation ended the pass's prints; their PDFs go with them.
+  await dropPrintPdfs(ctx, pass);
+}
+
+async function issueNewCode(
+  ctx: ServiceContext,
+  actor: Actor,
+  pass: Awaited<ReturnType<typeof getPassForWrite>>,
+  scope: ScopeArg,
+  authority?: TenantPassWrite,
+): Promise<void> {
+  const passId = pass.id;
   // A claimed print put a copy on a phone: a new code alone would update it, so the whole credential rotates.
   const rotation = authority ? { authority, actor } : undefined;
   if (!(await rotateIfClaimed(ctx, pass, rotation))) {
@@ -68,7 +89,4 @@ export async function newPassCode(
     });
     await rotateIfDelivered(ctx, pass, printed?.id, rotation);
   }
-  await bump(ctx.env.DB, key, window);
-  // The rotation ended the pass's prints; their PDFs go with them.
-  await dropPrintPdfs(ctx, pass);
 }

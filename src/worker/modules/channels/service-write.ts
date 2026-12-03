@@ -8,7 +8,7 @@ import {
   type PassChannelState,
   type PutPassChannelsSchema,
 } from '../../../shared/contracts/channels.ts';
-import { bump, read } from '../../platform/counters.ts';
+import { bump } from '../../platform/counters.ts';
 import { RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordPassEvents } from '../events/record.ts';
@@ -53,9 +53,27 @@ export async function putPassChannels(
   const now = ctx.clock.now();
   const window = now - (now % HOUR);
   const key = `channels:override:${pass.id}`;
-  if ((await read(ctx.env.DB, key, window)) >= OVERRIDE_CHANGES_PER_HOUR)
+  // Counted before the work, refunded on failure, so parallel requests cannot all pass the check.
+  if ((await bump(ctx.env.DB, key, window)) > OVERRIDE_CHANGES_PER_HOUR) {
+    await bump(ctx.env.DB, key, window, -1);
     throw new RateLimitedError(Math.ceil((window + HOUR - now) / 1000));
+  }
+  try {
+    return await applyPassChannels(ctx, actor, authority, pass, body, now);
+  } catch (err) {
+    await bump(ctx.env.DB, key, window, -1);
+    throw err;
+  }
+}
 
+async function applyPassChannels(
+  ctx: ServiceContext,
+  actor: Actor,
+  authority: TenantPassWrite,
+  pass: Pass,
+  body: PutPass,
+  now: number,
+) {
   const { inputs, rows, before, after, overrides, actions, rotates, owed } = await planPass(
     ctx,
     pass,
@@ -133,7 +151,6 @@ export async function putPassChannels(
     await writeVoid(ctx, adminWriter(authority, actor), pass.id, 'channel_off');
     await rotateIfDelivered(ctx, pass, printing.id, { authority, actor });
   }
-  await bump(ctx.env.DB, key, window);
   // A flip, or a row newer than the pass (an earlier bump was lost), queues the republish.
   const pending = (rows.setAt.apple ?? 0) > pass.modifiedAt;
   if (before.apple.on !== after.apple.on || pending) {

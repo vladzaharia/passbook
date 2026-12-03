@@ -44,6 +44,16 @@ export async function saveMemberPhoto(
   writer?: GrantedWriter,
 ) {
   const { pass } = initial;
+  const audit = {
+    orgId: pass.orgId,
+    actorType: actor.type,
+    actorId: actor.id,
+    action: next ? 'pass.photo.put' : 'pass.photo.delete',
+    targetType: 'pass',
+    targetId: pass.id,
+    detail: { includeInPass: next?.include_in_pass === 1 },
+  };
+  const granted = Boolean(authority || writer);
   const uploaded = next && next.r2_key !== previous?.r2_key ? next : null;
   let staged: ImageMutationResult;
   try {
@@ -56,6 +66,7 @@ export async function saveMemberPhoto(
       authority || writer
         ? await replaceMemberPhotoGranted(ctx, next, previous?.version ?? null, {
             ...guard,
+            audit,
             ...(authority ? { authority } : {}),
             ...(writer ? { writer } : {}),
           })
@@ -189,14 +200,6 @@ export async function saveMemberPhoto(
     throw error;
   }
   if (previous) await clean(ctx, previous, staged.candidateId);
-  await recordAudit(ctx, {
-    orgId: pass.orgId,
-    actorType: actor.type,
-    actorId: actor.id,
-    action: next ? 'pass.photo.put' : 'pass.photo.delete',
-    targetType: 'pass',
-    targetId: pass.id,
-    detail: { includeInPass: next?.include_in_pass === 1 },
-  });
+  if (!granted) await recordAudit(ctx, audit);
   return memberPhotoDto(ctx, pass, next);
 }

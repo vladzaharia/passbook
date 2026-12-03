@@ -159,9 +159,11 @@ describe('New code', () => {
     const pass = await kit.pass();
     for (let i = 0; i <= NEW_CODES_PER_HOUR; i++)
       await expect(rotate(pass.id)).rejects.toMatchObject({ code: 'NEW_CODE_UNSUPPORTED' });
-    const counted = await all(kit.env.DB, 'SELECT 1 FROM counters WHERE key = ?', [
-      `passes:newcode:${pass.id}`,
-    ]);
+    const counted = await all(
+      kit.env.DB,
+      'SELECT count FROM counters WHERE key = ? AND count > 0',
+      [`passes:newcode:${pass.id}`],
+    );
     expect(counted).toEqual([]);
   });
 

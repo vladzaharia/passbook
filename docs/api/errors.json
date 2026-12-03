@@ -3930,6 +3930,15 @@
       ]
     },
     {
+      "code": "IMPORT_MAPPINGS_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "IMPORT_MAPPINGS_FULL",
       "statuses": [
         422
