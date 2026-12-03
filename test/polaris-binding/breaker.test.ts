@@ -46,7 +46,10 @@ describe('breaker', () => {
     expect(s.pocket.s.users.get('u25')?.groups).toEqual(['g-dev']);
     expect(logs.lines.some((l) => l.includes('binding.breaker'))).toBe(true);
     expect((await ledger()).filter((r) => r.phase === 'breaker')).toHaveLength(2);
-    expect(await rows('idp_breaker')).toMatchObject([{ ref: 'drain-1', removals: 25 }]);
+    expect(await rows('idp_breaker')).toMatchObject([
+      { ref: `all:${Math.floor(s.clock.now / 600_000)}`, removals: 25 },
+      { ref: 'drain-1', removals: 25 },
+    ]);
   });
 
   it('counts per run: another ref has its own 25', async () => {
@@ -54,6 +57,7 @@ describe('breaker', () => {
     await s.api.apply('u0', { remove: ['developer'] }, ctx({ ref: 'run-a' }));
     await s.api.apply('u1', { remove: ['developer'] }, ctx({ ref: 'run-b' }));
     expect(await rows('idp_breaker')).toMatchObject([
+      { ref: expect.stringMatching(/^all:/), removals: 2 },
       { ref: 'run-a', removals: 1 },
       { ref: 'run-b', removals: 1 },
     ]);
@@ -64,7 +68,16 @@ describe('breaker', () => {
     await claim(env.DB, m, { removals: 25 }, NOW);
     await expect(claim(env.DB, m, { removals: 1 }, NOW)).rejects.toThrow(/^IDP_BREAKER/);
     await claim(env.DB, m, { removals: 1 }, NOW + 600_000);
-    expect(await rows('idp_breaker')).toHaveLength(2);
+    expect(await rows('idp_breaker')).toHaveLength(4);
+  });
+
+  it('a fresh ref per run does not reset the budget: the shared one trips and freezes the binding', async () => {
+    for (const ref of ['r1', 'r2'])
+      await claim(env.DB, meta('apply', { ref }), { removals: 25 }, NOW);
+    await expect(
+      claim(env.DB, meta('apply', { ref: 'r3', actor: 'system:drain' }), { removals: 1 }, NOW),
+    ).rejects.toThrow(/^IDP_BREAKER/);
+    expect(await rows('idp_freezes')).toMatchObject([{ reason: 'breaker_global' }]);
   });
 
   it('counts every role of one apply', async () => {
@@ -73,7 +86,10 @@ describe('breaker', () => {
     await seedGrant('u1', 'developer');
     await seedGrant('u1', 'console');
     await s.api.apply('u1', { remove: ['developer', 'console'] }, ctx());
-    expect(await rows('idp_breaker')).toMatchObject([{ removals: 2, disables: 0 }]);
+    expect(await rows('idp_breaker')).toMatchObject([
+      { removals: 2, disables: 0 },
+      { removals: 2, disables: 0 },
+    ]);
   });
 
   it('stops a run at 5 disables', async () => {
@@ -87,7 +103,10 @@ describe('breaker', () => {
     s.clock.now += 61_000;
     await expect(s.api.setDisabled('c5', true, run)).rejects.toThrow(/^IDP_BREAKER/);
     expect(s.pocket.s.users.get('c5')?.disabled).toBe(false);
-    expect(await rows('idp_breaker')).toMatchObject([{ removals: 0, disables: 5 }]);
+    expect(await rows('idp_breaker')).toMatchObject([
+      { removals: 0, disables: 5 },
+      { removals: 0, disables: 5 },
+    ]);
   });
 
   it('does not count adds, skipped removals or no-ops', async () => {

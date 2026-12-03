@@ -95,6 +95,7 @@ export function setupClientApi(s: Shared): ClientApi {
           const fresh = await readClient(s, req);
           if (!sameFields(echoBody(fresh), body) || !sameSet(fresh.allowed, client.allowed))
             throw new IdpError('IDP_DRIFT', 'The client changed while restricting it.');
+          // Polaris ID has no conditional PUT, so a change between this read and the PUT is not caught.
           const res = await req('PUT', r.client(env.PASSBOOK_CLIENT_ID), body);
           if (!ok(res)) throw failure(res);
           const back = await readClient(s, req);
@@ -135,6 +136,13 @@ export function setupClientApi(s: Shared): ClientApi {
             await note();
             return { result: 'set' as const, dryRun: true };
           }
+          // Polaris ID has no conditional PUT, so a change between this read and the PUT is not caught.
+          const fresh = await readClient(s, req);
+          if (
+            !sameFields(echoBody(fresh), echoBody(client)) ||
+            !sameSet(fresh.allowed, client.allowed)
+          )
+            throw new IdpError('IDP_DRIFT', 'The client changed while setting its logo.');
           const res = await req('PUT', r.client(env.PASSBOOK_CLIENT_ID), body);
           if (!ok(res)) throw failure(res);
           const back = await readClient(s, req);

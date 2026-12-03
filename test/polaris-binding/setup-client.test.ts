@@ -211,6 +211,17 @@ describe.each(['v2', 'admin'] as const)('client writes (%s layout)', (layout) =>
   });
 
   describe('setClientLogo', () => {
+    it('aborts with IDP_DRIFT and sends nothing when the client changes before the write', async () => {
+      const h = setupCimd(layout);
+      let reads = 0;
+      h.pocket.s.hook = async (method, path) => {
+        if (method === 'GET' && /\/oidc\/clients\//.test(path) && ++reads === 3)
+          h.pocket.s.client.allowed = [...h.pocket.s.client.allowed, 'g-owner-added'];
+      };
+      await expect(h.api.setClientLogo(run())).rejects.toMatchObject({ code: 'IDP_DRIFT' });
+      expect(writes(h)).toEqual([]);
+    });
+
     it('sets both logos from PassBook origin and a fixed path, changing nothing else', async () => {
       const h = setupCimd(layout);
       const res = await h.api.setClientLogo(run());
