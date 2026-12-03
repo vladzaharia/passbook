@@ -3,10 +3,10 @@ import { checkRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { captureHourFull } from './capture.ts';
 import type { EndpointRow } from './repo-endpoints.ts';
-import { hostOf } from './url.ts';
+import { budgetHostOf } from './url.ts';
 
 /**
- * Whether a send may go now. One destination host takes a bounded number of sends a minute, across every
+ * Whether a send may go now. One destination site (its registrable domain) takes a bounded number of sends a minute, across every
  * org and lane, and one org a bounded number across all its hosts; over the limit the delivery waits, and neither the attempt nor the endpoint is charged.
  * A sandbox URL endpoint also draws on its sandbox's own limit. A capture endpoint has no host: it waits only when its org has used the hour's captures.
  */
@@ -16,7 +16,7 @@ export async function sendAllowed(
   sandbox: boolean,
 ): Promise<boolean> {
   if (endpoint.target === 'capture') return !(await captureHourFull(ctx, endpoint.orgId));
-  const host = hostOf(endpoint.url);
+  const host = budgetHostOf(endpoint.url);
   try {
     // A sandbox's own 60 a minute comes first, so its backlog never spends the host's budget.
     if (

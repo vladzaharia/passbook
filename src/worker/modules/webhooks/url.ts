@@ -1,3 +1,4 @@
+import { getDomain } from 'tldts';
 import { ValidationError } from '../../platform/errors.ts';
 import { assertSafeUrl } from '../../platform/safe-fetch.ts';
 
@@ -18,6 +19,16 @@ export function normalizeEndpointUrl(raw: string, platformHosts: string[]): stri
 /** Logs and audit carry the host only: the path is a bearer secret for catch-hook URLs. */
 export function hostOf(url: string): string {
   return new URL(url).hostname.toLowerCase();
+}
+
+/**
+ * The key a destination's send budget is shared under: the registrable domain (eTLD+1), so every
+ * subdomain of one site draws on one budget. Private suffixes (`github.io`) stay separate sites;
+ * IP literals, `localhost` and anything with no registrable domain key as themselves.
+ */
+export function budgetHostOf(url: string): string {
+  const host = hostOf(url);
+  return getDomain(host, { allowPrivateDomains: true }) ?? host;
 }
 
 /** What a reader sees: the host, then `/…` when there is a path (it may hold a token). */
