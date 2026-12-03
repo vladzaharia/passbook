@@ -11,7 +11,7 @@ const BY_CODE: Record<string, string> = {
   KIOSK_PAUSED: S.paused,
   KIOSK_NETWORK: S.network,
   KIOSK_NOT_ALLOWED: S.tooLow,
-  STAFF_REQUIRED: S.tooLow,
+  STAFF_REQUIRED: S.signInAgain,
   KIOSK_NO_REFUSAL: S.noRefusal,
   KIOSK_HANDLE_STALE: S.noRefusal,
   PIN_INVALID: S.pinWrong,

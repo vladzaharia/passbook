@@ -30,9 +30,10 @@ describe('staff error copy', () => {
     expect(staffErrorText('KIOSK_STAFF_SIGN_IN_OFF')).toBe(S.signInOff);
   });
 
-  it('treats a too-low role the same whichever code says so', () => {
-    expect(staffErrorText('STAFF_REQUIRED')).toBe(S.tooLow);
+  it('says a too-low role needs someone senior, and a lost sign-in needs the PIN again', () => {
     expect(staffErrorText('KIOSK_NOT_ALLOWED')).toBe(S.tooLow);
+    expect(staffErrorText('STAFF_REQUIRED')).toBe(S.signInAgain);
+    expect(S.signInAgain).not.toBe(S.tooLow);
   });
 
   it('falls back for anything else, from a thrown error too', () => {

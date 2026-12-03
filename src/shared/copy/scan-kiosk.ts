@@ -121,6 +121,7 @@ export const KIOSK_COPY = {
     paused: 'The kiosk is paused. Resume it first.',
     network: 'This network is not allowed. Use a staff device.',
     tooLow: 'A more senior person needs to do this.',
+    signInAgain: 'Your sign-in ended. Enter your PIN again.',
     noRefusal: 'Nothing to admit. Ask the guest to scan again.',
     failed: 'That did not work. Try again.',
   },
