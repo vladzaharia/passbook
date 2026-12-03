@@ -201959,12 +201959,12 @@
         "security": [
           {
             "apiKey": [
-              "webhooks:read"
+              "webhooks:manage"
             ]
           },
           {
             "apiKey": [
-              "webhooks:manage"
+              "webhooks:read"
             ]
           },
           {
@@ -202239,12 +202239,12 @@
         "security": [
           {
             "apiKey": [
-              "webhooks:read"
+              "webhooks:manage"
             ]
           },
           {
             "apiKey": [
-              "webhooks:manage"
+              "webhooks:read"
             ]
           },
           {
@@ -202347,12 +202347,12 @@
         "security": [
           {
             "apiKey": [
-              "webhooks:read"
+              "webhooks:manage"
             ]
           },
           {
             "apiKey": [
-              "webhooks:manage"
+              "webhooks:read"
             ]
           },
           {
@@ -203118,12 +203118,12 @@
         "security": [
           {
             "apiKey": [
-              "webhooks:read"
+              "webhooks:manage"
             ]
           },
           {
             "apiKey": [
-              "webhooks:manage"
+              "webhooks:read"
             ]
           },
           {
@@ -203229,12 +203229,12 @@
         "security": [
           {
             "apiKey": [
-              "webhooks:read"
+              "webhooks:manage"
             ]
           },
           {
             "apiKey": [
-              "webhooks:manage"
+              "webhooks:read"
             ]
           },
           {
@@ -203647,12 +203647,12 @@
         "security": [
           {
             "apiKey": [
-              "webhooks:read"
+              "webhooks:manage"
             ]
           },
           {
             "apiKey": [
-              "webhooks:manage"
+              "webhooks:read"
             ]
           },
           {
@@ -203742,12 +203742,12 @@
         "security": [
           {
             "apiKey": [
-              "webhooks:read"
+              "webhooks:manage"
             ]
           },
           {
             "apiKey": [
-              "webhooks:manage"
+              "webhooks:read"
             ]
           },
           {
@@ -203874,12 +203874,12 @@
         "security": [
           {
             "apiKey": [
-              "webhooks:read"
+              "webhooks:manage"
             ]
           },
           {
             "apiKey": [
-              "webhooks:manage"
+              "webhooks:read"
             ]
           },
           {
