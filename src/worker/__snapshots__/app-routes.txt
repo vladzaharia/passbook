@@ -2220,6 +2220,11 @@ GET /api/v1/scan/kiosk/config
 POST /api/v1/scan/kiosk/heartbeat
 POST /api/v1/scan/kiosk/heartbeat
 POST /api/v1/scan/kiosk/heartbeat
+ALL /api/v1/scan
+POST /api/v1/scan
+POST /api/v1/scan
+POST /api/v1/scan
+POST /api/v1/scan
 ALL /api/v1/scan/kiosk/staff/admit
 ALL /api/v1/scan/kiosk/staff/pause
 ALL /api/v1/scan/kiosk/staff/resume

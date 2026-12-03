@@ -14,6 +14,8 @@ export interface Problem {
   feature?: string;
   limit?: number;
   used?: number;
+  /** An OVER_NEW_LIMIT refusal: what the new plan has to hold, so `need - limit` is the shortfall. */
+  need?: number;
   signInUrl?: string;
   operationId?: string;
   headVersion?: string;
@@ -61,6 +63,7 @@ export function toProblem(
   let feature: string | undefined;
   let limit: number | undefined;
   let used: number | undefined;
+  let need: number | undefined;
   let signInUrl: string | undefined;
   let operationId: string | undefined;
   let headVersion: string | undefined;
@@ -75,6 +78,7 @@ export function toProblem(
       feature,
       limit,
       used,
+      need,
       signInUrl,
       operationId,
       headVersion,
@@ -102,6 +106,7 @@ export function toProblem(
     ...(feature ? { feature } : {}),
     ...(limit === undefined ? {} : { limit }),
     ...(used === undefined ? {} : { used }),
+    ...(need === undefined ? {} : { need }),
     ...(signInUrl ? { signInUrl } : {}),
     ...(operationId ? { operationId } : {}),
     ...(headVersion ? { headVersion } : {}),
