@@ -235,7 +235,7 @@ export const StaffBadgePreviewSchema = z.strictObject({
   holderEmailMasked: z
     .string()
     .max(80)
-    .regex(/^[^@•]?•••@[^@•]?•••(\.[A-Za-z0-9-]+)*$/)
+    .regex(/^[^@•]?•••@[^@•]?•••(\.[A-Za-z0-9-]+)?$/)
     .nullable()
     .optional(),
   holderMismatch: z.boolean().optional(),

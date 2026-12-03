@@ -115896,7 +115896,7 @@
               "null"
             ],
             "maxLength": 80,
-            "pattern": "^[^@•]?•••@[^@•]?•••(\\.[A-Za-z0-9-]+)*$"
+            "pattern": "^[^@•]?•••@[^@•]?•••(\\.[A-Za-z0-9-]+)?$"
           },
           "holderMismatch": {
             "type": "boolean"
