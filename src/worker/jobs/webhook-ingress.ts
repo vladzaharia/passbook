@@ -39,6 +39,8 @@ const TABLES = [
   'connection_inbox',
 ];
 
+const WEBHOOK_INGRESS_PURPOSES = ['org_mode.job.connection.webhook_ingress'] as const;
+
 /**
  * The `system:` grant of a verified inbound webhook: fixed purpose, live, in the token's org, writing only
  * the webhook staging tables. The job context never leaves this function; `tools/authority-scope.ts`
@@ -51,7 +53,11 @@ export function webhookIngressGrant(
 ): Grant {
   if (!minted.has(token)) throw new Error('A verified webhook is required.');
   const job: ServiceContext = {
-    ...createJobContext(ctx.env, 'connection-webhook', { clock: ctx.clock, log: ctx.log }),
+    ...createJobContext(ctx.env, 'connection-webhook', {
+      clock: ctx.clock,
+      log: ctx.log,
+      allowedPurposes: WEBHOOK_INGRESS_PURPOSES,
+    }),
     ids: ctx.ids,
     requestId: ctx.requestId,
     waitUntil: ctx.waitUntil,
