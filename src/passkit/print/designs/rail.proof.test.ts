@@ -7,6 +7,7 @@ import { MAX_KEEP } from '../blocks/limits.ts';
 import { REGION_TOL_MM } from '../blocks/regions.ts';
 import type { Block, BlockLists } from '../blocks/schema.ts';
 import { findings, keepIds, longText, worstCase, worstContent } from '../blocks/worst-case.ts';
+import { DOT_MM } from '../check-types.ts';
 import { facesOf } from '../frames.ts';
 import { layoutScene } from '../layout.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
@@ -194,5 +195,31 @@ describe('rail on the product sample', () => {
         expect(brand, `${size} ${faces} page ${i}: the brand slot is drawn`).toBe(true);
       }
     }
+  });
+  it.each(SIZES)("%s: the code is drawn at the design's module size", (size) => {
+    const slots = (face: string) =>
+      facesOf(RAIL).find((f) => f.size === size && f.face === face)?.frame.slots ?? [];
+    const dotsOf = (face: string) => {
+      const code = slots(face).find((s) => s.type === 'code');
+      return code?.type === 'code' ? code.dots : undefined;
+    };
+    const modules = (items: unknown): number[] => {
+      const out: number[] = [];
+      const walk = (n: unknown) => {
+        if (Array.isArray(n)) return n.forEach(walk);
+        if (n && typeof n === 'object') {
+          const o = n as { type?: string; role?: string; module?: number };
+          if (o.type === 'code' && o.role === 'door' && o.module !== undefined) out.push(o.module);
+          Object.values(o).forEach(walk);
+        }
+      };
+      walk(items);
+      return out;
+    };
+    const scene = layoutScene(input(size, 'both'));
+    const back = scene.pages.find((p) => p.face === 'back');
+    const drawn = modules(back?.items);
+    expect(dotsOf('back')).toBeGreaterThanOrEqual(12);
+    expect(drawn.map((m) => Math.round(m / DOT_MM))).toEqual([dotsOf('back')]);
   });
 });
