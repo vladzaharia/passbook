@@ -38,6 +38,7 @@ import {
   recordEmailOutcome,
   uncertainEmail,
 } from './email-outcome.ts';
+import { cancelIfSuppressed, SUPPRESSED_CODE, unsubscribeFor } from './email-suppressed.ts';
 import { holderNoticeCopy } from './notice-copy.ts';
 import { claimOrSettle } from './push.ts';
 import { replyToFor } from './reply-to.ts';
@@ -89,6 +90,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     return;
   }
   const { to, attach } = intent;
+  if (await cancelIfSuppressed(ctx, row, lease, pass.orgId, to)) return;
   const stillCurrent = async () => {
     const [current, leased, active] = await Promise.all([
       getPass(db, intent.pass.passId),
@@ -108,6 +110,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
   };
   const org = await getOrg(db, pass.orgId);
   const base = baseUrl(ctx.env);
+  const unsubscribe = await unsubscribeFor(ctx, base, pass.orgId, to);
   const channels = await holderChannels(ctx, pass);
   const manifests = new Map<string, string | null>();
   const [platform, orgSettings, branding, artifact, images, walletOffers] = await Promise.all([
@@ -205,6 +208,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     ...(intent.notice ? { notice: holderNoticeCopy(intent.notice) } : {}),
     buddyBase: orgSettings['email.buddy'] ? base : null,
     brand: emailBrandOf(ctx.env, brand),
+    unsubscribeUrl: unsubscribe.url,
   });
   if (pass.mode === 'test') {
     if (!(await stillCurrent())) return;
@@ -275,16 +279,23 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     return;
   }
   let messageId: string;
+  let suppressed: true | undefined;
   try {
-    ({ messageId } = await depsOf(ctx.env).mailer.send({
+    ({ messageId, suppressed } = await depsOf(ctx.env).mailer.send({
       to,
       subject: email.subject,
       html: email.html,
       text: email.text,
       fromName: email.fromName ?? platform['email.senderName'],
+      orgId: pass.orgId,
+      headers: unsubscribe.headers,
       ...(replyTo ? { replyTo } : {}),
       ...(attachments ? { attachments } : {}),
     }));
+    if (suppressed) {
+      await finishOutbox(db, row.id, lease, 'cancelled', ctx.clock.now(), SUPPRESSED_CODE);
+      return;
+    }
   } catch {
     await uncertainEmail(ctx, claimed, target);
     return;
