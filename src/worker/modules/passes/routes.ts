@@ -18,6 +18,7 @@ import { registerEventRoutes } from '../events/routes.ts';
 import { registerGuestCodeRoutes } from '../kiosk/routes-guest-code.ts';
 import { registerPassPrintRoutes } from '../prints/routes.ts';
 import { registerAcceptanceRoutes } from '../scan-agreements/routes-acceptances.ts';
+import { registerSignatureRoutes } from '../scan-agreements/routes-signature.ts';
 import { bindPassConnection } from './connection-bind.ts';
 import { diffVersions, getPassDetail, getVersionDetail } from './detail.ts';
 import {
@@ -262,6 +263,7 @@ registerPhotoImportRoutes(passesRoutes);
 registerCheckInRoutes(passesRoutes);
 registerGuestCodeRoutes(passesRoutes);
 registerAcceptanceRoutes(passesRoutes);
+registerSignatureRoutes(passesRoutes);
 registerStampsRoutes(passesRoutes);
 registerTermRoutes(passesRoutes);
 registerBulkRoutes(passesRoutes);

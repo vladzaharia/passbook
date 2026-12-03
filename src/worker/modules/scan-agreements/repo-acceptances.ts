@@ -1,4 +1,4 @@
-import { all } from '../../platform/db.ts';
+import { all, first } from '../../platform/db.ts';
 import type { Mode } from './repo.ts';
 
 export interface AcceptanceRow {
@@ -68,4 +68,22 @@ export async function acceptancesOfPass(
     hasSignature: r.has_signature === 1,
     current: r.is_current === 1,
   }));
+}
+
+/** The held signature's object key for one acceptance of this pass; null when none is held or it was deleted. */
+export async function liveSignatureKey(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  passId: string,
+  acceptanceId: string,
+): Promise<string | null> {
+  const row = await first<{ signature_key: string }>(
+    db,
+    `SELECT signature_key FROM scan_agreement_acceptances
+      WHERE id = ? AND pass_id = ? AND org_id = ? AND mode = ?
+        AND signature_key IS NOT NULL AND signature_deleted_at IS NULL`,
+    [acceptanceId, passId, orgId, mode],
+  );
+  return row?.signature_key ?? null;
 }
