@@ -12,6 +12,7 @@ import { type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import { audited } from './repo-admin-grant.ts';
 import { addBadgePinClear, getBadgePin } from './repo-badge-pin.ts';
+import { addSetupCodesClear, hasSetupCodes } from './repo-badge-setup.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
 import { badgeTags } from './repo-staff-badge-admin.ts';
 import {
@@ -33,6 +34,8 @@ const CHANGED = {
   // The link's holder checks (staff-admin-badges-link.ts); other grants here never use these reasons.
   release: 'BADGE_PASS_NO_HOLDER',
   retention: 'BADGE_HOLDER_MISMATCH',
+  // The setup-code write (badge-setup-issue.ts): the person already has a personal PIN.
+  proof: 'BADGE_PIN_ALREADY_SET',
 } as const;
 
 const staffNotFound = () => new NotFoundError('Staff member not found.', 'SCAN_STAFF_NOT_FOUND');
@@ -174,7 +177,28 @@ export async function unlinkBadge(
   return badgeDto(ended ?? row);
 }
 
-/** Clears the personal badge PIN (the trigger ends sign-ins). With none set, nothing is written or sent. */
+async function clearSetupCodes(ctx: ServiceContext, authority: Session, staffId: string) {
+  const g = badgeGrant(ctx, 'org_mode.scan.badge.setup_code', authority, staffId, [
+    'scan_staff_badges',
+  ]);
+  addSetupCodesClear(g, { staffId });
+  g.add(
+    audited(g, ctx, {
+      orgId: authority.orgId,
+      ...actor(authority),
+      action: 'scan_staff.badge_setup_code',
+      targetType: 'scan_staff',
+      targetId: staffId,
+      detail: { old: 'issued', new: 'none' },
+    }),
+  );
+  await g.commit();
+}
+
+/**
+ * Clears the personal badge PIN (the trigger ends sign-ins) and, by the same trigger, every setup code of the
+ * person. With no PIN set, it clears the codes alone; with neither, nothing is written or sent.
+ */
 export async function resetBadgePin(
   ctx: ServiceContext,
   auth: AuthContext,
@@ -183,7 +207,11 @@ export async function resetBadgePin(
 ): Promise<z.infer<typeof ResetBadgePinResponseSchema>> {
   const { authority, staff } = await authorized(ctx, auth, orgId, staffId, 'org:manage');
   const pin = await getBadgePin(ctx.env.DB, orgId, staffId);
-  if (!pin?.hash) return { badgePinSet: false };
+  if (!pin?.hash) {
+    if (await hasSetupCodes(ctx.env.DB, orgId, staffId))
+      await clearSetupCodes(ctx, authority, staffId);
+    return { badgePinSet: false };
+  }
   const g = badgeGrant(ctx, 'org.scan.staff.badge_pin', authority, staffId, ['scan_staff']);
   addBadgePinClear(g, { staffId, now: ctx.clock.now() });
   g.add(

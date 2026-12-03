@@ -10,6 +10,7 @@ import { AppError, ConflictError, NotFoundError, ValidationError } from '../../p
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { lookupHashOf } from '../passes/scan-code.ts';
+import { prepareSetup, type SetupIssue, shownOnce } from './badge-setup-issue.ts';
 import { audited } from './repo-admin-grant.ts';
 import { disownedLinkOf } from './repo-approvals.ts';
 import { type BadgePassFacts, badgePassById, badgePassVisibleCheck } from './repo-badge-reads.ts';
@@ -172,7 +173,7 @@ export async function linkBadge(
   orgId: string,
   staffId: string,
   input: CreateStaffBadge,
-): Promise<StaffBadge> {
+): Promise<StaffBadge & SetupIssue> {
   const { authority, staff } = await authorized(ctx, auth, orgId, staffId, 'org:manage');
   const pass = await passOf(ctx, authority, input);
   const passId = pass.id;
@@ -187,6 +188,12 @@ export async function linkBadge(
     throw tagsChanged();
   const id = ctx.ids.id();
   const now = ctx.clock.now();
+  const setup = await prepareSetup(ctx, {
+    orgId,
+    badgeId: id,
+    staffId,
+    issuedByUserId: authority.userId,
+  });
   const g = badgeGrant(
     ctx,
     'org_mode.scan.badge.link',
@@ -200,7 +207,14 @@ export async function linkBadge(
       badgePassVisibleCheck(passId, pass.credentialGeneration, pass.lifecycleGeneration),
     ],
   );
-  addStaffBadgeLink(g, { id, staffId, passId, createdByUserId: authority.userId, now });
+  addStaffBadgeLink(g, {
+    id,
+    staffId,
+    passId,
+    createdByUserId: authority.userId,
+    now,
+    setup: setup.columns,
+  });
   for (const bindingId of accepted) addStaffBadgeTag(g, { badgeId: id, bindingId, now });
   g.add(
     audited(g, ctx, {
@@ -228,5 +242,5 @@ export async function linkBadge(
     staffName: staff.name,
     passIds: [passId],
   });
-  return { ...badgeDto(row), tags };
+  return { ...badgeDto(row), tags, ...shownOnce(setup) };
 }
