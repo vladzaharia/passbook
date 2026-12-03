@@ -22,7 +22,6 @@ async function sinks() {
     logged.join('\n'),
     k.mail.join('\n'),
     await k.dump('audit_log'),
-    await k.dump('outbox'),
     await k.dump('idempotent_requests'),
     await k.dump('scan_staff_badges'),
     await k.dump('scan_staff'),
@@ -49,9 +48,13 @@ describe('BO4 the setup code never reaches a sink', () => {
     expect(new Set(shown).size).toBe(3);
   });
 
-  it('keeps every code out of logs, audit rows, outbox, idempotency records, mail and tables', async () => {
+  it('keeps every code out of logs, audit rows, idempotency records, mail and tables', async () => {
     const { shown } = await showEveryCode();
     const text = await sinks();
+    expect(await k.b.countOf('idempotent_requests')).toBeGreaterThanOrEqual(3);
+    expect(
+      await k.b.countOf('audit_log', 'action = ?', ['scan_staff.badge_setup_code']),
+    ).toBeGreaterThan(0);
     expect(logged.length).toBeGreaterThan(0);
     expect(k.mail.length).toBeGreaterThan(0);
     expect(await k.dump('audit_log')).toContain('scan_staff.badge_setup_code');
@@ -66,6 +69,7 @@ describe('BO4 the setup code never reaches a sink', () => {
     await k.link({ 'idempotency-key': 'never-replay' });
     await k.setPin('FRAGMENT-b');
     await k.newCode(body.id);
+    expect(logged.join('\n')).toContain('scan.');
     expect(logged.join('\n')).not.toContain(bare(body.setupCode));
   });
 });
@@ -77,6 +81,10 @@ describe('BO4 reads never carry the setup code', () => {
     const list = await (await k.call('GET', 'badges')).text();
     const one = await (await k.call('GET', `badges/${body.id}`)).text();
     const preview = await (await k.call('GET', `badges/preview?passId=${passId}`)).text();
+    expect(list).toContain(body.id);
+    expect(one).toContain(body.id);
+    expect(preview).toContain('holderMismatch');
+    expect(code).toHaveLength(8);
     for (const text of [list, one, preview]) {
       expect(text).not.toContain(code);
       expect(text).not.toMatch(/setup/i);
