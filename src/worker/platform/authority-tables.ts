@@ -3,6 +3,7 @@ import { ENTITLEMENT_EXPIRY_PURPOSE } from './authority-restricted/entitlements.
 import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
 import { BILLING_PROVIDER_TABLES } from './authority-tables-billing-provider.ts';
 import { CATALOG_TABLES } from './authority-tables-catalog.ts';
+import { ENTITLEMENT_TABLES } from './authority-tables-entitlements.ts';
 
 /** A declared foreign key from an org-less child to a parent that carries the org (and mode). */
 export interface Edge {
@@ -237,18 +238,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   developer_invitations: { org: 'org_id' },
   developer_invite_setups: { org: null, edges: [edge('invitation_id', 'developer_invitations')] },
   developer_sponsors: { org: 'org_id' },
-  org_entitlement_overrides: { org: 'org_id', conflict: ['org_id', 'key'] },
-  // Grants (0270): written only by the billing projection, one purchase's rows at a time.
-  org_entitlement_grants: { org: 'org_id', conflict: ['org_id', 'key', 'source', 'source_id'] },
-  // Seeded from the registry by the migration; restricted with no purpose, so nothing writes it.
-  entitlement_value_ranks: { org: null, platform: { rows: true, columns: ['rank'] } },
-  entitlement_preset_meta: {
-    org: null,
-    platform: {
-      columns: ['label', 'is_plan', 'revision', 'updated_at', 'updated_by', 'previous_values'],
-    },
-  },
-  entitlement_presets: { org: null, platform: { columns: ['value'] } },
+  ...ENTITLEMENT_TABLES,
   ...CATALOG_TABLES,
   ...BILLING_PROVIDER_TABLES,
 };
