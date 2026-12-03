@@ -620,6 +620,7 @@
   "scan.postScanKioskStaffLookup",
   "scan.postScanKioskStaffPause",
   "scan.postScanKioskStaffResume",
+  "scan.postScanKioskWalkIn",
   "scan.postScanLookup",
   "scan.postScanMarkOut",
   "scan.postScanOverrides",

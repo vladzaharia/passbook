@@ -4,6 +4,7 @@ import {
   KioskConfirmSchema,
   KioskLookupSchema,
   KioskViewSchema,
+  KioskWalkInSchema,
 } from '../../../shared/contracts/scan-kiosk.ts';
 import {
   KioskStaffLookupResultSchema,
@@ -22,6 +23,7 @@ import { registerKioskHandoffRoutes } from './routes-handoff.ts';
 import { registerKioskScanRoute } from './routes-scan.ts';
 import { registerKioskStaffMenuRoutes } from './routes-staff-menu.ts';
 import { kioskStaffLookup } from './staff-lookup.ts';
+import { kioskWalkIn } from './walk-in.ts';
 
 /** Find me and its confirm answer as the device, whoever is signed in on it (K-D4): no staff role applies. */
 const kioskPrincipal = (c: Parameters<typeof scanActorOf>[0]): ScanActor =>
@@ -44,6 +46,7 @@ export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>):
   scanRoutes.use('/kiosk/lookup', device);
   scanRoutes.use('/kiosk/code', device);
   scanRoutes.use('/kiosk/confirm', device);
+  scanRoutes.use('/kiosk/walk-in', device);
   scanRoutes.use('/kiosk/staff/lookup', staff);
 
   register(
@@ -99,5 +102,20 @@ export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>):
     },
     async (c) =>
       c.json(await kioskStaffLookup(serviceContext(c), kioskActor(c), c.req.valid('json'))),
+  );
+
+  register(
+    scanRoutes,
+    'scan',
+    {
+      method: 'post',
+      path: '/kiosk/walk-in',
+      summary: 'Walk-in: issue a pass, store the acceptances, check the guest in',
+      body: KioskWalkInSchema,
+      response: KioskViewSchema,
+      xFeature: { key: 'scanning.kioskWalkIn', testWaived: true },
+    },
+    async (c) =>
+      c.json(await kioskWalkIn(serviceContext(c), kioskPrincipal(c), c.req.valid('json'))),
   );
 }

@@ -4550,6 +4550,24 @@
       ]
     },
     {
+      "code": "KIOSK_AGREEMENT_MISMATCH",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_AGREEMENT_STALE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "KIOSK_FIELDS_UNAVAILABLE",
       "statuses": [
         422
@@ -4659,6 +4677,15 @@
       ]
     },
     {
+      "code": "KIOSK_SIGNATURE_UNAVAILABLE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
       "code": "KIOSK_STAFF_SIGN_IN_OFF",
       "statuses": [
         409
@@ -4671,6 +4698,15 @@
       "code": "KIOSK_TOO_MANY_LOOKUPS",
       "statuses": [
         429
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_WALK_IN_INVALID",
+      "statuses": [
+        422
       ],
       "modules": [
         "kiosk"

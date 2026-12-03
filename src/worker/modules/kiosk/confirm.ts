@@ -35,7 +35,7 @@ const VIA: Record<HandlePurpose, ScanVia> = {
 };
 
 /** The scan's own act, once per pass, as at a door: the kiosk learns whether it worked and nothing else. */
-async function actFor(
+export async function actFor(
   ctx: ServiceContext,
   actor: ScanActor,
   passId: string,

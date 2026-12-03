@@ -2368,6 +2368,7 @@ POST /api/v1/scan/kiosk/staff/exit
 ALL /api/v1/scan/kiosk/lookup
 ALL /api/v1/scan/kiosk/code
 ALL /api/v1/scan/kiosk/confirm
+ALL /api/v1/scan/kiosk/walk-in
 ALL /api/v1/scan/kiosk/staff/lookup
 POST /api/v1/scan/kiosk/lookup
 POST /api/v1/scan/kiosk/lookup
@@ -2381,6 +2382,9 @@ POST /api/v1/scan/kiosk/confirm
 POST /api/v1/scan/kiosk/staff/lookup
 POST /api/v1/scan/kiosk/staff/lookup
 POST /api/v1/scan/kiosk/staff/lookup
+POST /api/v1/scan/kiosk/walk-in
+POST /api/v1/scan/kiosk/walk-in
+POST /api/v1/scan/kiosk/walk-in
 ALL /api/v1/scan/devices/*
 ALL /api/v1/scan/device/diagnostics
 ALL /api/v1/scan/device/diagnostics

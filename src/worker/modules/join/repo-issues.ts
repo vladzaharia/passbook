@@ -122,9 +122,9 @@ export async function activeCardFor(
   return r?.id ?? null;
 }
 
-/** Whether a link made this card: its mail carries the "You asked for this card" line. */
+/** Whether a link or a kiosk made this card (an address typed unverified): its mail carries the "You asked for this card" line. */
 export async function isJoinCard(db: D1Database, passId: string): Promise<boolean> {
-  return (await first(db, 'SELECT 1 AS one FROM join_issues WHERE pass_id = ?', [passId])) !== null;
+  return (await first(db, 'SELECT 1 AS one FROM join_marks WHERE pass_id = ?', [passId])) !== null;
 }
 
 /** An hourly-bucketed counter summed over the windows after `since` (a rolling 24 hours). */
