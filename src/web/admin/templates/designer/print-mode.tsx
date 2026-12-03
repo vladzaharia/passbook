@@ -58,6 +58,7 @@ export function PrintMode({
     paper.faces === 'front' || paper.faces === 'both' ? paper.faces : undefined,
   );
   const faces = detail.data?.regionFaces;
+  const rules = detail.data?.regionRules;
   const fetched = detail.data?.baseline;
   // The same filter the draw path and the server's ops use, over the document being edited.
   const scope = useMemo(
@@ -89,7 +90,7 @@ export function PrintMode({
       if (readOnly) return false;
       try {
         let next = doc;
-        for (const op of ops) next = applyOpWith(next, op, { baselines: known, faces });
+        for (const op of ops) next = applyOpWith(next, op, { baselines: known, faces, rules });
       } catch (e) {
         if (!(e instanceof BlockOpError)) throw e;
         toast.error(COPY.blockError[e.code], COPY.blockFailed);
@@ -102,11 +103,12 @@ export function PrintMode({
           at: Date.now(),
           baselines: known,
           faces,
+          rules,
           ...(merge ? { merge } : {}),
         });
       return true;
     },
-    [doc, dispatch, known, faces, readOnly],
+    [doc, dispatch, known, faces, rules, readOnly],
   );
   const actions = useMemo(
     () => ({

@@ -160,7 +160,7 @@ type OpCtx = NonNullable<Parameters<typeof applyOpWith>[2]>;
 
 /**
  * The print design the paper names, for the block ops: the baseline blocks and the face of each
- * region, as `GET /print-designs/{id}` gives the designer. A block op on a paper with no resolvable
+ * region and what each takes (kinds, cap), as `GET /print-designs/{id}` gives the designer. A block op on a paper with no resolvable
  * design fails; it never saves a region without its baseline.
  */
 function designContext(doc: DesignDoc): OpCtx {
@@ -189,7 +189,7 @@ function designContext(doc: DesignDoc): OpCtx {
     bind,
     faces,
   );
-  return { baselines: d.baseline, faces: d.regionFaces };
+  return { baselines: d.baseline, faces: d.regionFaces, rules: d.regionRules };
 }
 
 export function applyAll(
