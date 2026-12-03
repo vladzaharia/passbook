@@ -24,6 +24,7 @@ import { clearPushKeyCache, loadPushKey } from '../identities/push-key-store.ts'
 import type { IdentityRow } from '../identities/repo.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { credentialReferences } from '../passes/credential-references.ts';
+import { handleRollingReseed } from '../passes/rolling-reseed-job.ts';
 import { remacCapabilityTokens } from '../passes/token-remac.ts';
 import { passForToken } from '../public/service.ts';
 import { openBody } from '../sandbox/captured-body.ts';
@@ -229,6 +230,9 @@ async function rotate(macKeyRotation: boolean) {
     { ...done, startedAt: kit.clock.now() - 25 * HOUR },
     kit.clock.now(),
   );
+  // Rolling seeds still derive from root 1, so it is not retirable until the reseed has moved them.
+  expect(await checkKeys(jobCtx())).toMatchObject({ state: 'verified', data: { retirable: '' } });
+  await handleRollingReseed({ kind: 'passes.rolling_reseed', fromVersion: 1, after: '' }, jobCtx());
   expect(await checkKeys(jobCtx())).toMatchObject({ state: 'verified', data: { retirable: '1' } });
   delete env.KEK_V1;
 
@@ -369,21 +373,21 @@ async function expectEverythingOpens(r: Rotated) {
       [p.id],
     );
     expect(row?.kek_version, p.table).toBe(2);
-    expect(
-      await decryptSecretText(
-        ring,
-        {
-          kekVersion: 2,
-          iv: new Uint8Array(row?.iv ?? []),
-          wrappedDek: new Uint8Array(row?.wrapped_dek ?? []),
-          ciphertext: new Uint8Array(row?.ciphertext ?? []),
-        },
-        p.table === 'wallet_google_messages'
-          ? googleMessageAad(p.kind, p.id)
-          : credentialAad(p.id, p.org, p.kind),
-      ),
-      p.table,
-    ).toBe(p.text);
+    // The reseed replaced the rolling seed with a fresh one: it must open, not match the fixture text.
+    const opened = await decryptSecretText(
+      ring,
+      {
+        kekVersion: 2,
+        iv: new Uint8Array(row?.iv ?? []),
+        wrappedDek: new Uint8Array(row?.wrapped_dek ?? []),
+        ciphertext: new Uint8Array(row?.ciphertext ?? []),
+      },
+      p.table === 'wallet_google_messages'
+        ? googleMessageAad(p.kind, p.id)
+        : credentialAad(p.id, p.org, p.kind),
+    );
+    if (p.table === 'pass_rolling') expect(opened.length, p.table).toBeGreaterThan(0);
+    else expect(opened, p.table).toBe(p.text);
   }
 
   // Evidence is unchanged: retired credentials are still recognized.
