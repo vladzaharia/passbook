@@ -49,7 +49,6 @@ export async function setMyBadgePin(
     orgId: badge.orgId,
     staffId,
     userId: session.userId,
-    first: false,
   };
   const reserved = await reservePortalPinAttempt(env.DB, subject, now);
   if (!reserved.reserved)

@@ -15,6 +15,7 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
     paths: [
       'src/worker/app-routes.test.ts',
       'src/worker/platform/openapi-snapshot.test.ts',
+      'src/worker/platform/openapi-secret-keys.test.ts',
       'src/worker/platform/openapi-lists.test.ts',
       'src/worker/platform/openapi-guard-parity.test.ts',
       'src/worker/platform/openapi-feature.test.ts',
