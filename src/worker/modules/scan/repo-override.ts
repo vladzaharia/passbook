@@ -25,6 +25,10 @@ export interface OverrideRow {
   approverStaffId: string | null;
   approverBadgeId: string | null;
   approverAuthEpoch: number | null;
+  /** The badge pass and its generations at the read; the PIN step fences them. */
+  approverPassId: string | null;
+  approverCredentialGen: number | null;
+  approverLifecycleGen: number | null;
   factor: BadgeFactor | null;
   pinKind: 'none' | 'personal' | null;
   decidedLevel: AssuranceLevel | null;
@@ -55,6 +59,9 @@ interface Raw {
   approver_staff_id: string | null;
   approver_badge_id: string | null;
   approver_auth_epoch: number | null;
+  approver_pass_id: string | null;
+  approver_credential_gen: number | null;
+  approver_lifecycle_gen: number | null;
   factor: BadgeFactor | null;
   pin_kind: 'none' | 'personal' | null;
   decided_level: AssuranceLevel | null;
@@ -85,6 +92,9 @@ const toRow = (r: Raw): OverrideRow => ({
   approverStaffId: r.approver_staff_id,
   approverBadgeId: r.approver_badge_id,
   approverAuthEpoch: r.approver_auth_epoch,
+  approverPassId: r.approver_pass_id,
+  approverCredentialGen: r.approver_credential_gen,
+  approverLifecycleGen: r.approver_lifecycle_gen,
   factor: r.factor,
   pinKind: r.pin_kind,
   decidedLevel: r.decided_level,
@@ -227,6 +237,8 @@ export interface OverrideReceipt {
   badgeEndedAt: number | null;
   ownerUserId: string | null;
   holderEmail: string | null;
+  requester: string;
+  scanCode: string | null;
 }
 
 export async function receiptOf(
@@ -244,13 +256,16 @@ export async function receiptOf(
     ended_at: number | null;
     owner_user_id: string | null;
     holder_email: string | null;
+    requester: string;
+    scan_code: string | null;
   }>(
     db,
     `SELECT o.org_id, o.mode, b.id AS badge_id, b.pass_id, o.approver_staff_id AS staff_id, o.receipt,
-            o.granted_at, b.ended_at, p.owner_user_id, p.holder_email
+            o.granted_at, b.ended_at, p.owner_user_id, p.holder_email, rs.name AS requester, p.scan_code
      FROM scan_overrides o
      JOIN scan_staff_badges b ON b.id = o.approver_badge_id
      JOIN passes p ON p.id = b.pass_id
+     JOIN scan_staff rs ON rs.id = o.requester_staff_id
      WHERE o.id = ? AND o.approver_staff_id IS NOT NULL AND o.granted_at IS NOT NULL`,
     [overrideId],
   );
@@ -266,6 +281,8 @@ export async function receiptOf(
         badgeEndedAt: r.ended_at,
         ownerUserId: r.owner_user_id,
         holderEmail: r.holder_email,
+        requester: r.requester,
+        scanCode: r.scan_code,
       }
     : null;
 }

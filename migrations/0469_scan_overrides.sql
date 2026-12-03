@@ -21,6 +21,9 @@ CREATE TABLE scan_overrides (
   approver_staff_id TEXT REFERENCES scan_staff (id) ON DELETE CASCADE,
   approver_badge_id TEXT REFERENCES scan_staff_badges (id) ON DELETE CASCADE,
   approver_auth_epoch INTEGER,
+  approver_pass_id TEXT,
+  approver_credential_gen INTEGER,
+  approver_lifecycle_gen INTEGER,
   factor TEXT CHECK (factor IN ('static', 'printed', 'rolling', 'basic-nfc', 'secure-nfc')),
   pin_kind TEXT CHECK (pin_kind IN ('none', 'personal')),
   decided_level TEXT CHECK (decided_level IN ('low', 'medium', 'high', 'top')),
@@ -76,3 +79,14 @@ BEGIN SELECT RAISE(ABORT, 'scan_overrides binding is fixed'); END;
 CREATE TRIGGER scan_overrides_developer_no_live BEFORE INSERT ON scan_overrides
 WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
 BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
+
+-- "Not me" (BL6): the link that was disowned, and a digest of the pass's code at that time. Linking the same
+-- pass again waits until an admin has rotated the code. Disowning also clears the person's badge PIN.
+ALTER TABLE scan_staff_badges ADD COLUMN disowned_at INTEGER;
+ALTER TABLE scan_staff_badges ADD COLUMN disowned_code_hash TEXT;
+CREATE TRIGGER scan_staff_badges_disowned AFTER UPDATE OF disowned_at ON scan_staff_badges
+WHEN OLD.disowned_at IS NULL AND NEW.disowned_at IS NOT NULL
+BEGIN
+  UPDATE scan_staff SET badge_pin_hash = NULL, badge_pin_set_at = NULL, badge_pin_mac_version = NULL
+  WHERE id = NEW.staff_id;
+END;

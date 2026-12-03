@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { grant } from '../../platform/authority.ts';
@@ -99,6 +99,9 @@ describe('H1: a static credential is not reusable on one device', () => {
         approverStaffId: f.approver.id,
         approverBadgeId: 'x',
         approverAuthEpoch: 0,
+        approverPassId: 'x',
+        approverCredentialGen: 0,
+        approverLifecycleGen: 0,
         factor,
         pinExpiresAt: null,
         pinKind: 'none',
@@ -121,11 +124,13 @@ describe('H1: the Manager gets a receipt, with no code or PIN in it', () => {
   it('mails the pass holder what was approved', async () => {
     captureMail();
     const f = await fixture();
-    await granted(f);
-    expect(mail).toHaveLength(1);
-    expect(mail[0]?.to).toBe('badge@example.com');
+    const id = await granted(f);
+    await vi.waitFor(() => expect(mail).toHaveLength(1));
+    expect(mail[0]?.to).toBe(f.holderEmail);
     const text = JSON.stringify(mail[0]);
     expect(text).toContain('Not me');
+    expect(text).toContain(`/account/approvals/${id}`);
+    expect(text).toContain(f.requester.name);
     expect(text).not.toContain(f.act.input.code);
   });
 });
@@ -142,12 +147,8 @@ describe('H1: Not me ends the badge link and tells the admins', () => {
        JOIN scan_staff_badges b ON b.id = o.approver_badge_id WHERE o.id = ?`,
       [id],
     );
-    const owner = await makeUser(bk.kit.fx, { primaryEmail: 'badge@example.com' });
+    const owner = f.owner;
     const other = await makeUser(bk.kit.fx, { primaryEmail: `other-${id}@example.com` });
-    await run(bk.db, 'UPDATE passes SET owner_user_id = ? WHERE id = ?', [
-      owner.id,
-      receipt?.pass_id ?? '',
-    ]);
     const fake = fakeAuth(ORIGIN);
     fake.bindSessions(bk.db, bk.kit.clock);
     const app = createApp({ stores: fake.stores, clock: bk.kit.clock });
@@ -185,7 +186,7 @@ describe('H1: Not me ends the badge link and tells the admins', () => {
       approval: { overrideId: id },
     });
     expect(act.status).toBe(409);
-    expect(mail.length).toBeGreaterThan(0);
+    await vi.waitFor(() => expect(mail.length).toBeGreaterThan(0));
     expect((await call(owner.id)).status).toBe(200);
   });
 });

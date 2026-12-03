@@ -9,7 +9,7 @@ import { orgNameOf } from './repo-pin-only.ts';
 /**
  * Tells the Manager their badge approved an override (design section 6, step 6), after the grant commits.
  * Nothing here fails the grant: errors are logged with a code, never raised, and no address, code or PIN is
- * logged. Test mode sends no mail (the Test inbox only captures pass mail from the outbox, as for badge notices).
+ * logged. It runs in `waitUntil`, never on the door path. Test mode sends no mail (the Test inbox only captures pass mail from the outbox, as for badge notices).
  */
 export async function mailOverrideReceipt(ctx: ServiceContext, overrideId: string): Promise<void> {
   let orgId = '';
@@ -25,7 +25,11 @@ export async function mailOverrideReceipt(ctx: ServiceContext, overrideId: strin
     if (!org) return;
     await createEmailBindingMailer(ctx.env).send({
       to: r.holderEmail,
-      ...overrideReceiptEmail(baseUrl(ctx.env), r.receipt, org.name),
+      ...overrideReceiptEmail(
+        baseUrl(ctx.env),
+        { line: r.receipt, requester: r.requester, overrideId },
+        org.name,
+      ),
     });
     ctx.log.info('scan.override_receipt', { orgId: r.orgId, code: 'OVERRIDE_RECEIPT' });
   } catch {

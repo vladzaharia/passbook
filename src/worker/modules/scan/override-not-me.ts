@@ -2,8 +2,10 @@ import type { z } from 'zod';
 import type { ApprovalNotMeSchema } from '../../../shared/contracts/scan-badges.ts';
 import { grant } from '../../platform/authority.ts';
 import { NotFoundError } from '../../platform/errors.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { audited } from './repo-admin-grant.ts';
+import { addBadgeDisowned } from './repo-approvals.ts';
 import { receiptOf } from './repo-override.ts';
 import { getStaff } from './repo-staff.ts';
 import { addStaffBadgeEnd } from './repo-staff-badges.ts';
@@ -13,7 +15,8 @@ const notFound = () => new NotFoundError('Approval not found.', 'APPROVAL_NOT_FO
 
 /**
  * `POST /me/approvals/{id}/not-me`: the Manager whose badge approved an override says it was not them. The
- * badge link ends (the epoch trigger voids every grant and sign-in it backs) and the org's admins are told.
+ * badge link ends (the epoch trigger voids every grant and sign-in it backs), the person's badge PIN is cleared
+ * (trigger) and the link is marked disowned, so the same pass cannot be linked again until its code is rotated and the org's admins are told.
  * Only the signed-in owner of the badge's pass can say it; anyone else gets not found. A repeat is a no-op.
  */
 export async function disownOverride(
@@ -38,6 +41,11 @@ export async function disownOverride(
     tables: ['scan_staff_badges'],
   });
   addStaffBadgeEnd(g, { id: r.badgeId, cause: 'unlinked', now });
+  addBadgeDisowned(g, {
+    id: r.badgeId,
+    now,
+    codeHash: r.scanCode ? await sha256Hex(r.scanCode) : null,
+  });
   g.add(
     audited(g, ctx, {
       orgId: r.orgId,

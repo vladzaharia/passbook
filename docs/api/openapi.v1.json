@@ -126190,6 +126190,99 @@
         ]
       }
     },
+    "/api/v1/me/approvals": {
+      "get": {
+        "summary": "Overrides approved with my badge",
+        "tags": [
+          "me"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "summary": {
+                            "type": "string"
+                          },
+                          "device": {
+                            "type": "string"
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "requester": {
+                            "type": "string"
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "granted",
+                              "used",
+                              "disowned"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "summary",
+                          "device",
+                          "at",
+                          "requester",
+                          "state"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 100
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.getMeApprovals",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
     "/api/v1/me/approvals/{id}/not-me": {
       "post": {
         "summary": "Say an approval made with my badge was not me",
@@ -211052,6 +211145,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -211484,6 +211578,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -211919,6 +212014,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -212275,6 +212371,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -212972,6 +213069,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -213335,6 +213433,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -221808,6 +221907,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -222123,6 +222223,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -230978,6 +231079,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -231275,6 +231377,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -231572,6 +231675,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -236022,6 +236126,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -236300,6 +236405,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -237247,6 +237353,7 @@
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "CONSOLE_ACCESS_REQUIRED",
@@ -238960,6 +239067,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -239238,6 +239346,7 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
+          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",

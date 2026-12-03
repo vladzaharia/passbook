@@ -1,4 +1,5 @@
 import { expect } from 'vitest';
+import { makeUser } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
 import { nextUid, type ResolveKit, resolveKit } from './badge-resolve-test-fixtures.ts';
 import { enrolledSunTag, sunKeyset, sunTap } from './sun-test-fixtures.ts';
@@ -30,7 +31,10 @@ let tapSeq = 10;
 const keysets = new WeakMap<object, Awaited<ReturnType<typeof sunKeyset>>>();
 
 /** A door handheld with a staff member signed in, a pass whose action needs a Manager, and a Manager's Secure badge. */
-export async function fixture(approverRole: 'manager' | 'door' = 'manager') {
+export async function fixture(
+  approverRole: 'manager' | 'door' = 'manager',
+  options: { unreachable?: boolean } = {},
+) {
   const { kit, db } = bk;
   const device = await kit.scanner({
     orgId: kit.org.id,
@@ -45,7 +49,11 @@ export async function fixture(approverRole: 'manager' | 'door' = 'manager') {
     [requester.id, now, requester.id, now, now, device.id],
   );
   const target = await kit.scanPass(templateId, { tier: 'Silver' });
-  const badgePass = await bk.pass({ holderEmail: 'badge@example.com' });
+  const holderEmail = `badge-${++tapSeq}@example.com`;
+  const badgePass = await bk.pass(options.unreachable ? {} : { holderEmail });
+  const owner = await makeUser(kit.fx, { primaryEmail: holderEmail });
+  if (!options.unreachable)
+    await run(db, 'UPDATE passes SET owner_user_id = ? WHERE id = ?', [owner.id, badgePass.id]);
   let ks = keysets.get(kit);
   if (!ks) {
     ks = await sunKeyset(kit, kit.org.id);
@@ -70,7 +78,7 @@ export async function fixture(approverRole: 'manager' | 'door' = 'manager') {
     kit.post(device.headers, '/approvals/override', { kind: 'act', request: act });
   const confirm = (id: string, read: unknown) =>
     kit.post(device.headers, `/approvals/override/${id}`, { read });
-  return { device, requester, approver, act, tap, start, confirm };
+  return { device, requester, approver, owner, badgePass, holderEmail, act, tap, start, confirm };
 }
 
 export const rowOf = (id: string) =>

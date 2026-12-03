@@ -19,6 +19,8 @@ import { capsOf, checkCaps, DYNAMIC, overrideFactorRefusal } from './override-ca
 import { verifyOverridePin } from './override-pin.ts';
 import { mailOverrideReceipt } from './override-receipt.ts';
 import { limitPerDevice, overrideNotAccepted } from './override-start.ts';
+import { badgeReachable } from './repo-approvals.ts';
+import { badgePassVisibleCheck } from './repo-badge-reads.ts';
 import { getOverride, type OverrideRow } from './repo-override.ts';
 import {
   advanceOverride,
@@ -92,6 +94,11 @@ async function confirmRead(
   if (!resolved.ok) throw overrideNotAccepted();
   if (policy.overrideFactor === 'dynamic' && !DYNAMIC.includes(resolved.factor))
     throw overrideFactorRefusal();
+  // A static factor needs a receipt and a "Not me" owner; a badge pass without an address or owner has neither.
+  if (!DYNAMIC.includes(resolved.factor) && !(await badgeReachable(ctx.env.DB, resolved.badgeId))) {
+    ctx.log.warn('scan.override', { orgId: actor.orgId, code: 'OVERRIDE_BADGE_UNREACHABLE' });
+    throw overrideNotAccepted();
+  }
   const approver = await getStaff(ctx.env.DB, actor.orgId, resolved.staffId);
   if (
     !approver ||
@@ -124,6 +131,9 @@ async function confirmRead(
     approverStaffId: approver.id,
     approverBadgeId: resolved.badgeId,
     approverAuthEpoch: approver.authEpoch ?? 0,
+    approverPassId: resolved.commit.passId,
+    approverCredentialGen: resolved.commit.credentialGeneration,
+    approverLifecycleGen: resolved.commit.lifecycleGeneration,
     factor: resolved.factor,
     pinExpiresAt: toPin ? now + BADGE_LIMITS.challengeMs : null,
     pinKind: toPin ? null : 'none',
@@ -161,7 +171,7 @@ async function confirmRead(
   );
   advanceOverride(done.g, advance);
   await runStep(done.g);
-  if (!toPin) await mailOverrideReceipt(ctx, row.id);
+  if (!toPin) ctx.waitUntil(mailOverrideReceipt(ctx, row.id));
   return toPin
     ? {
         kind: 'pin',
@@ -194,6 +204,9 @@ async function confirmPin(
     !row.approverStaffId ||
     !row.approverBadgeId ||
     row.approverAuthEpoch === null ||
+    !row.approverPassId ||
+    row.approverCredentialGen === null ||
+    row.approverLifecycleGen === null ||
     !row.factor ||
     (row.pinExpiresAt ?? 0) <= now
   )
@@ -242,6 +255,11 @@ async function confirmPin(
         'stale',
       ),
       rowIs('scan_staff_badges', row.approverBadgeId, { ended_at: null }, 'stale'),
+      badgePassVisibleCheck(
+        row.approverPassId,
+        row.approverCredentialGen,
+        row.approverLifecycleGen,
+      ),
       rowIs('orgs', actor.orgId, { status: 'active' }, 'org'),
       epochIs('orgs', actor.orgId, 'config_revision', policyRead.configRevision, 'org'),
       ...capsOf(actor.orgId, row.approverStaffId, scannerId, row.factor, policyRead.policy, at),
@@ -257,6 +275,9 @@ async function confirmPin(
     approverStaffId: row.approverStaffId,
     approverBadgeId: row.approverBadgeId,
     approverAuthEpoch: row.approverAuthEpoch,
+    approverPassId: row.approverPassId,
+    approverCredentialGen: row.approverCredentialGen,
+    approverLifecycleGen: row.approverLifecycleGen,
     factor: row.factor,
     pinExpiresAt: row.pinExpiresAt,
     pinKind: 'personal',
@@ -266,7 +287,7 @@ async function confirmPin(
     grantMs: BADGE_LIMITS.grantMs,
   });
   await runStep(g);
-  await mailOverrideReceipt(ctx, row.id);
+  ctx.waitUntil(mailOverrideReceipt(ctx, row.id));
   return { kind: 'granted', grant: { overrideId: row.id, expiresAt: at + BADGE_LIMITS.grantMs } };
 }
 

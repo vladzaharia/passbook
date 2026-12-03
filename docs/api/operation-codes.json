@@ -3928,6 +3928,9 @@
     "UNAUTHENTICATED"
   ],
   "me get /": [],
+  "me get /approvals": [
+    "UNAUTHENTICATED"
+  ],
   "me get /emails": [
     "UNAUTHENTICATED"
   ],
@@ -10453,6 +10456,7 @@
     "BADGE_LIMIT",
     "BADGE_LINK_LOST",
     "BADGE_PASS_AMBIGUOUS",
+    "BADGE_PASS_DISOWNED",
     "BADGE_PASS_LINKED",
     "BADGE_TAGS_CHANGED",
     "CONSOLE_ACCESS_REQUIRED",

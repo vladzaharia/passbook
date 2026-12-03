@@ -1,15 +1,31 @@
 import { z } from 'zod';
 import { OkSchema } from '../../../shared/contracts/index.ts';
-import { ApprovalNotMeSchema } from '../../../shared/contracts/scan-badges.ts';
+import { ApprovalNotMeSchema, MyApprovalsSchema } from '../../../shared/contracts/scan-badges.ts';
 import { currentUserId } from '../../platform/auth.ts';
+import { UnauthenticatedError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { listMyApprovals } from '../scan/approvals-list.ts';
 import { disownOverride } from '../scan/override-not-me.ts';
 
 type Router = ReturnType<typeof createRouter>;
 
 /** Not me: a Manager disowns an in-person override their badge approved. */
 export function registerMyApprovals(router: Router): void {
+  register(
+    router,
+    'me',
+    {
+      method: 'get',
+      path: '/approvals',
+      summary: 'Overrides approved with my badge',
+      response: MyApprovalsSchema,
+    },
+    async (c) => {
+      c.header('Cache-Control', 'private, no-store');
+      return c.json(await listMyApprovals(serviceContext(c), currentUserId(c)));
+    },
+  );
   register(
     router,
     'me',
@@ -24,7 +40,7 @@ export function registerMyApprovals(router: Router): void {
     async (c) => {
       c.header('Cache-Control', 'no-store');
       const auth = c.var.auth;
-      if (auth?.kind !== 'session') return c.json({ ok: true as const }, 401) as never;
+      if (auth?.kind !== 'session') throw new UnauthenticatedError();
       return c.json(
         await disownOverride(
           serviceContext(c),

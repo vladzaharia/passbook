@@ -33,6 +33,9 @@ export interface OverrideAdvance {
   approverStaffId: string;
   approverBadgeId: string;
   approverAuthEpoch: number;
+  approverPassId: string;
+  approverCredentialGen: number;
+  approverLifecycleGen: number;
   factor: BadgeFactor;
   pinExpiresAt: number | null;
   pinKind: 'none' | 'personal' | null;
@@ -48,7 +51,8 @@ export function advanceOverride(g: Grant, a: OverrideAdvance): GrantedStatement[
   return g.include(
     writePart(
       `UPDATE scan_overrides SET state = ?, approver_staff_id = ?, approver_badge_id = ?,
-         approver_auth_epoch = ?, factor = ?, pin_expires_at = ?, pin_kind = ?, decided_level = ?,
+         approver_auth_epoch = ?, approver_pass_id = ?, approver_credential_gen = ?,
+         approver_lifecycle_gen = ?, factor = ?, pin_expires_at = ?, pin_kind = ?, decided_level = ?,
          config_revision = ?, granted_at = ?, grant_expires_at = ?
        WHERE id = ? AND org_id = {org} AND mode = {mode} AND state = ? AND {grant}
        RETURNING id`,
@@ -57,6 +61,9 @@ export function advanceOverride(g: Grant, a: OverrideAdvance): GrantedStatement[
         a.approverStaffId,
         a.approverBadgeId,
         a.approverAuthEpoch,
+        a.approverPassId,
+        a.approverCredentialGen,
+        a.approverLifecycleGen,
         a.factor,
         a.pinExpiresAt,
         a.pinKind,

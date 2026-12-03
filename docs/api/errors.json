@@ -957,6 +957,15 @@
       ]
     },
     {
+      "code": "BADGE_PASS_DISOWNED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_PASS_LINKED",
       "statuses": [
         409

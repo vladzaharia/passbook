@@ -248,6 +248,7 @@
   "me.deleteMeEmailsByEmail",
   "me.deleteMePassesById",
   "me.deleteMeSessionsById",
+  "me.getMeApprovals",
   "me.getMeEmails",
   "me.getMePassRemovalsById",
   "me.getMePasses",
