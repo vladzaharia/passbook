@@ -2896,18 +2896,6 @@ const REGISTRY: {
       ]
     },
     {
-      "id": "ruled-heavy",
-      "aliases": [],
-      "paths": [
-        {
-          "d": "M-100 50 H200",
-          "role": "ink",
-          "fill": false,
-          "stroke": 8
-        }
-      ]
-    },
-    {
       "id": "ruled-paper",
       "aliases": [],
       "paths": [
@@ -3126,4 +3114,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"data-page":{"aliases":[],"slots":["band","bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-foot","rule-left","rule-right","rule-tile","strip","title","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","title","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","ruled","ruled-heavy","ruled-paper","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"data-page":{"aliases":[],"slots":["band","bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-foot","rule-left","rule-right","rule-tile","strip","title","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","title","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","ruled","ruled-paper","seat-map","site-plan","street-map","sunburst","towers"]};
