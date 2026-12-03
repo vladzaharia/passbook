@@ -15,7 +15,7 @@ import { cancelAdmitOnAct } from './handles.ts';
 import { withFloor } from './lookup-floor.ts';
 import { kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
 import { orgTemplateIds } from './repo-refs.ts';
-import { acceptanceStmts } from './repo-walk-in.ts';
+import { acceptanceStmts, hasAcceptances } from './repo-walk-in.ts';
 import { refundWalkIn, reserveWalkIn } from './walk-in-caps.ts';
 import { committedWalkInPass } from './walk-in-committed.ts';
 import { walkInInput } from './walk-in-pass.ts';
@@ -180,8 +180,11 @@ async function walkIn(
   }
   // The pass exists (and may be emailed): from here the answer is settled, the slot stays spent.
   try {
+    // A re-run for a pass that already has its rows (a throw, a crash) keeps those, drops this run's signatures.
+    const stored = await hasAcceptances(ctx.env.DB, actor.orgId, pass.id);
+    if (stored) await dropSignatures(ctx, actor.orgId, scannerId, keys);
     const days = await retentionDays(ctx, actor.orgId, kept);
-    if (rows.length > 0)
+    if (rows.length > 0 && !stored)
       await ctx.env.DB.batch(
         acceptanceStmts(
           ctx.env.DB,

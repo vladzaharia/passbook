@@ -1,3 +1,4 @@
+import { first } from '../../platform/db.ts';
 import type { SignatureColumns } from './signature-store.ts';
 
 export interface AcceptanceInsert {
@@ -49,4 +50,18 @@ export function acceptanceStmts(
         r.signature ? at.retentionDays : null,
       ),
   );
+}
+
+/** True when an earlier attempt already stored this pass's acceptances (its batch is all-or-nothing). */
+export async function hasAcceptances(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<boolean> {
+  const row = await first<{ id: string }>(
+    db,
+    'SELECT id FROM scan_agreement_acceptances WHERE org_id = ? AND pass_id = ? LIMIT 1',
+    [orgId, passId],
+  );
+  return row !== null;
 }

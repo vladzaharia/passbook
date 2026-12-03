@@ -82,6 +82,28 @@ describe('a throw out of createPassIdempotent after the pass committed', () => {
   });
 });
 
+describe('a run that finds the pass already has its acceptances', () => {
+  it('stores them once and drops the second run signatures', async () => {
+    const agreed = await fx.pair([fx.agreement.agreement], {}, { handoff: 'email' });
+    const db = fx.kit.env.DB;
+    const prepare = db.prepare.bind(db);
+    const spy = vi.spyOn(db, 'prepare').mockImplementation((sql: string) => {
+      if (/FROM pass_issuance_deliveries WHERE pass_id/.test(sql))
+        throw new ConflictError('stale', 'DELIVERY_STALE');
+      return prepare(sql);
+    });
+    const b = fx.body();
+    expect(await (await post(b, agreed)).json()).toEqual(SEE_DESK);
+    const once = await state();
+    expect(once[1]).toBe(1);
+    // The settled answer is lost (a crash before it was stored): the retry re-runs the whole request.
+    await run(db, 'DELETE FROM idempotent_requests');
+    expect(await (await post(b, agreed)).json()).toEqual(SEE_DESK);
+    spy.mockRestore();
+    expect(await state()).toEqual(once);
+  });
+});
+
 describe('a pre-commit failure', () => {
   it('gives the slot back and releases the key', async () => {
     vi.spyOn(fx.kit.env.BUCKET, 'put').mockRejectedValueOnce(new Error('down'));
