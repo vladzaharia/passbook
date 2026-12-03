@@ -43,13 +43,15 @@ export type GateResult =
 export async function openGate(ctx: ServiceContext, rpc: IdpRpc, job: string): Promise<GateResult> {
   try {
     const health = await rpc.health();
-    if (health.frozen || !health.ok || health.unsafe.length > 0) {
+    // Unsafe outranks frozen: a frozen binding that is also unsafe must not sweep anything.
+    const unsafe = health.unsafe.length > 0 || (!health.ok && !health.frozen);
+    if (unsafe || health.frozen) {
       ctx.log.warn(`${job}.not_ready`, {
-        code: health.frozen ? 'IDP_FROZEN' : 'IDP_UNSAFE_CONFIG',
+        code: unsafe ? 'IDP_UNSAFE_CONFIG' : 'IDP_FROZEN',
         unsafe: health.unsafe.length,
       });
-      if (health.frozen) return { ok: false, why: 'frozen' };
-      return { ok: false, why: 'unsafe', setupBlock: health.setupBlock };
+      if (unsafe) return { ok: false, why: 'unsafe', setupBlock: health.setupBlock };
+      return { ok: false, why: 'frozen' };
     }
     return { ok: true, dry: health.mode !== 'live', blocked: new Set(health.blocked) };
   } catch (error) {
@@ -108,7 +110,7 @@ async function sweepClaims(
 }
 
 /**
- * Minute hook `idp.drain`: first the SCIM revocations owed (not while unsafe or unreachable; a freeze or dry run still revokes after a lookup), then up to 20 due subjects, oldest due first, one `apply` each at most. A breaker, a
+ * Minute hook `idp.drain`: first the SCIM revocations owed (not while unsafe or unreachable; a dry run still revokes after a lookup, a freeze only for non-admins), then up to 20 due subjects, oldest due first, one `apply` each at most. A breaker, a
  * freeze or a spent budget stops the run; a failed subject backs off (1 m, 5 m, 30 m, 6 h); a mark that
  * arrived meanwhile stays due. With nothing due, or no binding, it costs a query or two and no call. It never
  * overlaps another sync run (the `idp-sync` lease).
@@ -136,9 +138,10 @@ export async function drainIdp(
     const rpc = idpClient(counter.env, ctx.log);
     const gate = await openGate(ctx, rpc, 'idp.drain');
     // A frozen or dry binding stops writes toward Polaris ID, not PassBook-side revocations after a lookup.
+    // Unsafe and unreachable return here, before any sweep; a freeze skips admin endings until the thaw.
     if (!gate.ok && gate.why !== 'frozen') return;
     if (!gate.ok || gate.dry) {
-      await sweepRevocations(counted, 'held');
+      await sweepRevocations(counted, gate.ok ? 'held' : 'frozen');
       if (!gate.ok) return;
     } else {
       await sweepClaims(db, claims, ctx.clock.now());
