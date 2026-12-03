@@ -28,9 +28,9 @@ const person = () => {
 };
 type Person = ReturnType<typeof person>;
 
-async function setup() {
+async function setup(env: Parameters<typeof harness>[0] = {}) {
   await resetOidcClientCaches(ISSUER);
-  h = await harness();
+  h = await harness(env);
   await setOidcTrust(h.env.DB, true);
 }
 afterEach(() => h.restore());
@@ -95,6 +95,32 @@ describe('a step-up keeps the signed-in person', () => {
     expect(byId(after, await idOf(jar))?.revoked_at).toBeNull();
     const me2 = await h.call('/api/v1/session', { cookies: jar });
     expect(((await me2.json()) as { authenticated: boolean }).authenticated).toBe(true);
+  });
+
+  it('the passkey retry keeps the recorded account: another person is refused', async () => {
+    await setup({ OIDC_REQUIRE_AMR: 'phr' });
+    const jar: Jar = new Map();
+    const me = person();
+    await oidcSignIn(h, jar, me);
+    const before = await sessions();
+    const other = person();
+    h.oidc.addUser({ ...me, amr: ['otp'] });
+    h.oidc.addUser(other);
+    const start = await h.call(STEP_UP, { cookies: jar });
+    absorb(jar, start);
+    const authorize = async (loc: URL, sub: string) => {
+      loc.searchParams.set('login_hint', sub);
+      const authz = await h.oidc.handle(new Request(loc.toString().replace(ISSUER, 'http://mock')));
+      const cb = new URL(authz.headers.get('location') ?? '');
+      return h.call(`${cb.pathname}${cb.search}`, { cookies: jar });
+    };
+    const retry = await authorize(new URL(start.headers.get('location') ?? ''), me.sub);
+    expect(retry.status).toBe(302);
+    absorb(jar, retry);
+    const out = await authorize(new URL(retry.headers.get('location') ?? ''), other.sub);
+    expect(out.status).toBe(403);
+    expect(await out.text()).toContain('Different account');
+    expect(await sessions()).toEqual(before);
   });
 
   it('a step-up with no session is a plain sign-in', async () => {
