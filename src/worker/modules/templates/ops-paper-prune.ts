@@ -6,6 +6,7 @@ import { holderClassOf, resolvePaper } from '../../../passkit/template/paper.ts'
 import { designSlots } from '../../../passkit/template/paper-design-slots.ts';
 import type { DesignDoc } from '../../../shared/designer-ops/doc.ts';
 import { styleOf } from '../../../shared/designer-ops/doc.ts';
+import { switchBlocks } from './ops-paper-blocks.ts';
 
 type Dict = Record<string, unknown>;
 
@@ -25,6 +26,10 @@ export function pruneForDesign(
   designs: readonly PrintDesign[] = PRINT_DESIGNS,
 ): DesignDoc {
   if (designOf(before) === designOf(after)) return after;
+  return pruneRest(switchBlocks(before, after, designs), designs);
+}
+
+function pruneRest(after: DesignDoc, designs: readonly PrintDesign[]): DesignDoc {
   const raw = dictOf(after.manifest.paper);
   const paper = resolvePaper(raw);
   const kind = holderClassOf(after.manifest, styleOf(after.passJson));

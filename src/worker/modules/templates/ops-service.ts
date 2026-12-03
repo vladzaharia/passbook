@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import { paperBindScope } from '../../../passkit/print/blocks/bind.ts';
 import type { ApplyOpsResponse, ApplyOpsSchema, Json } from '../../../shared/contracts/index.ts';
 import { applyOpWith } from '../../../shared/designer-ops/apply.ts';
+import { BlockOpError } from '../../../shared/designer-ops/apply-paper-blocks.ts';
 import { type DesignDoc, type DraftAsset, styleOf } from '../../../shared/designer-ops/doc.ts';
 import { assetName, toBase64 } from '../../../shared/designer-ops/images.ts';
 import { OpSchema } from '../../../shared/designer-ops/schema.ts';
@@ -189,12 +190,23 @@ export function applyAll(
 ): DesignDoc {
   let next = doc;
   ops.forEach((op, index) => {
-    const baselines = op.op.startsWith('paper-block-') ? baselinesFor(next) : undefined;
+    const baselines =
+      op.op.startsWith('paper-block-') || op.op === 'paper-region-reset'
+        ? baselinesFor(next)
+        : undefined;
     try {
       const before = next;
       next = applyOpWith(next, op, { baselines });
       if (op.op === 'paper') next = pruneForDesign(before, next);
     } catch (error) {
+      if (error instanceof BlockOpError) {
+        log?.warn('templates.ops_failed', { code: error.code, op: op.op, index });
+        throw new ValidationError(
+          error.message,
+          [{ path: `ops.${index}`, message: error.message, code: error.code }],
+          error.code,
+        );
+      }
       log?.warn('templates.ops_failed', { code: 'OPS_FAILED', op: op.op, index, error });
       throw new ValidationError(
         `Op ${index} could not be applied.`,

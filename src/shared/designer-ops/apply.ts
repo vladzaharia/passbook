@@ -144,6 +144,9 @@ export function applyOpWith(doc: DesignDoc, o: Op, ctx?: OpContext): DesignDoc {
     case 'paper-block-remove':
     case 'paper-block-nudge':
     case 'paper-block-set':
+    case 'paper-block-move':
+    case 'paper-block-duplicate':
+    case 'paper-region-reset':
       return applyPaperBlockOp(doc, o, ctx?.baselines);
     case 'image':
       return setSlotImage(doc, o.slot, o.asset);

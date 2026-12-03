@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { BLOCK_SIZES, Block, EMPHASIS } from '@/passkit/print/blocks/schema.ts';
+import { BLOCK_SIZES, Block, BlockRegionName, EMPHASIS } from '@/passkit/print/blocks/schema.ts';
 import { Id } from '@/passkit/print/schema-base.ts';
 
 /** The regions S1 stores: the card back's `details` and the paper's `info`. */
@@ -46,6 +46,20 @@ export const PaperBlockSchemas = {
     delta: z.union([z.literal(-1), z.literal(1)]),
   }),
   'paper-block-set': z.strictObject({ op: z.literal('paper-block-set'), id: Id, patch: Patch }),
+  /** Within a face: another region of it, or another place in the same one. */
+  'paper-block-move': z.strictObject({
+    op: z.literal('paper-block-move'),
+    id: Id,
+    region: BlockRegionName,
+    index: z.number().int().min(0),
+  }),
+  'paper-block-duplicate': z.strictObject({ op: z.literal('paper-block-duplicate'), id: Id }),
+  /** `baseline`: the design's blocks again, removed ones back; `design`: drop the stored list. */
+  'paper-region-reset': z.strictObject({
+    op: z.literal('paper-region-reset'),
+    region: BlockRegionName,
+    to: z.enum(['baseline', 'design']),
+  }),
 } as const;
 
 export type PaperBlockOp = z.infer<(typeof PaperBlockSchemas)[keyof typeof PaperBlockSchemas]>;

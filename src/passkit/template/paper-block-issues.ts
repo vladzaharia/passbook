@@ -26,6 +26,7 @@ interface BlockCheck {
   extras: PaperExtras;
   size: PaperSize;
   images?: readonly string[];
+  orgSite?: string | null | undefined;
   error: Report;
   warn: Report;
   fieldCarries: (key: string) => 'scan' | 'lookup' | 'barcode' | undefined;

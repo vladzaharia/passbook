@@ -92,6 +92,7 @@ export function paperManifestIssues(
     designs?: readonly PrintDesign[];
     has?: readonly PrintNeed[];
     images?: readonly string[];
+    orgSite?: string | null;
   } = {},
 ): ValidationIssue[] {
   const raw: unknown = (manifest as { paper?: unknown }).paper;
@@ -228,6 +229,7 @@ export function paperManifestIssues(
     designs: options.designs ?? PRINT_DESIGNS,
     ...(options.has ? { has: options.has } : {}),
     ...(options.images ? { images: options.images } : {}),
+    ...(options.orgSite === undefined ? {} : { orgSite: options.orgSite }),
     error,
     warn,
     checkExprAt,

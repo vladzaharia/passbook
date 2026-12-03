@@ -1,0 +1,77 @@
+import {
+  Block,
+  type BlockRegion,
+  type Block as BlockT,
+  MAX_KEEP,
+  type RegionList,
+} from '@/passkit/print/blocks/schema.ts';
+import { textProblem } from '@/passkit/print/blocks/scope.ts';
+
+export type Dict = Record<string, unknown>;
+export type Lists = Partial<Record<BlockRegion, RegionList>>;
+
+/** The design's own block list per region (03 3.7): where a region's first edit starts from. */
+export type Baselines = Partial<Record<BlockRegion, readonly BlockT[]>>;
+
+/** A refused block op: the message names the limit, `code` is stable for the UI and the API. */
+export type BlockOpCode =
+  | 'BLOCK_REGION_FULL'
+  | 'BLOCK_PRINT_FULL'
+  | 'BLOCK_KEEP_LIMIT'
+  | 'BLOCK_NOT_FOUND'
+  | 'BLOCK_INVALID'
+  | 'BLOCK_ID_TAKEN'
+  | 'BLOCK_CROSS_FACE'
+  | 'PAPER_BLOCK_REGION'
+  | 'PAPER_BASELINE_UNKNOWN'
+  | 'PAPER_BASELINE_LIVE'
+  | 'PAPER_BASELINE_FULL'
+  | 'PAPER_BASELINE_NOT_FOUND'
+  | 'PAPER_BASELINE_TOMBSTONES';
+
+export class BlockOpError extends Error {
+  readonly code: BlockOpCode;
+  constructor(code: BlockOpCode, message: string) {
+    super(message);
+    this.name = 'BlockOpError';
+    this.code = code;
+  }
+}
+
+const textOf = (b: Dict): string | undefined => (typeof b.text === 'string' ? b.text : undefined);
+
+export function checkBlock(b: unknown): BlockT {
+  const parsed = Block.safeParse(b);
+  if (!parsed.success)
+    throw new BlockOpError('BLOCK_INVALID', parsed.error.issues[0]?.message ?? 'Invalid block.');
+  const text = textOf(parsed.data as Dict);
+  const problem = text === undefined ? null : textProblem(text);
+  if (problem) throw new BlockOpError('BLOCK_INVALID', problem);
+  return parsed.data;
+}
+
+export const all = (lists: Lists): BlockT[] => Object.values(lists).flatMap((l) => l?.blocks ?? []);
+
+export function freshId(taken: ReadonlySet<string>, kind: string): string {
+  for (let n = 1; ; n++) if (!taken.has(`${kind}-${n}`)) return `${kind}-${n}`;
+}
+
+export function locate(lists: Lists, id: string): { region: BlockRegion; index: number } {
+  for (const [region, list] of Object.entries(lists) as [BlockRegion, RegionList][]) {
+    const index = list.blocks.findIndex((b) => b.id === id);
+    if (index >= 0) return { region, index };
+  }
+  throw new BlockOpError('BLOCK_NOT_FOUND', `No block ${id}.`);
+}
+
+/** The blocks that count toward the limits: those of regions the design draws (all when none is known). */
+export function counted(lists: Lists, drawn: ReadonlySet<BlockRegion> | undefined): BlockT[] {
+  return Object.entries(lists).flatMap(([region, l]) =>
+    !drawn || drawn.has(region as BlockRegion) ? (l?.blocks ?? []) : [],
+  );
+}
+
+export function checkKeep(lists: Lists, drawn: ReadonlySet<BlockRegion> | undefined): void {
+  if (counted(lists, drawn).filter((b) => b.keep).length > MAX_KEEP)
+    throw new BlockOpError('BLOCK_KEEP_LIMIT', `At most ${MAX_KEEP} blocks can be kept.`);
+}

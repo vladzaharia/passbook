@@ -18,6 +18,7 @@ type Report = (
 export interface KindCheck {
   size: PaperSize;
   images?: readonly string[];
+  orgSite?: string | null | undefined;
   error: Report;
   warn: Report;
 }
@@ -74,6 +75,14 @@ export function kindIssues(c: KindCheck, design: PrintDesign | undefined, lists:
         c.error('PAPER_BLOCK_CODE', 'A code links to the org site only.', `${at}.link`, {
           name: b.id,
         });
+      if (b.kind === 'code' && b.link === 'org-site' && c.orgSite === null) {
+        if (b.keep)
+          c.error('PAPER_BLOCK_KEEP', 'Kept code has no org site to link to.', at, { name: b.id });
+        else
+          c.warn('PAPER_BLOCK_CODE', 'The org has no site; this code prints blank.', at, {
+            name: b.id,
+          });
+      }
       if (b.kind === 'image' && c.images && !c.images.includes(b.slot))
         c.warn('PAPER_BLOCK_IMAGE', 'The template has no such image.', `${at}.slot`, {
           name: b.slot,

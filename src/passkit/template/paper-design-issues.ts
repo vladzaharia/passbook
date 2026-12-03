@@ -32,6 +32,8 @@ export interface DesignCheck {
   has?: readonly PrintNeed[];
   /** Image slots the template ships; absent skips the art check. */
   images?: readonly string[];
+  /** The org's site: undefined when no org is known (skips the check), null when it has none. */
+  orgSite?: string | null;
   error: Report;
   warn: Report;
   checkExprAt: (value: Expr, path: string) => void;
