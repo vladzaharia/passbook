@@ -9,7 +9,7 @@ beforeAll(async () => {
 });
 
 describe('0473 surface auto', () => {
-  it('keeps a Console as Console and turns every other auto layout into Handheld', async () => {
+  it('keeps a Console as Console and turns every other auto layout, a wide-tablet kiosk included, into Handheld', async () => {
     const { kit, parent, child } = fixtures;
     const session = await parent('Auto surface');
     const ids = [
@@ -19,6 +19,7 @@ describe('0473 surface auto', () => {
       (await child(session.id, 'Auto desk')).id,
       (await child(session.id, 'Auto customer')).id,
       (await child(session.id, 'Pinned phone')).id,
+      (await child(session.id, 'Auto kiosk')).id,
     ];
     const set = (id: string | undefined, surface: string, effective: string) =>
       run(
@@ -32,6 +33,8 @@ describe('0473 surface auto', () => {
     await set(ids[3], 'auto', 'desk');
     await set(ids[4], 'auto', 'customer');
     await set(ids[5], 'phone', 'phone');
+    await set(ids[6], 'auto', 'operator');
+    await run(kit.env.DB, "UPDATE scanners SET device_role='kiosk' WHERE id=?", [ids[6]]);
     const steps = migration
       .split('\n')
       .filter((line) => !line.trim().startsWith('--'))
@@ -47,6 +50,7 @@ describe('0473 surface auto', () => {
       'operator',
       'phone',
       'operator',
+      'phone',
       'phone',
       'phone',
       'phone',
