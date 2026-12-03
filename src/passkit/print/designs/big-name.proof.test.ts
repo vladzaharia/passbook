@@ -278,3 +278,14 @@ describe('big-name on the product sample', () => {
     }
   });
 });
+
+describe('big-name solo QR dots', () => {
+  it.each([
+    ['cr80', 11],
+    ['cr80p', 10],
+  ] as const)('%s solo draws the code at %i dots', (size, dots) => {
+    const frame = facesOf(BIG_NAME).find((f) => f.size === size && f.face === 'solo');
+    const code = frame?.frame.slots?.find((s) => s.type === 'code');
+    expect(code?.type === 'code' ? code.dots : undefined).toBe(dots);
+  });
+});
