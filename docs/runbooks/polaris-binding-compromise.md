@@ -19,17 +19,7 @@ Signed in with `npx wrangler login` (or `CLOUDFLARE_API_TOKEN` in the profile `p
 
 Revoke the key in Polaris ID first.
 
-## 1b. Admin sessions while frozen (UI)
-
-While frozen, admin session endings wait for the thaw. To end one by hand, use `POST /users/:id/sessions/revoke`. A sign-in less than 10 minutes old is needed; `PASSBOOK_SESSION` and `PASSBOOK_CSRF` come from a signed-in platform admin browser.
-
-```sh name=end-admin-sessions confirm="End every session of the user USER_ID on passbook.mobile?"
-: "${USER_ID:?set USER_ID to the user id}" && : "${PASSBOOK_SESSION:?needs PASSBOOK_SESSION}" && : "${PASSBOOK_CSRF:?needs PASSBOOK_CSRF}" && curl -fsS -X POST -K - "https://passbook.mobile/api/v1/users/$USER_ID/sessions/revoke" <<CFG
-header = "cookie: __Host-wallet_sid=$PASSBOOK_SESSION"
-header = "x-csrf-token: $PASSBOOK_CSRF"
-header = "origin: https://passbook.mobile"
-CFG
-```
+While frozen, admin session endings wait for the thaw; end one by hand with the End sessions step.
 
 ## 2. Find the last good call
 

@@ -31,7 +31,7 @@ type Gate = Pick<RunEnv, 'dry' | 'blocked'>;
 export type GateResult =
   | ({ ok: true } & Gate)
   | { ok: false; why: 'frozen' | 'unavailable' }
-  | { ok: false; why: 'unsafe'; setupBlock: string[] };
+  | { ok: false; why: 'unsafe'; setupBlock: string[]; frozen: boolean };
 
 /**
  * One health read per run. Polaris ID unreachable, frozen or unsafe ends the run before any change is
@@ -47,10 +47,11 @@ export async function openGate(ctx: ServiceContext, rpc: IdpRpc, job: string): P
     const unsafe = health.unsafe.length > 0 || (!health.ok && !health.frozen);
     if (unsafe || health.frozen) {
       ctx.log.warn(`${job}.not_ready`, {
-        code: unsafe ? 'IDP_UNSAFE_CONFIG' : 'IDP_FROZEN',
+        code: health.frozen ? 'IDP_FROZEN' : 'IDP_UNSAFE_CONFIG',
         unsafe: health.unsafe.length,
       });
-      if (unsafe) return { ok: false, why: 'unsafe', setupBlock: health.setupBlock };
+      if (unsafe)
+        return { ok: false, why: 'unsafe', setupBlock: health.setupBlock, frozen: health.frozen };
       return { ok: false, why: 'frozen' };
     }
     return { ok: true, dry: health.mode !== 'live', blocked: new Set(health.blocked) };

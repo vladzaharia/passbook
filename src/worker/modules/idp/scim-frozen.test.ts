@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { drainIdp } from './jobs.ts';
+import { drainIdp, reconcileIdp } from './jobs.ts';
 import { sweepRevocations } from './scim-effects.ts';
 import { mirror, off, ownerOff, pushed } from './scim-effects-test-fixtures.ts';
 import { type ScimApp, scim, scimRig } from './scim-test-fixtures.ts';
@@ -94,6 +94,27 @@ describe('frozen: admin endings wait for the thaw', () => {
     await drainIdp(s.r.ctx);
     expect(await liveSessions(a.p.id)).toEqual([]);
     expect(await mirror(a.scimId)).toMatchObject({ revoke_pending: 0 });
+  });
+});
+
+describe('frozen: a group removal for an admin', () => {
+  it('leaves the sessions, and the reconcile after the thaw ends them', async () => {
+    const s = await scimRig();
+    const p = await quietPerson(s.r, { lastRoles: ['admin'] });
+    s.r.fake.addAccount(p.subject);
+    s.r.fake.addAccount('keeper-sub', { roles: ['platform_admin'], isAdmin: true });
+    const adminSession = await session(s.r, p.id, ['user', 'admin']);
+    const member = (await scim(s, 'POST', '/Users', { externalId: p.subject })).body.id;
+    const made = await scim(s, 'POST', '/Groups', {
+      externalId: 'grp-1',
+      members: [{ value: member }],
+    });
+    s.r.fake.frozen = true;
+    await scim(s, 'PUT', `/Groups/${made.body.id}`, { externalId: 'grp-1', members: [] });
+    expect(await liveSessions(p.id)).toEqual([adminSession]);
+    s.r.fake.frozen = false;
+    await reconcileIdp(s.r.ctx);
+    expect(await liveSessions(p.id)).toEqual([]);
   });
 });
 
