@@ -83,7 +83,7 @@ export async function bindStaff(
 ): Promise<void> {
   const epochs = scannerEpochsOf(scanner);
   const now = ctx.clock.now();
-  const checks = bindChecks(scanner, staff, session, ['scan']);
+  const checks = bindChecks(scanner, staff, session, ['scan', 'kiosk']);
   const g = grant(ctx, {
     purpose: 'org_mode.scan.staff.bind',
     principal: { kind: 'scanner', scannerId: scanner.id, credentialEpoch: epochs.credential },

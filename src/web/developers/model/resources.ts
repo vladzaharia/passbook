@@ -45,6 +45,7 @@ const GROUPS: Record<string, (typeof GROUP_ORDER)[number]> = {
   events: 'Webhooks and events',
   connections: 'Connections',
   connectors: 'Connections',
+  zapier: 'Connections',
   orgs: 'Organization',
   brand: 'Organization',
   brands: 'Organization',

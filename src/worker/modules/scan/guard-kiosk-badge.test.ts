@@ -63,12 +63,15 @@ async function kioskWithStepUp() {
   );
   return k;
 }
-const stamps = (id: string) =>
-  first<{ staff_seen_at: number; staff_step_seen_at: number }>(
+async function stamps(id: string) {
+  const row = await first<{ staff_seen_at: number; staff_step_seen_at: number }>(
     kit.env.DB,
     'SELECT staff_seen_at, staff_step_seen_at FROM scanners WHERE id = ?',
     [id],
   );
+  if (!row) throw new Error('no scanner row');
+  return row;
+}
 
 describe('a kiosk and the badge sign-in and step-up', () => {
   it('guest calls and the heartbeat leave the staff and step-up clocks alone', async () => {

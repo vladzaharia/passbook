@@ -28,6 +28,11 @@ export const common = {
   id: Id,
   /** The baseline block this was stored from (03 3.7). */
   from: Id.optional(),
+  /** Hash of the baseline block's content when it was copied: untouched while the copy still hashes to it (not printed). */
+  fromHash: z
+    .string()
+    .regex(/^[a-f0-9]{16}$/)
+    .optional(),
   /** Fitting never drops a `keep` block. */
   keep: z.literal(true).optional(),
 };

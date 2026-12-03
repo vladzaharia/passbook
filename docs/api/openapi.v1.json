@@ -13282,6 +13282,14 @@
             ],
             "minimum": 0
           },
+          "ownerConnectionId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
           "createdAt": {
             "type": "integer",
             "minimum": 0
@@ -13306,6 +13314,7 @@
           "lastStatus",
           "secretCreatedAt",
           "previousSecretExpiresAt",
+          "ownerConnectionId",
           "createdAt"
         ]
       },
@@ -18546,6 +18555,55 @@
           "configRev"
         ]
       },
+      "ScanSessionOrKiosk": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ScanSession"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "staff": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "door",
+                      "desk",
+                      "manager"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "role"
+                ],
+                "additionalProperties": false
+              },
+              "expiresAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "staff",
+              "expiresAt"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
       "ScanOutcome": {
         "type": "object",
         "properties": {
@@ -23384,6 +23442,58 @@
         },
         "required": [
           "items"
+        ]
+      },
+      "ScanWorkspaceOrKiosk": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ScanWorkspace"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "staff": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "maxLength": 80
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "door",
+                      "desk",
+                      "manager"
+                    ]
+                  }
+                },
+                "required": [
+                  "name",
+                  "role"
+                ],
+                "additionalProperties": false
+              },
+              "expiresAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "required": [
+              "staff",
+              "expiresAt"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
         ]
       },
       "ScanRecent": {
@@ -32380,6 +32490,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32433,6 +32547,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -32507,6 +32625,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32568,6 +32690,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32614,6 +32740,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32651,6 +32781,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -32748,6 +32882,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32798,6 +32936,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -32909,6 +33051,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -32943,6 +33089,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -32981,6 +33131,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33036,6 +33190,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33112,6 +33270,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33165,6 +33327,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33239,6 +33405,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33300,6 +33470,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33346,6 +33520,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33383,6 +33561,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33480,6 +33662,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33530,6 +33716,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33641,6 +33831,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33675,6 +33869,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33713,6 +33911,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33768,6 +33970,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33844,6 +34050,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -33897,6 +34107,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -33971,6 +34185,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34032,6 +34250,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34078,6 +34300,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34115,6 +34341,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34212,6 +34442,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34262,6 +34496,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34373,6 +34611,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34407,6 +34649,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34445,6 +34691,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34500,6 +34750,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34576,6 +34830,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34629,6 +34887,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34703,6 +34965,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34764,6 +35030,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34810,6 +35080,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34847,6 +35121,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -34944,6 +35222,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -34994,6 +35276,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35105,6 +35391,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35139,6 +35429,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35177,6 +35471,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35232,6 +35530,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35308,6 +35610,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35361,6 +35667,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35435,6 +35745,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35496,6 +35810,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35542,6 +35860,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35579,6 +35901,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35676,6 +36002,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35726,6 +36056,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35837,6 +36171,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -35871,6 +36209,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35909,6 +36251,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -35964,6 +36310,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -36040,6 +36390,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -36093,6 +36447,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -36167,6 +36525,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -36228,6 +36590,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -36274,6 +36640,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -36311,6 +36681,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -36408,6 +36782,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -36458,6 +36836,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -36569,6 +36951,10 @@
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
                         },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
+                        },
                         "keep": {
                           "type": "boolean",
                           "enum": [
@@ -36603,6 +36989,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -36641,6 +37031,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -36696,6 +37090,10 @@
                         "from": {
                           "type": "string",
                           "pattern": "^[a-z][a-z0-9-]{0,31}$"
+                        },
+                        "fromHash": {
+                          "type": "string",
+                          "pattern": "^[a-f0-9]{16}$"
                         },
                         "keep": {
                           "type": "boolean",
@@ -94898,6 +95296,148 @@
           "queued"
         ]
       },
+      "ZapierRetrieveCurrentResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "orgName": {
+            "type": "string"
+          },
+          "connectionId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          }
+        },
+        "required": [
+          "orgId",
+          "orgName",
+          "connectionId",
+          "mode"
+        ]
+      },
+      "ZapierHooksCreateParams": {
+        "type": "object",
+        "properties": {
+          "hookUrl": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri"
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "pass.issued",
+              "pass.updated",
+              "pass.voided",
+              "pass.unvoided",
+              "pass.removed",
+              "pass.restored",
+              "pass.replaced",
+              "pass.installed",
+              "pass.uninstalled",
+              "pass.scanned",
+              "pass.scan_refused",
+              "pass.scan_undone",
+              "pass.channels_changed",
+              "pass.printed",
+              "pass.print_voided",
+              "push.failed",
+              "email.failed",
+              "connection.run_failed",
+              "connection.health_changed",
+              "connection.conflict",
+              "connection.op_failed",
+              "help_request.opened",
+              "help_request.escalated",
+              "help_request.resolved",
+              "help_request.expired",
+              "scanner.status_changed"
+            ]
+          },
+          "templateIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "hookUrl",
+          "event"
+        ]
+      },
+      "ZapierHooksCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "event": {
+            "type": "string",
+            "enum": [
+              "pass.issued",
+              "pass.updated",
+              "pass.voided",
+              "pass.unvoided",
+              "pass.removed",
+              "pass.restored",
+              "pass.replaced",
+              "pass.installed",
+              "pass.uninstalled",
+              "pass.scanned",
+              "pass.scan_refused",
+              "pass.scan_undone",
+              "pass.channels_changed",
+              "pass.printed",
+              "pass.print_voided",
+              "push.failed",
+              "email.failed",
+              "connection.run_failed",
+              "connection.health_changed",
+              "connection.conflict",
+              "connection.op_failed",
+              "help_request.opened",
+              "help_request.escalated",
+              "help_request.resolved",
+              "help_request.expired",
+              "scanner.status_changed"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "event",
+          "createdAt"
+        ]
+      },
+      "ZapierSamplesRetrieveResponse": {
+        "type": "array",
+        "items": {
+          "$ref": "#/components/schemas/WebhookEvent"
+        }
+      },
       "EventsListDeliveriesResponse": {
         "type": "object",
         "properties": {
@@ -107137,20 +107677,6 @@
               {
                 "type": "object",
                 "properties": {
-                  "overrideId": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
-                  }
-                },
-                "required": [
-                  "overrideId"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
                   "approveAs": {
                     "type": "string",
                     "minLength": 1,
@@ -107249,20 +107775,6 @@
                 },
                 "required": [
                   "requestId"
-                ],
-                "additionalProperties": false
-              },
-              {
-                "type": "object",
-                "properties": {
-                  "overrideId": {
-                    "type": "string",
-                    "minLength": 1,
-                    "maxLength": 64
-                  }
-                },
-                "required": [
-                  "overrideId"
                 ],
                 "additionalProperties": false
               },
@@ -113436,6 +113948,36 @@
           "at"
         ]
       },
+      "ScanningSessionsDevicesClearPinLockResponse": {
+        "type": "object",
+        "properties": {
+          "scannerId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "pinLocked": {
+            "type": "boolean"
+          },
+          "pinLockScope": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "device",
+              "org",
+              null
+            ]
+          }
+        },
+        "required": [
+          "scannerId",
+          "pinLocked",
+          "pinLockScope"
+        ],
+        "additionalProperties": false
+      },
       "ScanningSessionsDevicesKioskStatusResponse": {
         "type": "object",
         "properties": {
@@ -113583,6 +114125,20 @@
               "locked"
             ],
             "additionalProperties": false
+          },
+          "pinLocked": {
+            "type": "boolean"
+          },
+          "pinLockScope": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "device",
+              "org",
+              null
+            ]
           }
         },
         "required": [
@@ -113593,7 +114149,9 @@
           "nfcReader",
           "today",
           "help",
-          "misses"
+          "misses",
+          "pinLocked",
+          "pinLockScope"
         ],
         "additionalProperties": false
       },
@@ -129136,324 +129694,6 @@
         ]
       }
     },
-    "/api/v1/me/approvals": {
-      "get": {
-        "summary": "Overrides approved with my badge",
-        "tags": [
-          "me"
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "items": {
-                      "type": "array",
-                      "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "summary": {
-                            "type": "string"
-                          },
-                          "device": {
-                            "type": "string"
-                          },
-                          "at": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "requester": {
-                            "type": "string"
-                          },
-                          "state": {
-                            "type": "string",
-                            "enum": [
-                              "granted",
-                              "used",
-                              "disowned"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "id",
-                          "summary",
-                          "device",
-                          "at",
-                          "requester",
-                          "state"
-                        ],
-                        "additionalProperties": false
-                      },
-                      "maxItems": 100
-                    }
-                  },
-                  "required": [
-                    "items"
-                  ],
-                  "additionalProperties": false
-                },
-                "example": {
-                  "items": [
-                    {
-                      "id": "0193a1b2-7c00-7000-8000-a4cb1d596b86",
-                      "summary": "Refund approved",
-                      "device": "iPhone 15",
-                      "at": 1795570500000,
-                      "requester": "Sam K.",
-                      "state": "granted"
-                    }
-                  ]
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "operationId": "me.getMeApprovals",
-        "x-sdk": {
-          "resource": "me.approvals",
-          "method": "list",
-          "sdk": false,
-          "reason": "Acts on the signed-in person's own account; needs a person's session."
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "x-sign-in": "idp",
-        "x-codes": [
-          "FORBIDDEN",
-          "IDP_SIGN_IN_REQUIRED",
-          "RATE_LIMITED",
-          "UNAUTHENTICATED"
-        ]
-      }
-    },
-    "/api/v1/me/approvals/{id}": {
-      "get": {
-        "summary": "One override approved with my badge",
-        "tags": [
-          "me"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "id": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
-                    },
-                    "summary": {
-                      "type": "string"
-                    },
-                    "device": {
-                      "type": "string"
-                    },
-                    "at": {
-                      "type": "integer",
-                      "minimum": 0
-                    },
-                    "requester": {
-                      "type": "string"
-                    },
-                    "state": {
-                      "type": "string",
-                      "enum": [
-                        "granted",
-                        "used",
-                        "disowned"
-                      ]
-                    }
-                  },
-                  "required": [
-                    "id",
-                    "summary",
-                    "device",
-                    "at",
-                    "requester",
-                    "state"
-                  ],
-                  "additionalProperties": false
-                },
-                "example": {
-                  "id": "0193a1b2-7c00-7000-8000-046256f4685a",
-                  "summary": "Refund approved",
-                  "device": "iPhone 15",
-                  "at": 1795570500000,
-                  "requester": "Sam K.",
-                  "state": "granted"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "operationId": "me.getMeApprovalsById",
-        "x-sdk": {
-          "resource": "me.approvals",
-          "method": "retrieve",
-          "sdk": false,
-          "reason": "Acts on the signed-in person's own account; needs a person's session."
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "x-sign-in": "idp",
-        "x-codes": [
-          "APPROVAL_NOT_FOUND",
-          "FORBIDDEN",
-          "IDP_SIGN_IN_REQUIRED",
-          "NOT_FOUND",
-          "RATE_LIMITED",
-          "UNAUTHENTICATED",
-          "VALIDATION"
-        ]
-      }
-    },
-    "/api/v1/me/approvals/{id}/not-me": {
-      "post": {
-        "summary": "Say an approval made with my badge was not me",
-        "tags": [
-          "me"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "note": {
-                    "type": "string",
-                    "maxLength": 500
-                  }
-                },
-                "additionalProperties": false
-              },
-              "example": {
-                "note": "I was not at the door at that time."
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    }
-                  },
-                  "required": [
-                    "ok"
-                  ]
-                },
-                "example": {
-                  "ok": true
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "operationId": "me.postMeApprovalsByIdNotMe",
-        "x-sdk": {
-          "resource": "me.approvals",
-          "method": "revoke",
-          "sdk": false,
-          "reason": "Acts on the signed-in person's own account; needs a person's session."
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "x-sign-in": "idp",
-        "x-codes": [
-          "APPROVAL_NOT_FOUND",
-          "FORBIDDEN",
-          "IDP_SIGN_IN_REQUIRED",
-          "NOT_FOUND",
-          "RATE_LIMITED",
-          "UNAUTHENTICATED",
-          "VALIDATION"
-        ]
-      }
-    },
     "/api/v1/me/pass-removals/{id}": {
       "get": {
         "summary": "Status of my pass removal",
@@ -141439,6 +141679,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -141450,6 +141691,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -141461,6 +141703,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -141472,6 +141715,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -141483,6 +141727,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -141494,6 +141739,7 @@
                       {
                         "id": "daypass-bold",
                         "from": "northwind",
+                        "fromHash": "0123456789abcdef",
                         "keep": true,
                         "kind": "heading",
                         "text": "Northwind Climbing",
@@ -189203,6 +189449,104 @@
         ]
       }
     },
+    "/api/v1/connections/{id}/zapier-hooks/{hookId}": {
+      "delete": {
+        "summary": "Remove one hook of a Zapier connection; its Zap stops getting events",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "hookId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.deleteConnectionsByIdZapierHooksByHookId",
+        "x-sdk": {
+          "resource": "connections.zapierHooks",
+          "method": "delete"
+        },
+        "description": "Removes one hook of a Zapier connection; its Zap stops getting events. Needs connections:write and integrations:manage; a session also needs a recent sign-in.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
+          "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_ENDPOINT_LIMIT",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "STEP_UP_REQUIRED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WEBHOOK_ENDPOINT_LIMIT",
+          "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/connections/{id}/setup": {
       "get": {
         "summary": "A webhook connection's setup guide with its URL filled in; never the secret",
@@ -194467,6 +194811,27 @@
             "required": false,
             "name": "cursor",
             "in": "query"
+          },
+          {
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "none"
+                  ]
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              ],
+              "default": "none"
+            },
+            "required": false,
+            "name": "owner",
+            "in": "query"
           }
         ],
         "responses": {
@@ -194503,6 +194868,7 @@
                       "lastStatus": 200,
                       "secretCreatedAt": 1794362400000,
                       "previousSecretExpiresAt": null,
+                      "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                       "createdAt": 1794362400000
                     }
                   ],
@@ -194628,6 +194994,7 @@
                     "lastStatus": null,
                     "secretCreatedAt": 1795572000000,
                     "previousSecretExpiresAt": null,
+                    "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                     "createdAt": 1795572000000
                   },
                   "secret": "whsec_demo_northwind_37b294"
@@ -194880,6 +195247,7 @@
                   "lastStatus": 200,
                   "secretCreatedAt": 1794362400000,
                   "previousSecretExpiresAt": null,
+                  "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                   "createdAt": 1794362400000
                 }
               }
@@ -194998,6 +195366,7 @@
                   "lastStatus": 200,
                   "secretCreatedAt": 1794362400000,
                   "previousSecretExpiresAt": null,
+                  "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                   "createdAt": 1794362400000
                 }
               }
@@ -195068,6 +195437,7 @@
           "VALIDATION",
           "WEBHOOK_ENDPOINT_LIMIT",
           "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "WEBHOOK_ENDPOINT_OWNED",
           "WORKBENCH_TEST_ONLY"
         ]
       },
@@ -195159,6 +195529,7 @@
           "VALIDATION",
           "WEBHOOK_ENDPOINT_LIMIT",
           "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "WEBHOOK_ENDPOINT_OWNED",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -195270,6 +195641,7 @@
           "VALIDATION",
           "WEBHOOK_ENDPOINT_LIMIT",
           "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "WEBHOOK_ENDPOINT_OWNED",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -195386,6 +195758,7 @@
           "VALIDATION",
           "WEBHOOK_ENDPOINT_LIMIT",
           "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "WEBHOOK_ENDPOINT_OWNED",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -195443,6 +195816,7 @@
                     "lastStatus": null,
                     "secretCreatedAt": 1795572000000,
                     "previousSecretExpiresAt": null,
+                    "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                     "createdAt": 1795572000000
                   },
                   "secret": "whsec_demo_northwind_37b294"
@@ -196637,6 +197011,365 @@
           "WEBHOOK_ENDPOINT_LIMIT",
           "WEBHOOK_ENDPOINT_NOT_FOUND",
           "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/zapier/me": {
+      "get": {
+        "summary": "The organization, mode and connection of this Zapier key",
+        "tags": [
+          "zapier"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZapierRetrieveCurrentResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "orgName": "Northwind Climbing",
+                  "connectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                  "mode": "live"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "zapier.getZapierMe",
+        "x-sdk": {
+          "resource": "zapier",
+          "method": "retrieveCurrent"
+        },
+        "description": "Returns the organization, mode and connection this Zapier key is bound to. The Zap uses it to test the connection.",
+        "security": [
+          {
+            "apiKey": [
+              "zapier:hooks"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "ZAPIER_KEY_UNBOUND"
+        ]
+      }
+    },
+    "/api/v1/zapier/hooks": {
+      "post": {
+        "summary": "Subscribe a Zap: an endpoint this connection owns",
+        "tags": [
+          "zapier"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ZapierHooksCreateParams"
+              },
+              "example": {
+                "hookUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+                "event": "pass.issued",
+                "templateIds": [
+                  "0193a1b2-7c00-7000-8000-0000000000b1"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZapierHooksCreateResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-cf7f09355d29",
+                  "event": "pass.issued",
+                  "createdAt": 1794362400000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "zapier.postZapierHooks",
+        "x-sdk": {
+          "resource": "zapier.hooks",
+          "method": "create"
+        },
+        "description": "Subscribes a Zap: creates a webhook endpoint owned by this connection. `hookUrl` must be a Zapier hook URL. Up to 100 hooks per connection.",
+        "security": [
+          {
+            "apiKey": [
+              "zapier:hooks"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "ORG_ACCESS_CHANGED",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_ENDPOINT_LIMIT",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_RELEASE_CHANGED",
+          "UNAUTHENTICATED",
+          "UNKNOWN_TEMPLATE",
+          "UNSAFE_URL",
+          "VALIDATION",
+          "WEBHOOK_ENDPOINT_LIMIT",
+          "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "ZAPIER_HOOK_HOST",
+          "ZAPIER_HOOK_LIMIT",
+          "ZAPIER_KEY_UNBOUND"
+        ]
+      }
+    },
+    "/api/v1/zapier/hooks/{id}": {
+      "delete": {
+        "summary": "Unsubscribe a Zap (204 for an id this connection does not own)",
+        "tags": [
+          "zapier"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "zapier.deleteZapierHooksById",
+        "x-sdk": {
+          "resource": "zapier.hooks",
+          "method": "delete"
+        },
+        "description": "Unsubscribes a Zap: removes the hook. Answers 204 also for an id this connection does not own.",
+        "security": [
+          {
+            "apiKey": [
+              "zapier:hooks"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_ENDPOINT_LIMIT",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_RELEASE_CHANGED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WEBHOOK_ENDPOINT_LIMIT",
+          "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "ZAPIER_KEY_UNBOUND"
+        ]
+      }
+    },
+    "/api/v1/zapier/samples/{event}": {
+      "get": {
+        "summary": "A sample event, as the Zap trigger reads it (perform-list and sample data)",
+        "tags": [
+          "zapier"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pass.issued",
+                "pass.updated",
+                "pass.voided",
+                "pass.unvoided",
+                "pass.removed",
+                "pass.restored",
+                "pass.replaced",
+                "pass.installed",
+                "pass.uninstalled",
+                "pass.scanned",
+                "pass.scan_refused",
+                "pass.scan_undone",
+                "pass.channels_changed",
+                "pass.printed",
+                "pass.print_voided",
+                "push.failed",
+                "email.failed",
+                "connection.run_failed",
+                "connection.health_changed",
+                "connection.conflict",
+                "connection.op_failed",
+                "help_request.opened",
+                "help_request.escalated",
+                "help_request.resolved",
+                "help_request.expired",
+                "scanner.status_changed"
+              ]
+            },
+            "required": true,
+            "name": "event",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ZapierSamplesRetrieveResponse"
+                },
+                "example": [
+                  {
+                    "id": "0193a1b2-7c00-7000-8000-000000000033",
+                    "type": "pass.issued",
+                    "apiVersion": "2026-12-01",
+                    "createdAt": 1795570380000,
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "mode": "live",
+                    "pass": {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000c1",
+                      "externalId": "booking_8841",
+                      "templateId": "0193a1b2-7c00-7000-8000-0000000000b1"
+                    },
+                    "data": {
+                      "version": 1,
+                      "source": "api"
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "zapier.getZapierSamplesByEvent",
+        "x-sdk": {
+          "resource": "zapier.samples",
+          "method": "retrieve"
+        },
+        "description": "Returns a sample event of this type, shaped as the Zap trigger reads it.",
+        "security": [
+          {
+            "apiKey": [
+              "zapier:hooks"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "ZAPIER_KEY_UNBOUND"
         ]
       }
     },
@@ -209331,7 +210064,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanSession"
+                  "$ref": "#/components/schemas/ScanSessionOrKiosk"
                 },
                 "example": {
                   "workspace": {
@@ -209784,7 +210517,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanSession"
+                  "$ref": "#/components/schemas/ScanSessionOrKiosk"
                 },
                 "example": {
                   "workspace": {
@@ -215968,8 +216701,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -215978,7 +216709,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -216021,8 +216751,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -216408,8 +217136,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -216418,7 +217144,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -216462,8 +217187,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -216851,8 +217574,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -216861,7 +217582,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -216905,8 +217625,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -217215,8 +217933,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -217225,7 +217941,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -217269,8 +217984,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -217920,8 +218633,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -217930,7 +218641,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -217974,8 +218684,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -218291,8 +218999,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -218301,7 +219007,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -218345,8 +219050,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -221129,20 +221832,6 @@
                             },
                             "required": [
                               "requestId"
-                            ],
-                            "additionalProperties": false
-                          },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "overrideId": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 64
-                              }
-                            },
-                            "required": [
-                              "overrideId"
                             ],
                             "additionalProperties": false
                           },
@@ -224170,7 +224859,6 @@
         ],
         "x-codes": [
           "ACTOR_CHANGED",
-          "APPROVAL_LEVEL",
           "AUTHORITY_DENIED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
@@ -224178,7 +224866,6 @@
           "LINEAGE_CHANGED",
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
-          "ORG_NOT_FOUND",
           "PIN_INVALID",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
@@ -224627,407 +225314,12 @@
         ]
       }
     },
-    "/api/v1/scan/approvals/override": {
-      "post": {
-        "summary": "Open an in-person override for an action",
+    "/api/v1/scan/kiosk/config": {
+      "get": {
+        "summary": "The kiosk’s own settings, under its plan",
         "tags": [
           "scan"
         ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "oneOf": [
-                  {
-                    "type": "object",
-                    "properties": {
-                      "kind": {
-                        "type": "string",
-                        "enum": [
-                          "act"
-                        ]
-                      },
-                      "request": {
-                        "type": "object",
-                        "properties": {
-                          "idempotencyKey": {
-                            "type": "string",
-                            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
-                          },
-                          "input": {
-                            "anyOf": [
-                              {
-                                "type": "object",
-                                "properties": {
-                                  "code": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 1024
-                                  },
-                                  "method": {
-                                    "type": "string",
-                                    "enum": [
-                                      "camera",
-                                      "wedge",
-                                      "nfc",
-                                      "manual"
-                                    ]
-                                  }
-                                },
-                                "required": [
-                                  "code",
-                                  "method"
-                                ]
-                              },
-                              {
-                                "type": "object",
-                                "properties": {
-                                  "passId": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 64
-                                  },
-                                  "method": {
-                                    "type": "string",
-                                    "enum": [
-                                      "manual"
-                                    ]
-                                  }
-                                },
-                                "required": [
-                                  "passId",
-                                  "method"
-                                ]
-                              },
-                              {
-                                "type": "object",
-                                "properties": {
-                                  "tag": {
-                                    "type": "object",
-                                    "properties": {
-                                      "uid": {
-                                        "type": "string",
-                                        "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
-                                      },
-                                      "uidRandom": {
-                                        "type": "boolean"
-                                      },
-                                      "tech": {
-                                        "type": "string",
-                                        "enum": [
-                                          "a",
-                                          "b",
-                                          "isodep",
-                                          "v",
-                                          "f",
-                                          "unknown"
-                                        ]
-                                      },
-                                      "type": {
-                                        "type": "string",
-                                        "enum": [
-                                          "type2",
-                                          "type3",
-                                          "type4",
-                                          "type5",
-                                          "classic",
-                                          "unknown"
-                                        ]
-                                      },
-                                      "chip": {
-                                        "type": "string",
-                                        "maxLength": 40,
-                                        "pattern": "^[\\x20-\\x7E]*$"
-                                      },
-                                      "ndefWritable": {
-                                        "type": "boolean"
-                                      },
-                                      "capacity": {
-                                        "type": "integer",
-                                        "minimum": 0,
-                                        "maximum": 65535
-                                      },
-                                      "locked": {
-                                        "type": "boolean"
-                                      },
-                                      "ndef": {
-                                        "type": "object",
-                                        "properties": {
-                                          "type": {
-                                            "type": "string",
-                                            "enum": [
-                                              "U",
-                                              "T"
-                                            ]
-                                          },
-                                          "value": {
-                                            "type": "string",
-                                            "minLength": 1
-                                          }
-                                        },
-                                        "required": [
-                                          "type",
-                                          "value"
-                                        ],
-                                        "additionalProperties": false
-                                      },
-                                      "incomplete": {
-                                        "type": "boolean"
-                                      },
-                                      "record": {
-                                        "type": "string",
-                                        "minLength": 1,
-                                        "maxLength": 200,
-                                        "pattern": "^[A-Za-z0-9_-]+$"
-                                      },
-                                      "source": {
-                                        "type": "string",
-                                        "enum": [
-                                          "native",
-                                          "webnfc",
-                                          "reader",
-                                          "keyboard"
-                                        ]
-                                      }
-                                    },
-                                    "required": [
-                                      "tech",
-                                      "source"
-                                    ],
-                                    "additionalProperties": false
-                                  },
-                                  "method": {
-                                    "type": "string",
-                                    "enum": [
-                                      "nfc"
-                                    ]
-                                  },
-                                  "passId": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 64
-                                  },
-                                  "chooseOf": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 64
-                                  },
-                                  "choice": {
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 7
-                                  }
-                                },
-                                "required": [
-                                  "tag",
-                                  "method"
-                                ]
-                              }
-                            ]
-                          },
-                          "clientTs": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "dayStart": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "scope": {
-                            "type": "object",
-                            "properties": {
-                              "setupId": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 64
-                              },
-                              "orgId": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 64
-                              },
-                              "eventId": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 64
-                              },
-                              "templateIds": {
-                                "type": "array",
-                                "items": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 64
-                                },
-                                "maxItems": 100
-                              },
-                              "timeZone": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 64
-                              }
-                            },
-                            "required": [
-                              "orgId",
-                              "timeZone"
-                            ]
-                          },
-                          "actionId": {
-                            "anyOf": [
-                              {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 32
-                              },
-                              {
-                                "type": "string",
-                                "enum": [
-                                  "auto"
-                                ]
-                              }
-                            ]
-                          },
-                          "amount": {
-                            "type": "number"
-                          },
-                          "value": {},
-                          "direction": {
-                            "type": "string",
-                            "enum": [
-                              "in",
-                              "out"
-                            ]
-                          },
-                          "overrideOf": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "confirmed": {
-                            "type": "boolean"
-                          },
-                          "expectedVersion": {
-                            "type": "integer"
-                          },
-                          "group": {
-                            "type": "string",
-                            "enum": [
-                              "bundle"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "idempotencyKey",
-                          "input",
-                          "clientTs",
-                          "actionId"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "required": [
-                      "kind",
-                      "request"
-                    ],
-                    "additionalProperties": false
-                  },
-                  {
-                    "type": "object",
-                    "properties": {
-                      "kind": {
-                        "type": "string",
-                        "enum": [
-                          "undo"
-                        ]
-                      },
-                      "scanId": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "request": {
-                        "type": "object",
-                        "properties": {
-                          "idempotencyKey": {
-                            "type": "string",
-                            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
-                          },
-                          "scope": {
-                            "type": "object",
-                            "properties": {
-                              "setupId": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 64
-                              },
-                              "orgId": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 64
-                              },
-                              "eventId": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 64
-                              },
-                              "templateIds": {
-                                "type": "array",
-                                "items": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 64
-                                },
-                                "maxItems": 100
-                              },
-                              "timeZone": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 64
-                              }
-                            },
-                            "required": [
-                              "orgId",
-                              "timeZone"
-                            ]
-                          }
-                        },
-                        "required": [
-                          "idempotencyKey"
-                        ],
-                        "additionalProperties": false
-                      }
-                    },
-                    "required": [
-                      "kind",
-                      "scanId",
-                      "request"
-                    ],
-                    "additionalProperties": false
-                  }
-                ]
-              },
-              "example": {
-                "kind": "act",
-                "request": {
-                  "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
-                  "input": {
-                    "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
-                    "method": "camera"
-                  },
-                  "clientTs": 18,
-                  "dayStart": 34,
-                  "scope": {
-                    "setupId": "0193a1b2-7c00-7000-8000-7a96cd10b8d2",
-                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
-                    "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
-                    "timeZone": "America/Los_Angeles"
-                  },
-                  "actionId": "admit"
-                }
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Success",
@@ -225036,78 +225328,586 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "challenge": {
+                    "name": {
                       "type": "string",
                       "minLength": 1,
+                      "maxLength": 80
+                    },
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "test"
+                      ]
+                    },
+                    "timeZone": {
+                      "type": "string",
                       "maxLength": 64
                     },
-                    "summary": {
+                    "configEpoch": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "entries": {
                       "type": "object",
                       "properties": {
-                        "action": {
-                          "type": "string"
+                        "pass": {
+                          "type": "boolean"
                         },
-                        "amount": {
-                          "type": [
-                            "number",
-                            "null"
-                          ]
+                        "findMe": {
+                          "type": "boolean"
                         },
-                        "max": {
-                          "type": [
-                            "number",
-                            "null"
-                          ]
+                        "code": {
+                          "type": "boolean"
                         },
-                        "reason": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
+                        "walkIn": {
+                          "type": "boolean"
                         },
-                        "holder": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "device": {
-                          "type": "string"
+                        "leaving": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
-                        "action",
-                        "amount",
-                        "max",
-                        "reason",
-                        "holder",
-                        "device"
+                        "pass",
+                        "findMe",
+                        "code",
+                        "walkIn",
+                        "leaving"
                       ],
                       "additionalProperties": false
                     },
-                    "expiresAt": {
+                    "findMeKinds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "name_phone",
+                          "email",
+                          "member"
+                        ]
+                      },
+                      "maxItems": 3
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "out",
+                        "both"
+                      ]
+                    },
+                    "hours": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "mon": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "tue": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "wed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "thu": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "fri": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "sat": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "sun": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "dates": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                            },
+                            "maxItems": 4
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "staffedHours": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "mon": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "tue": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "wed": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "thu": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "fri": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "sat": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "sun": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                          },
+                          "minItems": 1,
+                          "maxItems": 4
+                        },
+                        "dates": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": "^([01]\\d|2[0-3]):[0-5]\\d-(([01]\\d|2[0-3]):[0-5]\\d|24:00)$"
+                            },
+                            "maxItems": 4
+                          }
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "idle": {
+                      "type": "object",
+                      "properties": {
+                        "warnS": {
+                          "type": "integer",
+                          "minimum": 5,
+                          "maximum": 120
+                        },
+                        "resetS": {
+                          "type": "integer",
+                          "minimum": 15,
+                          "maximum": 300
+                        }
+                      },
+                      "required": [
+                        "warnS",
+                        "resetS"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "help": {
+                      "type": "object",
+                      "properties": {
+                        "unstaffedText": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 80
+                        }
+                      },
+                      "required": [
+                        "unstaffedText"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "walkIn": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "fields": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "enum": [
+                                  "firstName",
+                                  "lastName",
+                                  "email",
+                                  "phone",
+                                  "company",
+                                  "visiting",
+                                  "news"
+                                ]
+                              },
+                              "required": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "required"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "minItems": 2,
+                          "maxItems": 7
+                        },
+                        "handoff": {
+                          "type": "string",
+                          "enum": [
+                            "qr",
+                            "email",
+                            "both"
+                          ]
+                        },
+                        "agreements": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "agreementId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "versionId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "agreement",
+                                  "waiver"
+                                ]
+                              },
+                              "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 80
+                              },
+                              "body": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 20000
+                              },
+                              "minors": {
+                                "type": "string",
+                                "enum": [
+                                  "none",
+                                  "guardian"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "agreementId",
+                              "versionId",
+                              "kind",
+                              "title",
+                              "body",
+                              "minors"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 5
+                        }
+                      },
+                      "required": [
+                        "fields",
+                        "handoff",
+                        "agreements"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "hostPicker": {
+                      "type": "boolean"
+                    },
+                    "helpConnected": {
+                      "type": "boolean"
+                    },
+                    "nfcReader": {
+                      "$ref": "#/components/schemas/NfcReaderSettings"
+                    },
+                    "readerEpoch": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "scanner",
+                        "operator",
+                        "customer",
+                        "kiosk",
+                        "monitor"
+                      ]
+                    },
+                    "view": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "scanner",
+                            "operator",
+                            "customer",
+                            "kiosk",
+                            "monitor"
+                          ]
+                        },
+                        "suspended": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "enum": [
+                                "scanning.desk",
+                                "scanning.display",
+                                "scanning.selfCheckIn"
+                              ]
+                            },
+                            "includedFrom": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "trial",
+                                "starter",
+                                "standard",
+                                "business",
+                                "premium",
+                                "enterprise",
+                                "legacy",
+                                "developer",
+                                null
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "includedFrom"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
-                    "challenge",
-                    "summary",
-                    "expiresAt"
+                    "name",
+                    "mode",
+                    "timeZone",
+                    "configEpoch",
+                    "entries",
+                    "findMeKinds",
+                    "direction",
+                    "hours",
+                    "staffedHours",
+                    "idle",
+                    "help",
+                    "walkIn",
+                    "hostPicker",
+                    "helpConnected",
+                    "nfcReader",
+                    "readerEpoch"
                   ],
                   "additionalProperties": false
                 },
                 "example": {
-                  "challenge": "0193a1b2-7c00-7000-8000-000000000081",
-                  "summary": {
-                    "action": "issue",
-                    "amount": 14,
-                    "max": 2,
-                    "reason": null,
-                    "holder": "Ada Example",
-                    "device": "iPhone 15"
+                  "name": "Front kiosk",
+                  "mode": "live",
+                  "timeZone": "America/Los_Angeles",
+                  "configEpoch": 3,
+                  "entries": {
+                    "pass": false,
+                    "findMe": false,
+                    "code": false,
+                    "walkIn": false,
+                    "leaving": false
                   },
-                  "expiresAt": 1798790399999
+                  "findMeKinds": [
+                    "name_phone"
+                  ],
+                  "direction": "in",
+                  "hours": {
+                    "mon": [
+                      "09:00-21:00"
+                    ],
+                    "tue": [
+                      "09:00-21:00"
+                    ],
+                    "wed": [
+                      "09:00-21:00"
+                    ],
+                    "thu": [
+                      "09:00-21:00"
+                    ],
+                    "fri": [
+                      "09:00-21:00"
+                    ],
+                    "sat": [
+                      "09:00-21:00"
+                    ],
+                    "sun": [
+                      "09:00-21:00"
+                    ],
+                    "dates": {
+                      "2026-12-24": [
+                        "09:00-21:00"
+                      ]
+                    }
+                  },
+                  "staffedHours": {
+                    "mon": [
+                      "09:00-21:00"
+                    ],
+                    "tue": [
+                      "09:00-21:00"
+                    ],
+                    "wed": [
+                      "09:00-21:00"
+                    ],
+                    "thu": [
+                      "09:00-21:00"
+                    ],
+                    "fri": [
+                      "09:00-21:00"
+                    ],
+                    "sat": [
+                      "09:00-21:00"
+                    ],
+                    "sun": [
+                      "09:00-21:00"
+                    ],
+                    "dates": {
+                      "2026-12-24": [
+                        "09:00-21:00"
+                      ]
+                    }
+                  },
+                  "idle": {
+                    "warnS": 20,
+                    "resetS": 39
+                  },
+                  "help": {
+                    "unstaffedText": "Ask the desk when it is staffed."
+                  },
+                  "walkIn": {
+                    "fields": [
+                      {
+                        "key": "firstName",
+                        "required": false
+                      },
+                      {
+                        "key": "firstName",
+                        "required": false
+                      }
+                    ],
+                    "handoff": "qr",
+                    "agreements": [
+                      {
+                        "agreementId": "0193a1b2-7c00-7000-8000-c7e7732173a1",
+                        "versionId": "0193a1b2-7c00-7000-8000-5f0f536031e2",
+                        "kind": "agreement",
+                        "title": "Day pass",
+                        "body": "I understand the risks of climbing and agree to follow the gym rules.",
+                        "minors": "guardian"
+                      }
+                    ]
+                  },
+                  "hostPicker": false,
+                  "helpConnected": false,
+                  "nfcReader": {
+                    "use": false,
+                    "model": "any",
+                    "connection": "auto"
+                  },
+                  "readerEpoch": 8
                 }
               }
             }
@@ -225123,61 +225923,451 @@
             }
           }
         },
-        "operationId": "scan.postScanApprovalsOverride",
+        "operationId": "scan.getScanKioskConfig",
         "x-sdk": {
-          "resource": "terminal.overrides",
-          "method": "openOverride",
+          "resource": "terminal.kiosk",
+          "method": "retrieveConfig",
           "sdk": false,
-          "reason": "Scanner device protocol; needs a paired scanner session."
+          "reason": "Kiosk device protocol; needs a paired kiosk session."
         },
+        "description": "The kiosk's settings: entries, hours, idle timers, help, walk-in with the agreement texts a guest signs, and its device type view.",
         "security": [
           {
             "scanner": []
           }
         ],
         "x-codes": [
-          "ACTOR_CHANGED",
-          "ASSET_SLOT",
-          "BADGE_NOT_ACCEPTED",
           "FORBIDDEN",
-          "IDENTITY_BRAND_MISMATCH",
-          "IDENTITY_EXPIRED",
-          "IDENTITY_NOT_CONFIGURED",
-          "IDENTITY_NOT_FOUND",
-          "IDENTITY_RETIRED",
-          "INVALID_API_KEY",
-          "KIOSK_NOT_ALLOWED",
-          "ORG_NOT_FOUND",
+          "KIOSK_ONLY",
+          "KIOSK_SETTINGS_INVALID",
           "RATE_LIMITED",
-          "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
-          "SCAN_CONFIG_CHANGED",
-          "SCAN_PASS_CHANGED",
-          "SCAN_STAFF_CHANGED",
-          "SCAN_TOO_MANY_MISSES",
-          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/scan/kiosk/heartbeat": {
+      "post": {
+        "summary": "The kiosk reports its screen and learns its epoch and pause",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "screen": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "welcome",
+                          "goodbye",
+                          "choose",
+                          "partial",
+                          "see_desk",
+                          "locked",
+                          "paused",
+                          "closed"
+                        ]
+                      },
+                      {
+                        "type": "string",
+                        "enum": [
+                          "home"
+                        ]
+                      }
+                    ]
+                  },
+                  "battery": {
+                    "type": "object",
+                    "properties": {
+                      "pct": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 100
+                      },
+                      "charging": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "pct",
+                      "charging"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "camera": {
+                    "type": "string",
+                    "enum": [
+                      "unknown",
+                      "available",
+                      "unavailable"
+                    ]
+                  },
+                  "nfcReader": {
+                    "type": "object",
+                    "properties": {
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "none",
+                          "ready",
+                          "connecting",
+                          "disconnected",
+                          "standby",
+                          "error",
+                          "keyboard"
+                        ]
+                      },
+                      "model": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "acr1555u",
+                          "acr1552u",
+                          "ccid",
+                          null
+                        ]
+                      },
+                      "transport": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "usb",
+                          "bluetooth",
+                          "web-bluetooth",
+                          "keyboard",
+                          null
+                        ]
+                      },
+                      "pinned": {
+                        "type": "boolean"
+                      },
+                      "pinnedBy": {
+                        "type": "string",
+                        "enum": [
+                          "device",
+                          "staffMenu"
+                        ]
+                      },
+                      "label": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 40,
+                        "pattern": "^[\\x20-\\x7E]*$"
+                      },
+                      "firmware": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 32,
+                        "pattern": "^[\\x20-\\x7E]*$"
+                      },
+                      "battery": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "percent": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0,
+                            "maximum": 100
+                          },
+                          "low": {
+                            "type": "boolean"
+                          },
+                          "charging": {
+                            "type": [
+                              "boolean",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "percent",
+                          "low",
+                          "charging"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "code": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "enum": [
+                          "READER_NOT_FOUND",
+                          "READER_PERMISSION",
+                          "READER_BT_OFF",
+                          "READER_DISCONNECTED",
+                          "READER_NOT_PAIRED",
+                          "READER_AUTH_MODE",
+                          "READER_LOCKED",
+                          "READER_UNSUPPORTED",
+                          "READER_UNENCRYPTED",
+                          "READER_BUSY",
+                          "APDU_REFUSED",
+                          "CARD_LOST",
+                          "CARD_NO_STABLE_ID",
+                          null
+                        ]
+                      }
+                    },
+                    "required": [
+                      "state",
+                      "model",
+                      "transport",
+                      "pinned",
+                      "pinnedBy",
+                      "label",
+                      "firmware",
+                      "battery",
+                      "code"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "applied": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "scanner",
+                          "operator",
+                          "customer",
+                          "kiosk",
+                          "monitor"
+                        ]
+                      },
+                      "configEpoch": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "ok": {
+                        "type": "boolean"
+                      },
+                      "fallback": {
+                        "type": "string",
+                        "enum": [
+                          "scanner",
+                          "operator",
+                          "customer",
+                          "kiosk",
+                          "monitor"
+                        ]
+                      },
+                      "reason": {
+                        "type": "string",
+                        "enum": [
+                          "operator-too-small",
+                          "unknown-type",
+                          "unsupported",
+                          "error"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "type",
+                      "configEpoch",
+                      "ok"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "screen",
+                  "camera"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "screen": "choose",
+                "battery": {
+                  "pct": 17,
+                  "charging": false
+                },
+                "camera": "available",
+                "nfcReader": {
+                  "state": "ready",
+                  "model": "acr1555u",
+                  "transport": "usb",
+                  "pinned": false,
+                  "pinnedBy": "device",
+                  "label": "Front desk",
+                  "firmware": "1.3.1",
+                  "battery": {
+                    "percent": 4,
+                    "low": false,
+                    "charging": false
+                  },
+                  "code": "READER_NOT_FOUND"
+                },
+                "applied": {
+                  "type": "scanner",
+                  "configEpoch": 3,
+                  "ok": true,
+                  "fallback": "scanner",
+                  "reason": "operator-too-small"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "configEpoch": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "paused": {
+                      "type": "boolean"
+                    },
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "scanner",
+                        "operator",
+                        "customer",
+                        "kiosk",
+                        "monitor"
+                      ]
+                    },
+                    "view": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "scanner",
+                            "operator",
+                            "customer",
+                            "kiosk",
+                            "monitor"
+                          ]
+                        },
+                        "suspended": {
+                          "type": "object",
+                          "properties": {
+                            "key": {
+                              "type": "string",
+                              "enum": [
+                                "scanning.desk",
+                                "scanning.display",
+                                "scanning.selfCheckIn"
+                              ]
+                            },
+                            "includedFrom": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "trial",
+                                "starter",
+                                "standard",
+                                "business",
+                                "premium",
+                                "enterprise",
+                                "legacy",
+                                "developer",
+                                null
+                              ]
+                            }
+                          },
+                          "required": [
+                            "key",
+                            "includedFrom"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "configEpoch",
+                    "paused"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "configEpoch": 3,
+                  "paused": false,
+                  "type": "scanner",
+                  "view": {
+                    "type": "scanner",
+                    "suspended": {
+                      "key": "scanning.desk",
+                      "includedFrom": "standard"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanKioskHeartbeat",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "submitHeartbeat",
+          "sdk": false,
+          "reason": "Kiosk device protocol; needs a paired kiosk session."
+        },
+        "description": "Sent every 30 seconds; answers while paused. It tells the kiosk its config epoch and whether it is paused.",
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "KIOSK_ONLY",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
       }
     },
-    "/api/v1/scan/approvals/override/{id}": {
+    "/api/v1/scan/kiosk/staff/admit": {
       "post": {
-        "summary": "Present a Manager badge, then the PIN, to grant an override",
+        "summary": "Admit anyway, or check someone in, as the signed-in staff member",
         "tags": [
           "scan"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
         ],
         "requestBody": {
           "required": true,
@@ -225188,175 +226378,41 @@
                   {
                     "type": "object",
                     "properties": {
-                      "read": {
-                        "anyOf": [
-                          {
-                            "type": "object",
-                            "properties": {
-                              "code": {
-                                "type": "string",
-                                "minLength": 1,
-                                "maxLength": 1024
-                              },
-                              "method": {
-                                "type": "string",
-                                "enum": [
-                                  "camera",
-                                  "wedge",
-                                  "nfc"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "code",
-                              "method"
-                            ],
-                            "additionalProperties": false
-                          },
-                          {
-                            "type": "object",
-                            "properties": {
-                              "tag": {
-                                "type": "object",
-                                "properties": {
-                                  "uid": {
-                                    "type": "string",
-                                    "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
-                                  },
-                                  "uidRandom": {
-                                    "type": "boolean"
-                                  },
-                                  "tech": {
-                                    "type": "string",
-                                    "enum": [
-                                      "a",
-                                      "b",
-                                      "isodep",
-                                      "v",
-                                      "f",
-                                      "unknown"
-                                    ]
-                                  },
-                                  "type": {
-                                    "type": "string",
-                                    "enum": [
-                                      "type2",
-                                      "type3",
-                                      "type4",
-                                      "type5",
-                                      "classic",
-                                      "unknown"
-                                    ]
-                                  },
-                                  "chip": {
-                                    "type": "string",
-                                    "maxLength": 40,
-                                    "pattern": "^[\\x20-\\x7E]*$"
-                                  },
-                                  "ndefWritable": {
-                                    "type": "boolean"
-                                  },
-                                  "capacity": {
-                                    "type": "integer",
-                                    "minimum": 0,
-                                    "maximum": 65535
-                                  },
-                                  "locked": {
-                                    "type": "boolean"
-                                  },
-                                  "ndef": {
-                                    "type": "object",
-                                    "properties": {
-                                      "type": {
-                                        "type": "string",
-                                        "enum": [
-                                          "U",
-                                          "T"
-                                        ]
-                                      },
-                                      "value": {
-                                        "type": "string",
-                                        "minLength": 1
-                                      }
-                                    },
-                                    "required": [
-                                      "type",
-                                      "value"
-                                    ],
-                                    "additionalProperties": false
-                                  },
-                                  "incomplete": {
-                                    "type": "boolean"
-                                  },
-                                  "record": {
-                                    "type": "string",
-                                    "minLength": 1,
-                                    "maxLength": 200,
-                                    "pattern": "^[A-Za-z0-9_-]+$"
-                                  },
-                                  "source": {
-                                    "type": "string",
-                                    "enum": [
-                                      "native",
-                                      "webnfc",
-                                      "reader",
-                                      "keyboard"
-                                    ]
-                                  }
-                                },
-                                "required": [
-                                  "tech",
-                                  "source"
-                                ],
-                                "additionalProperties": false
-                              },
-                              "method": {
-                                "type": "string",
-                                "enum": [
-                                  "nfc"
-                                ]
-                              }
-                            },
-                            "required": [
-                              "tag",
-                              "method"
-                            ],
-                            "additionalProperties": false
-                          }
+                      "lastRefusal": {
+                        "type": "boolean",
+                        "enum": [
+                          true
                         ]
                       }
                     },
                     "required": [
-                      "read"
+                      "lastRefusal"
                     ],
                     "additionalProperties": false
                   },
                   {
                     "type": "object",
                     "properties": {
-                      "challenge": {
-                        "type": "string",
-                        "minLength": 1,
-                        "maxLength": 64
-                      },
-                      "pin": {
-                        "type": "string",
-                        "pattern": "^\\d{6}$"
+                      "handles": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 128
+                        },
+                        "minItems": 1,
+                        "maxItems": 8
                       }
                     },
                     "required": [
-                      "challenge",
-                      "pin"
+                      "handles"
                     ],
                     "additionalProperties": false
                   }
                 ]
               },
               "example": {
-                "read": {
-                  "code": "NW7K2Q",
-                  "method": "camera"
-                }
+                "lastRefusal": true
               }
             }
           }
@@ -225369,25 +226425,158 @@
                 "schema": {
                   "type": "object",
                   "properties": {
-                    "overrideId": {
+                    "screen": {
+                      "type": "string",
+                      "enum": [
+                        "welcome",
+                        "goodbye",
+                        "choose",
+                        "partial",
+                        "see_desk",
+                        "locked",
+                        "paused",
+                        "closed"
+                      ]
+                    },
+                    "greet": {
                       "type": "string",
                       "minLength": 1,
-                      "maxLength": 64
+                      "maxLength": 24
                     },
-                    "expiresAt": {
+                    "hostName": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 24
+                    },
+                    "maskedEmail": {
+                      "type": "string",
+                      "maxLength": 80,
+                      "pattern": "^[^\\s@\\u2022]\\u2022{3}@[^\\s@\\u2022]\\u2022{3}(?:\\.[A-Za-z0-9.-]{1,40})?$"
+                    },
+                    "card": {
+                      "type": "object",
+                      "properties": {
+                        "band": {
+                          "type": "string",
+                          "enum": [
+                            "in",
+                            "out"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "band"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "reward": {
+                      "type": "object",
+                      "properties": {
+                        "ready": {
+                          "type": "boolean",
+                          "enum": [
+                            true
+                          ]
+                        }
+                      },
+                      "required": [
+                        "ready"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "handle": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 128
+                          },
+                          "firstName": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 24
+                          },
+                          "serialTail": {
+                            "type": "string",
+                            "pattern": "^[0-9]{2}$"
+                          }
+                        },
+                        "required": [
+                          "handle",
+                          "firstName",
+                          "serialTail"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 4
+                    },
+                    "room": {
                       "type": "integer",
-                      "minimum": 0
+                      "minimum": 1,
+                      "maximum": 999
+                    },
+                    "hostNotified": {
+                      "type": "boolean"
+                    },
+                    "handoff": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 512,
+                          "format": "uri"
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "url",
+                        "expiresAt"
+                      ],
+                      "additionalProperties": false
                     }
                   },
                   "required": [
-                    "overrideId",
-                    "expiresAt"
+                    "screen"
                   ],
                   "additionalProperties": false
                 },
                 "example": {
-                  "overrideId": "0193a1b2-7c00-7000-8000-71cf3b5eb920",
-                  "expiresAt": 1798790399999
+                  "screen": "choose",
+                  "greet": "Hi Ada",
+                  "hostName": "Sam Rivera",
+                  "maskedEmail": "s•••@e•••.com",
+                  "card": {
+                    "band": "in"
+                  },
+                  "reward": {
+                    "ready": true
+                  },
+                  "rows": [
+                    {
+                      "handle": "northwind",
+                      "firstName": "Sam",
+                      "serialTail": "42"
+                    }
+                  ],
+                  "room": 35,
+                  "hostNotified": false,
+                  "handoff": {
+                    "id": "0193a1b2-7c00-7000-8000-247fee6ca90c",
+                    "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+                    "expiresAt": 1798790399999
+                  }
                 }
               }
             }
@@ -225403,12 +226592,12 @@
             }
           }
         },
-        "operationId": "scan.postScanApprovalsOverrideById",
+        "operationId": "scan.postScanKioskStaffAdmit",
         "x-sdk": {
-          "resource": "terminal.overrides",
-          "method": "confirmOverride",
+          "resource": "terminal.kiosk",
+          "method": "approveEntry",
           "sdk": false,
-          "reason": "Scanner device protocol; needs a paired scanner session."
+          "reason": "Kiosk device protocol; needs a paired kiosk session."
         },
         "security": [
           {
@@ -225416,22 +226605,294 @@
           }
         ],
         "x-codes": [
-          "BADGE_CHALLENGE_INVALID",
-          "BADGE_NOT_ACCEPTED",
+          "ACTOR_CHANGED",
+          "API_KEY_NO_APPROVAL",
+          "APPROVAL_GRANT_INVALID",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "CONFLICT",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "INVALID_API_KEY",
+          "INVALID_INPUT",
+          "KIOSK_HANDLE_STALE",
+          "KIOSK_NOT_ALLOWED",
+          "KIOSK_NO_REFUSAL",
+          "KIOSK_ONLY",
+          "LINEAGE_CHANGED",
+          "MODE_MISMATCH",
+          "NEW_CODE_UNSUPPORTED",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_NOT_FOUND",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
+          "PASS_NOT_FOUND",
+          "PIN_ALONE_NOT_SELF",
+          "PIN_INVALID",
+          "PIN_MANAGER_REQUIRED",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
+          "SCAN_OVERRIDE_TAKEN",
+          "SCAN_PASS_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
+          "STAFF_REQUIRED",
+          "STALE",
+          "TAG_SUN_REPLAY",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_CONFLICT",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "VERSION_CONFLICT",
+          "WALLET_PROJECTION_UNSUPPORTED"
+        ]
+      }
+    },
+    "/api/v1/scan/kiosk/staff/pause": {
+      "post": {
+        "summary": "Pause this kiosk from its staff menu",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "paused": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "paused"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "paused": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanKioskStaffPause",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "pauseDevice",
+          "sdk": false,
+          "reason": "Kiosk device protocol; needs a paired kiosk session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
           "FORBIDDEN",
           "KIOSK_NOT_ALLOWED",
-          "NOT_FOUND",
-          "ORG_NOT_FOUND",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
-          "PIN_INVALID",
-          "PIN_LOCKED",
+          "KIOSK_ONLY",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
-          "TAG_CHECK_FAILED",
-          "TAG_SUN_RATE_LIMITED",
-          "TAG_UID_RANDOM",
-          "TAG_UNREADABLE",
+          "SCAN_MODE_LIVE_ONLY",
+          "STAFF_NOT_BOUND",
+          "STAFF_REQUIRED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/scan/kiosk/staff/resume": {
+      "post": {
+        "summary": "Resume this kiosk",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "paused": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "paused"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "paused": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanKioskStaffResume",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "resumeDevice",
+          "sdk": false,
+          "reason": "Kiosk device protocol; needs a paired kiosk session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "KIOSK_NOT_ALLOWED",
+          "KIOSK_ONLY",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "SCAN_MODE_LIVE_ONLY",
+          "STAFF_NOT_BOUND",
+          "STAFF_REQUIRED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/scan/kiosk/staff/exit": {
+      "post": {
+        "summary": "Unpair this kiosk with a fresh PIN",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pin": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "required": [
+                  "pin"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "pin": "170612"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unpaired": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "unpaired"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "unpaired": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanKioskStaffExit",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "unpairDevice",
+          "sdk": false,
+          "reason": "Kiosk device protocol; needs a paired kiosk session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "KIOSK_NOT_ALLOWED",
+          "KIOSK_ONLY",
+          "KIOSK_PIN_LOCKED",
+          "KIOSK_STAFF_SIGN_IN_OFF",
+          "PIN_INVALID",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "STAFF_NAME_REQUIRED",
+          "STAFF_NOT_BOUND",
+          "STAFF_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -226774,8 +228235,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -226784,7 +228243,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -226828,8 +228286,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -227097,8 +228553,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -227107,7 +228561,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -227151,8 +228604,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -228703,7 +230154,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ScanWorkspace"
+                  "$ref": "#/components/schemas/ScanWorkspaceOrKiosk"
                 },
                 "example": {
                   "session": {
@@ -235960,8 +237411,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -235970,7 +237419,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -236015,8 +237463,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -236265,8 +237711,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -236275,7 +237719,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -236320,8 +237763,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -236570,8 +238011,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -236580,7 +238019,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -236625,8 +238063,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -236791,6 +238227,99 @@
         ]
       }
     },
+    "/api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Clear a kiosk’s PIN lock",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "deviceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanningSessionsDevicesClearPinLockResponse"
+                },
+                "example": {
+                  "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                  "pinLocked": false,
+                  "pinLockScope": "device"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdClearPinLock",
+        "x-sdk": {
+          "resource": "scanningSessions.devices",
+          "method": "clearPinLock"
+        },
+        "description": "Frees a kiosk locked out by wrong staff PINs. Clears its hour and day counters, not the organization's shared one.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "KIOSK_NOT_FOUND",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_MODE_LIVE_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status": {
       "get": {
         "security": [
@@ -236880,7 +238409,9 @@
                   "misses": {
                     "today": 7,
                     "locked": false
-                  }
+                  },
+                  "pinLocked": false,
+                  "pinLockScope": "device"
                 }
               }
             }
@@ -241028,8 +242559,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -241038,7 +242567,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -241083,8 +242611,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -241314,8 +242840,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -241324,7 +242848,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -241369,8 +242892,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -242279,7 +243800,6 @@
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "CONSOLE_ACCESS_REQUIRED",
@@ -243983,8 +245503,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -243993,7 +245511,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -244038,8 +245555,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",
@@ -244269,8 +245784,6 @@
           "API_KEY_ORG_REQUIRED",
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
-          "APPROVAL_LEVEL",
-          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -244279,7 +245792,6 @@
           "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
-          "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -244324,8 +245836,6 @@
           "ORG_INACTIVE",
           "ORG_NOT_FOUND",
           "ORG_REQUIRED",
-          "OVERRIDE_FACTOR",
-          "OVERRIDE_LIMIT",
           "PAIRING_INVALID",
           "PASS_CONFLICT",
           "PASS_NOT_FOUND",

@@ -68,6 +68,11 @@ const LIVE_ONLY = new Map([
   ['nfc-programs.postNfcTagProgramsByIdProbe', 'MISSING_SCOPE'],
   ['nfc-programs.postNfcTagProgramsByIdReauth', 'MISSING_SCOPE'],
   ['nfc-programs.postNfcTagProgramsByIdResult', 'MISSING_SCOPE'],
+  // Zapier's key routes need the zapier scope, which the world's key never holds.
+  ['zapier.deleteZapierHooksById', 'MISSING_SCOPE'],
+  ['zapier.getZapierMe', 'MISSING_SCOPE'],
+  ['zapier.getZapierSamplesByEvent', 'MISSING_SCOPE'],
+  ['zapier.postZapierHooks', 'MISSING_SCOPE'],
   ['scan-zones.postScanZones', 'MODE_LIVE_REQUIRED'],
   ['brand.patchBrand', 'MODE_LIVE_REQUIRED'],
   ['brand.putBrandWebLogo', 'MODE_LIVE_REQUIRED'],
