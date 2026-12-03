@@ -2,7 +2,6 @@ import { connectors } from '../../connectors/registry.ts';
 import type { ListWindow } from '../../connectors/types.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { closeRun } from './health.ts';
 import { emptyTotals, type ReleaseBlockCode } from './records.ts';
 import { getConnection } from './repo.ts';
 import { type Failure, paceMs } from './runtime.ts';
@@ -32,6 +31,7 @@ import { type StepResult, validStep } from './sync-context.ts';
 import { syncReport } from './sync-progress.ts';
 import { add, guardRun, RunSupersededError, type StepLike } from './sync-run-guard.ts';
 import { markGone, recordAbort } from './sync-runner-abort.ts';
+import { closeSyncRun } from './sync-runner-finish.ts';
 import { assertSyncAuthority, assertSyncStart } from './sync-runner-validation.ts';
 
 export type { StepLike } from './sync-run-guard.ts';
@@ -299,31 +299,18 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
 
   await assertSyncAuthority(sctx, p);
   const saving = await report.saving();
-  await step.do('finish', async () => {
-    await assertSyncAuthority(sctx, p);
-    return closeRun(
-      sctx,
-      p.connectionId,
-      {
-        runId: p.runId,
-        instanceId: p.instanceId,
-        orgId: p.orgId,
-        generation: p.generation,
-        source: 'workflow',
-        credentialKeysetCommitment: p.credentialKeysetCommitment,
-        ...(start.mode !== undefined ? { connectionMode: start.mode } : {}),
-        totals,
-        failure,
-        stale,
-        staleCode,
-        ...(releaseBlocked ? { releaseBlocked } : {}),
-        startedAt,
-        errorDetail: samples.length ? samples.join('\n') : null,
-      },
-      // A backfill is a record of the run only: it never moves health, the breaker or the schedule.
-      p.window ? { countsForBreaker: false, reschedule: false } : { countsForBreaker: true },
-    );
-  });
+  await step.do('finish', () =>
+    closeSyncRun(sctx, p, {
+      ...(start.mode !== undefined ? { connectionMode: start.mode } : {}),
+      totals,
+      failure,
+      stale,
+      staleCode,
+      ...(releaseBlocked ? { releaseBlocked } : {}),
+      startedAt,
+      errorDetail: samples.length ? samples.join('\n') : null,
+    }),
+  );
   await saving.done();
   await report.ended({ failed: Boolean(failure), stale, totals });
 }

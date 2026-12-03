@@ -19,9 +19,9 @@ import { auditActor, requireConnection } from './service.ts';
 /** Hooks that expire within this are renewed by the minute hook. */
 export const RENEW_AHEAD_MS = 24 * 3_600_000;
 const RENEW_BATCH = 20;
-/** The widest window one backfill may ask for. */
 /** Earlier than this is a seconds value or a typo. */
 const MIN_BACKFILL_MS = Date.UTC(2000, 0, 1);
+/** The widest window one backfill may ask for. */
 export const MAX_BACKFILL_MS = 366 * 24 * 3_600_000;
 
 const isManaged = (def: ConnectorDefinition | undefined): def is ConnectorDefinition =>

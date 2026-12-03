@@ -22,7 +22,7 @@ import {
 import { SyncRunOpenError } from './repo-sync-enqueue.ts';
 import { openRunOf } from './repo-sync-open.ts';
 import { closeLostRun, instanceLost, STUCK_MS } from './run-lost.ts';
-import { isBackfillId, runningError, windowOf } from './schedule-ids.ts';
+import { runningError, windowOf } from './schedule-ids.ts';
 import { alreadyExists, continuationId } from './sync-chain.ts';
 import { type SyncOperation, syncOperation } from './sync-operation.ts';
 
@@ -159,7 +159,7 @@ export async function startSync(
     if (error instanceof SyncRunOpenError) {
       if (window && windowOf(error.runId) === windowOf(instanceId))
         return { runId: error.runId, workflowInstanceId: error.runId };
-      if (window || isBackfillId(error.runId)) throw runningError();
+      if (window || error.trigger === 'backfill') throw runningError();
       return { runId: error.runId, workflowInstanceId: error.runId };
     }
     throw error;

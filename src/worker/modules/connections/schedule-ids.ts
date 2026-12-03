@@ -42,7 +42,6 @@ export async function backfillInstanceId(
 }
 
 export const windowOf = (id: string): string => id.slice(0, id.lastIndexOf('-') + 1);
-export const isBackfillId = (id: string): boolean => id.includes('-backfill-');
 
 /** One open run per connection, and a backfill is never joined: only its own window again returns it. */
 export function runningError(): ConflictError {

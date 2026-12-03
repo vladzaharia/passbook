@@ -4,6 +4,7 @@ import { first, run } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import { emptyTotals } from './records.ts';
 import { getConnection } from './repo.ts';
+import { STUCK_MS } from './run-lost.ts';
 import { inlineStep, seedConnectionWorkflow } from './runtime-fixtures.ts';
 import { reconcileConnections, startSync } from './schedule.ts';
 import { backfillInstanceId } from './schedule-ids.ts';
@@ -207,5 +208,20 @@ describe('one open run per connection', () => {
     expect(
       created.filter((c) => c.params.connectionId === id).map((c) => c.params.trigger),
     ).toEqual(['backfill']);
+  });
+
+  it('the scheduler reaps a lost backfill and runs on schedule', async () => {
+    const id = await demo(5);
+    const live = withWorkflow(kit, undefined, () => 'running');
+    const started = await start(live.sctx, id, 'backfill');
+    await run(kit.env.DB, 'UPDATE connections SET next_run_at = 1 WHERE id = ?', [id]);
+    kit.clock.advance(STUCK_MS + 1000);
+    const dead = withWorkflow(kit, undefined, () => 'errored');
+    await reconcileConnections(dead.sctx);
+    const lost = await runRow(started.runId);
+    expect(lost).toMatchObject({ outcome: 'error', error_code: 'RUN_LOST' });
+    expect(
+      dead.created.filter((c) => c.params.connectionId === id).map((c) => c.params.trigger),
+    ).toEqual(['schedule']);
   });
 });
