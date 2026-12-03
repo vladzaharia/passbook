@@ -51,9 +51,6 @@ export function findUncodedLogs(file: string, text: string): string[] {
 /** Fields that are never copied into a mail, even when they pass the redaction regexes. */
 const BARRED_FIELDS = new Set(['ipPrefix', 'subject', 'target', 'tokenId', 'identityId', 'email']);
 
-/** Logged by the main Worker only from the test route that follows; remove when that route lands. */
-const NOT_YET_LOGGED = new Set(['ALERT_TEST']);
-
 const LEVELS = new Set(['debug', 'info', 'warn', 'error']);
 
 /** Every `code: '<literal>'` in a logger call, with the call's level. */
@@ -118,7 +115,6 @@ export function alertProblems({ rules, wallet, aux, doc }: AlertInputs): string[
   const out: string[] = [];
   for (const r of rules) {
     if (r.worker === 'wallet') {
-      if (NOT_YET_LOGGED.has(r.code)) continue;
       const hits = wallet.filter((c) => c.code === r.code);
       if (hits.length === 0) out.push(`${r.code}: no log call in src/worker has this code.`);
       else if (!hits.some((c) => c.level === 'warn' || c.level === 'error'))

@@ -2855,6 +2855,10 @@
     "resource": "platform.status",
     "method": "listWorkflowRuns"
   },
+  "status.postPlatformAlertsTest": {
+    "resource": "platform.alerts",
+    "method": "sendTest"
+  },
   "status.postStatusIncidents": {
     "resource": "platform.status",
     "method": "openIncident"

@@ -750,6 +750,9 @@ POST /api/v1/platform/orgs/:orgId/retention/holds/:holdId/release
 POST /api/v1/platform/orgs/:orgId/retention/holds/:holdId/release
 POST /api/v1/platform/orgs/:orgId/retention/holds/:holdId/release
 ALL /api/v1/platform/*
+POST /api/v1/platform/alerts/test
+POST /api/v1/platform/alerts/test
+ALL /api/v1/platform/*
 ALL /api/v1/platform/*
 POST /api/v1/platform/idp/reconcile
 POST /api/v1/platform/idp/reconcile
