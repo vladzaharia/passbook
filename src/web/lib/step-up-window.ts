@@ -58,6 +58,15 @@ function leave(next: string, signInUrl: string): void {
   else stepUpExit.go(stepUpHref(signInUrl, next));
 }
 
+/** The sheet came back without a sign-in: a later reload must not show Confirmed. */
+export function clearStepUpReturn(): void {
+  try {
+    sessionStorage.removeItem(RETURNED_KEY);
+  } catch {
+    // Nothing was stored.
+  }
+}
+
 /** True once after a full-page sign-in returned; the dialog then opens in Confirmed (without a retry). */
 export function consumeStepUpReturn(): boolean {
   try {

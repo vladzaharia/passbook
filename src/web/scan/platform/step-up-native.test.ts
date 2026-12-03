@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { dismissStepUp, requestStepUp, stepUpState } from '../../lib/step-up.ts';
 import { stepUpExit } from '../../lib/step-up-exit.ts';
 import {
+  consumeStepUpReturn,
   setStepUpNativeBridge,
   startStepUpSignIn,
   stepUpWindowDeps,
@@ -74,5 +75,15 @@ describe('scan step-up bridge', () => {
     startStepUpSignIn();
     expect(signIn).not.toHaveBeenCalled();
     expect(go).toHaveBeenCalledTimes(1);
+  });
+
+  it('a closed sheet clears the return flag, so a reload does not say Confirmed', async () => {
+    const { shell } = shellOf(true, 'cancelled');
+    setStepUpNativeBridge(createStepUpBridge(shell));
+    requestStepUp();
+    startStepUpSignIn();
+    expect(sessionStorage.getItem('passbook:step-up:returned')).toBe('1');
+    await vi.waitFor(() => expect(sessionStorage.getItem('passbook:step-up:returned')).toBeNull());
+    expect(consumeStepUpReturn()).toBe(false);
   });
 });

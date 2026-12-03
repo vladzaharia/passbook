@@ -1,6 +1,10 @@
 import { setStepUpPhase, stepUpState } from '../../lib/step-up.ts';
 import { stepUpExit, stepUpHref } from '../../lib/step-up-exit.ts';
-import { type StepUpNativeBridge, setStepUpNativeBridge } from '../../lib/step-up-window.ts';
+import {
+  clearStepUpReturn,
+  type StepUpNativeBridge,
+  setStepUpNativeBridge,
+} from '../../lib/step-up-window.ts';
 import type { createNativeShell } from './native-shell.ts';
 
 /**
@@ -16,8 +20,9 @@ export function createStepUpBridge(
     signIn(next) {
       if (!shell.has('nativeSignIn')) return redirect(next);
       void shell.signIn(next, { stepUp: true }).then((result) => {
-        if (result.outcome === 'unsupported') redirect(next);
-        else if (result.outcome !== 'cancelled') setStepUpPhase('failed');
+        if (result.outcome === 'unsupported') return redirect(next);
+        clearStepUpReturn();
+        if (result.outcome !== 'cancelled') setStepUpPhase('failed');
       });
     },
   };
