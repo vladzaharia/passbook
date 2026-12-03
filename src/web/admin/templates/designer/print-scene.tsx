@@ -10,7 +10,7 @@ import { formatOf, isCard } from '@/passkit/print/schema-base.ts';
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
 import { PRINT_STOCK_COPY as STOCK } from '@/shared/copy/print-stock.ts';
 import { toSvg } from '@/shared/pass-view/barcode-svg.ts';
-import { drawPaperCode } from '../../../paper/drawing.ts';
+import { drawPaperCode, symbolOnly } from '../../../paper/drawing.ts';
 import { SceneSvg } from '../../../paper/scene-svg.tsx';
 import type { PrintLook } from './print-look.ts';
 
@@ -59,7 +59,7 @@ export function PrintScene({
           draw: (sym) => {
             const d = drawPaperCode(toSvg, sym, SAMPLE_CODE);
             if (!d) throw new Error('The sample code could not be drawn.');
-            return { drawing: d, modules: d.modules };
+            return symbolOnly(d);
           },
         },
         edits: look.edits,

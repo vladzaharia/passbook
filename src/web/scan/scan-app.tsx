@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } fro
 import type { z } from 'zod';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import type { ScanAdminScopeSchema } from '../../shared/contracts/scan.ts';
-import { SCAN_COPY } from '../../shared/copy/scan.ts';
+import { SESSION_ENDED_COPY, TRY_AGAIN_COPY } from '../../shared/copy/scan-ended.ts';
 import { isCustomerRole, isStaffDeviceRole } from '../../shared/scan-roles.ts';
 import { errorMessage } from '../lib/errors.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
@@ -134,12 +134,12 @@ function ScanBoot() {
               title={
                 session.session.workspace.session.status === 'paused'
                   ? UI_COPY.paused
-                  : SCAN_COPY.sessionEnded.title
+                  : SESSION_ENDED_COPY.title
               }
               line={
                 session.session.workspace.session.status === 'paused'
                   ? pausedLine(session.session.pausedBy)
-                  : SCAN_COPY.sessionEnded.line
+                  : SESSION_ENDED_COPY.line
               }
               {...(session.session.workspace.session.status !== 'paused' && canManage
                 ? {
@@ -278,7 +278,7 @@ function ScanBoot() {
   ) : session.phase === 'loading' ? (
     <StageChecking />
   ) : session.ended ? (
-    <Stage kind="ended" title={SCAN_COPY.sessionEnded.title} line={SCAN_COPY.sessionEnded.line} />
+    <Stage kind="ended" title={SESSION_ENDED_COPY.title} line={SESSION_ENDED_COPY.line} />
   ) : session.phase === 'error' ? (
     <Stage
       kind="offline"
@@ -293,7 +293,7 @@ function ScanBoot() {
       line="Check the connection and try again."
       action={
         <button className={buttonVariants()} type="button" onClick={() => void session.refetch()}>
-          {SCAN_COPY.actions.tryAgain}
+          {TRY_AGAIN_COPY}
         </button>
       }
     />

@@ -32,6 +32,10 @@ export interface EndpointRow {
   /** When the current signing secret was made, and until when a rotated one still signs. */
   secretCreatedAt: number | null;
   previousSecretExpiresAt: number | null;
+  /** The Zapier connection that owns it (its url and owner never change); null for the org's own. */
+  ownerConnectionId: string | null;
+  /** Why it is disabled: `revoked` (the connection's key ended), `plan`, or `failures`. */
+  disabledReason: 'revoked' | 'plan' | 'failures' | null;
   createdBy: string | null;
   createdAt: number;
   updatedAt: number;
@@ -56,14 +60,16 @@ interface Raw {
   last_status?: number | null;
   secret_created_at?: number | null;
   previous_secret_expires_at?: number | null;
+  owner_connection_id: string | null;
+  disabled_reason: 'revoked' | 'plan' | 'failures' | null;
   created_by: string | null;
   created_at: number;
   updated_at: number;
 }
 
 const COLUMNS = `id, org_id, mode, url, description, event_types, template_ids, api_version, status,
-  target, disabled_at, failing_since, consecutive_failures, last_success_at, last_failure_at, created_by,
-  created_at, updated_at`;
+  target, disabled_at, failing_since, consecutive_failures, last_success_at, last_failure_at,
+  owner_connection_id, disabled_reason, created_by, created_at, updated_at`;
 
 /** Newest attempted delivery by the primary key (endpoint_id, event_seq): no scan of the backlog. */
 const WITH_STATUS = `${COLUMNS}, (SELECT d.last_status FROM webhook_deliveries d
@@ -94,6 +100,8 @@ function endpointOf(r: Raw): EndpointRow {
     lastStatus: r.last_status ?? null,
     secretCreatedAt: r.secret_created_at ?? null,
     previousSecretExpiresAt: r.previous_secret_expires_at ?? null,
+    ownerConnectionId: r.owner_connection_id,
+    disabledReason: r.disabled_reason,
     createdBy: r.created_by,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -114,13 +122,18 @@ export async function getEndpoint(
   return row ? endpointOf(row) : null;
 }
 
-/** At most 10 rows (the table's cap trigger), oldest first. */
-export async function listEndpoints(db: D1Database, fence: FeedFence): Promise<EndpointRow[]> {
+/** The org's own endpoints (`none`, at most the plan's cap), or one connection's (at most 100), oldest first. */
+export async function listEndpoints(
+  db: D1Database,
+  fence: FeedFence,
+  owner: 'none' | string = 'none',
+): Promise<EndpointRow[]> {
   const rows = await all<Raw>(
     db,
     `SELECT ${WITH_STATUS} FROM webhook_endpoints WHERE org_id = ? AND mode = ?
-     ORDER BY created_at, id LIMIT 10`,
-    [fence.orgId, fence.mode],
+       AND owner_connection_id ${owner === 'none' ? 'IS NULL' : '= ?'}
+     ORDER BY created_at, id LIMIT ${owner === 'none' ? 10 : 100}`,
+    owner === 'none' ? [fence.orgId, fence.mode] : [fence.orgId, fence.mode, owner],
   );
   return rows.map(endpointOf);
 }
@@ -221,6 +234,7 @@ export function updateEndpoint(
   if (c.status !== undefined) {
     set.status = c.status;
     set.disabled_at = null;
+    set.disabled_reason = null;
     if (c.status === 'active') {
       set.consecutive_failures = 0;
       set.failing_since = null;
