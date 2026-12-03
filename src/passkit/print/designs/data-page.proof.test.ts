@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PRINT_DESIGNS } from '../../../generated/print-designs.ts';
+import { PRINT_DESIGNS, PRINT_MOTIFS } from '../../../generated/print-designs.ts';
 import { baselineKeepIssues } from '../blocks/baseline-fit.ts';
 import type { FaceFit } from '../blocks/fit-face.ts';
 import { B, list, note } from '../blocks/fit-fixtures.ts';
@@ -8,7 +8,7 @@ import { REGION_TOL_MM } from '../blocks/regions.ts';
 import type { Block, BlockLists } from '../blocks/schema.ts';
 import { findings, keepIds, longText, worstCase, worstContent } from '../blocks/worst-case.ts';
 import { facesOf } from '../frames.ts';
-import { layoutScene } from '../layout.ts';
+import { layoutFaces, layoutScene } from '../layout.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { PrintDesign } from '../schema.ts';
@@ -219,6 +219,29 @@ describe('data-page code ground', () => {
         (s) => s.id.startsWith('rule-') && s.type === 'motif',
       );
       expect(field, `${f.size}/${f.face}: no field`).toBeDefined();
+    }
+  });
+});
+
+describe('data-page ruling in mono', () => {
+  it.each(SIZES)('%s: every face draws a mono-only ruled field and no colour-only one', (size) => {
+    for (const faces of ['both', 'front'] as const) {
+      const out = layoutFaces({
+        ...inputFor(DATA_PAGE, size, { faces, ink: 'mono' }),
+        motifs: new Map(PRINT_MOTIFS.map((m) => [m.id, m])),
+      });
+      expect(out.faces.length).toBeGreaterThan(0);
+      for (const f of out.faces) {
+        const ids = f.slots.map((s) => s.placed.slot.id);
+        expect(
+          ids.some((id) => id.startsWith('mono-rule-')),
+          `${size} ${f.face}: no mono ruling`,
+        ).toBe(true);
+        expect(
+          ids.some((id) => id === 'rule-tile'),
+          `${size} ${f.face}: colour field in mono`,
+        ).toBe(false);
+      }
     }
   });
 });

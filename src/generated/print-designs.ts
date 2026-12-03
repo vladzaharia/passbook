@@ -49,6 +49,7 @@ const REGISTRY: {
               },
               {
                 "id": "rule-a",
+                "ink": "colour",
                 "box": {
                   "l": 0,
                   "t": 13.78,
@@ -63,6 +64,24 @@ const REGISTRY: {
                   "opacity": 0.7
                 },
                 "mono": "stroke",
+                "bleed": true
+              },
+              {
+                "id": "mono-rule-a",
+                "ink": "mono",
+                "box": {
+                  "l": 0,
+                  "t": 13.78,
+                  "w": 54,
+                  "h": 71.82
+                },
+                "type": "motif",
+                "motif": "ruled-dot",
+                "repeat": {
+                  "gap": 2.52,
+                  "angle": 0,
+                  "opacity": 1
+                },
                 "bleed": true
               },
               {
@@ -215,6 +234,7 @@ const REGISTRY: {
               },
               {
                 "id": "rule-left",
+                "ink": "colour",
                 "box": {
                   "l": 0,
                   "t": 11.982,
@@ -232,7 +252,26 @@ const REGISTRY: {
                 "bleed": true
               },
               {
+                "id": "mono-rule-left",
+                "ink": "mono",
+                "box": {
+                  "l": 0,
+                  "t": 11.982,
+                  "w": 7.292,
+                  "h": 73.618
+                },
+                "type": "motif",
+                "motif": "ruled-dot",
+                "repeat": {
+                  "gap": 2.8,
+                  "angle": 0,
+                  "opacity": 1
+                },
+                "bleed": true
+              },
+              {
                 "id": "rule-right",
+                "ink": "colour",
                 "box": {
                   "l": 46.708,
                   "t": 11.982,
@@ -250,7 +289,26 @@ const REGISTRY: {
                 "bleed": true
               },
               {
+                "id": "mono-rule-right",
+                "ink": "mono",
+                "box": {
+                  "l": 46.708,
+                  "t": 11.982,
+                  "w": 7.292,
+                  "h": 73.618
+                },
+                "type": "motif",
+                "motif": "ruled-dot",
+                "repeat": {
+                  "gap": 2.8,
+                  "angle": 0,
+                  "opacity": 1
+                },
+                "bleed": true
+              },
+              {
                 "id": "rule-tile",
+                "ink": "colour",
                 "box": {
                   "l": 7.342,
                   "t": 11.106,
@@ -269,6 +327,7 @@ const REGISTRY: {
               },
               {
                 "id": "rule-foot",
+                "ink": "colour",
                 "box": {
                   "l": 7.342,
                   "t": 53.658,
@@ -283,6 +342,24 @@ const REGISTRY: {
                   "opacity": 0.7
                 },
                 "mono": "stroke",
+                "bleed": true
+              },
+              {
+                "id": "mono-rule-foot",
+                "ink": "mono",
+                "box": {
+                  "l": 7.342,
+                  "t": 53.658,
+                  "w": 39.316,
+                  "h": 38.518
+                },
+                "type": "motif",
+                "motif": "ruled-dot",
+                "repeat": {
+                  "gap": 2.8,
+                  "angle": 0,
+                  "opacity": 1
+                },
                 "bleed": true
               },
               {
@@ -449,6 +526,7 @@ const REGISTRY: {
               },
               {
                 "id": "rule-left",
+                "ink": "colour",
                 "box": {
                   "l": 0,
                   "t": 11.686,
@@ -466,7 +544,26 @@ const REGISTRY: {
                 "bleed": true
               },
               {
+                "id": "mono-rule-left",
+                "ink": "mono",
+                "box": {
+                  "l": 0,
+                  "t": 11.686,
+                  "w": 11.483,
+                  "h": 73.914
+                },
+                "type": "motif",
+                "motif": "ruled-dot",
+                "repeat": {
+                  "gap": 2.8,
+                  "angle": 0,
+                  "opacity": 1
+                },
+                "bleed": true
+              },
+              {
                 "id": "rule-right",
+                "ink": "colour",
                 "box": {
                   "l": 42.517,
                   "t": 11.686,
@@ -484,7 +581,26 @@ const REGISTRY: {
                 "bleed": true
               },
               {
+                "id": "mono-rule-right",
+                "ink": "mono",
+                "box": {
+                  "l": 42.517,
+                  "t": 11.686,
+                  "w": 11.483,
+                  "h": 73.914
+                },
+                "type": "motif",
+                "motif": "ruled-dot",
+                "repeat": {
+                  "gap": 2.8,
+                  "angle": 0,
+                  "opacity": 1
+                },
+                "bleed": true
+              },
+              {
                 "id": "rule-tile",
+                "ink": "colour",
                 "box": {
                   "l": 11.533,
                   "t": 12.512,
@@ -503,6 +619,7 @@ const REGISTRY: {
               },
               {
                 "id": "rule-foot",
+                "ink": "colour",
                 "box": {
                   "l": 11.533,
                   "t": 67.334,
@@ -517,6 +634,24 @@ const REGISTRY: {
                   "opacity": 0.7
                 },
                 "mono": "stroke",
+                "bleed": true
+              },
+              {
+                "id": "mono-rule-foot",
+                "ink": "mono",
+                "box": {
+                  "l": 11.533,
+                  "t": 67.334,
+                  "w": 30.934,
+                  "h": 19.658
+                },
+                "type": "motif",
+                "motif": "ruled-dot",
+                "repeat": {
+                  "gap": 2.8,
+                  "angle": 0,
+                  "opacity": 1
+                },
                 "bleed": true
               },
               {
@@ -743,6 +878,7 @@ const REGISTRY: {
               },
               {
                 "id": "rule-a",
+                "ink": "colour",
                 "box": {
                   "l": 0,
                   "t": 10.372,
@@ -757,6 +893,24 @@ const REGISTRY: {
                   "opacity": 0.7
                 },
                 "mono": "stroke",
+                "bleed": true
+              },
+              {
+                "id": "mono-rule-a",
+                "ink": "mono",
+                "box": {
+                  "l": 0,
+                  "t": 10.372,
+                  "w": 85.6,
+                  "h": 43.608
+                },
+                "type": "motif",
+                "motif": "ruled-dot",
+                "repeat": {
+                  "gap": 2.8,
+                  "angle": 0,
+                  "opacity": 1
+                },
                 "bleed": true
               },
               {
@@ -912,6 +1066,7 @@ const REGISTRY: {
               },
               {
                 "id": "rule-left",
+                "ink": "colour",
                 "box": {
                   "l": 0,
                   "t": 11.85,
@@ -929,7 +1084,26 @@ const REGISTRY: {
                 "bleed": true
               },
               {
+                "id": "mono-rule-left",
+                "ink": "mono",
+                "box": {
+                  "l": 0,
+                  "t": 11.85,
+                  "w": 2.854,
+                  "h": 42.13
+                },
+                "type": "motif",
+                "motif": "ruled-dot",
+                "repeat": {
+                  "gap": 2.8,
+                  "angle": 0,
+                  "opacity": 1
+                },
+                "bleed": true
+              },
+              {
                 "id": "rule-right",
+                "ink": "colour",
                 "box": {
                   "l": 39.476,
                   "t": 13.918,
@@ -947,7 +1121,26 @@ const REGISTRY: {
                 "bleed": true
               },
               {
+                "id": "mono-rule-right",
+                "ink": "mono",
+                "box": {
+                  "l": 39.476,
+                  "t": 13.918,
+                  "w": 46.124,
+                  "h": 40.062
+                },
+                "type": "motif",
+                "motif": "ruled-dot",
+                "repeat": {
+                  "gap": 2.8,
+                  "angle": 0,
+                  "opacity": 1
+                },
+                "bleed": true
+              },
+              {
                 "id": "rule-tile",
+                "ink": "colour",
                 "box": {
                   "l": 2.904,
                   "t": 13.632,
@@ -966,6 +1159,7 @@ const REGISTRY: {
               },
               {
                 "id": "rule-foot",
+                "ink": "colour",
                 "box": {
                   "l": 2.904,
                   "t": 51.186,
@@ -980,6 +1174,24 @@ const REGISTRY: {
                   "opacity": 0.7
                 },
                 "mono": "stroke",
+                "bleed": true
+              },
+              {
+                "id": "mono-rule-foot",
+                "ink": "mono",
+                "box": {
+                  "l": 2.904,
+                  "t": 51.186,
+                  "w": 36.522,
+                  "h": 9.314
+                },
+                "type": "motif",
+                "motif": "ruled-dot",
+                "repeat": {
+                  "gap": 2.8,
+                  "angle": 0,
+                  "opacity": 1
+                },
                 "bleed": true
               },
               {
@@ -1170,6 +1382,7 @@ const REGISTRY: {
               },
               {
                 "id": "rule-left",
+                "ink": "colour",
                 "box": {
                   "l": 0,
                   "t": 11.74,
@@ -1187,7 +1400,26 @@ const REGISTRY: {
                 "bleed": true
               },
               {
+                "id": "mono-rule-left",
+                "ink": "mono",
+                "box": {
+                  "l": 0,
+                  "t": 11.74,
+                  "w": 48.922,
+                  "h": 42.24
+                },
+                "type": "motif",
+                "motif": "ruled-dot",
+                "repeat": {
+                  "gap": 2.8,
+                  "angle": 0,
+                  "opacity": 1
+                },
+                "bleed": true
+              },
+              {
                 "id": "rule-right",
+                "ink": "colour",
                 "box": {
                   "l": 82.75,
                   "t": 11.79,
@@ -1205,7 +1437,26 @@ const REGISTRY: {
                 "bleed": true
               },
               {
+                "id": "mono-rule-right",
+                "ink": "mono",
+                "box": {
+                  "l": 82.75,
+                  "t": 11.79,
+                  "w": 2.85,
+                  "h": 42.19
+                },
+                "type": "motif",
+                "motif": "ruled-dot",
+                "repeat": {
+                  "gap": 2.8,
+                  "angle": 0,
+                  "opacity": 1
+                },
+                "bleed": true
+              },
+              {
                 "id": "rule-tile",
+                "ink": "colour",
                 "box": {
                   "l": 48.972,
                   "t": 12.9,
@@ -1224,6 +1475,7 @@ const REGISTRY: {
               },
               {
                 "id": "rule-foot",
+                "ink": "colour",
                 "box": {
                   "l": 48.972,
                   "t": 48.328,
@@ -1238,6 +1490,24 @@ const REGISTRY: {
                   "opacity": 0.7
                 },
                 "mono": "stroke",
+                "bleed": true
+              },
+              {
+                "id": "mono-rule-foot",
+                "ink": "mono",
+                "box": {
+                  "l": 48.972,
+                  "t": 48.328,
+                  "w": 33.728,
+                  "h": 5.85
+                },
+                "type": "motif",
+                "motif": "ruled-dot",
+                "repeat": {
+                  "gap": 2.8,
+                  "angle": 0,
+                  "opacity": 1
+                },
                 "bleed": true
               },
               {
@@ -2896,6 +3166,18 @@ const REGISTRY: {
       ]
     },
     {
+      "id": "ruled-dot",
+      "aliases": [],
+      "paths": [
+        {
+          "d": "M-100 50 H200",
+          "role": "ink",
+          "fill": false,
+          "stroke": 4.3
+        }
+      ]
+    },
+    {
       "id": "ruled-paper",
       "aliases": [],
       "paths": [
@@ -3114,4 +3396,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"data-page":{"aliases":[],"slots":["band","bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-foot","rule-left","rule-right","rule-tile","strip","title","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","title","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","ruled","ruled-paper","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"data-page":{"aliases":[],"slots":["band","bg","code","hero","kicker","logo","mono-rule-a","mono-rule-foot","mono-rule-left","mono-rule-right","r-details","r-foot","r-info","r-lead","rule-a","rule-foot","rule-left","rule-right","rule-tile","strip","title","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","title","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","ruled","ruled-dot","ruled-paper","seat-map","site-plan","street-map","sunburst","towers"]};

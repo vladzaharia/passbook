@@ -40,7 +40,26 @@
               "angle": 0,
               "opacity": 0.7
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-a",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 0,
+              "t": 10.372,
+              "w": 85.6,
+              "h": 43.608
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "ink": "mono"
           },
           {
             "id": "band",
@@ -191,7 +210,26 @@
               "angle": 0,
               "opacity": 0.7
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-left",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 0,
+              "t": 11.85,
+              "w": 2.854,
+              "h": 42.13
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "ink": "mono"
           },
           {
             "id": "rule-right",
@@ -209,7 +247,26 @@
               "angle": 0,
               "opacity": 0.7
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-right",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 39.476,
+              "t": 13.918,
+              "w": 46.124,
+              "h": 40.062
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "ink": "mono"
           },
           {
             "id": "rule-tile",
@@ -227,7 +284,8 @@
               "angle": 0,
               "opacity": 0.12
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
           },
           {
             "id": "rule-foot",
@@ -245,7 +303,26 @@
               "angle": 0,
               "opacity": 0.7
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-foot",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 2.904,
+              "t": 51.186,
+              "w": 36.522,
+              "h": 9.314
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "ink": "mono"
           },
           {
             "id": "band",
@@ -425,7 +502,26 @@
               "angle": 0,
               "opacity": 0.7
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-left",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 0,
+              "t": 11.74,
+              "w": 48.922,
+              "h": 42.24
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "ink": "mono"
           },
           {
             "id": "rule-right",
@@ -443,7 +539,26 @@
               "angle": 0,
               "opacity": 0.7
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-right",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 82.75,
+              "t": 11.79,
+              "w": 2.85,
+              "h": 42.19
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "ink": "mono"
           },
           {
             "id": "rule-tile",
@@ -461,7 +576,8 @@
               "angle": 0,
               "opacity": 0.12
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
           },
           {
             "id": "rule-foot",
@@ -479,7 +595,26 @@
               "angle": 0,
               "opacity": 0.7
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-foot",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 48.972,
+              "t": 48.328,
+              "w": 33.728,
+              "h": 5.85
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "ink": "mono"
           },
           {
             "id": "band",
@@ -683,7 +818,26 @@
               "angle": 0,
               "opacity": 0.7
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-a",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 0,
+              "t": 13.78,
+              "w": 54,
+              "h": 71.82
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.52,
+              "angle": 0,
+              "opacity": 1
+            },
+            "ink": "mono"
           },
           {
             "id": "band",
@@ -831,7 +985,26 @@
               "angle": 0,
               "opacity": 0.7
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-left",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 0,
+              "t": 11.982,
+              "w": 7.292,
+              "h": 73.618
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "ink": "mono"
           },
           {
             "id": "rule-right",
@@ -849,7 +1022,26 @@
               "angle": 0,
               "opacity": 0.7
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-right",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 46.708,
+              "t": 11.982,
+              "w": 7.292,
+              "h": 73.618
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "ink": "mono"
           },
           {
             "id": "rule-tile",
@@ -867,7 +1059,8 @@
               "angle": 0,
               "opacity": 0.12
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
           },
           {
             "id": "rule-foot",
@@ -885,7 +1078,26 @@
               "angle": 0,
               "opacity": 0.7
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-foot",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 7.342,
+              "t": 53.658,
+              "w": 39.316,
+              "h": 38.518
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "ink": "mono"
           },
           {
             "id": "band",
@@ -1047,7 +1259,26 @@
               "angle": 0,
               "opacity": 0.7
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-left",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 0,
+              "t": 11.686,
+              "w": 11.483,
+              "h": 73.914
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "ink": "mono"
           },
           {
             "id": "rule-right",
@@ -1065,7 +1296,26 @@
               "angle": 0,
               "opacity": 0.7
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-right",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 42.517,
+              "t": 11.686,
+              "w": 11.483,
+              "h": 73.914
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "ink": "mono"
           },
           {
             "id": "rule-tile",
@@ -1083,7 +1333,8 @@
               "angle": 0,
               "opacity": 0.12
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
           },
           {
             "id": "rule-foot",
@@ -1101,7 +1352,26 @@
               "angle": 0,
               "opacity": 0.7
             },
-            "mono": "stroke"
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-foot",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 11.533,
+              "t": 67.334,
+              "w": 30.934,
+              "h": 19.658
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "ink": "mono"
           },
           {
             "id": "band",

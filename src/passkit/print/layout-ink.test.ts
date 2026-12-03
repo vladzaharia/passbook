@@ -104,6 +104,7 @@ describe('checkDesign and slot ink', () => {
     };
     const lines: PrintMotif = {
       id: 'faint',
+      aliases: [],
       paths: [{ d: 'M0 50 H100', role: 'paper', fill: false, stroke: 2 }],
     };
     const field = (ink: 'colour' | 'mono') => ({
