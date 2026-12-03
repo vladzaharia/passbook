@@ -1,6 +1,5 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { type Api, freshAdminApi, uid } from './helpers/api.ts';
-import { stateFile } from './helpers/auth.ts';
+import { type Api, freshAdminApi, recentAdminState, uid } from './helpers/api.ts';
 import { snapshotMail } from './helpers/mail.ts';
 import {
   apiSignedInAs,
@@ -73,7 +72,7 @@ async function followInvitation(
 }
 
 async function sendFromWizard(browser: Browser, address: string, name: string) {
-  const context = await browser.newContext({ storageState: stateFile('admin') });
+  const context = await browser.newContext({ storageState: await recentAdminState() });
   const page: Page = await context.newPage();
   await page.goto('/admin/users');
   await page.getByRole('button', { name: 'New user' }).click();

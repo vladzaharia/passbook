@@ -46,7 +46,7 @@ test('developer portal islands: signed out is quiet, signed in the tester, playg
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/workbench/quickstart');
   await signInThroughCard(page);
-  await page.waitForURL((u) => u.pathname === '/workbench/quickstart');
+  await expect(page).toHaveURL((u) => u.pathname === '/workbench/quickstart');
   const create = page.getByRole('button', { name: 'Create sandbox' });
   // Polaris ID lands straight on the page, so wait for the island to pick a state.
   await create.or(page.getByRole('radio', { name: 'Run here' })).waitFor();
