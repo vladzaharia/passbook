@@ -44,7 +44,7 @@ const blocked = (reason: string, owner = true, more: Partial<Own> = {}): Own => 
   ...more,
 });
 
-function groupsItem(status: SetupStatus): Own {
+export function groupsItem(status: SetupStatus): Own {
   const roles = Object.entries(status.roles);
   const inUse = roles.find(([, s]) => s === 'in_use');
   if (inUse) return blocked(`group_in_use:${inUse[0]}`);
