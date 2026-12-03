@@ -87,6 +87,44 @@ describe('staff menu actions', () => {
     const sc = s.controller.getState().screen;
     expect(sc).toMatchObject({ s: 'view', view: { screen: 'welcome' } });
     expect(s.controller.getState().lastRefusal).toBeNull();
+    expect(s.server.called('DELETE', '/scan/staff')).toHaveLength(1);
+  });
+
+  it('drops the admit answer when the screen moved during the call', async () => {
+    let release: (v: unknown) => void = () => undefined;
+    const s = setup({
+      'POST /scan/kiosk/staff/admit': () => new Promise((r) => (release = r)),
+    });
+    await signIn(s);
+    const done = s.controller.staff.admit({ lastRefusal: true });
+    s.controller.dispatch({ type: 'done' });
+    release({ screen: 'welcome', greet: 'Maya' });
+    await done;
+    expect(s.controller.getState().screen).not.toMatchObject({ s: 'view' });
+  });
+
+  it('ends a sign-in whose outcome is unknown', async () => {
+    const s = setup();
+    s.server.staff.staffSignIn.mockRejectedValue(
+      new ScanApiError({ status: 502, code: 'invalid_response', detail: 'x' }),
+    );
+    await s.controller.start();
+    s.controller.dispatch({ type: 'open', to: 'staff' });
+    s.controller.dispatch({ type: 'staffPin', pin: '123456' });
+    await s.clock.advance(10);
+    expect(s.server.called('DELETE', '/scan/staff')).toHaveLength(1);
+  });
+
+  it('does not end a refused sign-in', async () => {
+    const s = setup();
+    s.server.staff.staffSignIn.mockRejectedValue(
+      new ScanApiError({ status: 401, code: 'STAFF_PIN', detail: 'x' }),
+    );
+    await s.controller.start();
+    s.controller.dispatch({ type: 'open', to: 'staff' });
+    s.controller.dispatch({ type: 'staffPin', pin: '123456' });
+    await s.clock.advance(10);
+    expect(s.server.called('DELETE', '/scan/staff')).toHaveLength(0);
   });
 
   it('keeps the menu and throws when admit is refused', async () => {

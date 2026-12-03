@@ -209,8 +209,9 @@ export function createKioskController(deps: KioskDeps) {
       lookup: (q: string) => staffCall(() => api.staffLookup({ q })),
       /** The guest sees the answer: welcome, or the desk again. */
       async admit(body: Parameters<KioskApi['staffAdmit']>[0]) {
+        const epoch = state.epoch;
         const view = await staffCall(() => api.staffAdmit(body));
-        dispatch({ type: 'view', epoch: state.epoch, source: 'pass', view });
+        dispatch({ type: 'view', epoch, source: 'pass', view });
       },
       /** Pauses, then locks the menu so the slate shows. */
       async pause() {
