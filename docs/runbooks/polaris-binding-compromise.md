@@ -19,6 +19,10 @@ Signed in with `npx wrangler login` (or `CLOUDFLARE_API_TOKEN` in the profile `p
 
 Revoke the key in Polaris ID first.
 
+## 1b. Stop SCIM-driven session endings (UI)
+
+A freeze stops writes to Polaris ID only. It no longer stops PassBook ending sessions: an attacker with the leaked key can disable a responder's account or take them out of the admin group, and the next SCIM push ends that person's admin sessions and keys once Polaris ID confirms it, even while frozen. Retire the SCIM bearer token in Platform › Polaris ID (or let the SCIM breaker trip) until step 4 is done, then re-issue it. Check responders can still sign in before you rely on them.
+
 ## 2. Find the last good call
 
 The ledger lists the binding's own calls only; anything else came from outside it.
