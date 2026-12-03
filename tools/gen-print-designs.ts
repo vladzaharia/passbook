@@ -5,6 +5,12 @@ import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import type { z } from 'zod';
 import { baselineKeepIssues } from '../src/passkit/print/blocks/baseline-fit.ts';
+import {
+  type BaselinePart,
+  BaselinePartSchema,
+  checkBaselinePart,
+  expandBaselineParts,
+} from '../src/passkit/print/baseline-parts.ts';
 import { checkDesign } from '../src/passkit/print/check.ts';
 import { facesOf } from '../src/passkit/print/frames.ts';
 import { resolveDesigns } from '../src/passkit/print/resolve.ts';
@@ -25,19 +31,26 @@ export interface PrintRoots {
   designs: readonly string[];
   motifs: readonly string[];
   parts: readonly string[];
+  /** Baseline parts (03 3.7): block lists a frame's `baselineFrom` names; resolved here, never emitted. */
+  baselines: readonly string[];
 }
 
 export const ROOTS: PrintRoots = {
   designs: ['src/passkit/print/designs/*/design.json', 'templates/*/print-designs/*/design.json'],
   motifs: ['src/passkit/print/motifs/*.json'],
   parts: ['src/passkit/print/parts/*.json'],
+  baselines: ['src/passkit/print/parts/baseline-*.json'],
 };
 
 export const FIXTURE_ROOTS: PrintRoots = {
   designs: ['src/passkit/print/fixtures/designs/*/design.json'],
   motifs: ROOTS.motifs,
   parts: ['src/passkit/print/fixtures/parts/*.json'],
+  baselines: ['src/passkit/print/fixtures/parts/baseline-*.json'],
 };
+
+/** Layout parts and baseline parts share a folder; the `baseline-` prefix says which a file is. */
+const isBaseline = (file: string) => basename(file).startsWith('baseline-');
 
 /** Ids that stay valid forever: each design with its aliases and every slot id or slot alias it has used. */
 export interface PrintIds {
@@ -50,8 +63,12 @@ function load<S extends z.ZodType>(
   globs: readonly string[],
   schema: S,
   errors: string[],
+  keep: (file: string) => boolean = () => true,
 ) {
-  const files = globs.flatMap((g) => globSync(g, { cwd: base })).sort();
+  const files = globs
+    .flatMap((g) => globSync(g, { cwd: base }))
+    .filter(keep)
+    .sort();
   const out: { file: string; value: z.output<S> }[] = [];
   for (const file of files) {
     let raw: unknown;
@@ -117,7 +134,17 @@ export interface PrintRegistry {
 export function collectPrintDesigns(roots: PrintRoots = ROOTS, base = root): PrintRegistry {
   const errors: string[] = [];
   const motifs = sorted(load(base, roots.motifs, PrintMotifSchema, errors).map((m) => m.value));
-  const parts = sorted(load(base, roots.parts, PrintPartSchema, errors).map((p) => p.value));
+  const parts = sorted(
+    load(base, roots.parts, PrintPartSchema, errors, (f) => !isBaseline(f)).map((p) => p.value),
+  );
+  const baselines = new Map<string, BaselinePart>();
+  for (const { file, value } of load(base, roots.baselines, BaselinePartSchema, errors)) {
+    if (basename(file) !== `${value.id}.json`)
+      errors.push(`${file}: the file must be named ${value.id}.json`);
+    if (baselines.has(value.id)) errors.push(`${file}: baseline part ${value.id} is already used`);
+    baselines.set(value.id, value);
+    for (const why of checkBaselinePart(value)) errors.push(`${file}: ${why}`);
+  }
   const raw = load(base, roots.designs, PrintDesignSchema, errors);
   const motifNames = new Map<string, string>();
   for (const m of motifs) claim(motifNames, [m.id, ...m.aliases], `motif ${m.id}`, errors);
@@ -137,7 +164,9 @@ export function collectPrintDesigns(roots: PrintRoots = ROOTS, base = root): Pri
   for (const i of resolved.issues) errors.push(`${i.at}: ${i.code} ${i.detail}`);
   const partMap = new Map(parts.flatMap((p) => [p.id, ...p.aliases].map((n) => [n, p] as const)));
   const ctx = { motifs: new Set(motifNames.keys()), parts: partMap };
-  const designs = sorted(resolved.designs);
+  const designs = sorted(
+    resolved.designs.map((d) => expandBaselineParts(d, baselines, partMap, errors)),
+  );
   for (const d of designs)
     for (const i of checkDesign(d, ctx)) {
       if (i.severity === 'warning') console.warn(`print design ${d.id}: ${i.code} ${i.detail}`);

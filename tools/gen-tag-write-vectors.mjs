@@ -75,7 +75,7 @@ async function readAll(sim, frames) {
 async function run(name, sim, frames, answers = {}) {
   const responses = [];
   for (const f of frames) responses.push(await sim.send(f));
-  const bad = responses.findIndex((r) => r === null);
+  const bad = responses.indexOf(null);
   if (bad >= 0) throw new Error(`${name}: frame ${frames[bad]} was NAKed`);
   for (const [i, want] of Object.entries(answers))
     if (responses[i] !== want) throw new Error(`${name}: frame ${i} answered ${responses[i]}`);
