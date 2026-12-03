@@ -11,6 +11,7 @@ import { linkedConfirmPage } from '../passes/linked-confirm.ts';
 import { spendLinkUse } from '../passes/linked-delivery.ts';
 import { passForToken } from '../public/service.ts';
 import { issueWalletOffer, redeemSamsungOffer } from './offers.ts';
+import { assertWalletProviderEnabled } from './provider-policy.ts';
 
 /** Mount at /p alongside the public pass routes. */
 export const walletOfferRoutes = createRouter();
@@ -27,6 +28,7 @@ const headers = {
 /** A staff badge pass saves once per link: the offer is issued, or the use is given back. */
 async function offer(c: Context<AppBindings>, token: string, provider: 'google' | 'samsung') {
   const ctx = svc(c);
+  assertWalletProviderEnabled(provider);
   const giveBack = await spendLinkUse(ctx, await passForToken(ctx, token), provider);
   const location = await issueWalletOffer(ctx, token, provider).catch(async (error) => {
     await giveBack();
@@ -48,6 +50,7 @@ register(
   async (c) => {
     const { token, provider } = c.req.valid('param');
     const ctx = svc(c);
+    assertWalletProviderEnabled(provider);
     const pass = await passForToken(ctx, token);
     // A staff badge pass saves only on a POST from its confirm page: a GET spends nothing.
     return (

@@ -208,12 +208,28 @@ register(
   },
 );
 
+register(
+  publicRoutes,
+  'public',
+  {
+    method: 'get',
+    path: '/{token}/pass.pkpass',
+    summary: 'Download the pass',
+    params: PublicTokenParamSchema,
+  },
+  async (c) => {
+    const ctx = svc(c);
+    const pass = await passForToken(ctx, c.req.valid('param').token);
+    // Gate before the snapshot: a flip landing between them serves one live copy, and the version
+    // bump it causes trips the snapshot check in downloadPass.
+    await appleFileGate(ctx, pass);
+    return (await linkedConfirmPage(ctx, c, pass, 'Add to Wallet')) ?? downloadPass(c, pass);
+  },
+);
+
 /** The pass file, with the link's use spent for a staff badge pass. */
 async function downloadPass(c: Context<AppBindings>, pass: Pass): Promise<Response> {
   const ctx = svc(c);
-  // Gate before the snapshot: a flip landing between them serves one live copy, and the version
-  // bump it causes trips the snapshot check below.
-  await appleFileGate(ctx, pass);
   // A staff badge pass downloads once per link; a download that delivers nothing gives the use back.
   const giveBack = await spendLinkUse(ctx, pass, 'download');
   const snapshot = await capturePassSnapshot(ctx, pass).catch(async (error) => {
@@ -259,25 +275,12 @@ async function downloadPass(c: Context<AppBindings>, pass: Pass): Promise<Respon
   return response;
 }
 
-register(
-  publicRoutes,
-  'public',
-  {
-    method: 'get',
-    path: '/{token}/pass.pkpass',
-    summary: 'Download the pass',
-    params: PublicTokenParamSchema,
-  },
-  async (c) => {
-    const ctx = svc(c);
-    const pass = await passForToken(ctx, c.req.valid('param').token);
-    return (await linkedConfirmPage(ctx, c, pass, 'Add to Wallet')) ?? downloadPass(c, pass);
-  },
-);
-
-publicRoutes.post('/:token/pass.pkpass', sameOriginOnly, async (c) =>
-  downloadPass(c, await passForToken(svc(c), c.req.param('token') ?? '')),
-);
+publicRoutes.post('/:token/pass.pkpass', sameOriginOnly, async (c) => {
+  const ctx = svc(c);
+  const pass = await passForToken(ctx, c.req.param('token') ?? '');
+  await appleFileGate(ctx, pass);
+  return downloadPass(c, pass);
+});
 
 register(
   publicRoutes,
