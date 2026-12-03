@@ -195,7 +195,8 @@ export async function sendCapturedToMe(
       ...(attachments ? { attachments } : {}),
     });
     skipped = result.suppressed === true;
-    if (!skipped && attachments && snapshot.kind === 'pass') await recordCopy(ctx, snapshot.pass, 'apple');
+    if (!skipped && attachments && snapshot.kind === 'pass')
+      await recordCopy(ctx, snapshot.pass, 'apple');
   } catch (error) {
     // Mailer rejection can happen after acceptance. Never retry; the lock expires after a day.
     ctx.log.warn('sandbox.forward_mailer_failed', {
