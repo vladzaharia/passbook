@@ -3,6 +3,7 @@ import { specStats } from './act-spec-reads.ts';
 import { resetGuardCache } from './guard-cache.ts';
 import {
   checkIn,
+  checkInById,
   kit,
   lookup,
   type Measure,
@@ -32,11 +33,13 @@ const CEILING = {
   // the device has a session, for 3 fewer trips.
   'no-session check-in miss': { trips: 3, stmts: 38 },
   'no-session check-in hit': { trips: 2, stmts: 30 },
-  // L1 lowers these.
-  'session lookup miss': { trips: 6, stmts: 19 },
-  'session lookup hit': { trips: 6, stmts: 12 },
-  // L1 lowers this; cold lookup (6 trips) then the check-in on the entry it warmed (2).
-  'no-session lookup then check-in': { trips: 8, stmts: null },
+  // L1: the lookup is the guard, one read batch (limits, search, candidates, proofs), one final batch
+  // with its audit row.
+  'session lookup miss': { trips: 3, stmts: 20 },
+  'session lookup hit': { trips: 3, stmts: 13 },
+  // L1 and A2 together: cold lookup (3 trips), then the check-in by the pass id of its row.
+  'no-session lookup then check-in': { trips: 5, stmts: null },
+  'session lookup then check-in': { trips: 5, stmts: null },
   'session resolve miss': { trips: 5, stmts: 25 },
   'session resolve hit': { trips: 5, stmts: 18 },
 } satisfies Record<string, Ceiling>;
@@ -106,8 +109,20 @@ describe('scan door budget', () => {
     const pass = await kit.scanPass(f.templateId);
     resetGuardCache();
     const a = await measure(lookup(f.freeHeaders, pass.scanCode ?? ''));
-    const b = await measure(checkIn(f.freeHeaders, pass));
+    const b = await measure(checkInById(f.freeHeaders, pass.id));
     within('no-session lookup then check-in', {
+      trips: a.trips + b.trips,
+      stmts: a.stmts + b.stmts,
+      waitTrips: a.waitTrips + b.waitTrips,
+    });
+  });
+
+  it('keeps a session lookup then check-in by pass id within its combined trips', async () => {
+    const pass = await kit.scanPass(f.templateId);
+    resetGuardCache();
+    const a = await measure(lookup(f.sessionHeaders, pass.scanCode ?? ''));
+    const b = await measure(checkInById(f.sessionHeaders, pass.id));
+    within('session lookup then check-in', {
       trips: a.trips + b.trips,
       stmts: a.stmts + b.stmts,
       waitTrips: a.waitTrips + b.waitTrips,
@@ -122,8 +137,8 @@ describe('scan door budget', () => {
   });
 
   it('answers every measured check-in from the claim batch (the speculative hit rate)', () => {
-    // The rows above run in order, so these are the check-ins they measured: two cold, two warm and the one after a lookup.
+    // The rows above run in order, so these are the check-ins they measured: two cold, two warm and the two after a lookup.
     expect(specStats.miss).toBe(0);
-    expect(specStats.hit).toBe(5);
+    expect(specStats.hit).toBe(6);
   });
 });
