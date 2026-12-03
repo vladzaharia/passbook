@@ -3472,6 +3472,227 @@ export type CurrentBulkRun = {
   run?: BulkRun;
 };
 
+export type DataRequestsApproveParams = {
+  rowVersion: number;
+};
+
+export type DataRequestsApproveResponse = {
+  id: string;
+  kind: "export" | "erasure";
+  state: "open" | "erasing" | "on_hold" | "done" | "declined" | "withdrawn";
+  createdAt: number;
+  dueAt: number;
+  overdue: boolean;
+  extended: boolean;
+  passCount: number;
+  contactEmail: string | null;
+  note: string | null;
+  response: string | null;
+  declineReason: "legal_obligation" | "contract" | "not_identified" | "other" | null;
+  closedAt: number | null;
+  rowVersion: number;
+  verifiedBy: "in_person" | "email_link" | "contract" | "other" | null;
+  phase: "passes" | "scrub" | "receipt" | null;
+  erasedCounts: {
+    passes: number;
+    objects: number;
+    scrubbedRows: number;
+  } | null;
+  receiptId: string | null;
+};
+
+export type DataRequestsCreateParams = {
+  kind: "export" | "erasure";
+  contactEmail?: string;
+  passIds?: Array<string>;
+  externalIds?: Array<string>;
+  verifiedBy: "in_person" | "email_link" | "contract" | "other";
+  note?: string;
+};
+
+export type DataRequestsCreateResponse = {
+  id: string;
+  kind: "export" | "erasure";
+  state: "open" | "erasing" | "on_hold" | "done" | "declined" | "withdrawn";
+  createdAt: number;
+  dueAt: number;
+  overdue: boolean;
+  extended: boolean;
+  passCount: number;
+  contactEmail: string | null;
+  note: string | null;
+  response: string | null;
+  declineReason: "legal_obligation" | "contract" | "not_identified" | "other" | null;
+  closedAt: number | null;
+  rowVersion: number;
+  verifiedBy: "in_person" | "email_link" | "contract" | "other" | null;
+  phase: "passes" | "scrub" | "receipt" | null;
+  erasedCounts: {
+    passes: number;
+    objects: number;
+    scrubbedRows: number;
+  } | null;
+  receiptId: string | null;
+};
+
+export type DataRequestsDeclineParams = {
+  reason: "legal_obligation" | "contract" | "not_identified" | "other";
+  message: string;
+};
+
+export type DataRequestsDeclineResponse = {
+  id: string;
+  kind: "export" | "erasure";
+  state: "open" | "erasing" | "on_hold" | "done" | "declined" | "withdrawn";
+  createdAt: number;
+  dueAt: number;
+  overdue: boolean;
+  extended: boolean;
+  passCount: number;
+  contactEmail: string | null;
+  note: string | null;
+  response: string | null;
+  declineReason: "legal_obligation" | "contract" | "not_identified" | "other" | null;
+  closedAt: number | null;
+  rowVersion: number;
+  verifiedBy: "in_person" | "email_link" | "contract" | "other" | null;
+  phase: "passes" | "scrub" | "receipt" | null;
+  erasedCounts: {
+    passes: number;
+    objects: number;
+    scrubbedRows: number;
+  } | null;
+  receiptId: string | null;
+};
+
+export type DataRequestsExtendParams = {
+  message: string;
+  days?: number;
+};
+
+export type DataRequestsExtendResponse = {
+  id: string;
+  kind: "export" | "erasure";
+  state: "open" | "erasing" | "on_hold" | "done" | "declined" | "withdrawn";
+  createdAt: number;
+  dueAt: number;
+  overdue: boolean;
+  extended: boolean;
+  passCount: number;
+  contactEmail: string | null;
+  note: string | null;
+  response: string | null;
+  declineReason: "legal_obligation" | "contract" | "not_identified" | "other" | null;
+  closedAt: number | null;
+  rowVersion: number;
+  verifiedBy: "in_person" | "email_link" | "contract" | "other" | null;
+  phase: "passes" | "scrub" | "receipt" | null;
+  erasedCounts: {
+    passes: number;
+    objects: number;
+    scrubbedRows: number;
+  } | null;
+  receiptId: string | null;
+};
+
+export type DataRequestsListResponse = {
+  items: Array<{
+    id: string;
+    kind: "export" | "erasure";
+    state: "open" | "erasing" | "on_hold" | "done" | "declined" | "withdrawn";
+    createdAt: number;
+    dueAt: number;
+    overdue: boolean;
+    extended: boolean;
+    passCount: number;
+    contactEmail: string | null;
+    note: string | null;
+    response: string | null;
+    declineReason: "legal_obligation" | "contract" | "not_identified" | "other" | null;
+    closedAt: number | null;
+    rowVersion: number;
+    verifiedBy: "in_person" | "email_link" | "contract" | "other" | null;
+    phase: "passes" | "scrub" | "receipt" | null;
+    erasedCounts: {
+      passes: number;
+      objects: number;
+      scrubbedRows: number;
+    } | null;
+    receiptId: string | null;
+  }>;
+  nextCursor: string | null;
+};
+
+export type DataRequestsRetrieveReceiptResponse = {
+  receipt: {
+    id: string;
+    cls: string;
+    kind: "sweep" | "visitor" | "erasure";
+    ranAt: number;
+    cutoffAt: number | null;
+    policyDays: number | null;
+    deleted: number;
+    anonymised: number;
+    verified: boolean;
+    orgId: string | null;
+    seq: number;
+    prevMac: string | null;
+    mac: string;
+    refsDigest: string | null;
+    requestId: string | null;
+  };
+};
+
+export type DataRequestsRetrieveResponse = {
+  id: string;
+  kind: "export" | "erasure";
+  state: "open" | "erasing" | "on_hold" | "done" | "declined" | "withdrawn";
+  createdAt: number;
+  dueAt: number;
+  overdue: boolean;
+  extended: boolean;
+  passCount: number;
+  contactEmail: string | null;
+  note: string | null;
+  response: string | null;
+  declineReason: "legal_obligation" | "contract" | "not_identified" | "other" | null;
+  closedAt: number | null;
+  rowVersion: number;
+  verifiedBy: "in_person" | "email_link" | "contract" | "other" | null;
+  phase: "passes" | "scrub" | "receipt" | null;
+  erasedCounts: {
+    passes: number;
+    objects: number;
+    scrubbedRows: number;
+  } | null;
+  receiptId: string | null;
+};
+
+export type DataRequestsWithdrawResponse = {
+  id: string;
+  kind: "export" | "erasure";
+  state: "open" | "erasing" | "on_hold" | "done" | "declined" | "withdrawn";
+  createdAt: number;
+  dueAt: number;
+  overdue: boolean;
+  extended: boolean;
+  passCount: number;
+  contactEmail: string | null;
+  note: string | null;
+  response: string | null;
+  declineReason: "legal_obligation" | "contract" | "not_identified" | "other" | null;
+  closedAt: number | null;
+  rowVersion: number;
+  verifiedBy: "in_person" | "email_link" | "contract" | "other" | null;
+  phase: "passes" | "scrub" | "receipt" | null;
+  erasedCounts: {
+    passes: number;
+    objects: number;
+    scrubbedRows: number;
+  } | null;
+  receiptId: string | null;
+};
+
 export type DeliveriesListResponse = {
   items: Array<{
     id: string;

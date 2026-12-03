@@ -103,6 +103,8 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
     'remove.message': ['Your day pass was replaced by a monthly membership.'],
     // passes/bulk-service.ts: the reason a ticket was left out of a print run.
     'skipped.reason': ['Paper is off for Quickstart ticket'],
+    // modules/data-requests: a holder's own words on a request.
+    note: ['I no longer use this venue.'],
   },
   templates: {
     // templates/package/images.ts: the warnings a package check writes.

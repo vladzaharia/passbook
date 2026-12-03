@@ -84575,6 +84575,1396 @@
           "more"
         ]
       },
+      "DataRequestsListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "export",
+                    "erasure"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "open",
+                    "erasing",
+                    "on_hold",
+                    "done",
+                    "declined",
+                    "withdrawn"
+                  ]
+                },
+                "createdAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "dueAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "overdue": {
+                  "type": "boolean"
+                },
+                "extended": {
+                  "type": "boolean"
+                },
+                "passCount": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "contactEmail": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "response": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "declineReason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "legal_obligation",
+                    "contract",
+                    "not_identified",
+                    "other",
+                    null
+                  ]
+                },
+                "closedAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "rowVersion": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "verifiedBy": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "in_person",
+                    "email_link",
+                    "contract",
+                    "other",
+                    null
+                  ]
+                },
+                "phase": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "passes",
+                    "scrub",
+                    "receipt",
+                    null
+                  ]
+                },
+                "erasedCounts": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "passes": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "objects": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "scrubbedRows": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "passes",
+                    "objects",
+                    "scrubbedRows"
+                  ]
+                },
+                "receiptId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "state",
+                "createdAt",
+                "dueAt",
+                "overdue",
+                "extended",
+                "passCount",
+                "contactEmail",
+                "note",
+                "response",
+                "declineReason",
+                "closedAt",
+                "rowVersion",
+                "verifiedBy",
+                "phase",
+                "erasedCounts",
+                "receiptId"
+              ]
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
+      "DataRequestsCreateParams": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "export",
+              "erasure"
+            ]
+          },
+          "contactEmail": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "passIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 500
+          },
+          "externalIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 500
+          },
+          "verifiedBy": {
+            "type": "string",
+            "enum": [
+              "in_person",
+              "email_link",
+              "contract",
+              "other"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "kind",
+          "verifiedBy"
+        ]
+      },
+      "DataRequestsCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "export",
+              "erasure"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "erasing",
+              "on_hold",
+              "done",
+              "declined",
+              "withdrawn"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dueAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "extended": {
+            "type": "boolean"
+          },
+          "passCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "contactEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "response": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "declineReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "legal_obligation",
+              "contract",
+              "not_identified",
+              "other",
+              null
+            ]
+          },
+          "closedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "rowVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "verifiedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "in_person",
+              "email_link",
+              "contract",
+              "other",
+              null
+            ]
+          },
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "passes",
+              "scrub",
+              "receipt",
+              null
+            ]
+          },
+          "erasedCounts": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "passes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "objects": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scrubbedRows": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "passes",
+              "objects",
+              "scrubbedRows"
+            ]
+          },
+          "receiptId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "createdAt",
+          "dueAt",
+          "overdue",
+          "extended",
+          "passCount",
+          "contactEmail",
+          "note",
+          "response",
+          "declineReason",
+          "closedAt",
+          "rowVersion",
+          "verifiedBy",
+          "phase",
+          "erasedCounts",
+          "receiptId"
+        ]
+      },
+      "DataRequestsRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "export",
+              "erasure"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "erasing",
+              "on_hold",
+              "done",
+              "declined",
+              "withdrawn"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dueAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "extended": {
+            "type": "boolean"
+          },
+          "passCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "contactEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "response": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "declineReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "legal_obligation",
+              "contract",
+              "not_identified",
+              "other",
+              null
+            ]
+          },
+          "closedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "rowVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "verifiedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "in_person",
+              "email_link",
+              "contract",
+              "other",
+              null
+            ]
+          },
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "passes",
+              "scrub",
+              "receipt",
+              null
+            ]
+          },
+          "erasedCounts": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "passes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "objects": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scrubbedRows": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "passes",
+              "objects",
+              "scrubbedRows"
+            ]
+          },
+          "receiptId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "createdAt",
+          "dueAt",
+          "overdue",
+          "extended",
+          "passCount",
+          "contactEmail",
+          "note",
+          "response",
+          "declineReason",
+          "closedAt",
+          "rowVersion",
+          "verifiedBy",
+          "phase",
+          "erasedCounts",
+          "receiptId"
+        ]
+      },
+      "DataRequestsApproveParams": {
+        "type": "object",
+        "properties": {
+          "rowVersion": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "rowVersion"
+        ]
+      },
+      "DataRequestsApproveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "export",
+              "erasure"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "erasing",
+              "on_hold",
+              "done",
+              "declined",
+              "withdrawn"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dueAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "extended": {
+            "type": "boolean"
+          },
+          "passCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "contactEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "response": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "declineReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "legal_obligation",
+              "contract",
+              "not_identified",
+              "other",
+              null
+            ]
+          },
+          "closedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "rowVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "verifiedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "in_person",
+              "email_link",
+              "contract",
+              "other",
+              null
+            ]
+          },
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "passes",
+              "scrub",
+              "receipt",
+              null
+            ]
+          },
+          "erasedCounts": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "passes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "objects": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scrubbedRows": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "passes",
+              "objects",
+              "scrubbedRows"
+            ]
+          },
+          "receiptId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "createdAt",
+          "dueAt",
+          "overdue",
+          "extended",
+          "passCount",
+          "contactEmail",
+          "note",
+          "response",
+          "declineReason",
+          "closedAt",
+          "rowVersion",
+          "verifiedBy",
+          "phase",
+          "erasedCounts",
+          "receiptId"
+        ]
+      },
+      "DataRequestsDeclineParams": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "enum": [
+              "legal_obligation",
+              "contract",
+              "not_identified",
+              "other"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason",
+          "message"
+        ]
+      },
+      "DataRequestsDeclineResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "export",
+              "erasure"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "erasing",
+              "on_hold",
+              "done",
+              "declined",
+              "withdrawn"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dueAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "extended": {
+            "type": "boolean"
+          },
+          "passCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "contactEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "response": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "declineReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "legal_obligation",
+              "contract",
+              "not_identified",
+              "other",
+              null
+            ]
+          },
+          "closedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "rowVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "verifiedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "in_person",
+              "email_link",
+              "contract",
+              "other",
+              null
+            ]
+          },
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "passes",
+              "scrub",
+              "receipt",
+              null
+            ]
+          },
+          "erasedCounts": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "passes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "objects": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scrubbedRows": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "passes",
+              "objects",
+              "scrubbedRows"
+            ]
+          },
+          "receiptId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "createdAt",
+          "dueAt",
+          "overdue",
+          "extended",
+          "passCount",
+          "contactEmail",
+          "note",
+          "response",
+          "declineReason",
+          "closedAt",
+          "rowVersion",
+          "verifiedBy",
+          "phase",
+          "erasedCounts",
+          "receiptId"
+        ]
+      },
+      "DataRequestsExtendParams": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60,
+            "default": 60
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "DataRequestsExtendResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "export",
+              "erasure"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "erasing",
+              "on_hold",
+              "done",
+              "declined",
+              "withdrawn"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dueAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "extended": {
+            "type": "boolean"
+          },
+          "passCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "contactEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "response": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "declineReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "legal_obligation",
+              "contract",
+              "not_identified",
+              "other",
+              null
+            ]
+          },
+          "closedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "rowVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "verifiedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "in_person",
+              "email_link",
+              "contract",
+              "other",
+              null
+            ]
+          },
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "passes",
+              "scrub",
+              "receipt",
+              null
+            ]
+          },
+          "erasedCounts": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "passes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "objects": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scrubbedRows": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "passes",
+              "objects",
+              "scrubbedRows"
+            ]
+          },
+          "receiptId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "createdAt",
+          "dueAt",
+          "overdue",
+          "extended",
+          "passCount",
+          "contactEmail",
+          "note",
+          "response",
+          "declineReason",
+          "closedAt",
+          "rowVersion",
+          "verifiedBy",
+          "phase",
+          "erasedCounts",
+          "receiptId"
+        ]
+      },
+      "DataRequestsWithdrawResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "export",
+              "erasure"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "erasing",
+              "on_hold",
+              "done",
+              "declined",
+              "withdrawn"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dueAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "overdue": {
+            "type": "boolean"
+          },
+          "extended": {
+            "type": "boolean"
+          },
+          "passCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "contactEmail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "response": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "declineReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "legal_obligation",
+              "contract",
+              "not_identified",
+              "other",
+              null
+            ]
+          },
+          "closedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "rowVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "verifiedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "in_person",
+              "email_link",
+              "contract",
+              "other",
+              null
+            ]
+          },
+          "phase": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "passes",
+              "scrub",
+              "receipt",
+              null
+            ]
+          },
+          "erasedCounts": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "passes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "objects": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scrubbedRows": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "passes",
+              "objects",
+              "scrubbedRows"
+            ]
+          },
+          "receiptId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "createdAt",
+          "dueAt",
+          "overdue",
+          "extended",
+          "passCount",
+          "contactEmail",
+          "note",
+          "response",
+          "declineReason",
+          "closedAt",
+          "rowVersion",
+          "verifiedBy",
+          "phase",
+          "erasedCounts",
+          "receiptId"
+        ]
+      },
+      "DataRequestsRetrieveReceiptResponse": {
+        "type": "object",
+        "properties": {
+          "receipt": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "cls": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "sweep",
+                  "visitor",
+                  "erasure"
+                ]
+              },
+              "ranAt": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cutoffAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "policyDays": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "deleted": {
+                "type": "integer"
+              },
+              "anonymised": {
+                "type": "integer"
+              },
+              "verified": {
+                "type": "boolean"
+              },
+              "orgId": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "seq": {
+                "type": "integer"
+              },
+              "prevMac": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "mac": {
+                "type": "string"
+              },
+              "refsDigest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "requestId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "cls",
+              "kind",
+              "ranAt",
+              "cutoffAt",
+              "policyDays",
+              "deleted",
+              "anonymised",
+              "verified",
+              "orgId",
+              "seq",
+              "prevMac",
+              "mac",
+              "refsDigest",
+              "requestId"
+            ]
+          }
+        },
+        "required": [
+          "receipt"
+        ]
+      },
       "DeliveriesListResponse": {
         "type": "object",
         "properties": {
@@ -127274,6 +128664,442 @@
         "x-public": true,
         "x-codes": [
           "RATE_LIMITED"
+        ]
+      }
+    },
+    "/api/v1/me/data-requests": {
+      "get": {
+        "summary": "My data requests",
+        "tags": [
+          "me"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "orgId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "orgName": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "export",
+                              "erasure"
+                            ]
+                          },
+                          "state": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "erasing",
+                              "on_hold",
+                              "done",
+                              "declined",
+                              "withdrawn"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "dueAt": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "closedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
+                          "exportReady": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "orgId",
+                          "orgName",
+                          "kind",
+                          "state",
+                          "createdAt",
+                          "dueAt",
+                          "closedAt",
+                          "exportReady"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ]
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0707032b78bb",
+                      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "orgName": "Northwind Climbing",
+                      "kind": "export",
+                      "state": "done",
+                      "createdAt": 1794362400000,
+                      "dueAt": 1795570500000,
+                      "closedAt": null,
+                      "exportReady": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.getMeDataRequests",
+        "x-sdk": {
+          "resource": "me.dataRequests",
+          "method": "list",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED"
+        ]
+      },
+      "post": {
+        "summary": "Ask an organization for my data or its erasure",
+        "tags": [
+          "me"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "orgId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "kind": {
+                    "type": "string",
+                    "enum": [
+                      "export",
+                      "erasure"
+                    ]
+                  },
+                  "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1000
+                  }
+                },
+                "required": [
+                  "orgId",
+                  "kind"
+                ]
+              },
+              "example": {
+                "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                "kind": "export",
+                "note": "I no longer use this venue."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "orgId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "orgName": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "export",
+                        "erasure"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "erasing",
+                        "on_hold",
+                        "done",
+                        "declined",
+                        "withdrawn"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "dueAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "closedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "exportReady": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "orgId",
+                    "orgName",
+                    "kind",
+                    "state",
+                    "createdAt",
+                    "dueAt",
+                    "closedAt",
+                    "exportReady"
+                  ]
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-cfe4b564f20c",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "orgName": "Northwind Climbing",
+                  "kind": "export",
+                  "state": "done",
+                  "createdAt": 1794362400000,
+                  "dueAt": 1795570500000,
+                  "closedAt": null,
+                  "exportReady": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.postMeDataRequests",
+        "x-sdk": {
+          "resource": "me.dataRequests",
+          "method": "create",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "DATA_REQUEST_DUPLICATE",
+          "DATA_REQUEST_NO_PASSES",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/me/data-requests/{id}/withdraw": {
+      "post": {
+        "summary": "Withdraw my open data request",
+        "tags": [
+          "me"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "orgId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "orgName": {
+                      "type": "string"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "export",
+                        "erasure"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "erasing",
+                        "on_hold",
+                        "done",
+                        "declined",
+                        "withdrawn"
+                      ]
+                    },
+                    "createdAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "dueAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "closedAt": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "exportReady": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "orgId",
+                    "orgName",
+                    "kind",
+                    "state",
+                    "createdAt",
+                    "dueAt",
+                    "closedAt",
+                    "exportReady"
+                  ]
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-24965bf67a14",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "orgName": "Northwind Climbing",
+                  "kind": "export",
+                  "state": "done",
+                  "createdAt": 1794362400000,
+                  "dueAt": 1795570500000,
+                  "closedAt": null,
+                  "exportReady": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.postMeDataRequestsByIdWithdraw",
+        "x-sdk": {
+          "resource": "me.dataRequests",
+          "method": "withdraw",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "DATA_REQUEST_NOT_FOUND",
+          "DATA_REQUEST_STATE",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
         ]
       }
     },
@@ -187158,6 +188984,968 @@
           "VALIDATION",
           "VERSION_CONFLICT",
           "WALLET_PROJECTION_UNSUPPORTED",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/data-requests": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "data-requests:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "List data requests",
+        "tags": [
+          "data-requests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "erasing",
+                "on_hold",
+                "done",
+                "declined",
+                "withdrawn"
+              ]
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataRequestsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-8550157a08d0",
+                      "kind": "export",
+                      "state": "done",
+                      "createdAt": 1794362400000,
+                      "dueAt": 1795570500000,
+                      "overdue": false,
+                      "extended": false,
+                      "passCount": 16,
+                      "contactEmail": "ada@example.com",
+                      "note": "Pilot pricing through March.",
+                      "response": "Kept for tax law.",
+                      "declineReason": "legal_obligation",
+                      "closedAt": null,
+                      "rowVersion": 3,
+                      "verifiedBy": "in_person",
+                      "phase": "passes",
+                      "erasedCounts": {
+                        "passes": 37,
+                        "objects": 24,
+                        "scrubbedRows": 30
+                      },
+                      "receiptId": "0193a1b2-7c00-7000-8000-fe3f06169b9c"
+                    }
+                  ],
+                  "nextCursor": "c1.4812"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "data-requests.getDataRequests",
+        "x-sdk": {
+          "resource": "dataRequests",
+          "method": "list"
+        },
+        "description": "Lists the org's data requests, newest first; filter by state. The person's email shows to `org:manage` only.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "data-requests:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "File a data request for a person",
+        "tags": [
+          "data-requests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataRequestsCreateParams"
+              },
+              "example": {
+                "kind": "export",
+                "contactEmail": "ada@example.com",
+                "passIds": [
+                  "0193a1b2-7c00-7000-8000-0000000000c1"
+                ],
+                "externalIds": [
+                  "booking_8841"
+                ],
+                "verifiedBy": "in_person"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataRequestsCreateResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-901ee05d64f8",
+                  "kind": "export",
+                  "state": "done",
+                  "createdAt": 1794362400000,
+                  "dueAt": 1795570500000,
+                  "overdue": false,
+                  "extended": false,
+                  "passCount": 16,
+                  "contactEmail": "ada@example.com",
+                  "note": "Pilot pricing through March.",
+                  "response": "Kept for tax law.",
+                  "declineReason": "legal_obligation",
+                  "closedAt": null,
+                  "rowVersion": 3,
+                  "verifiedBy": "in_person",
+                  "phase": "passes",
+                  "erasedCounts": {
+                    "passes": 37,
+                    "objects": 24,
+                    "scrubbedRows": 30
+                  },
+                  "receiptId": "0193a1b2-7c00-7000-8000-a4ef2944c468"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "data-requests.postDataRequests",
+        "x-sdk": {
+          "resource": "dataRequests",
+          "method": "create"
+        },
+        "description": "Files an export or erasure request for a person the caller names by email, pass ids or external ids, and records how they were verified. One open request per person and kind; a second answers 409.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "DATA_REQUEST_DUPLICATE",
+          "DATA_REQUEST_NOT_FOUND",
+          "DATA_REQUEST_NO_PASSES",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/data-requests/{id}": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "data-requests:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Read a data request",
+        "tags": [
+          "data-requests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataRequestsRetrieveResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-7284ad00d42a",
+                  "kind": "export",
+                  "state": "done",
+                  "createdAt": 1794362400000,
+                  "dueAt": 1795570500000,
+                  "overdue": false,
+                  "extended": false,
+                  "passCount": 16,
+                  "contactEmail": "ada@example.com",
+                  "note": "Pilot pricing through March.",
+                  "response": "Kept for tax law.",
+                  "declineReason": "legal_obligation",
+                  "closedAt": null,
+                  "rowVersion": 3,
+                  "verifiedBy": "in_person",
+                  "phase": "passes",
+                  "erasedCounts": {
+                    "passes": 37,
+                    "objects": 24,
+                    "scrubbedRows": 30
+                  },
+                  "receiptId": "0193a1b2-7c00-7000-8000-5c3e30ddc9ef"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "data-requests.getDataRequestsById",
+        "x-sdk": {
+          "resource": "dataRequests",
+          "method": "retrieve"
+        },
+        "description": "Reads one request with its state, phase, pass count, due date and receipt id.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "DATA_REQUEST_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/data-requests/{id}/approve": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "data-requests:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Approve a data request: erasure starts, an export is written",
+        "tags": [
+          "data-requests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataRequestsApproveParams"
+              },
+              "example": {
+                "rowVersion": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataRequestsApproveResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-e8fd0b4129ba",
+                  "kind": "export",
+                  "state": "done",
+                  "createdAt": 1794362400000,
+                  "dueAt": 1795570500000,
+                  "overdue": false,
+                  "extended": false,
+                  "passCount": 16,
+                  "contactEmail": "ada@example.com",
+                  "note": "Pilot pricing through March.",
+                  "response": "Kept for tax law.",
+                  "declineReason": "legal_obligation",
+                  "closedAt": null,
+                  "rowVersion": 3,
+                  "verifiedBy": "in_person",
+                  "phase": "passes",
+                  "erasedCounts": {
+                    "passes": 37,
+                    "objects": 24,
+                    "scrubbedRows": 30
+                  },
+                  "receiptId": "0193a1b2-7c00-7000-8000-f70543cff4d0"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "data-requests.postDataRequestsByIdApprove",
+        "x-sdk": {
+          "resource": "dataRequests",
+          "method": "approve"
+        },
+        "description": "Approves an open request at the `rowVersion` read. An erasure moves to `erasing` and the job starts; an export is written and the request is done.",
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "DATA_REQUEST_NOT_FOUND",
+          "DATA_REQUEST_STALE",
+          "DATA_REQUEST_STATE",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/data-requests/{id}/decline": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "data-requests:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Decline an open data request with a reason",
+        "tags": [
+          "data-requests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataRequestsDeclineParams"
+              },
+              "example": {
+                "reason": "legal_obligation",
+                "message": "Apple passes sign with PassBook's shared ID."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataRequestsDeclineResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-6f9c3c47cbc5",
+                  "kind": "export",
+                  "state": "done",
+                  "createdAt": 1794362400000,
+                  "dueAt": 1795570500000,
+                  "overdue": false,
+                  "extended": false,
+                  "passCount": 16,
+                  "contactEmail": "ada@example.com",
+                  "note": "Pilot pricing through March.",
+                  "response": "Kept for tax law.",
+                  "declineReason": "legal_obligation",
+                  "closedAt": null,
+                  "rowVersion": 3,
+                  "verifiedBy": "in_person",
+                  "phase": "passes",
+                  "erasedCounts": {
+                    "passes": 37,
+                    "objects": 24,
+                    "scrubbedRows": 30
+                  },
+                  "receiptId": "0193a1b2-7c00-7000-8000-72624d8a5bf1"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "data-requests.postDataRequestsByIdDecline",
+        "x-sdk": {
+          "resource": "dataRequests",
+          "method": "decline"
+        },
+        "description": "Declines an open request with a reason and a message to the person.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "DATA_REQUEST_NOT_FOUND",
+          "DATA_REQUEST_STATE",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/data-requests/{id}/extend": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "data-requests:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Extend the due date, once",
+        "tags": [
+          "data-requests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DataRequestsExtendParams"
+              },
+              "example": {
+                "message": "Apple passes sign with PassBook's shared ID.",
+                "days": 18
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataRequestsExtendResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-8ddb56c3e4b7",
+                  "kind": "export",
+                  "state": "done",
+                  "createdAt": 1794362400000,
+                  "dueAt": 1795570500000,
+                  "overdue": false,
+                  "extended": false,
+                  "passCount": 16,
+                  "contactEmail": "ada@example.com",
+                  "note": "Pilot pricing through March.",
+                  "response": "Kept for tax law.",
+                  "declineReason": "legal_obligation",
+                  "closedAt": null,
+                  "rowVersion": 3,
+                  "verifiedBy": "in_person",
+                  "phase": "passes",
+                  "erasedCounts": {
+                    "passes": 37,
+                    "objects": 24,
+                    "scrubbedRows": 30
+                  },
+                  "receiptId": "0193a1b2-7c00-7000-8000-3b9644b3b719"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "data-requests.postDataRequestsByIdExtend",
+        "x-sdk": {
+          "resource": "dataRequests",
+          "method": "extend"
+        },
+        "description": "Moves the due date out by up to 60 days, once, with a message to the person.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "DATA_REQUEST_EXTENDED",
+          "DATA_REQUEST_NOT_FOUND",
+          "DATA_REQUEST_STATE",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/data-requests/{id}/withdraw": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "data-requests:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Withdraw an open data request",
+        "tags": [
+          "data-requests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataRequestsWithdrawResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-82b9121bfaf0",
+                  "kind": "export",
+                  "state": "done",
+                  "createdAt": 1794362400000,
+                  "dueAt": 1795570500000,
+                  "overdue": false,
+                  "extended": false,
+                  "passCount": 16,
+                  "contactEmail": "ada@example.com",
+                  "note": "Pilot pricing through March.",
+                  "response": "Kept for tax law.",
+                  "declineReason": "legal_obligation",
+                  "closedAt": null,
+                  "rowVersion": 3,
+                  "verifiedBy": "in_person",
+                  "phase": "passes",
+                  "erasedCounts": {
+                    "passes": 37,
+                    "objects": 24,
+                    "scrubbedRows": 30
+                  },
+                  "receiptId": "0193a1b2-7c00-7000-8000-0a78dec1ee61"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "data-requests.postDataRequestsByIdWithdraw",
+        "x-sdk": {
+          "resource": "dataRequests",
+          "method": "withdraw"
+        },
+        "description": "Withdraws an open request.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "DATA_REQUEST_NOT_FOUND",
+          "DATA_REQUEST_STATE",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/data-requests/{id}/receipt": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "data-requests:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "The retention receipt of an erased request",
+        "tags": [
+          "data-requests"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataRequestsRetrieveReceiptResponse"
+                },
+                "example": {
+                  "receipt": {
+                    "id": "0193a1b2-7c00-7000-8000-a447b18f8f57",
+                    "cls": "ok",
+                    "kind": "sweep",
+                    "ranAt": 1795570500000,
+                    "cutoffAt": 1795570500000,
+                    "policyDays": 35,
+                    "deleted": 27,
+                    "anonymised": 19,
+                    "verified": true,
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "seq": 2,
+                    "prevMac": "3cf7a75b148ac8bb00608d967127124a234669be9f03e33d67d34b60302c5676",
+                    "mac": "789f17b2f9352e3b805811af2328013c1e89eeaf49917d13940d2b482d674859",
+                    "refsDigest": "450dd06c28c5b370cbbac383778bac922b206f270364357d53aa830d9f2df622",
+                    "requestId": "0193a1b2-7c00-7000-8000-b30e20bcc8f7"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "data-requests.getDataRequestsByIdReceipt",
+        "x-sdk": {
+          "resource": "dataRequests",
+          "method": "retrieveReceipt"
+        },
+        "description": "Reads the retention receipt of an erased request: counts, digest and chain MAC. Answers 404 until the erasure is done.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "DATA_REQUEST_NO_RECEIPT",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "RECEIPT_NOT_FOUND",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
           "WORKBENCH_TEST_ONLY"
         ]
       }

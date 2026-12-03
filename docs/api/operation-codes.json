@@ -2664,6 +2664,102 @@
     "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
+  "data requests get /": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "data requests get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "DATA_REQUEST_NOT_FOUND",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "data requests get /{id}/receipt": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "DATA_REQUEST_NO_RECEIPT",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "RECEIPT_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "data requests post /": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "DATA_REQUEST_DUPLICATE",
+    "DATA_REQUEST_NOT_FOUND",
+    "DATA_REQUEST_NO_PASSES",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "data requests post /{id}/approve": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "DATA_REQUEST_NOT_FOUND",
+    "DATA_REQUEST_STALE",
+    "DATA_REQUEST_STATE",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "data requests post /{id}/decline": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "DATA_REQUEST_NOT_FOUND",
+    "DATA_REQUEST_STATE",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "data requests post /{id}/extend": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "DATA_REQUEST_EXTENDED",
+    "DATA_REQUEST_NOT_FOUND",
+    "DATA_REQUEST_STATE",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "data requests post /{id}/withdraw": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "DATA_REQUEST_NOT_FOUND",
+    "DATA_REQUEST_STATE",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_REQUIRED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "delivery get /": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
@@ -3953,7 +4049,9 @@
     "SESSION_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
-  "me get /": [],
+  "me get /": [
+    "UNAUTHENTICATED"
+  ],
   "me get /emails": [
     "UNAUTHENTICATED"
   ],
@@ -4017,6 +4115,11 @@
     "UNAUTHENTICATED"
   ],
   "me get /sessions": [
+    "UNAUTHENTICATED"
+  ],
+  "me post /": [
+    "DATA_REQUEST_DUPLICATE",
+    "DATA_REQUEST_NO_PASSES",
     "UNAUTHENTICATED"
   ],
   "me post /emails": [
@@ -4113,6 +4216,11 @@
     "TAG_LENT",
     "TAG_NOT_FOUND",
     "TAG_TYPE_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
+  "me post /{id}/withdraw": [
+    "DATA_REQUEST_NOT_FOUND",
+    "DATA_REQUEST_STATE",
     "UNAUTHENTICATED"
   ],
   "message-rules delete /{id}": [

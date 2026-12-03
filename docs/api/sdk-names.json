@@ -621,6 +621,38 @@
     "resource": "connectors.recipeSetup",
     "method": "retrieve"
   },
+  "data-requests.getDataRequests": {
+    "resource": "dataRequests",
+    "method": "list"
+  },
+  "data-requests.getDataRequestsById": {
+    "resource": "dataRequests",
+    "method": "retrieve"
+  },
+  "data-requests.getDataRequestsByIdReceipt": {
+    "resource": "dataRequests",
+    "method": "retrieveReceipt"
+  },
+  "data-requests.postDataRequests": {
+    "resource": "dataRequests",
+    "method": "create"
+  },
+  "data-requests.postDataRequestsByIdApprove": {
+    "resource": "dataRequests",
+    "method": "approve"
+  },
+  "data-requests.postDataRequestsByIdDecline": {
+    "resource": "dataRequests",
+    "method": "decline"
+  },
+  "data-requests.postDataRequestsByIdExtend": {
+    "resource": "dataRequests",
+    "method": "extend"
+  },
+  "data-requests.postDataRequestsByIdWithdraw": {
+    "resource": "dataRequests",
+    "method": "withdraw"
+  },
   "delivery.getDelivery": {
     "resource": "deliveries",
     "method": "list"
@@ -995,6 +1027,12 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMeDataRequests": {
+    "resource": "me.dataRequests",
+    "method": "list",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.getMeEmails": {
     "resource": "me.emails",
     "method": "list",
@@ -1042,6 +1080,18 @@
     "method": "list",
     "sdk": false,
     "reason": "Signed-in people only; API keys are refused."
+  },
+  "me.postMeDataRequests": {
+    "resource": "me.dataRequests",
+    "method": "create",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.postMeDataRequestsByIdWithdraw": {
+    "resource": "me.dataRequests",
+    "method": "withdraw",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
   "me.postMeEmails": {
     "resource": "me.emails",

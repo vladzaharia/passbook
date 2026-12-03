@@ -284,6 +284,9 @@ function signInLevels(): Record<string, SignInLevel> {
 
 /** Routes an email-link session may call (holder features). Every other session route needs a strong sign-in. */
 const HOLDER_ROUTES = [
+  'GET /api/v1/me/data-requests',
+  'POST /api/v1/me/data-requests',
+  'POST /api/v1/me/data-requests/:id/withdraw',
   'DELETE /api/v1/me/emails/:email',
   'DELETE /api/v1/me/passes/:id',
   'DELETE /api/v1/me/sessions/:id',

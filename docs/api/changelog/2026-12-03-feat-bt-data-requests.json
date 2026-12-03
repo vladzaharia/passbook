@@ -50,6 +50,30 @@
       "note": "New API key scope data-requests:write for holder data requests."
     },
     {
+      "key": "GET /api/v1/data-requests new operation",
+      "class": "additive",
+      "operationId": "data-requests.getDataRequests",
+      "op": "GET /api/v1/data-requests",
+      "change": "new operation",
+      "note": "List the org's data requests."
+    },
+    {
+      "key": "GET /api/v1/data-requests/{id} new operation",
+      "class": "additive",
+      "operationId": "data-requests.getDataRequestsById",
+      "op": "GET /api/v1/data-requests/{id}",
+      "change": "new operation",
+      "note": "Read one data request."
+    },
+    {
+      "key": "GET /api/v1/data-requests/{id}/receipt new operation",
+      "class": "additive",
+      "operationId": "data-requests.getDataRequestsByIdReceipt",
+      "op": "GET /api/v1/data-requests/{id}/receipt",
+      "change": "new operation",
+      "note": "Read the retention receipt of an erased request."
+    },
+    {
       "key": "GET /api/v1/developer/home 200.keys[].scopes[]: enum value \"data-requests:read\" added",
       "class": "notable",
       "operationId": "developer.getHome",
@@ -80,6 +104,14 @@
       "op": "GET /api/v1/developer/rail",
       "change": "200.scopes[]: enum value \"data-requests:write\" added",
       "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "GET /api/v1/me/data-requests new operation",
+      "class": "additive",
+      "operationId": "me.getMeDataRequests",
+      "op": "GET /api/v1/me/data-requests",
+      "change": "new operation",
+      "note": "List your own data requests."
     },
     {
       "key": "POST /api/v1/api-keys 201.scopes[]: enum value \"data-requests:read\" added",
@@ -224,6 +256,62 @@
       "op": "POST /api/v1/connections/{id}/zapier-key",
       "change": "201.scopes[]: enum value \"data-requests:write\" added",
       "note": "New API key scope data-requests:write for holder data requests."
+    },
+    {
+      "key": "POST /api/v1/data-requests new operation",
+      "class": "additive",
+      "operationId": "data-requests.postDataRequests",
+      "op": "POST /api/v1/data-requests",
+      "change": "new operation",
+      "note": "File an export or erasure request for a person."
+    },
+    {
+      "key": "POST /api/v1/data-requests/{id}/approve new operation",
+      "class": "additive",
+      "operationId": "data-requests.postDataRequestsByIdApprove",
+      "op": "POST /api/v1/data-requests/{id}/approve",
+      "change": "new operation",
+      "note": "Approve a request: an erasure starts, an export is written."
+    },
+    {
+      "key": "POST /api/v1/data-requests/{id}/decline new operation",
+      "class": "additive",
+      "operationId": "data-requests.postDataRequestsByIdDecline",
+      "op": "POST /api/v1/data-requests/{id}/decline",
+      "change": "new operation",
+      "note": "Decline a request with a reason and a message."
+    },
+    {
+      "key": "POST /api/v1/data-requests/{id}/extend new operation",
+      "class": "additive",
+      "operationId": "data-requests.postDataRequestsByIdExtend",
+      "op": "POST /api/v1/data-requests/{id}/extend",
+      "change": "new operation",
+      "note": "Extend the due date once."
+    },
+    {
+      "key": "POST /api/v1/data-requests/{id}/withdraw new operation",
+      "class": "additive",
+      "operationId": "data-requests.postDataRequestsByIdWithdraw",
+      "op": "POST /api/v1/data-requests/{id}/withdraw",
+      "change": "new operation",
+      "note": "Withdraw an open request."
+    },
+    {
+      "key": "POST /api/v1/me/data-requests new operation",
+      "class": "additive",
+      "operationId": "me.postMeDataRequests",
+      "op": "POST /api/v1/me/data-requests",
+      "change": "new operation",
+      "note": "File an export or erasure request for yourself."
+    },
+    {
+      "key": "POST /api/v1/me/data-requests/{id}/withdraw new operation",
+      "class": "additive",
+      "operationId": "me.postMeDataRequestsByIdWithdraw",
+      "op": "POST /api/v1/me/data-requests/{id}/withdraw",
+      "change": "new operation",
+      "note": "Withdraw your open request."
     }
   ]
 }

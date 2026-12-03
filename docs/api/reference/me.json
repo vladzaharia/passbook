@@ -284,5 +284,53 @@
         }
       ]
     }
+  },
+  "me.getMeDataRequests": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0707032b78bb",
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "orgName": "Northwind Climbing",
+          "kind": "export",
+          "state": "done",
+          "createdAt": 1794362400000,
+          "dueAt": 1795570500000,
+          "closedAt": null,
+          "exportReady": false
+        }
+      ]
+    }
+  },
+  "me.postMeDataRequests": {
+    "request": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "kind": "export",
+      "note": "I no longer use this venue."
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-cfe4b564f20c",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "orgName": "Northwind Climbing",
+      "kind": "export",
+      "state": "done",
+      "createdAt": 1794362400000,
+      "dueAt": 1795570500000,
+      "closedAt": null,
+      "exportReady": false
+    }
+  },
+  "me.postMeDataRequestsByIdWithdraw": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-24965bf67a14",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "orgName": "Northwind Climbing",
+      "kind": "export",
+      "state": "done",
+      "createdAt": 1794362400000,
+      "dueAt": 1795570500000,
+      "closedAt": null,
+      "exportReady": false
+    }
   }
 }

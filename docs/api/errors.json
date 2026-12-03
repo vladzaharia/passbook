@@ -1969,6 +1969,69 @@
       ]
     },
     {
+      "code": "DATA_REQUEST_DUPLICATE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_EXTENDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_NO_PASSES",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_NO_RECEIPT",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_STALE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
+      "code": "DATA_REQUEST_STATE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "data-requests"
+      ]
+    },
+    {
       "code": "DEAD_LETTER",
       "statuses": [
         500

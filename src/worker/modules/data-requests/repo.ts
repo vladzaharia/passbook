@@ -1,0 +1,207 @@
+import type {
+  DataRequest,
+  DataRequestState,
+  ErasedCounts,
+  VerifiedBy,
+} from '../../../shared/contracts/data-requests.ts';
+import { all, chunk, first, placeholders } from '../../platform/db.ts';
+
+export interface RequestRow {
+  id: string;
+  org_id: string;
+  user_id: string | null;
+  contact_email: string | null;
+  kind: 'export' | 'erasure';
+  state: DataRequestState;
+  note: string | null;
+  response: string | null;
+  decline_reason: string | null;
+  export_key: string | null;
+  created_at: number;
+  due_at: number;
+  extended_at: number | null;
+  closed_at: number | null;
+  closed_by: string | null;
+  row_version: number;
+  subject_key: string | null;
+  verified_by: string | null;
+  phase: string | null;
+  erased_counts: string | null;
+}
+
+export const OPEN_STATES: readonly DataRequestState[] = ['open', 'erasing', 'on_hold'];
+
+/** The caller's org and the id: another org's request is not found. */
+export const getRequest = (db: D1Database, orgId: string, id: string) =>
+  first<RequestRow>(db, 'SELECT * FROM data_requests WHERE org_id = ? AND id = ?', [orgId, id]);
+
+export const listRequests = (
+  db: D1Database,
+  orgId: string,
+  state: DataRequestState | undefined,
+  limit: number,
+) =>
+  all<RequestRow>(
+    db,
+    `SELECT * FROM data_requests WHERE org_id = ?${state ? ' AND state = ?' : ''}
+     ORDER BY created_at DESC, id DESC LIMIT ?`,
+    state ? [orgId, state, limit] : [orgId, limit],
+  );
+
+export const findOpen = (db: D1Database, orgId: string, subjectKey: string, kind: string) =>
+  first<{ id: string }>(
+    db,
+    `SELECT id FROM data_requests
+     WHERE org_id = ? AND subject_key = ? AND kind = ? AND state IN ('open', 'erasing', 'on_hold')`,
+    [orgId, subjectKey, kind],
+  );
+
+/** Snapshot sizes per request. */
+export async function passCounts(db: D1Database, ids: string[]): Promise<Map<string, number>> {
+  const out = new Map<string, number>();
+  for (const part of chunk(ids)) {
+    const rows = await all<{ request_id: string; n: number }>(
+      db,
+      `SELECT request_id, COUNT(*) AS n FROM data_request_passes
+       WHERE request_id IN (${placeholders(part.length)}) GROUP BY request_id`,
+      part,
+    );
+    for (const r of rows) out.set(r.request_id, r.n);
+  }
+  return out;
+}
+
+/** The retention receipt each closed request wrote, by request id. */
+export async function receiptIds(
+  db: D1Database,
+  orgId: string,
+  ids: string[],
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  for (const part of chunk(ids)) {
+    const rows = await all<{ id: string; request_id: string }>(
+      db,
+      `SELECT id, request_id FROM retention_receipts
+       WHERE org_id = ? AND request_id IN (${placeholders(part.length)})`,
+      [orgId, ...part],
+    );
+    for (const r of rows) out.set(r.request_id, r.id);
+  }
+  return out;
+}
+
+export const existingRefs = async (db: D1Database, requestId: string): Promise<Set<string>> =>
+  new Set(
+    (
+      await all<{ pass_ref: string }>(
+        db,
+        'SELECT pass_ref FROM data_request_passes WHERE request_id = ?',
+        [requestId],
+      )
+    ).map((r) => r.pass_ref),
+  );
+
+export const snapshotPassIds = async (db: D1Database, requestId: string): Promise<string[]> =>
+  (
+    await all<{ pass_id: string }>(
+      db,
+      'SELECT pass_id FROM data_request_passes WHERE request_id = ? AND pass_id IS NOT NULL',
+      [requestId],
+    )
+  ).map((r) => r.pass_id);
+
+export interface Selector {
+  userId?: string | null;
+  email?: string | null;
+  passIds?: readonly string[];
+  externalIds?: readonly string[];
+}
+
+/** Ids of the org's passes (either mode) that belong to the person the selector names. */
+export async function matchPasses(db: D1Database, orgId: string, sel: Selector): Promise<string[]> {
+  const found = new Set<string>();
+  const add = (rows: { id: string }[]) => {
+    for (const r of rows) found.add(r.id);
+  };
+  if (sel.userId)
+    add(
+      await all<{ id: string }>(
+        db,
+        `SELECT id FROM passes WHERE org_id = ? AND (owner_user_id = ?
+           OR holder_email IN (SELECT email FROM user_emails WHERE user_id = ?))`,
+        [orgId, sel.userId, sel.userId],
+      ),
+    );
+  if (sel.email)
+    add(
+      await all<{ id: string }>(
+        db,
+        `SELECT id FROM passes WHERE org_id = ? AND (holder_email = ?
+           OR owner_user_id IN (SELECT user_id FROM user_emails WHERE email = ?))`,
+        [orgId, sel.email, sel.email],
+      ),
+    );
+  for (const [column, values] of [
+    ['id', sel.passIds],
+    ['external_id', sel.externalIds],
+  ] as const)
+    for (const part of chunk(values ?? []))
+      add(
+        await all<{ id: string }>(
+          db,
+          `SELECT id FROM passes WHERE org_id = ? AND ${column} IN (${placeholders(part.length)})`,
+          [orgId, ...part],
+        ),
+      );
+  return [...found].sort();
+}
+
+export const exportRows = async (db: D1Database, orgId: string, ids: string[]) => {
+  const out: Record<string, unknown>[] = [];
+  for (const part of chunk(ids))
+    out.push(
+      ...(await all<Record<string, unknown>>(
+        db,
+        `SELECT id, serial, template_id, status, mode, display_title, display_subtitle, external_id,
+                holder_email, personalization, created_at
+         FROM passes WHERE org_id = ? AND id IN (${placeholders(part.length)}) ORDER BY id`,
+        [orgId, ...part],
+      )),
+    );
+  return out;
+};
+
+const parseCounts = (raw: string | null): ErasedCounts | null => {
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as ErasedCounts;
+  } catch {
+    return null;
+  }
+};
+
+export function toDataRequest(
+  row: RequestRow,
+  extra: { passCount: number; receiptId: string | null; showEmail: boolean; now: number },
+): DataRequest {
+  return {
+    id: row.id,
+    kind: row.kind,
+    state: row.state,
+    createdAt: row.created_at,
+    dueAt: row.due_at,
+    overdue: OPEN_STATES.includes(row.state) && extra.now > row.due_at,
+    extended: row.extended_at !== null,
+    passCount: extra.passCount,
+    contactEmail: extra.showEmail ? row.contact_email : null,
+    note: row.note,
+    response: row.response,
+    declineReason: row.decline_reason as DataRequest['declineReason'],
+    closedAt: row.closed_at,
+    rowVersion: row.row_version,
+    verifiedBy: row.verified_by as VerifiedBy | null,
+    phase: row.phase as DataRequest['phase'],
+    erasedCounts: parseCounts(row.erased_counts),
+    receiptId: extra.receiptId,
+  };
+}

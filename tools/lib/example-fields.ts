@@ -20,6 +20,10 @@ const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const RULES: Rule[] = [
+  // The message an org sends when it declines or extends a data request (modules/data-requests/service.ts).
+  [/^data-requests\./, /(^|\.)response$/, 'Kept for tax law.'],
+  [/^data-requests\./, /(^|\.)receipt\.verified$/, true],
+  [/^me\.postMeDataRequests$/, /(^|\.)note$/, 'I no longer use this venue.'],
   // A print design is named by its slug; an option's values and default are the design's own words (contracts/print-designs.ts).
   [/^print-designs\./, /(^|\.)options\[\d+\]\.id$/, 'band'],
   [/^print-designs\./, /(^|\.)slots\[\d+\]\.id$/, 'title'],

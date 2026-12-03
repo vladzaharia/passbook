@@ -1,0 +1,236 @@
+{
+  "data-requests.getDataRequests": {
+    "description": "Lists the org's data requests, newest first; filter by state. The person's email shows to `org:manage` only.",
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-8550157a08d0",
+          "kind": "export",
+          "state": "done",
+          "createdAt": 1794362400000,
+          "dueAt": 1795570500000,
+          "overdue": false,
+          "extended": false,
+          "passCount": 16,
+          "contactEmail": "ada@example.com",
+          "note": "Pilot pricing through March.",
+          "response": "Kept for tax law.",
+          "declineReason": "legal_obligation",
+          "closedAt": null,
+          "rowVersion": 3,
+          "verifiedBy": "in_person",
+          "phase": "passes",
+          "erasedCounts": {
+            "passes": 37,
+            "objects": 24,
+            "scrubbedRows": 30
+          },
+          "receiptId": "0193a1b2-7c00-7000-8000-fe3f06169b9c"
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "data-requests.postDataRequests": {
+    "description": "Files an export or erasure request for a person the caller names by email, pass ids or external ids, and records how they were verified. One open request per person and kind; a second answers 409.",
+    "request": {
+      "kind": "export",
+      "contactEmail": "ada@example.com",
+      "passIds": ["0193a1b2-7c00-7000-8000-0000000000c1"],
+      "externalIds": ["booking_8841"],
+      "verifiedBy": "in_person"
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-901ee05d64f8",
+      "kind": "export",
+      "state": "done",
+      "createdAt": 1794362400000,
+      "dueAt": 1795570500000,
+      "overdue": false,
+      "extended": false,
+      "passCount": 16,
+      "contactEmail": "ada@example.com",
+      "note": "Pilot pricing through March.",
+      "response": "Kept for tax law.",
+      "declineReason": "legal_obligation",
+      "closedAt": null,
+      "rowVersion": 3,
+      "verifiedBy": "in_person",
+      "phase": "passes",
+      "erasedCounts": {
+        "passes": 37,
+        "objects": 24,
+        "scrubbedRows": 30
+      },
+      "receiptId": "0193a1b2-7c00-7000-8000-a4ef2944c468"
+    }
+  },
+  "data-requests.getDataRequestsById": {
+    "description": "Reads one request with its state, phase, pass count, due date and receipt id.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-7284ad00d42a",
+      "kind": "export",
+      "state": "done",
+      "createdAt": 1794362400000,
+      "dueAt": 1795570500000,
+      "overdue": false,
+      "extended": false,
+      "passCount": 16,
+      "contactEmail": "ada@example.com",
+      "note": "Pilot pricing through March.",
+      "response": "Kept for tax law.",
+      "declineReason": "legal_obligation",
+      "closedAt": null,
+      "rowVersion": 3,
+      "verifiedBy": "in_person",
+      "phase": "passes",
+      "erasedCounts": {
+        "passes": 37,
+        "objects": 24,
+        "scrubbedRows": 30
+      },
+      "receiptId": "0193a1b2-7c00-7000-8000-5c3e30ddc9ef"
+    }
+  },
+  "data-requests.postDataRequestsByIdApprove": {
+    "description": "Approves an open request at the `rowVersion` read. An erasure moves to `erasing` and the job starts; an export is written and the request is done.",
+    "request": {
+      "rowVersion": 3
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-e8fd0b4129ba",
+      "kind": "export",
+      "state": "done",
+      "createdAt": 1794362400000,
+      "dueAt": 1795570500000,
+      "overdue": false,
+      "extended": false,
+      "passCount": 16,
+      "contactEmail": "ada@example.com",
+      "note": "Pilot pricing through March.",
+      "response": "Kept for tax law.",
+      "declineReason": "legal_obligation",
+      "closedAt": null,
+      "rowVersion": 3,
+      "verifiedBy": "in_person",
+      "phase": "passes",
+      "erasedCounts": {
+        "passes": 37,
+        "objects": 24,
+        "scrubbedRows": 30
+      },
+      "receiptId": "0193a1b2-7c00-7000-8000-f70543cff4d0"
+    }
+  },
+  "data-requests.postDataRequestsByIdDecline": {
+    "description": "Declines an open request with a reason and a message to the person.",
+    "request": {
+      "reason": "legal_obligation",
+      "message": "Apple passes sign with PassBook's shared ID."
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-6f9c3c47cbc5",
+      "kind": "export",
+      "state": "done",
+      "createdAt": 1794362400000,
+      "dueAt": 1795570500000,
+      "overdue": false,
+      "extended": false,
+      "passCount": 16,
+      "contactEmail": "ada@example.com",
+      "note": "Pilot pricing through March.",
+      "response": "Kept for tax law.",
+      "declineReason": "legal_obligation",
+      "closedAt": null,
+      "rowVersion": 3,
+      "verifiedBy": "in_person",
+      "phase": "passes",
+      "erasedCounts": {
+        "passes": 37,
+        "objects": 24,
+        "scrubbedRows": 30
+      },
+      "receiptId": "0193a1b2-7c00-7000-8000-72624d8a5bf1"
+    }
+  },
+  "data-requests.postDataRequestsByIdExtend": {
+    "description": "Moves the due date out by up to 60 days, once, with a message to the person.",
+    "request": {
+      "message": "Apple passes sign with PassBook's shared ID.",
+      "days": 18
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-8ddb56c3e4b7",
+      "kind": "export",
+      "state": "done",
+      "createdAt": 1794362400000,
+      "dueAt": 1795570500000,
+      "overdue": false,
+      "extended": false,
+      "passCount": 16,
+      "contactEmail": "ada@example.com",
+      "note": "Pilot pricing through March.",
+      "response": "Kept for tax law.",
+      "declineReason": "legal_obligation",
+      "closedAt": null,
+      "rowVersion": 3,
+      "verifiedBy": "in_person",
+      "phase": "passes",
+      "erasedCounts": {
+        "passes": 37,
+        "objects": 24,
+        "scrubbedRows": 30
+      },
+      "receiptId": "0193a1b2-7c00-7000-8000-3b9644b3b719"
+    }
+  },
+  "data-requests.postDataRequestsByIdWithdraw": {
+    "description": "Withdraws an open request.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-82b9121bfaf0",
+      "kind": "export",
+      "state": "done",
+      "createdAt": 1794362400000,
+      "dueAt": 1795570500000,
+      "overdue": false,
+      "extended": false,
+      "passCount": 16,
+      "contactEmail": "ada@example.com",
+      "note": "Pilot pricing through March.",
+      "response": "Kept for tax law.",
+      "declineReason": "legal_obligation",
+      "closedAt": null,
+      "rowVersion": 3,
+      "verifiedBy": "in_person",
+      "phase": "passes",
+      "erasedCounts": {
+        "passes": 37,
+        "objects": 24,
+        "scrubbedRows": 30
+      },
+      "receiptId": "0193a1b2-7c00-7000-8000-0a78dec1ee61"
+    }
+  },
+  "data-requests.getDataRequestsByIdReceipt": {
+    "description": "Reads the retention receipt of an erased request: counts, digest and chain MAC. Answers 404 until the erasure is done.",
+    "response": {
+      "receipt": {
+        "id": "0193a1b2-7c00-7000-8000-a447b18f8f57",
+        "cls": "ok",
+        "kind": "sweep",
+        "ranAt": 1795570500000,
+        "cutoffAt": 1795570500000,
+        "policyDays": 35,
+        "deleted": 27,
+        "anonymised": 19,
+        "verified": true,
+        "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "seq": 2,
+        "prevMac": "3cf7a75b148ac8bb00608d967127124a234669be9f03e33d67d34b60302c5676",
+        "mac": "789f17b2f9352e3b805811af2328013c1e89eeaf49917d13940d2b482d674859",
+        "refsDigest": "450dd06c28c5b370cbbac383778bac922b206f270364357d53aa830d9f2df622",
+        "requestId": "0193a1b2-7c00-7000-8000-b30e20bcc8f7"
+      }
+    }
+  }
+}
