@@ -159,7 +159,7 @@ export async function rerate(
   const period = await periodRow(ctx.env.DB, r.orgId, row.period_start_ms);
   if (!period) throw new NotFoundError('Statement period not found.', 'STATEMENT_NOT_FOUND');
   // What the statement holds of each credit counts as left, so the same credit rates the same way (M1).
-  const held = await creditsHeldBy(ctx.env.DB, row.id);
+  const held = await creditsHeldBy(ctx.env.DB, r.orgId, row.id);
   const rating = await rateInputs(ctx, r.orgId, period, {
     adjustments: await adjustmentsOf(ctx.env.DB, r.orgId, row.id, row.revision),
     held,

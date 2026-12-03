@@ -83,6 +83,7 @@ export const eventPassesEnding = (db: D1Database, orgId: string, startMs: number
 /** What a statement's applied credit rows hold, whatever revision carries them: the credit id and the amount reserved. */
 export const creditsHeldBy = async (
   db: D1Database,
+  orgId: string,
   statementId: string,
 ): Promise<Map<string, number>> =>
   new Map(
@@ -90,8 +91,8 @@ export const creditsHeldBy = async (
       await all<{ id: string; held: number }>(
         db,
         `SELECT credit_id AS id, SUM(amount_minor) AS held FROM billing_credit_applications
-         WHERE statement_id = ? AND state = 'applied' GROUP BY credit_id`,
-        [statementId],
+         WHERE org_id = ? AND statement_id = ? AND state = 'applied' GROUP BY credit_id`,
+        [orgId, statementId],
       )
     ).map((r) => [r.id, r.held]),
   );

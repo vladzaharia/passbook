@@ -74,7 +74,7 @@ async function voidStep(
     revision: row.revision,
     totalMinor: row.total_minor,
     now: ctx.clock.now(),
-    ...(await heldCreditState(ctx.env.DB, held)),
+    ...(await heldCreditState(ctx.env.DB, row.org_id, held)),
     ...extra,
     ...(account ? { provider: account.provider } : {}),
   };
@@ -94,7 +94,7 @@ export async function voidStatement(
 ): Promise<PlatformStatementDetailDto> {
   const row = await seenStatement(ctx, orgId, sid, input.revision);
   await allowed(ctx, row, 'void');
-  const held = await creditsHeldBy(ctx.env.DB, sid);
+  const held = await creditsHeldBy(ctx.env.DB, orgId, sid);
   const step = await voidStep(ctx, row, held, { reason: input.reason, note: input.note });
   await commitVoid(ctx, admin, step, {
     actorType: admin.actorType,
@@ -155,7 +155,7 @@ async function copyOf(
     ctx.env.DB,
     row.org_id,
     row.id,
-    await lastLineRevision(ctx.env.DB, row.id),
+    await lastLineRevision(ctx.env.DB, row.org_id, row.id),
   );
   const span = (timing: 'advance' | 'arrears'): readonly [number, number] => {
     const l = stored.find((x) => x.timing === timing);
@@ -209,7 +209,7 @@ async function ratedAgain(
       ctx.env.DB,
       row.org_id,
       row.id,
-      await lastLineRevision(ctx.env.DB, row.id),
+      await lastLineRevision(ctx.env.DB, row.org_id, row.id),
     ),
     held,
   });
@@ -243,7 +243,7 @@ export async function reissueStatement(
 ): Promise<PlatformStatementDetailDto> {
   const row = await seenStatement(ctx, orgId, sid, input.revision);
   await allowed(ctx, row, 'reissue');
-  const held = await creditsHeldBy(ctx.env.DB, sid);
+  const held = await creditsHeldBy(ctx.env.DB, orgId, sid);
   const step = row.status === 'void' ? null : await voidStep(ctx, row, held, {});
   const now = step?.now ?? ctx.clock.now();
   const base = {

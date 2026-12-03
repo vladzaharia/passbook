@@ -50,7 +50,7 @@ interface Rerated {
 async function reratedOn(ctx: ServiceContext, row: StatementRow): Promise<Rerated> {
   const period = await periodRow(ctx.env.DB, row.org_id, row.period_start_ms);
   if (!period) throw new NotFoundError('Statement period not found.', 'STATEMENT_NOT_FOUND');
-  const held = await creditsHeldBy(ctx.env.DB, row.id);
+  const held = await creditsHeldBy(ctx.env.DB, row.org_id, row.id);
   const rating = await rateInputs(ctx, row.org_id, period, {
     adjustments: await adjustmentsOf(ctx.env.DB, row.org_id, row.id, row.revision),
     held,

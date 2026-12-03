@@ -244,7 +244,7 @@ describe('a re-rate gives credit back and takes it anew', () => {
   it('frees credit when the total goes down', async () => {
     const { orgId, credit, statementId } = await ratedWithUsage('2026-11');
     const before = await remaining(credit);
-    const held = await creditsHeldBy(db(), statementId);
+    const held = await creditsHeldBy(db(), orgId, statementId);
     expect(held.get(credit)).toBe(10_000_000 - before);
     await run(db(), "DELETE FROM usage_daily WHERE org_id = ? AND meter = 'emails'", [orgId]);
     const out = await rerate(ctx(), { orgId, statementId, revision: 0 });
@@ -253,7 +253,7 @@ describe('a re-rate gives credit back and takes it anew', () => {
     expect(after).toBeGreaterThan(before);
     const spent = (await creditLines(statementId)).reduce((n, l) => n - l.amount_minor, 0);
     expect(10_000_000 - after).toBe(spent);
-    expect((await creditsHeldBy(db(), statementId)).get(credit)).toBe(spent);
+    expect((await creditsHeldBy(db(), orgId, statementId)).get(credit)).toBe(spent);
   });
 
   it('takes more credit when the total goes up, and writes nothing when it is unchanged', async () => {

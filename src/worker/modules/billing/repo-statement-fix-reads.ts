@@ -12,14 +12,15 @@ export const isReplaced = async (db: D1Database, orgId: string, id: string): Pro
 /** What the credits a statement holds are now: each unrevoked one gets its amount back, a revoked one stays 0. */
 export async function heldCreditState(
   db: D1Database,
+  orgId: string,
   held: ReadonlyMap<string, number>,
 ): Promise<{ giveBack: CreditChange[]; revoked: string[] }> {
   const ids = [...held.keys()];
   if (ids.length === 0) return { giveBack: [], revoked: [] };
   const rows = await all<{ id: string; remaining_minor: number; revoked_at: number | null }>(
     db,
-    `SELECT id, remaining_minor, revoked_at FROM billing_credits WHERE id IN (${ids.map(() => '?').join(',')})`,
-    ids,
+    `SELECT id, remaining_minor, revoked_at FROM billing_credits WHERE org_id = ? AND id IN (${ids.map(() => '?').join(',')})`,
+    [orgId, ...ids],
   );
   const giveBack: CreditChange[] = [];
   const revoked: string[] = [];
@@ -36,12 +37,16 @@ export async function heldCreditState(
 }
 
 /** The newest revision that carries lines: approve and issue bump the statement past it. */
-export const lastLineRevision = async (db: D1Database, id: string): Promise<number> =>
+export const lastLineRevision = async (
+  db: D1Database,
+  orgId: string,
+  id: string,
+): Promise<number> =>
   (
     await first<{ r: number | null }>(
       db,
-      'SELECT MAX(statement_revision) AS r FROM billing_statement_lines WHERE statement_id = ?',
-      [id],
+      'SELECT MAX(statement_revision) AS r FROM billing_statement_lines WHERE org_id = ? AND statement_id = ?',
+      [orgId, id],
     )
   )?.r ?? 0;
 

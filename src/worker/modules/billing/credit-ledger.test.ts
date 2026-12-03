@@ -156,7 +156,7 @@ describe('the credit ledger keeps remaining = amount - applied (S2b D5)', () => 
         "UPDATE billing_statements SET status = 'approved', revision = revision + 1 WHERE id = ?",
         [statementId],
       );
-    const held = await creditsHeldBy(db(), statementId);
+    const held = await creditsHeldBy(db(), orgId, statementId);
     expect(held.get(id)).toBeGreaterThan(0);
     return { orgId, statementId, held };
   }
@@ -194,7 +194,7 @@ describe('the credit ledger keeps remaining = amount - applied (S2b D5)', () => 
     await g.commit();
     expect(await balance('cr-void')).toBe(50_000);
     await expectInvariant(orgId, 'after void');
-    expect((await creditsHeldBy(db(), statementId)).size).toBe(0);
+    expect((await creditsHeldBy(db(), orgId, statementId)).size).toBe(0);
   });
 
   it('refuses a give-back that differs from what the void reverses, and changes nothing', async () => {
@@ -347,7 +347,7 @@ describe('the credit ledger keeps remaining = amount - applied (S2b D5)', () => 
         )
       )?.reversed_by,
     ).toBe('rerate');
-    expect([...(await creditsHeldBy(db(), statementId)).keys()]).toEqual(['cr-rr-other']);
+    expect([...(await creditsHeldBy(db(), orgId, statementId)).keys()]).toEqual(['cr-rr-other']);
     await expectInvariant(orgId, 'after rerate of revoked');
   });
 
