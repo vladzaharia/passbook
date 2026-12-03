@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fakeAuth } from '../../../../test/helpers/index.ts';
+import { countD1, fakeAuth } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { run } from '../../platform/db.ts';
 import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
 import { createScannerStore } from './auth-store.ts';
 import { guardCacheSize, resetGuardCache } from './guard-cache.ts';
-import { ORIGIN, type ScanKit, setupScanKit } from './test-kit.ts';
+import { key, ORIGIN, codeOf as passInput, type ScanKit, setupScanKit } from './test-kit.ts';
 
 let kit: ScanKit;
 let app: ReturnType<typeof createApp>;
@@ -49,8 +49,18 @@ describe('the kiosk gate on a warm guard cache', () => {
       kit.clock.now(),
       k.id,
     ]);
-    const res = await send('POST', '/kiosk/lookup', k.headers);
+    const counted = countD1(kit.env.DB);
+    const original = kit.env.DB;
+    Object.assign(kit.env, { DB: counted.db });
+    let res: Response;
+    try {
+      res = await send('POST', '/kiosk/lookup', k.headers);
+    } finally {
+      Object.assign(kit.env, { DB: original });
+    }
     expect([res.status, await codeOf(res)]).toEqual([409, 'KIOSK_PAUSED']);
+    // The value came from the hit's own read, not a separate SELECT.
+    expect(counted.sql().filter((q) => /SELECT paused_at FROM scanners/.test(q))).toEqual([]);
   });
 
   it('enforces a network lock set after the entry was cached', async () => {
@@ -80,5 +90,28 @@ describe('the kiosk gate on a warm guard cache', () => {
     expect((await send('POST', '/kiosk/lookup', k.headers)).status).toBe(200);
     const res = await send('GET', '/devices', k.headers);
     expect([res.status, await codeOf(res)]).toEqual([403, 'KIOSK_NOT_ALLOWED']);
+  });
+
+  it('refuses a scan action at once when a staff-less device is switched to kiosk', async () => {
+    const pass = await kit.scanPass(templateId);
+    const d = await kit.scanner({ templateIds: [templateId], settings: { staffSignIn: false } });
+    const act = () =>
+      kit.post(d.headers, '/actions', {
+        input: passInput(pass),
+        clientTs: kit.clock.now(),
+        idempotencyKey: key(),
+        actionId: 'enter',
+      });
+    expect((await act()).status).toBe(200);
+    await run(kit.env.DB, `UPDATE scanners SET device_role = 'kiosk' WHERE id = ?`, [d.id]);
+    const before = await kit.env.DB.prepare('SELECT COUNT(*) AS n FROM scans').first<{
+      n: number;
+    }>();
+    const res = await act();
+    expect([res.status, await codeOf(res)]).toEqual([403, 'KIOSK_NOT_ALLOWED']);
+    const after = await kit.env.DB.prepare('SELECT COUNT(*) AS n FROM scans').first<{
+      n: number;
+    }>();
+    expect(after?.n).toBe(before?.n);
   });
 });
