@@ -21,9 +21,10 @@
             "id": "field",
             "type": "motif",
             "motif": "ruled",
-            "box": { "l": 0, "t": 0, "r": 0, "b": 0 },
+            "box": { "l": 0, "t": 50.4, "r": 0, "b": 0 },
             "bleed": true,
-            "repeat": { "gap": 2, "angle": 0, "opacity": 0.12 }
+            "repeat": { "gap": 2, "angle": 0, "opacity": 0.12 },
+            "mono": "stroke"
           },
           {
             "id": "band",
@@ -106,9 +107,10 @@
             "id": "field",
             "type": "motif",
             "motif": "ruled",
-            "box": { "l": 0, "t": 0, "r": 0, "b": 0 },
+            "box": { "l": 0, "t": 14, "w": 41, "b": 0 },
             "bleed": true,
-            "repeat": { "gap": 2, "angle": 0, "opacity": 0.12 }
+            "repeat": { "gap": 3, "angle": 0, "opacity": 0.12 },
+            "mono": "stroke"
           },
           {
             "id": "band",
@@ -148,7 +150,7 @@
             "id": "code",
             "type": "code",
             "symbology": "qr",
-            "box": { "l": 4, "t": 14.66, "w": 36.33, "h": 36.33 },
+            "box": { "l": 3, "t": 14.66, "w": 36.33, "h": 36.33 },
             "dots": 13,
             "ground": "well"
           },
@@ -211,23 +213,24 @@
             "id": "field",
             "type": "motif",
             "motif": "ruled",
-            "box": { "l": 0, "t": 0, "r": 0, "b": 0 },
+            "box": { "l": 51.5, "t": 14, "r": 0, "h": 28.3 },
             "bleed": true,
-            "repeat": { "gap": 2, "angle": 0, "opacity": 0.12 }
+            "repeat": { "gap": 3, "angle": 0, "opacity": 0.12 },
+            "mono": "stroke"
           },
           {
             "id": "band",
             "type": "fill",
             "role": "ink",
             "bleed": true,
-            "box": { "l": 0, "t": 0, "r": 33.1, "h": 12.8 }
+            "box": { "l": 0, "t": 0, "r": 0, "h": 12.8 }
           },
           {
             "id": "strip",
             "type": "fill",
             "role": "accent",
             "bleed": true,
-            "box": { "l": 0, "t": 12.8, "r": 33.1, "h": 1.2 }
+            "box": { "l": 0, "t": 12.8, "r": 0, "h": 1.2 }
           },
           {
             "id": "logo",
@@ -262,8 +265,9 @@
             "id": "code",
             "type": "code",
             "symbology": "qr",
-            "box": { "l": 53.6, "t": 13, "w": 28, "h": 28 },
-            "ground": "well"
+            "box": { "l": 53.6, "t": 14.2, "w": 28, "h": 28 },
+            "ground": "well",
+            "dots": 10
           },
           {
             "id": "typed",
@@ -288,7 +292,7 @@
             "id": "r-foot",
             "type": "region",
             "region": "foot",
-            "boxes": [{ "l": 53.6, "t": 42.5, "w": 28, "h": 8.2 }],
+            "boxes": [{ "l": 53.6, "t": 43.7, "w": 28, "h": 7.3 }],
             "base": 6,
             "max": 6,
             "gap": 2
@@ -329,9 +333,10 @@
             "id": "field",
             "type": "motif",
             "motif": "ruled",
-            "box": { "l": 0, "t": 0, "r": 0, "b": 0 },
+            "box": { "l": 0, "t": 82.2, "r": 0, "b": 0 },
             "bleed": true,
-            "repeat": { "gap": 2, "angle": 0, "opacity": 0.12 }
+            "repeat": { "gap": 2, "angle": 0, "opacity": 0.12 },
+            "mono": "stroke"
           },
           {
             "id": "band",
@@ -411,10 +416,11 @@
           {
             "id": "field",
             "type": "motif",
-            "motif": "ruled",
-            "box": { "l": 0, "t": 0, "r": 0, "b": 0 },
+            "motif": "ruled-heavy",
+            "box": { "l": 0, "t": 14, "r": 0, "h": 41 },
             "bleed": true,
-            "repeat": { "gap": 2, "angle": 0, "opacity": 0.12 }
+            "repeat": { "gap": 3, "angle": 0, "opacity": 0.12 },
+            "mono": "stroke"
           },
           {
             "id": "band",
@@ -440,7 +446,7 @@
             "id": "code",
             "type": "code",
             "symbology": "qr",
-            "box": { "l": 4, "t": 16.6, "w": 46, "h": 39.2 },
+            "box": { "l": 4, "t": 14.2, "w": 46, "h": 39.4 },
             "dots": 14,
             "ground": "well"
           },
@@ -449,13 +455,13 @@
             "type": "typed",
             "lines": 2,
             "size": 8,
-            "box": { "l": 9, "t": 56, "w": 36, "h": 9.5 }
+            "box": { "l": 9, "t": 55, "w": 36, "h": 9.5 }
           },
           {
             "id": "r-foot",
             "type": "region",
             "region": "foot",
-            "boxes": [{ "l": 4, "t": 77, "w": 46, "h": 5.2 }],
+            "boxes": [{ "l": 4, "t": 76.8, "w": 46, "h": 5.4 }],
             "base": 7,
             "max": 7,
             "gap": 2,
@@ -465,7 +471,7 @@
             "id": "r-info",
             "type": "region",
             "region": "info",
-            "boxes": [{ "l": 4, "t": 71.2, "w": 46, "h": 5 }],
+            "boxes": [{ "l": 4, "t": 70.8, "w": 46, "h": 5 }],
             "base": 8,
             "max": 10,
             "gap": 2,
@@ -476,10 +482,7 @@
             "id": "r-details",
             "type": "region",
             "region": "details",
-            "boxes": [
-              { "l": 4, "t": 65.8, "w": 23, "h": 5 },
-              { "l": 27, "t": 65.8, "w": 23, "h": 5 }
-            ],
+            "boxes": [{ "l": 4, "t": 65, "w": 23, "h": 5 }, { "l": 27, "t": 65, "w": 23, "h": 5 }],
             "base": 8,
             "max": 10,
             "gap": 2,
@@ -506,9 +509,10 @@
             "id": "field",
             "type": "motif",
             "motif": "ruled",
-            "box": { "l": 0, "t": 0, "r": 0, "b": 0 },
+            "box": { "l": 0, "t": 38.9, "r": 0, "h": 28.3 },
             "bleed": true,
-            "repeat": { "gap": 2, "angle": 0, "opacity": 0.12 }
+            "repeat": { "gap": 3, "angle": 0, "opacity": 0.12 },
+            "mono": "stroke"
           },
           {
             "id": "band",

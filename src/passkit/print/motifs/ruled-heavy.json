@@ -1,0 +1,11 @@
+{
+  "id": "ruled-heavy",
+  "paths": [
+    {
+      "d": "M-100 50 H200",
+      "role": "ink",
+      "fill": false,
+      "stroke": 8
+    }
+  ]
+}

@@ -51,7 +51,7 @@ const REGISTRY: {
                 "id": "field",
                 "box": {
                   "l": 0,
-                  "t": 0,
+                  "t": 82.2,
                   "r": 0,
                   "b": 0
                 },
@@ -62,6 +62,7 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 0.12
                 },
+                "mono": "stroke",
                 "bleed": true
               },
               {
@@ -216,17 +217,18 @@ const REGISTRY: {
                 "id": "field",
                 "box": {
                   "l": 0,
-                  "t": 0,
+                  "t": 14,
                   "r": 0,
-                  "b": 0
+                  "h": 41
                 },
                 "type": "motif",
-                "motif": "ruled",
+                "motif": "ruled-heavy",
                 "repeat": {
-                  "gap": 2,
+                  "gap": 3,
                   "angle": 0,
                   "opacity": 0.12
                 },
+                "mono": "stroke",
                 "bleed": true
               },
               {
@@ -268,9 +270,9 @@ const REGISTRY: {
                 "id": "code",
                 "box": {
                   "l": 4,
-                  "t": 16.6,
+                  "t": 14.2,
                   "w": 46,
-                  "h": 39.2
+                  "h": 39.4
                 },
                 "type": "code",
                 "symbology": "qr",
@@ -281,7 +283,7 @@ const REGISTRY: {
                 "id": "typed",
                 "box": {
                   "l": 9,
-                  "t": 56,
+                  "t": 55,
                   "w": 36,
                   "h": 9.5
                 },
@@ -296,9 +298,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 77,
+                    "t": 76.8,
                     "w": 46,
-                    "h": 5.2
+                    "h": 5.4
                   }
                 ],
                 "base": 7,
@@ -315,7 +317,7 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 71.2,
+                    "t": 70.8,
                     "w": 46,
                     "h": 5
                   }
@@ -335,13 +337,13 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 65.8,
+                    "t": 65,
                     "w": 23,
                     "h": 5
                   },
                   {
                     "l": 27,
-                    "t": 65.8,
+                    "t": 65,
                     "w": 23,
                     "h": 5
                   }
@@ -395,17 +397,18 @@ const REGISTRY: {
                 "id": "field",
                 "box": {
                   "l": 0,
-                  "t": 0,
+                  "t": 38.9,
                   "r": 0,
-                  "b": 0
+                  "h": 28.3
                 },
                 "type": "motif",
                 "motif": "ruled",
                 "repeat": {
-                  "gap": 2,
+                  "gap": 3,
                   "angle": 0,
                   "opacity": 0.12
                 },
+                "mono": "stroke",
                 "bleed": true
               },
               {
@@ -634,7 +637,7 @@ const REGISTRY: {
                 "id": "field",
                 "box": {
                   "l": 0,
-                  "t": 0,
+                  "t": 50.4,
                   "r": 0,
                   "b": 0
                 },
@@ -645,6 +648,7 @@ const REGISTRY: {
                   "angle": 0,
                   "opacity": 0.12
                 },
+                "mono": "stroke",
                 "bleed": true
               },
               {
@@ -801,17 +805,18 @@ const REGISTRY: {
                 "id": "field",
                 "box": {
                   "l": 0,
-                  "t": 0,
-                  "r": 0,
-                  "b": 0
+                  "t": 14,
+                  "b": 0,
+                  "w": 41
                 },
                 "type": "motif",
                 "motif": "ruled",
                 "repeat": {
-                  "gap": 2,
+                  "gap": 3,
                   "angle": 0,
                   "opacity": 0.12
                 },
+                "mono": "stroke",
                 "bleed": true
               },
               {
@@ -876,7 +881,7 @@ const REGISTRY: {
               {
                 "id": "code",
                 "box": {
-                  "l": 4,
+                  "l": 3,
                   "t": 14.66,
                   "w": 36.33,
                   "h": 36.33
@@ -1003,18 +1008,19 @@ const REGISTRY: {
               {
                 "id": "field",
                 "box": {
-                  "l": 0,
-                  "t": 0,
+                  "l": 51.5,
+                  "t": 14,
                   "r": 0,
-                  "b": 0
+                  "h": 28.3
                 },
                 "type": "motif",
                 "motif": "ruled",
                 "repeat": {
-                  "gap": 2,
+                  "gap": 3,
                   "angle": 0,
                   "opacity": 0.12
                 },
+                "mono": "stroke",
                 "bleed": true
               },
               {
@@ -1022,7 +1028,7 @@ const REGISTRY: {
                 "box": {
                   "l": 0,
                   "t": 0,
-                  "r": 33.1,
+                  "r": 0,
                   "h": 12.8
                 },
                 "type": "fill",
@@ -1034,7 +1040,7 @@ const REGISTRY: {
                 "box": {
                   "l": 0,
                   "t": 12.8,
-                  "r": 33.1,
+                  "r": 0,
                   "h": 1.2
                 },
                 "type": "fill",
@@ -1099,12 +1105,13 @@ const REGISTRY: {
                 "id": "code",
                 "box": {
                   "l": 53.6,
-                  "t": 13,
+                  "t": 14.2,
                   "w": 28,
                   "h": 28
                 },
                 "type": "code",
                 "symbology": "qr",
+                "dots": 10,
                 "ground": "well"
               },
               {
@@ -1151,9 +1158,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 53.6,
-                    "t": 42.5,
+                    "t": 43.7,
                     "w": 28,
-                    "h": 8.2
+                    "h": 7.3
                   }
                 ],
                 "base": 6,
@@ -2672,6 +2679,18 @@ const REGISTRY: {
       ]
     },
     {
+      "id": "ruled-heavy",
+      "aliases": [],
+      "paths": [
+        {
+          "d": "M-100 50 H200",
+          "role": "ink",
+          "fill": false,
+          "stroke": 8
+        }
+      ]
+    },
+    {
       "id": "seat-map",
       "aliases": [],
       "paths": [
@@ -2878,4 +2897,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"data-page":{"aliases":[],"slots":["band","bg","code","field","hero","kicker","logo","r-details","r-foot","r-info","r-lead","strip","title","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","title","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","ruled","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"data-page":{"aliases":[],"slots":["band","bg","code","field","hero","kicker","logo","r-details","r-foot","r-info","r-lead","strip","title","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","title","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","ruled","ruled-heavy","seat-map","site-plan","street-map","sunburst","towers"]};
