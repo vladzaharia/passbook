@@ -4,7 +4,9 @@ import { fakeAuth } from '../../../../test/helpers/index.ts';
 import { BundleSchema } from '../../../shared/contracts/index.ts';
 import { createApp } from '../../app.ts';
 import { all } from '../../platform/db.ts';
+import { grantKitMembership } from '../passes/apple-release-test-fixtures.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
+import { insertBundleSession } from './repo-test-auth-fixtures.ts';
 import { seedBundlePrincipal } from './test-auth-fixtures.ts';
 
 const ORIGIN = 'https://wallet.test';
@@ -105,6 +107,41 @@ describe('bundle email from an API key', () => {
       ).json(),
     );
     const res = await post(`/bundles/${created.id}/send-email`, key);
+    expect(res.status).toBe(422);
+    expect(await code(res)).toBe('RECIPIENT_NOT_HOLDER');
+    expect(await mails(a.id)).toHaveLength(0);
+  });
+});
+
+describe('bundle email from a non-admin session', () => {
+  it('create then send without a recipient cannot mail a non-holder', async () => {
+    const a = await kit.pass({ holderEmail: `holder-${tag()}@example.test` });
+    const member = fake.user('operator-1');
+    const session = await fake.stores.sessions.resolve(member.cookie?.split('=')[1] ?? '');
+    if (!session) throw new Error('Operator session missing.');
+    await grantKitMembership(kit, kit.org.id, session.userId, ['pass_operator']);
+    await insertBundleSession(kit, session, kit.clock.now());
+    const made = await app.request(
+      `${ORIGIN}/api/v1/bundles`,
+      {
+        method: 'POST',
+        headers: { ...member, 'content-type': 'application/json' },
+        body: JSON.stringify({
+          orgId: kit.org.id,
+          name: `Member ${tag()}`,
+          passIds: [a.id],
+          holderEmail: 'evil@example.test',
+        }),
+      },
+      kit.env,
+    );
+    expect(made.status).toBe(201);
+    const created = BundleSchema.parse(await made.json());
+    const res = await app.request(
+      `${ORIGIN}/api/v1/bundles/${created.id}/send-email`,
+      { method: 'POST', headers: { ...member, 'content-type': 'application/json' }, body: '{}' },
+      kit.env,
+    );
     expect(res.status).toBe(422);
     expect(await code(res)).toBe('RECIPIENT_NOT_HOLDER');
     expect(await mails(a.id)).toHaveLength(0);

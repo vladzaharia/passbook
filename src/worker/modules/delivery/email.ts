@@ -179,11 +179,12 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
   };
   await loadManifests(db, manifests, [templateKey]);
   const manifestJson = manifests.get(manifestCacheKey(templateKey));
+  const joined = intent.joined === true || (await isJoinCard(db, pass.id));
   const email = renderPassEmail({
     orgName,
     ...support,
     subject: renderEmailSubject(
-      manifestJson ? JSON.parse(manifestJson) : null,
+      manifestJson && !joined ? JSON.parse(manifestJson) : null,
       pass.personalization,
       `Your ${orgName} pass`,
     ),
@@ -198,8 +199,10 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     publicBaseUrl: base,
     walletOffers,
     attached: attachApple,
-    passTitle:
-      pass.displayTitle ?? (typeof passJson.description === 'string' ? passJson.description : null),
+    passTitle: joined
+      ? null
+      : (pass.displayTitle ??
+        (typeof passJson.description === 'string' ? passJson.description : null)),
     summary: passSummary(passJson, {
       now: new Date(now),
       timeZone: await readOrgTimeZone(db, pass.orgId),
@@ -210,7 +213,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
       branding.logoHasName || typeof passJson.logoText !== 'string' ? null : passJson.logoText,
     senderName: platform['email.senderName'],
     mode: pass.mode,
-    joined: intent.joined === true || (await isJoinCard(db, pass.id)),
+    joined,
     ...(intent.notice ? { notice: holderNoticeCopy(intent.notice) } : {}),
     buddyBase: orgSettings['email.buddy'] ? base : null,
     brand: emailBrandOf(ctx.env, brand),

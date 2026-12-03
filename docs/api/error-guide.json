@@ -2135,6 +2135,12 @@
     "fix": "List the prints and use an id from the list.",
     "retryable": false
   },
+  "PRINT_STAFF_ISSUED": {
+    "title": "Staff-issued print",
+    "when": "A holder link tried to void or replace a print that staff issued.",
+    "fix": "Ask the organizer to replace it.",
+    "retryable": false
+  },
   "PUSH_KEY_NONE": {
     "title": "No push key",
     "when": "The identity team has no push key to remove.",
