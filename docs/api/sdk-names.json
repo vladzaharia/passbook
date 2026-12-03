@@ -3606,5 +3606,9 @@
   "scanners.getKioskPresets": {
     "resource": "scanningSessions",
     "method": "kioskPresets"
+  },
+  "connections.postConnectionsByIdZapierKey": {
+    "resource": "connections",
+    "method": "createZapierKey"
   }
 }

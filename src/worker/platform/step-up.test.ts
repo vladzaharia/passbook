@@ -335,6 +335,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/connections/:id/probe",
         "POST /api/v1/connections/:id/void-hold",
         "POST /api/v1/connections/:id/webhook-secret",
+        "POST /api/v1/connections/:id/zapier-key",
         "POST /api/v1/developer/device-passes",
         "POST /api/v1/developer/device-passes/:id/again",
         "POST /api/v1/developer/device-passes/:id/code",

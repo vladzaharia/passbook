@@ -2051,6 +2051,15 @@ func (r *ConnectionsResource) Create(ctx context.Context, body *ConnectionsCreat
 	return &out, nil
 }
 
+// CreateZapierKey Make a Zapier connection's key (secret shown once); a new key replaces the old one `POST /api/v1/connections/{id}/zapier-key`
+func (r *ConnectionsResource) CreateZapierKey(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsCreateZapierKeyResult, error) {
+	var out ConnectionsCreateZapierKeyResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/zapier-key"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Delete Delete a connection `DELETE /api/v1/connections/{id}`
 func (r *ConnectionsResource) Delete(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsDeleteResult, error) {
 	var out ConnectionsDeleteResult

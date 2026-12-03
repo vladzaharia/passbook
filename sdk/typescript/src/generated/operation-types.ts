@@ -507,6 +507,9 @@ export type ConnectionsRotateWebhookSecretResult = ConnectionsRotateWebhookSecre
 /** Response of `connections.revokePreviousWebhookSecret`. */
 export type ConnectionsRevokePreviousWebhookSecretResult = ConnectionsRevokePreviousWebhookSecretResponse;
 
+/** Response of `connections.createZapierKey`. */
+export type ConnectionsCreateZapierKeyResult = ApiKeyMinted;
+
 /** Query of `connectors.list`. */
 export type ConnectorsListQuery = {
   cursor?: string;

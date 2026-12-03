@@ -1571,6 +1571,9 @@ GET /api/v1/connections
 GET /api/v1/connections
 GET /api/v1/connections/summary
 GET /api/v1/connections/summary
+POST /api/v1/connections/:id/zapier-key
+POST /api/v1/connections/:id/zapier-key
+POST /api/v1/connections/:id/zapier-key
 GET /api/v1/connections/:id/setup
 GET /api/v1/connections/:id/setup
 POST /api/v1/connections/:id/backfill
