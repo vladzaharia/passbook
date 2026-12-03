@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "POST /api/v1/platform/invitations body.personal: default false",
+      "class": "additive",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.personal: default false",
+      "note": "personal is false unless sent, and an invitation with only personal: true is valid; it no longer needs developer access or an organization."
+    }
+  ]
+}

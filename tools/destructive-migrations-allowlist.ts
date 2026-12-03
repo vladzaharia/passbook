@@ -67,6 +67,12 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
       'Rebuild keeps rows via _keep_ copies: adds name, support and an org to platform invitations.',
   },
   {
+    file: '0474_personal_alone.sql',
+    kind: 'table-rebuild',
+    table: 'platform_invitations',
+    reason: 'Rebuild keeps rows via _keep_ copies: a platform invitation may carry personal alone.',
+  },
+  {
     file: '0421_identities_brands.sql',
     kind: 'table-rebuild',
     table: 'identity_runs',
