@@ -38,6 +38,23 @@ test('issuing from a blueprint is refused; a template made from it issues', asyn
   }
 });
 
+test('the Member / Staff choice on the Access card tile selects', async ({ page }) => {
+  const seed = readSeed();
+  await page.goto(`/admin/blueprints?orgId=${encodeURIComponent(seed.org.id)}`);
+  await expect(page.getByRole('heading', { level: 1, name: 'Blueprints' })).toBeVisible();
+  const tile = page.getByRole('listitem').filter({
+    has: page.getByRole('radiogroup', { name: 'Access card for', exact: true }),
+  });
+  const choice = tile.getByRole('radiogroup', { name: 'Access card for', exact: true });
+  // A real pointer click: the tile's link cover must not swallow it.
+  await choice.getByRole('radio', { name: 'Staff', exact: true }).click();
+  await expect(choice.getByRole('radio', { name: 'Staff', exact: true })).toBeChecked();
+  await expect(tile.getByRole('button', { name: 'Use Staff badge', exact: true })).toBeVisible();
+  await choice.getByRole('radio', { name: 'Member', exact: true }).click();
+  await expect(choice.getByRole('radio', { name: 'Member', exact: true })).toBeChecked();
+  await expect(tile.getByRole('button', { name: 'Use Access card', exact: true })).toBeVisible();
+});
+
 test('Use blueprint: designer draft, Create template, release, then a pass', async ({ page }) => {
   const seed = readSeed();
   const name = `Gym balance ${uid('b')}`;
