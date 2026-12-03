@@ -381,9 +381,10 @@ describe('blueprints stay platform-wide', () => {
     expect(display).not.toHaveProperty('family');
     expect(display).not.toHaveProperty('variant');
     const passJson = JSON.parse(new TextDecoder().decode(files.get('pass.json')));
-    const errors = validateManifest(manifest, passJson, { uploaded: true, behaviors }).filter(
-      (i) => i.severity === 'error',
-    );
+    const errors = validateManifest(manifest as unknown as TemplateManifest, passJson, {
+      uploaded: true,
+      behaviors,
+    }).filter((i) => i.severity === 'error');
     expect(errors).toEqual([]);
   });
 });
