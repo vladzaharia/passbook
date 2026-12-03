@@ -104,7 +104,7 @@ describe('BL7 re-check: what a link reads back and who a PIN reset tells', () =>
       ['h', now(), staffId],
     );
     mail = [];
-    expect((await call('POST', 'badge-pin/reset', 'test')).status).toBe(200);
+    expect((await call('POST', 'badge-pin/reset', 'test', {})).status).toBe(200);
     expect(mail).toContain('live@org.test');
     expect(mail).not.toContain('test@org.test');
   });

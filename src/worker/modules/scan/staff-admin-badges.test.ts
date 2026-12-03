@@ -124,11 +124,11 @@ describe('link, unlink and reset need org:manage and a fresh step-up', () => {
 
     const operator = (await makeUser(b.kit.fx)).id;
     await grantScanMembership(b.kit.fx, b.kit.org.id, operator, ['pass_operator']);
-    for (const [method, path] of [
-      ['POST', `${staffId}/badges`],
-      ['POST', `${staffId}/badge-pin/reset`],
+    for (const [method, path, body] of [
+      ['POST', `${staffId}/badges`, { passId }],
+      ['POST', `${staffId}/badge-pin/reset`, {}],
     ] as const)
-      expect((await call(method, path, session(operator), { passId })).status).toBe(403);
+      expect((await call(method, path, session(operator), body)).status).toBe(403);
 
     const key = fake.apiKey({ orgId: b.kit.org.id, scopes: ['org:write'] });
     const keyed = await call('POST', `${staffId}/badges`, key, { passId });
@@ -243,7 +243,7 @@ describe('link, unlink and reset need org:manage and a fresh step-up', () => {
       ['h', now(), staffId],
     );
     const before = await b.epoch(staffId);
-    const res = await call('POST', `${staffId}/badge-pin/reset`, session());
+    const res = await call('POST', `${staffId}/badge-pin/reset`, session(), {});
     expect(await res.json()).toEqual({ badgePinSet: false });
     expect(await b.epoch(staffId)).toBeGreaterThan(before);
     expect(await auditRows('scan_staff.badge_pin_reset')).toBe(1);

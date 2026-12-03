@@ -1004,6 +1004,15 @@
       ]
     },
     {
+      "code": "BADGE_PIN_ALREADY_SET",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_TAGS_CHANGED",
       "statuses": [
         409

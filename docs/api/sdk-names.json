@@ -2249,6 +2249,12 @@
     "sdk": false,
     "reason": "A staff badge is a sign-in credential: an org admin with a recent sign-in unlinks it, never a key."
   },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode": {
+    "resource": "scanStaff.badges",
+    "method": "newSetupCode",
+    "sdk": false,
+    "reason": "A setup code is a sign-in credential: an org admin with a recent sign-in issues it, never a key."
+  },
   "scan-staff.postScanStaffByIdBadgePinReset": {
     "resource": "scanStaff",
     "method": "resetBadgePin",

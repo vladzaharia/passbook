@@ -217572,6 +217572,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -217579,6 +217580,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -218012,6 +218015,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -218019,6 +218023,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -218455,6 +218461,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -218462,6 +218469,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -218819,6 +218828,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -218826,6 +218836,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -219524,6 +219536,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -219531,6 +219544,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -219895,6 +219910,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -219902,6 +219918,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -229962,6 +229980,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -229969,6 +229988,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -230285,6 +230306,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -230292,6 +230314,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -239148,6 +239172,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -239155,6 +239180,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -239453,6 +239480,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -239460,6 +239488,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -239758,6 +239788,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -239765,6 +239796,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -244311,6 +244344,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -244318,6 +244352,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -244597,6 +244633,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -244604,6 +244641,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -245582,6 +245621,17 @@
                         "review"
                       ],
                       "additionalProperties": false
+                    },
+                    "setupCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
+                    },
+                    "setupExpiresAt": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   },
                   "required": [
@@ -245593,7 +245643,9 @@
                     "createdByUserId",
                     "createdAt",
                     "endedAt",
-                    "endCause"
+                    "endCause",
+                    "setupCode",
+                    "setupExpiresAt"
                   ],
                   "additionalProperties": false
                 },
@@ -245632,7 +245684,9 @@
                     "firstSignInAt": 1795570500000,
                     "setupExpiresAt": 1795570500000,
                     "review": false
-                  }
+                  },
+                  "setupCode": "7KCM-4XHF",
+                  "setupExpiresAt": 1795570500000
                 }
               }
             }
@@ -245662,14 +245716,19 @@
           "conditional": false
         },
         "x-codes": [
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
           "BADGE_TAGS_CHANGED",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -246323,6 +246382,27 @@
             "x-platform-only": true
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "badgeId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "badgeId": "0193a1b2-7c00-7000-8000-943f3783f68e"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Success",
@@ -246399,8 +246479,135 @@
           "conditional": false
         },
         "x-codes": [
+          "BADGE_NOT_FOUND",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_NOT_FOUND",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/{id}/badges/{badgeId}/setup-code": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Issue a new setup code for a badge; the old code stops working",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "badgeId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "setupCode": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$"
+                    },
+                    "setupExpiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "setupCode",
+                    "setupExpiresAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "setupCode": "7KCM-4XHF",
+                  "setupExpiresAt": 1795570500000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode",
+        "x-sdk": {
+          "resource": "scanStaff.badges",
+          "method": "newSetupCode",
+          "sdk": false,
+          "reason": "A setup code is a sign-in credential: an org admin with a recent sign-in issues it, never a key."
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "BADGE_NOT_FOUND",
+          "BADGE_PIN_ALREADY_SET",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -247539,6 +247746,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -247546,6 +247754,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
@@ -247825,6 +248035,7 @@
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
+          "BADGE_HOLDER_MISMATCH",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
           "BADGE_NOT_ACCEPTED",
@@ -247832,6 +248043,8 @@
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_DISOWNED",
           "BADGE_PASS_LINKED",
+          "BADGE_PASS_NO_HOLDER",
+          "BADGE_PIN_ALREADY_SET",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
           "CREDENTIAL_REF_KEYSET_UNAVAILABLE",
