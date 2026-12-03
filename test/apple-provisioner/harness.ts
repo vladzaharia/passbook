@@ -3,6 +3,7 @@ import * as asn1js from 'asn1js';
 import * as pkijs from 'pkijs';
 import migration from '../../workers/apple-provisioner/migrations/0001_provisioner.sql?raw';
 import guards from '../../workers/apple-provisioner/migrations/0002_cert_guards.sql?raw';
+import freeze from '../../workers/apple-provisioner/migrations/0003_revoke_freeze.sql?raw';
 import { createApi } from '../../workers/apple-provisioner/src/api.ts';
 import type { Deps } from '../../workers/apple-provisioner/src/asc-http.ts';
 import type { ProvisionerEnv } from '../../workers/apple-provisioner/src/types.ts';
@@ -32,8 +33,9 @@ export async function resetLedger(): Promise<void> {
   await env.DB.prepare('DROP TABLE IF EXISTS asc_calls').run();
   await env.DB.prepare('DROP TABLE IF EXISTS asc_certificates').run();
   await env.DB.prepare('DROP TABLE IF EXISTS asc_revocations').run();
+  await env.DB.prepare('DROP TABLE IF EXISTS asc_freeze').run();
   await env.DB.prepare('DROP TABLE IF EXISTS asc_pass_types').run();
-  const statements = `${migration}\n\n${guards}`
+  const statements = `${migration}\n\n${guards}\n\n${freeze}`
     .split('\n')
     .filter((l) => !l.startsWith('--'))
     .join('\n')

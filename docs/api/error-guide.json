@@ -1207,8 +1207,8 @@
   },
   "IDENTITY_REISSUE_PENDING": {
     "title": "Reissue pending",
-    "when": "The identity's passes are not reissued yet and 72 hours have not passed since the renewal.",
-    "fix": "Reissue the identity's passes or wait 72 hours, then send the request again.",
+    "when": "Fewer than 7 days have passed since the renewal.",
+    "fix": "Wait until 7 days after the renewal, then send the request again.",
     "retryable": true
   },
   "IDENTITY_RETIRED": {

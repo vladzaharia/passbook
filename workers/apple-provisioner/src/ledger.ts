@@ -6,12 +6,16 @@ export const LIMITS = {
   revokePerHour: 1,
   ordersPerTypePer30Days: 2,
   revokesPerTypePerWeek: 1,
+  /** Across all pass types; counts every attempt that reached the revoke slot. */
+  revokesPerDay: 3,
+  /** This many revokes in 7 days freeze revoking until the owner clears `asc_freeze`. */
+  freezeAfterRevokes: 2,
 } as const;
-/** A superseded certificate may be revoked only after its replacement has been out this long and reported active. */
-export const REVOKE_COOL_OFF = 24 * 3_600_000;
 const MINUTE = 60_000;
 const HOUR = 3_600_000;
 const DAY = 86_400_000;
+/** A superseded certificate may be revoked only after its replacement has been ordered this long and reported active. */
+export const REVOKE_COOL_OFF = 7 * DAY;
 const WEEK = 7 * DAY;
 const MONTH = 30 * DAY;
 
@@ -69,6 +73,7 @@ export async function reserve(
        WHERE ${counted(MINUTE)} < ${LIMITS.perMinute}
          AND ${counted(DAY)} < ${LIMITS.perDay}
          AND (?2 <> 'revokeCertificate' OR ${counted(HOUR)} < ${LIMITS.revokePerHour})
+         AND (?2 <> 'revokeCertificate' OR ${counted(DAY)} < ${LIMITS.revokesPerDay})
          AND (?2 <> 'createCertificate' OR (SELECT count(*) FROM asc_calls WHERE phase = 'start' AND method = ?2 AND target = ?3 AND at > ?5 - ${MONTH}) < ${LIMITS.ordersPerTypePer30Days})`,
     )
     .bind(callId, method, target, caller, at)
@@ -185,13 +190,17 @@ export async function markActive(db: D1Database, certId: string, at: number): Pr
     .run();
 }
 
-/** True when another certificate of the type, newer than `certId`, was ordered 24 hours ago or more and is active. */
+/** True when another certificate of the type, newer than `certId`, was ordered 7 days ago or more and is active. */
 export async function hasSettledReplacement(
   db: D1Database,
   passTypeAscId: string,
   certId: string,
   at: number,
+  expiresAt: number | null,
 ): Promise<boolean> {
+  // An expired certificate is already dead: no replacement age. Its revoke still counts toward the freeze, so a
+  // compromised caller cannot revoke more than 2 in a week; that only ever fails closed.
+  if (expiresAt !== null && expiresAt <= at) return true;
   const row = await db
     .prepare(
       `SELECT 1 AS ok FROM asc_certificates n
@@ -205,7 +214,15 @@ export async function hasSettledReplacement(
   return row !== null;
 }
 
-/** Takes the pass type's weekly revoke slot in one statement. False when it is already used. */
+/** True while revoking is frozen. Only the owner clears it: `DELETE FROM asc_freeze` on the provisioner's D1. */
+export async function isFrozen(db: D1Database): Promise<boolean> {
+  return (await db.prepare('SELECT 1 AS ok FROM asc_freeze LIMIT 1').first()) !== null;
+}
+
+/**
+ * Takes the pass type's weekly revoke slot in one statement. False when it is already used or revoking is
+ * frozen. Taking the slot that reaches the 7 day limit freezes revoking. Revokes of expired certificates count too.
+ */
 export async function takeRevokeSlot(
   db: D1Database,
   certId: string,
@@ -216,9 +233,21 @@ export async function takeRevokeSlot(
     .prepare(
       `INSERT OR IGNORE INTO asc_revocations (cert_id, pass_type_asc_id, at)
        SELECT ?1, ?2, ?3
-       WHERE (SELECT count(*) FROM asc_revocations WHERE pass_type_asc_id = ?2 AND at > ?3 - ${WEEK}) < ${LIMITS.revokesPerTypePerWeek}`,
+       WHERE NOT EXISTS (SELECT 1 FROM asc_freeze)
+         AND (SELECT count(*) FROM asc_revocations WHERE pass_type_asc_id = ?2 AND at > ?3 - ${WEEK}) < ${LIMITS.revokesPerTypePerWeek}`,
     )
     .bind(certId, passTypeAscId, at)
     .run();
-  return res.meta.changes === 1;
+  if (res.meta.changes !== 1) return false;
+  alert('error', 'provisioner.cert_revoked', { passTypeAscId });
+  const frozen = await db
+    .prepare(
+      `INSERT OR IGNORE INTO asc_freeze (id, at, reason)
+       SELECT 1, ?1, 'revokes_7d'
+       WHERE (SELECT count(*) FROM asc_revocations WHERE at > ?1 - ${WEEK}) >= ${LIMITS.freezeAfterRevokes}`,
+    )
+    .bind(at)
+    .run();
+  if (frozen.meta.changes === 1) alert('error', 'provisioner.revoke_frozen', { passTypeAscId });
+  return true;
 }
