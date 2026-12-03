@@ -8,7 +8,9 @@ import {
 } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { clearSettingsCache } from '../settings/service.ts';
-import { harness, type Jar, type SentMail, type TestHarness } from './test-support.ts';
+import { SIGN_IN_PROVIDERS } from './sign-in-providers/index.ts';
+import type { SignInProvider } from './sign-in-providers/types.ts';
+import { fakeLimiter, harness, type Jar, type SentMail, type TestHarness } from './test-support.ts';
 
 let h: TestHarness;
 let n = 0;
@@ -50,6 +52,7 @@ async function shape(res: Response) {
 
 const count = async (table: string) =>
   (await first<{ n: number }>(h.env.DB, `SELECT count(*) AS n FROM ${table}`))?.n ?? 0;
+const discoverCounters = () => count("counters WHERE key LIKE 'sign-in:discover:%'");
 const mailTo = (mail: SentMail[], email: string) => mail.filter((m) => m.to === email);
 
 describe('POST /auth/sign-in', () => {
@@ -196,17 +199,14 @@ describe('POST /auth/sign-in', () => {
       expect(joined.toLowerCase()).not.toContain(email);
   });
 
-  it('never upgrades an email-link session: Polaris-linked admin address stays holder-only', async () => {
+  it('never upgrades an email-link session: an over-cap staff address gets the email branch, a user session', async () => {
     const email = await staff();
     const jar: Jar = new Map();
-    await signIn(email, {}, jar);
-    // A linked admin is redirected, so no mail exists from discovery; the email path still gives a user session.
-    await h.call('/auth/magic/request', {
-      method: 'POST',
-      json: { email, turnstileToken: 'ok' },
-      cookies: jar,
-    });
-    const token = /t=([\w-]+)/.exec(h.mail[0]?.text ?? '')?.[1] ?? '';
+    for (let i = 0; i < 10; i++) await signIn(email, {}, jar);
+    expect(h.mail).toHaveLength(0);
+    const capped = await signIn(email, {}, jar);
+    expect(await capped.json()).toEqual({ method: 'email' });
+    const token = /t=([\w-]+)/.exec(mailTo(h.mail, email)[0]?.text ?? '')?.[1] ?? '';
     const consumed = await h.call('/auth/magic/consume', {
       method: 'POST',
       body: new URLSearchParams({ token }),
@@ -219,5 +219,139 @@ describe('POST /auth/sign-in', () => {
       roles: string[];
     };
     expect(session).toMatchObject({ amr: 'magic_link', roles: ['user'] });
+  });
+
+  it('caps by address and network: another network keeps its redirect', async () => {
+    const email = await staff();
+    const from = (ip: string) =>
+      h.call('/auth/sign-in', {
+        method: 'POST',
+        json: { email, turnstileToken: 'ok' },
+        headers: { 'cf-connecting-ip': ip },
+      });
+    for (let i = 0; i < 11; i++) await from('203.0.113.5');
+    expect(await (await from('203.0.113.9')).json()).toEqual({ method: 'email' });
+    expect(await (await from('198.51.100.7')).json()).toMatchObject({ method: 'redirect' });
+  });
+
+  it('logs a coded warning when the cap is hit, without the address', async () => {
+    const email = await staff();
+    const lines: string[] = [];
+    const spy = vi.spyOn(console, 'warn').mockImplementation((l: unknown) => {
+      lines.push(String(l));
+    });
+    try {
+      for (let i = 0; i < 11; i++) await signIn(email);
+    } finally {
+      spy.mockRestore();
+    }
+    const joined = lines.join('\n');
+    expect(joined).toContain('auth.sign_in.discover_capped');
+    expect(joined).toContain('SIGN_IN_DISCOVER_CAPPED');
+    expect(joined.toLowerCase()).not.toContain(email.toLowerCase());
+  });
+
+  it("verifies the sign_in Turnstile action, not another form's", async () => {
+    const strict = await harness({ TURNSTILE_SECRET: 'real-secret' });
+    try {
+      const post = () =>
+        strict.call('/auth/sign-in', {
+          method: 'POST',
+          json: { email: addr(), turnstileToken: 'ok' },
+        });
+      strict.turnstileAction.value = 'magic_request';
+      expect((await post()).status).toBe(403);
+      strict.turnstileAction.value = 'sign_in';
+      expect((await post()).status).toBe(200);
+    } finally {
+      strict.restore();
+    }
+  });
+
+  it('leaves no counter and no discovery after a Turnstile failure', async () => {
+    const email = await staff();
+    const before = await discoverCounters();
+    h.turnstileOk.value = false;
+    expect((await signIn(email)).status).toBe(403);
+    h.turnstileOk.value = true;
+    expect(await discoverCounters()).toBe(before);
+    expect(h.mail).toHaveLength(0);
+  });
+
+  it('gives an invited-only address the same email answer as an unknown one', async () => {
+    const f = fixtures(h.env);
+    const invited = addr();
+    await run(
+      h.env.DB,
+      `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at)
+       VALUES (?, ?, ?, '["org_admin"]', ?, 1, 99999999999999)`,
+      [f.ids.id(), (await makeOrg(f)).id, invited, f.ids.token(16)],
+    );
+    expect(await shape(await signIn(invited))).toBe(await shape(await signIn(addr())));
+  });
+
+  it('refuses a sign-in from inside the native shell, discovering nothing', async () => {
+    const email = await staff();
+    const before = await discoverCounters();
+    const res = await h.call('/auth/sign-in', {
+      method: 'POST',
+      json: { email, turnstileToken: 'ok' },
+      headers: { 'user-agent': 'PassBookStaff/1.0 (ios)' },
+    });
+    expect(res.headers.get('content-type')).toContain('text/html');
+    expect(await res.text()).not.toContain('/auth/oidc/start');
+    expect(await discoverCounters()).toBe(before);
+  });
+
+  it('answers 429 when the shared per-IP limit is spent', async () => {
+    const limited = await harness({ RL_MAGIC_LINK: fakeLimiter(1) as unknown as RateLimit });
+    try {
+      const post = () =>
+        limited.call('/auth/sign-in', {
+          method: 'POST',
+          json: { email: addr(), turnstileToken: 'ok' },
+        });
+      expect((await post()).status).toBe(200);
+      expect((await post()).status).toBe(429);
+    } finally {
+      limited.restore();
+    }
+  });
+
+  it.each(['https://idp.example/x', '//evil', '/auth/org-sso/BAD SLUG/start'])(
+    'drops a provider path off the allowlist (%s) and falls back as for a non-SSO address',
+    async (path) => {
+      const bad: SignInProvider = {
+        id: 'bad',
+        match: () => [{ id: 'bad', label: 'Bad', coversPasses: true, startPath: () => path }],
+      };
+      const providers = SIGN_IN_PROVIDERS as SignInProvider[];
+      providers.push(bad);
+      try {
+        const unknown = await shape(await signIn(addr()));
+        const control = unknown.replace(/\\"/g, '"');
+        expect(control).toContain('{"method":"email"}');
+        expect(unknown).not.toContain('idp.example');
+        // A staff address keeps only the valid Polaris entry.
+        const body = (await (await signIn(await staff())).json()) as { method: string };
+        expect(body.method).toBe('redirect');
+      } finally {
+        providers.pop();
+      }
+    },
+  );
+
+  it('picks the Polaris identity that has roles, then the newest', async () => {
+    const user = await makeUser(fixtures(h.env));
+    const ins = (sub: string, groups: string, at: number) =>
+      run(
+        h.env.DB,
+        `INSERT INTO auth_identities (provider, subject, user_id, email_claim, email_verified, groups, created_at)
+         VALUES ('pocketid', ?, ?, ?, 1, ?, ?)`,
+        [sub, user.id, user.primaryEmail, groups, at],
+      );
+    await ins('old-admin', '["wallet_admins"]', 1);
+    await ins('new-empty', '[]', 2);
+    expect(await (await signIn(user.primaryEmail)).json()).toMatchObject({ method: 'redirect' });
   });
 });

@@ -15,6 +15,7 @@ import { BadRequestError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { ownRoutesOnly } from '../../platform/router-scope.ts';
 import { breakglassForm, breakglassSignIn } from './breakglass-handlers.ts';
+import { continueSignIn } from './continue-handler.ts';
 import { confirmMagic, consumeMagic, requestMagic } from './magic-handlers.ts';
 import { resendMagic } from './magic-resend.ts';
 import { nativeFallback, nativeGuard, refuseWebSignInInShell } from './native-guard.ts';
@@ -131,6 +132,18 @@ register(
     response: OkSchema,
   },
   requestMagic,
+);
+register(
+  authRoutes,
+  'auth',
+  {
+    method: 'get',
+    path: '/sign-in/continue',
+    summary: "Continue at the signed-in session's own sign-in provider",
+    query: OidcStartQuerySchema,
+    status: 302,
+  },
+  continueSignIn,
 );
 register(
   authRoutes,

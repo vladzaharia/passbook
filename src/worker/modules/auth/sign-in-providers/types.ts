@@ -25,4 +25,6 @@ export interface SignInProvider {
   id: string;
   /** Does this provider own the account? Reads nothing beyond `account`; no writes. */
   match(ctx: ServiceContext, account: DiscoveredAccount): SignInProviderMatch[];
+  /** The match for a session this provider issued. */
+  forSession(): SignInProviderMatch;
 }

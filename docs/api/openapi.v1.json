@@ -123268,6 +123268,63 @@
         ]
       }
     },
+    "/auth/sign-in/continue": {
+      "get": {
+        "summary": "Continue at the signed-in session's own sign-in provider",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "next",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "auth.getAuthSignInContinue",
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "ACCOUNT_DISABLED",
+          "BREAKGLASS_DISABLED",
+          "EMAIL_CONFLICT",
+          "EMAIL_PROOF_SENT",
+          "EMAIL_TAKEN",
+          "LINK_INVALID",
+          "MAGIC_LINK_DISABLED",
+          "NATIVE_CODE_INVALID",
+          "NATIVE_LINK_FIRST",
+          "NATIVE_REQUEST_INVALID",
+          "NO_ACCESS",
+          "NO_EMAIL",
+          "OIDC_UNCONFIGURED",
+          "OIDC_UNREACHABLE",
+          "RATE_LIMITED",
+          "SESSION_REQUIRED",
+          "TURNSTILE_FAILED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/auth/sign-in": {
       "post": {
         "summary": "Email-first sign-in: email, redirect to an SSO provider, or choose",
@@ -123363,7 +123420,8 @@
                         },
                         "url": {
                           "type": "string",
-                          "maxLength": 1024
+                          "maxLength": 1024,
+                          "pattern": "^\\/auth\\/(oidc|org-sso\\/[a-z0-9-]+)\\/start(\\?next=[A-Za-z0-9%._~!*'()-]*)?$"
                         }
                       },
                       "required": [
@@ -123394,7 +123452,8 @@
                               },
                               "url": {
                                 "type": "string",
-                                "maxLength": 1024
+                                "maxLength": 1024,
+                                "pattern": "^\\/auth\\/(oidc|org-sso\\/[a-z0-9-]+)\\/start(\\?next=[A-Za-z0-9%._~!*'()-]*)?$"
                               }
                             },
                             "required": [
@@ -123435,25 +123494,16 @@
           }
         },
         "operationId": "auth.postAuthSignIn",
+        "x-sdk": {
+          "resource": "auth",
+          "method": "signIn",
+          "sdk": false,
+          "reason": "Browser sign-in flow."
+        },
         "security": [],
         "x-public": true,
         "x-codes": [
-          "ACCOUNT_DISABLED",
-          "BREAKGLASS_DISABLED",
-          "EMAIL_CONFLICT",
-          "EMAIL_PROOF_SENT",
-          "EMAIL_TAKEN",
-          "LINK_INVALID",
-          "MAGIC_LINK_DISABLED",
-          "NATIVE_CODE_INVALID",
-          "NATIVE_LINK_FIRST",
-          "NATIVE_REQUEST_INVALID",
-          "NO_ACCESS",
-          "NO_EMAIL",
-          "OIDC_UNCONFIGURED",
-          "OIDC_UNREACHABLE",
           "RATE_LIMITED",
-          "SESSION_REQUIRED",
           "TURNSTILE_FAILED",
           "VALIDATION"
         ]
@@ -123862,6 +123912,9 @@
                         "oidcEnabled": {
                           "type": "boolean"
                         },
+                        "ssoEnabled": {
+                          "type": "boolean"
+                        },
                         "magicLinkEnabled": {
                           "type": "boolean"
                         }
@@ -123870,6 +123923,7 @@
                         "authenticated",
                         "turnstileSiteKey",
                         "oidcEnabled",
+                        "ssoEnabled",
                         "magicLinkEnabled"
                       ]
                     }

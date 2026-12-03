@@ -28,6 +28,7 @@ export async function findAccount(db: D1Database, email: string): Promise<Discov
      LEFT JOIN user_emails e ON e.email = ?1
      LEFT JOIN users u ON u.id = e.user_id
      LEFT JOIN auth_identities a ON a.user_id = u.id AND a.provider = 'pocketid'
+     ORDER BY (a.groups IS NOT NULL AND a.groups NOT IN ('[]', 'null', '')) DESC, a.created_at DESC, a.subject
      LIMIT 1`,
     [email],
   );

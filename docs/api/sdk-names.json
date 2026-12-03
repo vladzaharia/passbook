@@ -171,6 +171,12 @@
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
+  "auth.getAuthSignInContinue": {
+    "resource": "auth",
+    "method": "resumeSignIn",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
   "auth.postAuthBreakglass": {
     "resource": "auth.breakglass",
     "method": "signIn",

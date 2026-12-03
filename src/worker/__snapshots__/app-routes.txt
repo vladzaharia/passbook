@@ -36,6 +36,8 @@ GET /auth/no-access
 POST /auth/magic/request
 POST /auth/magic/request
 POST /auth/magic/request
+GET /auth/sign-in/continue
+GET /auth/sign-in/continue
 POST /auth/sign-in
 POST /auth/sign-in
 POST /auth/sign-in
