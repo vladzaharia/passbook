@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { linkToken, persistTemplate } from '../../../../test/helpers/index.ts';
+import { linkToken, makeScanStaff, persistTemplate } from '../../../../test/helpers/index.ts';
 import { makeJoinLink } from '../../../../test/helpers/join.ts';
 import { issueToken, revealToken } from '../../platform/capability-token.ts';
 import { all, first, run } from '../../platform/db.ts';
@@ -771,6 +771,22 @@ describe('review fixes', () => {
     expect(await (await t.get(l)).text()).not.toContain('First name');
     expect((await t.post(l, { name: null }, { jar: new Map() })).status).toBe(303);
     expect((await t.post(l, { name: 'Sam' }, { jar: new Map() })).status).toBe(422);
+  });
+
+  it('never replays the card of a pass that has since become a linked badge pass', async () => {
+    const l = await t.link({ askEmail: false });
+    const jar: Jar = new Map();
+    const made = await cardOf(await t.post(l, { name: 'Sam' }, { jar }));
+    const staff = await makeScanStaff(t.kit.fx, { orgId: t.kit.org.id, role: 'desk' });
+    await run(
+      db(),
+      `INSERT INTO scan_staff_badges (id, org_id, staff_id, pass_id, mode, created_by_user_id, created_at)
+       VALUES (?, ?, ?, ?, 'live', NULL, ?)`,
+      [t.kit.fx.ids.id(), t.kit.org.id, staff.id, made.passId, t.kit.clock.now()],
+    );
+    const res = await t.post(l, { name: 'Sam' }, { jar });
+    expect(res.status).toBe(429);
+    expect(res.headers.get('location') ?? '').not.toContain('/p/');
   });
 
   it('a link turned off between the lookup and the create answers closed; a rotated one, expired', async () => {

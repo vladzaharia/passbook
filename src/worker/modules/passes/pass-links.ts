@@ -2,8 +2,8 @@ import { revealToken } from '../../platform/capability-token.ts';
 import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isPreviewOnlyOrg, testPreviewUrl } from '../developer/fence.ts';
-import { hasActiveBadgeLink } from './repo-linked.ts';
 import type { Pass } from './repo.ts';
+import { hasActiveBadgeLink } from './repo-linked.ts';
 
 /**
  * Who asks for a pass's live link. `view` is every ordinary reader (DTOs, CSV, mail, pages): a linked

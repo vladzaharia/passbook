@@ -14,10 +14,7 @@ export { hasActiveBadgeLink } from './repo-linked.ts';
 
 /** The link of a staff badge pass was already used: only an admin can give a new one. */
 export const linkUsed = () =>
-  new ForbiddenError(
-    'This link was already used. Ask an admin for a new link.',
-    'BADGE_LINK_USED',
-  );
+  new ForbiddenError('This link was already used. Ask an admin for a new link.', 'BADGE_LINK_USED');
 
 /** A holder cannot resend a badge pass: its link goes out only through an admin. */
 export const holderResendRefused = () =>

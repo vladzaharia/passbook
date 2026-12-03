@@ -5,10 +5,15 @@ import { denyAllStores } from '../../platform/auth.ts';
 import { first, run } from '../../platform/db.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { enqueuePassEmail } from '../delivery/issuance-intent.ts';
+import { handleEmailSend } from '../delivery/jobs.ts';
 import { type BadgeKit, badgeKit } from '../scan/badge-storage-test-fixtures.ts';
 import { ORIGIN } from '../scan/test-kit.ts';
 import { guardLinkedOutlet, spendOutstandingLinks } from './linked-delivery.ts';
+import { passLinks, passLinkToken } from './pass-links.ts';
 import { hasActiveBadgeLink } from './repo-linked.ts';
+import { getPass } from './repo-read-pass.ts';
 
 let b: BadgeKit;
 let app: ReturnType<typeof createApp>;
@@ -70,12 +75,59 @@ describe('H1 detail withholds the live links of a linked pass', () => {
     const linked = await b.pass({ holderEmail: 'holder@example.test' });
     const plain = await b.pass({ holderEmail: 'other@example.test' });
     await b.link(staffId, linked.id);
-    const get = async (id: string) =>
-      (await (
-        await app.request(`${ORIGIN}/api/v1/passes/${id}`, { headers: adminHeaders }, b.kit.env)
-      ).json()) as { downloadUrl: string | null; publicUrl: string | null };
-    expect(await get(linked.id)).toMatchObject({ downloadUrl: null, publicUrl: null });
-    expect((await get(plain.id)).downloadUrl).toContain('/pass.pkpass');
+    const get = async (id: string) => {
+      const res = await app.request(
+        `${ORIGIN}/api/v1/passes/${id}`,
+        { headers: adminHeaders },
+        b.kit.env,
+      );
+      const text = await res.text();
+      return { text, body: JSON.parse(text) as Record<string, string | null> };
+    };
+    const hidden = await get(linked.id);
+    expect(hidden.body).toMatchObject({ downloadUrl: null, publicUrl: null, assetBaseUrl: null });
+    expect(hidden.text).not.toContain(await linkToken(b.kit.env, linked));
+    const shown = await get(plain.id);
+    expect(shown.body.downloadUrl).toContain('/pass.pkpass');
+    expect(shown.body.assetBaseUrl).toContain(await linkToken(b.kit.env, plain));
+  });
+});
+
+describe('the one link function', () => {
+  it('gives no token for a linked pass unless it is the admin resend', async () => {
+    const pass = await b.pass({ holderEmail: 'holder@example.test' });
+    const token = await linkToken(b.kit.env, pass);
+    expect(await passLinkToken(b.kit.ctx, pass, 'view')).toBe(token);
+    await b.link(staffId, pass.id);
+    expect(await passLinkToken(b.kit.ctx, pass, 'view')).toBeNull();
+    expect(await passLinks(b.kit.ctx, pass, 'view')).toBeNull();
+    expect(await passLinkToken(b.kit.ctx, pass, 'resend')).toBe(token);
+    const links = await passLinks(b.kit.ctx, pass, 'resend');
+    expect(links?.assetBaseUrl).toContain(token);
+  });
+});
+
+describe('a mail queued before the pass was linked', () => {
+  it('is cancelled at send time and sends nothing', async () => {
+    const source = await b.pass({ holderEmail: 'holder@example.test' });
+    const pass = await getPass(b.db, source.id);
+    if (!pass) throw new Error('pass missing');
+    const ctx = jobCtxOf(b.kit);
+    const { outboxId } = await enqueuePassEmail(ctx, {
+      passId: pass.id,
+      to: 'holder@example.test',
+      attach: true,
+      expected: pass,
+    });
+    await b.link(staffId, pass.id);
+    await handleEmailSend({ kind: 'email.send', outboxId }, ctx);
+    expect(b.kit.mailer.sent).toHaveLength(0);
+    const row = await first<{ state: string; error_code: string | null }>(
+      b.db,
+      'SELECT state, error_code FROM outbox WHERE id = ?',
+      [outboxId],
+    );
+    expect(row).toMatchObject({ state: 'cancelled', error_code: 'BADGE_LINKED_ADMIN_ONLY' });
   });
 });
 
@@ -84,8 +136,8 @@ describe('H4 a linked pass is never printed', () => {
     const pass = await b.pass({ holderEmail: 'holder@example.test' });
     await b.link(staffId, pass.id);
     const res = await send(await url(pass, '/print'), 'POST');
-    expect(res.status).toBeGreaterThanOrEqual(400);
-    expect(res.status).not.toBe(200);
+    expect(res.status).toBe(409);
+    expect(((await res.json()) as { code: string }).code).toBe('PRINTING_OFF');
   });
 });
 

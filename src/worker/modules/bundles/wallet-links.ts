@@ -6,6 +6,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { holderChannelsMany } from '../channels/gate.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import type { Pass } from '../passes/repo.ts';
+import { hasActiveBadgeLink } from '../passes/repo-linked.ts';
 import { GoogleWalletError } from '../wallet-providers/google-errors.ts';
 import {
   issueWalletOffer,
@@ -40,6 +41,8 @@ export async function bundleWalletProviders(
   channels?: EffectiveChannels,
 ): Promise<WalletProvider[]> {
   if (pass.status !== 'active' || pass.removedAt !== null) return [];
+  // A linked badge pass is never offered through a bundle: its own link is its one use.
+  if (await hasActiveBadgeLink(ctx.env.DB, pass.id, pass.orgId)) return [];
   return (await listWalletOffers(ctx, pass.id, channels)).map((offer) => offer.provider);
 }
 
