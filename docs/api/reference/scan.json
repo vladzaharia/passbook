@@ -5888,6 +5888,131 @@
       ]
     }
   },
+  "scan.getScanKioskConfig": {
+    "description": "The kiosk's settings: entries, hours, idle timers, help, walk-in with the agreement texts a guest signs, and its device type view.",
+    "response": {
+      "name": "Front kiosk",
+      "mode": "live",
+      "timeZone": "America/Los_Angeles",
+      "configEpoch": 3,
+      "entries": {
+        "pass": false,
+        "findMe": false,
+        "code": false,
+        "walkIn": false,
+        "leaving": false
+      },
+      "findMeKinds": ["name_phone"],
+      "direction": "in",
+      "hours": {
+        "mon": ["09:00-21:00"],
+        "tue": ["09:00-21:00"],
+        "wed": ["09:00-21:00"],
+        "thu": ["09:00-21:00"],
+        "fri": ["09:00-21:00"],
+        "sat": ["09:00-21:00"],
+        "sun": ["09:00-21:00"],
+        "dates": {
+          "2026-12-24": ["09:00-21:00"]
+        }
+      },
+      "staffedHours": {
+        "mon": ["09:00-21:00"],
+        "tue": ["09:00-21:00"],
+        "wed": ["09:00-21:00"],
+        "thu": ["09:00-21:00"],
+        "fri": ["09:00-21:00"],
+        "sat": ["09:00-21:00"],
+        "sun": ["09:00-21:00"],
+        "dates": {
+          "2026-12-24": ["09:00-21:00"]
+        }
+      },
+      "idle": {
+        "warnS": 20,
+        "resetS": 39
+      },
+      "help": {
+        "unstaffedText": "Ask the desk when it is staffed."
+      },
+      "walkIn": {
+        "fields": [
+          {
+            "key": "firstName",
+            "required": false
+          },
+          {
+            "key": "firstName",
+            "required": false
+          }
+        ],
+        "handoff": "qr",
+        "agreements": [
+          {
+            "agreementId": "0193a1b2-7c00-7000-8000-c7e7732173a1",
+            "versionId": "0193a1b2-7c00-7000-8000-5f0f536031e2",
+            "kind": "agreement",
+            "title": "Day pass",
+            "body": "I understand the risks of climbing and agree to follow the gym rules.",
+            "minors": "guardian"
+          }
+        ]
+      },
+      "hostPicker": false,
+      "helpConnected": false,
+      "nfcReader": {
+        "use": false,
+        "model": "any",
+        "connection": "auto"
+      },
+      "readerEpoch": 8
+    }
+  },
+  "scan.postScanKioskHeartbeat": {
+    "description": "Sent every 30 seconds; answers while paused. It tells the kiosk its config epoch and whether it is paused.",
+    "request": {
+      "screen": "choose",
+      "battery": {
+        "pct": 17,
+        "charging": false
+      },
+      "camera": "available",
+      "nfcReader": {
+        "state": "ready",
+        "model": "acr1555u",
+        "transport": "usb",
+        "pinned": false,
+        "pinnedBy": "device",
+        "label": "Front desk",
+        "firmware": "1.3.1",
+        "battery": {
+          "percent": 4,
+          "low": false,
+          "charging": false
+        },
+        "code": "READER_NOT_FOUND"
+      },
+      "applied": {
+        "type": "scanner",
+        "configEpoch": 3,
+        "ok": true,
+        "fallback": "scanner",
+        "reason": "operator-too-small"
+      }
+    },
+    "response": {
+      "configEpoch": 3,
+      "paused": false,
+      "type": "scanner",
+      "view": {
+        "type": "scanner",
+        "suspended": {
+          "key": "scanning.desk",
+          "includedFrom": "standard"
+        }
+      }
+    }
+  },
   "scan.getScanKioskHosts": {
     "response": {
       "items": [
@@ -6040,6 +6165,55 @@
         "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
         "expiresAt": 1798790399999
       }
+    }
+  },
+  "scan.postScanKioskStaffAdmit": {
+    "request": {
+      "lastRefusal": true
+    },
+    "response": {
+      "screen": "choose",
+      "greet": "Hi Ada",
+      "hostName": "Sam Rivera",
+      "maskedEmail": "s•••@e•••.com",
+      "card": {
+        "band": "in"
+      },
+      "reward": {
+        "ready": true
+      },
+      "rows": [
+        {
+          "handle": "northwind",
+          "firstName": "Sam",
+          "serialTail": "42"
+        }
+      ],
+      "room": 35,
+      "hostNotified": false,
+      "handoff": {
+        "id": "0193a1b2-7c00-7000-8000-247fee6ca90c",
+        "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+        "expiresAt": 1798790399999
+      }
+    }
+  },
+  "scan.postScanKioskStaffPause": {
+    "response": {
+      "paused": false
+    }
+  },
+  "scan.postScanKioskStaffResume": {
+    "response": {
+      "paused": false
+    }
+  },
+  "scan.postScanKioskStaffExit": {
+    "request": {
+      "pin": "170612"
+    },
+    "response": {
+      "unpaired": true
     }
   }
 }

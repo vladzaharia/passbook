@@ -4,6 +4,7 @@
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import type { z } from 'zod';
+import { baselineKeepIssues } from '../src/passkit/print/blocks/baseline-fit.ts';
 import { checkDesign } from '../src/passkit/print/check.ts';
 import { facesOf } from '../src/passkit/print/frames.ts';
 import { resolveDesigns } from '../src/passkit/print/resolve.ts';
@@ -142,6 +143,7 @@ export function collectPrintDesigns(roots: PrintRoots = ROOTS, base = root): Pri
       if (i.severity === 'warning') console.warn(`print design ${d.id}: ${i.code} ${i.detail}`);
       else errors.push(`${i.at}: ${i.code} ${i.detail}`);
     }
+  for (const d of designs) errors.push(...baselineKeepIssues(d, partMap));
   if (errors.length > 0)
     throw new Error(`Print designs:\n${errors.map((e) => `  ${e}`).join('\n')}`);
   return { designs, motifs, parts, ids: idsOf(designs, partMap, motifs) };

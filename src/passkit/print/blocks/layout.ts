@@ -36,11 +36,12 @@ export function layoutBlock(
   w: number,
   level: number,
   oneLine: boolean,
+  show?: number,
 ): Laid | undefined {
   if (b.kind === 'spacer') return layoutSpacer(ctx, b);
-  if (b.kind === 'list') return layoutList(ctx, b, x, y, w, level, oneLine);
-  if (b.kind === 'columns') return layoutColumns(ctx, b, x, y, w, level, oneLine);
-  if (b.kind === 'terms') return layoutTerms(ctx, b, x, y, w);
+  if (b.kind === 'list') return layoutList(ctx, b, x, y, w, level, oneLine, show);
+  if (b.kind === 'columns') return layoutColumns(ctx, b, x, y, w, level, oneLine, show);
+  if (b.kind === 'terms') return layoutTerms(ctx, b, x, y, w, show);
   if (b.kind === 'chips') return layoutChips(ctx, b, x, y, w, level);
   if (b.kind === 'logo') return layoutLogo(ctx, b, x, y, w, level);
   if (b.kind === 'code') return layoutCode(ctx, b, x, y, w);
@@ -65,7 +66,8 @@ export function layoutBlock(
   const emphasis = b.kind === 'heading' ? 'strong' : (b.emphasis ?? 'plain');
   const band = emphasis === 'band';
   const pad = band ? PAD : 0;
-  const role: Colour = band ? 'fg' : emphasis === 'accent' ? 'accent' : 'ink';
+  // 03 3.11: in mono a band is white with a 0.4 mm ink outline, its text ink; an accent is ink bold.
+  const role: Colour = band && !ctx.mono ? 'fg' : emphasis === 'accent' ? 'accent' : 'ink';
   const key: FontKey =
     b.kind === 'heading' ? 'semibold' : emphasis === 'plain' ? 'regular' : 'bold';
   const align = b.kind === 'field' ? 'left' : (b.align ?? 'left');
@@ -96,7 +98,7 @@ export function layoutBlock(
   };
   if (b.kind === 'field') {
     const lp = LABEL_PT[ctx.stock];
-    const lr = band ? 'fg' : labelRole(ctx, { x, y, w, h: 1 });
+    const lr = band && !ctx.mono ? 'fg' : labelRole(ctx, { x, y, w, h: 1 });
     put('bold', b.label.toUpperCase(), lp, 1, lr, 0.08);
     put(key, text, pt, oneLine ? 1 : FIELD_LINES, role);
   } else if (b.kind === 'note') {
@@ -105,6 +107,16 @@ export function layoutBlock(
   } else put(key, text, pt, 1, role);
   if (items.length === 0) return undefined;
   const h = cy - y + pad;
-  if (band) items.unshift({ type: 'rect', x, y, w, h, fill: ctx.palette.accent, radius: 0.8 });
+  if (band)
+    items.unshift({
+      type: 'rect',
+      x,
+      y,
+      w,
+      h,
+      fill: ctx.mono ? ctx.palette.paper : ctx.palette.accent,
+      radius: 0.8,
+      ...(ctx.mono ? { stroke: { width: 0.4, role: ctx.palette.ink } } : {}),
+    });
   return { items, h, base, pt, ellipsized, lossy };
 }

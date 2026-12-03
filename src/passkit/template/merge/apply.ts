@@ -1,4 +1,6 @@
+import type { PrintDesign } from '../../print/schema.ts';
 import type { TemplateManifest } from '../../types.ts';
+import { gateBlocks } from './blocks-gate.ts';
 import { mergeFiles } from './files.ts';
 import { mergeManifest } from './manifest.ts';
 import { canon, conflictId, eq } from './map.ts';
@@ -29,6 +31,8 @@ import {
 
 export interface MergeOptions {
   picks?: Record<string, Resolution>;
+  /** The print designs the merged blocks are checked against; defaults to the registered ones. */
+  designs?: readonly PrintDesign[];
   /** Version upgraders; defaults to the shipped registry. */
   upgraders?: Upgraders;
 }
@@ -43,6 +47,7 @@ function run(
   t0: PackageDoc,
   picks: Record<string, Resolution>,
   restore: Set<string>,
+  designs?: readonly PrintDesign[],
 ) {
   const cx: Cx = {
     twoWay: b === null,
@@ -71,6 +76,7 @@ function run(
     files: mergeFiles(cx, b?.files, o.files, t.files),
   };
   merged = restoreFiles(merged, restore, o, t);
+  gateBlocks(cx, merged, o, ['blocks'], designs);
 
   const renames: Rename[] = [];
   for (const { step, clean, taken } of plan) {
@@ -193,9 +199,9 @@ export function mergePackages(
   }
 
   // A reference picked `theirs` brings its target back: a second pass with those targets kept.
-  const first = run(b, o, t0, picks, new Set());
+  const first = run(b, o, t0, picks, new Set(), options.designs);
   const restore = restoreKeys(first.broken.filter((r) => picks[refId(r)] === 'theirs'));
-  const pass = restore.size ? run(b, o, t0, picks, restore) : first;
+  const pass = restore.size ? run(b, o, t0, picks, restore, options.designs) : first;
   const [mo, mt] = [entityMaps(o), entityMaps(pass.t)];
   const refConflicts = pass.broken
     .filter((r) => {

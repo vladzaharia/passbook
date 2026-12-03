@@ -9,6 +9,8 @@ export const WRITE_KEY_PURPOSES: ReadonlySet<string> = new Set([
   'org_mode.scan.session.update',
   'org_mode.scan.session.hold',
   'org_mode.scan.device.update',
+  'org_mode.scan.device.pause',
+  'org_mode.scan.device.pin_clear',
   'org_mode.scan.event.assign',
   'org_mode.scan.scanner.update',
   'org_mode.scan.scanner.revoke',

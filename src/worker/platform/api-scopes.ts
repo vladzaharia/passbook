@@ -47,6 +47,7 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'connections:read': 'integrations:read',
   'connections:write': 'integrations:manage',
   'webhooks:manage': 'integrations:manage',
+  'zapier:hooks': 'integrations:manage',
   'wallet:read': 'integrations:read',
   'wallet:write': 'integrations:manage',
   'api-keys:write': 'integrations:manage',
@@ -73,8 +74,9 @@ const ALSO_READS: Partial<Record<TenantScope, OrgCapability>> = {
 /**
  * `scans:write` is the terminal scope (its own guard); it stands for `passes:operate` only where a call site opts in (`tenantAuthorityOf`'s `tillKey`, roll call).
  * `assistant:run` is named on a key and never carried by a role; it exercises nothing a route checks, only the pass assistant's own run proof.
+ * `zapier:hooks` is the Zapier connection's key (bound by `api_key_connections`): only `/api/v1/zapier` reads it, and it stands for no capability.
  */
-const NOT_TENANT_AUTHORITY: readonly ApiScope[] = ['scans:write', 'assistant:run'];
+const NOT_TENANT_AUTHORITY: readonly ApiScope[] = ['scans:write', 'assistant:run', 'zapier:hooks'];
 
 /** Whether a key holding `scope` may exercise `capability` in the org it belongs to. */
 export function scopeExercises(scope: ApiScope, capability: OrgCapability): boolean {

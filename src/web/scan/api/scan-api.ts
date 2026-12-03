@@ -62,7 +62,7 @@ import {
   type MarkOutRequest,
   MarkOutResultSchema,
 } from '../inside/inside-types.ts';
-import { canReload, ScanApiError } from './errors.ts';
+import { canReload, refuseSetupUrl, ScanApiError } from './errors.ts';
 import { badgeCalls } from './scan-api-badge.ts';
 import { diagnosticsCalls } from './scan-api-diagnostics.ts';
 import { helpCalls } from './scan-api-help.ts';
@@ -147,6 +147,7 @@ export function createScanApi(deps: ScanApiDeps) {
     body?: unknown,
     call: Call = {},
   ): Promise<z.infer<S>> {
+    refuseSetupUrl(path, body);
     const scope = deps.scope?.();
     // A bind body's own `scope` is the tag's, not the admin's.
     if (

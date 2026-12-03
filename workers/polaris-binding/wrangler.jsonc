@@ -15,8 +15,8 @@
     "POCKET_ID_API": "v2",
     // The PassBook OIDC client's id in Polaris ID: its CIMD metadata URL (or a registered client's plain id).
     "PASSBOOK_CLIENT_ID": "https://passbook.mobile/auth/oidc/client-metadata.json",
-    // dry_run computes and ledgers every write and sends none. The owner sets live after a dry-run week.
-    "WRITE_MODE": "dry_run",
+    // live sends writes. dry_run computes and ledgers every write and sends none. Live since 2026-12-02 (owner).
+    "WRITE_MODE": "live",
     "GROUP_PREFIX": "passbook_",
     // Custom groups the binding creates are named CUSTOM_GROUP_PREFIX + key. Prefix and limit are owner settings.
     "CUSTOM_GROUP_PREFIX": "passbook_g_",

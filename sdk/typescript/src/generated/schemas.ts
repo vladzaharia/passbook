@@ -30,7 +30,7 @@ export type ApiKeyCurrent = {
   orgId: string | null;
   name: string;
   prefix: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdAt: number;
   lastUsedAt: number | null;
@@ -46,7 +46,7 @@ export type ApiKeyDetail = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -82,7 +82,7 @@ export type ApiKeyMinted = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -114,7 +114,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -139,7 +139,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -164,7 +164,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -189,7 +189,7 @@ export type ApiKeysCreateParams = {
   orgId: string | null;
   name: string;
   kind?: "service" | "personal" | "platform";
-  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "brand:manage" | "identities:write" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog" | "platform:billing" | "platform:billing.money">;
+  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "brand:manage" | "identities:write" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog" | "platform:billing" | "platform:billing.money">;
   roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
   ipAllow?: Array<string>;
   templateIds?: Array<string>;
@@ -207,7 +207,7 @@ export type ApiKeysListResponse = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -603,6 +603,7 @@ export type BillingPreviewPlanChangeResponse = {
   keep: Array<{
     addonId: string;
     inUse: number;
+    quantity: number;
     priceMinor: number;
     requires: Array<string>;
     ticked: boolean;
@@ -739,6 +740,10 @@ export type BillingSetPlanParams = {
   plan: string;
   interval: "month" | "year";
   keepAddonIds?: Array<string>;
+  keepAddons?: Array<{
+    addonId: string;
+    quantity: number;
+  }>;
 };
 
 export type BillingSetPlanResponse = {
@@ -773,6 +778,7 @@ export type BillingSetPlanResponse = {
     keep: Array<{
       addonId: string;
       inUse: number;
+      quantity: number;
       priceMinor: number;
       requires: Array<string>;
       ticked: boolean;
@@ -1849,6 +1855,9 @@ export type ConnectionsCreateParams = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects?: Array<string>;
+  outbound?: boolean;
+  deleteOnVoid?: boolean;
   mode?: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds?: number;
   maxConcurrency?: number;
@@ -1884,6 +1893,7 @@ export type ConnectionsCreateResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -1906,6 +1916,10 @@ export type ConnectionsCreateResponse = {
   webhookUrl: string | null;
   createdAt: number;
   updatedAt: number;
+  outbound?: {
+    enabled: boolean;
+    deleteOnVoid: boolean;
+  };
   webhookSecret?: string;
 };
 
@@ -2113,6 +2127,7 @@ export type ConnectionsListResponse = {
       op: "in" | "present";
       values?: Array<string | number | boolean>;
     }>;
+    objects: Array<string>;
     webhookPrevUntil: number | null;
     mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
     intervalSeconds: number | null;
@@ -2178,12 +2193,21 @@ export type ConnectionsOpsRetryResponse = {
   updatedAt: number;
 };
 
+export type ConnectionsOutboundRetrieveResponse = {
+  enabled: boolean;
+  deleteOnVoid: boolean;
+  pending: number;
+  dead: number;
+};
+
 export type ConnectionsOutboundSetParams = {
   enabled: boolean;
+  deleteOnVoid?: boolean;
 };
 
 export type ConnectionsOutboundSetResponse = {
   enabled: boolean;
+  deleteOnVoid: boolean;
   pending: number;
   dead: number;
 };
@@ -2458,6 +2482,7 @@ export type ConnectionsRetrieveResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -2557,6 +2582,7 @@ export type ConnectionsRevokePreviousWebhookSecretResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -2609,6 +2635,7 @@ export type ConnectionsRotateWebhookSecretResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -2631,6 +2658,10 @@ export type ConnectionsRotateWebhookSecretResponse = {
   webhookUrl: string | null;
   createdAt: number;
   updatedAt: number;
+  outbound?: {
+    enabled: boolean;
+    deleteOnVoid: boolean;
+  };
   webhookSecret?: string;
 };
 
@@ -2848,6 +2879,7 @@ export type ConnectionsUpdateParams = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects?: Array<string>;
   mode?: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds?: number;
   maxConcurrency?: number | null;
@@ -2884,6 +2916,7 @@ export type ConnectionsUpdateResponse = {
     op: "in" | "present";
     values?: Array<string | number | boolean>;
   }>;
+  objects: Array<string>;
   webhookPrevUntil: number | null;
   mode: "poll" | "webhook" | "hybrid" | "manual" | "snapshot";
   intervalSeconds: number | null;
@@ -2906,6 +2939,10 @@ export type ConnectionsUpdateResponse = {
   webhookUrl: string | null;
   createdAt: number;
   updatedAt: number;
+  outbound?: {
+    enabled: boolean;
+    deleteOnVoid: boolean;
+  };
   webhookSecret?: string;
 };
 
@@ -3097,6 +3134,7 @@ export type ConnectorsListResponse = {
       requestsPerMinute: number;
       timeoutMs: number;
     };
+    oauthScopes?: Array<string>;
     recipes?: Array<{
       id: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets";
       label: string;
@@ -3129,6 +3167,15 @@ export type ConnectorsListResponse = {
     entitled: boolean;
   }>;
   nextCursor: string | null;
+};
+
+export type ConnectorsObjectsListResponse = {
+  items: Array<{
+    key: string;
+    label: string;
+    required: boolean;
+    scope: string | null;
+  }>;
 };
 
 export type ConnectorsRecipeSetupRetrieveResponse = {
@@ -3244,6 +3291,7 @@ export type ConnectorsRetrieveResponse = {
     requestsPerMinute: number;
     timeoutMs: number;
   };
+  oauthScopes?: Array<string>;
   recipes?: Array<{
     id: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets";
     label: string;
@@ -9940,6 +9988,1223 @@ export type PlatformBillingLinkageResolveDismissResponse = {
   decidedAt: number | null;
 };
 
+export type PlatformBillingQuotesAcceptParams = {
+  orgId: string;
+  note?: string;
+};
+
+export type PlatformBillingQuotesAcceptResponse = {
+  quote: {
+    id: string;
+    revision: number;
+    status: "draft" | "sent" | "accepted" | "expired";
+    customer: {
+      orgId: string | null;
+      orgName: string | null;
+      prospect: string | null;
+    };
+    input: {
+      customer: {
+        orgId: string | null;
+        prospect: string | null;
+        budget: {
+          lowMinor: number;
+          highMinor: number;
+        } | null;
+        discountClass: boolean;
+      };
+      volumes: {
+        livePeak: number;
+        peakMonths: number;
+        issuedPerMonth: number;
+        emailsPerMonth: number;
+        scanners: number;
+        doorStaff: number;
+        teamMembers: number;
+        developerSeats: number;
+        orgs: number;
+        webAddresses: number;
+        managedIds: number;
+        apiPeakPerMinute: number;
+      };
+      features: {
+        uptimePct: "99.5" | "99.9";
+        teamSync: boolean;
+        auditSevenYears: boolean;
+        namedContact: boolean;
+        dpa: boolean;
+        stagingOrgs: boolean;
+        orgApi: boolean;
+      };
+      terms: {
+        termMonths: 12 | 24 | 36;
+        billing: "annual" | "monthly";
+        netDays: 30 | 45 | 60;
+      };
+      quotedMinor?: number;
+    };
+    figures: {
+      cost: {
+        totalMinor: number;
+        lines: Array<{
+          line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+          minor: number;
+        }>;
+      };
+      floorMinor: number;
+      listEquivalent: {
+        plan: string;
+        totalMinor: number;
+        addons: Array<{
+          id: string;
+          quantity: number;
+        }>;
+      } | null;
+      valueMinor: number | null;
+      suggestedMinor: number;
+      quotedMinor: number;
+      rates: {
+        live_passes: {
+          per: number;
+          minor: number;
+        };
+        passes_issued: {
+          per: number;
+          minor: number;
+        };
+        emails: {
+          per: number;
+          minor: number;
+        };
+      };
+      rateFloors: {
+        live_passes: {
+          per: number;
+          minor: number;
+        };
+        passes_issued: {
+          per: number;
+          minor: number;
+        };
+        emails: {
+          per: number;
+          minor: number;
+        };
+      };
+      allowances: {
+        live_passes: number;
+        passes_issued: number;
+        emails: number;
+      };
+      marginPct: {
+        suggested: number;
+        quoted: number;
+      };
+      flags: {
+        belowFloor: boolean;
+        belowBudget: boolean;
+        marginTooLow: boolean;
+        apiAboveTiers: boolean;
+      };
+    };
+    quotedMinor: number;
+    suggestedMinor: number;
+    note: string | null;
+    catalogVersion: number;
+    zone: string;
+    expiresOn: string;
+    expiresAt: number;
+    created: {
+      at: number;
+      by: string;
+    };
+    updated: {
+      at: number;
+      by: string;
+    };
+    sent: {
+      at: number;
+      by: string;
+    } | null;
+    accepted: {
+      at: number;
+      by: string;
+      overlayId: string;
+    } | null;
+    expired: {
+      at: number;
+      by: string;
+    } | null;
+  };
+  overlay: {
+    id: string;
+    orgId: string;
+    catalogVersion: number;
+    basePlan: "enterprise";
+    subscriptionId: string;
+    terms: {
+      interval: "month" | "year";
+      priceMinor: number;
+      termMonths: number;
+      netDays: number;
+      meters: {
+        live_passes: {
+          kind: "hard";
+          included: number;
+        } | {
+          kind: "blocks";
+          included: number;
+          blockSize: number;
+          blockMinor: number;
+        } | {
+          kind: "review";
+          upTo: number;
+        } | {
+          kind: "agreed";
+        };
+        passes_issued: {
+          kind: "hard";
+          included: number;
+        } | {
+          kind: "blocks";
+          included: number;
+          blockSize: number;
+          blockMinor: number;
+        } | {
+          kind: "review";
+          upTo: number;
+        } | {
+          kind: "agreed";
+        };
+        emails: {
+          kind: "hard";
+          included: number;
+        } | {
+          kind: "blocks";
+          included: number;
+          blockSize: number;
+          blockMinor: number;
+        } | {
+          kind: "review";
+          upTo: number;
+        } | {
+          kind: "agreed";
+        };
+        pass_updates: {
+          kind: "hard";
+          included: number;
+        } | {
+          kind: "blocks";
+          included: number;
+          blockSize: number;
+          blockMinor: number;
+        } | {
+          kind: "review";
+          upTo: number;
+        } | {
+          kind: "agreed";
+        };
+        scans: {
+          kind: "hard";
+          included: number;
+        } | {
+          kind: "blocks";
+          included: number;
+          blockSize: number;
+          blockMinor: number;
+        } | {
+          kind: "review";
+          upTo: number;
+        } | {
+          kind: "agreed";
+        };
+        api_calls: {
+          kind: "hard";
+          included: number;
+        } | {
+          kind: "blocks";
+          included: number;
+          blockSize: number;
+          blockMinor: number;
+        } | {
+          kind: "review";
+          upTo: number;
+        } | {
+          kind: "agreed";
+        };
+        webhook_deliveries: {
+          kind: "hard";
+          included: number;
+        } | {
+          kind: "blocks";
+          included: number;
+          blockSize: number;
+          blockMinor: number;
+        } | {
+          kind: "review";
+          upTo: number;
+        } | {
+          kind: "agreed";
+        };
+      };
+      includedAddons: Array<{
+        addonId: string;
+        quantity: number;
+      }>;
+      values: Record<string, number | string>;
+      contract: {
+        uptimePct: number | null;
+        credits: Array<{
+          belowPct: number;
+          creditPct: number;
+        }>;
+        namedContact: boolean;
+      };
+    };
+    note: string | null;
+    acceptedAt: number;
+    projection: "pending";
+  };
+};
+
+export type PlatformBillingQuotesEndParams = {
+  revision: number;
+};
+
+export type PlatformBillingQuotesEndResponse = {
+  id: string;
+  revision: number;
+  status: "draft" | "sent" | "accepted" | "expired";
+  customer: {
+    orgId: string | null;
+    orgName: string | null;
+    prospect: string | null;
+  };
+  input: {
+    customer: {
+      orgId: string | null;
+      prospect: string | null;
+      budget: {
+        lowMinor: number;
+        highMinor: number;
+      } | null;
+      discountClass: boolean;
+    };
+    volumes: {
+      livePeak: number;
+      peakMonths: number;
+      issuedPerMonth: number;
+      emailsPerMonth: number;
+      scanners: number;
+      doorStaff: number;
+      teamMembers: number;
+      developerSeats: number;
+      orgs: number;
+      webAddresses: number;
+      managedIds: number;
+      apiPeakPerMinute: number;
+    };
+    features: {
+      uptimePct: "99.5" | "99.9";
+      teamSync: boolean;
+      auditSevenYears: boolean;
+      namedContact: boolean;
+      dpa: boolean;
+      stagingOrgs: boolean;
+      orgApi: boolean;
+    };
+    terms: {
+      termMonths: 12 | 24 | 36;
+      billing: "annual" | "monthly";
+      netDays: 30 | 45 | 60;
+    };
+    quotedMinor?: number;
+  };
+  figures: {
+    cost: {
+      totalMinor: number;
+      lines: Array<{
+        line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+        minor: number;
+      }>;
+    };
+    floorMinor: number;
+    listEquivalent: {
+      plan: string;
+      totalMinor: number;
+      addons: Array<{
+        id: string;
+        quantity: number;
+      }>;
+    } | null;
+    valueMinor: number | null;
+    suggestedMinor: number;
+    quotedMinor: number;
+    rates: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    rateFloors: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    allowances: {
+      live_passes: number;
+      passes_issued: number;
+      emails: number;
+    };
+    marginPct: {
+      suggested: number;
+      quoted: number;
+    };
+    flags: {
+      belowFloor: boolean;
+      belowBudget: boolean;
+      marginTooLow: boolean;
+      apiAboveTiers: boolean;
+    };
+  };
+  quotedMinor: number;
+  suggestedMinor: number;
+  note: string | null;
+  catalogVersion: number;
+  zone: string;
+  expiresOn: string;
+  expiresAt: number;
+  created: {
+    at: number;
+    by: string;
+  };
+  updated: {
+    at: number;
+    by: string;
+  };
+  sent: {
+    at: number;
+    by: string;
+  } | null;
+  accepted: {
+    at: number;
+    by: string;
+    overlayId: string;
+  } | null;
+  expired: {
+    at: number;
+    by: string;
+  } | null;
+};
+
+export type PlatformBillingQuotesListResponse = {
+  items: Array<{
+    id: string;
+    status: "draft" | "sent" | "accepted" | "expired";
+    customer: {
+      orgId: string | null;
+      orgName: string | null;
+      prospect: string | null;
+    };
+    suggestedMinor: number;
+    quotedMinor: number;
+    marginPct: number;
+    expiresOn: string;
+    updatedAt: number;
+  }>;
+  nextCursor: string | null;
+};
+
+export type PlatformBillingQuotesPreviewParams = {
+  customer: {
+    orgId: string | null;
+    prospect: string | null;
+    budget: {
+      lowMinor: number;
+      highMinor: number;
+    } | null;
+    discountClass: boolean;
+  };
+  volumes: {
+    livePeak: number;
+    peakMonths: number;
+    issuedPerMonth: number;
+    emailsPerMonth: number;
+    scanners: number;
+    doorStaff: number;
+    teamMembers: number;
+    developerSeats: number;
+    orgs: number;
+    webAddresses: number;
+    managedIds: number;
+    apiPeakPerMinute: number;
+  };
+  features: {
+    uptimePct: "99.5" | "99.9";
+    teamSync: boolean;
+    auditSevenYears: boolean;
+    namedContact: boolean;
+    dpa: boolean;
+    stagingOrgs: boolean;
+    orgApi: boolean;
+  };
+  terms: {
+    termMonths: 12 | 24 | 36;
+    billing: "annual" | "monthly";
+    netDays: 30 | 45 | 60;
+  };
+  quotedMinor?: number;
+};
+
+export type PlatformBillingQuotesPreviewResponse = {
+  cost: {
+    totalMinor: number;
+    lines: Array<{
+      line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+      minor: number;
+    }>;
+  };
+  floorMinor: number;
+  listEquivalent: {
+    plan: string;
+    totalMinor: number;
+    addons: Array<{
+      id: string;
+      quantity: number;
+    }>;
+  } | null;
+  valueMinor: number | null;
+  suggestedMinor: number;
+  quotedMinor: number;
+  rates: {
+    live_passes: {
+      per: number;
+      minor: number;
+    };
+    passes_issued: {
+      per: number;
+      minor: number;
+    };
+    emails: {
+      per: number;
+      minor: number;
+    };
+  };
+  rateFloors: {
+    live_passes: {
+      per: number;
+      minor: number;
+    };
+    passes_issued: {
+      per: number;
+      minor: number;
+    };
+    emails: {
+      per: number;
+      minor: number;
+    };
+  };
+  allowances: {
+    live_passes: number;
+    passes_issued: number;
+    emails: number;
+  };
+  marginPct: {
+    suggested: number;
+    quoted: number;
+  };
+  flags: {
+    belowFloor: boolean;
+    belowBudget: boolean;
+    marginTooLow: boolean;
+    apiAboveTiers: boolean;
+  };
+};
+
+export type PlatformBillingQuotesRetrieveResponse = {
+  id: string;
+  revision: number;
+  status: "draft" | "sent" | "accepted" | "expired";
+  customer: {
+    orgId: string | null;
+    orgName: string | null;
+    prospect: string | null;
+  };
+  input: {
+    customer: {
+      orgId: string | null;
+      prospect: string | null;
+      budget: {
+        lowMinor: number;
+        highMinor: number;
+      } | null;
+      discountClass: boolean;
+    };
+    volumes: {
+      livePeak: number;
+      peakMonths: number;
+      issuedPerMonth: number;
+      emailsPerMonth: number;
+      scanners: number;
+      doorStaff: number;
+      teamMembers: number;
+      developerSeats: number;
+      orgs: number;
+      webAddresses: number;
+      managedIds: number;
+      apiPeakPerMinute: number;
+    };
+    features: {
+      uptimePct: "99.5" | "99.9";
+      teamSync: boolean;
+      auditSevenYears: boolean;
+      namedContact: boolean;
+      dpa: boolean;
+      stagingOrgs: boolean;
+      orgApi: boolean;
+    };
+    terms: {
+      termMonths: 12 | 24 | 36;
+      billing: "annual" | "monthly";
+      netDays: 30 | 45 | 60;
+    };
+    quotedMinor?: number;
+  };
+  figures: {
+    cost: {
+      totalMinor: number;
+      lines: Array<{
+        line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+        minor: number;
+      }>;
+    };
+    floorMinor: number;
+    listEquivalent: {
+      plan: string;
+      totalMinor: number;
+      addons: Array<{
+        id: string;
+        quantity: number;
+      }>;
+    } | null;
+    valueMinor: number | null;
+    suggestedMinor: number;
+    quotedMinor: number;
+    rates: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    rateFloors: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    allowances: {
+      live_passes: number;
+      passes_issued: number;
+      emails: number;
+    };
+    marginPct: {
+      suggested: number;
+      quoted: number;
+    };
+    flags: {
+      belowFloor: boolean;
+      belowBudget: boolean;
+      marginTooLow: boolean;
+      apiAboveTiers: boolean;
+    };
+  };
+  quotedMinor: number;
+  suggestedMinor: number;
+  note: string | null;
+  catalogVersion: number;
+  zone: string;
+  expiresOn: string;
+  expiresAt: number;
+  created: {
+    at: number;
+    by: string;
+  };
+  updated: {
+    at: number;
+    by: string;
+  };
+  sent: {
+    at: number;
+    by: string;
+  } | null;
+  accepted: {
+    at: number;
+    by: string;
+    overlayId: string;
+  } | null;
+  expired: {
+    at: number;
+    by: string;
+  } | null;
+};
+
+export type PlatformBillingQuotesSaveParams = {
+  input: {
+    customer: {
+      orgId: string | null;
+      prospect: string | null;
+      budget: {
+        lowMinor: number;
+        highMinor: number;
+      } | null;
+      discountClass: boolean;
+    };
+    volumes: {
+      livePeak: number;
+      peakMonths: number;
+      issuedPerMonth: number;
+      emailsPerMonth: number;
+      scanners: number;
+      doorStaff: number;
+      teamMembers: number;
+      developerSeats: number;
+      orgs: number;
+      webAddresses: number;
+      managedIds: number;
+      apiPeakPerMinute: number;
+    };
+    features: {
+      uptimePct: "99.5" | "99.9";
+      teamSync: boolean;
+      auditSevenYears: boolean;
+      namedContact: boolean;
+      dpa: boolean;
+      stagingOrgs: boolean;
+      orgApi: boolean;
+    };
+    terms: {
+      termMonths: 12 | 24 | 36;
+      billing: "annual" | "monthly";
+      netDays: 30 | 45 | 60;
+    };
+    quotedMinor?: number;
+  };
+  note?: string;
+  expiresOn?: string;
+};
+
+export type PlatformBillingQuotesSaveResponse = {
+  id: string;
+  revision: number;
+  status: "draft" | "sent" | "accepted" | "expired";
+  customer: {
+    orgId: string | null;
+    orgName: string | null;
+    prospect: string | null;
+  };
+  input: {
+    customer: {
+      orgId: string | null;
+      prospect: string | null;
+      budget: {
+        lowMinor: number;
+        highMinor: number;
+      } | null;
+      discountClass: boolean;
+    };
+    volumes: {
+      livePeak: number;
+      peakMonths: number;
+      issuedPerMonth: number;
+      emailsPerMonth: number;
+      scanners: number;
+      doorStaff: number;
+      teamMembers: number;
+      developerSeats: number;
+      orgs: number;
+      webAddresses: number;
+      managedIds: number;
+      apiPeakPerMinute: number;
+    };
+    features: {
+      uptimePct: "99.5" | "99.9";
+      teamSync: boolean;
+      auditSevenYears: boolean;
+      namedContact: boolean;
+      dpa: boolean;
+      stagingOrgs: boolean;
+      orgApi: boolean;
+    };
+    terms: {
+      termMonths: 12 | 24 | 36;
+      billing: "annual" | "monthly";
+      netDays: 30 | 45 | 60;
+    };
+    quotedMinor?: number;
+  };
+  figures: {
+    cost: {
+      totalMinor: number;
+      lines: Array<{
+        line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+        minor: number;
+      }>;
+    };
+    floorMinor: number;
+    listEquivalent: {
+      plan: string;
+      totalMinor: number;
+      addons: Array<{
+        id: string;
+        quantity: number;
+      }>;
+    } | null;
+    valueMinor: number | null;
+    suggestedMinor: number;
+    quotedMinor: number;
+    rates: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    rateFloors: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    allowances: {
+      live_passes: number;
+      passes_issued: number;
+      emails: number;
+    };
+    marginPct: {
+      suggested: number;
+      quoted: number;
+    };
+    flags: {
+      belowFloor: boolean;
+      belowBudget: boolean;
+      marginTooLow: boolean;
+      apiAboveTiers: boolean;
+    };
+  };
+  quotedMinor: number;
+  suggestedMinor: number;
+  note: string | null;
+  catalogVersion: number;
+  zone: string;
+  expiresOn: string;
+  expiresAt: number;
+  created: {
+    at: number;
+    by: string;
+  };
+  updated: {
+    at: number;
+    by: string;
+  };
+  sent: {
+    at: number;
+    by: string;
+  } | null;
+  accepted: {
+    at: number;
+    by: string;
+    overlayId: string;
+  } | null;
+  expired: {
+    at: number;
+    by: string;
+  } | null;
+};
+
+export type PlatformBillingQuotesSendParams = {
+  revision: number;
+};
+
+export type PlatformBillingQuotesSendResponse = {
+  id: string;
+  revision: number;
+  status: "draft" | "sent" | "accepted" | "expired";
+  customer: {
+    orgId: string | null;
+    orgName: string | null;
+    prospect: string | null;
+  };
+  input: {
+    customer: {
+      orgId: string | null;
+      prospect: string | null;
+      budget: {
+        lowMinor: number;
+        highMinor: number;
+      } | null;
+      discountClass: boolean;
+    };
+    volumes: {
+      livePeak: number;
+      peakMonths: number;
+      issuedPerMonth: number;
+      emailsPerMonth: number;
+      scanners: number;
+      doorStaff: number;
+      teamMembers: number;
+      developerSeats: number;
+      orgs: number;
+      webAddresses: number;
+      managedIds: number;
+      apiPeakPerMinute: number;
+    };
+    features: {
+      uptimePct: "99.5" | "99.9";
+      teamSync: boolean;
+      auditSevenYears: boolean;
+      namedContact: boolean;
+      dpa: boolean;
+      stagingOrgs: boolean;
+      orgApi: boolean;
+    };
+    terms: {
+      termMonths: 12 | 24 | 36;
+      billing: "annual" | "monthly";
+      netDays: 30 | 45 | 60;
+    };
+    quotedMinor?: number;
+  };
+  figures: {
+    cost: {
+      totalMinor: number;
+      lines: Array<{
+        line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+        minor: number;
+      }>;
+    };
+    floorMinor: number;
+    listEquivalent: {
+      plan: string;
+      totalMinor: number;
+      addons: Array<{
+        id: string;
+        quantity: number;
+      }>;
+    } | null;
+    valueMinor: number | null;
+    suggestedMinor: number;
+    quotedMinor: number;
+    rates: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    rateFloors: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    allowances: {
+      live_passes: number;
+      passes_issued: number;
+      emails: number;
+    };
+    marginPct: {
+      suggested: number;
+      quoted: number;
+    };
+    flags: {
+      belowFloor: boolean;
+      belowBudget: boolean;
+      marginTooLow: boolean;
+      apiAboveTiers: boolean;
+    };
+  };
+  quotedMinor: number;
+  suggestedMinor: number;
+  note: string | null;
+  catalogVersion: number;
+  zone: string;
+  expiresOn: string;
+  expiresAt: number;
+  created: {
+    at: number;
+    by: string;
+  };
+  updated: {
+    at: number;
+    by: string;
+  };
+  sent: {
+    at: number;
+    by: string;
+  } | null;
+  accepted: {
+    at: number;
+    by: string;
+    overlayId: string;
+  } | null;
+  expired: {
+    at: number;
+    by: string;
+  } | null;
+};
+
+export type PlatformBillingQuotesUpdateParams = {
+  revision: number;
+  input?: {
+    customer: {
+      orgId: string | null;
+      prospect: string | null;
+      budget: {
+        lowMinor: number;
+        highMinor: number;
+      } | null;
+      discountClass: boolean;
+    };
+    volumes: {
+      livePeak: number;
+      peakMonths: number;
+      issuedPerMonth: number;
+      emailsPerMonth: number;
+      scanners: number;
+      doorStaff: number;
+      teamMembers: number;
+      developerSeats: number;
+      orgs: number;
+      webAddresses: number;
+      managedIds: number;
+      apiPeakPerMinute: number;
+    };
+    features: {
+      uptimePct: "99.5" | "99.9";
+      teamSync: boolean;
+      auditSevenYears: boolean;
+      namedContact: boolean;
+      dpa: boolean;
+      stagingOrgs: boolean;
+      orgApi: boolean;
+    };
+    terms: {
+      termMonths: 12 | 24 | 36;
+      billing: "annual" | "monthly";
+      netDays: 30 | 45 | 60;
+    };
+    quotedMinor?: number;
+  };
+  note?: string | null;
+  expiresOn?: string;
+};
+
+export type PlatformBillingQuotesUpdateResponse = {
+  id: string;
+  revision: number;
+  status: "draft" | "sent" | "accepted" | "expired";
+  customer: {
+    orgId: string | null;
+    orgName: string | null;
+    prospect: string | null;
+  };
+  input: {
+    customer: {
+      orgId: string | null;
+      prospect: string | null;
+      budget: {
+        lowMinor: number;
+        highMinor: number;
+      } | null;
+      discountClass: boolean;
+    };
+    volumes: {
+      livePeak: number;
+      peakMonths: number;
+      issuedPerMonth: number;
+      emailsPerMonth: number;
+      scanners: number;
+      doorStaff: number;
+      teamMembers: number;
+      developerSeats: number;
+      orgs: number;
+      webAddresses: number;
+      managedIds: number;
+      apiPeakPerMinute: number;
+    };
+    features: {
+      uptimePct: "99.5" | "99.9";
+      teamSync: boolean;
+      auditSevenYears: boolean;
+      namedContact: boolean;
+      dpa: boolean;
+      stagingOrgs: boolean;
+      orgApi: boolean;
+    };
+    terms: {
+      termMonths: 12 | 24 | 36;
+      billing: "annual" | "monthly";
+      netDays: 30 | 45 | 60;
+    };
+    quotedMinor?: number;
+  };
+  figures: {
+    cost: {
+      totalMinor: number;
+      lines: Array<{
+        line: "live_passes" | "emails" | "scanners" | "support" | "payment";
+        minor: number;
+      }>;
+    };
+    floorMinor: number;
+    listEquivalent: {
+      plan: string;
+      totalMinor: number;
+      addons: Array<{
+        id: string;
+        quantity: number;
+      }>;
+    } | null;
+    valueMinor: number | null;
+    suggestedMinor: number;
+    quotedMinor: number;
+    rates: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    rateFloors: {
+      live_passes: {
+        per: number;
+        minor: number;
+      };
+      passes_issued: {
+        per: number;
+        minor: number;
+      };
+      emails: {
+        per: number;
+        minor: number;
+      };
+    };
+    allowances: {
+      live_passes: number;
+      passes_issued: number;
+      emails: number;
+    };
+    marginPct: {
+      suggested: number;
+      quoted: number;
+    };
+    flags: {
+      belowFloor: boolean;
+      belowBudget: boolean;
+      marginTooLow: boolean;
+      apiAboveTiers: boolean;
+    };
+  };
+  quotedMinor: number;
+  suggestedMinor: number;
+  note: string | null;
+  catalogVersion: number;
+  zone: string;
+  expiresOn: string;
+  expiresAt: number;
+  created: {
+    at: number;
+    by: string;
+  };
+  updated: {
+    at: number;
+    by: string;
+  };
+  sent: {
+    at: number;
+    by: string;
+  } | null;
+  accepted: {
+    at: number;
+    by: string;
+    overlayId: string;
+  } | null;
+  expired: {
+    at: number;
+    by: string;
+  } | null;
+};
+
 export type PlatformCatalogCheckVersionResponse = {
   version: number;
   valid: boolean;
@@ -10620,10 +11885,37 @@ export type PlatformIdpPauseResponse = {
 
 export type PlatformIdpRetrieveResponse = {
   connected: boolean;
+  state: "absent" | "unreachable" | "auth" | "ok";
+  transport: "service_binding";
+  layout: string | null;
+  origin: string | null;
   mode: "dry_run" | "live" | null;
   frozen: boolean | null;
   keyExpiresAt: number | null;
   problems: Array<string>;
+  setupBlock: Array<string>;
+  issues: Array<{
+    code: string;
+    role: string | null;
+    severity: "blocks_setup" | "warning";
+    fix: "setup" | "owner" | "deploy";
+  }>;
+  signup: {
+    allowUserSignups: "disabled" | "withToken" | "open";
+    emailVerification: "disabled" | "optional" | "required";
+    requireUserEmail: boolean;
+    emailsVerified: boolean;
+    defaultGroups: number;
+    mail: boolean;
+  } | null;
+  client: {
+    name: string;
+    id: string;
+    restricted: boolean;
+    allowedRoles: Array<string>;
+    logo: boolean;
+    callbacks: number;
+  } | null;
   budget: Record<string, {
     day: number;
     limit: number;
@@ -10746,7 +12038,7 @@ export type PlatformIdpScimTokenRotateResponse = {
 export type PlatformIdpSetupRetrieveResponse = {
   mode: "dry_run" | "live" | null;
   items: Array<{
-    key: "binding" | "polaris_settings" | "client" | "groups" | "client_groups" | "client_restricted" | "client_logo" | "scim_token" | "scim_provider" | "scim_sync" | "scim_mirror" | "write_mode";
+    key: "binding" | "polaris_settings" | "signup_settings" | "client" | "groups" | "client_groups" | "client_restricted" | "client_logo" | "scim_token" | "scim_provider" | "scim_sync" | "scim_mirror" | "write_mode";
     status: "done" | "needed" | "blocked";
     reason?: string;
     owner?: boolean;
@@ -10754,6 +12046,8 @@ export type PlatformIdpSetupRetrieveResponse = {
     rows?: Array<{
       key: string;
       state: "placed" | "allowed" | "needed";
+      from?: string;
+      to?: string;
     }>;
     note?: string;
   }>;
@@ -10761,7 +12055,8 @@ export type PlatformIdpSetupRetrieveResponse = {
 
 export type PlatformIdpSetupStartParams = {
   dryRun?: boolean;
-  items?: Array<"groups" | "client_groups" | "client_restricted" | "client_logo" | "scim_provider" | "scim_sync">;
+  items?: Array<"signup_settings" | "groups" | "client_groups" | "client_restricted" | "client_logo" | "scim_provider" | "scim_sync">;
+  acceptUnverified?: number;
 };
 
 export type PlatformIdpSetupStartResponse = {
@@ -11453,6 +12748,51 @@ export type PlatformOrgsCreateParams = {
   branding?: OrgBranding;
   preset?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy";
   addMe?: boolean;
+};
+
+export type PlatformOrgsCreditsCreateParams = {
+  amountMinor: number;
+  currency: "usd";
+  reason: "goodwill" | "service" | "migration" | "promotion" | "correction" | "other";
+  note: string;
+  expiresAt: number | null;
+};
+
+export type PlatformOrgsCreditsCreateResponse = {
+  id: string;
+  orgId: string;
+  amountMinor: number;
+  remainingMinor: number;
+  currency: "usd";
+  reason: "goodwill" | "service" | "migration" | "promotion" | "correction" | "other";
+  note: string;
+  expiresAt: number | null;
+  createdAt: number;
+  createdBy: {
+    kind: "user" | "api_key";
+    id: string;
+  };
+  revokedAt: number | null;
+};
+
+export type PlatformOrgsCreditsListResponse = {
+  items: Array<{
+    id: string;
+    orgId: string;
+    amountMinor: number;
+    remainingMinor: number;
+    currency: "usd";
+    reason: "goodwill" | "service" | "migration" | "promotion" | "correction" | "other";
+    note: string;
+    expiresAt: number | null;
+    createdAt: number;
+    createdBy: {
+      kind: "user" | "api_key";
+      id: string;
+    };
+    revokedAt: number | null;
+  }>;
+  nextCursor: string | null;
 };
 
 export type PlatformOrgsDeleteResponse = {
@@ -12892,6 +14232,7 @@ export type PrintDesignsRetrieveResponse = {
     lead?: Array<{
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "heading";
       text: string;
@@ -12900,6 +14241,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "note";
       title?: string;
@@ -12911,6 +14253,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "field";
       label: string;
@@ -12920,18 +14263,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "spacer";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "list";
       title?: string;
@@ -12944,6 +14290,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "chips";
       items: Array<string>;
@@ -12951,6 +14298,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "columns";
       title?: string;
@@ -12964,18 +14312,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "terms";
       text?: string;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "logo";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "image";
       slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
@@ -12984,6 +14335,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "code";
       link: "org-site" | {
@@ -12995,6 +14347,7 @@ export type PrintDesignsRetrieveResponse = {
     details?: Array<{
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "heading";
       text: string;
@@ -13003,6 +14356,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "note";
       title?: string;
@@ -13014,6 +14368,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "field";
       label: string;
@@ -13023,18 +14378,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "spacer";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "list";
       title?: string;
@@ -13047,6 +14405,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "chips";
       items: Array<string>;
@@ -13054,6 +14413,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "columns";
       title?: string;
@@ -13067,18 +14427,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "terms";
       text?: string;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "logo";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "image";
       slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
@@ -13087,6 +14450,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "code";
       link: "org-site" | {
@@ -13098,6 +14462,7 @@ export type PrintDesignsRetrieveResponse = {
     stub?: Array<{
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "heading";
       text: string;
@@ -13106,6 +14471,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "note";
       title?: string;
@@ -13117,6 +14483,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "field";
       label: string;
@@ -13126,18 +14493,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "spacer";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "list";
       title?: string;
@@ -13150,6 +14520,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "chips";
       items: Array<string>;
@@ -13157,6 +14528,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "columns";
       title?: string;
@@ -13170,18 +14542,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "terms";
       text?: string;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "logo";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "image";
       slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
@@ -13190,6 +14565,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "code";
       link: "org-site" | {
@@ -13201,6 +14577,7 @@ export type PrintDesignsRetrieveResponse = {
     info?: Array<{
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "heading";
       text: string;
@@ -13209,6 +14586,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "note";
       title?: string;
@@ -13220,6 +14598,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "field";
       label: string;
@@ -13229,18 +14608,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "spacer";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "list";
       title?: string;
@@ -13253,6 +14635,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "chips";
       items: Array<string>;
@@ -13260,6 +14643,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "columns";
       title?: string;
@@ -13273,18 +14657,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "terms";
       text?: string;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "logo";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "image";
       slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
@@ -13293,6 +14680,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "code";
       link: "org-site" | {
@@ -13304,6 +14692,7 @@ export type PrintDesignsRetrieveResponse = {
     cutout?: Array<{
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "heading";
       text: string;
@@ -13312,6 +14701,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "note";
       title?: string;
@@ -13323,6 +14713,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "field";
       label: string;
@@ -13332,18 +14723,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "spacer";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "list";
       title?: string;
@@ -13356,6 +14750,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "chips";
       items: Array<string>;
@@ -13363,6 +14758,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "columns";
       title?: string;
@@ -13376,18 +14772,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "terms";
       text?: string;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "logo";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "image";
       slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
@@ -13396,6 +14795,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "code";
       link: "org-site" | {
@@ -13407,6 +14807,7 @@ export type PrintDesignsRetrieveResponse = {
     foot?: Array<{
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "heading";
       text: string;
@@ -13415,6 +14816,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "note";
       title?: string;
@@ -13426,6 +14828,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "field";
       label: string;
@@ -13435,18 +14838,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "divider";
       weight?: 1 | 2;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "spacer";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "list";
       title?: string;
@@ -13459,6 +14865,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "chips";
       items: Array<string>;
@@ -13466,6 +14873,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "columns";
       title?: string;
@@ -13479,18 +14887,21 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "terms";
       text?: string;
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "logo";
       height?: "s" | "m" | "l";
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "image";
       slot: "print-image-1" | "print-image-2" | "print-image-3" | "print-image-4";
@@ -13499,6 +14910,7 @@ export type PrintDesignsRetrieveResponse = {
     } | {
       id: string;
       from?: string;
+      fromHash?: string;
       keep?: true;
       kind: "code";
       link: "org-site" | {
@@ -13540,6 +14952,13 @@ export type PrintJobsRetrieveResponse = {
     face: "front" | "back" | "all";
     count: number;
     pages: number;
+    fit?: {
+      dropped: number;
+      ellipsized: number;
+      overflow: number;
+      moved: number;
+      passes: Array<string>;
+    };
   }>;
 };
 
@@ -13558,6 +14977,7 @@ export type Problem = {
   feature?: string;
   limit?: number;
   used?: number;
+  need?: number;
   signInUrl?: string;
   operationId?: string;
   headVersion?: string;
@@ -15447,6 +16867,14 @@ export type ScanSession = {
   counts: ScanCounts;
 };
 
+export type ScanSessionOrKiosk = ScanSession | {
+  staff: {
+    name: string;
+    role: "door" | "desk" | "manager";
+  } | null;
+  expiresAt: number | null;
+};
+
 export type ScanSetupAnswer = {
   replayed: boolean;
   mode: "live" | "test";
@@ -16260,6 +17688,14 @@ export type ScanWorkspace = {
     signIn: "paired" | "admin";
     adminName: string | null;
   };
+} | null;
+
+export type ScanWorkspaceOrKiosk = ScanWorkspace | {
+  staff: {
+    name: string;
+    role: "door" | "desk" | "manager";
+  } | null;
+  expiresAt: number | null;
 } | null;
 
 export type ScanZonesArchiveResponse = {
@@ -17104,6 +18540,12 @@ export type ScanningSessionsCreateParams = {
   } | null;
 };
 
+export type ScanningSessionsDevicesClearPinLockResponse = {
+  scannerId: string;
+  pinLocked: boolean;
+  pinLockScope: "device" | "org" | null;
+};
+
 export type ScanningSessionsDevicesCreateParams = {
   name?: string;
   deviceRole?: "scan" | "customer" | "monitor" | "kiosk";
@@ -17207,6 +18649,8 @@ export type ScanningSessionsDevicesKioskStatusResponse = {
     today: number;
     locked: boolean;
   };
+  pinLocked: boolean;
+  pinLockScope: "device" | "org" | null;
 };
 
 export type ScanningSessionsDevicesPauseResponse = {
@@ -19657,6 +21101,7 @@ export type WebhookEndpoint = {
   lastStatus: number | null;
   secretCreatedAt: number | null;
   previousSecretExpiresAt: number | null;
+  ownerConnectionId: string | null;
   createdAt: number;
 };
 
@@ -19847,3 +21292,24 @@ export type WebhookTestResult = {
   errorCode: string | null;
   captureId: string | null;
 };
+
+export type ZapierHooksCreateParams = {
+  hookUrl: string;
+  event: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed";
+  templateIds?: Array<string>;
+};
+
+export type ZapierHooksCreateResponse = {
+  id: string;
+  event: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed";
+  createdAt: number;
+};
+
+export type ZapierRetrieveCurrentResponse = {
+  orgId: string;
+  orgName: string;
+  connectionId: string;
+  mode: "live" | "test";
+};
+
+export type ZapierSamplesRetrieveResponse = Array<WebhookEvent>;

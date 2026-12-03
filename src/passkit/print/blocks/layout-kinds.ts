@@ -7,6 +7,7 @@ import { fontRuns, textWidth, wrapText } from '../measure.ts';
 import { textColour } from '../palette.ts';
 import type { SceneItem } from '../scene.ts';
 import { floorPt, type Laid, sizeAt } from './layout-size.ts';
+import { MIN_COLUMN_PAIRS } from './limits.ts';
 import type { Block } from './schema.ts';
 import { evalBlockText } from './scope.ts';
 
@@ -17,6 +18,7 @@ const CHIP_PAD_Y = 0.6;
 const CHIP_GAP = 1;
 const ROW_GAP = 0.6;
 const COL_GAP = 3;
+export const TERMS_LINES = 4;
 const SPACER_MM = {
   card: { s: 1.5, m: 3, l: 5 },
   paper: { s: 2.5, m: 5, l: 8 },
@@ -42,6 +44,7 @@ export function layoutList(
   w: number,
   level: number,
   oneLine: boolean,
+  show?: number,
 ): Laid | undefined {
   const all = entriesFor(ctx, b);
   if (all.length === 0) return undefined;
@@ -49,8 +52,8 @@ export function layoutList(
   const mm = pt * PT;
   const cols = b.columns ?? 1;
   const style = b.style ?? 'bullet';
-  const cut = b.max !== undefined && all.length > b.max;
-  const shown = b.max === undefined ? all : all.slice(0, b.max);
+  const shown = all.slice(0, Math.min(b.max ?? all.length, show ?? all.length));
+  const cut = shown.length < all.length;
   const gutter = style === 'plain' ? 0 : style === 'number' ? mm * 1.8 : mm * 1.1;
   const cw = (w - COL_GAP * (cols - 1)) / cols;
   const lines = oneLine || cols === 2 ? 1 : 2;
@@ -104,7 +107,16 @@ export function layoutList(
     cy += text(PAPER_COPY.more(all.length - shown.length), x + gutter, cy, w - gutter, false, 1);
   else cy -= ROW_GAP;
   if (items.length === 0) return undefined;
-  return { items, h: cy - y, base, pt, ellipsized, lossy };
+  const total = Math.min(b.max ?? all.length, all.length);
+  return {
+    items,
+    h: cy - y,
+    base,
+    pt,
+    ellipsized,
+    lossy,
+    cuts: { total, shown: shown.length, min: 1 },
+  };
 }
 
 export function layoutChips(
@@ -160,15 +172,17 @@ export function layoutColumns(
   w: number,
   level: number,
   oneLine: boolean,
+  show?: number,
 ): Laid | undefined {
   const source =
     b.pairs ??
     (ctx.input.content.extras ?? []).map((f) => ({ label: f.label ?? '', text: f.text }));
-  const cells = source.flatMap((p) => {
+  const every = source.flatMap((p) => {
     const value = b.pairs ? evalBlockText(p.text, ctx.input.content) : p.text.trim();
     return value ? [{ label: p.label, value }] : [];
   });
-  if (cells.length === 0) return undefined;
+  if (every.length === 0) return undefined;
+  const cells = every.slice(0, show ?? every.length);
   const { base, pt } = sizeAt(ctx, b.size ?? 's', level);
   const cols = Math.max(
     1,
@@ -236,7 +250,17 @@ export function layoutColumns(
     }
     cy += rowH + gap;
   }
-  return { items, h: cy - gap - y, base, pt, ellipsized, lossy };
+  cy -= gap;
+  if (cells.length < every.length) {
+    cy += ROW_GAP;
+    cy += put('regular', PAPER_COPY.more(every.length - cells.length), x, cy, pt, 1, 0, 'ink');
+  }
+  const cuts = {
+    total: every.length,
+    shown: cells.length,
+    min: Math.min(MIN_COLUMN_PAIRS, every.length),
+  };
+  return { items, h: cy - y, base, pt, ellipsized, lossy, cuts };
 }
 
 /** Terms: the smallest step, four lines, an ellipsis past that; never shrinks, fitting drops it first. */
@@ -246,6 +270,7 @@ export function layoutTerms(
   x: number,
   y: number,
   w: number,
+  lines = TERMS_LINES,
 ): Laid | undefined {
   const raw = ctx.input.content.roles.terms;
   const text = b.text
@@ -260,18 +285,20 @@ export function layoutTerms(
     text,
     rect: { x, y, w, h: BIG },
     size: [pt, pt],
-    lines: 4,
+    lines,
     align: 'left',
     colour: (p) => textColour(ctx.palette, 'ink', p),
   });
   if (!set) return undefined;
   const clean = text.replace(/\s+/g, ' ').trim();
+  const need = wrapText('regular', clean, pt * PT, w, 0).length;
   return {
+    cuts: { total: Math.min(TERMS_LINES, need), shown: Math.min(lines, need), min: 1 },
     items: set.items,
     h: set.h,
     base: pt,
     pt,
-    ellipsized: wrapText('regular', clean, pt * PT, w, 0).length > 4,
+    ellipsized: need > lines,
     lossy: set.lossy,
   };
 }

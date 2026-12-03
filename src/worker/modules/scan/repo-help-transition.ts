@@ -50,7 +50,7 @@ function transitionStmt(
      }${
        at.binding
          ? ` AND EXISTS (SELECT 1 FROM scanners d, scan_staff s WHERE d.id=? AND d.org_id=? AND d.mode=?
-              AND d.revoked_at IS NULL AND d.staff_id=? AND s.id=d.staff_id AND s.org_id=d.org_id
+              AND d.revoked_at IS NULL AND d.device_role='scan' AND d.staff_id=? AND s.id=d.staff_id AND s.org_id=d.org_id
               AND s.auth_epoch=? AND ${live.sql})`
          : ''
      } RETURNING id`,

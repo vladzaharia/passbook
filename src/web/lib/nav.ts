@@ -2,6 +2,7 @@ import {
   Gauge,
   Hourglass,
   Inbox,
+  KeyRound,
   LayoutDashboard,
   type LucideIcon,
   Settings,
@@ -101,6 +102,12 @@ export const PLATFORM_NAV: readonly (readonly NavSection[])[] = [
     {
       ...page('Groups', '/groups', 'group', ['polaris id', 'claims', 'rules', 'access']),
       requires: 'polaris',
+    },
+    {
+      label: 'Polaris ID',
+      section: '/polaris-id',
+      icon: KeyRound,
+      keywords: ['idp', 'sso', 'sign-in', 'groups', 'scim', 'sign-up', 'invitations'],
     },
   ],
   [page('Status', '/status', 'status', ['health']), audit, retention],
