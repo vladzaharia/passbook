@@ -1,0 +1,581 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.cutout[]|0.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.cutout[]|0.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.cutout[]|1.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.cutout[]|1.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.cutout[]|10.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.cutout[]|10.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.cutout[]|11.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.cutout[]|11.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.cutout[]|2.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.cutout[]|2.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.cutout[]|3.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.cutout[]|3.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.cutout[]|4.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.cutout[]|4.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.cutout[]|5.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.cutout[]|5.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.cutout[]|6.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.cutout[]|6.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.cutout[]|7.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.cutout[]|7.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.cutout[]|8.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.cutout[]|8.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.cutout[]|9.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.cutout[]|9.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.details[]|0.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.details[]|0.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.details[]|1.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.details[]|1.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.details[]|10.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.details[]|10.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.details[]|11.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.details[]|11.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.details[]|2.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.details[]|2.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.details[]|3.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.details[]|3.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.details[]|4.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.details[]|4.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.details[]|5.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.details[]|5.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.details[]|6.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.details[]|6.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.details[]|7.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.details[]|7.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.details[]|8.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.details[]|8.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.details[]|9.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.details[]|9.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.foot[]|0.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.foot[]|0.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.foot[]|1.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.foot[]|1.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.foot[]|10.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.foot[]|10.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.foot[]|11.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.foot[]|11.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.foot[]|2.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.foot[]|2.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.foot[]|3.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.foot[]|3.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.foot[]|4.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.foot[]|4.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.foot[]|5.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.foot[]|5.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.foot[]|6.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.foot[]|6.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.foot[]|7.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.foot[]|7.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.foot[]|8.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.foot[]|8.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.foot[]|9.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.foot[]|9.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.info[]|0.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.info[]|0.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.info[]|1.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.info[]|1.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.info[]|10.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.info[]|10.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.info[]|11.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.info[]|11.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.info[]|2.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.info[]|2.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.info[]|3.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.info[]|3.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.info[]|4.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.info[]|4.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.info[]|5.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.info[]|5.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.info[]|6.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.info[]|6.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.info[]|7.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.info[]|7.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.info[]|8.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.info[]|8.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.info[]|9.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.info[]|9.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.lead[]|0.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.lead[]|0.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.lead[]|1.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.lead[]|1.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.lead[]|10.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.lead[]|10.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.lead[]|11.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.lead[]|11.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.lead[]|2.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.lead[]|2.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.lead[]|3.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.lead[]|3.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.lead[]|4.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.lead[]|4.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.lead[]|5.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.lead[]|5.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.lead[]|6.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.lead[]|6.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.lead[]|7.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.lead[]|7.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.lead[]|8.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.lead[]|8.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.lead[]|9.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.lead[]|9.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.stub[]|0.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.stub[]|0.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.stub[]|1.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.stub[]|1.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.stub[]|10.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.stub[]|10.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.stub[]|11.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.stub[]|11.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.stub[]|2.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.stub[]|2.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.stub[]|3.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.stub[]|3.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.stub[]|4.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.stub[]|4.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.stub[]|5.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.stub[]|5.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.stub[]|6.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.stub[]|6.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.stub[]|7.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.stub[]|7.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.stub[]|8.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.stub[]|8.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.baseline.stub[]|9.fromHash: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.baseline.stub[]|9.fromHash: field added",
+      "note": "Print design detail lists the swiss design baseline."
+    }
+  ]
+}
