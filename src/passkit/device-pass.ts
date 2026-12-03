@@ -38,6 +38,7 @@ const CAPTIVE_URL = 'captiveTokenAuthURL';
 const LINK_KEY = /(?:URL|Email|PhoneNumber)$/;
 const prefixed = (text: string) =>
   text.startsWith(DEVICE_PASS_PREFIX) ? text : DEVICE_PASS_PREFIX + text;
+const isMarked = (text: string) => text === 'Test' || text.startsWith(DEVICE_PASS_PREFIX);
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 const entriesOf = (pass: Record<string, unknown>): Record<string, unknown>[] =>
@@ -98,7 +99,11 @@ export function applyDevicePassOverrides(
   });
   delete pass.voided;
   const typed = pass as unknown as PassJson;
-  if (typeof pass.logoText === 'string') pass.logoText = prefixed(pass.logoText);
+  pass.logoText =
+    typeof pass.logoText === 'string' && pass.logoText ? prefixed(pass.logoText) : 'Test';
+  const semantics = isObject(pass.semantics) ? pass.semantics : null;
+  if (semantics && typeof semantics.eventName === 'string')
+    semantics.eventName = prefixed(semantics.eventName);
   for (const dict of styleDicts(typed)) {
     for (const field of fieldsOf(dict)) sanitizeField(field);
     for (const field of frontLeads(dict))
@@ -149,16 +154,13 @@ export function devicePassViolations(pass: PassJson, overrides: DevicePassOverri
     if (wifiOf(entry).some((wifi) => CAPTIVE_URL in wifi)) broken.push(CAPTIVE_URL);
     broken.push(...fieldViolations(entry));
   }
-  if (typeof json.logoText === 'string' && !json.logoText.startsWith(DEVICE_PASS_PREFIX))
-    broken.push('logoText');
+  if (typeof json.logoText !== 'string' || !isMarked(json.logoText)) broken.push('logoText');
+  const eventName = isObject(json.semantics) ? json.semantics.eventName : undefined;
+  if (typeof eventName === 'string' && !isMarked(eventName)) broken.push('eventName');
   const dicts = styleDicts(pass);
   if (dicts.length === 0) broken.push('style');
   for (const dict of dicts) {
-    if (
-      frontLeads(dict).some(
-        (field) => typeof field.label !== 'string' || !field.label.startsWith('Test'),
-      )
-    )
+    if (frontLeads(dict).some((field) => typeof field.label !== 'string' || !isMarked(field.label)))
       broken.push('frontLabel');
     const back = Array.isArray(dict.backFields) ? dict.backFields : [];
     const first = back[0];

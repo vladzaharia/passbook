@@ -45,8 +45,8 @@ from being accepted again. Rotating only the public link does not create a crede
 ## Scanner security
 
 - Keep the oldest KEK when rotating keys: it derives the PIN equality tag and credential
-  tombstone HMAC keys. The PIN hash and the asset-grant key follow `MAC_KEY_VERSION`. The credential-reference keyset sentinel commits to that keyset. A missing
-  sentinel with retained references or proof provenance, or a commitment mismatch, fails closed;
+  tombstone HMAC keys. The PIN hash and the asset-grant key follow `MAC_KEY_VERSION`. The
+  credential-reference keyset sentinel commits to that keyset. A missing sentinel with retained references or proof provenance, or a commitment mismatch, fails closed;
   restore the original key rather than silently reinitializing it. Lazy bootstrap is allowed only
   for an empty reference store and is fenced in the same D1 transaction by the requesting actor's
   current authority.
@@ -59,8 +59,8 @@ from being accepted again. Rotating only the public link does not create a crede
   stream. A rotated keyset, or a successor release that changes the adapter, capabilities or
   audience policy, voids a grant; an identical republish keeps it. Grant URLs and logs must not expose raw credentials or proof material,
   and logs must not contain the grant itself.
-- Manager PINs are six digits, hashed under a key derived from the MAC root (`MAC_KEY_VERSION`). A wrong PIN counts
-  against the manager (5 per 5 minutes) and the scanner (20 per hour); past either, 429
+- Manager PINs are six digits, hashed under a key derived from the MAC root (`MAC_KEY_VERSION`).
+  A wrong PIN counts against the manager (5 per 5 minutes) and the scanner (20 per hour); past either, 429
   `RATE_LIMITED`. A PIN sent without a manager is tested against the org's active managers: both
   limits divide by their number, an org-wide hourly counter bounds a fleet of devices, and two
   managers sharing a PIN answer as a wrong one (`PIN_INVALID`, logged `PIN_AMBIGUOUS`). The attempt

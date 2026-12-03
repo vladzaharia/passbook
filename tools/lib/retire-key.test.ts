@@ -91,6 +91,12 @@ describe('keys:retire checks', () => {
     ]);
   });
 
+  it('refuses while tag programming sessions still use the KEK', () => {
+    expect(check(1, { counts: { 'nfc_tag_programs.sess': 1 } })).toEqual([
+      '1 tag programming sessions still use KEK_V1: wait for them to end (the daily sweep clears lapsed ones).',
+    ]);
+  });
+
   it('refuses before the rewrap is done, with unreadable rows, and inside the cursor window', () => {
     expect(check(1, { done: null })[0]).toContain('has not finished');
     expect(

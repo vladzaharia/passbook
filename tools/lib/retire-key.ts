@@ -151,7 +151,12 @@ function check(n: number, deps: RetireDeps): string[] {
   for (const row of rows) {
     const found = count(row.n);
     if (found === null) throw new Error('unexpected count');
-    if (found > 0) problems.push(`${found} rows in ${String(row.t)} still use KEK_V${n}.`);
+    if (found > 0)
+      problems.push(
+        row.t === PROGRAM_SESSIONS
+          ? `${found} tag programming sessions still use KEK_V${n}: wait for them to end (the daily sweep clears lapsed ones).`
+          : `${found} rows in ${String(row.t)} still use KEK_V${n}.`,
+      );
   }
   if (!macRoot.includes(n)) {
     const pins = rowsOf(

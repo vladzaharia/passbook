@@ -205,4 +205,27 @@ describe('device pass overrides', () => {
     pass.storeCard.primaryFields[0].label = 'Name';
     expect(devicePassViolations(pass as unknown as PassJson, overrides)).toContain('frontLabel');
   });
+
+  it('sets a Test logo when the source has none, and flags a pass without one', () => {
+    const pass = applyDevicePassOverrides(source(), overrides) as Record<string, any>;
+    expect(pass.logoText).toBe('Test');
+    expect(devicePassViolations(pass as unknown as PassJson, overrides)).toEqual([]);
+    delete pass.logoText;
+    expect(devicePassViolations(pass as unknown as PassJson, overrides)).toContain('logoText');
+    expect(
+      devicePassViolations({ ...pass, logoText: 'Testimonial' } as unknown as PassJson, overrides),
+    ).toContain('logoText');
+  });
+
+  it('marks a poster event name and flags one left plain', () => {
+    const withName = {
+      ...source(),
+      semantics: { eventName: 'Gala' },
+    } as unknown as PassJson;
+    const pass = applyDevicePassOverrides(withName, overrides) as Record<string, any>;
+    expect(pass.semantics.eventName).toBe('Test · Gala');
+    expect(devicePassViolations(pass as unknown as PassJson, overrides)).toEqual([]);
+    pass.semantics.eventName = 'Gala';
+    expect(devicePassViolations(pass as unknown as PassJson, overrides)).toContain('eventName');
+  });
 });

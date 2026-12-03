@@ -285,4 +285,29 @@ describe('stateless asset capability', () => {
     expect(await verify({ MAC_KEY_VERSION_PREVIOUS: '1' })).toBe(true);
     expect(await verify({})).toBe(false);
   });
+  it('verifies a grant minted under the new root while the previous root is set, and refuses a changed lineage', async () => {
+    const f = await photoFixture();
+    const kek = btoa(String.fromCharCode(...new Uint8Array(32).fill(7)));
+    const env = {
+      ...kit.ctx.env,
+      KEK_V2: kek,
+      MAC_KEY_VERSION: '2',
+      MAC_KEY_VERSION_PREVIOUS: '1',
+    };
+    const old = await mintPhoto(f);
+    const verify = (grant: string, generation: number | null) =>
+      assetGrantValid({ ...kit.ctx, env }, f.actor, f.candidate, generation, grant, 'commit', true);
+    expect(await verify(old, f.candidate.connectionGeneration)).toBe(true);
+    const fresh = await mintAssetGrant(
+      { ...kit.ctx, env: { ...kit.ctx.env, KEK_V2: kek, MAC_KEY_VERSION: '2' } },
+      f.actor,
+      f.candidate,
+      f.candidate.connectionGeneration,
+      f.candidate.activeTemplateVersion,
+      true,
+      'commit',
+    );
+    expect(await verify(fresh, f.candidate.connectionGeneration)).toBe(true);
+    expect(await verify(old, (f.candidate.connectionGeneration ?? 0) + 1)).toBe(false);
+  });
 });
