@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
@@ -59,9 +59,15 @@ describe('POST /passes/{id}/guest-code', () => {
   it('replaces the code: the old digest goes, the new one is stored, the field changes', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
     const old = String(pass.personalization.memberNo);
+    const lines: string[] = [];
+    const spies = (['log', 'info', 'warn', 'error'] as const).map((m) =>
+      vi.spyOn(console, m).mockImplementation((l) => void lines.push(String(l))),
+    );
     const res = await send(admin(), 'POST', `/passes/${pass.id}/guest-code`);
+    for (const s of spies) s.mockRestore();
     expect(res.status).toBe(200);
     const body = (await res.json()) as { code: string };
+    expect(lines.join('\n')).not.toContain(body.code);
     expect(body.code).not.toBe(old);
     const rows = await digestRows(pass.id);
     expect(rows).toEqual([
@@ -82,6 +88,7 @@ describe('POST /passes/{id}/guest-code', () => {
     );
     expect(audit).not.toBeNull();
     expect(audit?.detail ?? '').not.toContain(body.code);
+    expect(JSON.parse(audit?.detail ?? '{}')).toEqual({ expiresAt: expect.any(Number) });
   });
 
   it('refuses a pass with no guest code', async () => {
