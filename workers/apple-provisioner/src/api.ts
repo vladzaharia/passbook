@@ -1,4 +1,11 @@
-import { ASC_BASE, type AscResponse, ascRequest, type Deps, failure } from './asc-http.ts';
+import {
+  ASC_BASE,
+  type AscResponse,
+  ascRequest,
+  type Deps,
+  failure,
+  type Req,
+} from './asc-http.ts';
 import {
   certificate,
   ID,
@@ -16,8 +23,6 @@ import {
   allowedByAscId,
   allowedByIdentifier,
   finish,
-  hasSettledReplacement,
-  isFrozen,
   logRefusal,
   markActive,
   readCalls,
@@ -25,18 +30,16 @@ import {
   rememberPassType,
   reserve,
   reservePage,
-  takeRevokeSlot,
 } from './ledger.ts';
 import {
   assertManagedIdentifier,
   assertOrderable,
   assertPassTypeName,
-  assertRevokeReason,
   managedIdentifier,
-  OWNER_REVOKE,
   platformPassType,
   refuse,
 } from './policy.ts';
+import { revokeCertificate } from './revoke.ts';
 import {
   type AppleRpc,
   AscError,
@@ -59,11 +62,6 @@ function nextPath(res: AscResponse): string | null {
   }
 }
 
-type Req = (
-  method: 'GET' | 'POST' | 'DELETE',
-  path: string,
-  payload?: unknown,
-) => Promise<AscResponse>;
 /** The provisioner's RPC methods over injectable I/O. The entrypoint class only delegates here. */
 export function createApi(env: ProvisionerEnv, deps: Deps): AppleRpc {
   const db = env.DB;
@@ -268,40 +266,13 @@ export function createApi(env: ProvisionerEnv, deps: Deps): AppleRpc {
       );
     },
 
-    async revokeCertificate(certAscId, reason, runId) {
-      await guard('revokeCertificate', certAscId, runId, async () => {
-        assertRevokeReason(reason);
-        if (!ID.test(certAscId)) refuse('Invalid certificate id.');
-        if (await isFrozen(db)) refuse('Revoking is frozen; the owner must clear it.');
-      });
-      // The owner lookup is its own ledgered call, so a refused lookup never uses the hourly revoke slot.
-      const owner = await ledgered('revokeCertificate.read', certAscId, runId, async (req) => {
-        const found = await certificateOwner(req, certAscId);
-        if (OWNER_REVOKE.has(found.identifier))
-          refuse('Platform pass type certificates are revoked by the owner only.');
-        // Installed passes depend on the newest certificate: only a superseded one may go.
-        const mine = certificate(found.cert);
-        const all = many(
-          await req(
-            'GET',
-            `/v1/passTypeIds/${encodeURIComponent(found.ascId)}/certificates?limit=200`,
-          ),
-        ).map(certificate);
-        const newer = all.some(
-          (c) => c.ascId !== mine.ascId && (c.expiresAt ?? 0) > (mine.expiresAt ?? 0),
-        );
-        if (!newer) refuse('Refusing to revoke the newest certificate of a pass type.');
-        if (!(await hasSettledReplacement(db, found.ascId, certAscId, deps.now(), mine.expiresAt)))
-          refuse('A replacement must be active and 7 days old before a revoke.');
-        return found.ascId;
-      });
-      await ledgered('revokeCertificate', certAscId, runId, async (req) => {
-        if (!(await takeRevokeSlot(db, certAscId, owner, deps.now())))
-          refuse('This pass type already had a revoke in the last 7 days, or revoking is frozen.');
-        const res = await req('DELETE', `/v1/certificates/${certAscId}`);
-        if (res.status !== 204 && res.status !== 200) throw failure(res);
-      });
-    },
+    revokeCertificate: (certAscId, reason, runId) =>
+      revokeCertificate(
+        { db, now: deps.now, guard, ledgered, certificateOwner },
+        certAscId,
+        reason,
+        runId,
+      ),
 
     async findPassType(identifier, runId) {
       await guard('findPassType', identifier, runId, async () => {

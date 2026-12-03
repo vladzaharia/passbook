@@ -8,7 +8,7 @@ export const LIMITS = {
   revokesPerTypePerWeek: 1,
   /** Across all pass types; counts every attempt that reached the revoke slot. */
   revokesPerDay: 3,
-  /** This many revokes in 24 hours freeze revoking until the owner clears `asc_freeze`. */
+  /** This many revokes in 7 days freeze revoking until the owner clears `asc_freeze`. */
   freezeAfterRevokes: 2,
 } as const;
 const MINUTE = 60_000;
@@ -198,7 +198,8 @@ export async function hasSettledReplacement(
   at: number,
   expiresAt: number | null,
 ): Promise<boolean> {
-  // An expired certificate is already dead: no replacement age.
+  // An expired certificate is already dead: no replacement age. Its revoke still counts toward the freeze, so a
+  // compromised caller cannot revoke more than 2 in a week; that only ever fails closed.
   if (expiresAt !== null && expiresAt <= at) return true;
   const row = await db
     .prepare(
@@ -220,7 +221,7 @@ export async function isFrozen(db: D1Database): Promise<boolean> {
 
 /**
  * Takes the pass type's weekly revoke slot in one statement. False when it is already used or revoking is
- * frozen. Taking the slot that reaches the 24 hour limit freezes revoking.
+ * frozen. Taking the slot that reaches the 7 day limit freezes revoking. Revokes of expired certificates count too.
  */
 export async function takeRevokeSlot(
   db: D1Database,
@@ -242,8 +243,8 @@ export async function takeRevokeSlot(
   const frozen = await db
     .prepare(
       `INSERT OR IGNORE INTO asc_freeze (id, at, reason)
-       SELECT 1, ?1, 'revokes_24h'
-       WHERE (SELECT count(*) FROM asc_revocations WHERE at > ?1 - ${DAY}) >= ${LIMITS.freezeAfterRevokes}`,
+       SELECT 1, ?1, 'revokes_7d'
+       WHERE (SELECT count(*) FROM asc_revocations WHERE at > ?1 - ${WEEK}) >= ${LIMITS.freezeAfterRevokes}`,
     )
     .bind(at)
     .run();

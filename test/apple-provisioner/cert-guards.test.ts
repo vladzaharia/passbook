@@ -233,7 +233,7 @@ describe('revoke freeze and daily cap', () => {
     });
   }
 
-  it('freezes after 2 revokes in 24 hours and refuses further revokes, even later', async () => {
+  it('freezes after 2 revokes in 7 days and refuses further revokes, even later', async () => {
     const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try {
       const { api, seen, clock } = await twoTypes();
@@ -242,7 +242,7 @@ describe('revoke freeze and daily cap', () => {
       await api.revokeCertificate('B', 'compromised');
       expect(error).toHaveBeenCalledWith(expect.stringContaining('provisioner.revoke_frozen'));
       expect(await env.DB.prepare('SELECT reason FROM asc_freeze').first()).toMatchObject({
-        reason: 'revokes_24h',
+        reason: 'revokes_7d',
       });
       clock.now += 30 * DAY;
       await expect(api.revokeCertificate('A', 'compromised')).rejects.toThrow(/frozen/);
@@ -254,10 +254,10 @@ describe('revoke freeze and daily cap', () => {
     }
   });
 
-  it('does not freeze when the two revokes are more than a day apart', async () => {
+  it('does not freeze when the two revokes are more than a week apart', async () => {
     const { api, clock } = await twoTypes();
     await api.revokeCertificate('A', 'compromised');
-    clock.now += 25 * HOUR;
+    clock.now += 8 * DAY;
     await api.revokeCertificate('B', 'compromised');
     expect(await env.DB.prepare('SELECT 1 FROM asc_freeze').first()).toBeNull();
   });
