@@ -41,7 +41,7 @@ const ADMIN: Record<BadgeNoticeKind, { subject: string; body: (staff: string) =>
   override_not_me: {
     subject: 'Approval disowned',
     body: (staff) =>
-      `${staff} said an in-person approval was not them. Their badge link ended and their badge PIN was cleared: rotate the pass code before linking it again.`,
+      `${staff} said an in-person approval was not them. Their badge link ended and their badge PIN was cleared: rotate the pass code before linking it again. Basic NFC tags linked to the badge stay valid after the rotation: unlink them.`,
   },
   pin_reset: {
     subject: 'Badge PIN reset',

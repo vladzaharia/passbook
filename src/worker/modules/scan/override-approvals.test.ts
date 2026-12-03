@@ -2,9 +2,11 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth, makeUser } from '../../../../test/helpers/index.ts';
 import { MyApprovalSchema, MyApprovalsSchema } from '../../../shared/contracts/my-approvals.ts';
 import { createApp } from '../../app.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
+import { mailOverrideReceipt } from './override-receipt.ts';
 import { bk, fixture, opened, setupOverrides } from './override-test-fixtures.ts';
+import { approvalsOfOwner } from './repo-approvals.ts';
 import { grantScanMembership, ORIGIN } from './test-kit.ts';
 
 vi.mock('./override-pin.ts', () => ({ verifyOverridePin: async () => undefined }));
@@ -79,31 +81,34 @@ describe('N1: the holder lists the approvals made with their badge', () => {
     expect(other.items.find((i) => i.id === id)).toBeUndefined();
   });
 
-  it('opens one approval by id, however old, and another holder gets 404', async () => {
+  it('opens one approval by id, beyond the newest, and another holder gets 404', async () => {
     captureMail();
     const f = await fixture();
     const id = await granted(f);
-    const cols = (
-      await all<{ name: string }>(bk.db, "SELECT name FROM pragma_table_info('scan_overrides')")
-    )
-      .map((c) => c.name)
-      .filter((n) => n !== 'id' && n !== 'granted_at');
-    const list = cols.join(', ');
-    for (let i = 0; i < 101; i++) {
-      await run(
-        bk.db,
-        `INSERT INTO scan_overrides (id, granted_at, ${list}) SELECT ?, granted_at + ?, ${list} FROM scan_overrides WHERE id = ?`,
-        [`later-${i}`, 1000 + i, id],
-      );
-    }
+    bk.kit.clock.advance(1000);
+    await granted(f);
+    const newest = await approvalsOfOwner(bk.db, f.owner.id, 1);
+    expect(newest.map((r) => r.id)).not.toContain(id);
     const { call } = meApi();
-    const listed = MyApprovalsSchema.parse(await (await call(f.owner.id, '')).json());
-    expect(listed.items.find((i) => i.id === id)).toBeUndefined();
     const res = await call(f.owner.id, `/${id}`);
     expect(res.status, await res.clone().text()).toBe(200);
     expect(MyApprovalSchema.parse(await res.json())).toMatchObject({ id, state: 'granted' });
     const other = await call((await fixture()).owner.id, `/${id}`);
     expect(other.status).toBe(404);
+  });
+
+  it('logs a stable code when the receipt is skipped for want of an address', async () => {
+    await setLevel('low');
+    const f = await fixture('manager', { unreachable: true });
+    const o = await opened(f);
+    const res = await f.confirm(o.challenge, await f.tap());
+    expect(res.status, await res.clone().text()).toBe(200);
+    const info = vi.fn();
+    await mailOverrideReceipt({ ...bk.kit.ctx, log: { ...bk.kit.ctx.log, info } }, o.challenge);
+    expect(info).toHaveBeenCalledWith('scan.override_receipt', {
+      orgId: bk.kit.org.id,
+      code: 'OVERRIDE_RECEIPT_NO_EMAIL',
+    });
   });
 
   it('the receipt mail links to the approval page and names the requester', async () => {
@@ -182,6 +187,7 @@ describe('N4: Not me clears the badge PIN and blocks the same pass until its cod
     expect(await link()).toBe('BADGE_PASS_DISOWNED');
     await vi.waitFor(() => expect(mail.length).toBeGreaterThan(0));
     expect(JSON.stringify(mail)).toContain('rotate the pass code');
+    expect(JSON.stringify(mail)).toContain('unlink them');
     // Once the pass code is not the one disowned, the block lifts.
     await run(bk.db, "UPDATE scan_staff_badges SET disowned_code_hash = 'old' WHERE pass_id = ?", [
       f.badgePass.id,

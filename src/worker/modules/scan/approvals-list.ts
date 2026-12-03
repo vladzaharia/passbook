@@ -3,8 +3,8 @@ import type {
   MyApprovalSchema,
   MyApprovalsSchema,
 } from '../../../shared/contracts/my-approvals.ts';
-import type { ServiceContext } from '../../platform/service-context.ts';
 import { NotFoundError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ApprovalRow, approvalsOfOwner } from './repo-approvals.ts';
 
 /** `GET /me/approvals`: overrides approved with badges on the user's passes, newest first. */
