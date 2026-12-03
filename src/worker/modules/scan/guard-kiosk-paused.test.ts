@@ -98,6 +98,8 @@ describe('a paused kiosk, on every registered allow-listed route', () => {
       'POST /scan/kiosk/code',
       'POST /scan/kiosk/confirm',
       'POST /scan/help',
+      'GET /scan/kiosk/config',
+      'POST /scan/kiosk/heartbeat',
     ])
       expect(walked).toContain(key);
   });
