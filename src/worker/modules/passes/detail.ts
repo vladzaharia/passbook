@@ -194,6 +194,7 @@ export async function detailOf(
     pass.status === 'voided' ? lastVoidEvent(db, pass.id, withEmail) : null,
   ]);
   const passJson = parseJson(json);
+  const linked = (await guardLinkedOutlet(ctx, pass, 'withhold')).linked;
   const warnings = await warningsFor(ctx, pass, passJson);
   const detail = {
     ...toSummary(pass),
@@ -203,14 +204,9 @@ export async function detailOf(
     personalization: pass.personalization,
     fieldSources: pass.fieldSources,
     passJson,
-    // A linked staff badge pass shows no live link: only a stepped-up admin's rotate or resend makes one.
-    ...(await linksOf(ctx, pass).then(async (links) =>
-      (
-        await guardLinkedOutlet(ctx, pass, 'withhold')
-      ).linked
-        ? { ...links, downloadUrl: null, publicUrl: null }
-        : links,
-    )),
+    // A linked badge pass shows no live link; only a stepped-up admin's rotate or resend makes one.
+    ...(await linksOf(ctx, pass)),
+    ...(linked ? { downloadUrl: null, publicUrl: null } : {}),
     testPreview: pass.mode === 'test' && (await isPreviewOnlyOrg(db, pass.orgId)),
     channels: (await holderChannels(ctx, pass)).effective,
     assetNames: await assetNamesOf(ctx, pass),

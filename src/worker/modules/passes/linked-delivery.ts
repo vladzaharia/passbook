@@ -10,7 +10,7 @@ import {
 } from './repo-linked.ts';
 import type { Actor } from './service.ts';
 
-export { hasActiveBadgeLink, notBadgeLinked } from './repo-linked.ts';
+export { hasActiveBadgeLink } from './repo-linked.ts';
 
 /** The link of a staff badge pass was already used: only an admin can give a new one. */
 export const linkUsed = () =>
