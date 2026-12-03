@@ -8,9 +8,11 @@ import {
   makeTemplate,
   makeUser,
 } from '../../../../test/helpers/index.ts';
-import { first, run } from '../../platform/db.ts';
+import { macKeyVersion } from '../../platform/crypto.ts';
+import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
+import { hashBadgePin } from '../scan/staff-pin-hash.ts';
 
 let h: TestHarness;
 let mail: { to: string; subject: string; text: string }[];
@@ -31,6 +33,16 @@ afterEach(() => h.restore());
 const STAFF_PIN = '358142';
 const NEW_PIN = '482913';
 
+/** A personal PIN seeded straight into the row: nothing sets a first PIN until BO8. */
+async function seedPin(staffId: string, pin: string) {
+  await run(
+    h.env.DB,
+    'UPDATE scan_staff SET badge_pin_hash = ?, badge_pin_mac_version = ?, badge_pin_set_at = ? WHERE id = ?',
+    [await hashBadgePin(h.env, staffId, pin), macKeyVersion(h.env), h.clock.now(), staffId],
+  );
+}
+const NEXT_PIN = '715204';
+
 async function setup(role: 'door' | 'manager' = 'door') {
   const f = fixtures(h.env, h.clock);
   const user = await makeUser(f);
@@ -49,13 +61,14 @@ async function setup(role: 'door' | 'manager' = 'door') {
      VALUES (?, ?, ?, ?, 'live', NULL, ?)`,
     [f.ids.id(), org.id, staff.id, pass.id, h.clock.now()],
   );
+  await seedPin(staff.id, NEW_PIN);
   return { f, user, session, org, staff, pass };
 }
 
 const put = (
   staffId: string,
   headers: Record<string, string>,
-  body: unknown = { current: STAFF_PIN, pin: NEW_PIN },
+  body: unknown = { current: NEW_PIN, pin: NEXT_PIN },
 ) =>
   h.call(`/api/v1/me/badges/${staffId}/pin`, {
     method: 'PUT',
@@ -110,33 +123,21 @@ function beforeWrite(mutate: () => Promise<unknown>) {
 }
 
 describe('portal badge PIN: attempt budgets', () => {
-  it('a first set counts misses on the staff-PIN keys, and the staff-wide hourly cap binds', async () => {
-    const { session, staff, org } = await setup();
-    const wrong = await put(staff.id, session.headers, { current: '000999', pin: NEW_PIN });
-    expect(await code(wrong)).toBe('PIN_INVALID');
-    expect((await count(`scan:pin:portal:${staff.id}`))?.count).toBe(1);
-    expect((await count(`scan:bpin:${org.id}:portal:${staff.id}`))?.count ?? 0).toBe(0);
-    await seed(`scan:pin:dev-1:${staff.id}`, 60 * 60_000, 30);
-    const locked = await put(staff.id, session.headers);
-    expect(locked.status).toBe(429);
-    expect((await row(staff.id))?.h).toBeNull();
-  });
-
   it('a change counts on the badge keys, not the staff-PIN keys', async () => {
     const { session, staff, org } = await setup();
-    await put(staff.id, session.headers);
-    await put(staff.id, session.headers, { current: '000999', pin: '715204' });
+    await put(staff.id, session.headers, { current: '000999', pin: NEXT_PIN });
     expect((await count(`scan:bpin:${org.id}:portal:${staff.id}`))?.count).toBe(1);
     expect((await count(`scan:pin:portal:${staff.id}`))?.count ?? 0).toBe(0);
   });
 
   it('a user is capped at 6 attempts an hour across badges, counting nothing when refused', async () => {
     const { session, staff, user } = await setup();
+    const seeded = (await row(staff.id))?.h;
     await seed(`scan:bpin-user:${user.id}`, 60 * 60_000, 6);
     const res = await put(staff.id, session.headers);
     expect(res.status).toBe(429);
     expect((await count(`scan:pin:portal:${staff.id}`))?.count ?? 0).toBe(0);
-    expect((await row(staff.id))?.h).toBeNull();
+    expect((await row(staff.id))?.h).toBe(seeded);
   });
 
   it('parallel guesses over two badges of one user stay within the user cap', async () => {
@@ -155,8 +156,9 @@ describe('portal badge PIN: attempt budgets', () => {
        VALUES (?, ?, ?, ?, 'live', NULL, ?)`,
       [f.ids.id(), a.org.id, staffB.id, passB.id, h.clock.now()],
     );
+    await seedPin(staffB.id, NEW_PIN);
     const calls = Array.from({ length: 12 }, (_, i) =>
-      put((i % 2 ? staffB : a.staff).id, a.session.headers, { current: '000999', pin: NEW_PIN }),
+      put((i % 2 ? staffB : a.staff).id, a.session.headers, { current: '000999', pin: NEXT_PIN }),
     );
     const codes = await Promise.all((await Promise.all(calls)).map(code));
     expect(codes.filter((c) => c === 'PIN_INVALID').length).toBeLessThanOrEqual(6);
@@ -165,7 +167,7 @@ describe('portal badge PIN: attempt budgets', () => {
 });
 
 describe('portal badge PIN: Test-mode badges', () => {
-  it('answers 409 BADGE_TEST_MODE after every check, and saves, bumps and mails nothing', async () => {
+  it('answers 409 BADGE_TEST_MODE before any compare, and counts, saves, bumps and mails nothing', async () => {
     const { f, user, session, org, staff } = await setup();
     const testPass = await makePass(f, {
       orgId: org.id,
@@ -186,11 +188,18 @@ describe('portal badge PIN: Test-mode badges', () => {
       [f.ids.id(), org.id, staff.id, testPass.id, h.clock.now()],
     );
     const before = await row(staff.id);
-    const wrong = await put(staff.id, session.headers, { current: '000999', pin: NEW_PIN });
-    expect(await code(wrong)).toBe('PIN_INVALID');
+    const wrong = await put(staff.id, session.headers, { current: '000999', pin: NEXT_PIN });
+    expect(await code(wrong)).toBe('BADGE_TEST_MODE');
     const res = await put(staff.id, session.headers);
     expect(res.status).toBe(409);
     expect(await code(res)).toBe('BADGE_TEST_MODE');
+    expect(
+      await all(
+        h.env.DB,
+        "SELECT key FROM counters WHERE key LIKE '%pin%' AND (key LIKE ? OR key LIKE ?)",
+        [`%${staff.id}%`, `%${user.id}%`],
+      ),
+    ).toEqual([]);
     expect(await row(staff.id)).toEqual(before);
     expect(await auditCount(staff.id)).toBe(0);
     expect(mail).toHaveLength(0);
@@ -200,7 +209,6 @@ describe('portal badge PIN: Test-mode badges', () => {
 describe('portal badge PIN: a newer Test link beside a Live one', () => {
   it('still uses the Live badge, and the Live PIN stays set', async () => {
     const { f, user, session, org, staff } = await setup();
-    expect((await put(staff.id, session.headers)).status).toBe(200);
     const testPass = await makePass(f, {
       orgId: org.id,
       template: makeTemplate({ id: 'tpl-newer-test' }).resolved,
@@ -215,7 +223,7 @@ describe('portal badge PIN: a newer Test link beside a Live one', () => {
     );
     const set = (await row(staff.id))?.h;
     expect(set).not.toBeNull();
-    const res = await put(staff.id, session.headers, { current: NEW_PIN, pin: '715204' });
+    const res = await put(staff.id, session.headers, { current: NEW_PIN, pin: NEXT_PIN });
     expect(res.status).toBe(200);
     expect((await row(staff.id))?.h).not.toBe(set);
   });
@@ -230,17 +238,19 @@ describe('portal badge PIN: the write re-checks', () => {
 
   it('refuses a pass voided between the read and the write', async () => {
     const { session, staff, pass } = await setup();
+    const seeded = (await row(staff.id))?.h;
     const restore = beforeWrite(() =>
       run(h.env.DB, "UPDATE passes SET status = 'voided' WHERE id = ?", [pass.id]),
     );
     const res = await put(staff.id, session.headers);
     restore();
     expect(res.status).toBe(409);
-    expect((await row(staff.id))?.h).toBeNull();
+    expect((await row(staff.id))?.h).toBe(seeded);
   });
 
   it('refuses staff disabled between the read and the write', async () => {
     const { session, staff } = await setup();
+    const seeded = (await row(staff.id))?.h;
     const restore = beforeWrite(() =>
       run(h.env.DB, 'UPDATE scan_staff SET disabled_at = 1 WHERE id = ?', [staff.id]),
     );
@@ -248,19 +258,18 @@ describe('portal badge PIN: the write re-checks', () => {
     restore();
     expect(res.status).toBe(409);
     expect(await auditCount(staff.id)).toBe(0);
-    expect((await row(staff.id))?.h).toBeNull();
+    expect((await row(staff.id))?.h).toBe(seeded);
   });
 
   it('refuses a change when the hash moved after it was verified', async () => {
     const { session, staff } = await setup();
-    expect((await put(staff.id, session.headers)).status).toBe(200);
     const restore = beforeWrite(() =>
       run(h.env.DB, "UPDATE scan_staff SET badge_pin_hash = 'moved' WHERE id = ?", [staff.id]),
     );
-    const res = await put(staff.id, session.headers, { current: NEW_PIN, pin: '715204' });
+    const res = await put(staff.id, session.headers, { current: NEW_PIN, pin: NEXT_PIN });
     restore();
     expect(res.status).toBe(409);
     expect((await row(staff.id))?.h).toBe('moved');
-    expect(await auditCount(staff.id)).toBe(1);
+    expect(await auditCount(staff.id)).toBe(0);
   });
 });
