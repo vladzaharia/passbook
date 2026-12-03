@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkDesign } from './check.ts';
 import { layoutPage } from './frames.ts';
-import { layoutFaces } from './layout.ts';
+import { layoutFaces, layoutScene } from './layout.ts';
 import { designOf, run } from './layout-data-fixtures.ts';
 import { CODE, inputFor, PARTS } from './layout-fixtures.ts';
 import { ROLES } from './roles.ts';
@@ -22,6 +22,8 @@ function page(ledger: object[]): PrintDesign {
     formats: { page: { front: { slots: letter }, sizes: { ledger: { slots: ledger } } } },
   } as PrintDesignInput);
 }
+
+const typed = (box: object) => ({ id: 's', type: 'typed', lines: 2, size: 10, box });
 
 const issues = (d: PrintDesign) =>
   checkDesign(d, { motifs: new Set(), parts: PARTS })
@@ -94,6 +96,25 @@ describe('typed code on paper', () => {
     );
     expect(new Set(words(r.items)).size).toBe(4);
     expect(r.scene.fit?.some((e) => e.block === 'typed' && e.rows === 4)).toBe(true);
+  });
+});
+
+describe('typed code fit event', () => {
+  it('is not reported for a card using its 2 x 4 portrait column', () => {
+    const d = PrintDesignSchema.parse({
+      id: 'typed-portrait',
+      name: 'Typed portrait',
+      fits: { kinds: ['admission'] },
+      formats: {
+        'card-portrait': {
+          front: { slots: [typed({ l: 10, t: 10, w: 22, h: 40 })] },
+          back: { slots: [] },
+          solo: { slots: [typed({ l: 10, t: 10, w: 22, h: 40 })] },
+        },
+      },
+    });
+    const r = layoutScene(inputFor(d, 'cr80p', { faces: 'front' }));
+    expect(r.fit?.some((e) => e.block === 'typed') ?? false).toBe(false);
   });
 });
 

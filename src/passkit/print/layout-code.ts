@@ -155,7 +155,7 @@ export const drawTyped: Draw = (ctx, p) => {
     pt: floor,
     rows: printCodeRows(code, perRow),
   };
-  if (perRow !== 4)
+  if (!ctx.card && perRow !== 4)
     ctx.fit({
       slot: s.id,
       block: 'typed',

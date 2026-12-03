@@ -3,7 +3,7 @@ import { type BindScope, baselinesForTemplate } from '../../../passkit/print/blo
 import type { RegionStock } from '../../../passkit/print/blocks/regions.ts';
 import { allowedKinds, blockCap, regionStock } from '../../../passkit/print/blocks/regions.ts';
 import type { BlockRegion } from '../../../passkit/print/blocks/schema.ts';
-import { frameFor, hasFrame, pageRect, placeSlots } from '../../../passkit/print/frames.ts';
+import { frameFor, hasFrame, layoutPage, placeSlots } from '../../../passkit/print/frames.ts';
 import { declarationsOf, drawnRegions, resolveRegion } from '../../../passkit/print/region-decl.ts';
 import { designsFor, printContext, resolveId } from '../../../passkit/print/registry.ts';
 import type { Face, Frame, PrintDesign } from '../../../passkit/print/schema.ts';
@@ -113,7 +113,7 @@ export function getDesign(
     for (const face of FACES) {
       const frame = frameFor(d, size, face);
       if (!frame) continue;
-      const { placed } = placeSlots(frame, pageRect(size), parts);
+      const { placed } = placeSlots(frame, layoutPage(size), parts);
       for (const region of drawnRegions(placed, frame)) {
         baseline[region] = [...(frame.baseline?.[region] ?? baseline[region] ?? [])];
         if (printed.includes(face)) {

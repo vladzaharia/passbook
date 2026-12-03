@@ -4,7 +4,7 @@ import { linkIssues } from '../print/blocks/code-link.ts';
 import { blockTexts } from '../print/blocks/kinds.ts';
 import type { Block, BlockRegion } from '../print/blocks/schema.ts';
 import { fieldKeysOf, textProblem } from '../print/blocks/scope.ts';
-import { facesOf, pageRect, placeSlots } from '../print/frames.ts';
+import { facesOf, layoutPage, placeSlots } from '../print/frames.ts';
 import { drawnRegions } from '../print/region-decl.ts';
 import { printContext } from '../print/registry.ts';
 import type { PrintDesign } from '../print/schema.ts';
@@ -43,7 +43,7 @@ function regionsOf(design: PrintDesign): Set<BlockRegion> {
   const { parts } = printContext();
   const out = new Set<BlockRegion>();
   for (const { frame, size } of facesOf(design))
-    for (const r of drawnRegions(placeSlots(frame, pageRect(size), parts).placed, frame))
+    for (const r of drawnRegions(placeSlots(frame, layoutPage(size), parts).placed, frame))
       out.add(r);
   return out;
 }
