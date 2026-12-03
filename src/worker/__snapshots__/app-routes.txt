@@ -2667,6 +2667,12 @@ POST /api/v1/scan-staff/:id/badge-pin/reset
 POST /api/v1/scan-staff/:id/badge-pin/reset
 POST /api/v1/scan-staff/:id/badge-pin/reset
 POST /api/v1/scan-staff/:id/badge-pin/reset
+POST /api/v1/scan-staff/:id/badge-pin/reset
+POST /api/v1/scan-staff/:id/badge-pin/reset
+POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
+POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
+POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
+POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code
 ALL /api/v1/scan-staff/*
 ALL /api/v1/scan-staff/*
 GET /api/v1/scan-staff/:id/badges

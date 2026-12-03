@@ -168,6 +168,18 @@ function check(n: number, deps: RetireDeps): string[] {
     const found = pins.length === 1 ? count(pins[0]?.n) : null;
     if (found === null) throw new Error('unexpected pin count');
     if (found > 0) problems.push(`${found} staff PINs are on root ${n}: reset them in Scanning.`);
+    const codes = rowsOf(
+      deps.query(
+        `SELECT count(*) AS n FROM scan_staff_badges
+         WHERE setup_code_hash IS NOT NULL AND setup_expires_at > ${deps.now()} AND setup_mac_version = ${n}`,
+      ),
+    );
+    const live = codes.length === 1 ? count(codes[0]?.n) : null;
+    if (live === null) throw new Error('unexpected setup code count');
+    if (live > 0)
+      problems.push(
+        `${live} badge setup codes are on root ${n}: wait for expiry or issue new ones.`,
+      );
   }
   return problems;
 }

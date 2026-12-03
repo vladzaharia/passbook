@@ -112,7 +112,9 @@
         "firstSignInAt": 1795570500000,
         "setupExpiresAt": 1795570500000,
         "review": false
-      }
+      },
+      "setupCode": "7KCM-4XHF",
+      "setupExpiresAt": 1795570500000
     }
   },
   "scan-staff.deleteScanStaffByIdBadgesByBadgeId": {
@@ -163,6 +165,9 @@
         "setupCode": "7KCM-4XHF",
         "setupExpiresAt": 1795570500000
       }
+    },
+    "request": {
+      "badgeId": "0193a1b2-7c00-7000-8000-943f3783f68e"
     }
   },
   "scan-staff.postScanStaffByIdResetPin": {
@@ -292,6 +297,12 @@
       ],
       "holderEmailMasked": "s•••@e•••.com",
       "holderMismatch": false
+    }
+  },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode": {
+    "response": {
+      "setupCode": "7KCM-4XHF",
+      "setupExpiresAt": 1795570500000
     }
   }
 }

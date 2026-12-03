@@ -8,11 +8,18 @@ const API_KEY_OPS = [
   'developer.postSandboxReopen',
 ];
 const BADGE_RESET = 'scan-staff.postScanStaffByIdBadgePinReset';
+const BADGE_CODE_OPS = [
+  'scan-staff.postScanStaffByIdBadges',
+  'scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode',
+];
 
 export const ISSUED: readonly Allowed[] = [
   // One-time secrets: allowed only on the operation that issues them.
   once('setupCode', [BADGE_RESET], `badge setup code, ${SHOWN_ONCE}; a replay answers null`, {
     at: ['setup'],
+  }),
+  once('setupCode', BADGE_CODE_OPS, `badge setup code, ${SHOWN_ONCE}; a replay answers null`, {
+    at: [''],
   }),
   once('setup', [BADGE_RESET], 'holds the setup code and its expiry, shown once', {
     types: ['object'],
