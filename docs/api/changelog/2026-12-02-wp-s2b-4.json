@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "POST /api/v1/platform/billing/statements/{sid}/void new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingStatementsBySidVoid",
+      "op": "POST /api/v1/platform/billing/statements/{sid}/void",
+      "change": "new operation",
+      "note": "Voids a statement that is not paid and gives its credits back; needs the billing money scope."
+    },
+    {
+      "key": "POST /api/v1/platform/billing/statements/{sid}/reissue new operation",
+      "class": "additive",
+      "operationId": "billing.postPlatformBillingStatementsBySidReissue",
+      "op": "POST /api/v1/platform/billing/statements/{sid}/reissue",
+      "change": "new operation",
+      "note": "Replaces a statement that is not paid with a new rated one and returns it; needs the billing money scope."
+    }
+  ]
+}

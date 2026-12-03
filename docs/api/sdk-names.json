@@ -3673,6 +3673,14 @@
     "resource": "platform.billing.statements",
     "method": "issue"
   },
+  "billing.postPlatformBillingStatementsBySidVoid": {
+    "resource": "platform.billing.statements",
+    "method": "void"
+  },
+  "billing.postPlatformBillingStatementsBySidReissue": {
+    "resource": "platform.billing.statements",
+    "method": "reissue"
+  },
   "billing.postPlatformOrgsByIdBillingCreditsByCreditIdRevoke": {
     "resource": "platform.orgs.credits",
     "method": "revoke"

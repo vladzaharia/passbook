@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react';
-import { Check, Link2, Pause, RefreshCw, Send, Undo2, X } from 'lucide-react';
+import { Ban, Check, Link2, Pause, RefreshCw, Send, Undo2, X } from 'lucide-react';
 import { ACTION_ICON as I } from './action-icons.ts';
 import type { Tone } from './status.ts';
 
@@ -14,6 +14,8 @@ export const BILLING_ACTIONS = {
   'billing.statement_approve': a('Statement approved', Check, 'success'),
   'billing.statement_rerate': a('Statement re-rated', RefreshCw, 'info'),
   'billing.statement_issue': a('Statement issued', Send, 'info'),
+  'billing.statement_void': a('Statement voided', Ban, 'danger'),
+  'billing.statement_reissue': a('Statement reissued', RefreshCw, 'info'),
   'billing.quote_save': a('Quote saved', I.edit, 'info'),
   'billing.quote_update': a('Quote changed', I.edit, 'info'),
   'billing.quote_send': a('Quote sent', Send, 'info'),

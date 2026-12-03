@@ -67,7 +67,7 @@ register(
 );
 
 /** The org a statement belongs to, the key's scope, and the Idempotency-Key a money POST needs. */
-async function moneyScope(c: Parameters<typeof serviceContext>[0], sid: string) {
+export async function moneyScope(c: Parameters<typeof serviceContext>[0], sid: string) {
   const key = idempotencyKeyHeader(c.req.header('idempotency-key'));
   if (!key) throw new BadRequestError('Send an Idempotency-Key.', 'IDEMPOTENCY_KEY_REQUIRED');
   const orgId = await statementOrg(c.env.DB, sid);
