@@ -150,7 +150,7 @@ describe('role-band on the product sample', () => {
   const input = (
     size: (typeof SIZES)[number],
     faces: 'both' | 'front',
-    ink = 'colour' as const,
+    ink: 'colour' | 'mono' = 'colour',
   ) => {
     const base = inputFor(BIG_NAME, size, { faces, ink });
     const content = sampleContent();
@@ -196,17 +196,80 @@ describe('role-band on the product sample', () => {
     },
   );
 
-  it.each(SIZES)('%s: the band word is the pass type, set large in paper on the accent', (size) => {
-    const base = input(size, 'front');
-    const scene = layoutScene({
-      ...base,
-      content: { ...base.content, roles: { ...base.content.roles, type: 'Speaker' } },
+  describe.each(SIZES)('%s: the band', (size) => {
+    type Item = { type: string; [k: string]: unknown };
+    /** Front and solo faces with the pass type "Speaker" and the holder "Alex Morgan". */
+    const faces = (ink: 'colour' | 'mono') =>
+      (['both', 'front'] as const).map((f) => {
+        const base = input(size, f, ink);
+        const scene = layoutScene({
+          ...base,
+          content: { ...base.content, roles: { ...base.content.roles, type: 'Speaker' } },
+        });
+        const page = scene.pages[0];
+        return { f, items: (page?.items ?? []) as unknown as Item[] };
+      });
+    const rects = (items: Item[]) =>
+      items.filter(
+        (i) =>
+          i.type === 'rect' &&
+          (i.w as number) >= 40 &&
+          (i.h as number) >= 8 &&
+          (i.h as number) < 40,
+      ) as unknown as { x: number; y: number; w: number; h: number; fill: string }[];
+    const word = (items: Item[], text: string) =>
+      items.find(
+        (i) => i.type === 'text' && (i.runs as { text: string }[]).some((r) => r.text === text),
+      ) as unknown as { x: number; baseline: number; size: number; color: string } | undefined;
+
+    it('is a block in the accent colour on every colour face, carrying the role word in paper', () => {
+      for (const { f, items } of faces('colour')) {
+        const band = rects(items).filter((r) => r.fill !== '#ffffff' && r.fill !== '#141414');
+        expect(band.length, `${size} ${f}: no accent band`).toBe(1);
+        const w = word(items, 'Speaker');
+        expect(w, `${size} ${f}: no role word`).toBeDefined();
+        const b = band[0] as { x: number; y: number; w: number; h: number };
+        expect(w?.baseline).toBeGreaterThan(b.y);
+        expect(w?.baseline).toBeLessThanOrEqual(b.y + b.h);
+        expect(w?.x).toBeGreaterThanOrEqual(b.x);
+        expect(w?.color).toBe('#ffffff');
+      }
     });
-    const word = (scene.pages[0]?.items ?? []).flatMap((t) =>
-      t.type === 'text' && t.runs.some((r) => r.text.includes('Speaker')) ? [t.size] : [],
-    );
-    expect(word.length).toBeGreaterThan(0);
-    expect(Math.max(...word)).toBeGreaterThan(2);
+
+    it('is an outlined band in mono, ruled along its lower edge, with the role word inside', () => {
+      for (const { f, items } of faces('mono')) {
+        const b = rects(items)[0];
+        expect(b, `${size} ${f}: no band box`).toBeDefined();
+        const lines = items.filter((i) => i.type === 'line') as unknown as {
+          y1: number;
+          x2: number;
+          x1: number;
+          color: string;
+        }[];
+        const edge = lines.find(
+          (l) =>
+            Math.abs(l.y1 - ((b?.y ?? 0) + (b?.h ?? 0))) < 1 && l.x2 - l.x1 >= (b?.w ?? 0) - 0.1,
+        );
+        expect(edge?.color, `${size} ${f}: no ink rule on the band's lower edge`).toBe('#000000');
+        const w = word(items, 'Speaker');
+        expect(w?.baseline).toBeGreaterThan(b?.y ?? 0);
+        expect(w?.baseline).toBeLessThanOrEqual((b?.y ?? 0) + (b?.h ?? 0));
+        expect(w?.color).toBe('#000000');
+      }
+    });
+
+    it('is smaller than the holder, who is the largest text on every face that shows them', () => {
+      for (const ink of ['colour', 'mono'] as const)
+        for (const { f, items } of faces(ink)) {
+          const hero = word(items, 'Alex Morgan') ?? word(items, 'Alex');
+          const band = word(items, 'Speaker');
+          expect(hero && band, `${size} ${f} ${ink}`).toBeTruthy();
+          const sizes = items.flatMap((i) => (i.type === 'text' ? [i.size as number] : []));
+          expect(hero?.size).toBe(Math.max(...sizes));
+          expect(hero?.size ?? 0).toBeGreaterThan(band?.size ?? 99);
+          expect(band?.size ?? 0).toBeGreaterThan(5 * 0.352778);
+        }
+    });
   });
 
   it.each(SIZES)('%s: no text on any face sets below 6 pt', (size) => {
