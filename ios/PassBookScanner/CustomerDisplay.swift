@@ -228,8 +228,7 @@ private final class CustomerDisplayViewController: UIViewController, WKNavigatio
         titleLabel.accessibilityLabel = model.status.title
         symbol.image = UIImage(systemName: model.status.symbol)
         symbol.tintColor = model.status.color
-        guard webView.url?.host == trustedHost, webView.url?.scheme == "https",
-              NavigationPolicy.isScanPath(webView.url?.path),
+        guard NavigationPolicy.isScannerPage(webView.url),
               let data = try? JSONSerialization.data(
                 withJSONObject: model.bridgePayload
               ),

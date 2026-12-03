@@ -70,15 +70,34 @@ final class ShellNavigationTests: XCTestCase {
         XCTAssertFalse(page("https://passbook.mobile/admin/scanning"))
         XCTAssertFalse(page("https://passbook.mobile/login"))
         XCTAssertFalse(page("https://wallet.plrs.im/scan"))
-        func accepts(name: String = "passbookNative", main: Bool = true, host: String = "passbook.mobile", path: String? = "/scan") -> Bool {
-            NavigationPolicy.acceptsBridgeMessage(name: name, isMainFrame: main, scheme: "https", host: host, port: 0, path: path, debugOrigin: nil)
+        func accepts(name: String = "passbookNative", main: Bool = true, url: String? = "https://passbook.mobile/scan") -> Bool {
+            NavigationPolicy.acceptsBridgeMessage(name: name, isMainFrame: main, pageURL: url.flatMap(URL.init(string:)), debugOrigin: nil)
         }
         XCTAssertTrue(accepts())
+        XCTAssertTrue(accepts(url: "https://passbook.mobile/admin/scanning"))
         XCTAssertFalse(accepts(name: "other"))
         XCTAssertFalse(accepts(main: false))
-        XCTAssertFalse(accepts(host: "wallet.plrs.im"))
-        XCTAssertFalse(accepts(path: "/login"))
-        XCTAssertFalse(accepts(path: nil))
+        XCTAssertFalse(accepts(url: "https://wallet.plrs.im/scan"))
+        XCTAssertFalse(accepts(url: nil))
+    }
+
+    func testTrustIsPerOp() {
+        func trusts(_ url: String, _ name: String?) -> Bool {
+            NavigationPolicy.trustsPage(URL(string: url), name: name, debugOrigin: nil)
+        }
+        let admin = "https://passbook.mobile/admin/scanning"
+        for name in NavigationPolicy.anyPageNames {
+            XCTAssertTrue(trusts(admin, name), name)
+            XCTAssertTrue(trusts("https://passbook.mobile/scan", name), name)
+            XCTAssertFalse(trusts("https://wallet.plrs.im/admin", name), name)
+            XCTAssertFalse(trusts("https://evil.example/admin", name), name)
+        }
+        for name in ["start", "stop", "nfcRead", "tagRead", "tagSession", "apdu", "haptic", "customerStatus", "ready", "capabilities", "scan", nil] {
+            XCTAssertFalse(trusts(admin, name), name ?? "nil")
+            XCTAssertFalse(trusts("https://passbook.mobile/scanner", name), name ?? "nil")
+            XCTAssertTrue(trusts("https://passbook.mobile/scan/pair", name), name ?? "nil")
+        }
+        XCTAssertEqual(NavigationPolicy.anyPageNames, ["hello", "signIn", "openSettings", "openWindow", "download", "print", "signInEnded", "shellResult"])
     }
 
     @MainActor func testLegacyPurgeRunsOnce() {

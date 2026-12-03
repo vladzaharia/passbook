@@ -200,3 +200,51 @@ final class EmitterSeamTests: XCTestCase {
         XCTAssertEqual(emitter.events.map { $0["event"] as? String }, ["cancelled"])
     }
 }
+
+@MainActor
+final class PageTrustWiringTests: XCTestCase {
+    private func router(page: String) -> (BridgeRouter, RecordingHandler) {
+        let router = BridgeRouter(state: BridgeState(), emitter: RecordingEmitter())
+        let handler = RecordingHandler(ops: ["signIn", "openSettings", "openWindow", "start", "tagRead", "customerStatus"])
+        router.register(handler)
+        let url = URL(string: page)
+        router.trustsPage = { NavigationPolicy.trustsPage(url, name: $0, debugOrigin: nil) }
+        router.dispatch(["version": 2, "op": "hello", "versions": [1, 2]])
+        return (router, handler)
+    }
+
+    private func send(_ router: BridgeRouter, _ ops: [String]) {
+        ops.forEach { router.dispatch(["version": 2, "op": $0]) }
+    }
+
+    func testAdminPageReachesShellOpsOnly() {
+        let (router, handler) = router(page: "https://passbook.mobile/admin/scanning")
+        send(router, ["signIn", "openSettings", "openWindow", "start", "tagRead", "customerStatus"])
+        XCTAssertEqual(handler.handled.map(\.op), ["signIn", "openSettings", "openWindow"])
+    }
+
+    func testScanPageReachesEveryOp() {
+        let (router, handler) = router(page: "https://passbook.mobile/scan")
+        send(router, ["signIn", "start", "tagRead", "customerStatus"])
+        XCTAssertEqual(handler.handled.map(\.op), ["signIn", "start", "tagRead", "customerStatus"])
+    }
+
+    func testUntrustedOriginReachesNothing() {
+        let (router, handler) = router(page: "https://wallet.plrs.im/scan")
+        send(router, ["signIn", "start"])
+        XCTAssertTrue(handler.handled.isEmpty)
+    }
+
+    func testEmitterDeliversByPage() {
+        let emitter = WebViewEmitter(state: BridgeState())
+        emitter.pageURL = { URL(string: "https://passbook.mobile/admin") }
+        XCTAssertTrue(emitter.shouldDeliver(["event": "signInEnded"]))
+        XCTAssertTrue(emitter.shouldDeliver(["event": "shellResult"]))
+        XCTAssertFalse(emitter.shouldDeliver(["event": "scan"]))
+        XCTAssertFalse(emitter.shouldDeliver(["event": "ready"]))
+        emitter.pageURL = { URL(string: "https://passbook.mobile/scan") }
+        XCTAssertTrue(emitter.shouldDeliver(["event": "scan"]))
+        emitter.pageURL = { nil }
+        XCTAssertFalse(emitter.shouldDeliver(["event": "signInEnded"]))
+    }
+}

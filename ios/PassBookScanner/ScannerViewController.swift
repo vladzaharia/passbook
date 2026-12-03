@@ -39,6 +39,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         super.init(nibName: nil, bundle: nil)
         state.inForeground = { UIApplication.shared.applicationState != .background }
         kit.router.context.viewController = self
+        kit.router.trustsPage = { [weak self] name in NavigationPolicy.trustsPage(self?.webView?.url, name: name) }
         capabilities.layout = { [weak self] in self?.layoutCapabilities() ?? [:] }
         capabilities.pageIsTrusted = { [weak self] in
             NavigationPolicy.isScannerPage(self?.webView?.url)
@@ -169,9 +170,7 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard NavigationPolicy.acceptsBridgeMessage(
-                name: message.name, isMainFrame: message.frameInfo.isMainFrame,
-                scheme: message.frameInfo.securityOrigin.protocol, host: message.frameInfo.securityOrigin.host,
-                port: message.frameInfo.securityOrigin.port, path: message.frameInfo.request.url?.path),
+                name: message.name, isMainFrame: message.frameInfo.isMainFrame, pageURL: webView.url),
               let raw = message.body as? String, raw.utf8.count <= 8192 else { return }
         router.receive(raw: raw)
     }

@@ -41,7 +41,11 @@ final class NFCReader: NSObject, NFCNDEFReaderSessionDelegate {
     }
 
     nonisolated func readerSession(_ session: NFCNDEFReaderSession, didDetectNDEFs messages: [NFCNDEFMessage]) {
-        let record = messages.lazy.flatMap(\.records).compactMap(Self.decode).first
+        let record = messages.lazy.flatMap(\.records).compactMap { payload -> TagRecordParser.Record? in
+            let decoded = Self.decode(payload)
+            if decoded == nil { Log.bridge.error("nfc.ndefRecordSkipped") }
+            return decoded
+        }.first
         Task { @MainActor in
             guard Self.current === self, let record else { return }
             Self.current = nil

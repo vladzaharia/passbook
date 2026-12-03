@@ -32,21 +32,34 @@ enum NavigationPolicy {
         return path == "/scan" || path.hasPrefix("/scan/")
     }
 
-    static func isBridgeURL(_ url: URL?) -> Bool {
+    static func isBridgeURL(_ url: URL?, debugOrigin: WebOrigin? = DebugStartURL.origin) -> Bool {
         guard let url else { return false }
-        return url.user == nil && isBridgeOrigin(scheme: url.scheme, host: url.host, port: url.port)
+        return url.user == nil && isBridgeOrigin(scheme: url.scheme, host: url.host, port: url.port, debugOrigin: debugOrigin)
     }
 
-    /// The scanner page itself: a bridge origin at `/scan`. Camera permission and capability answers need this.
-    static func isScannerPage(_ url: URL?) -> Bool {
-        isBridgeURL(url) && isScanPath(url?.path)
+    /// Op and event names any trusted-origin page may use, not only `/scan`: the admin SPA runs in the app and
+    /// signs a manager in for step-up, opens settings and windows, and downloads. `hello` is here because every
+    /// other op needs the handshake. Everything else (camera, tag, scan, display, capabilities) is `/scan` only.
+    static let anyPageNames: Set<String> = [
+        "hello", "signIn", "openSettings", "openWindow", "download", "print", "signInEnded", "shellResult"
+    ]
+
+    /// The one trust decision for every bridge gate (messages, emitter, camera, capabilities, display, sign-in).
+    /// It reads the main frame's current URL (`webView.url`), never a frame's request URL, so every gate sees the
+    /// same page. A `nil` name asks about the scanner page itself; an `anyPageNames` entry needs only the origin.
+    static func trustsPage(_ url: URL?, name: String? = nil, debugOrigin: WebOrigin? = DebugStartURL.origin) -> Bool {
+        guard isBridgeURL(url, debugOrigin: debugOrigin) else { return false }
+        if let name, anyPageNames.contains(name) { return true }
+        return isScanPath(url?.path)
     }
 
-    /// A script message the bridge may read: main frame, bridge origin, scanner path.
-    static func acceptsBridgeMessage(name: String, isMainFrame: Bool, scheme: String?, host: String?, port: Int?,
-                                     path: String?, debugOrigin: WebOrigin? = DebugStartURL.origin) -> Bool {
-        name == "passbookNative" && isMainFrame
-            && isBridgeOrigin(scheme: scheme, host: host, port: port, debugOrigin: debugOrigin) && isScanPath(path)
+    static func isScannerPage(_ url: URL?) -> Bool { trustsPage(url) }
+
+    /// A script message the bridge may read: main frame of a bridge-origin page. The op's own path rule is
+    /// applied by the router through `trustsPage`.
+    static func acceptsBridgeMessage(name: String, isMainFrame: Bool, pageURL: URL?,
+                                     debugOrigin: WebOrigin? = DebugStartURL.origin) -> Bool {
+        name == "passbookNative" && isMainFrame && isBridgeURL(pageURL, debugOrigin: debugOrigin)
     }
 
     /// Polaris ID. Its web pages never load here and never reach Safari: sign-in is the native flow.
