@@ -157,15 +157,23 @@ describe('tear-stub faces: every size and face, sample and worst case', () => {
   it('QR dots per face and the smallest text per face', () => {
     expect(dots).toMatchInlineSnapshot(`
       {
+        "a6/front": 15,
         "atb/front": 15,
         "dl/front": 15,
+        "half-letter/front": 15,
+        "half/front": 15,
+        "postcard/front": 15,
         "third-letter/front": 15,
       }
     `);
     expect(smallest).toMatchInlineSnapshot(`
       {
+        "a6/front": 7,
         "atb/front": 7,
         "dl/front": 7,
+        "half-letter/front": 7,
+        "half/front": 7,
+        "postcard/front": 7,
         "third-letter/front": 7,
       }
     `);
