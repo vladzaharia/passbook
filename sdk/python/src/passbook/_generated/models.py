@@ -1997,6 +1997,8 @@ __all__ = [
     "PlatformIdpSetupStartResponseOperationStepsItem",
     "PlatformIdpSetupStartResult",
     "PlatformInvitationsCreateParams",
+    "PlatformInvitationsCreateParamsOrg1",
+    "PlatformInvitationsCreateParamsOrg2",
     "PlatformInvitationsCreateResponse",
     "PlatformInvitationsCreateResponseCreatedBy",
     "PlatformInvitationsListItem",
@@ -3156,6 +3158,7 @@ __all__ = [
     "SettingsUpdateResponseWarningsItem",
     "StagedBrandAsset",
     "TemplateDetail",
+    "TemplateDetailFamily",
     "TemplateDetailRelease",
     "TemplateDetailReleaseReview1",
     "TemplateDetailReleaseReview2",
@@ -3189,6 +3192,7 @@ __all__ = [
     "TemplateRolloutFailedItem",
     "TemplateRolloutUpdatingItem",
     "TemplateSummary",
+    "TemplateSummaryFamily",
     "TemplatesApplyOpsBody",
     "TemplatesApplyOpsParams",
     "TemplatesApplyOpsResponse",
@@ -10212,13 +10216,13 @@ class PassDetail(_Model):
     personalization: _Dict[str, _Any]
     fieldSources: _Dict[str, _Literal["manual", "connection", "import"] | str]
     passJson: _Dict[str, _Any]
-    assetBaseUrl: str
+    assetBaseUrl: str | None
     assetNames: _List[str]
     stamps: _Dict[str, _Any] | None = None
     term: _Dict[str, _Any] | None = None
     blockedUsers: _List[PassDetailBlockedUsersItem]
-    downloadUrl: str
-    publicUrl: str
+    downloadUrl: str | None
+    publicUrl: str | None
     testPreview: bool | None = None
     channels: PassDetailChannels | None = None
     registrations: int
@@ -15298,6 +15302,9 @@ class PlatformIdpSetupRetrieveResponseItemsItemRowsItem(_Model):
     state: _Literal["placed", "allowed", "needed"] | str
     from_: str | None = _Field(default=None, alias="from")
     to: str | None = None
+    name: str | None = None
+    action: _Literal["done", "create", "use", "rename", "keep", "blocked"] | str | None = None
+    reason: str | None = None
 
 class PlatformIdpSetupStartParams(_Model):
     dryRun: bool | None = None
@@ -15350,16 +15357,33 @@ class PlatformIdpSetupStartResponseOperationStepsItem(_Model):
 
 class PlatformInvitationsCreateParams(_Model):
     email: str
+    name: str | None = None
     groups: _List[str] | None = None
     developer: bool | None = None
+    support: bool | None = None
     personal: bool | None = None
+    org: PlatformInvitationsCreateParamsOrg1 | PlatformInvitationsCreateParamsOrg2 | None = None
+
+class PlatformInvitationsCreateParamsOrg1(_Model):
+    mode: _Literal["existing"] | str
+    orgId: str
+    roles: _List[_Literal["org_admin", "integration_admin", "template_author", "template_reviewer", "template_publisher", "pass_operator", "read_only"] | str]
+
+class PlatformInvitationsCreateParamsOrg2(_Model):
+    mode: _Literal["new"] | str
+    name: str
+    slug: str
+    preset: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy"] | str | None = None
 
 class PlatformInvitationsCreateResponse(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -15376,9 +15400,12 @@ class PlatformInvitationsCreateResponseCreatedBy(_Model):
 class PlatformInvitationsListItem(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -15398,9 +15425,12 @@ class PlatformInvitationsListResponse(_Model):
 class PlatformInvitationsListResponseItemsItem(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -15416,9 +15446,12 @@ class PlatformInvitationsListResponseItemsItemCreatedBy(_Model):
 class PlatformInvitationsResendResponse(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -22732,6 +22765,8 @@ class TemplateDetail(_Model):
     shared: bool | None = None
     icon: str | None = None
     group: str | None = None
+    family: TemplateDetailFamily | None = None
+    variant: str | None = None
     aliases: _List[str] | None = None
     brandId: str | None = None
     fromBlueprint: _Dict[str, _Any] | None = None
@@ -22748,6 +22783,10 @@ class TemplateDetail(_Model):
     passesBlocked: int | None = None
     restorable: bool | None = None
     release: TemplateDetailRelease | None = None
+
+class TemplateDetailFamily(_Model):
+    id: str
+    label: str
 
 class TemplateDetailRelease(_Model):
     live: _Dict[str, _Any] | None
@@ -22941,6 +22980,8 @@ class TemplateSummary(_Model):
     shared: bool | None = None
     icon: str | None = None
     group: str | None = None
+    family: TemplateSummaryFamily | None = None
+    variant: str | None = None
     aliases: _List[str] | None = None
     brandId: str | None = None
     fromBlueprint: _Dict[str, _Any] | None = None
@@ -22948,6 +22989,10 @@ class TemplateSummary(_Model):
     passCount: int
     createdAt: int
     updatedAt: int
+
+class TemplateSummaryFamily(_Model):
+    id: str
+    label: str
 
 class TemplatesApplyOpsParams(_Model):
     baseVersion: str
