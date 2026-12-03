@@ -13,6 +13,7 @@ import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
 import { deriveHelpFacts, type HelpFacts } from './help-raise-facts.ts';
 import { holderNameOf, insertOverride } from './repo-override.ts';
+import { refuseKiosk } from './staff-badge-sign-in.ts';
 
 export type OverrideSummary = z.infer<typeof OverrideSummarySchema>;
 export type OverrideChallenge = z.infer<typeof OverrideChallengeSchema>;
@@ -92,6 +93,7 @@ export async function startOverride(
   actor: ScanActor,
   input: OverrideStart,
 ): Promise<OverrideChallenge> {
+  refuseKiosk(actor.scanner);
   const scanner = actor.scanner;
   if (actor.principal !== 'scanner' || actor.terminal || !scanner || !actor.staff)
     throw overrideNotAccepted();

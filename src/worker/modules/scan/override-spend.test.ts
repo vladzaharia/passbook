@@ -107,3 +107,37 @@ describe('an override is spent by the action it was opened for', () => {
     expect(await scanCount()).toBe(before);
   });
 });
+
+describe('an override on a kiosk, and under a stale-guard retry', () => {
+  it('a kiosk device cannot start or confirm an override (the service refuses, not only the allowlist)', async () => {
+    const { startOverride } = await import('./override-start.ts');
+    const { confirmOverride } = await import('./override-grant.ts');
+    const f = await fixture();
+    const actor = { scanner: { deviceRole: 'kiosk' } } as never;
+    await expect(startOverride(bk.kit.ctx, actor, f.act as never)).rejects.toMatchObject({
+      code: 'KIOSK_NOT_ALLOWED',
+    });
+    await expect(
+      confirmOverride(bk.kit.ctx, actor, 'x', { read: {} } as never),
+    ).rejects.toMatchObject({ code: 'KIOSK_NOT_ALLOWED' });
+  });
+
+  it('the override routes are not on the kiosk allowlist', async () => {
+    const { KIOSK_ALLOWED_ENDPOINTS } = await import('../../../shared/contracts/scan-kiosk-api.ts');
+    expect(KIOSK_ALLOWED_ENDPOINTS.some((e) => e.path.includes('/approvals'))).toBe(false);
+  });
+
+  it('a retry of the same action with the same idempotency key replays: one spend, one scan, no refusal', async () => {
+    const f = await fixture();
+    const id = await granted(f);
+    const same = { idempotencyKey: key() };
+    const first = await actWith(f, id, same);
+    expect(first.status, await first.clone().text()).toBe(200);
+    const before = await scanCount();
+    const retry = await actWith(f, id, same);
+    expect(retry.status, await retry.clone().text()).toBe(200);
+    expect(await body(retry)).toEqual(await body(first));
+    expect(await scanCount()).toBe(before);
+    expect(await rowOf(id)).toMatchObject({ state: 'used' });
+  });
+});

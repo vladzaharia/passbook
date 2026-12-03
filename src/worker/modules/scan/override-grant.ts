@@ -30,6 +30,7 @@ import {
 } from './repo-override-grant.ts';
 import { getStaff } from './repo-staff.ts';
 import { ROLE_RANK } from './rules.ts';
+import { refuseKiosk } from './staff-badge-sign-in.ts';
 
 export type OverrideConfirm = z.infer<typeof OverrideConfirmSchema>;
 export type OverrideGrant = z.infer<typeof OverrideGrantSchema>;
@@ -298,6 +299,7 @@ export async function confirmOverride(
   id: string,
   body: OverrideConfirm,
 ): Promise<OverrideConfirmResult> {
+  refuseKiosk(actor.scanner);
   const { row, scannerId } = await ownOverride(ctx, actor, id);
   try {
     if ('read' in body) return await confirmRead(ctx, actor, row, scannerId, body.read);
