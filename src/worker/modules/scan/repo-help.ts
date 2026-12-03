@@ -6,7 +6,7 @@ import type {
   ScanHelpState,
   ScanHelpTopic,
 } from '../../../shared/contracts/scan-help.ts';
-import { all, first, run, type SqlValue } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 
 export interface HelpRow {
   id: string;
@@ -170,35 +170,6 @@ export const helpByKey = (
     `${HELP_SELECT} WHERE h.requester_scanner_id=? AND h.idempotency_key=? AND h.org_id=? AND h.mode=?`,
     [scannerId, key, orgId, mode],
   );
-
-/** A session's requests newest first: open ones only, or one requester's own. */
-export function listHelp(
-  db: D1Database,
-  orgId: string,
-  mode: Mode,
-  sessionId: string,
-  filter: { open?: boolean; requesterScannerId?: string; cursor?: string; limit?: number },
-): Promise<HelpRow[]> {
-  const where = ['h.org_id=?', 'h.mode=?', 'h.session_id=?'];
-  const params: SqlValue[] = [orgId, mode, sessionId];
-  if (filter.open) where.push("h.state IN ('open','claimed')");
-  if (filter.requesterScannerId) {
-    where.push('h.requester_scanner_id=?');
-    params.push(filter.requesterScannerId);
-  }
-  if (filter.cursor) {
-    where.push(
-      '(h.raised_at, h.id) < (SELECT c.raised_at, c.id FROM scan_help_requests c WHERE c.id=? AND c.org_id=?)',
-    );
-    params.push(filter.cursor, orgId);
-  }
-  params.push(filter.limit ?? 100);
-  return all<HelpRow>(
-    db,
-    `${HELP_SELECT} WHERE ${where.join(' AND ')} ORDER BY h.raised_at DESC, h.id DESC LIMIT ?`,
-    params,
-  );
-}
 
 /** Open or claimed requests past their time, and approvals whose grant lapsed, to expire. */
 export function lapsedHelp(db: D1Database, now: number, limit: number): Promise<HelpRow[]> {

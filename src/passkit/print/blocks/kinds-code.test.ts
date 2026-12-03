@@ -3,6 +3,7 @@ import { layoutScene } from '../layout.ts';
 import { golden } from '../layout-data-fixtures.ts';
 import { EXTRAS, inputFor } from '../layout-fixtures.ts';
 import type { SceneCode, SceneItem } from '../scene.ts';
+import { EMPTY, withBoxes } from './fit-fixtures.ts';
 import { Block } from './schema.ts';
 
 const flat = (items: SceneItem[]): SceneItem[] =>
@@ -67,6 +68,44 @@ describe('code', () => {
     const many = Array.from({ length: 8 }, (_, i) => code({ id: `q${i}` }));
     const { scene } = draw(many);
     expect((scene.fit ?? []).some((e) => e.event === 'dropped')).toBe(true);
+  });
+});
+
+describe('a code stays inside its box', () => {
+  it('snaps to the module grid without a module past the box, whatever the box offset', () => {
+    let seen = 0;
+    for (let k = 0; k < 24; k++) {
+      const l = 4 + k * 0.0173;
+      const t = 30 + k * 0.0291;
+      const w = 18.9 + k * 0.0031;
+      const design = withBoxes('page', 'front', {
+        'r-details': [{ l, t, w, h: w }],
+      });
+      const tiles = (details: Block[]) => {
+        const all = layoutScene(
+          inputFor(design, 'letter', {
+            blocks: { ...EMPTY, details },
+            second: { draw: (_s, v) => ({ drawing: `qr:${v}`, modules: 29 }) },
+            links: { orgSite: 'https://harbour.example/visit' },
+          }),
+        ).pages.flatMap((p) => flat(p.items));
+        return all.flatMap((i, at) => {
+          const tile = all[at - 1];
+          return i.type === 'code' && i.role === 'second' && tile?.type === 'rect' ? [tile] : [];
+        });
+      };
+      // The fixture's own second codes are not the block's.
+      const own = new Set(tiles([]).map((c) => `${c.x},${c.y}`));
+      const mine = tiles([code()]).filter((c) => !own.has(`${c.x},${c.y}`));
+      for (const c of mine) {
+        seen++;
+        expect(c.x, `k=${k}`).toBeGreaterThanOrEqual(l - 1e-6);
+        expect(c.x + c.w, `k=${k}`).toBeLessThanOrEqual(l + w + 1e-6);
+        expect(c.y, `k=${k}`).toBeGreaterThanOrEqual(t - 1e-6);
+        expect(c.y + c.h, `k=${k}`).toBeLessThanOrEqual(t + w + 1e-6);
+      }
+    }
+    expect(seen).toBe(24);
   });
 });
 

@@ -24,8 +24,6 @@ export interface LayoutContent {
   brand: string;
   /** Time roles as epoch ms, for gauges (the display strings in `roles` cannot be subtracted). */
   times?: Readonly<Record<string, number>>;
-  /** Display values for block text (`holder`, `title`, `venue`, `address`, `room`, `type`, `seat`), whether or not a slot binds them. */
-  scope?: Readonly<Record<string, string | undefined>>;
   /** The org's time zone: the wall clock and the calendar a gauge reads `times` in. */
   zone?: string;
 }
@@ -99,6 +97,10 @@ export interface FaceCtx<D = unknown> {
   options: Readonly<Record<string, string>>;
   /** The frame's baseline block lists, drawn until the org saves one. */
   baseline?: Frame['baseline'];
+  /** The frame's region aliases and `none`s (03 3.2). */
+  regions?: Frame['regions'];
+  /** The region being laid out: block sizes are steps from its `base`, up to its `max` (03 3.3). */
+  scale?: { base: number; max: number };
   /** The face's slots by id, for stacks. */
   slots: ReadonlyMap<string, Placed>;
   /** Records a slot the guard emptied. */

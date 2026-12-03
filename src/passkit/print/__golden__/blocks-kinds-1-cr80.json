@@ -638,8 +638,8 @@
         },
         {
           "type": "rect",
-          "x": 43.6,
-          "y": 16.529,
+          "x": 57,
+          "y": 34.529,
           "w": 1.27,
           "h": 1.27,
           "fill": "#ffffff",
@@ -651,8 +651,8 @@
         },
         {
           "type": "text",
-          "x": 45.928,
-          "baseline": 17.693,
+          "x": 59.328,
+          "baseline": 35.693,
           "width": 6.483,
           "size": 2.117,
           "color": "#000000",
@@ -665,11 +665,82 @@
           ]
         },
         {
+          "type": "text",
+          "x": 59.328,
+          "baseline": 38.41,
+          "width": 8.164,
+          "size": 2.117,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "+2 more",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 57,
+          "y": 41,
+          "w": 7.03,
+          "h": 4.163,
+          "fill": "#ffffff",
+          "radius": 1,
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "text",
+          "x": 58.5,
+          "baseline": 43.823,
+          "width": 4.03,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "VIP",
+              "face": "Rubik-Medium"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 65.03,
+          "y": 41,
+          "w": 10.198,
+          "h": 4.163,
+          "fill": "#ffffff",
+          "radius": 1,
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "text",
+          "x": 66.53,
+          "baseline": 43.823,
+          "width": 7.198,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Row F",
+              "face": "Rubik-Medium"
+            }
+          ]
+        },
+        {
           "type": "rect",
           "x": 43.6,
-          "y": 19.246,
-          "w": 1.27,
-          "h": 1.27,
+          "y": 16.617,
+          "w": 1.482,
+          "h": 1.482,
           "fill": "#ffffff",
           "radius": 0.3,
           "stroke": {
@@ -679,10 +750,38 @@
         },
         {
           "type": "text",
-          "x": 45.928,
-          "baseline": 20.41,
-          "width": 6.054,
-          "size": 2.117,
+          "x": 46.316,
+          "baseline": 17.976,
+          "width": 7.564,
+          "size": 2.469,
+          "color": "#000000",
+          "letterSpacing": 0,
+          "runs": [
+            {
+              "text": "Door 3",
+              "face": "Rubik-Regular"
+            }
+          ]
+        },
+        {
+          "type": "rect",
+          "x": 43.6,
+          "y": 19.687,
+          "w": 1.482,
+          "h": 1.482,
+          "fill": "#ffffff",
+          "radius": 0.3,
+          "stroke": {
+            "width": 0.3,
+            "role": "#000000"
+          }
+        },
+        {
+          "type": "text",
+          "x": 46.316,
+          "baseline": 21.045,
+          "width": 7.063,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -695,9 +794,9 @@
         {
           "type": "rect",
           "x": 43.6,
-          "y": 21.962,
-          "w": 1.27,
-          "h": 1.27,
+          "y": 22.756,
+          "w": 1.482,
+          "h": 1.482,
           "fill": "#ffffff",
           "radius": 0.3,
           "stroke": {
@@ -707,10 +806,10 @@
         },
         {
           "type": "text",
-          "x": 45.928,
-          "baseline": 23.127,
-          "width": 7.165,
-          "size": 2.117,
+          "x": 46.316,
+          "baseline": 24.114,
+          "width": 8.359,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -723,9 +822,9 @@
         {
           "type": "rect",
           "x": 43.6,
-          "y": 27.45,
-          "w": 6.454,
-          "h": 3.74,
+          "y": 29.108,
+          "w": 7.03,
+          "h": 4.163,
           "fill": "#ffffff",
           "radius": 1,
           "stroke": {
@@ -736,9 +835,9 @@
         {
           "type": "text",
           "x": 45.1,
-          "baseline": 29.955,
-          "width": 3.454,
-          "size": 2.117,
+          "baseline": 31.931,
+          "width": 4.03,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -750,10 +849,10 @@
         },
         {
           "type": "rect",
-          "x": 51.054,
-          "y": 27.45,
-          "w": 9.17,
-          "h": 3.74,
+          "x": 51.63,
+          "y": 29.108,
+          "w": 10.198,
+          "h": 4.163,
           "fill": "#ffffff",
           "radius": 1,
           "stroke": {
@@ -763,10 +862,10 @@
         },
         {
           "type": "text",
-          "x": 52.554,
-          "baseline": 29.955,
-          "width": 6.17,
-          "size": 2.117,
+          "x": 53.13,
+          "baseline": 31.931,
+          "width": 7.198,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -1065,24 +1164,27 @@
   "fit": [
     {
       "slot": "r-info",
-      "block": "c",
-      "event": "dropped",
+      "block": "l",
+      "event": "shrunk",
       "face": "back",
-      "size": "cr80"
-    },
-    {
-      "slot": "r-info",
-      "block": "sp",
-      "event": "dropped",
-      "face": "back",
-      "size": "cr80"
+      "size": "cr80",
+      "pt": 6
     },
     {
       "slot": "r-info",
       "block": "l",
-      "event": "dropped",
+      "event": "cut",
       "face": "back",
-      "size": "cr80"
+      "size": "cr80",
+      "rows": 1
+    },
+    {
+      "slot": "r-info",
+      "block": "c",
+      "face": "back",
+      "size": "cr80",
+      "event": "moved",
+      "to": "r-foot"
     }
   ]
 }

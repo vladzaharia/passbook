@@ -654,9 +654,9 @@
         {
           "type": "text",
           "x": 43.6,
-          "baseline": 20.41,
-          "width": 7.332,
-          "size": 2.117,
+          "baseline": 20.692,
+          "width": 8.554,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -684,9 +684,9 @@
         {
           "type": "text",
           "x": 62.35,
-          "baseline": 20.41,
-          "width": 1.236,
-          "size": 2.117,
+          "baseline": 20.692,
+          "width": 1.442,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -699,7 +699,7 @@
         {
           "type": "text",
           "x": 43.6,
-          "baseline": 24.027,
+          "baseline": 24.379,
           "width": 6.282,
           "size": 2.117,
           "color": "#000000",
@@ -714,9 +714,9 @@
         {
           "type": "text",
           "x": 43.6,
-          "baseline": 26.743,
-          "width": 2.148,
-          "size": 2.117,
+          "baseline": 27.378,
+          "width": 2.506,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -729,7 +729,7 @@
         {
           "type": "text",
           "x": 43.6,
-          "baseline": 30.06,
+          "baseline": 31.066,
           "width": 30.721,
           "size": 2.117,
           "color": "#000000",
@@ -744,7 +744,7 @@
         {
           "type": "text",
           "x": 43.6,
-          "baseline": 32.6,
+          "baseline": 33.606,
           "width": 29.623,
           "size": 2.117,
           "color": "#000000",
@@ -1046,30 +1046,46 @@
     {
       "slot": "r-info",
       "block": "t",
-      "event": "dropped",
       "face": "back",
-      "size": "cr80"
+      "size": "cr80",
+      "event": "moved",
+      "to": "r-foot"
     },
     {
       "slot": "r-info",
       "block": "c",
-      "event": "dropped",
       "face": "back",
-      "size": "cr80"
+      "size": "cr80",
+      "event": "moved",
+      "to": "r-foot"
     },
     {
       "slot": "r-foot",
       "block": "t",
-      "event": "dropped",
       "face": "back",
-      "size": "cr80"
+      "size": "cr80",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "t",
+      "face": "back",
+      "size": "cr80",
+      "event": "dropped"
     },
     {
       "slot": "r-foot",
       "block": "c",
-      "event": "dropped",
       "face": "back",
-      "size": "cr80"
+      "size": "cr80",
+      "event": "dropped"
+    },
+    {
+      "slot": "r-foot",
+      "block": "c",
+      "face": "back",
+      "size": "cr80",
+      "event": "dropped"
     }
   ]
 }

@@ -14,6 +14,12 @@ import {
 } from './assurance.ts';
 import { CHANNELS, ChannelSchema } from './channels.ts';
 import { IdSchema, PlainLineSchema } from './common.ts';
+import {
+  COST_MODEL_DEFAULT,
+  CostModelSchema,
+  QUOTE_GUIDE_DEFAULT,
+  QuoteGuideSchema,
+} from './quotes.ts';
 import { TimeZoneSchema } from './scan-base.ts';
 import { ScanApprovalPinModeSchema } from './scan-help.ts';
 
@@ -83,6 +89,10 @@ export const PlatformSettingsSchema = z.object({
   'scan.undoWindowMinutes': z.number().int().min(1).max(60).default(10),
   /** Name and email lookups one scanner may run per hour. */
   'scan.lookupsPerHour': z.number().int().min(20).max(2000).default(200),
+  /** The Enterprise pricing guide's bands, uplifts and margins (10-plan.md §5a.4). */
+  'billing.quoteGuide': QuoteGuideSchema.default(QUOTE_GUIDE_DEFAULT),
+  /** What serving an Enterprise org costs PassBook; the guide's floor and margins read it. */
+  'billing.costModel': CostModelSchema.default(COST_MODEL_DEFAULT),
   /** Apple NFC (VAS). Off until Apple approves the pass type. */
   'nfc.enabled': z.boolean().default(false),
   /** Linked third-party NFC tags. On; independent of Apple NFC (VAS). Off stops every tag. */

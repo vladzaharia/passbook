@@ -46,6 +46,32 @@ function table(face: SceneFace): Table {
 
 const covers = (face: SceneFace, cp: number) => table(face).adv.has(cp);
 
+/**
+ * Results are remembered per (face key, text) so a wrap, an ellipsis walk or a fit that asks again
+ * does not normalise and split again. Entries are immutable and the maps are emptied at the cap, so
+ * a long-lived isolate holds at most MEMO_CAP short strings per map.
+ */
+const MEMO_CAP = 2048;
+const MEMO_TEXT_MAX = 400;
+const drawn = new Map<string, { text: string; lossy: boolean }>();
+const analysed = new Map<string, { runs: SceneRun[]; lossy: boolean }>();
+
+const PLAIN = /^[\x20-\x7e]*$/;
+const isPlain = (text: string) => PLAIN.test(text);
+const ascii = new Map<string, boolean>();
+/** Every printable ASCII character is in the face's own table (or, unless `own`, its fallback's). */
+function asciiIn(key: FontKey, own: boolean): boolean {
+  const id = `${key}${own ? 'b' : 'a'}`;
+  let ok = ascii.get(id);
+  if (ok === undefined) {
+    ok = true;
+    for (let cp = 0x20; cp < 0x7f; cp++)
+      if (!covers(BASE[key], cp) && (own || !covers(ALT[key], cp))) ok = false;
+    ascii.set(id, ok);
+  }
+  return ok;
+}
+
 /** Width of text set in one face, in the unit of `size`, plus `spacing` after each character. */
 export function runWidth(face: SceneFace, text: string, size: number, spacing = 0): number {
   const t = table(face);
@@ -67,6 +93,21 @@ export function textWidth(runs: SceneRun[], size: number, spacing = 0): number {
  * character with no near form becomes its base letter or "?" and raises `lossy`.
  */
 function drawable(key: FontKey, text: string): { text: string; lossy: boolean } {
+  const k = `${key}\0${text}`;
+  const hit = drawn.get(k);
+  if (hit) return hit;
+  const d = draw(key, text);
+  if (text.length <= MEMO_TEXT_MAX) {
+    if (drawn.size >= MEMO_CAP) drawn.clear();
+    drawn.set(k, d);
+  }
+  return d;
+}
+
+function draw(key: FontKey, text: string): { text: string; lossy: boolean } {
+  // Printable ASCII the face covers folds to itself: only runs of spaces collapse.
+  if (isPlain(text) && asciiIn(key, false))
+    return { text: text.replace(/ {2,}/g, ' '), lossy: false };
   const has = (cp: number) => covers(BASE[key], cp) || covers(ALT[key], cp);
   const ok = (s: string) => [...s].every((c) => has(c.codePointAt(0) as number));
   let out = '';
@@ -89,6 +130,23 @@ function drawable(key: FontKey, text: string): { text: string; lossy: boolean } 
  * Sans, and the spaces between two such words go with them.
  */
 export function fontRuns(key: FontKey, text: string): { runs: SceneRun[]; lossy: boolean } {
+  const a = analyse(key, text);
+  return { runs: a.runs.map((r) => ({ ...r })), lossy: a.lossy };
+}
+
+function analyse(key: FontKey, text: string): { runs: SceneRun[]; lossy: boolean } {
+  const k = `${key}\0${text}`;
+  const hit = analysed.get(k);
+  if (hit) return hit;
+  const a = split(key, text);
+  if (text.length <= MEMO_TEXT_MAX) {
+    if (analysed.size >= MEMO_CAP) analysed.clear();
+    analysed.set(k, a);
+  }
+  return a;
+}
+
+function split(key: FontKey, text: string): { runs: SceneRun[]; lossy: boolean } {
   const d = drawable(key, text);
   const chars = [...d.text];
   const useAlt = chars.map(() => false);
@@ -112,8 +170,17 @@ export function fontRuns(key: FontKey, text: string): { runs: SceneRun[]; lossy:
   return { runs, lossy: d.lossy };
 }
 
-const widthOf = (key: FontKey, text: string, size: number, spacing: number) =>
-  textWidth(fontRuns(key, text).runs, size, spacing);
+/** The same sum as textWidth over fontRuns, without the runs when the text is one run of the face's own. */
+function widthOf(key: FontKey, text: string, size: number, spacing: number): number {
+  if (isPlain(text) && !text.includes('  ') && asciiIn(key, true)) {
+    if (!text) return 0;
+    const t = table(BASE[key]);
+    let units = 0;
+    for (let i = 0; i < text.length; i++) units += t.adv.get(text.charCodeAt(i)) as number;
+    return (units / t.upem) * size + spacing * text.length;
+  }
+  return textWidth(analyse(key, text).runs, size, spacing);
+}
 
 /** Greedy wrap on spaces; a word wider than the line is broken by character. */
 function wrap(key: FontKey, text: string, size: number, maxWidth: number, spacing: number) {
@@ -177,6 +244,26 @@ export function ellipsize(
   if (widthOf(key, clean, size, spacing) <= maxWidth + 1e-9) return clean;
   const mark = covers(BASE[key], 0x2026) || covers(ALT[key], 0x2026) ? '…' : '...';
   const chars = [...clean];
+  // Plain text of the face's own characters only grows with each character (and the cut drops
+  // trailing spaces whole), so the longest prefix that fits is found by bisection; anything else walks.
+  if (
+    spacing >= 0 &&
+    isPlain(clean) &&
+    asciiIn(key, true) &&
+    (mark === '...' || covers(BASE[key], 0x2026))
+  ) {
+    const cut = (n: number) => `${chars.slice(0, n).join('').trimEnd()}${mark}`;
+    const within = (n: number) => widthOf(key, cut(n), size, spacing) <= maxWidth + 1e-9;
+    if (!within(0)) return mark;
+    let lo = 0;
+    let hi = chars.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if (within(mid)) lo = mid;
+      else hi = mid - 1;
+    }
+    return cut(lo);
+  }
   while (chars.length > 0) {
     chars.pop();
     const cut = `${chars.join('').trimEnd()}${mark}`;

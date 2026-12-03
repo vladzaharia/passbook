@@ -1,6 +1,6 @@
 /** Checks of `paper.blocks` (print designs 03 3.4, 3.8): a region the design has, text paper may print, no credential. */
-
 import { bindProblem } from '../print/blocks/bind.ts';
+import { linkIssues } from '../print/blocks/code-link.ts';
 import { blockTexts } from '../print/blocks/kinds.ts';
 import type { Block, BlockRegion } from '../print/blocks/schema.ts';
 import { fieldKeysOf, textProblem } from '../print/blocks/scope.ts';
@@ -8,7 +8,9 @@ import { facesOf, pageRect, placeSlots } from '../print/frames.ts';
 import { drawnRegions } from '../print/region-decl.ts';
 import { printContext } from '../print/registry.ts';
 import type { PrintDesign } from '../print/schema.ts';
+import { fitIssues } from './paper-block-fit-issues.ts';
 import { kindIssues } from './paper-block-kinds-issues.ts';
+import { blockListsOf } from './paper-blocks.ts';
 import type { PaperExtras } from './paper-extras.ts';
 import type { PaperSize } from './paper-sizes.ts';
 
@@ -45,7 +47,15 @@ function regionsOf(design: PrintDesign): Set<BlockRegion> {
   return out;
 }
 
-export function blockIssues(c: BlockCheck, design: PrintDesign | undefined): void {
+export function blockIssues(check: BlockCheck, design: PrintDesign | undefined): void {
+  let failed = false;
+  const c: BlockCheck = {
+    ...check,
+    error: (...a) => {
+      failed = true;
+      check.error(...a);
+    },
+  };
   const { blocks, back } = c.extras;
   if (!blocks) return;
   if (back !== undefined)
@@ -57,13 +67,19 @@ export function blockIssues(c: BlockCheck, design: PrintDesign | undefined): voi
     typeof blocks.regions.details,
   ][]) {
     if (!list) continue;
-    if (!regions?.has(region))
-      c.error('PAPER_BLOCK', 'The design has no such region.', `paper.blocks.regions.${region}`, {
-        name: region,
-      });
+    // A stored list for a region the design does not draw is kept, not printed (03 3.8); the
+    // blocks of the regions it draws are the ones that count.
+    if (regions && !regions.has(region))
+      c.warn(
+        'PAPER_BLOCK_REGION',
+        'The design does not draw this region; its blocks are kept, not printed.',
+        `paper.blocks.regions.${region}`,
+        { name: region },
+      );
     for (const [i, b] of list.blocks.entries()) {
       const path = `paper.blocks.regions.${region}.blocks.${i}`;
       bindIssues(c, b, path);
+      linkIssues(c, b, path);
       for (const { path: at, text } of blockTexts(b)) {
         const problem = textProblem(text);
         if (problem) c.error('PAPER_BLOCK_BIND', problem, `${path}.${at}`, { name: b.id });
@@ -77,4 +93,6 @@ export function blockIssues(c: BlockCheck, design: PrintDesign | undefined): voi
       }
     }
   }
+  // A list the checks above refuse is not laid out: its drops are already named.
+  if (!failed) fitIssues(c, design, blockListsOf(c.extras));
 }

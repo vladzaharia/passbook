@@ -65,6 +65,8 @@ test('file upload: create from a CSV, sync, upload a new version, review the rem
   await page.getByLabel(/^Name/).fill(name);
   await shots(page, 'file-wizard-preview');
   await page.getByRole('button', { name: 'Next' }).click();
+  // Objects: a file reads one object, so the default stands.
+  await page.getByRole('button', { name: 'Next' }).click();
 
   await page.getByRole('combobox', { name: 'Template', exact: true }).click();
   await page.getByRole('option', { name: seed.template.name }).click();
@@ -81,6 +83,8 @@ test('file upload: create from a CSV, sync, upload a new version, review the rem
     await page.getByRole('option', { name: field, exact: true }).click();
   }
   await page.getByRole('button', { name: 'Next' }).click();
+  // Sync rules: outbound stays off.
+  await page.getByRole('button', { name: 'Next' }).click();
 
   await expect(page.getByText('Syncs when you apply a file.')).toBeVisible();
   await expect(page.getByRole('radio', { name: 'Poll' })).toHaveCount(0);
@@ -89,6 +93,8 @@ test('file upload: create from a CSV, sync, upload a new version, review the rem
   await shots(page, 'file-wizard-lifecycle');
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Create', exact: true }).click();
+  // Create ends on a done view; Open connection goes to the connection.
+  await page.getByRole('button', { name: 'Open connection' }).click();
   await page.waitForURL((url) => url.pathname.startsWith(`${inOrg}/connections/`));
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 

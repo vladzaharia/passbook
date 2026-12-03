@@ -35,7 +35,7 @@ import {
 } from './badge-settings.ts';
 import { orgIdOfScope } from './registry.ts';
 import { listSettings, settingsImpact, settingsRevision, updateSettings } from './service.ts';
-import { changesSignIn } from './sign-in-settings.ts';
+import { changesQuoteGuide, changesSignIn } from './sign-in-settings.ts';
 
 export const ScopedSettingsListSchema = SettingsListSchema.extend({
   oidc: SettingsListSchema.shape.oidc.optional(),
@@ -74,7 +74,7 @@ settingsRoutes.put(
   '/',
   requireStepUp(STEP_UP_SECONDS, async (c) => {
     const { scope, values } = await peekBody(c);
-    if (scope === 'platform') return changesSignIn(values);
+    if (scope === 'platform') return changesSignIn(values) || changesQuoteGuide(values);
     // The badge switch both ways, and any weakened level or override rule (contracts/assurance.ts).
     // Decided first, so its revision is always recorded for the write's fence.
     return (await badgeNeedsStepUp(c, scope, values)) || changesApprovalPin(values);

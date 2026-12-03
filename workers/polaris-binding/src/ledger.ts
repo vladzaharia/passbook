@@ -27,6 +27,8 @@ export const LIMITS: Record<Bucket, { perMinute: number; perDay: number }> = {
   client_write: { perMinute: 3, perDay: 9 },
   scim_write: { perMinute: 1, perDay: 4 },
   scim_sync: { perMinute: 1, perDay: 10 },
+  // The one configuration write (sign-up settings): a handful a day is already a wrong loop.
+  config_write: { perMinute: 1, perDay: 3 },
 };
 const REFUSALS_PER_MINUTE = 30;
 const MINUTE = 60_000;
