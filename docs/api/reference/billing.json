@@ -2533,6 +2533,7 @@
     }
   },
   "billing.postPlatformBillingStatementsBySidVoid": {
+    "description": "Voids a statement that is not paid and gives back the credits it held; a revoked credit stays at zero. Send the revision you reviewed and a reason; the reason other needs a note. A paid statement is refused: refund it instead. Repeating the same Idempotency-Key replays the first answer. Needs platform:billing.money on a key.",
     "request": {
       "revision": 3,
       "reason": "duplicate",
@@ -2649,6 +2650,7 @@
     }
   },
   "billing.postPlatformBillingStatementsBySidReissue": {
+    "description": "Replaces a statement that is not paid with a new rated one and returns it. The source is voided in the same step if it is not void yet, and the credits move as one change. A statement can be reissued once. Send the revision you reviewed. Repeating the same Idempotency-Key replays the first answer. Needs platform:billing.money on a key.",
     "request": {
       "revision": 3,
       "note": "Pilot pricing through March."
