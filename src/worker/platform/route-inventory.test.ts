@@ -55,6 +55,8 @@ const PUBLIC = [
   'GET /auth/oidc/client-metadata.json',
   'GET /auth/oidc/start',
   'GET /auth/sign-in/continue',
+  // The step-up window's last page: no session read, it reports an attempt id to its opener, which re-checks the session.
+  'GET /auth/step-up/done',
   'GET /b/:token',
   'GET /b/:token/:passId',
   'GET /b/:token/:passId/',
