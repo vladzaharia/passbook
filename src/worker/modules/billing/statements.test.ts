@@ -451,7 +451,12 @@ describe('composing a re-rate', () => {
       purpose: BILLING_PERIOD_JOB_PURPOSE,
       job: 'billing-period',
       orgId,
-      tables: ['billing_statements', 'billing_statement_lines'],
+      tables: [
+        'billing_statements',
+        'billing_statement_lines',
+        'billing_credit_applications',
+        'billing_statement_actions',
+      ],
       inactiveOk: true,
       codes: { lineage: 'STATEMENT_CONFLICT' },
     });

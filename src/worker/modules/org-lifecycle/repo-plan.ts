@@ -142,14 +142,6 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('billing_inbound_events'),
   inOrg('billing_outbox'),
   inOrg('billing_provider_refs'),
-  // A money record (wallet-38): the credit stays with its amounts; only its free-text note goes.
-  {
-    table: 'billing_credits',
-    where: "org_id = ?1 AND note <> '-'",
-    scrub: "note = '-'",
-  },
-  // Statements and lines stay as money records; only a statement's free-text note goes.
-  { table: 'billing_statements', where: 'org_id = ?1 AND note IS NOT NULL', scrub: 'note = NULL' },
   // Payments keep their amounts and ids; the free-text reference goes. Action notes go the same way.
   {
     table: 'billing_payments',
@@ -161,6 +153,14 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
     where: 'org_id = ?1 AND note IS NOT NULL',
     scrub: 'note = NULL',
   },
+  // A money record (wallet-38): the credit stays with its amounts; only its free-text note goes.
+  {
+    table: 'billing_credits',
+    where: "org_id = ?1 AND note <> '-'",
+    scrub: "note = '-'",
+  },
+  // Statements and lines stay as money records; only a statement's free-text note goes.
+  { table: 'billing_statements', where: 'org_id = ?1 AND note IS NOT NULL', scrub: 'note = NULL' },
   inOrg('billing_accounts'),
   inOrg('data_requests'),
   inOrg('retention_floors'),
