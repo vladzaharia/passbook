@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { first, run } from '../../platform/db.ts';
+import { first } from '../../platform/db.ts';
 import {
   type EffectsKit,
   effectsKit,
@@ -9,7 +9,7 @@ import {
   tpIssued,
 } from './inbound-effects-test-fixtures.ts';
 import { applyInboundEvent } from './jobs-inbound.ts';
-import { actionsOf, dbOf } from './statement-collect-test-fixtures.ts';
+import { dbOf } from './statement-collect-test-fixtures.ts';
 
 let e: EffectsKit;
 beforeAll(async () => {
@@ -49,51 +49,59 @@ const paid = (s: S) =>
 const failed = (s: S) =>
   tpEvent(e, s, 'invoice.payment_failed', { remoteInvoiceId: s.invoice, reason: 'declined' });
 
+const rows = (sid: string) =>
+  first<{ n: number }>(
+    dbOf(e.k),
+    'SELECT COUNT(*) AS n FROM billing_invoices WHERE statement_id = ?',
+    [sid],
+  );
+
 describe('events out of order', () => {
-  it('paid then finalized: the paid statement has its invoice row, and replays change nothing', async () => {
+  it('paid then finalized: no row until finalized, then the real number and due date, once', async () => {
     const s = await tpIssued(e);
     const p = await land(e, paid(s));
     expect(p.state).toBe('applied');
-    expect(await invoiceOf(s.sid)).toMatchObject({ total_minor: s.total });
-    const first1 = await invoiceOf(s.sid);
-    const late = await land(e, finalized(s, e.k.rk.kit.clock.now() - 1000));
+    expect(await invoiceOf(s.sid)).toBeNull();
+    const at = e.k.rk.kit.clock.now() - 1000;
+    const late = await land(e, finalized(s, at));
     expect(late.state).toBe('stale');
-    expect(await invoiceOf(s.sid)).toEqual(first1);
+    const row = await invoiceOf(s.sid);
+    expect(row).toMatchObject({
+      number: `INV-${s.sid}`,
+      due_at: at + 86_400_000,
+      total_minor: s.total,
+    });
+    expect((await rows(s.sid))?.n).toBe(1);
+    const again = await land(e, finalized(s, at + 5, `INV-OTHER-${s.sid}`));
+    expect(again.state).toBe('stale');
     for (const id of [p.id, late.id]) {
       expect(await applyInboundEvent(e.ctx, id, { force: true })).toBeTruthy();
     }
-    expect(await invoiceOf(s.sid)).toEqual(first1);
+    expect(await invoiceOf(s.sid)).toEqual(row);
     expect((await statementOf(e, s.sid))?.status).toBe('paid');
   });
 
-  it('failed then finalized: the failure sets a due date, and the late finalized adds nothing', async () => {
+  it('failed then finalized: the due date comes from the finalized, and replays change nothing', async () => {
     const s = await tpIssued(e);
     const f = await land(e, failed(s));
     expect(f.state).toBe('applied');
-    const row = await invoiceOf(s.sid);
-    expect(row?.due_at).toBeGreaterThan(0);
-    expect(row?.due_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-    const late = await land(e, finalized(s, e.k.rk.kit.clock.now() - 1000));
+    expect(await invoiceOf(s.sid)).toBeNull();
+    const at = e.k.rk.kit.clock.now() - 1000;
+    const late = await land(e, finalized(s, at));
     expect(late.state).toBe('stale');
-    expect(await invoiceOf(s.sid)).toEqual(row);
+    const row = await invoiceOf(s.sid);
+    expect(row).toMatchObject({ due_at: at + 86_400_000 });
+    expect(row?.due_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(await applyInboundEvent(e.ctx, f.id, { force: true })).toBe('applied');
+    expect(await applyInboundEvent(e.ctx, late.id, { force: true })).toBeTruthy();
     expect(await invoiceOf(s.sid)).toEqual(row);
   });
 
-  it('a finalized behind a statement with no invoice row writes the row only', async () => {
+  it('paid with no finalized: no invoice row and no error', async () => {
     const s = await tpIssued(e);
-    // The paid event's mirror lands while its invoice row is absent (the row came from an older build).
-    await run(
-      dbOf(e.k),
-      `UPDATE billing_provider_refs SET status_rank = 15, remote_status = 'open' WHERE local_id = ? AND entity = 'invoice'`,
-      [s.sid],
-    );
-    const before = await actionsOf(e.k, s.sid);
-    const late = await land(e, finalized(s, e.k.rk.kit.clock.now() - 1000));
-    expect(late.state).toBe('stale');
-    expect((await invoiceOf(s.sid))?.number).toBe(`INV-${s.sid}`);
-    expect(await actionsOf(e.k, s.sid)).toEqual(before);
-    expect(await statementOf(e, s.sid)).toEqual({ status: 'issued', revision: s.revision });
-    expect(await applyInboundEvent(e.ctx, late.id, { force: true })).toBe('stale');
+    const p = await land(e, paid(s));
+    expect(p.state).toBe('applied');
+    expect(await invoiceOf(s.sid)).toBeNull();
+    expect((await statementOf(e, s.sid))?.status).toBe('paid');
   });
 });

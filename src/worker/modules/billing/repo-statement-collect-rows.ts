@@ -5,7 +5,7 @@ import type { Actor } from '../../platform/actor.ts';
 import type { exists, GrantCond } from '../../platform/authority-cond.ts';
 import type { Grant } from '../../platform/authority-grant.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { type InvoiceRow, insertInvoice } from './repo-statement-invoice.ts';
+import { insertInvoice } from './repo-statement-invoice.ts';
 import type { Scalar } from './repo-statement-lines.ts';
 
 /** The one row an admin fact writes, beside its action row. */
@@ -51,8 +51,6 @@ export interface Collect {
   /** The local calendar day the fact happened on, for the audit-free rows that carry no date of their own. */
   today: string;
   effect: Effect;
-  /** A webhook paid or failed with no invoice row yet (finalized has not landed) writes the facts it carries. */
-  invoice?: InvoiceRow;
 }
 
 const PAYMENT_COLUMNS = [
@@ -108,7 +106,6 @@ export function writeEffect(
     ];
     g.insertSelect('billing_payments', PAYMENT_COLUMNS, vals, { when: gate });
   };
-  if (c.invoice) insertInvoice(g, c.invoice, gate);
   switch (e.kind) {
     case 'invoice':
       insertInvoice(

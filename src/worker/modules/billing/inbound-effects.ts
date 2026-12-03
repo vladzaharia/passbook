@@ -115,7 +115,6 @@ function collectOf(
   event: BillingInboundEvent & { type: keyof typeof COLLECTION_STEPS },
   effect: Effect,
   fact: string,
-  invoice?: InvoiceRow,
 ): Planned {
   const now = ctx.clock.now();
   return {
@@ -136,32 +135,25 @@ function collectOf(
         eventId: row.id,
         today: dayOf(now, st.time_zone),
         effect,
-        invoice,
       },
     },
   };
 }
 
-/**
- * The invoice row an event can write when the statement has none: paid and failed events carry no number or due
- * date, so they take the remote id and their own time, as a finalized event without them does.
- */
-export function invoiceOf(
+/** The invoice row a finalized event writes: its number and due date, falling back to the remote id and event time. */
+function invoiceOf(
   row: EventRow,
   st: StatementRow,
-  event: BillingInboundEvent,
+  event: BillingInboundEvent & { type: 'invoice.finalized' },
 ): InvoiceRow | undefined {
-  if (!('remoteInvoiceId' in event)) return undefined;
-  if (event.type === 'invoice.finalized' && event.totalMinor !== st.total_minor) return undefined;
-  const dueAt = (event.type === 'invoice.finalized' ? event.dueAt : null) ?? event.occurredAt;
-  const number =
-    (event.type === 'invoice.finalized' ? event.number : null) ?? event.remoteInvoiceId;
+  if (event.totalMinor !== st.total_minor) return undefined;
+  const dueAt = event.dueAt ?? event.occurredAt;
   return {
     orgId: st.org_id,
     sid: st.id,
     provider: row.provider,
     remoteInvoiceId: event.remoteInvoiceId,
-    number: number.slice(0, 100),
+    number: (event.number ?? event.remoteInvoiceId).slice(0, 100),
     dueOn: dayOf(dueAt, st.time_zone),
     dueAt,
     totalMinor: st.total_minor,
@@ -170,7 +162,7 @@ export function invoiceOf(
   };
 }
 
-/** A finalized event that came after a later one: it writes the invoice row only, when the statement has none. */
+/** A finalized event that came after a paid or failed one: it writes the invoice row only, when the statement has none. */
 export function lateInvoice(row: EventRow, st: StatementRow): InvoiceRow | undefined {
   const event = parse(row);
   return event?.type === 'invoice.finalized' && st.status !== 'void'
@@ -238,7 +230,6 @@ export function planInvoiceEvent(ctx: ServiceContext, row: EventRow, st: Stateme
           remoteId: event.remotePaymentId,
         },
         factKey.paid,
-        invoiceOf(row, st, event),
       );
     case 'invoice.payment_failed':
       return collectOf(
@@ -254,7 +245,6 @@ export function planInvoiceEvent(ctx: ServiceContext, row: EventRow, st: Stateme
           at: event.occurredAt,
         },
         factKey.failureWebhook(event.remoteInvoiceId, event.occurredAt),
-        invoiceOf(row, st, event),
       );
     default:
       return collectOf(
