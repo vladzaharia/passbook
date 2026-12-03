@@ -53,7 +53,8 @@ function leave(next: string, signInUrl: string): void {
   } catch {
     // Storage blocked: the dialog just does not say Confirmed on return.
   }
-  if (nativeBridge) nativeBridge.signIn(next);
+  // The system sheet cannot take a break-glass key: that sign-in is a web page.
+  if (nativeBridge && !signInUrl.startsWith('/auth/breakglass')) nativeBridge.signIn(next);
   else stepUpExit.go(stepUpHref(signInUrl, next));
 }
 

@@ -5,10 +5,10 @@ const StepUpDialog = lazy(() =>
 );
 
 /** The dialog and its store load as a separate chunk, so the entry carries only this wrapper. */
-export function StepUpGate() {
+export function StepUpGate({ size }: { size?: 'auto' | 'sheet' }) {
   return (
     <Suspense>
-      <StepUpDialog />
+      <StepUpDialog {...(size ? { size } : {})} />
     </Suspense>
   );
 }

@@ -1,5 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ScanOutcomeSchema } from '../../../shared/contracts/scan.ts';
+import { dismissStepUp, runStepUpRetry, setStepUpPhase, stepUpState } from '../../lib/step-up.ts';
 import { sessionFixture } from '../boot/session.test-support.ts';
 import { fixtureCounts, fixtureOutcome } from '../machine/fixture-data.test-support.ts';
 import { createScanApi, ScanApiError } from './scan-api.ts';
@@ -411,6 +412,61 @@ describe('createScanApi', () => {
         status: 409,
         code: 'TAG_HELD_BY_OTHER',
       });
+    });
+  });
+
+  describe('STEP_UP_REQUIRED', () => {
+    const stepUp = () =>
+      json(
+        { code: 'STEP_UP_REQUIRED', title: 'Sign in again', signInUrl: '/auth/breakglass' },
+        { status: 403 },
+      );
+    const body = {
+      idempotencyKey: '01900000-0000-7000-8000-000000000001',
+      input: { code: 'ABC', method: 'camera' as const },
+      clientTs: 1,
+      actionId: 'auto',
+    };
+    afterEach(dismissStepUp);
+
+    it('opens the shared sheet with a retry that sends the call again once', async () => {
+      const outcome = ScanOutcomeSchema.parse(fixtureOutcome('ok'));
+      let first = true;
+      const refreshConfig = vi.fn(async () => {});
+      const calls: string[] = [];
+      const api = createScanApi({
+        fetch: (async (url: string) => {
+          calls.push(url);
+          if (first) {
+            first = false;
+            return stepUp();
+          }
+          return json(outcome);
+        }) as unknown as typeof fetch,
+        csrf: () => 'c',
+        refreshConfig,
+      });
+      await expect(api.act(body)).rejects.toMatchObject({ code: 'STEP_UP_REQUIRED', status: 403 });
+      expect(stepUpState()).toMatchObject({
+        phase: 'asked',
+        signInUrl: '/auth/breakglass',
+        retry: { label: 'Try again' },
+      });
+      expect(calls).toHaveLength(1);
+      setStepUpPhase('confirmed');
+      await runStepUpRetry();
+      expect(calls).toEqual(['/api/v1/scan/actions', '/api/v1/scan/actions']);
+      expect(refreshConfig).toHaveBeenCalledTimes(1);
+      expect(stepUpState().phase).toBe('idle');
+    });
+
+    it('a sensitive call opens the sheet with no retry', async () => {
+      const { api } = setup(stepUp);
+      await expect(api.staffStepUp({ pin: '4821' })).rejects.toMatchObject({
+        code: 'STEP_UP_REQUIRED',
+      });
+      expect(stepUpState().phase).toBe('asked');
+      expect(stepUpState().retry).toBeUndefined();
     });
   });
 });
