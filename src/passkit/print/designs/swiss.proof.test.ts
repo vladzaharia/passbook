@@ -156,10 +156,6 @@ describe('swiss on the product sample', () => {
     const content = sampleContent();
     return { ...base, content: { ...content, roles: { ...content.roles, brand: 'Zzq Corp' } } };
   };
-  const brandRuns = (scene: ReturnType<typeof layoutScene>) =>
-    scene.pages.flatMap((p, i) =>
-      JSON.stringify(p.items).match(/Zzq Corp/gi) ? [{ page: i, face: p.face }] : [],
-    );
 
   it.each(SIZES)(
     '%s: every face draws its whole baseline, nothing dropped or overflowing',
@@ -179,19 +175,26 @@ describe('swiss on the product sample', () => {
         expect((scene.fit ?? []).filter((e) => e.event === 'dropped')).toEqual([]);
         const expected =
           faces === 'both'
-            ? ['role', 'valid', 'facts', 'company', 'zone', 'contact', 'terms']
-            : ['role', 'valid', 'company', 'zone', 'terms'];
+            ? ['role', 'valid', 'facts', 'contact', 'terms']
+            : ['role', 'valid', 'terms'];
         for (const id of expected)
           expect(drawn.has(id), `${size} ${faces}: ${id} not drawn`).toBe(true);
       }
     },
   );
 
-  it.each(SIZES)('%s: the brand slot draws the org name on every face', (size) => {
+  it.each(SIZES)('%s: no face prints the org name twice', (size) => {
     for (const faces of ['both', 'front'] as const) {
       const scene = layoutScene(input(size, faces));
-      // The title role holds another string, so a match can only come from the brand kicker.
-      expect(brandRuns(scene).length, `${size} ${faces}`).toBe(scene.pages.length);
+      for (const [i, page] of scene.pages.entries()) {
+        const text = JSON.stringify(page.items);
+        const brand = /Zzq Corp/i.test(text.replace(/Zzq Corp: /gi, ''));
+        const title = /Harbour Lights: Night Two/i.test(text);
+        expect(brand && title, `${size} ${faces} page ${i}: brand and title`).toBe(false);
+        // The portrait back gives its height to the QR and carries the logo only.
+        if (!(size === 'cr80p' && page.face === 'back'))
+          expect(brand || title, `${size} ${faces} page ${i}: no org name`).toBe(true);
+      }
     }
   });
 });

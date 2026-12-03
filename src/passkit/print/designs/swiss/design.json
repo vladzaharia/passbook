@@ -32,7 +32,8 @@
               "t": 4,
               "w": 8,
               "h": 8
-            }
+            },
+            "plate": "paper"
           },
           {
             "id": "rule",
@@ -55,27 +56,6 @@
               "w": 14,
               "h": 1.4
             }
-          },
-          {
-            "id": "kicker",
-            "type": "text",
-            "bind": {
-              "role": "brand"
-            },
-            "font": "bold",
-            "size": [8, 6],
-            "colour": "ink",
-            "lines": 2,
-            "box": {
-              "l": 56,
-              "t": 4,
-              "w": 25.6,
-              "h": 8
-            },
-            "align": "right",
-            "case": "upper",
-            "ls": 0.06,
-            "valign": "top"
           },
           {
             "id": "title",
@@ -180,7 +160,8 @@
               "t": 4,
               "w": 8,
               "h": 8
-            }
+            },
+            "plate": "paper"
           },
           {
             "id": "kicker",
@@ -256,27 +237,15 @@
             "boxes": [
               {
                 "l": 42,
-                "t": 27.4,
+                "t": 45.2,
                 "w": 19.4,
-                "h": 5.4
+                "h": 5
               },
               {
                 "l": 62.2,
-                "t": 27.4,
+                "t": 45.2,
                 "w": 19.4,
-                "h": 5.4
-              },
-              {
-                "l": 42,
-                "t": 33,
-                "w": 19.4,
-                "h": 5.4
-              },
-              {
-                "l": 62.2,
-                "t": 33,
-                "w": 19.4,
-                "h": 5.4
+                "h": 5
               }
             ],
             "base": 8,
@@ -291,12 +260,12 @@
             "boxes": [
               {
                 "l": 42,
-                "t": 38.8,
+                "t": 28.4,
                 "w": 39.6,
-                "h": 5.4
+                "h": 7
               }
             ],
-            "base": 8,
+            "base": 10,
             "max": 10,
             "gap": 2,
             "overflow": "drop"
@@ -308,12 +277,12 @@
             "boxes": [
               {
                 "l": 42,
-                "t": 44.8,
+                "t": 36.4,
                 "w": 39.6,
-                "h": 6.2
+                "h": 8.6
               }
             ],
-            "base": 7,
+            "base": 8,
             "max": 8,
             "gap": 2
           }
@@ -325,7 +294,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": ["fields"]
+          "drop": ["fields", "company", "zone", "host"]
         }
       },
       "solo": {
@@ -350,7 +319,8 @@
               "t": 4,
               "w": 8,
               "h": 8
-            }
+            },
+            "plate": "paper"
           },
           {
             "id": "rule",
@@ -373,27 +343,6 @@
               "w": 14,
               "h": 1.4
             }
-          },
-          {
-            "id": "kicker",
-            "type": "text",
-            "bind": {
-              "role": "brand"
-            },
-            "font": "bold",
-            "size": [8, 6],
-            "colour": "ink",
-            "lines": 2,
-            "box": {
-              "l": 56,
-              "t": 4,
-              "w": 25.6,
-              "h": 8
-            },
-            "case": "upper",
-            "ls": 0.06,
-            "valign": "top",
-            "align": "right"
           },
           {
             "id": "title",
@@ -462,13 +411,13 @@
             "boxes": [
               {
                 "l": 4,
-                "t": 29.6,
+                "t": 30.2,
                 "w": 22,
                 "h": 5.4
               },
               {
                 "l": 28,
-                "t": 29.6,
+                "t": 30.2,
                 "w": 22,
                 "h": 5.4
               }
@@ -476,29 +425,6 @@
             "base": 8,
             "max": 8,
             "gap": 2
-          },
-          {
-            "id": "r-details",
-            "type": "region",
-            "region": "details",
-            "boxes": [
-              {
-                "l": 4,
-                "t": 35.4,
-                "w": 22,
-                "h": 5.4
-              },
-              {
-                "l": 28,
-                "t": 35.4,
-                "w": 22,
-                "h": 5.4
-              }
-            ],
-            "base": 6,
-            "max": 8,
-            "gap": 2,
-            "overflow": "drop"
           },
           {
             "id": "r-foot",
@@ -515,6 +441,29 @@
             "base": 6,
             "max": 6,
             "gap": 2
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 36.2,
+                "w": 22,
+                "h": 5
+              },
+              {
+                "l": 28,
+                "t": 36.2,
+                "w": 22,
+                "h": 5
+              }
+            ],
+            "base": 6,
+            "max": 8,
+            "gap": 2,
+            "overflow": "drop"
           }
         ],
         "regions": {
@@ -524,7 +473,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": ["holder", "host", "fields", "contact"]
+          "drop": ["holder", "host", "fields", "contact", "company", "zone"]
         }
       }
     },
@@ -552,7 +501,8 @@
               "t": 4,
               "w": 8,
               "h": 8
-            }
+            },
+            "plate": "paper"
           },
           {
             "id": "rule",
@@ -577,25 +527,6 @@
             }
           },
           {
-            "id": "kicker",
-            "type": "text",
-            "bind": {
-              "role": "brand"
-            },
-            "font": "bold",
-            "size": [8, 6],
-            "colour": "ink",
-            "lines": 1,
-            "box": {
-              "l": 4,
-              "t": 19.4,
-              "w": 46,
-              "h": 3.2
-            },
-            "case": "upper",
-            "ls": 0.06
-          },
-          {
             "id": "title",
             "type": "text",
             "bind": {
@@ -607,7 +538,7 @@
             "lines": 1,
             "box": {
               "l": 4,
-              "t": 23.4,
+              "t": 19.4,
               "w": 46,
               "h": 3.2
             },
@@ -626,9 +557,9 @@
             "lines": 3,
             "box": {
               "l": 4,
-              "t": 27.8,
+              "t": 24.0,
               "w": 46,
-              "h": 26
+              "h": 30.4
             },
             "ls": -0.01
           },
@@ -698,7 +629,8 @@
               "t": 4,
               "w": 8,
               "h": 8
-            }
+            },
+            "plate": "paper"
           },
           {
             "id": "rule",
@@ -723,36 +655,16 @@
             }
           },
           {
-            "id": "kicker",
-            "type": "text",
-            "bind": {
-              "role": "brand"
-            },
-            "font": "bold",
-            "size": [8, 6],
-            "colour": "ink",
-            "lines": 1,
-            "box": {
-              "l": 4,
-              "t": 17.4,
-              "w": 46,
-              "h": 3.2
-            },
-            "align": "center",
-            "case": "upper",
-            "ls": 0.06
-          },
-          {
             "id": "code",
             "type": "code",
             "symbology": "qr",
             "box": {
               "l": 4,
-              "t": 21.0,
+              "t": 16.6,
               "w": 46,
-              "h": 33.6
+              "h": 39.2
             },
-            "dots": 12
+            "dots": 14
           },
           {
             "id": "typed",
@@ -761,34 +673,10 @@
             "size": 8,
             "box": {
               "l": 9,
-              "t": 55.2,
+              "t": 56.0,
               "w": 36,
               "h": 9.5
             }
-          },
-          {
-            "id": "r-details",
-            "type": "region",
-            "region": "details",
-            "boxes": [
-              {
-                "l": 4,
-                "t": 65,
-                "w": 23,
-                "h": 5.4
-              },
-              {
-                "l": 27,
-                "t": 65,
-                "w": 23,
-                "h": 5.4
-              }
-            ],
-            "base": 8,
-            "max": 10,
-            "gap": 2,
-            "align": ["center"],
-            "overflow": "info"
           },
           {
             "id": "r-foot",
@@ -797,13 +685,13 @@
             "boxes": [
               {
                 "l": 4,
-                "t": 76.2,
+                "t": 77.0,
                 "w": 46,
-                "h": 6.4
+                "h": 5.2
               }
             ],
-            "base": 6,
-            "max": 6,
+            "base": 7,
+            "max": 7,
             "gap": 2,
             "align": ["center"]
           },
@@ -814,9 +702,9 @@
             "boxes": [
               {
                 "l": 4,
-                "t": 70.5,
+                "t": 71.2,
                 "w": 46,
-                "h": 5.4
+                "h": 5
               }
             ],
             "base": 8,
@@ -824,6 +712,30 @@
             "gap": 2,
             "align": ["center"],
             "overflow": "drop"
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 65.8,
+                "w": 23,
+                "h": 5
+              },
+              {
+                "l": 27,
+                "t": 65.8,
+                "w": 23,
+                "h": 5
+              }
+            ],
+            "base": 8,
+            "max": 10,
+            "gap": 2,
+            "align": ["center"],
+            "overflow": "info"
           }
         ],
         "regions": {
@@ -833,7 +745,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": ["fields", "host"]
+          "drop": ["fields", "company", "zone", "host"]
         }
       },
       "solo": {
@@ -858,7 +770,8 @@
               "t": 4,
               "w": 8,
               "h": 8
-            }
+            },
+            "plate": "paper"
           },
           {
             "id": "rule",
@@ -1017,7 +930,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": ["holder", "host", "fields", "contact"]
+          "drop": ["holder", "host", "fields", "contact", "company", "zone"]
         }
       }
     }

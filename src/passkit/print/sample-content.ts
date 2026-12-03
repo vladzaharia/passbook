@@ -69,7 +69,7 @@ export function sampleContent(): LayoutContent {
     roles,
     fields: SAMPLE_FIELDS,
     extras: [
-      { label: 'Member', text: 'Alex Morgan' },
+      { label: 'Member', text: 'HL-48213' },
       { label: 'Plan', text: 'Annual' },
       { label: 'Access', text: 'All areas' },
     ],

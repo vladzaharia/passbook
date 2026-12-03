@@ -55,7 +55,8 @@ const REGISTRY: {
                   "w": 8,
                   "h": 8
                 },
-                "type": "logo"
+                "type": "logo",
+                "plate": "paper"
               },
               {
                 "id": "rule",
@@ -80,32 +81,10 @@ const REGISTRY: {
                 "role": "accent"
               },
               {
-                "id": "kicker",
-                "box": {
-                  "l": 4,
-                  "t": 19.4,
-                  "w": 46,
-                  "h": 3.2
-                },
-                "type": "text",
-                "bind": {
-                  "role": "brand"
-                },
-                "font": "bold",
-                "size": [
-                  8,
-                  6
-                ],
-                "lines": 1,
-                "case": "upper",
-                "ls": 0.06,
-                "colour": "ink"
-              },
-              {
                 "id": "title",
                 "box": {
                   "l": 4,
-                  "t": 23.4,
+                  "t": 19.4,
                   "w": 46,
                   "h": 3.2
                 },
@@ -127,9 +106,9 @@ const REGISTRY: {
                 "id": "hero",
                 "box": {
                   "l": 4,
-                  "t": 27.8,
+                  "t": 24,
                   "w": 46,
-                  "h": 26
+                  "h": 30.4
                 },
                 "type": "text",
                 "bind": {
@@ -222,7 +201,8 @@ const REGISTRY: {
                   "w": 8,
                   "h": 8
                 },
-                "type": "logo"
+                "type": "logo",
+                "plate": "paper"
               },
               {
                 "id": "rule",
@@ -247,45 +227,22 @@ const REGISTRY: {
                 "role": "accent"
               },
               {
-                "id": "kicker",
-                "box": {
-                  "l": 4,
-                  "t": 17.4,
-                  "w": 46,
-                  "h": 3.2
-                },
-                "type": "text",
-                "bind": {
-                  "role": "brand"
-                },
-                "font": "bold",
-                "size": [
-                  8,
-                  6
-                ],
-                "lines": 1,
-                "case": "upper",
-                "ls": 0.06,
-                "align": "center",
-                "colour": "ink"
-              },
-              {
                 "id": "code",
                 "box": {
                   "l": 4,
-                  "t": 21,
+                  "t": 16.6,
                   "w": 46,
-                  "h": 33.6
+                  "h": 39.2
                 },
                 "type": "code",
                 "symbology": "qr",
-                "dots": 12
+                "dots": 14
               },
               {
                 "id": "typed",
                 "box": {
                   "l": 9,
-                  "t": 55.2,
+                  "t": 56,
                   "w": 36,
                   "h": 9.5
                 },
@@ -294,45 +251,19 @@ const REGISTRY: {
                 "size": 8
               },
               {
-                "id": "r-details",
-                "type": "region",
-                "region": "details",
-                "boxes": [
-                  {
-                    "l": 4,
-                    "t": 65,
-                    "w": 23,
-                    "h": 5.4
-                  },
-                  {
-                    "l": 27,
-                    "t": 65,
-                    "w": 23,
-                    "h": 5.4
-                  }
-                ],
-                "base": 8,
-                "max": 10,
-                "align": [
-                  "center"
-                ],
-                "gap": 2,
-                "overflow": "info"
-              },
-              {
                 "id": "r-foot",
                 "type": "region",
                 "region": "foot",
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 76.2,
+                    "t": 77,
                     "w": 46,
-                    "h": 6.4
+                    "h": 5.2
                   }
                 ],
-                "base": 6,
-                "max": 6,
+                "base": 7,
+                "max": 7,
                 "align": [
                   "center"
                 ],
@@ -345,9 +276,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 70.5,
+                    "t": 71.2,
                     "w": 46,
-                    "h": 5.4
+                    "h": 5
                   }
                 ],
                 "base": 8,
@@ -357,6 +288,32 @@ const REGISTRY: {
                 ],
                 "gap": 2,
                 "overflow": "drop"
+              },
+              {
+                "id": "r-details",
+                "type": "region",
+                "region": "details",
+                "boxes": [
+                  {
+                    "l": 4,
+                    "t": 65.8,
+                    "w": 23,
+                    "h": 5
+                  },
+                  {
+                    "l": 27,
+                    "t": 65.8,
+                    "w": 23,
+                    "h": 5
+                  }
+                ],
+                "base": 8,
+                "max": 10,
+                "align": [
+                  "center"
+                ],
+                "gap": 2,
+                "overflow": "info"
               }
             ],
             "regions": {
@@ -365,20 +322,6 @@ const REGISTRY: {
               "cutout": "none"
             },
             "baseline": {
-              "details": [
-                {
-                  "id": "company",
-                  "kind": "field",
-                  "label": "Company",
-                  "text": "{{fields.company}}"
-                },
-                {
-                  "id": "zone",
-                  "kind": "field",
-                  "label": "Zone",
-                  "text": "{{fields.zone}}"
-                }
-              ],
               "info": [
                 {
                   "id": "contact",
@@ -417,7 +360,8 @@ const REGISTRY: {
                   "w": 8,
                   "h": 8
                 },
-                "type": "logo"
+                "type": "logo",
+                "plate": "paper"
               },
               {
                 "id": "rule",
@@ -602,20 +546,6 @@ const REGISTRY: {
                   "text": "{{pass.validUntil|date}}"
                 }
               ],
-              "details": [
-                {
-                  "id": "company",
-                  "kind": "field",
-                  "label": "Company",
-                  "text": "{{fields.company}}"
-                },
-                {
-                  "id": "zone",
-                  "kind": "field",
-                  "label": "Zone",
-                  "text": "{{fields.zone}}"
-                }
-              ],
               "foot": [
                 {
                   "id": "terms",
@@ -649,7 +579,8 @@ const REGISTRY: {
                   "w": 8,
                   "h": 8
                 },
-                "type": "logo"
+                "type": "logo",
+                "plate": "paper"
               },
               {
                 "id": "rule",
@@ -672,30 +603,6 @@ const REGISTRY: {
                 },
                 "type": "fill",
                 "role": "accent"
-              },
-              {
-                "id": "kicker",
-                "box": {
-                  "l": 56,
-                  "t": 4,
-                  "w": 25.6,
-                  "h": 8
-                },
-                "type": "text",
-                "bind": {
-                  "role": "brand"
-                },
-                "font": "bold",
-                "size": [
-                  8,
-                  6
-                ],
-                "lines": 2,
-                "case": "upper",
-                "ls": 0.06,
-                "align": "right",
-                "valign": "top",
-                "colour": "ink"
               },
               {
                 "id": "title",
@@ -818,7 +725,8 @@ const REGISTRY: {
                   "w": 8,
                   "h": 8
                 },
-                "type": "logo"
+                "type": "logo",
+                "plate": "paper"
               },
               {
                 "id": "kicker",
@@ -897,27 +805,15 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 42,
-                    "t": 27.4,
+                    "t": 45.2,
                     "w": 19.4,
-                    "h": 5.4
+                    "h": 5
                   },
                   {
                     "l": 62.2,
-                    "t": 27.4,
+                    "t": 45.2,
                     "w": 19.4,
-                    "h": 5.4
-                  },
-                  {
-                    "l": 42,
-                    "t": 33,
-                    "w": 19.4,
-                    "h": 5.4
-                  },
-                  {
-                    "l": 62.2,
-                    "t": 33,
-                    "w": 19.4,
-                    "h": 5.4
+                    "h": 5
                   }
                 ],
                 "base": 8,
@@ -935,12 +831,12 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 42,
-                    "t": 38.8,
+                    "t": 28.4,
                     "w": 39.6,
-                    "h": 5.4
+                    "h": 7
                   }
                 ],
-                "base": 8,
+                "base": 10,
                 "max": 10,
                 "align": [
                   "left"
@@ -955,12 +851,12 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 42,
-                    "t": 44.8,
+                    "t": 36.4,
                     "w": 39.6,
-                    "h": 6.2
+                    "h": 8.6
                   }
                 ],
-                "base": 7,
+                "base": 8,
                 "max": 8,
                 "align": [
                   "left"
@@ -974,26 +870,6 @@ const REGISTRY: {
               "cutout": "none"
             },
             "baseline": {
-              "details": [
-                {
-                  "id": "company",
-                  "kind": "field",
-                  "label": "Company",
-                  "text": "{{fields.company}}"
-                },
-                {
-                  "id": "zone",
-                  "kind": "field",
-                  "label": "Zone",
-                  "text": "{{fields.zone}}"
-                },
-                {
-                  "id": "host",
-                  "kind": "field",
-                  "label": "Host",
-                  "text": "{{fields.host}}"
-                }
-              ],
               "info": [
                 {
                   "id": "contact",
@@ -1032,7 +908,8 @@ const REGISTRY: {
                   "w": 8,
                   "h": 8
                 },
-                "type": "logo"
+                "type": "logo",
+                "plate": "paper"
               },
               {
                 "id": "rule",
@@ -1055,30 +932,6 @@ const REGISTRY: {
                 },
                 "type": "fill",
                 "role": "accent"
-              },
-              {
-                "id": "kicker",
-                "box": {
-                  "l": 56,
-                  "t": 4,
-                  "w": 25.6,
-                  "h": 8
-                },
-                "type": "text",
-                "bind": {
-                  "role": "brand"
-                },
-                "font": "bold",
-                "size": [
-                  8,
-                  6
-                ],
-                "lines": 2,
-                "case": "upper",
-                "ls": 0.06,
-                "align": "right",
-                "valign": "top",
-                "colour": "ink"
               },
               {
                 "id": "title",
@@ -1153,13 +1006,13 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 29.6,
+                    "t": 30.2,
                     "w": 22,
                     "h": 5.4
                   },
                   {
                     "l": 28,
-                    "t": 29.6,
+                    "t": 30.2,
                     "w": 22,
                     "h": 5.4
                   }
@@ -1170,32 +1023,6 @@ const REGISTRY: {
                   "left"
                 ],
                 "gap": 2
-              },
-              {
-                "id": "r-details",
-                "type": "region",
-                "region": "details",
-                "boxes": [
-                  {
-                    "l": 4,
-                    "t": 35.4,
-                    "w": 22,
-                    "h": 5.4
-                  },
-                  {
-                    "l": 28,
-                    "t": 35.4,
-                    "w": 22,
-                    "h": 5.4
-                  }
-                ],
-                "base": 6,
-                "max": 8,
-                "align": [
-                  "left"
-                ],
-                "gap": 2,
-                "overflow": "drop"
               },
               {
                 "id": "r-foot",
@@ -1215,6 +1042,32 @@ const REGISTRY: {
                   "left"
                 ],
                 "gap": 2
+              },
+              {
+                "id": "r-details",
+                "type": "region",
+                "region": "details",
+                "boxes": [
+                  {
+                    "l": 4,
+                    "t": 36.2,
+                    "w": 22,
+                    "h": 5
+                  },
+                  {
+                    "l": 28,
+                    "t": 36.2,
+                    "w": 22,
+                    "h": 5
+                  }
+                ],
+                "base": 6,
+                "max": 8,
+                "align": [
+                  "left"
+                ],
+                "gap": 2,
+                "overflow": "drop"
               }
             ],
             "regions": {
@@ -1236,20 +1089,6 @@ const REGISTRY: {
                   "kind": "field",
                   "label": "Valid until",
                   "text": "{{pass.validUntil|date}}"
-                }
-              ],
-              "details": [
-                {
-                  "id": "company",
-                  "kind": "field",
-                  "label": "Company",
-                  "text": "{{fields.company}}"
-                },
-                {
-                  "id": "zone",
-                  "kind": "field",
-                  "label": "Zone",
-                  "text": "{{fields.zone}}"
                 }
               ],
               "foot": [
