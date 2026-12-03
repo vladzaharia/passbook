@@ -16,6 +16,89 @@
       "altText": "RES-48213"
     }
   ],
+  "posterGeneric": {
+    "headerFields": [
+      {
+        "key": "room-poster",
+        "label": "Room",
+        "value": "At check-in"
+      }
+    ],
+    "primaryFields": [
+      {
+        "key": "holder-poster",
+        "value": "Ana Rivera"
+      }
+    ],
+    "footerFields": [
+      {
+        "key": "in-poster",
+        "label": "Check-in",
+        "value": "2030-11-18T15:00:00-08:00",
+        "dateStyle": "PKDateStyleMedium",
+        "timeStyle": "PKDateStyleNone",
+        "ignoresTimeZone": true
+      }
+    ],
+    "additionalInfoFields": [
+      {
+        "key": "out-poster",
+        "label": "Check-out",
+        "value": "2030-11-21T11:00:00-08:00",
+        "dateStyle": "PKDateStyleMedium",
+        "timeStyle": "PKDateStyleNone",
+        "ignoresTimeZone": true
+      },
+      {
+        "key": "breakfast-poster",
+        "label": "Breakfast",
+        "value": "Included"
+      },
+      {
+        "key": "plate-poster",
+        "label": "Plate",
+        "value": "7ABC123"
+      }
+    ],
+    "backFields": [
+      {
+        "key": "message-poster",
+        "label": "Message",
+        "value": "",
+        "changeMessage": "%@"
+      },
+      {
+        "key": "note-poster",
+        "label": "Note",
+        "value": ""
+      },
+      {
+        "key": "wifi-poster",
+        "label": "Wi-Fi",
+        "value": ""
+      },
+      {
+        "key": "wifiPass-poster",
+        "label": "Wi-Fi password",
+        "value": ""
+      },
+      {
+        "key": "terms-poster",
+        "label": "Terms",
+        "value": "This pass does not open your room. Show it at breakfast, the spa and the desk."
+      },
+      {
+        "key": "contact-poster",
+        "label": "Contact",
+        "value": ""
+      },
+      {
+        "key": "pass-service-poster",
+        "label": "Pass service",
+        "value": ""
+      }
+    ]
+  },
   "generic": {
     "headerFields": [
       {
