@@ -12,7 +12,10 @@ ALL /auth/*
 ALL /auth/magic/*
 ALL /auth/logout
 ALL /auth/magic/*
+ALL /auth/sign-in
+ALL /auth/sign-in
 ALL /auth/oidc/start
+ALL /auth/sign-in
 ALL /auth/magic/request
 ALL /auth/magic/consume
 ALL /auth/breakglass
@@ -33,6 +36,9 @@ GET /auth/no-access
 POST /auth/magic/request
 POST /auth/magic/request
 POST /auth/magic/request
+POST /auth/sign-in
+POST /auth/sign-in
+POST /auth/sign-in
 GET /auth/magic
 POST /auth/magic/consume
 POST /auth/magic/resend

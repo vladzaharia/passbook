@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "POST /auth/sign-in new operation",
+      "class": "additive",
+      "operationId": "auth.postAuthSignIn",
+      "op": "POST /auth/sign-in",
+      "change": "new operation",
+      "note": "Email-first sign-in: answers email, redirect or choose."
+    }
+  ]
+}

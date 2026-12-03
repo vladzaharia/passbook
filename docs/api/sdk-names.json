@@ -207,6 +207,12 @@
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
+  "auth.postAuthSignIn": {
+    "resource": "auth",
+    "method": "signIn",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
   "billing.getOrgsByIdBilling": {
     "resource": "billing",
     "method": "retrieve"

@@ -42,6 +42,7 @@
   "auth.postAuthMagicRequest",
   "auth.postAuthMagicResend",
   "auth.postAuthNativeExchange",
+  "auth.postAuthSignIn",
   "billing.deleteOrgsByIdBillingPurchasesByPid",
   "billing.deleteOrgsByIdBillingScheduledChange",
   "billing.getOrgsByIdBilling",

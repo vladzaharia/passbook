@@ -612,6 +612,9 @@
   "auth post /native/exchange": [
     "NATIVE_CODE_INVALID"
   ],
+  "auth post /sign-in": [
+    "TURNSTILE_FAILED"
+  ],
   "billing delete /{id}/billing/purchases/{pid}": [
     "ADDON_REQUIRED",
     "BILLING_CHANGED",
