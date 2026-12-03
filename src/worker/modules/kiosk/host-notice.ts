@@ -82,13 +82,11 @@ export async function notifyHost(
   if (!to) return null;
   const hostName = to.name ? firstWord(to.name) : '';
   const answer = (notified: boolean) => ({ notified, ...(hostName ? { hostName } : {}) });
-  const zone = to.scanner.timeZone || (await readOrgTimeZone(ctx.env.DB, ids.orgId));
   if (
     !(await claimHostNotice(ctx, {
       orgId: ids.orgId,
       passId: ids.passId,
       address: to.address,
-      zone,
     }))
   )
     return answer(false);

@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
+import { localDate } from '../../../shared/zoned.ts';
 import { kioskHostEmail } from '../../email/kiosk-host.ts';
 import type { AppEnv } from '../../platform/env.ts';
+import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
@@ -172,6 +174,22 @@ describe('caps', () => {
     kit.clock.advance(HOUR);
     const next = await guest();
     expect((await notifyHost(kit.ctx, ids(next.id)))?.notified).toBe(true);
+  });
+});
+
+describe('day window', () => {
+  it('follows the org zone, not the scanner zone', async () => {
+    await kit.env.DB.prepare('UPDATE scanners SET time_zone = ? WHERE id = ?')
+      .bind('Pacific/Kiritimati', kiosk.id)
+      .run();
+    const pass = await guest();
+    expect((await notifyHost(kit.ctx, ids(pass.id)))?.notified).toBe(true);
+    // 14 h later is the next day in Kiritimati (UTC+14) but, in the org zone, often the same one.
+    kit.clock.advance(14 * HOUR);
+    const zone = await readOrgTimeZone(kit.env.DB, kit.org.id);
+    const sameDay =
+      localDate(kit.clock.now() - 14 * HOUR, zone) === localDate(kit.clock.now(), zone);
+    expect((await notifyHost(kit.ctx, ids(pass.id)))?.notified).toBe(!sameDay);
   });
 });
 
