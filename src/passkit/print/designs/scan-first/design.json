@@ -2,11 +2,7 @@
   "id": "scan-first",
   "name": "Scan First",
   "fits": {
-    "kinds": [
-      "admission",
-      "membership",
-      "coupon"
-    ]
+    "kinds": ["admission", "membership", "coupon"]
   },
   "rank": 45,
   "punch": true,
@@ -23,9 +19,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "holder"
-          ]
+          "drop": ["holder"]
         },
         "baseline": {
           "lead": [
@@ -90,10 +84,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              7
-            ],
+            "size": [8, 7],
             "colour": "ink",
             "lines": 2,
             "box": {
@@ -113,10 +104,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              30,
-              13
-            ],
+            "size": [30, 13],
             "colour": "ink",
             "lines": 2,
             "box": {
@@ -159,12 +147,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "fields",
-            "company",
-            "zone",
-            "host"
-          ]
+          "drop": ["fields", "company", "zone", "host"]
         },
         "slots": [
           {
@@ -219,10 +202,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              7
-            ],
+            "size": [8, 7],
             "colour": "fg",
             "lines": 2,
             "box": {
@@ -326,14 +306,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "holder",
-            "host",
-            "fields",
-            "contact",
-            "company",
-            "zone"
-          ]
+          "drop": ["holder", "host", "fields", "contact", "company", "zone"]
         },
         "slots": [
           {
@@ -388,10 +361,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              7
-            ],
+            "size": [8, 7],
             "colour": "fg",
             "lines": 2,
             "box": {
@@ -412,10 +382,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              22,
-              10
-            ],
+            "size": [22, 10],
             "colour": "ink",
             "lines": 1,
             "box": {
@@ -525,9 +492,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "holder"
-          ]
+          "drop": ["holder"]
         },
         "baseline": {
           "lead": [
@@ -592,10 +557,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              7
-            ],
+            "size": [8, 7],
             "colour": "fg",
             "lines": 1,
             "box": {
@@ -614,10 +576,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              30,
-              13
-            ],
+            "size": [30, 13],
             "colour": "ink",
             "lines": 3,
             "box": {
@@ -660,12 +619,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "fields",
-            "company",
-            "zone",
-            "host"
-          ]
+          "drop": ["fields", "company", "zone", "host"]
         },
         "slots": [
           {
@@ -721,10 +675,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              7
-            ],
+            "size": [8, 7],
             "colour": "fg",
             "lines": 1,
             "box": {
@@ -820,14 +771,7 @@
         },
         "baselineFrom": {
           "part": "baseline-identity",
-          "drop": [
-            "holder",
-            "host",
-            "fields",
-            "contact",
-            "company",
-            "zone"
-          ]
+          "drop": ["holder", "host", "fields", "contact", "company", "zone"]
         },
         "slots": [
           {
@@ -883,10 +827,7 @@
               "role": "brand"
             },
             "font": "bold",
-            "size": [
-              8,
-              7
-            ],
+            "size": [8, 7],
             "colour": "fg",
             "lines": 1,
             "box": {
@@ -905,10 +846,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [
-              17,
-              10
-            ],
+            "size": [17, 10],
             "colour": "ink",
             "lines": 1,
             "box": {

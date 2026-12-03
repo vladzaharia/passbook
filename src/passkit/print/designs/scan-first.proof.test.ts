@@ -89,7 +89,9 @@ describe('scan-first', () => {
 
   describe.each(SIZES)('%s: the maximal list on the worst-case content', (size) => {
     it('keeps every kept block on a two-sided card (back region and foot)', () => {
-      const sample = worstCase(SCAN_FIRST, size, LISTS, PARTS, SAMPLE_FIELD_KEYS, { faces: 'both' });
+      const sample = worstCase(SCAN_FIRST, size, LISTS, PARTS, SAMPLE_FIELD_KEYS, {
+        faces: 'both',
+      });
       const kept = keepIds(...Object.values(LISTS));
       expect(kept.size).toBe(MAX_KEEP);
       expect(findings(sample, kept).filter((f) => f.code === 'PAPER_BLOCK_KEEP')).toEqual([]);
@@ -110,7 +112,9 @@ describe('scan-first', () => {
       expect(findings(sample, kept).filter((f) => f.code === 'PAPER_BLOCK_KEEP')).toEqual([]);
       // One over the cap loses its keep flag at save time: the engine demotes it and reports it.
       const over: BlockLists = { ...ok, info: [one('k4', true)] };
-      const demoted = worstCase(SCAN_FIRST, size, over, PARTS, SAMPLE_FIELD_KEYS, { faces: 'front' });
+      const demoted = worstCase(SCAN_FIRST, size, over, PARTS, SAMPLE_FIELD_KEYS, {
+        faces: 'front',
+      });
       expect(demoted.events.some((e) => e.event === 'demoted' && e.block === 'k4')).toBe(true);
     });
 
@@ -183,15 +187,18 @@ describe('scan-first on the product sample', () => {
     },
   );
 
-  it.each(SIZES)('%s: the org name is drawn exactly once on every face, from the brand slot', (size) => {
-    for (const faces of ['both', 'front'] as const) {
-      const scene = layoutScene(input(size, faces));
-      for (const [i, page] of scene.pages.entries()) {
-        const hits = (JSON.stringify(page.items).match(/Zzq Corp/gi) ?? []).length;
-        expect(hits, `${size} ${faces} page ${i} (${page.face})`).toBe(1);
+  it.each(SIZES)(
+    '%s: the org name is drawn exactly once on every face, from the brand slot',
+    (size) => {
+      for (const faces of ['both', 'front'] as const) {
+        const scene = layoutScene(input(size, faces));
+        for (const [i, page] of scene.pages.entries()) {
+          const hits = (JSON.stringify(page.items).match(/Zzq Corp/gi) ?? []).length;
+          expect(hits, `${size} ${faces} page ${i} (${page.face})`).toBe(1);
+        }
       }
-    }
-  });
+    },
+  );
 
   it.each(SIZES)('%s: the hero steps down for a long name', (size) => {
     const sizeOf = (holder: string) => {
@@ -241,7 +248,9 @@ describe('scan-first on the product sample', () => {
       const scene = layoutScene(input(size, faces));
       for (const page of scene.pages) {
         const rects = page.items.filter((i) => i.type === 'rect').length;
-        expect(rects, `${size} ${faces} ${page.face}: slab or seam missing`).toBeGreaterThanOrEqual(3);
+        expect(rects, `${size} ${faces} ${page.face}: slab or seam missing`).toBeGreaterThanOrEqual(
+          3,
+        );
       }
     }
   });
