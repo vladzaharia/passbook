@@ -81,7 +81,10 @@ describe('responder device guard', () => {
         await resolve('handled'),
       ]) {
         expect(res.status).toBe(403);
-        expect(await code(res)).toBe('HELP_RESPONDER_DEVICE');
+        // The kiosk allowlist refuses the responder routes before the handler's own device check.
+        expect(await code(res)).toBe(
+          role === 'kiosk' ? 'KIOSK_NOT_ALLOWED' : 'HELP_RESPONDER_DEVICE',
+        );
       }
     },
   );

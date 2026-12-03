@@ -8,7 +8,10 @@ import { readSeed } from './helpers/seed.ts';
 // stories the redesign promised, and look at each at 3 widths and 2 themes.
 test.use({ storageState: 'e2e/.auth/admin.json' });
 
-const COUNT = 1240;
+// One page of bulk work is 500 passes (bulk-run-core.ts): 520 crosses a page boundary. At 1,240 the
+// change-and-undo journey ran past its 10 minutes on a busy runner.
+const COUNT = 520;
+const SHOWN = COUNT.toLocaleString('en-US');
 // Three unknown plans in 40 rows: the matcher maps a column by its values from 90% fit.
 const ROWS = 40;
 const importUrl = (orgId: string) => `/admin/passes/import?orgId=${encodeURIComponent(orgId)}`;
@@ -181,7 +184,7 @@ test(`Change ${COUNT} passes, then undo`, async ({ browser }) => {
   await page.goto(`/admin/o/${org.id}/passes/import/${importId}`);
   await page.getByRole('link', { name: 'Change these' }).click();
   await expect(page).toHaveURL(/\/passes\/change/);
-  await expect(page.getByText('1,240 passes of this import')).toBeVisible();
+  await expect(page.getByText(`${SHOWN} passes of this import`)).toBeVisible();
 
   await page.getByRole('button', { name: 'Add a field' }).click();
   await page.getByRole('combobox', { name: 'Field' }).click();
@@ -196,8 +199,8 @@ test(`Change ${COUNT} passes, then undo`, async ({ browser }) => {
 
   await expect(page.getByText('Will change')).toBeVisible();
   await sweep(page, 'change-3-review');
-  await page.getByRole('button', { name: 'Change 1,240 passes' }).click();
-  await expect(page.getByText('1,240 changed')).toBeVisible({ timeout: 300_000 });
+  await page.getByRole('button', { name: `Change ${SHOWN} passes` }).click();
+  await expect(page.getByText(`${SHOWN} changed`)).toBeVisible({ timeout: 300_000 });
   await sweep(page, 'change-4-done');
   // On a phone the undo note keeps a readable line of its own above the button.
   await frame(page, 390, 'light');
@@ -212,7 +215,7 @@ test(`Change ${COUNT} passes, then undo`, async ({ browser }) => {
 
   await page.getByRole('button', { name: 'Undo change' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Undo change' }).click();
-  await expect(page.getByText(/Restored 1,240\./)).toBeVisible({ timeout: 300_000 });
+  await expect(page.getByText(`Restored ${SHOWN}.`)).toBeVisible({ timeout: 300_000 });
   // The undo result stands alone: the change's own counters are gone.
   await expect(page.getByText('Already set')).toHaveCount(0);
   await sweep(page, 'change-5-undone');

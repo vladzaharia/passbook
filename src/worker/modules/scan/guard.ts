@@ -1,15 +1,9 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { createMiddleware } from 'hono/factory';
-import {
-  isCustomerRole,
-  isKioskRole,
-  isMonitorRole,
-  isStaffDeviceRole,
-} from '../../../shared/scan-roles.ts';
+import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { modeFromRequest } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { csrfGuard } from '../../platform/csrf.ts';
-import { reportDenied } from '../../platform/denied.ts';
 import {
   ForbiddenError,
   NotFoundError,
@@ -39,6 +33,7 @@ import { keyActor } from './guard-api-key.ts';
 import { cacheEvict, servedOf } from './guard-cache.ts';
 import { revalidateHit } from './guard-cache-hit.ts';
 import { type Credential, credentialOf, type GuardOptions } from './guard-credential.ts';
+import { assertDeviceRole, type KioskGate, kioskGate, kioskRole } from './guard-kiosk.ts';
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
 import { registerGuardRedo } from './guard-retry.ts';
 import { assertSessionAdmits } from './guard-session-admits.ts';
@@ -152,6 +147,7 @@ async function establish(
         ? await scannerGuardReads(ctx.env.DB, original.scanner)
         : undefined;
     let pendingStaff: ScanStaffRow | null = null;
+    let gate: KioskGate | null = null;
     let scannerEpochs: { credential: number; config: number } | undefined;
     const rawScope = await rawScopeOf(c);
     if ('scanner' in credential) {
@@ -178,15 +174,7 @@ async function establish(
             ? reads.orgActive
             : undefined,
       );
-      const screensMayPass =
-        !!(options.screens || options.help) &&
-        (isMonitorRole(auth.deviceRole) ||
-          isCustomerRole(auth.deviceRole) ||
-          (!!options.help && isKioskRole(auth.deviceRole)));
-      if (!isStaffDeviceRole(auth.deviceRole) && !screensMayPass) {
-        reportDenied(c, 'FORBIDDEN', auth);
-        throw new ForbiddenError('This device is a screen.', 'SCREEN_ONLY');
-      }
+      assertDeviceRole(c, auth, options);
       const row = resolvedRow ?? (await getScanner(ctx.env.DB, auth.scannerId));
       if (
         !row ||
@@ -198,6 +186,7 @@ async function establish(
         (auth.transport === 'bearer') !== (row.kind === 'terminal')
       )
         throw unauthenticated();
+      if (isKioskRole(auth.deviceRole)) gate = await kioskGate(c, ctx, auth, row, reads?.pausedAt);
       const epochRow = storeRow ?? row;
       scannerEpochs = scannerEpochsOf(epochRow);
       const terminal = auth.transport === 'bearer';
@@ -290,8 +279,8 @@ async function establish(
       if (scanner) {
         const boundBefore = scanner.staffId;
         const previousWorkspace = captureObservedScanningSession(actor);
-        if (!actor.terminal)
-          withRole(actor, await boundStaff(ctx, scanner, pendingStaff, !options.keepIdle));
+        const touch = !options.keepIdle && !gate?.guestOnly;
+        if (!actor.terminal) withRole(actor, await boundStaff(ctx, scanner, pendingStaff, touch));
         if (!actor.settings.staffSignIn && scanner.staffId) await unbindStaff(ctx, scanner);
         if (scanner.staffId !== boundBefore) {
           actor.staff = null;
@@ -309,6 +298,7 @@ async function establish(
         }
       }
       withRole(actor, actor.settings.staffSignIn ? actor.staff : null);
+      if (gate) kioskRole(actor, gate);
       // A person who has not taken the new PIN the server set may only fetch it, sign out or look at the session.
       if (actor.staff?.pinResetRequired && !pinResetExempt(c.req.method, c.req.path))
         throw pinResetRequired();
