@@ -2,6 +2,7 @@ import type { Actor } from '../../platform/context.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { WebhookAccess } from './access.ts';
+import { assertUnowned } from './owned.ts';
 import { rotateSecret } from './repo-secrets.ts';
 import { newEndpointSecret, sealSecret } from './secrets.ts';
 import { auditEndpoint, commitEndpoint, requireEndpoint, webhookGrant } from './service.ts';
@@ -22,7 +23,7 @@ export async function rotate(
   overlapHours: number,
 ): Promise<{ secret: string }> {
   const { orgId, mode } = access.authority;
-  const endpoint = await requireEndpoint(ctx, access, endpointId);
+  const endpoint = assertUnowned(await requireEndpoint(ctx, access, endpointId));
   const secretId = ctx.ids.id();
   const secret = newEndpointSecret(ctx);
   const now = ctx.clock.now();

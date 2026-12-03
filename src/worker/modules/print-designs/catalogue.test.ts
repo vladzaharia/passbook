@@ -4,7 +4,7 @@ import { makeOrg } from '../../../../test/helpers/index.ts';
 import { ALTERNATE, EXTRAS, SIGNATURE } from '../../../passkit/print/layout-fixtures.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { PT } from '../prints/pdf-kit.ts';
-import { pdfKit } from '../prints/pdf-test-fixtures.ts';
+import { pdfKit as buildPdfKit } from '../prints/pdf-test-fixtures.ts';
 
 // The generated registry ships empty: the fixture designs are injected.
 const registry = vi.hoisted(() => [] as PrintDesign[]);
@@ -13,6 +13,12 @@ vi.mock('../../../generated/print-designs.ts', async (original) => ({
   PRINT_DESIGNS: registry,
 }));
 registry.push(SIGNATURE, ALTERNATE);
+
+let shared: ReturnType<typeof buildPdfKit> | undefined;
+const pdfKit = () => {
+  shared ??= buildPdfKit();
+  return shared;
+};
 
 const base = (orgId: string) => `/orgs/${orgId}/print-designs`;
 const list = '?kind=admission&size=cr80&blueprint=fixture-blueprint';

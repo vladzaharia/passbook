@@ -1,3 +1,4 @@
+import { localDate, startOfDay } from '../../../shared/zoned.ts';
 import { bumpIfStmt } from '../../platform/counters.ts';
 import { first, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -35,13 +36,20 @@ export async function pinOnlyOff(db: D1Database, orgId: string): Promise<boolean
   return lock && setting ? pinOnlyIsOff(lock, setting) : false;
 }
 
-/** The flag and the number of active people (the budget scales with it), in one batch. */
-export const pinOnlyGateStatements = (db: D1Database, orgId: string) => [
-  ...flagStatements(db, orgId),
+/** The number of active people (the budget scales with it). */
+export const pinOnlyStaffCountStatement = (db: D1Database, orgId: string) =>
   stmt(db, 'SELECT COUNT(*) AS count FROM scan_staff WHERE org_id = ? AND disabled_at IS NULL', [
     orgId,
-  ]),
+  ]);
+
+/** The flag and the number of active people, in one batch. */
+export const pinOnlyGateStatements = (db: D1Database, orgId: string) => [
+  ...flagStatements(db, orgId),
+  pinOnlyStaffCountStatement(db, orgId),
 ];
+
+/** The counter every kiosk of an org spends from, so many kiosks cannot multiply guesses. */
+export const kioskOrgDayKey = (orgId: string) => `scan:pinonly:d:kiosks:${orgId}`;
 
 export const orgNameOf = (db: D1Database, orgId: string) =>
   first<{ name: string }>(db, 'SELECT name FROM orgs WHERE id = ?', [orgId]);
@@ -59,25 +67,40 @@ export const spentDays = (db: D1Database, orgId: string, now: number) =>
     [DAY, orgId, now - 7 * DAY, orgId],
   );
 
+/** Where a window starts: UTC hours and days, or the org's own local day and the hours counted from it. */
+export function windowStarts(now: number, zone: string | undefined) {
+  if (!zone) return { hour: now - (now % HOUR), day: now - (now % DAY) };
+  const day = startOfDay(localDate(now, zone), zone);
+  return { hour: day + Math.floor((now - day) / HOUR) * HOUR, day };
+}
+
 /**
- * The org's budget, reserved before anything is hashed.
+ * The budget, reserved before anything is hashed. A kiosk's counts by the org's local day (`zone`)
+ * and also spends the org-wide kiosk day counter (`orgDay`), so many kiosks cannot multiply guesses.
  */
 export function budgetStatements(
   ctx: ServiceContext,
-  orgId: string,
+  scopeId: string,
   caps: { hour: number; day: number },
+  kiosk?: { zone: string; orgId: string; orgDayCap: number },
 ) {
   const db = ctx.env.DB;
   const now = ctx.clock.now();
+  const starts = windowStarts(now, kiosk?.zone);
   const hour = {
-    key: `scan:pinonly:h:${orgId}`,
-    window: now - (now % HOUR),
+    key: `scan:pinonly:h:${scopeId}`,
+    window: starts.hour,
     cap: caps.hour,
   };
   const day = {
-    key: `scan:pinonly:d:${orgId}`,
-    window: now - (now % DAY),
+    key: `scan:pinonly:d:${scopeId}`,
+    window: starts.day,
     cap: caps.day,
+  };
+  const orgDay = kiosk && {
+    key: kioskOrgDayKey(kiosk.orgId),
+    window: starts.day,
+    cap: kiosk.orgDayCap,
   };
   const under = (c: { key: string; window: number; cap: number }) => ({
     sql: 'COALESCE((SELECT count FROM counters WHERE key=? AND window_start=?),0) < ?',
@@ -87,22 +110,21 @@ export function budgetStatements(
     sql: 'EXISTS (SELECT 1 FROM counters WHERE key=? AND window_start=? AND count>0)',
     params: [c.key, c.window],
   });
+  const slots = { hour, day, ...(orgDay ? { org: orgDay } : {}) };
   return {
     hour,
     day,
+    orgDay,
     // Each counter moves only while it is under its own cap, so neither can pass it however many
-    // attempts race; a refusal on one releases the slot the other took (`release`).
-    reserve: [
-      bumpIfStmt(db, hour.key, hour.window, under(hour)),
-      bumpIfStmt(db, day.key, day.window, under(day)),
-    ],
-    refund: () => [
-      bumpIfStmt(db, day.key, day.window, held(day), -1),
-      bumpIfStmt(db, hour.key, hour.window, held(hour), -1),
-    ],
-    release: (which: 'hour' | 'day') =>
-      which === 'hour'
-        ? bumpIfStmt(db, hour.key, hour.window, held(hour), -1)
-        : bumpIfStmt(db, day.key, day.window, held(day), -1),
+    // attempts race; a refusal on one releases the slot the others took (`release`).
+    reserve: Object.values(slots).map((c) => bumpIfStmt(db, c.key, c.window, under(c))),
+    refund: () =>
+      Object.values(slots)
+        .reverse()
+        .map((c) => bumpIfStmt(db, c.key, c.window, held(c), -1)),
+    release: (which: 'hour' | 'day' | 'org') => {
+      const c = which === 'org' ? orgDay : slots[which];
+      return c ? [bumpIfStmt(db, c.key, c.window, held(c), -1)] : [];
+    },
   };
 }

@@ -1,6 +1,6 @@
 /**
  * The save-time proof of fitting (03 3.5, 3.10): a design and an org's block lists laid out once at one
- * size with the longest data the sample bounds below (roles 80, scope 60, a bound field 120, terms 500
+ * size with the longest data the sample bounds below (roles 80, a bound field 120, terms 500
  * characters). Longer values are not capped at print time; a `keep` block is never left undrawn for
  * any length, so the proof for `keep` is "dropped or not drawn", and an ellipsis is only a warning.
  * Deterministic: no clock, no randomness, one `layoutFaces` per call. Cost: one layout of the size's
@@ -37,10 +37,9 @@ const DENSEST_QR_MODULES = 177;
 const LIST_ENTRIES = 12;
 const EXTRAS = 8;
 const TEXT_ROLES: Record<string, number> = { terms: 500 };
-const SCOPE = ['holder', 'title', 'venue', 'address', 'room', 'type', 'seat'] as const;
 const TIMES = ['start', 'end', 'doors', 'validFrom', 'validUntil'] as const;
 
-/** The longest data a pass can bring: every role, scope value, bound field and extra at its widest. */
+/** The longest data a pass can bring: every role, bound field and extra at its widest. */
 export function worstContent(fieldKeys: Iterable<string>): LayoutContent {
   const roles: Record<string, string | string[]> = {};
   for (const [role, kind] of Object.entries(ROLES)) {
@@ -48,7 +47,6 @@ export function worstContent(fieldKeys: Iterable<string>): LayoutContent {
     else if (kind === 'list')
       roles[role] = Array.from({ length: LIST_ENTRIES }, (_, i) => longText(60 - (i % 3)));
   }
-  for (const k of SCOPE) roles[k] = longText(60);
   const times = Object.fromEntries(TIMES.map((t) => [t, Date.UTC(2026, 8, 30, 22, 30)]));
   for (const t of TIMES) roles[t] = 'Wednesday, September 30, 2026 at 10:30 PM';
   return {

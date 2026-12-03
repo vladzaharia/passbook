@@ -29,7 +29,7 @@ export function approveAsFences(actor: ScanActor, namedId: string, now: number):
     tenantCheck(
       'staff',
       `EXISTS (SELECT 1 FROM scanners d, scan_staff s WHERE d.org_id = {org} AND d.mode = {mode}
-           AND s.org_id = {org} AND s.id = d.staff_id AND d.staff_id = ? AND d.revoked_at IS NULL
+           AND s.org_id = {org} AND s.id = d.staff_id AND d.staff_id = ? AND d.revoked_at IS NULL AND d.device_role = 'scan'
            AND ${live.sql})`,
       [namedId, ...live.params],
     ),
