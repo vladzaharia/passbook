@@ -173,6 +173,12 @@
     "fix": "Make the key from the Zapier connection.",
     "retryable": false
   },
+  "APPROVAL_NOT_FOUND": {
+    "title": "Approval not found",
+    "when": "The approval does not exist or is not yours.",
+    "fix": "Check the approval id in your receipt email.",
+    "retryable": false
+  },
   "APPROVAL_LEVEL": {
     "title": "Approval level too low",
     "when": "The responder's sign-in level is below what this action needs.",

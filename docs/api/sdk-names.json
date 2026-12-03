@@ -1041,7 +1041,7 @@
   },
   "me.postMeApprovalsByIdNotMe": {
     "resource": "me.approvals",
-    "method": "disown",
+    "method": "revoke",
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
