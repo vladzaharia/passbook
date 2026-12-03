@@ -23,6 +23,10 @@ CREATE INDEX pass_rolling_org ON pass_rolling (org_id, mode);
 CREATE TRIGGER pass_rolling_insert BEFORE INSERT ON pass_rolling
 WHEN NOT EXISTS (SELECT 1 FROM passes WHERE id = NEW.pass_id AND org_id = NEW.org_id AND mode = NEW.mode)
 BEGIN SELECT RAISE(ABORT, 'rolling_pass_org'); END;
+-- A developer org holds no Live data.
+CREATE TRIGGER pass_rolling_developer_no_live BEFORE INSERT ON pass_rolling
+WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
+BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
 CREATE TRIGGER pass_rolling_fixed BEFORE UPDATE OF pass_id, org_id, mode, created_at ON pass_rolling
 WHEN NEW.pass_id IS NOT OLD.pass_id OR NEW.org_id IS NOT OLD.org_id OR NEW.mode IS NOT OLD.mode OR NEW.created_at IS NOT OLD.created_at
 BEGIN SELECT RAISE(ABORT, 'pass_rolling identity is immutable'); END;

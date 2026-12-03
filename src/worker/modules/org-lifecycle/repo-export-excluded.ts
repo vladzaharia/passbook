@@ -102,6 +102,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_prints: 'print codes are hashed credentials',
   key_reseal_marks: BOOKKEEPING,
   pass_token_seals: SEALED,
+  pass_rolling: SEALED,
+  pass_rolling_marks: BOOKKEEPING,
   pass_transfer_asset_candidates: BOOKKEEPING,
   pass_transfer_asset_recoveries: BOOKKEEPING,
   pass_transfer_asset_uploads: BOOKKEEPING,

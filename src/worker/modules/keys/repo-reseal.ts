@@ -115,6 +115,8 @@ const CAS: Record<PlaceTable, string> = {
     WHERE transfer_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING transfer_id AS pk`,
   pass_token_seals: `UPDATE pass_token_seals SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE pass_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING pass_id AS pk`,
+  pass_rolling: `UPDATE pass_rolling SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE pass_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING pass_id AS pk`,
   pass_auth_seals: `UPDATE pass_auth_seals SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE pass_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING pass_id AS pk`,
   bundle_token_seals: `UPDATE bundle_token_seals SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?

@@ -131,6 +131,21 @@ export async function seedEnvelopes(t: Samsung): Promise<Seeded> {
     text: personalized.text,
   });
 
+  const rolling = await seal(personalized.id, org, 'pass-rolling-seed.v1', 'rolling-vector-seed');
+  await run(
+    db,
+    `INSERT INTO pass_rolling (pass_id, org_id, mode, kek_version, iv, wrapped_dek, ciphertext, key_version, handle_ref, interval_s, created_at)
+     SELECT id, org_id, mode, ?, ?, ?, ?, 1, 'h1:rotation', 600, ? FROM passes WHERE id = ?`,
+    [...bytes(rolling), now, personalized.id],
+  );
+  plain.push({
+    table: 'pass_rolling',
+    id: personalized.id,
+    org,
+    kind: 'pass-rolling-seed.v1',
+    text: 'rolling-vector-seed',
+  });
+
   const retentionId = id();
   const retention = await seal(retentionId, org, 'connection.webhook', '{"refs":[],"items":[]}');
   await run(

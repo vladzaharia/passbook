@@ -13,6 +13,7 @@ function bytes(value: unknown): Uint8Array {
 /**
  * Starts rolling on a pass: the row lands only while the pass is still at `expectedVersion`. The grant
  * supplies org and mode. For the link, create and settings grants to call (BL10, BL14).
+ * @public Seam: called by the enable path that BL10 and BL14 add.
  */
 export function insertRolling(
   g: Grant,
