@@ -95,8 +95,12 @@ describe('the draw', () => {
     expect(scene.groundFallback?.[0]?.reasons.join(' ')).toMatch(/not proven/);
     expect(scene.pages[0]?.items.find((i) => i.type === 'code')).not.toHaveProperty('clear');
   });
-  it('falls back to the plate when the cover is hidden by the org', () => {
+  it('keeps the cover when the org tries to hide it: decor slots are not editable', () => {
     const scene = sceneOf({ ...well, hide: ['base'] }, 'colour', WORST_CODE);
+    expect(scene.groundFallback).toBeUndefined();
+  });
+  it('falls back to the plate when the design has no cover', () => {
+    const scene = sceneOf({ ...well, omitCover: true }, 'colour', WORST_CODE);
     expect(scene.groundFallback?.length).toBe(1);
   });
   it('always draws Code 128 on the plate', () => {
