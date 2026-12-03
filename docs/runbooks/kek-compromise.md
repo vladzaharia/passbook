@@ -86,4 +86,4 @@ npx wrangler secret delete ROLLING_RESEED
 
 ## 7. Remove V1
 
-Run steps 3 to 5 of [[KEK Rotation]] (escrow `MAC_ROOT_V1`, check it, dry-run), then [[KEK Retire]]. Do this as soon as step 3 reports failed 0.
+Run steps 3, 4 and 6 of [[KEK Rotation]] (escrow `MAC_ROOT_V1`, check it, dry-run), then [[KEK Retire]]. Do this as soon as step 3 reports failed 0.

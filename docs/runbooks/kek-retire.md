@@ -11,7 +11,7 @@ Deletes `KEK_V1` from the production Worker after [[KEK Rotation]] moved every e
 
 ## Prerequisites
 
-- Every condition in [[KEK Rotation]] step 5 holds.
+- Every condition in [[KEK Rotation]] step 6 holds.
 - Profile `passbook-keys` defines `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
 ## 1. Dry run
