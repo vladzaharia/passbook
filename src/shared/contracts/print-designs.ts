@@ -169,3 +169,43 @@ export const PrintDesignPreviewSchema = z.strictObject({
     .describe('Back blocks, one string each.'),
 });
 export type PrintDesignPreview = z.infer<typeof PrintDesignPreviewSchema>;
+
+/** The preview body, plus the org's block lists as the designer holds them (no save). */
+export const PrintDesignFitSchema = PrintDesignPreviewSchema.extend({
+  blocks: z
+    .partialRecord(BlockRegionName, z.array(Block).max(24))
+    .optional()
+    .describe('Stored block lists by region. A region without one draws the design baseline.'),
+});
+export type PrintDesignFit = z.infer<typeof PrintDesignFitSchema>;
+
+const FitEventSchema = z.object({
+  slot: z.string().describe('The region slot.'),
+  block: z.string().describe('The block id.'),
+  event: z
+    .string()
+    .describe('shrunk, cut, moved, dropped, ellipsized, overflow, unmapped or demoted.'),
+  face: z.string(),
+  size: z.string(),
+  pt: z.number().optional().describe('The final size of a shrunk block.'),
+  rows: z.number().optional().describe('For cut: entries or lines still shown.'),
+  to: z.string().optional().describe('For moved: the region slot the block went to.'),
+  region: z.string().optional().describe('For unmapped: the stored region no slot maps.'),
+});
+
+export const PrintDesignFitResponseSchema = z.object({
+  faces: z
+    .array(z.object({ face: z.enum(['front', 'back', 'solo']), fit: z.array(FitEventSchema) }))
+    .describe('What fitting did to each drawn face, on the sample text.'),
+  issues: z
+    .array(
+      z.object({
+        severity: z.enum(['error', 'warning', 'info']),
+        code: z.string(),
+        message: z.string(),
+        path: z.string().optional(),
+      }),
+    )
+    .describe('The block checks a save runs, without saving.'),
+});
+export type PrintDesignFitResponse = z.infer<typeof PrintDesignFitResponseSchema>;
