@@ -111,7 +111,15 @@ export const PrintDesignSlotSchema = z.object({
   face: z.enum(['front', 'back', 'solo']),
   /** The role or field the design binds it to; absent for a slot that draws no content. */
   bind: z.record(z.string(), z.unknown()).nullable(),
-  /** False for the door code and its typed copy: `paper-slot` refuses an edit of them. */
+  /** What a person calls it: "Terms", "Code", "Footer". Plain data, never the raw id. */
+  label: z.string(),
+  /** Reading order on its face, top to bottom then left to right, from 0. */
+  order: z.number().int(),
+  /** The door code, pass code and footer: shown with no controls; `paper-slot` refuses them. */
+  locked: z.boolean(),
+  /** Content the org may hide: not locked. */
+  hideable: z.boolean(),
+  /** False for a locked slot: `paper-slot` refuses an edit of it. */
   editable: z.boolean(),
 });
 

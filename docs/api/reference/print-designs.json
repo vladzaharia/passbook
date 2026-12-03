@@ -44,7 +44,7 @@
     }
   },
   "print-designs.getOrgsByOrgIdPrintDesignsById": {
-    "description": "One print design by id or retired alias. With `size` it lists the slots each face draws there, the ids `paper-slot` edits.",
+    "description": "One print design by id or retired alias. With `size` it lists the content slots each face draws there in reading order, each with a `label`; `locked` ones (code, pass code, footer) take no edit. Decor is not listed.",
     "response": {
       "id": "daypass-bold",
       "aliases": ["daypass"],
@@ -79,6 +79,10 @@
           "bind": {
             "role": "title"
           },
+          "label": "Day pass, bold",
+          "order": 15,
+          "locked": false,
+          "hideable": false,
           "editable": true
         }
       ],
@@ -193,6 +197,7 @@
     }
   },
   "print-designs.postOrgsByOrgIdPrintDesignsFit": {
+    "description": "What fitting and the save checks say about a design's blocks on sample content, without saving. Nothing is printed.",
     "request": {
       "design": "daypass-bold",
       "size": "letter",

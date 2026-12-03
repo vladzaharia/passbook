@@ -19355,6 +19355,10 @@ class PrintDesignsRetrieveResponseSlotsItem(_Model):
     type: str
     face: _Literal["front", "back", "solo"] | str
     bind: _Dict[str, _Any] | None
+    label: str
+    order: int
+    locked: bool
+    hideable: bool
     editable: bool
 
 class PrintJobsCreateParams(_Model):

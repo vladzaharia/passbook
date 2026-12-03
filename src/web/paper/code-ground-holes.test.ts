@@ -61,7 +61,18 @@ describe('a fill is the cover only inside its corners and its stroke', () => {
     expect(issues({ ...well, cover: { margin: 1 } })).toEqual([]);
     expect(issues({ ...well, cover: round }).length).toBeGreaterThan(0);
     expect(fell({ ...well, cover: { margin: 1 } })).toBeUndefined();
-    expect(fell({ ...well, cover: round })).toMatch(/L\*|edge/);
+    expect(fell({ ...well, cover: round })).toMatch(/the face under the code is darker/);
+  });
+  it('raises the face colour alone when the cover holds but does not reach the tile', () => {
+    const roundFill = { id: 'f', plain: true, holds: true, covers: false, stroked: false };
+    const out = groundProblems({
+      ...facts,
+      ground: 'none',
+      fills: [roundFill],
+      faceL: 20,
+    } as never);
+    expect(out).toHaveLength(1);
+    expect(out[0]).toMatch(/the face under the code is darker/);
   });
   it('refuses a stroke that reaches the tile (design and draw)', () => {
     const stroke = { width: 2, role: 'ink' as const };

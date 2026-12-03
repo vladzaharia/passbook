@@ -12,6 +12,7 @@ import {
   GROUND_MONO_OUTLINE_MM,
   GROUND_NONE_PROVEN,
   groundProblems,
+  lineDots,
   type MotifFact,
   motifLight,
   reaches,
@@ -121,7 +122,7 @@ function pathBox(d: string): number {
   return (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys));
 }
 
-/** What a repeated motif covers per unit of area, and its widest stroke in mm, at this pitch. */
+/** What a repeated motif covers per unit of area, and its widest stroke in mm, at this pitch; strokes as drawn, in whole dots. */
 export function patternLoad(motif: PrintMotif, pitch: number) {
   const t = pitch * TILE;
   const k = t / FRAME;
@@ -132,8 +133,9 @@ export function patternLoad(motif: PrintMotif, pitch: number) {
     if (p.fill) filled = true;
     if (p.fill) area += pathBox(p.d) * k * k;
     if (p.stroke !== undefined) {
-      area += pathLength(p.d) * p.stroke * k * k;
-      line = Math.max(line, p.stroke * k);
+      const drawn = lineDots(p.stroke * k) * DOT_MM;
+      area += pathLength(p.d) * k * drawn;
+      line = Math.max(line, drawn);
     }
   }
   return { coverage: area / (pitch * pitch), line, filled };

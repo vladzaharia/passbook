@@ -1,9 +1,8 @@
-import type { StoredRegions } from '../../../passkit/print/blocks/baseline.ts';
-import { switchDesign } from '../../../passkit/print/blocks/baseline-switch.ts';
+import { PRINT_DESIGNS } from '../../../generated/print-designs.ts';
 import { paperBindScope } from '../../../passkit/print/blocks/bind.ts';
-import type { BlockRegion } from '../../../passkit/print/blocks/schema.ts';
 import { resolveId } from '../../../passkit/print/registry.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
+import type { OpContext } from '../../../shared/designer-ops/apply.ts';
 import type { DesignDoc } from '../../../shared/designer-ops/doc.ts';
 import { getDesign } from '../print-designs/catalogue.ts';
 
@@ -23,31 +22,19 @@ function baselinesOf(doc: DesignDoc, designs: readonly PrintDesign[]) {
     paper.size as Size,
     designs,
     paperBindScope(doc.manifest.paper, doc.passJson),
-  ).baseline;
+  ).baseline as OpContext['baselines'];
 }
 
 /**
- * A `paper` op that changes the design re-seats stored blocks (03 3.7): untouched baseline copies
- * follow the new baseline, edits stay, regions the new design does not draw are kept, not drawn.
+ * What a `paper` op needs to re-seat stored blocks when it changes the design (03 3.7): the
+ * baselines of the design left and of the one the patched document names. The rule itself is
+ * `switchPaperBlocks`, shared with the designer's reducer.
  */
-export function switchBlocks(
+export function switchContext(
   before: DesignDoc,
-  after: DesignDoc,
-  designs: readonly PrintDesign[],
-): DesignDoc {
-  const paper = dictOf(after.manifest.paper);
-  const stored = dictOf(paper.blocks).regions as StoredRegions | undefined;
-  if (!stored || Object.keys(stored).length === 0) return after;
-  const to = baselinesOf(after, designs);
-  if (!to) return after;
-  const from = baselinesOf(before, designs);
-  const drawn = new Set(Object.keys(to) as BlockRegion[]);
-  const { regions } = switchDesign({ stored, ...(from ? { from } : {}), to, drawn });
-  return {
-    ...after,
-    manifest: {
-      ...after.manifest,
-      paper: { ...paper, blocks: { ...dictOf(paper.blocks), regions } },
-    },
-  };
+  patched: DesignDoc,
+  designs: readonly PrintDesign[] = PRINT_DESIGNS,
+): OpContext | undefined {
+  const switchTo = baselinesOf(patched, designs);
+  return switchTo ? { baselines: baselinesOf(before, designs), switchTo } : undefined;
 }
