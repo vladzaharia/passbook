@@ -7,7 +7,6 @@ import {
 } from '../../../shared/contracts/wallet-health.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { recordAudit } from '../audit/service.ts';
 import { actorFor, authOf } from '../passes/http.ts';
 import { listWalletHealth, recheckUncertain } from './health.ts';
 
@@ -54,17 +53,7 @@ register(
   async (c) => {
     const { orgId, provider } = c.req.valid('param');
     const ctx = serviceContext(c);
-    const result = await recheckUncertain(ctx, authOf(c), orgId, provider);
-    const actor = actorFor(c);
-    await recordAudit(ctx, {
-      orgId,
-      actorType: actor.type,
-      actorId: actor.id,
-      action: 'wallet.uncertain_recheck',
-      targetType: 'org',
-      targetId: orgId,
-      detail: { provider, due: result.due },
-    });
+    const result = await recheckUncertain(ctx, authOf(c), orgId, provider, actorFor(c));
     return c.json(result, 202);
   },
 );

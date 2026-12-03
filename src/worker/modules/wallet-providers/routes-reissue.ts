@@ -50,17 +50,8 @@ register(
     // A dark provider has no copies: say so, instead of an answer of zero.
     assertWalletProviderEnabled(body.provider, mode);
     await limitReissues(ctx, auth.kind === 'api_key' ? auth.keyId : null, orgId);
-    const started = await startWalletReissue(
-      ctx,
-      {
-        orgId,
-        mode,
-        provider: body.provider,
-        templateId: body.templateId,
-      },
-      { actor: actorOfAuth(auth) },
-    );
     const actor = actorFor(c);
+    // The intent is recorded before the work is queued, so a started reissue never goes unrecorded.
     await recordAudit(ctx, {
       orgId,
       actorType: actor.type,
@@ -68,8 +59,13 @@ register(
       action: 'wallet.reissue',
       targetType: 'org',
       targetId: orgId,
-      detail: { provider: body.provider, instances: started.instances },
+      detail: { provider: body.provider, templateId: body.templateId ?? null },
     });
+    const started = await startWalletReissue(
+      ctx,
+      { orgId, mode, provider: body.provider, templateId: body.templateId },
+      { actor: actorOfAuth(auth) },
+    );
     return c.json(started, 202);
   },
 );

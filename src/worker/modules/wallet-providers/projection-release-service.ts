@@ -3,7 +3,9 @@ import type {
   RollbackTemplateRelease,
   TemplateRelease,
 } from '../../../shared/contracts/template-releases.ts';
+import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
 import type { AuthContext } from '../../platform/auth.ts';
+import { FeatureNotIncludedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { authorizeTemplateWrite } from '../templates/access.ts';
@@ -26,6 +28,8 @@ import {
   storeReleaseArt,
 } from './projection-service-support.ts';
 import { isSystemAuthored, type ProjectionAuthority } from './projection-system-authority.ts';
+import { WalletProviderDisabledError, walletEnrolmentIssues } from './provider-policy.ts';
+import { findEnrolmentGateRow, walletEntitled } from './repo-enrolment-gate.ts';
 import { writeProjectionRelease } from './repo-projection-release-write.ts';
 import type { ProjectionCandidate, ProjectionScope } from './repo-projection-store.ts';
 import { ensureSamsungCard } from './samsung-verification.ts';
@@ -35,6 +39,17 @@ import { ensureSamsungCard } from './samsung-verification.ts';
  * must outlast that work, or the publish reads the card again.
  */
 export const CARD_STATE_MARGIN_MS = 60_000;
+
+/** A release or its approval stages nothing for a wallet the org's plan lacks, or whose enrolment is off, revoked or held. */
+export async function assertWalletOpen(db: D1Database, scope: ProjectionScope): Promise<void> {
+  if (!(await walletEntitled(db, scope.provider, scope.orgId))) {
+    const feature = `wallet.${scope.provider}` as const;
+    throw new FeatureNotIncludedError(feature, featureNotIncluded(feature));
+  }
+  const row = await findEnrolmentGateRow(db, scope.provider, scope.orgId, scope.mode, null);
+  if (!walletEnrolmentIssues(row))
+    throw new WalletProviderDisabledError(scope.provider, 'not_enrolled');
+}
 
 export async function publish(
   ctx: ServiceContext,
@@ -119,6 +134,7 @@ export async function publishProjectionRelease(
   const scope = nativeScope(templateId, body);
   const authority = await authorizeTemplateWrite(ctx, auth, scope.orgId, 'templates:publish');
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
+  await assertWalletOpen(ctx.env.DB, scope);
   const candidate = await scopedCandidate(ctx, scope, body.candidateId, body.candidateHash);
   const approval = await getApproval(ctx.env.DB, body.approvalId);
   if (!approval) throw changed();
@@ -144,6 +160,7 @@ export async function rollbackProjectionRelease(
   const scope = nativeScope(templateId, body);
   const authority = await authorizeTemplateWrite(ctx, auth, scope.orgId, 'templates:publish');
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
+  await assertWalletOpen(ctx.env.DB, scope);
   const target = await getRelease(ctx.env.DB, body.releaseId);
   if (
     !target ||
