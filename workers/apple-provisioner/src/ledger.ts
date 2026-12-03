@@ -6,7 +6,8 @@ export const LIMITS = {
   revokePerHour: 1,
   ordersPerTypePer30Days: 2,
   revokesPerTypePerWeek: 1,
-  /** Across all pass types; counts every attempt that reached the revoke slot. */
+  /** Across all pass types. Successful revokes are held to 1 an hour and frozen at 2 in 7 days, so this cap only bounds
+   * refused attempts; revokes of expired certificates are not counted. */
   revokesPerDay: 3,
   /** This many revokes in 7 days freeze revoking until the owner clears `asc_freeze`. */
   freezeAfterRevokes: 2,
@@ -223,7 +224,7 @@ export async function isFrozen(db: D1Database): Promise<boolean> {
 /**
  * Takes the pass type's weekly revoke slot in one statement. False when it is already used or revoking is
  * frozen. Taking the slot that reaches the 7 day limit freezes revoking. Revokes of expired certificates (`expired`)
- * still take the per-type slot but are not counted toward, and never trigger, the freeze.
+ * neither use the per-type slot nor count toward, or trigger, the freeze; the hourly cap and `cert_id` bound them.
  */
 export async function takeRevokeSlot(
   db: D1Database,
@@ -237,7 +238,7 @@ export async function takeRevokeSlot(
       `INSERT OR IGNORE INTO asc_revocations (cert_id, pass_type_asc_id, at, expired)
        SELECT ?1, ?2, ?3, ?4
        WHERE NOT EXISTS (SELECT 1 FROM asc_freeze)
-         AND (SELECT count(*) FROM asc_revocations WHERE pass_type_asc_id = ?2 AND at > ?3 - ${WEEK}) < ${LIMITS.revokesPerTypePerWeek}`,
+         AND (SELECT count(*) FROM asc_revocations WHERE pass_type_asc_id = ?2 AND expired = 0 AND at > ?3 - ${WEEK}) < ${LIMITS.revokesPerTypePerWeek}`,
     )
     .bind(certId, passTypeAscId, at, expired ? 1 : 0)
     .run();
@@ -254,4 +255,20 @@ export async function takeRevokeSlot(
     .run();
   if (frozen.meta.changes === 1) alert('error', 'provisioner.revoke_frozen', { passTypeAscId });
   return true;
+}
+
+/**
+ * Gives the slot back after Apple definitely refused the DELETE, and lifts a freeze that only that attempt caused.
+ * An ambiguous outcome (5xx, timeout) keeps the row.
+ */
+export async function releaseRevokeSlot(db: D1Database, certId: string, at: number): Promise<void> {
+  await db.batch([
+    db.prepare('DELETE FROM asc_revocations WHERE cert_id = ?1').bind(certId),
+    db
+      .prepare(
+        `DELETE FROM asc_freeze WHERE reason = 'revokes_7d'
+         AND (SELECT count(*) FROM asc_revocations WHERE expired = 0 AND at > ?1 - ${WEEK}) < ${LIMITS.freezeAfterRevokes}`,
+      )
+      .bind(at),
+  ]);
 }

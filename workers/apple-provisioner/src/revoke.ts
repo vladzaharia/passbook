@@ -1,6 +1,12 @@
 import { failure, type Req } from './asc-http.ts';
 import { certificate, ID, many, type Resource } from './asc-resources.ts';
-import { type Allowed, hasSettledReplacement, isFrozen, takeRevokeSlot } from './ledger.ts';
+import {
+  type Allowed,
+  hasSettledReplacement,
+  isFrozen,
+  releaseRevokeSlot,
+  takeRevokeSlot,
+} from './ledger.ts';
 import { assertRevokeReason, OWNER_REVOKE, refuse } from './policy.ts';
 import { AscError } from './types.ts';
 
@@ -71,7 +77,10 @@ export async function revokeCertificate(
         refuse('This pass type already had a revoke in the last 7 days.');
       }
       const res = await req('DELETE', `/v1/certificates/${certAscId}`);
-      if (res.status !== 204 && res.status !== 200) throw failure(res);
+      if (res.status === 204 || res.status === 200 || res.status === 404) return; // 404: already revoked
+      // A definite 4xx revoked nothing: give the slot back so a retry is not refused. 5xx keeps it.
+      if (res.status >= 400 && res.status < 500) await releaseRevokeSlot(db, certAscId, now());
+      throw failure(res);
     },
     owner.expired,
   );
