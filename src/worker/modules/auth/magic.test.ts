@@ -278,12 +278,57 @@ describe('request', () => {
     expect(h.mail).toHaveLength(2);
   });
 
+  const dayStartOf = () => h.clock.now() - (h.clock.now() % 86_400_000);
+  const orgCount = async (orgId: string) =>
+    (
+      await first<{ count: number }>(h.env.DB, 'SELECT count FROM counters WHERE key = ?', [
+        `magic:org:${orgId}`,
+      ])
+    )?.count ?? 0;
+
   it('caps the daily budget per org of the pass that made the address known', async () => {
     const org = await makeOrg(f());
     const email = addr();
     await makePass(f(), { orgId: org.id, template: makeTemplate().resolved, holderEmail: email });
-    const start = h.clock.now() - (h.clock.now() % 86_400_000);
-    for (let i = 0; i < 200; i++) await bumpCounter(h.env.DB, `magic:org:${org.id}`, start);
+    await bumpCounter(h.env.DB, `magic:org:${org.id}`, dayStartOf(), 200);
+    expect((await requestLink(email)).status).toBe(202);
+    expect(h.mail).toHaveLength(0);
+    expect((await requestLink(await knownEmail())).status).toBe(202);
+    expect(h.mail).toHaveLength(1);
+  });
+
+  it('charges the oldest pass org and sends while under the cap', async () => {
+    const [first1, second] = [await makeOrg(f()), await makeOrg(f())];
+    const email = addr();
+    const tpl = makeTemplate().resolved;
+    await makePass(f(), { orgId: first1.id, template: tpl, holderEmail: email });
+    h.clock.advance(1000);
+    await makePass(f(), { orgId: second.id, template: tpl, holderEmail: email });
+    expect((await requestLink(email)).status).toBe(202);
+    expect(h.mail).toHaveLength(1);
+    expect(await orgCount(first1.id)).toBe(1);
+    expect(await orgCount(second.id)).toBe(0);
+  });
+
+  it('charges the inviting org when only a pending invitation made the address known', async () => {
+    const org = await makeOrg(f());
+    const email = addr();
+    const now = h.clock.now();
+    await run(
+      h.env.DB,
+      `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at)
+       VALUES (?, ?, ?, '["read_only"]', ?, ?, ?)`,
+      [`inv-${org.id}`, org.id, email, `th-${org.id}`, now, now + 86_400_000],
+    );
+    await bumpCounter(h.env.DB, `magic:org:${org.id}`, dayStartOf(), 200);
+    expect((await requestLink(email)).status).toBe(202);
+    expect(h.mail).toHaveLength(0);
+  });
+
+  it('caps sends per address per day', async () => {
+    const email = await knownEmail();
+    const emailKey = await keyedDigest(h.env, 'counter.magic-email.v1', email);
+    await bumpCounter(h.env.DB, `magic:emaild:${emailKey}`, dayStartOf(), 10);
     expect((await requestLink(email)).status).toBe(202);
     expect(h.mail).toHaveLength(0);
     expect((await requestLink(await knownEmail())).status).toBe(202);
@@ -639,6 +684,8 @@ describe('code', () => {
       }
       h.clock.advance(61 * 60_000);
     }
+    // The per-address daily send cap is a separate control; clear it to reach the ceiling.
+    await run(h.env.DB, "DELETE FROM counters WHERE key LIKE 'magic:emaild:%'");
     const owner: Jar = new Map();
     await requestLink(email, owner);
     expect((await consumeCode(email, codeOf(h.mail.at(-1)), owner)).status).toBe(400);
