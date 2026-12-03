@@ -21,6 +21,7 @@ import {
 } from '../passes/repo-authority.ts';
 import { type ApiKeyAuthority, delegableScopes } from './access.ts';
 import { endChildren } from './repo.ts';
+import { keyInsert } from './repo-key-insert.ts';
 import type { ApiKeyRow, KeyExtras, Replaces } from './repo-row.ts';
 
 const PLATFORM_KEY_TENANT = ['org_id', 'mode'];
@@ -68,52 +69,10 @@ export async function createKey(
   audit: AuditEntry,
   extras: Partial<KeyExtras> = {},
 ): Promise<void> {
-  const { terminalIds = [], templateIds = [], passStyles = [], replaces } = extras;
+  const { terminalIds = [], templateIds = [], passStyles = [], replaces, connectionId } = extras;
   const rotating = replaces !== undefined;
   // The grant supplies org_id and mode of a tenant key: the creator's org and request mode.
-  const columns = [
-    'name',
-    'prefix',
-    'key_hash',
-    'scopes',
-    'created_by',
-    'created_at',
-    'expires_at',
-    'kind',
-    'roles',
-    'membership_id',
-    'restricted',
-    'ip_allow',
-    'secret_label',
-    'parent_key_id',
-    'rotated_from',
-    'created_by_key',
-    'rate_tier',
-    'created_amr',
-    'origin',
-  ];
-  const values = [
-    key.name,
-    key.prefix,
-    key.key_hash,
-    key.scopes,
-    key.created_by,
-    key.created_at,
-    key.expires_at,
-    key.kind,
-    key.roles,
-    key.membership_id,
-    key.restricted,
-    key.ip_allow,
-    key.secret_label,
-    key.parent_key_id,
-    key.rotated_from,
-    key.created_by_key,
-    // A key's own tier follows it through rotation; the caller of a new key checked it against the plan.
-    key.rate_tier,
-    key.created_amr,
-    key.origin ?? 'app',
-  ];
+  const { columns, values } = keyInsert(key);
   if (authority.kind === 'platform') {
     if (
       key.org_id !== null ||
@@ -206,7 +165,8 @@ export async function createKey(
               'api.keys',
               `SELECT COUNT(*) FROM api_keys k WHERE k.org_id = {org} AND k.revoked_at IS NULL
                 AND (k.expires_at IS NULL OR k.expires_at > ?)
-                AND (k.retire_at IS NULL OR k.retire_at > ?)`,
+                AND (k.retire_at IS NULL OR k.retire_at > ?)
+                AND NOT EXISTS (SELECT 1 FROM api_key_connections b WHERE b.key_id = k.id)`,
               [key.created_at, key.created_at],
             ),
           ]),
@@ -248,6 +208,13 @@ export async function createKey(
       parents: { key_id: key.id, scanner_id: scannerId },
       columns: [],
       values: [],
+    });
+  // A rotation keeps its connection: the binding is copied with the key, and the endpoints stay.
+  if (connectionId !== undefined && rotating)
+    g.insertJoined('api_key_connections', {
+      parents: { key_id: key.id, connection_id: connectionId },
+      columns: ['created_at'],
+      values: [key.created_at],
     });
   for (const [kind, value] of [
     ...templateIds.map((id) => ['template', id] as const),

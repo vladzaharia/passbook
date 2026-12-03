@@ -1,16 +1,8 @@
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import {
-  Badge,
-  Button,
-  Card,
-  CardBody,
-  detailError,
-  PageHeader,
-  SkeletonRows,
-  toast,
-} from '@/web/ui/index.ts';
-import { STATUS_LABEL, useCatalogVersions, useCreateDraft } from './queries.ts';
+import { Button, detailError, PageHeader, Skeleton, StateView, toast } from '@/web/ui/index.ts';
+import { DraftCard, EarlierVersions, LiveCard } from './catalog-index-cards.tsx';
+import { useCatalogVersions, useCreateDraft } from './queries.ts';
 
 const CRUMBS = [{ label: 'Plans' }];
 
@@ -23,7 +15,11 @@ export function CatalogIndexPage() {
     return (
       <>
         <PageHeader title="Plans" breadcrumbs={CRUMBS} />
-        <SkeletonRows label="Loading versions" />
+        <div role="status" className="flex flex-col gap-6">
+          <span className="sr-only">Loading versions</span>
+          <Skeleton className="h-40" />
+          <Skeleton className="h-24" />
+        </div>
       </>
     );
   if (versions.isError)
@@ -34,54 +30,52 @@ export function CatalogIndexPage() {
     });
   const items = versions.data.items;
   const draft = items.find((v) => v.status === 'draft');
+  const published = items.filter((v) => v.status !== 'draft').sort((a, b) => b.version - a.version);
+  const live = published.find((v) => v.status === 'published');
+  const earlier = published.filter((v) => v !== live);
   const open = (version: number) =>
     void navigate({
       to: '/admin/platform/catalog/$versionId',
       params: { versionId: String(version) },
     });
+  const newDraft = (
+    <Button
+      iconStart={<Plus />}
+      loading={create.isPending}
+      onClick={() =>
+        create.mutate(undefined, {
+          onSuccess: (d) => open(d.version),
+          onError: (cause) => toast.error(cause, 'Could not start a draft'),
+        })
+      }
+    >
+      New draft
+    </Button>
+  );
   return (
     <>
       <PageHeader
         title="Plans"
         breadcrumbs={CRUMBS}
-        actions={
-          draft ? (
-            <Button onClick={() => open(draft.version)}>Open draft</Button>
-          ) : (
-            <Button
-              iconStart={<Plus />}
-              loading={create.isPending}
-              onClick={() =>
-                create.mutate(undefined, {
-                  onSuccess: (d) => open(d.version),
-                  onError: (cause) => toast.error(cause, 'Could not start a draft'),
-                })
-              }
-            >
-              New draft
-            </Button>
-          )
-        }
+        {...(items.length === 0
+          ? {}
+          : {
+              actions: draft ? (
+                <Button onClick={() => open(draft.version)}>Open draft</Button>
+              ) : (
+                newDraft
+              ),
+            })}
       />
-      <Card>
-        <CardBody>
-          <ul className="flex flex-col gap-2">
-            {items.map((v) => (
-              <li key={v.version} className="flex items-center gap-3">
-                <Link
-                  to="/admin/platform/catalog/$versionId"
-                  params={{ versionId: String(v.version) }}
-                >
-                  Version {v.version}
-                </Link>
-                <Badge tone={v.status === 'draft' ? 'warning' : 'neutral'}>
-                  {STATUS_LABEL[v.status] ?? v.status}
-                </Badge>
-              </li>
-            ))}
-          </ul>
-        </CardBody>
-      </Card>
+      {items.length === 0 ? (
+        <StateView size="panel" art="wallet" title="No versions yet." action={newDraft} />
+      ) : (
+        <div className="flex flex-col gap-6">
+          {draft ? <DraftCard item={draft} /> : null}
+          {live ? <LiveCard item={live} /> : null}
+          {earlier.length > 0 ? <EarlierVersions items={earlier} /> : null}
+        </div>
+      )}
     </>
   );
 }

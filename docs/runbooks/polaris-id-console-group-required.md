@@ -15,7 +15,7 @@ Use to turn on `OIDC_CONSOLE_GROUP_REQUIRED` (default `"false"`). Afterwards, co
 
 ## 1. Set up and drain
 
-Settings, Polaris ID, Set up creates the console group and allows it on the client ([[Polaris Binding Turn On]]). Then add everyone who uses an org console to it, including every current org member, by inviting or granting through PassBook; wait until the card shows no members owed.
+Platform, Polaris ID, Set up creates the console group and allows it on the client ([[Polaris Binding Turn On]]). Then add everyone who uses an org console to it, including every current org member, by inviting or granting through PassBook; wait until the card shows no members owed.
 
 ## 2. Switch it on
 
@@ -25,7 +25,7 @@ Sessions made before the change lack the role until the next sign-in: members si
 
 ## Verify
 
-Settings, Polaris ID shows the group names and whether the requirement is on. A Polaris ID user outside the group gets `403 CONSOLE_ACCESS_REQUIRED` on a console route.
+Platform, Polaris ID shows the group names and whether the requirement is on. A Polaris ID user outside the group gets `403 CONSOLE_ACCESS_REQUIRED` on a console route.
 
 ## Undo
 

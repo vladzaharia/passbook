@@ -7,8 +7,9 @@ import {
 } from '../../../shared/contracts/scan.ts';
 import { ScanListQuerySchema, type ScannerDto } from '../../../shared/contracts/scanners.ts';
 import { appearanceOf, audienceOf } from '../../../shared/scan-defaults.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import type { ConsoleScannerRow } from './repo-scanners.ts';
-import { STAFF_IDLE_MS, STAFF_MAX_MS } from './staff-binding.ts';
+import { staffLimitsOf } from './staff-limits.ts';
 
 /** "Online" in the console: seen within two minutes. */
 export const ONLINE_MS = 120_000;
@@ -95,10 +96,13 @@ function statusOf(row: ConsoleScannerRow): ScannerDto['status'] {
   return row.hasToken ? 'paired' : 'not_paired';
 }
 
-const bound = (row: ConsoleScannerRow, now: number): boolean =>
-  row.staffId !== null &&
-  now - (row.staffSeenAt ?? 0) <= STAFF_IDLE_MS &&
-  now <= (row.staffUntil ?? (row.staffSince ?? 0) + STAFF_MAX_MS);
+/** A kiosk's binding has its own short limits and is never extended past its cap. */
+const bound = (row: ConsoleScannerRow, now: number): boolean => {
+  const { idleMs, maxMs } = staffLimitsOf(row.deviceRole);
+  const cap = (row.staffSince ?? 0) + maxMs;
+  const end = isKioskRole(row.deviceRole) ? cap : (row.staffUntil ?? cap);
+  return row.staffId !== null && now - (row.staffSeenAt ?? 0) <= idleMs && now <= end;
+};
 
 export function scannerDto(row: ConsoleScannerRow, now: number, today: number): ScannerDto {
   return {

@@ -46,3 +46,7 @@ export const SCAN_SETUP_COPY = {
 } as const;
 export type ScanSetupCheckKey = keyof typeof SCAN_SETUP_COPY.checks;
 export type ScanSetupIssueCode = keyof typeof SCAN_SETUP_COPY.issues;
+
+/** Go live refused: a template's custom scan screen is not in the Live plan. */
+export const SCAN_GO_LIVE_CUSTOM_SCREEN =
+  "Your plan doesn't include custom scan screens: remove the screen from {name}, or change plan.";

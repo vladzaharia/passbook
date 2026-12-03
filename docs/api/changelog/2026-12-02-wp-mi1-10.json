@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "GET /api/v1/orgs/{id}/billing/plan-change/preview 200.keep[].quantity: field added",
+      "class": "additive",
+      "operationId": "billing.getOrgsByIdBillingPlanChangePreview",
+      "op": "GET /api/v1/orgs/{id}/billing/plan-change/preview",
+      "change": "200.keep[].quantity: field added",
+      "note": "Each kept add-on carries its quantity."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/billing/plan-change 200.preview.keep[].quantity: field added",
+      "class": "additive",
+      "operationId": "billing.postOrgsByIdBillingPlanChange",
+      "op": "POST /api/v1/orgs/{id}/billing/plan-change",
+      "change": "200.preview.keep[].quantity: field added",
+      "note": "Each kept add-on carries its quantity."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/billing/plan-change body.keepAddons: optional input field added",
+      "class": "additive",
+      "operationId": "billing.postOrgsByIdBillingPlanChange",
+      "op": "POST /api/v1/orgs/{id}/billing/plan-change",
+      "change": "body.keepAddons: optional input field added",
+      "note": "Keep add-ons by id and quantity so a downgrade that leaves managed IDs over the new limit goes through."
+    }
+  ]
+}

@@ -1,12 +1,12 @@
 import { lazy, Suspense, useMemo } from 'react';
-import { resolvePaper } from '@/passkit/template/paper.ts';
+import { resolvePaper } from '@/passkit/template/paper-schema.ts';
 import {
   CHANNELS,
   type ChannelStatus,
   type EffectiveChannels,
 } from '@/shared/contracts/channels.ts';
 import { CHANNEL_LABEL } from '@/shared/copy/channels.ts';
-import { scanLine } from '@/shared/copy/scan.ts';
+import { scanLine } from '@/shared/copy/scan-line.ts';
 import { TEMPLATE_BRAND_COPY } from '@/shared/copy/template-brand.ts';
 import { WALLETS_COPY } from '@/shared/copy/wallets.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';

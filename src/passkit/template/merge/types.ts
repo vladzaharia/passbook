@@ -76,6 +76,10 @@ export interface Conflict {
   label?: string;
   /** What each side holds, in words, when the values are a packed group. */
   text?: { base?: string; ours?: string; theirs?: string };
+  /** A stable code for conflicts the console words itself, for example `PAPER_BLOCK_MERGE_REMOVED`. */
+  code?: string;
+  /** A theirs pick cannot be applied yet (it needs room): the conflict stays and ours is kept. */
+  blocked?: boolean;
 }
 
 export interface Change {
@@ -113,7 +117,7 @@ export interface MergeResult {
 
 export type Resolution = 'ours' | 'theirs' | { value: Json } | { file: FileRef };
 
-export const MERGE_ENGINE_REVISION = 2;
+export const MERGE_ENGINE_REVISION = 3;
 
 /** Merge state shared by every rule. */
 export interface Cx {

@@ -707,7 +707,10 @@ describe('designer', () => {
     await user.click(await screen.findByRole('option', { name: 'Text in the template' }));
     const text = await screen.findByLabelText('Message text');
     await user.clear(text);
-    expect(await screen.findAllByText('Enter the barcode text, or pick an input.')).toHaveLength(2);
+    // The field's own error shows at once; the issue row's words load on demand.
+    await waitFor(() =>
+      expect(screen.getAllByText('Enter the barcode text, or pick an input.')).toHaveLength(2),
+    );
     await user.click(await screen.findByRole('button', { name: 'Save version' }));
     expect(s.posts.every((p) => p.dryRun)).toBe(true);
   });
