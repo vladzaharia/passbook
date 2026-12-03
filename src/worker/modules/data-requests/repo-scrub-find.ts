@@ -67,16 +67,16 @@ export interface OutboxRow {
   state: string;
 }
 
-/** A `processing` row this old is a stuck worker's: it is cleared like a failed one, so the request is not kept waiting. */
-const STUCK_MS = 3_600_000;
-
-/** Outbox rows whose payload names one of the needles. */
+/**
+ * Outbox rows whose payload names one of the needles. While a row is `processing`, `available_at` is its lease
+ * expiry: one past it is a dead worker's and is cleared like a failed one; one inside it is being sent and waits.
+ */
 export const findOutbox = (db: D1Database, orgId: string, needles: string[], now: number) =>
   all<OutboxRow>(
     db,
-    `SELECT id, CASE WHEN state = 'processing' AND coalesce(enqueued_at, created_at) < ? THEN 'failed' ELSE state END AS state
+    `SELECT id, CASE WHEN state = 'processing' AND available_at < ? THEN 'failed' ELSE state END AS state
      FROM outbox WHERE org_id = ? AND payload <> '{}' AND ${containsAny(['payload'], needles.length)} LIMIT ${PAGE}`,
-    [now - STUCK_MS, orgId, ...needles],
+    [now, orgId, ...needles],
   );
 
 /** Test webhook captures whose headers or body name one of the needles. */

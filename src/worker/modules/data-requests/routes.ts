@@ -141,7 +141,7 @@ register(
     query: OrgQuery,
     body: DeclineDataRequestSchema,
     response: DataRequestSchema,
-    auth: WRITE,
+    auth: STEP_UP,
   },
   async (c) => {
     const { ctx, a } = await writer(c, c.req.valid('query').orgId);
@@ -174,7 +174,7 @@ register(
   {
     method: 'post',
     path: '/{id}/withdraw',
-    summary: 'Withdraw an open data request',
+    summary: 'Withdraw an open data request, or an erasure still inside its grace',
     params: IdParamSchema,
     query: OrgQuery,
     response: DataRequestSchema,

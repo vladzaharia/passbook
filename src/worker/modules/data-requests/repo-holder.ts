@@ -100,3 +100,14 @@ export const getMine = (db: D1Database, userId: string, id: string) =>
      WHERE r.user_id = ? AND r.id = ?`,
     [userId, id],
   );
+
+/** Every org with a pass the person holds, however old or voided: what `matchPasses` would find. */
+export const listMyOrgs = (db: D1Database, userId: string) =>
+  all<{ orgId: string; name: string }>(
+    db,
+    `SELECT o.id AS orgId, o.name AS name FROM orgs o
+     WHERE o.id IN (SELECT p.org_id FROM passes p WHERE p.owner_user_id = ?
+       OR p.holder_email IN (SELECT email FROM user_emails WHERE user_id = ?))
+     ORDER BY o.name, o.id`,
+    [userId, userId],
+  );

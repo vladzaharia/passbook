@@ -158,7 +158,12 @@ async function scrubSubject(ctx: ServiceContext, req: RequestRow): Promise<Step>
       waiting: false,
     });
   }
-  const needles = [...emails, ...ids.map((i) => i.toLowerCase())];
+  // Addresses also sit URL- or form-encoded (`a%40b.com`) in logged queries and bodies.
+  const needles = [
+    ...emails,
+    ...emails.map((e) => encodeURIComponent(e).toLowerCase()),
+    ...ids.map((i) => i.toLowerCase()),
+  ];
   for (const part of needleChunks(needles)) {
     add(
       await drain(

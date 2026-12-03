@@ -28,8 +28,22 @@ export interface RequestRow {
   phase: string | null;
   erased_counts: string | null;
   erase_lease_until: number | null;
+  erase_last_at: number | null;
   providers_slow_since: number | null;
 }
+
+/** When an erasure still inside its grace starts, else null: nothing is erased before then, so withdraw still works. */
+export const graceEnd = (
+  row: Pick<RequestRow, 'state' | 'phase' | 'erase_last_at' | 'erase_lease_until'>,
+  now: number,
+): number | null =>
+  row.state === 'erasing' &&
+  row.phase === 'passes' &&
+  row.erase_last_at === null &&
+  row.erase_lease_until !== null &&
+  row.erase_lease_until > now
+    ? row.erase_lease_until
+    : null;
 
 export const OPEN_STATES: readonly DataRequestState[] = ['open', 'erasing', 'on_hold'];
 
@@ -240,6 +254,7 @@ export function toDataRequest(
     phase: row.phase as DataRequest['phase'],
     erasedCounts: parseCounts(row.erased_counts),
     receiptId: extra.receiptId,
+    startsAt: graceEnd(row, extra.now),
   };
 }
 

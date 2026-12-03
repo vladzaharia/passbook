@@ -94,10 +94,17 @@ export const MyDataRequestSchema = z.object({
   createdAt: TimestampSchema,
   dueAt: TimestampSchema,
   closedAt: TimestampSchema.nullable(),
-  /** Set when the org's export is ready; the link works 14 days. */
+  /** Set when the org's export is ready; `GET /me/data-requests/{id}/export` downloads it for 7 days. */
   exportReady: z.boolean(),
+  /** An erasure still inside its 15-minute grace: when it starts. Withdraw works until then; null otherwise. */
+  startsAt: TimestampSchema.nullable(),
 });
 export const MyDataRequestListSchema = z.object({ items: z.array(MyDataRequestSchema) });
+
+/** Every org the holder has a pass in, voided or expired ones included: the orgs a request can be filed with. */
+export const MyDataRequestOrgsSchema = z.object({
+  items: z.array(z.object({ orgId: IdSchema, name: z.string() })),
+});
 
 /** A request as org admins see it. The holder's email shows to `org:manage` only. */
 export const DataRequestSchema = z.object({
@@ -119,6 +126,8 @@ export const DataRequestSchema = z.object({
   phase: DataRequestPhaseSchema.nullable(),
   erasedCounts: ErasedCountsSchema.nullable(),
   receiptId: IdSchema.nullable(),
+  /** An approved erasure still inside its 15-minute grace: when the job may start. Withdraw works until then. */
+  startsAt: TimestampSchema.nullable(),
 });
 export type DataRequest = z.infer<typeof DataRequestSchema>;
 export const DataRequestPageSchema = pageOf(DataRequestSchema);
