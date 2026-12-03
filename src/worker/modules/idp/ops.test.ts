@@ -138,7 +138,7 @@ describe('check now and dry run', () => {
     const op = await opOf(await start('/api/v1/platform/idp/reconcile', 'POST', a.headers));
     await runNext(op);
     const failed = await read(op.id, a.headers);
-    expect(failed.error).toMatchObject({ code: 'IDP_NOT_READY', step: 'connect' });
+    expect(failed.error).toMatchObject({ code: 'IDP_FROZEN', step: 'connect' });
     const weak = await admin(['admin', 'user'], 'magic_link');
     expect(
       (await start(`/api/v1/operations/${op.id}/retry`, 'POST', weak.headers)).status,

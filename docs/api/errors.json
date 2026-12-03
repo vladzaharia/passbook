@@ -3647,6 +3647,15 @@
       ]
     },
     {
+      "code": "IDP_SETUP_BLOCKED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_SETUP_CLIENT_MISSING",
       "statuses": [
         409
@@ -3693,6 +3702,15 @@
     },
     {
       "code": "IDP_SETUP_MIRROR_EMPTY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "IDP_SETUP_REQUIRED",
       "statuses": [
         409
       ],
