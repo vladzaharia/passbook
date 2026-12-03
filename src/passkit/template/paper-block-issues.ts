@@ -1,4 +1,5 @@
 /** Checks of `paper.blocks` (print designs 03 3.4, 3.8): a region the design has, text paper may print, no credential. */
+import { bindProblem } from '../print/blocks/bind.ts';
 import { linkIssues } from '../print/blocks/code-link.ts';
 import { blockTexts } from '../print/blocks/kinds.ts';
 import type { Block, BlockRegion } from '../print/blocks/schema.ts';
@@ -31,27 +32,9 @@ interface BlockCheck {
   printedFields?: number | undefined;
 }
 
-/** Roles read from a pass field of the same name; without it the list is empty. */
-const FIELD_ROLES = new Set(['sessions', 'stops', 'items']);
-
 function bindIssues(c: BlockCheck, b: Block, path: string): void {
-  const unbound = (why: string) => c.error('PAPER_BLOCK_BIND', why, path, { name: b.id });
-  if (b.kind === 'columns' && b.source === 'fields' && !c.printedFields)
-    unbound('Columns from fields needs fields in the print settings.');
-  if (b.kind === 'list' && b.role === 'extras' && !c.printedFields)
-    unbound('This list needs fields in the print settings.');
-  if (
-    b.kind === 'list' &&
-    b.role &&
-    FIELD_ROLES.has(b.role) &&
-    c.knownFields &&
-    !c.knownFields.has(b.role)
-  )
-    unbound(`The pass has no ${b.role} field.`);
-  if (!c.knownFields) return;
-  for (const { text } of blockTexts(b))
-    for (const key of fieldKeysOf(text))
-      if (!c.knownFields.has(key)) unbound(`The template has no field "${key}".`);
+  const why = bindProblem(c, b);
+  if (why) c.error('PAPER_BLOCK_BIND', why, path, { name: b.id });
 }
 
 /** The regions a design draws, parts expanded, aliases followed, `none` left out. */

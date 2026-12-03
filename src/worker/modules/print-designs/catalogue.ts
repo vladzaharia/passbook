@@ -1,4 +1,5 @@
 import { PRINT_DESIGNS } from '../../../generated/print-designs.ts';
+import { type BindScope, baselinesForTemplate } from '../../../passkit/print/blocks/bind.ts';
 import { frameFor, hasFrame, pageRect, placeSlots } from '../../../passkit/print/frames.ts';
 import { drawnRegions } from '../../../passkit/print/region-decl.ts';
 import { designsFor, printContext, resolveId } from '../../../passkit/print/registry.ts';
@@ -63,6 +64,8 @@ export function getDesign(
   id: string,
   size?: (typeof PAPER_SIZES)[number],
   designs: readonly PrintDesign[] = PRINT_DESIGNS,
+  /** A template in context: baseline blocks it cannot bind are left out. */
+  bind?: BindScope,
 ): PrintDesignDetail {
   const d = findDesign(id, designs);
   const { parts } = printContext();
@@ -89,6 +92,6 @@ export function getDesign(
     ...summaryOf(d),
     defaultFor: d.defaultFor,
     slots,
-    baseline,
+    baseline: bind ? baselinesForTemplate(baseline, bind) : baseline,
   };
 }
