@@ -12,11 +12,11 @@ export interface Logger {
 }
 
 /** Anchored where a loose match would hide an operational field (`unknownKey`, `cooldownKey`, `ownKey` counts, `pinSetAt`). */
-const SENSITIVE_KEY =
+export const SENSITIVE_KEY =
   /(authorization|cookie|token|secret|password|passphrase|private|credential|signature|csrf|api[-_]?key|session|bearer|email|personalization|userinfo|pushtoken|push_token|auth_token|download|scan[-_]?code|setup[-_]?code(?:[-_]?hash)?$|barcode|pair(?:ing)?[-_]?code$|(?:device|user)[-_]?code$|[a-zA-Z]hmac[-_]?key$|[a-zA-Z]private[-_]?key$|[a-zA-Z]secret$|(?:^|[^a-zA-Z])(?:file|meta|aes|hmac)[-_]?keys?(?![a-z])|[a-z](?:File|Meta|Aes|Hmac)Keys?$|^keys$|key[-_]?material)|^pairing$/i;
 
 /** Staff and unlock PINs (`pin`, `newPIN`, `staffPins`, `pinHash`, `STAFF_PIN`). Kept apart so `pinSetAt`, `pinOnly`, `pinMacVersion`, `staffPinId`, `shipping` and `mapping` stay readable. */
-const PIN_KEY =
+export const PIN_KEY =
   /(?:^|[^a-zA-Z])[pP]in(?:[-_]?[hH]ash|[-_]?[cC]ode|s)?$|[a-z]Pin(?:Hash|Code|s)?$|(?:^|_)PINS?(?:_HASH)?$|[a-z]PINS?$/;
 
 /** Capability URLs and tokens (`CAPABILITY_SHAPES`), ApplePass/Bearer headers, webhook secrets, JWTs, PEM blocks and emails. Shared with the developer request log. */
