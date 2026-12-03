@@ -1207,9 +1207,9 @@ const REGISTRY: {
                 "id": "rim",
                 "box": {
                   "l": 3,
-                  "t": 18.6,
+                  "t": 3,
                   "w": 48,
-                  "h": 59.4
+                  "h": 79.6
                 },
                 "type": "fill",
                 "role": "bg",
@@ -1219,9 +1219,9 @@ const REGISTRY: {
                 "id": "card",
                 "box": {
                   "l": 3.4,
-                  "t": 19,
+                  "t": 3.4,
                   "w": 47.2,
-                  "h": 58.6
+                  "h": 78.8
                 },
                 "type": "fill",
                 "role": "paper",
@@ -1234,8 +1234,8 @@ const REGISTRY: {
               {
                 "id": "logo",
                 "box": {
-                  "l": 4,
-                  "t": 3.6,
+                  "l": 6,
+                  "t": 5.4,
                   "w": 8,
                   "h": 8
                 },
@@ -1245,9 +1245,9 @@ const REGISTRY: {
               {
                 "id": "kicker",
                 "box": {
-                  "l": 4,
-                  "t": 13.4,
-                  "w": 46,
+                  "l": 6,
+                  "t": 14.8,
+                  "w": 42,
                   "h": 3.2
                 },
                 "type": "text",
@@ -1262,13 +1262,13 @@ const REGISTRY: {
                 "lines": 1,
                 "case": "upper",
                 "ls": 0.06,
-                "colour": "fg"
+                "colour": "ink"
               },
               {
                 "id": "hero",
                 "box": {
                   "l": 6,
-                  "t": 20.2,
+                  "t": 19.6,
                   "w": 42,
                   "h": 22
                 },
@@ -1292,13 +1292,13 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 6,
-                    "t": 44,
+                    "t": 45.5,
                     "w": 42,
-                    "h": 9.6
+                    "h": 11
                   },
                   {
                     "l": 6,
-                    "t": 55,
+                    "t": 59.5,
                     "w": 42,
                     "h": 21
                   }
@@ -1371,9 +1371,9 @@ const REGISTRY: {
                 "id": "rim",
                 "box": {
                   "l": 3,
-                  "t": 18.6,
+                  "t": 3,
                   "w": 48,
-                  "h": 64
+                  "h": 79.6
                 },
                 "type": "fill",
                 "role": "bg",
@@ -1383,9 +1383,9 @@ const REGISTRY: {
                 "id": "card",
                 "box": {
                   "l": 3.4,
-                  "t": 19,
+                  "t": 3.4,
                   "w": 47.2,
-                  "h": 63.2
+                  "h": 78.8
                 },
                 "type": "fill",
                 "role": "paper",
@@ -1398,8 +1398,8 @@ const REGISTRY: {
               {
                 "id": "logo",
                 "box": {
-                  "l": 4,
-                  "t": 3.6,
+                  "l": 6,
+                  "t": 5.4,
                   "w": 8,
                   "h": 8
                 },
@@ -1409,9 +1409,9 @@ const REGISTRY: {
               {
                 "id": "kicker",
                 "box": {
-                  "l": 4,
-                  "t": 13.4,
-                  "w": 46,
+                  "l": 6,
+                  "t": 14.8,
+                  "w": 42,
                   "h": 3.2
                 },
                 "type": "text",
@@ -1426,13 +1426,13 @@ const REGISTRY: {
                 "lines": 1,
                 "case": "upper",
                 "ls": 0.06,
-                "colour": "fg"
+                "colour": "ink"
               },
               {
                 "id": "code",
                 "box": {
                   "l": 10,
-                  "t": 20,
+                  "t": 35.1,
                   "w": 34,
                   "h": 34
                 },
@@ -1444,7 +1444,7 @@ const REGISTRY: {
                 "id": "typed",
                 "box": {
                   "l": 9,
-                  "t": 55.2,
+                  "t": 69.5,
                   "w": 36,
                   "h": 9.5
                 },
@@ -1459,7 +1459,7 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 6,
-                    "t": 66,
+                    "t": 18.8,
                     "w": 29,
                     "h": 7
                   }
@@ -1479,7 +1479,7 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 36,
-                    "t": 66,
+                    "t": 18.8,
                     "w": 14,
                     "h": 7
                   }
@@ -1499,9 +1499,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 6,
-                    "t": 73.6,
+                    "t": 26.2,
                     "w": 42,
-                    "h": 8.4
+                    "h": 7.6
                   }
                 ],
                 "base": 6,
@@ -1564,9 +1564,9 @@ const REGISTRY: {
                 "id": "rim",
                 "box": {
                   "l": 3,
-                  "t": 18.6,
+                  "t": 3,
                   "w": 48,
-                  "h": 64
+                  "h": 79.6
                 },
                 "type": "fill",
                 "role": "bg",
@@ -1576,9 +1576,9 @@ const REGISTRY: {
                 "id": "card",
                 "box": {
                   "l": 3.4,
-                  "t": 19,
+                  "t": 3.4,
                   "w": 47.2,
-                  "h": 63.2
+                  "h": 78.8
                 },
                 "type": "fill",
                 "role": "paper",
@@ -1591,8 +1591,8 @@ const REGISTRY: {
               {
                 "id": "logo",
                 "box": {
-                  "l": 4,
-                  "t": 3.6,
+                  "l": 6,
+                  "t": 5.4,
                   "w": 8,
                   "h": 8
                 },
@@ -1602,9 +1602,9 @@ const REGISTRY: {
               {
                 "id": "kicker",
                 "box": {
-                  "l": 4,
-                  "t": 13.4,
-                  "w": 46,
+                  "l": 6,
+                  "t": 14.8,
+                  "w": 42,
                   "h": 3.2
                 },
                 "type": "text",
@@ -1619,15 +1619,15 @@ const REGISTRY: {
                 "lines": 1,
                 "case": "upper",
                 "ls": 0.06,
-                "colour": "fg"
+                "colour": "ink"
               },
               {
                 "id": "hero",
                 "box": {
                   "l": 6,
-                  "t": 20,
-                  "w": 42,
-                  "h": 6.6
+                  "t": 18.6,
+                  "w": 30,
+                  "h": 6.2
                 },
                 "type": "text",
                 "bind": {
@@ -1649,13 +1649,13 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 6,
-                    "t": 26.8,
+                    "t": 25,
                     "w": 20,
                     "h": 5.2
                   },
                   {
                     "l": 28,
-                    "t": 26.8,
+                    "t": 25,
                     "w": 20,
                     "h": 5.2
                   }
@@ -1673,16 +1673,10 @@ const REGISTRY: {
                 "region": "details",
                 "boxes": [
                   {
-                    "l": 37.8,
-                    "t": 34.4,
+                    "l": 37,
+                    "t": 18.6,
                     "w": 12.2,
-                    "h": 5
-                  },
-                  {
-                    "l": 37.8,
-                    "t": 40,
-                    "w": 12.2,
-                    "h": 5
+                    "h": 5.6
                   }
                 ],
                 "base": 6,
@@ -1696,20 +1690,20 @@ const REGISTRY: {
               {
                 "id": "code",
                 "box": {
-                  "l": 4.5,
-                  "t": 34.4,
-                  "w": 30.8,
-                  "h": 30.8
+                  "l": 10,
+                  "t": 37.1,
+                  "w": 34,
+                  "h": 34
                 },
                 "type": "code",
                 "symbology": "qr",
-                "dots": 11
+                "dots": 12
               },
               {
                 "id": "typed",
                 "box": {
-                  "l": 6,
-                  "t": 66.2,
+                  "l": 9,
+                  "t": 71.4,
                   "w": 36,
                   "h": 9.5
                 },
@@ -1724,9 +1718,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 6,
-                    "t": 76,
+                    "t": 30.8,
                     "w": 42,
-                    "h": 6.6
+                    "h": 5
                   }
                 ],
                 "base": 6,
@@ -1799,9 +1793,9 @@ const REGISTRY: {
                 "id": "rim",
                 "box": {
                   "l": 3,
-                  "t": 13.4,
+                  "t": 3,
                   "w": 79.6,
-                  "h": 37.6
+                  "h": 48
                 },
                 "type": "fill",
                 "role": "bg",
@@ -1811,9 +1805,9 @@ const REGISTRY: {
                 "id": "card",
                 "box": {
                   "l": 3.4,
-                  "t": 13.8,
+                  "t": 3.4,
                   "w": 78.8,
-                  "h": 36.800000000000004
+                  "h": 47.2
                 },
                 "type": "fill",
                 "role": "paper",
@@ -1826,8 +1820,8 @@ const REGISTRY: {
               {
                 "id": "logo",
                 "box": {
-                  "l": 4,
-                  "t": 3,
+                  "l": 6,
+                  "t": 5.4,
                   "w": 8,
                   "h": 8
                 },
@@ -1837,9 +1831,9 @@ const REGISTRY: {
               {
                 "id": "kicker",
                 "box": {
-                  "l": 14,
-                  "t": 3.2,
-                  "w": 15.5,
+                  "l": 15.5,
+                  "t": 5.6,
+                  "w": 14.5,
                   "h": 8
                 },
                 "type": "text",
@@ -1848,20 +1842,20 @@ const REGISTRY: {
                 },
                 "font": "bold",
                 "size": [
-                  8,
-                  7
+                  7,
+                  6
                 ],
                 "lines": 2,
                 "case": "upper",
                 "ls": 0.06,
                 "valign": "top",
-                "colour": "fg"
+                "colour": "ink"
               },
               {
                 "id": "hero",
                 "box": {
                   "l": 6,
-                  "t": 14.6,
+                  "t": 15.4,
                   "w": 73.6,
                   "h": 11
                 },
@@ -1884,16 +1878,22 @@ const REGISTRY: {
                 "region": "lead",
                 "boxes": [
                   {
-                    "l": 6,
-                    "t": 28.4,
-                    "w": 34,
-                    "h": 16
+                    "l": 57,
+                    "t": 5.4,
+                    "w": 23.6,
+                    "h": 8
                   },
                   {
-                    "l": 42,
+                    "l": 6,
                     "t": 28.4,
-                    "w": 38.6,
-                    "h": 16
+                    "w": 74,
+                    "h": 8
+                  },
+                  {
+                    "l": 6,
+                    "t": 37,
+                    "w": 74,
+                    "h": 12.2
                   }
                 ],
                 "base": 8,
@@ -1964,9 +1964,9 @@ const REGISTRY: {
                 "id": "rim",
                 "box": {
                   "l": 3,
-                  "t": 13.4,
+                  "t": 3,
                   "w": 79.6,
-                  "h": 37.6
+                  "h": 48
                 },
                 "type": "fill",
                 "role": "bg",
@@ -1976,9 +1976,9 @@ const REGISTRY: {
                 "id": "card",
                 "box": {
                   "l": 3.4,
-                  "t": 13.8,
+                  "t": 3.4,
                   "w": 78.8,
-                  "h": 36.800000000000004
+                  "h": 47.2
                 },
                 "type": "fill",
                 "role": "paper",
@@ -1991,8 +1991,8 @@ const REGISTRY: {
               {
                 "id": "logo",
                 "box": {
-                  "l": 4,
-                  "t": 3,
+                  "l": 6,
+                  "t": 5.4,
                   "w": 8,
                   "h": 8
                 },
@@ -2002,9 +2002,9 @@ const REGISTRY: {
               {
                 "id": "kicker",
                 "box": {
-                  "l": 14,
-                  "t": 3.2,
-                  "w": 15.5,
+                  "l": 15.5,
+                  "t": 5.6,
+                  "w": 14.5,
                   "h": 8
                 },
                 "type": "text",
@@ -2013,20 +2013,20 @@ const REGISTRY: {
                 },
                 "font": "bold",
                 "size": [
-                  8,
-                  7
+                  7,
+                  6
                 ],
                 "lines": 2,
                 "case": "upper",
                 "ls": 0.06,
                 "valign": "top",
-                "colour": "fg"
+                "colour": "ink"
               },
               {
                 "id": "code",
                 "box": {
                   "l": 6,
-                  "t": 15,
+                  "t": 14.8,
                   "w": 34,
                   "h": 34
                 },
@@ -2164,9 +2164,9 @@ const REGISTRY: {
                 "id": "rim",
                 "box": {
                   "l": 3,
-                  "t": 13.4,
+                  "t": 3,
                   "w": 79.6,
-                  "h": 37.6
+                  "h": 48
                 },
                 "type": "fill",
                 "role": "bg",
@@ -2176,9 +2176,9 @@ const REGISTRY: {
                 "id": "card",
                 "box": {
                   "l": 3.4,
-                  "t": 13.8,
+                  "t": 3.4,
                   "w": 78.8,
-                  "h": 36.800000000000004
+                  "h": 47.2
                 },
                 "type": "fill",
                 "role": "paper",
@@ -2191,8 +2191,8 @@ const REGISTRY: {
               {
                 "id": "logo",
                 "box": {
-                  "l": 4,
-                  "t": 3,
+                  "l": 6,
+                  "t": 5.4,
                   "w": 8,
                   "h": 8
                 },
@@ -2202,9 +2202,9 @@ const REGISTRY: {
               {
                 "id": "kicker",
                 "box": {
-                  "l": 14,
-                  "t": 3.2,
-                  "w": 15.5,
+                  "l": 15.5,
+                  "t": 5.6,
+                  "w": 14.5,
                   "h": 8
                 },
                 "type": "text",
@@ -2213,20 +2213,20 @@ const REGISTRY: {
                 },
                 "font": "bold",
                 "size": [
-                  8,
-                  7
+                  7,
+                  6
                 ],
                 "lines": 2,
                 "case": "upper",
                 "ls": 0.06,
                 "valign": "top",
-                "colour": "fg"
+                "colour": "ink"
               },
               {
                 "id": "hero",
                 "box": {
                   "l": 6,
-                  "t": 14.4,
+                  "t": 14.6,
                   "w": 38,
                   "h": 6.4
                 },
@@ -2250,15 +2250,15 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 6,
-                    "t": 21.4,
+                    "t": 21.2,
                     "w": 19,
-                    "h": 8.2
+                    "h": 8
                   },
                   {
                     "l": 26,
-                    "t": 21.4,
+                    "t": 21.2,
                     "w": 19,
-                    "h": 8.2
+                    "h": 8
                   }
                 ],
                 "base": 8,
@@ -2275,13 +2275,13 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 6,
-                    "t": 29.8,
+                    "t": 35,
                     "w": 19,
                     "h": 5
                   },
                   {
                     "l": 26,
-                    "t": 29.8,
+                    "t": 35,
                     "w": 19,
                     "h": 5
                   }
@@ -2301,9 +2301,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 6,
-                    "t": 34.8,
+                    "t": 29.6,
                     "w": 39,
-                    "h": 5.4
+                    "h": 5
                   }
                 ],
                 "base": 6,
@@ -2317,7 +2317,7 @@ const REGISTRY: {
                 "id": "code",
                 "box": {
                   "l": 47.6,
-                  "t": 15,
+                  "t": 14.8,
                   "w": 34,
                   "h": 34
                 },
@@ -2329,7 +2329,7 @@ const REGISTRY: {
                 "id": "typed",
                 "box": {
                   "l": 6,
-                  "t": 40.2,
+                  "t": 40.4,
                   "w": 36,
                   "h": 9.5
                 },

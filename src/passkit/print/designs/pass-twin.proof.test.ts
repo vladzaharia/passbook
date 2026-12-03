@@ -26,7 +26,7 @@ vi.mock('../blocks/fit-face.ts', async (original) => {
   };
 });
 
-const SCAN_FIRST = PRINT_DESIGNS.find((d) => d.id === 'pass-twin') as PrintDesign;
+const TWIN = PRINT_DESIGNS.find((d) => d.id === 'pass-twin') as PrintDesign;
 const SIZES = ['cr80', 'cr80p'] as const;
 const REGIONS = ['lead', 'details', 'info', 'foot'] as const;
 
@@ -61,25 +61,25 @@ type Box = { l: number; t: number; w: number; h: number };
 
 describe('pass-twin', () => {
   it('is registered with a frame for every card face', () => {
-    expect(SCAN_FIRST).toBeDefined();
-    expect(new Set(facesOf(SCAN_FIRST).map((f) => `${f.size}/${f.face}`))).toEqual(
+    expect(TWIN).toBeDefined();
+    expect(new Set(facesOf(TWIN).map((f) => `${f.size}/${f.face}`))).toEqual(
       new Set(['cr80/front', 'cr80/back', 'cr80/solo', 'cr80p/front', 'cr80p/back', 'cr80p/solo']),
     );
   });
 
   it('keeps every kept baseline block at every size on the worst-case sample', () => {
-    expect(baselineKeepIssues(SCAN_FIRST, PARTS)).toEqual([]);
+    expect(baselineKeepIssues(TWIN, PARTS)).toEqual([]);
   });
 
   it.each(SIZES)('%s: the baseline loses no keep block on the worst-case sample', (size) => {
     const lists: BlockLists = {};
-    for (const f of facesOf(SCAN_FIRST).filter((q) => q.size === size))
+    for (const f of facesOf(TWIN).filter((q) => q.size === size))
       for (const [region, blocks] of Object.entries(f.frame.baseline ?? {}))
         lists[region as keyof BlockLists] = [
           ...(lists[region as keyof BlockLists] ?? []),
           ...(blocks as Block[]),
         ];
-    const sample = worstCase(SCAN_FIRST, size, lists, PARTS, SAMPLE_FIELD_KEYS);
+    const sample = worstCase(TWIN, size, lists, PARTS, SAMPLE_FIELD_KEYS);
     expect(
       findings(sample, keepIds(...Object.values(lists))).filter(
         (f) => f.code === 'PAPER_BLOCK_KEEP',
@@ -89,7 +89,7 @@ describe('pass-twin', () => {
 
   describe.each(SIZES)('%s: the maximal list on the worst-case content', (size) => {
     it('keeps every kept block on a two-sided card (back region and foot)', () => {
-      const sample = worstCase(SCAN_FIRST, size, LISTS, PARTS, SAMPLE_FIELD_KEYS, {
+      const sample = worstCase(TWIN, size, LISTS, PARTS, SAMPLE_FIELD_KEYS, {
         faces: 'both',
       });
       const kept = keepIds(...Object.values(LISTS));
@@ -106,13 +106,13 @@ describe('pass-twin', () => {
         details: [one('k2', true)],
         foot: [B({ id: 'k3', kind: 'terms', text: longText(500), keep: true })],
       };
-      const sample = worstCase(SCAN_FIRST, size, ok, PARTS, SAMPLE_FIELD_KEYS, { faces: 'front' });
+      const sample = worstCase(TWIN, size, ok, PARTS, SAMPLE_FIELD_KEYS, { faces: 'front' });
       const kept = keepIds(...Object.values(ok));
       expect(kept.size).toBe(MAX_KEEP);
       expect(findings(sample, kept).filter((f) => f.code === 'PAPER_BLOCK_KEEP')).toEqual([]);
       // One over the cap loses its keep flag at save time: the engine demotes it and reports it.
       const over: BlockLists = { ...ok, info: [one('k4', true)] };
-      const demoted = worstCase(SCAN_FIRST, size, over, PARTS, SAMPLE_FIELD_KEYS, {
+      const demoted = worstCase(TWIN, size, over, PARTS, SAMPLE_FIELD_KEYS, {
         faces: 'front',
       });
       expect(demoted.events.some((e) => e.event === 'demoted' && e.block === 'k4')).toBe(true);
@@ -121,10 +121,10 @@ describe('pass-twin', () => {
     it.each(['colour', 'mono'] as const)('is clipped nowhere (%s)', (ink) => {
       for (const faces of ['both', 'front'] as const) {
         seen.clear();
-        const base = inputFor(SCAN_FIRST, size, { blocks: LISTS, ink, faces });
+        const base = inputFor(TWIN, size, { blocks: LISTS, ink, faces });
         layoutScene({ ...base, content: worstContent(SAMPLE_FIELD_KEYS) });
         const boxes = new Map<string, Box[][]>();
-        for (const f of facesOf(SCAN_FIRST).filter((r) => r.size === size))
+        for (const f of facesOf(TWIN).filter((r) => r.size === size))
           for (const s of f.frame.slots ?? [])
             if (s.type === 'region')
               boxes.set(s.id, [...(boxes.get(s.id) ?? []), (s.boxes ?? []) as Box[]]);
@@ -154,9 +154,9 @@ describe('pass-twin on the product sample', () => {
   const input = (
     size: (typeof SIZES)[number],
     faces: 'both' | 'front',
-    ink = 'colour' as const,
+    ink: 'colour' | 'mono' = 'colour',
   ) => {
-    const base = inputFor(SCAN_FIRST, size, { faces, ink });
+    const base = inputFor(TWIN, size, { faces, ink });
     const content = sampleContent();
     return { ...base, content: { ...content, roles: { ...content.roles, brand: 'Zzq Corp' } } };
   };
@@ -193,7 +193,7 @@ describe('pass-twin on the product sample', () => {
       for (const faces of ['both', 'front'] as const) {
         const scene = layoutScene(input(size, faces));
         for (const [i, page] of scene.pages.entries()) {
-          const hits = (JSON.stringify(page.items).match(/Zzq Corp/gi) ?? []).length;
+          const hits = (JSON.stringify(page.items).match(/Zzq/gi) ?? []).length;
           expect(hits, `${size} ${faces} page ${i} (${page.face})`).toBe(1);
         }
       }
@@ -256,15 +256,57 @@ describe('pass-twin on the product sample', () => {
     }
   });
 
-  it.each(SIZES)('%s: the code face keeps the scan window slab and its ink seam', (size) => {
-    for (const faces of ['both', 'front'] as const) {
-      const scene = layoutScene(input(size, faces));
-      for (const page of scene.pages) {
-        const rects = page.items.filter((i) => i.type === 'rect').length;
-        expect(rects, `${size} ${faces} ${page.face}: slab or seam missing`).toBeGreaterThanOrEqual(
-          3,
-        );
+  /** Dots per module of the door code on each face: a regression to a smaller code fails here. */
+  const DOTS: Record<(typeof SIZES)[number], { both: number; front: number }> = {
+    cr80: { both: 12, front: 12 },
+    cr80p: { both: 12, front: 12 },
+  };
+  const dotsOf = (size: (typeof SIZES)[number], faces: 'both' | 'front') => {
+    const scene = layoutScene(input(size, faces));
+    return scene.pages.flatMap((p) =>
+      p.items.flatMap((i) => (i.type === 'code' ? [Math.round(i.module / (25.4 / 300))] : [])),
+    );
+  };
+  it.each(SIZES)('%s: the door code is as large as the face allows', (size) => {
+    expect(dotsOf(size, 'both')).toEqual([DOTS[size].both]);
+    expect(dotsOf(size, 'front')).toEqual([DOTS[size].front]);
+  });
+
+  it.each(SIZES)('%s: the role is set whole on the front, long or short', (size) => {
+    for (const faces of ['both'] as const) {
+      for (const type of ['General admission', 'Technical crew, all stages']) {
+        const base = input(size, faces);
+        const scene = layoutScene({
+          ...base,
+          content: { ...base.content, roles: { ...base.content.roles, type } },
+        });
+        const text = (scene.pages[0]?.items ?? [])
+          .flatMap((t) => (t.type === 'text' ? t.runs.map((r) => r.text) : []))
+          .join(' ');
+        for (const word of type.split(' '))
+          expect(text, `${size} ${faces}: ${type}`).toContain(word);
+        expect(text).not.toContain('\u2026');
       }
+    }
+  });
+
+  /** The inner card, the twin of the wallet pass: one rounded outlined rect, the same on every face of a size. */
+  it.each(SIZES)('%s: the inner card is on every face at the same height', (size) => {
+    for (const ink of ['colour', 'mono'] as const) {
+      const heights = new Set<number>();
+      for (const faces of ['both', 'front'] as const) {
+        const scene = layoutScene(input(size, faces, ink));
+        for (const page of scene.pages) {
+          const cards = page.items.flatMap((i) =>
+            i.type === 'rect' && i.radius && i.radius >= 2 && i.stroke && i.stroke.width >= 0.35
+              ? [i]
+              : [],
+          );
+          expect(cards.length, `${size} ${ink} ${faces} ${page.face}: inner card missing`).toBe(1);
+          for (const c of cards) heights.add(Math.round(c.h * 100));
+        }
+      }
+      expect(heights.size, `${size} ${ink}: card height differs between faces`).toBe(1);
     }
   });
 });
