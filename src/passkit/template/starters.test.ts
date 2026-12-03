@@ -152,10 +152,9 @@ describe.each(Object.entries(STYLE_OF))('%s', (slug, style) => {
   it('keeps change messages to time-critical fields and never repeats free text', async () => {
     const { template } = await loadBaked(slug);
     // "%@" shows the whole new value: only the broadcast message field may do that.
-    const text = JSON.stringify(template.passJson).replace(
-      '{"key":"message","label":"Message","value":"","changeMessage":"%@"}',
-      '',
-    );
+    const text = JSON.stringify(template.passJson)
+      .replaceAll('{"key":"message","label":"Message","value":"","changeMessage":"%@"}', '')
+      .replaceAll('{"key":"message-poster","label":"Message","value":"","changeMessage":"%@"}', '');
     expect(text).not.toContain('"changeMessage":"%@"');
     const keys = Object.values((template.passJson[style] as object) ?? {})
       .flat()

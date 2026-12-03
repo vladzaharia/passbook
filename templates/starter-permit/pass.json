@@ -59,6 +59,12 @@
     ],
     "backFields": [
       {
+        "key": "message-poster",
+        "label": "Message",
+        "value": "",
+        "changeMessage": "%@"
+      },
+      {
         "key": "status-poster",
         "label": "Status",
         "value": "Active",
