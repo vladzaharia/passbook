@@ -263,6 +263,12 @@
     "fix": "Check the resource in Apple Developer, then send the request again.",
     "retryable": false
   },
+  "ASC_FROZEN": {
+    "title": "Apple provisioner revoking frozen",
+    "when": "Two certificate revokes in 7 days froze revoking on the Apple provisioner.",
+    "fix": "Ask the owner to check the revoke ledger and thaw the provisioner.",
+    "retryable": false
+  },
   "ASC_NOT_FOUND": {
     "title": "Apple resource not found",
     "when": "Apple has no such resource.",
