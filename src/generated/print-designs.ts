@@ -1399,17 +1399,33 @@ const REGISTRY: {
                   "l": 0,
                   "t": 0,
                   "r": 0,
-                  "h": 18.4
+                  "h": 16.6
                 },
                 "type": "fill",
                 "role": "bg",
                 "bleed": true
               },
               {
+                "id": "chip",
+                "box": {
+                  "l": 3.75,
+                  "t": 2.75,
+                  "w": 8.5,
+                  "h": 8.5
+                },
+                "type": "fill",
+                "role": "paper",
+                "radius": 2,
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                }
+              },
+              {
                 "id": "rule-b",
                 "box": {
                   "l": 0,
-                  "t": 17.9,
+                  "t": 16.1,
                   "r": 0,
                   "h": 0.5
                 },
@@ -1433,7 +1449,7 @@ const REGISTRY: {
                 "id": "kicker",
                 "box": {
                   "l": 4,
-                  "t": 13.6,
+                  "t": 13,
                   "w": 46,
                   "h": 3.2
                 },
@@ -1454,14 +1470,14 @@ const REGISTRY: {
               {
                 "id": "code",
                 "box": {
-                  "l": 10.2,
-                  "t": 20.2,
-                  "w": 33.53,
-                  "h": 33.53
+                  "l": 8.84,
+                  "t": 17,
+                  "w": 36.34,
+                  "h": 36.34
                 },
                 "type": "code",
                 "symbology": "qr",
-                "dots": 12
+                "dots": 13
               },
               {
                 "id": "typed",
@@ -1479,7 +1495,7 @@ const REGISTRY: {
                 "id": "perf",
                 "box": {
                   "l": 3,
-                  "t": 65,
+                  "t": 65.6,
                   "r": 3,
                   "h": 0.6
                 },
@@ -1494,13 +1510,13 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 67.2,
+                    "t": 67.4,
                     "w": 23,
                     "h": 5
                   },
                   {
                     "l": 27,
-                    "t": 67.2,
+                    "t": 67.4,
                     "w": 23,
                     "h": 5
                   }
@@ -1540,7 +1556,7 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 77.6,
+                    "t": 77.4,
                     "w": 46,
                     "h": 5
                   }
@@ -1671,9 +1687,9 @@ const REGISTRY: {
                 "id": "band",
                 "box": {
                   "l": 4,
-                  "t": 16.2,
+                  "t": 16,
                   "w": 46,
-                  "h": 4
+                  "h": 5.2
                 },
                 "type": "text",
                 "bind": {
@@ -1684,18 +1700,19 @@ const REGISTRY: {
                   8,
                   7
                 ],
-                "lines": 1,
+                "lines": 2,
                 "case": "upper",
                 "ls": 0.08,
+                "valign": "bottom",
                 "colour": "fg"
               },
               {
                 "id": "hero",
                 "box": {
                   "l": 4,
-                  "t": 21.2,
+                  "t": 21.3,
                   "w": 46,
-                  "h": 9
+                  "h": 9.5
                 },
                 "type": "text",
                 "bind": {
@@ -1858,7 +1875,7 @@ const REGISTRY: {
                   "l": 0,
                   "t": 0,
                   "w": 60.5,
-                  "h": 39.5
+                  "h": 42.8
                 },
                 "type": "fill",
                 "role": "bg",
@@ -1888,7 +1905,7 @@ const REGISTRY: {
                 "id": "rule-b",
                 "box": {
                   "l": 0,
-                  "t": 38.7,
+                  "t": 42,
                   "w": 60.5,
                   "h": 0.8
                 },
@@ -1912,7 +1929,7 @@ const REGISTRY: {
                 "id": "band",
                 "box": {
                   "l": 4,
-                  "t": 13.2,
+                  "t": 14,
                   "w": 53,
                   "h": 7
                 },
@@ -1935,9 +1952,9 @@ const REGISTRY: {
                 "id": "hero",
                 "box": {
                   "l": 4,
-                  "t": 21,
+                  "t": 21.6,
                   "w": 53,
-                  "h": 18.5
+                  "h": 20
                 },
                 "type": "text",
                 "bind": {
@@ -1997,9 +2014,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 40.5,
+                    "t": 43.8,
                     "w": 53,
-                    "h": 9.5
+                    "h": 7
                   },
                   {
                     "l": 64,
@@ -2069,6 +2086,22 @@ const REGISTRY: {
                 "bleed": true
               },
               {
+                "id": "chip",
+                "box": {
+                  "l": 3.75,
+                  "t": 2.75,
+                  "w": 8.5,
+                  "h": 8.5
+                },
+                "type": "fill",
+                "role": "paper",
+                "radius": 2,
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                }
+              },
+              {
                 "id": "rule-b",
                 "box": {
                   "l": 0,
@@ -2120,18 +2153,18 @@ const REGISTRY: {
                 "id": "code",
                 "box": {
                   "l": 4,
-                  "t": 16.8,
-                  "w": 33.53,
-                  "h": 33.53
+                  "t": 14.6,
+                  "w": 36.34,
+                  "h": 36.34
                 },
                 "type": "code",
                 "symbology": "qr",
-                "dots": 12
+                "dots": 13
               },
               {
                 "id": "perf",
                 "box": {
-                  "l": 40,
+                  "l": 42,
                   "t": 14.5,
                   "b": 3,
                   "w": 1
@@ -2143,7 +2176,7 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 43.5,
+                  "l": 45.5,
                   "t": 17,
                   "w": 36,
                   "h": 9.5
@@ -2158,9 +2191,9 @@ const REGISTRY: {
                 "region": "info",
                 "boxes": [
                   {
-                    "l": 43.5,
+                    "l": 45.5,
                     "t": 28.4,
-                    "w": 38,
+                    "w": 36.5,
                     "h": 7
                   }
                 ],
@@ -2178,9 +2211,9 @@ const REGISTRY: {
                 "region": "foot",
                 "boxes": [
                   {
-                    "l": 43.5,
+                    "l": 45.5,
                     "t": 36.4,
-                    "w": 38,
+                    "w": 36.5,
                     "h": 8.6
                   }
                 ],
@@ -2197,15 +2230,15 @@ const REGISTRY: {
                 "region": "details",
                 "boxes": [
                   {
-                    "l": 43.5,
+                    "l": 45.5,
                     "t": 45.2,
-                    "w": 18.5,
+                    "w": 18,
                     "h": 5
                   },
                   {
-                    "l": 63,
+                    "l": 64,
                     "t": 45.2,
-                    "w": 18.5,
+                    "w": 18,
                     "h": 5
                   }
                 ],
@@ -2314,9 +2347,9 @@ const REGISTRY: {
                 "id": "band",
                 "box": {
                   "l": 4,
-                  "t": 13.5,
+                  "t": 13,
                   "w": 36.5,
-                  "h": 3.6
+                  "h": 6
                 },
                 "type": "text",
                 "bind": {
@@ -2327,18 +2360,19 @@ const REGISTRY: {
                   8,
                   7
                 ],
-                "lines": 1,
+                "lines": 2,
                 "case": "upper",
                 "ls": 0.08,
+                "valign": "bottom",
                 "colour": "fg"
               },
               {
                 "id": "hero",
                 "box": {
                   "l": 4,
-                  "t": 17.8,
+                  "t": 19.2,
                   "w": 36.5,
-                  "h": 15
+                  "h": 13.4
                 },
                 "type": "text",
                 "bind": {

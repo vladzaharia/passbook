@@ -265,6 +265,33 @@ describe('crew-stub on the product sample', () => {
     });
   });
 
+  it.each(SIZES)('%s: a 25-character role is drawn whole and the holder stays largest', (size) => {
+    const role = 'Technical crew, all stages';
+    for (const faces of ['both', 'front'] as const) {
+      const base = input(size, faces);
+      const scene = layoutScene({
+        ...base,
+        content: { ...base.content, roles: { ...base.content.roles, type: role } },
+      });
+      for (const page of scene.pages) {
+        if (page.face === 'back') continue;
+        const texts = page.items.flatMap((t) => (t.type === 'text' ? [t] : []));
+        const words = texts
+          .flatMap((t) => t.runs.map((r) => r.text))
+          .join(' ')
+          .toUpperCase()
+          .replace(/\s+/g, ' ');
+        const where = `${size} ${faces} ${page.face}`;
+        expect(words, where).toContain('TECHNICAL CREW, ALL');
+        expect(words, where).toContain('STAGES');
+        expect(words, where).not.toContain('…');
+        const hero = texts.find((t) => t.runs.some((r) => r.text.startsWith('Alex')));
+        expect(hero, where).toBeDefined();
+        expect(hero?.size, where).toBe(Math.max(...texts.map((t) => t.size)));
+      }
+    }
+  });
+
   it.each(SIZES)('%s: no sample face draws a "+N more" summary', (size) => {
     for (const faces of ['both', 'front'] as const)
       for (const ink of ['colour', 'mono'] as const) {
@@ -283,7 +310,6 @@ describe('crew-stub on the product sample', () => {
       for (const faces of ['both', 'front'] as const) {
         const scene = layoutScene(input(size, faces, 'mono'));
         for (const page of scene.pages) {
-          if (page.face === 'back') continue;
           const items = page.items as unknown as Item[];
           const heavy = items.filter(
             (i) =>
@@ -293,9 +319,11 @@ describe('crew-stub on the product sample', () => {
               (i.width as number) >= 0.7 &&
               Math.abs((i.y1 as number) - (i.y2 as number)) < 0.01,
           );
-          expect(heavy.length, `${size} ${faces} ${page.face}: no heavy foot rule`).toBeGreaterThan(
-            0,
-          );
+          if (page.face !== 'back')
+            expect(
+              heavy.length,
+              `${size} ${faces} ${page.face}: no heavy foot rule`,
+            ).toBeGreaterThan(0);
           const chip = items.filter(
             (i) =>
               i.type === 'rect' &&
