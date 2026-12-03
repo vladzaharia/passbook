@@ -642,6 +642,10 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "billing get /billing/linkage": [],
+  "billing get /billing/statements": [],
+  "billing get /billing/statements/{sid}": [
+    "STATEMENT_NOT_FOUND"
+  ],
   "billing get /orgs/{id}/billing/credits": [
     "ORG_NOT_FOUND"
   ],
@@ -756,6 +760,47 @@
     "MISSING_SCOPE",
     "UNAUTHENTICATED"
   ],
+  "billing post /billing/statements/{sid}/approve": [
+    "CATALOG_NOT_FOUND",
+    "CONFLICT",
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "IDEMPOTENCY_KEY_REUSED",
+    "MISSING_SCOPE",
+    "STATEMENT_CONFLICT",
+    "STATEMENT_NOT_FOUND",
+    "STATEMENT_RERATED",
+    "SUBSCRIPTION_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
+  "billing post /billing/statements/{sid}/issue": [
+    "CONFLICT",
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "IDEMPOTENCY_KEY_REUSED",
+    "MISSING_SCOPE",
+    "STATEMENT_CONFLICT",
+    "STATEMENT_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
+  "billing post /billing/statements/{sid}/rerate": [
+    "CATALOG_NOT_FOUND",
+    "CONFLICT",
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "IDEMPOTENCY_KEY_REUSED",
+    "MISSING_SCOPE",
+    "STATEMENT_CONFLICT",
+    "STATEMENT_NOT_FOUND",
+    "SUBSCRIPTION_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
   "billing post /orgs/{id}/billing/credits": [
     "BILLING_ACCOUNT_CLOSED",
     "CREDIT_CURRENCY",
@@ -767,6 +812,19 @@
     "IDEMPOTENCY_KEY_REUSED",
     "MISSING_SCOPE",
     "ORG_NOT_FOUND",
+    "ORG_PERSONAL",
+    "UNAUTHENTICATED"
+  ],
+  "billing post /orgs/{id}/billing/credits/{creditId}/revoke": [
+    "CREDIT_CONFLICT",
+    "CREDIT_NOT_FOUND",
+    "CREDIT_REVOKED",
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "IDEMPOTENCY_KEY_REUSED",
+    "MISSING_SCOPE",
     "ORG_PERSONAL",
     "UNAUTHENTICATED"
   ],

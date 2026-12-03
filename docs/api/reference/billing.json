@@ -762,5 +762,518 @@
       ],
       "nextCursor": "c1.4812"
     }
+  },
+  "billing.postPlatformOrgsByIdBillingCreditsByCreditIdRevoke": {
+    "request": {
+      "note": "Pilot pricing through March."
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-605a26b741d5",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "amountMinor": 8,
+      "remainingMinor": 3,
+      "currency": "usd",
+      "reason": "goodwill",
+      "note": "Pilot pricing through March.",
+      "expiresAt": 1798790399999,
+      "createdAt": 1794362400000,
+      "createdBy": {
+        "kind": "user",
+        "id": "0193a1b2-7c00-7000-8000-000000000011"
+      },
+      "revokedAt": 1795572000000
+    }
+  },
+  "billing.getPlatformBillingStatements": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-51ffdadce3b2",
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "kind": "period",
+          "periodKey": "2028-01",
+          "reissue": 28,
+          "replacesId": "0193a1b2-7c00-7000-8000-ee10421fbfcb",
+          "status": "rated",
+          "revision": 3,
+          "periodStartMs": 1708,
+          "periodEndMs": 1250,
+          "timeZone": "America/Los_Angeles",
+          "zoneFallback": false,
+          "catalogVersion": 6,
+          "currency": "usd",
+          "subtotalMinor": 128,
+          "creditsMinor": 13,
+          "totalMinor": 128,
+          "ratingInputHash": "3f1c9a7be25d84106ac7e9b0d2f45a8c61e0b7d93a5c48f2e1d6b0a97c3e5f21",
+          "raterVersion": 9,
+          "evidence": {
+            "tier": null
+          },
+          "note": "Pilot pricing through March.",
+          "ratedAt": 1795570500000,
+          "approvedAt": 1795570500000,
+          "issuedAt": 1795570500000,
+          "settledAt": 1795570500000,
+          "createdAt": 1794362400000
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "billing.getPlatformBillingStatementsBySid": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-9e7904836a30",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "kind": "period",
+      "periodKey": "2028-01",
+      "reissue": 28,
+      "replacesId": "0193a1b2-7c00-7000-8000-c97a7e438e8d",
+      "status": "rated",
+      "revision": 3,
+      "periodStartMs": 1708,
+      "periodEndMs": 1250,
+      "timeZone": "America/Los_Angeles",
+      "zoneFallback": false,
+      "catalogVersion": 6,
+      "currency": "usd",
+      "subtotalMinor": 128,
+      "creditsMinor": 13,
+      "totalMinor": 128,
+      "ratingInputHash": "3f1c9a7be25d84106ac7e9b0d2f45a8c61e0b7d93a5c48f2e1d6b0a97c3e5f21",
+      "raterVersion": 9,
+      "evidence": {
+        "tier": null
+      },
+      "note": "Pilot pricing through March.",
+      "ratedAt": 1795570500000,
+      "approvedAt": 1795570500000,
+      "issuedAt": 1795570500000,
+      "settledAt": 1795570500000,
+      "createdAt": 1794362400000,
+      "lines": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-7fcbf652f796",
+          "position": 25,
+          "kind": "plan",
+          "timing": "advance",
+          "planId": "0193a1b2-7c00-7000-8000-69d4db4e8b73",
+          "toPlanId": "0193a1b2-7c00-7000-8000-c710ccd1ee60",
+          "addonId": "0193a1b2-7c00-7000-8000-7bf7f589938a",
+          "meter": "emails",
+          "sizeId": "0193a1b2-7c00-7000-8000-d82172b30f6a",
+          "quantity": 13,
+          "unitMinor": 29,
+          "amountMinor": 8,
+          "coversStartMs": 1876,
+          "coversEndMs": 1352,
+          "source": {
+            "kind": "credit",
+            "id": "0193a1b2-7c00-7000-8000-bd2d0e12dede",
+            "revision": 3
+          }
+        }
+      ],
+      "invoice": {
+        "number": "NWC-2028-0001",
+        "dueOn": "2026-12-01",
+        "dueAt": 1795570500000
+      },
+      "payments": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0e47309ce152",
+          "kind": "payment",
+          "amountMinor": 8,
+          "refundsPaymentId": "0193a1b2-7c00-7000-8000-5902bf0d0c65",
+          "occurredOn": "2026-12-01",
+          "occurredAt": 1795570500000,
+          "reason": "Unexpected role changes in Polaris ID.",
+          "reference": "Check 1042"
+        }
+      ],
+      "creditApplications": [
+        {
+          "creditId": "0193a1b2-7c00-7000-8000-18eaf52b5d7a",
+          "amountMinor": 8,
+          "state": "applied"
+        }
+      ],
+      "actions": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-000000000073",
+          "action": "approve",
+          "fromStatus": "rated",
+          "toStatus": "approved",
+          "fromRevision": 3,
+          "toRevision": 3,
+          "totalMinor": 128,
+          "amountMinor": 8,
+          "reason": "Unexpected role changes in Polaris ID.",
+          "note": "Pilot pricing through March.",
+          "source": "admin",
+          "actor": {
+            "kind": "user",
+            "id": "0193a1b2-7c00-7000-8000-000000000011"
+          },
+          "createdAt": 1794362400000
+        }
+      ],
+      "invoiceRef": {
+        "remoteStatus": "open",
+        "rank": 11
+      },
+      "provider": {
+        "id": "0193a1b2-7c00-7000-8000-7232379b957d",
+        "capabilities": {
+          "tier": false
+        }
+      },
+      "previousTotalMinor": null,
+      "allowedActions": ["approve"]
+    }
+  },
+  "billing.postPlatformBillingStatementsBySidApprove": {
+    "request": {
+      "revision": 3,
+      "note": "Pilot pricing through March."
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-61593e559eaf",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "kind": "period",
+      "periodKey": "2028-01",
+      "reissue": 28,
+      "replacesId": "0193a1b2-7c00-7000-8000-567488a47597",
+      "status": "rated",
+      "revision": 3,
+      "periodStartMs": 1708,
+      "periodEndMs": 1250,
+      "timeZone": "America/Los_Angeles",
+      "zoneFallback": false,
+      "catalogVersion": 6,
+      "currency": "usd",
+      "subtotalMinor": 128,
+      "creditsMinor": 13,
+      "totalMinor": 128,
+      "ratingInputHash": "3f1c9a7be25d84106ac7e9b0d2f45a8c61e0b7d93a5c48f2e1d6b0a97c3e5f21",
+      "raterVersion": 9,
+      "evidence": {
+        "tier": null
+      },
+      "note": "Pilot pricing through March.",
+      "ratedAt": 1795570500000,
+      "approvedAt": 1795570500000,
+      "issuedAt": 1795570500000,
+      "settledAt": 1795570500000,
+      "createdAt": 1794362400000,
+      "lines": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-ac41db84b848",
+          "position": 25,
+          "kind": "plan",
+          "timing": "advance",
+          "planId": "0193a1b2-7c00-7000-8000-c5f2cb14b20a",
+          "toPlanId": "0193a1b2-7c00-7000-8000-1dbb93040e8b",
+          "addonId": "0193a1b2-7c00-7000-8000-e100bcf52ba9",
+          "meter": "emails",
+          "sizeId": "0193a1b2-7c00-7000-8000-7f3f986ed6bb",
+          "quantity": 13,
+          "unitMinor": 29,
+          "amountMinor": 8,
+          "coversStartMs": 1876,
+          "coversEndMs": 1352,
+          "source": {
+            "kind": "credit",
+            "id": "0193a1b2-7c00-7000-8000-cf78bfcf430b",
+            "revision": 3
+          }
+        }
+      ],
+      "invoice": {
+        "number": "NWC-2028-0001",
+        "dueOn": "2026-12-01",
+        "dueAt": 1795570500000
+      },
+      "payments": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-3270d381cc21",
+          "kind": "payment",
+          "amountMinor": 8,
+          "refundsPaymentId": "0193a1b2-7c00-7000-8000-250f372f5bc6",
+          "occurredOn": "2026-12-01",
+          "occurredAt": 1795570500000,
+          "reason": "Unexpected role changes in Polaris ID.",
+          "reference": "Check 1042"
+        }
+      ],
+      "creditApplications": [
+        {
+          "creditId": "0193a1b2-7c00-7000-8000-9c76f75cb033",
+          "amountMinor": 8,
+          "state": "applied"
+        }
+      ],
+      "actions": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-000000000073",
+          "action": "approve",
+          "fromStatus": "rated",
+          "toStatus": "approved",
+          "fromRevision": 3,
+          "toRevision": 3,
+          "totalMinor": 128,
+          "amountMinor": 8,
+          "reason": "Unexpected role changes in Polaris ID.",
+          "note": "Pilot pricing through March.",
+          "source": "admin",
+          "actor": {
+            "kind": "user",
+            "id": "0193a1b2-7c00-7000-8000-000000000011"
+          },
+          "createdAt": 1794362400000
+        }
+      ],
+      "invoiceRef": {
+        "remoteStatus": "open",
+        "rank": 11
+      },
+      "provider": {
+        "id": "0193a1b2-7c00-7000-8000-757d093b1c18",
+        "capabilities": {
+          "tier": false
+        }
+      },
+      "previousTotalMinor": null,
+      "allowedActions": ["approve"]
+    }
+  },
+  "billing.postPlatformBillingStatementsBySidRerate": {
+    "request": {
+      "revision": 3
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-b057bb8e7e3d",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "kind": "period",
+      "periodKey": "2028-01",
+      "reissue": 28,
+      "replacesId": "0193a1b2-7c00-7000-8000-9720e95a0d9d",
+      "status": "rated",
+      "revision": 3,
+      "periodStartMs": 1708,
+      "periodEndMs": 1250,
+      "timeZone": "America/Los_Angeles",
+      "zoneFallback": false,
+      "catalogVersion": 6,
+      "currency": "usd",
+      "subtotalMinor": 128,
+      "creditsMinor": 13,
+      "totalMinor": 128,
+      "ratingInputHash": "3f1c9a7be25d84106ac7e9b0d2f45a8c61e0b7d93a5c48f2e1d6b0a97c3e5f21",
+      "raterVersion": 9,
+      "evidence": {
+        "tier": null
+      },
+      "note": "Pilot pricing through March.",
+      "ratedAt": 1795570500000,
+      "approvedAt": 1795570500000,
+      "issuedAt": 1795570500000,
+      "settledAt": 1795570500000,
+      "createdAt": 1794362400000,
+      "lines": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-bfbad3f1e4b0",
+          "position": 25,
+          "kind": "plan",
+          "timing": "advance",
+          "planId": "0193a1b2-7c00-7000-8000-681f79ce0726",
+          "toPlanId": "0193a1b2-7c00-7000-8000-4b6b76355458",
+          "addonId": "0193a1b2-7c00-7000-8000-8b90fb619f47",
+          "meter": "emails",
+          "sizeId": "0193a1b2-7c00-7000-8000-cf002b8716cb",
+          "quantity": 13,
+          "unitMinor": 29,
+          "amountMinor": 8,
+          "coversStartMs": 1876,
+          "coversEndMs": 1352,
+          "source": {
+            "kind": "credit",
+            "id": "0193a1b2-7c00-7000-8000-963e1f14e74d",
+            "revision": 3
+          }
+        }
+      ],
+      "invoice": {
+        "number": "NWC-2028-0001",
+        "dueOn": "2026-12-01",
+        "dueAt": 1795570500000
+      },
+      "payments": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-6bb1af986dac",
+          "kind": "payment",
+          "amountMinor": 8,
+          "refundsPaymentId": "0193a1b2-7c00-7000-8000-5a28eb31be13",
+          "occurredOn": "2026-12-01",
+          "occurredAt": 1795570500000,
+          "reason": "Unexpected role changes in Polaris ID.",
+          "reference": "Check 1042"
+        }
+      ],
+      "creditApplications": [
+        {
+          "creditId": "0193a1b2-7c00-7000-8000-804480941196",
+          "amountMinor": 8,
+          "state": "applied"
+        }
+      ],
+      "actions": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-000000000073",
+          "action": "approve",
+          "fromStatus": "rated",
+          "toStatus": "approved",
+          "fromRevision": 3,
+          "toRevision": 3,
+          "totalMinor": 128,
+          "amountMinor": 8,
+          "reason": "Unexpected role changes in Polaris ID.",
+          "note": "Pilot pricing through March.",
+          "source": "admin",
+          "actor": {
+            "kind": "user",
+            "id": "0193a1b2-7c00-7000-8000-000000000011"
+          },
+          "createdAt": 1794362400000
+        }
+      ],
+      "invoiceRef": {
+        "remoteStatus": "open",
+        "rank": 11
+      },
+      "provider": {
+        "id": "0193a1b2-7c00-7000-8000-3aa19c2303b2",
+        "capabilities": {
+          "tier": false
+        }
+      },
+      "previousTotalMinor": null,
+      "allowedActions": ["approve"],
+      "changed": false
+    }
+  },
+  "billing.postPlatformBillingStatementsBySidIssue": {
+    "request": {
+      "revision": 3
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-352177a86fab",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "kind": "period",
+      "periodKey": "2028-01",
+      "reissue": 28,
+      "replacesId": "0193a1b2-7c00-7000-8000-2ceb15c2d71d",
+      "status": "rated",
+      "revision": 3,
+      "periodStartMs": 1708,
+      "periodEndMs": 1250,
+      "timeZone": "America/Los_Angeles",
+      "zoneFallback": false,
+      "catalogVersion": 6,
+      "currency": "usd",
+      "subtotalMinor": 128,
+      "creditsMinor": 13,
+      "totalMinor": 128,
+      "ratingInputHash": "3f1c9a7be25d84106ac7e9b0d2f45a8c61e0b7d93a5c48f2e1d6b0a97c3e5f21",
+      "raterVersion": 9,
+      "evidence": {
+        "tier": null
+      },
+      "note": "Pilot pricing through March.",
+      "ratedAt": 1795570500000,
+      "approvedAt": 1795570500000,
+      "issuedAt": 1795570500000,
+      "settledAt": 1795570500000,
+      "createdAt": 1794362400000,
+      "lines": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-fb228cdbee8e",
+          "position": 25,
+          "kind": "plan",
+          "timing": "advance",
+          "planId": "0193a1b2-7c00-7000-8000-db177fee18a6",
+          "toPlanId": "0193a1b2-7c00-7000-8000-c2c276fe3a3d",
+          "addonId": "0193a1b2-7c00-7000-8000-b188d77d0326",
+          "meter": "emails",
+          "sizeId": "0193a1b2-7c00-7000-8000-7190ab2ded76",
+          "quantity": 13,
+          "unitMinor": 29,
+          "amountMinor": 8,
+          "coversStartMs": 1876,
+          "coversEndMs": 1352,
+          "source": {
+            "kind": "credit",
+            "id": "0193a1b2-7c00-7000-8000-2fb2a0fbd19a",
+            "revision": 3
+          }
+        }
+      ],
+      "invoice": {
+        "number": "NWC-2028-0001",
+        "dueOn": "2026-12-01",
+        "dueAt": 1795570500000
+      },
+      "payments": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-5aa5e4f7d258",
+          "kind": "payment",
+          "amountMinor": 8,
+          "refundsPaymentId": "0193a1b2-7c00-7000-8000-76e47b689503",
+          "occurredOn": "2026-12-01",
+          "occurredAt": 1795570500000,
+          "reason": "Unexpected role changes in Polaris ID.",
+          "reference": "Check 1042"
+        }
+      ],
+      "creditApplications": [
+        {
+          "creditId": "0193a1b2-7c00-7000-8000-dbd708303a21",
+          "amountMinor": 8,
+          "state": "applied"
+        }
+      ],
+      "actions": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-000000000073",
+          "action": "approve",
+          "fromStatus": "rated",
+          "toStatus": "approved",
+          "fromRevision": 3,
+          "toRevision": 3,
+          "totalMinor": 128,
+          "amountMinor": 8,
+          "reason": "Unexpected role changes in Polaris ID.",
+          "note": "Pilot pricing through March.",
+          "source": "admin",
+          "actor": {
+            "kind": "user",
+            "id": "0193a1b2-7c00-7000-8000-000000000011"
+          },
+          "createdAt": 1794362400000
+        }
+      ],
+      "invoiceRef": {
+        "remoteStatus": "open",
+        "rank": 11
+      },
+      "provider": {
+        "id": "0193a1b2-7c00-7000-8000-4ca00f2121fc",
+        "capabilities": {
+          "tier": false
+        }
+      },
+      "previousTotalMinor": null,
+      "allowedActions": ["approve"]
+    }
   }
 }

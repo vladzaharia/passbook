@@ -3580,5 +3580,29 @@
   "billing.getPlatformOrgsByIdBillingCredits": {
     "resource": "platform.orgs.credits",
     "method": "list"
+  },
+  "billing.getPlatformBillingStatements": {
+    "resource": "platform.billing.statements",
+    "method": "list"
+  },
+  "billing.getPlatformBillingStatementsBySid": {
+    "resource": "platform.billing.statements",
+    "method": "retrieve"
+  },
+  "billing.postPlatformBillingStatementsBySidApprove": {
+    "resource": "platform.billing.statements",
+    "method": "approve"
+  },
+  "billing.postPlatformBillingStatementsBySidRerate": {
+    "resource": "platform.billing.statements",
+    "method": "rerate"
+  },
+  "billing.postPlatformBillingStatementsBySidIssue": {
+    "resource": "platform.billing.statements",
+    "method": "issue"
+  },
+  "billing.postPlatformOrgsByIdBillingCreditsByCreditIdRevoke": {
+    "resource": "platform.orgs.credits",
+    "method": "revoke"
   }
 }

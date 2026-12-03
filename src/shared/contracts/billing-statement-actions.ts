@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import { STATEMENT_ACTIONS } from '../billing/statement-machine.ts';
-import { StatementWithLinesSchema } from './billing-statements.ts';
-import { IdSchema, TimestampSchema } from './common.ts';
+import {
+  StatementKindSchema,
+  StatementSchema,
+  StatementStatusSchema,
+  StatementWithLinesSchema,
+} from './billing-statements.ts';
+import { IdSchema, PageQuerySchema, pageOf, TimestampSchema } from './common.ts';
 
 export const VOID_REASONS = ['duplicate', 'wrong_figures', 'customer_request', 'other'] as const;
 export const WRITE_OFF_REASONS = [
@@ -100,6 +105,19 @@ export const StatementVoidBodySchema = needsNote(
   }),
 );
 export const CreditRevokeBodySchema = z.strictObject({ note: NoteSchema.optional() });
+export const CreditRevokeParamsSchema = z.strictObject({ id: IdSchema, creditId: IdSchema });
+
+export const PlatformStatementListQuerySchema = PageQuerySchema.extend({
+  status: StatementStatusSchema.optional(),
+  kind: StatementKindSchema.optional(),
+  orgId: IdSchema.optional(),
+  cursor: z
+    .string()
+    .regex(/^\d{1,16}_[A-Za-z0-9-]{1,64}$/, 'Not a cursor from this list.')
+    .optional(),
+});
+export const PlatformStatementListSchema = pageOf(StatementSchema);
+export type PlatformStatementListDto = z.infer<typeof PlatformStatementListSchema>;
 
 export const StatementInvoiceSchema = z.object({
   number: z.string(),
@@ -152,3 +170,8 @@ export const PlatformStatementDetailSchema = StatementWithLinesSchema.extend({
 });
 
 export type PlatformStatementDetailDto = z.infer<typeof PlatformStatementDetailSchema>;
+
+export const StatementRerateResultSchema = PlatformStatementDetailSchema.extend({
+  changed: z.boolean(),
+});
+export type StatementRerateResultDto = z.infer<typeof StatementRerateResultSchema>;

@@ -330,6 +330,16 @@ class PlatformOrgsCreditsResource:
         """List an organization's credits, newest first `GET /api/v1/platform/orgs/{id}/billing/credits`"""
         return self._core.paginate("GET", f"/api/v1/platform/orgs/{_p(id)}/billing/credits", query={"cursor": cursor, "limit": limit}, result=m.PlatformOrgsCreditsListResult, cursor_param="cursor", **opts)
 
+    def revoke(
+        self,
+        id: str,
+        credit_id: str,
+        body: m.PlatformOrgsCreditsRevokeBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformOrgsCreditsRevokeResult:
+        """Revoke a credit: its remaining balance goes to zero (Idempotency-Key) `POST /api/v1/platform/orgs/{id}/billing/credits/{creditId}/revoke`"""
+        return self._core.request("POST", f"/api/v1/platform/orgs/{_p(id)}/billing/credits/{_p(credit_id)}/revoke", body=body, result=m.PlatformOrgsCreditsRevokeResult, **opts)
+
 
 class PlatformOrgsBillingResource:
     def __init__(self, core: Core) -> None:
@@ -644,10 +654,63 @@ class PlatformBillingLinkageResource:
         return self._core.request("POST", f"/api/v1/platform/billing/linkage/{_p(id)}/dismiss", result=m.PlatformBillingLinkageResolveDismissResult, **opts)
 
 
+class PlatformBillingStatementsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def approve(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsApproveBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsApproveResult:
+        """Approve a rated statement (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/approve`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/approve", body=body, result=m.PlatformBillingStatementsApproveResult, **opts)
+
+    def issue(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsIssueBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsIssueResult:
+        """Issue an approved statement (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/issue`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/issue", body=body, result=m.PlatformBillingStatementsIssueResult, **opts)
+
+    def list(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        status: _Literal["rated", "approved", "issued", "paid", "void", "uncollectible"] | None = None,
+        kind: _Literal["period", "final", "one_off", "credit_note"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.PlatformBillingStatementsListItem]:
+        """List statements across organizations, newest first `GET /api/v1/platform/billing/statements`"""
+        return self._core.paginate("GET", "/api/v1/platform/billing/statements", query={"cursor": cursor, "limit": limit, "status": status, "kind": kind}, result=m.PlatformBillingStatementsListResult, cursor_param="cursor", **opts)
+
+    def rerate(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsRerateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsRerateResult:
+        """Re-rate a rated period statement on current data (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/rerate`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/rerate", body=body, result=m.PlatformBillingStatementsRerateResult, **opts)
+
+    def retrieve(
+        self,
+        sid: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsRetrieveResult:
+        """Retrieve a statement with its lines, invoice, payments and allowed actions `GET /api/v1/platform/billing/statements/{sid}`"""
+        return self._core.request("GET", f"/api/v1/platform/billing/statements/{_p(sid)}", result=m.PlatformBillingStatementsRetrieveResult, **opts)
+
+
 class PlatformBillingResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.linkage = PlatformBillingLinkageResource(core)
+        self.statements = PlatformBillingStatementsResource(core)
 
 
 class PlatformCatalogResource:

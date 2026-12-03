@@ -1841,6 +1841,15 @@
       ]
     },
     {
+      "code": "CREDIT_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CREDIT_CURRENCY",
       "statuses": [
         409
@@ -1853,6 +1862,24 @@
       "code": "CREDIT_EXPIRY_RANGE",
       "statuses": [
         422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CREDIT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CREDIT_REVOKED",
+      "statuses": [
+        409
       ],
       "modules": [
         "billing"
@@ -7666,6 +7693,15 @@
       "code": "STATEMENT_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "STATEMENT_RERATED",
+      "statuses": [
+        409
       ],
       "modules": [
         "billing"

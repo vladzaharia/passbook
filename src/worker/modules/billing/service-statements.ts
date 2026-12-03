@@ -129,7 +129,7 @@ export async function lateAdjustments(
 }
 
 /** What a re-rate does to each credit: gives back what the statement held and takes what the new lines spend (M1). */
-function creditChanges(held: ReadonlyMap<string, number>, rating: Rating): CreditChange[] {
+export function creditChanges(held: ReadonlyMap<string, number>, rating: Rating): CreditChange[] {
   const spent = new Map<string, number>();
   for (const l of rating.result.lines)
     if (l.kind === 'credit' && l.creditId)

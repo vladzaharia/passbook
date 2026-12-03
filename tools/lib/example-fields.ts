@@ -300,6 +300,21 @@ const RULES: Rule[] = [
       data: { version: 1, source: 'api' },
     }),
   ],
+  // A statement: its period key is the month it bills, its hash is the sha256 of the rated inputs (billing/canonical.ts),
+  // a line's meter is a usage meter, an invoice number is the provider's, a payment reference is the payer's, and a
+  // statement's actions and invoice ref use the status words of billing/statement-machine.ts.
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)periodKey$/, '2028-01'],
+  [
+    /^billing\.\w*PlatformBillingStatements/,
+    /(^|\.)ratingInputHash$/,
+    '3f1c9a7be25d84106ac7e9b0d2f45a8c61e0b7d93a5c48f2e1d6b0a97c3e5f21',
+  ],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)lines\[\d+\]\.meter$/, 'emails'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)invoice\.number$/, 'NWC-2028-0001'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)payments\[\d+\]\.reference$/, 'Check 1042'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)actions\[\d+\]\.fromStatus$/, 'rated'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)actions\[\d+\]\.toStatus$/, 'approved'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)invoiceRef\.remoteStatus$/, 'open'],
 ];
 
 /** A state change's own time: an archive answers with `archivedAt` set, a void with `voidedAt`. */

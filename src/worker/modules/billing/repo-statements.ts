@@ -57,7 +57,7 @@ export interface StatementLineRow {
   source_revision: number | null;
 }
 
-const STATEMENT_COLUMNS = `id, org_id, kind, period_key, reissue, replaces_id, status, revision, period_start_ms,
+export const STATEMENT_COLUMNS = `id, org_id, kind, period_key, reissue, replaces_id, status, revision, period_start_ms,
   period_end_ms, time_zone, zone_fallback, catalog_version, currency, subtotal_minor, credits_minor, total_minor,
   rating_input_hash, rater_version, evidence_json, note, rated_at, approved_at, issued_at, settled_at, created_at`;
 
@@ -142,7 +142,10 @@ export const finalsOf = (db: D1Database, orgId: string, month: string) =>
     [orgId, month],
   );
 
-/** The lines of one revision, in order. Earlier revisions are gone once a re-rate commits. */
+/**
+ * The lines the statement carries at `revision`, in order: those of the latest revision at or below it. Lines are
+ * written only while it is `rated`, so an approved or issued statement keeps the lines of the revision it was rated at.
+ */
 export const statementLines = async (
   db: D1Database,
   orgId: string,
@@ -153,7 +156,8 @@ export const statementLines = async (
     await all<StatementLineRow>(
       db,
       `SELECT ${LINE_COLUMNS} FROM billing_statement_lines
-       WHERE org_id = ? AND statement_id = ? AND statement_revision = ? ORDER BY position`,
+       WHERE org_id = ?1 AND statement_id = ?2 AND statement_revision = (SELECT MAX(statement_revision)
+         FROM billing_statement_lines WHERE statement_id = ?2 AND statement_revision <= ?3) ORDER BY position`,
       [orgId, statementId, revision],
     )
   ).map(lineDto);

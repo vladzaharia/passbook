@@ -330,6 +330,15 @@ func (r *PlatformOrgsCreditsResource) List(ctx context.Context, id string, query
 	return newPager[PlatformOrgsCreditsListItem](r.c, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/credits", query: queryValues(query)}, "cursor", opts)
 }
 
+// Revoke Revoke a credit: its remaining balance goes to zero (Idempotency-Key) `POST /api/v1/platform/orgs/{id}/billing/credits/{creditId}/revoke`
+func (r *PlatformOrgsCreditsResource) Revoke(ctx context.Context, id string, creditId string, body *PlatformOrgsCreditsRevokeBody, opts ...RequestOption) (*PlatformOrgsCreditsRevokeResult, error) {
+	var out PlatformOrgsCreditsRevokeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/credits/" + pathEscape(creditId) + "/revoke", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformOrgsBillingResource struct {
 	c *core
 }
@@ -672,15 +681,68 @@ func (r *PlatformBillingLinkageResource) ResolveDismiss(ctx context.Context, id 
 	return &out, nil
 }
 
+type PlatformBillingStatementsResource struct {
+	c *core
+}
+
+func newPlatformBillingStatementsResource(c *core) *PlatformBillingStatementsResource {
+	return &PlatformBillingStatementsResource{
+		c: c,
+	}
+}
+
+// Approve Approve a rated statement (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/approve`
+func (r *PlatformBillingStatementsResource) Approve(ctx context.Context, sid string, body *PlatformBillingStatementsApproveBody, opts ...RequestOption) (*PlatformBillingStatementsApproveResult, error) {
+	var out PlatformBillingStatementsApproveResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/approve", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Issue Issue an approved statement (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/issue`
+func (r *PlatformBillingStatementsResource) Issue(ctx context.Context, sid string, body *PlatformBillingStatementsIssueBody, opts ...RequestOption) (*PlatformBillingStatementsIssueResult, error) {
+	var out PlatformBillingStatementsIssueResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/issue", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List statements across organizations, newest first `GET /api/v1/platform/billing/statements`
+func (r *PlatformBillingStatementsResource) List(ctx context.Context, query *PlatformBillingStatementsListQuery, opts ...RequestOption) *Pager[PlatformBillingStatementsListItem] {
+	return newPager[PlatformBillingStatementsListItem](r.c, call{method: "GET", path: "/api/v1/platform/billing/statements", query: queryValues(query)}, "cursor", opts)
+}
+
+// Rerate Re-rate a rated period statement on current data (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/rerate`
+func (r *PlatformBillingStatementsResource) Rerate(ctx context.Context, sid string, body *PlatformBillingStatementsRerateBody, opts ...RequestOption) (*PlatformBillingStatementsRerateResult, error) {
+	var out PlatformBillingStatementsRerateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/rerate", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Retrieve a statement with its lines, invoice, payments and allowed actions `GET /api/v1/platform/billing/statements/{sid}`
+func (r *PlatformBillingStatementsResource) Retrieve(ctx context.Context, sid string, opts ...RequestOption) (*PlatformBillingStatementsRetrieveResult, error) {
+	var out PlatformBillingStatementsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/billing/statements/" + pathEscape(sid)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformBillingResource struct {
-	c       *core
-	Linkage *PlatformBillingLinkageResource
+	c          *core
+	Linkage    *PlatformBillingLinkageResource
+	Statements *PlatformBillingStatementsResource
 }
 
 func newPlatformBillingResource(c *core) *PlatformBillingResource {
 	return &PlatformBillingResource{
-		c:       c,
-		Linkage: newPlatformBillingLinkageResource(c),
+		c:          c,
+		Linkage:    newPlatformBillingLinkageResource(c),
+		Statements: newPlatformBillingStatementsResource(c),
 	}
 }
 

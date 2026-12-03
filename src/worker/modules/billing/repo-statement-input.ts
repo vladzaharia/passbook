@@ -147,13 +147,13 @@ export interface StoredLine {
   amount_minor: number;
 }
 
-/** A statement's lines at its current revision. */
+/** A statement's current lines: the latest revision that has any (approving bumps the revision, not the lines). */
 export const linesAtRevision = (db: D1Database, statementId: string) =>
   all<StoredLine>(
     db,
     `SELECT l.kind, l.timing, l.plan_id, l.addon_id, l.meter, l.amount_minor FROM billing_statement_lines l
-     JOIN billing_statements s ON s.id = l.statement_id AND s.revision = l.statement_revision
-     WHERE l.statement_id = ? ORDER BY l.position`,
+     WHERE l.statement_id = ?1 AND l.statement_revision = (SELECT MAX(statement_revision)
+       FROM billing_statement_lines WHERE statement_id = ?1) ORDER BY l.position`,
     [statementId],
   );
 
@@ -163,8 +163,10 @@ export const hasAdjustment = async (db: D1Database, orgId: string, sourceId: str
     await all<{ n: number }>(
       db,
       `SELECT 1 AS n FROM billing_statement_lines l
-       JOIN billing_statements s ON s.id = l.statement_id AND s.revision = l.statement_revision
-       WHERE s.org_id = ? AND s.status <> 'void' AND l.source_kind = 'statement' AND l.source_id = ? LIMIT 1`,
+       JOIN billing_statements s ON s.id = l.statement_id
+       WHERE s.org_id = ? AND s.status <> 'void' AND l.source_kind = 'statement' AND l.source_id = ?
+         AND l.statement_revision = (SELECT MAX(statement_revision) FROM billing_statement_lines
+           WHERE statement_id = l.statement_id) LIMIT 1`,
       [orgId, sourceId],
     )
   ).length > 0;
