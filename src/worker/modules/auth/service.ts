@@ -177,7 +177,8 @@ export async function startSession(
     action: 'auth.sign_in',
     targetType: 'user',
     targetId: userId,
-    ipPrefix: sign.ipPrefix,
+    // Email links are holder-only: a holder's audit row keeps no network prefix.
+    ipPrefix: amr === 'magic_link' ? null : sign.ipPrefix,
     detail: { amr, roles, ...(sign.client ? { client: sign.client } : {}) },
   });
   return { userId, roles, session };
