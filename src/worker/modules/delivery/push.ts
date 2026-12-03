@@ -9,6 +9,7 @@ import { depsOf } from '../passes/deps.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import type { ApnsResult } from './apns.ts';
 import { pushEvent, recordPushEvents } from './push-events.ts';
+import { wireTokens } from './push-wire-token.ts';
 import {
   type DeviceTarget,
   deliveredDevices,
@@ -221,7 +222,10 @@ export async function deliverPush(ctx: ServiceContext, outboxId: string): Promis
     return;
   }
   await assertNotPreviewOnly(db, pass.orgId);
-  const results = await deps.apns.send(target, [...byToken.keys()], now);
+  // APNs sees the opened token; fences and grouping keep the stored value. A legacy plain row and a
+  // sealed row of one phone open to the same token, so a token can map to more than one group.
+  const wireOf = await wireTokens(ctx, pass, byToken);
+  const results = await deps.apns.send(target, [...wireOf.keys()], now);
   if (!(await pushPassCurrent(db, fence))) {
     await finishOutbox(db, row.id, lease, 'cancelled', ctx.clock.now(), 'PASS_GONE');
     return;
@@ -233,7 +237,7 @@ export async function deliverPush(ctx: ServiceContext, outboxId: string): Promis
   const count: Record<PushOutcome, number> = { ok: 0, gone: 0, transient: 0, cert: 0, rejected: 0 };
   for (const result of results) {
     const outcome = classifyApns(result);
-    for (const device of byToken.get(result.token) ?? []) {
+    for (const device of wireOf.get(result.token) ?? []) {
       count[outcome]++;
       saved.push({
         deviceId: device.deviceId,

@@ -163,6 +163,7 @@ const SCANNER = [
   'GET /api/v1/scan/kiosk/hosts',
   'GET /api/v1/scan/summary',
   'GET /api/v1/scan/tag-enrollments/pending',
+  'POST /api/v1/scan',
   'POST /api/v1/scan/actions',
   'POST /api/v1/scan/batch',
   'POST /api/v1/scan/device',
@@ -584,6 +585,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/platform/idp/freeze',
   // P1: clearing the breaker is a decision about what tripped it.
   'POST /api/v1/platform/idp/scim-breaker/clear',
+  // P1: emergency revoke of the SCIM token; rotating gives Polaris ID the next one.
+  'POST /api/v1/platform/idp/scim-token/revoke',
   // A notice to a tenant's admins goes out in PassBook's name.
   'POST /api/v1/platform/orgs/:id/security-notice',
   // P3: releasing a legal hold lets a purge run.

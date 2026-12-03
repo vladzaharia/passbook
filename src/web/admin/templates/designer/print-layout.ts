@@ -40,7 +40,7 @@ export function layoutPrint(
       faces: isCard(formatOf(size)) ? look.faces : undefined,
       content: worst
         ? worstContent(Object.keys(look.fields))
-        : { ...sampleContent(), fields: look.fields },
+        : { ...sampleContent(isCard(formatOf(size)) ? 'card' : 'paper'), fields: look.fields },
       options: look.options,
       colours: look.colours,
       ink: look.ink,

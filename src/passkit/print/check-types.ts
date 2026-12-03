@@ -64,8 +64,13 @@ export const TEXT_RANGE: Record<StockClass, { min: number; max: number }> = {
   half: { min: 7, max: 140 },
   page: { min: 7, max: 140 },
 };
-/** The typed code's size per stock, and its floor (02 1.1): it never sets smaller. */
-export const TYPED_PT: Record<StockClass, number> = { card: 8, strip: 10, half: 10, page: 10 };
+/**
+ * The typed code's floor per stock: it never sets smaller. Paper is 9 pt (02 1.4: "10 to 11 pt", floor
+ * 9 pt) and sets in half points; a card keeps 8 pt on the scale steps.
+ */
+export const TYPED_PT: Record<StockClass, number> = { card: 8, strip: 9, half: 9, page: 9 };
+/** The step a paper typed code walks down by, from its slot size to the floor. */
+export const TYPED_PAPER_STEP = 0.5;
 /** The permit zone may reach 200 pt on a half sheet. */
 export const HERO_ZONE_ROLE = 'permitZone';
 export const HERO_ZONE_MAX = 200;

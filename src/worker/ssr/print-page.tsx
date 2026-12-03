@@ -153,6 +153,7 @@ function faceLinks(props: PrintPageProps, model: Ready): string[] {
 /** Print first, then the PDF; a holder can also reprint or void. All before the sheet in reading order. */
 function actionsHtml(props: PrintPageProps) {
   const holder = props.audience === 'holder';
+  const mayChange = holder && props.model.state === 'ready' && props.model.holderMayChange;
   const cards = props.model.state === 'ready' ? faceLinks(props, props.model) : [];
   const actions = [
     ...(cards.length > 0
@@ -171,7 +172,7 @@ function actionsHtml(props: PrintPageProps) {
           `<a class="btn outline" href="${escapeHtml(props.pdfHref)}" download>${iconHtml(Download)}${escapeHtml(PRINT_COPY.download)}</a>`,
         ]
       : []),
-    ...(holder
+    ...(mayChange
       ? [button('reprint', PRINT_COPY.reprint, RotateCcw), button('void', PRINT_COPY.void, Ban)]
       : []),
   ].join('');
@@ -184,7 +185,7 @@ function actionsHtml(props: PrintPageProps) {
       ? `<p class="callout pp-lossy" data-stale>${iconHtml(TriangleAlert)}<span>${escapeHtml(holder ? PRINT_COPY.staleHolder : PRINT_COPY.stale)}</span></p>`
       : '';
   return `${stale}${lossy}<div class="pp-actions">${actions}</div>${
-    holder
+    mayChange
       ? `${confirm('reprint', PRINT_COPY.confirmReprint, '/reprint')}${confirm('void', PRINT_COPY.confirmVoid, '/void')}`
       : ''
   }<p class="pp-error callout" role="alert" data-error hidden></p>`;

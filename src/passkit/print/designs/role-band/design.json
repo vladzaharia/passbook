@@ -93,10 +93,10 @@
             "plate": "bg"
           },
           {
-            "id": "title",
+            "id": "kicker",
             "type": "text",
             "bind": {
-              "role": "title"
+              "role": "brand"
             },
             "font": "medium",
             "size": [8, 7],
@@ -365,7 +365,7 @@
             "box": {
               "l": 0,
               "t": 0,
-              "w": 51.6,
+              "w": 50.9,
               "h": 21.2
             },
             "bleed": true
@@ -379,7 +379,7 @@
             "box": {
               "l": 0,
               "t": 20.7,
-              "w": 51.6,
+              "w": 50.9,
               "h": 0.5
             }
           },
@@ -395,10 +395,10 @@
             "plate": "paper"
           },
           {
-            "id": "title",
+            "id": "kicker",
             "type": "text",
             "bind": {
-              "role": "title"
+              "role": "brand"
             },
             "font": "medium",
             "size": [8, 7],
@@ -456,11 +456,12 @@
             "type": "code",
             "symbology": "qr",
             "box": {
-              "l": 53.6,
+              "l": 51.4,
               "t": 13,
-              "w": 28,
-              "h": 28
-            }
+              "w": 31.0,
+              "h": 31.0
+            },
+            "dots": 11
           },
           {
             "id": "typed",
@@ -480,10 +481,10 @@
             "region": "foot",
             "boxes": [
               {
-                "l": 53.6,
-                "t": 42.5,
-                "w": 28,
-                "h": 8.2
+                "l": 44.0,
+                "t": 45.5,
+                "w": 38.6,
+                "h": 5.5
               }
             ],
             "base": 6,
@@ -624,10 +625,10 @@
             "plate": "bg"
           },
           {
-            "id": "title",
+            "id": "kicker",
             "type": "text",
             "bind": {
-              "role": "title"
+              "role": "brand"
             },
             "font": "medium",
             "size": [8, 7],
@@ -916,7 +917,7 @@
             "id": "logo",
             "type": "logo",
             "box": {
-              "l": 4,
+              "l": 42,
               "t": 3,
               "w": 8,
               "h": 8
@@ -924,19 +925,19 @@
             "plate": "paper"
           },
           {
-            "id": "title",
+            "id": "kicker",
             "type": "text",
             "bind": {
-              "role": "title"
+              "role": "brand"
             },
             "font": "medium",
             "size": [8, 7],
             "colour": "fg",
             "lines": 1,
             "box": {
-              "l": 4,
+              "l": 8.9,
               "t": 13.0,
-              "w": 46,
+              "w": 41.1,
               "h": 2.8
             },
             "case": "upper",
@@ -953,9 +954,9 @@
             "colour": "fg",
             "lines": 1,
             "box": {
-              "l": 4,
+              "l": 8.9,
               "t": 15.8,
-              "w": 46,
+              "w": 41.1,
               "h": 4.9
             },
             "ls": -0.02,
@@ -972,9 +973,9 @@
             "colour": "ink",
             "lines": 1,
             "box": {
-              "l": 4,
+              "l": 8.9,
               "t": 22.2,
-              "w": 46,
+              "w": 41.1,
               "h": 8.4
             },
             "ls": -0.02,
@@ -1008,7 +1009,7 @@
             "type": "code",
             "symbology": "qr",
             "box": {
-              "l": 4,
+              "l": 3,
               "t": 34,
               "w": 28,
               "h": 28
@@ -1021,9 +1022,9 @@
             "region": "foot",
             "boxes": [
               {
-                "l": 4,
+                "l": 8.9,
                 "t": 76.5,
-                "w": 46,
+                "w": 41.1,
                 "h": 5.5
               }
             ],
@@ -1037,7 +1038,7 @@
             "lines": 2,
             "size": 8,
             "box": {
-              "l": 4,
+              "l": 8.9,
               "t": 64.5,
               "w": 36,
               "h": 9.3

@@ -1,5 +1,5 @@
 /** What the engine cannot draw: each is a refusal, so no setting is silently ignored. */
-import { frameFor, pageRect, placeSlots } from '../../../passkit/print/frames.ts';
+import { frameFor, layoutPage, placeSlots } from '../../../passkit/print/frames.ts';
 import { printContext } from '../../../passkit/print/registry.ts';
 import type { Scene, SceneItem } from '../../../passkit/print/scene.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
@@ -27,7 +27,7 @@ function typesById(spec: PrintDesign, paper: PaperDesign): Map<string, Set<strin
   for (const face of ['front', 'back', 'solo'] as const) {
     const frame = frameFor(spec, paper.size, face);
     if (!frame) continue;
-    for (const p of placeSlots(frame, pageRect(paper.size), printContext().parts).placed) {
+    for (const p of placeSlots(frame, layoutPage(paper.size), printContext().parts).placed) {
       const set = out.get(p.slot.id) ?? new Set<string>();
       set.add(p.slot.type);
       out.set(p.slot.id, set);
