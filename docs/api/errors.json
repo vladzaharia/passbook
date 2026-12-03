@@ -1894,6 +1894,15 @@
       ]
     },
     {
+      "code": "CONNECTION_FILE_UNREADABLE",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
       "code": "CONNECTION_KEY_CHANGED",
       "statuses": [
         409
@@ -6345,6 +6354,15 @@
       "modules": [
         "apple",
         "workbench"
+      ]
+    },
+    {
+      "code": "PUSH_TOKEN_UNSEALABLE",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "apple"
       ]
     },
     {
