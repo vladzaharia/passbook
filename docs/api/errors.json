@@ -903,12 +903,30 @@
       ]
     },
     {
+      "code": "BADGE_LINKED_ADMIN_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "BADGE_LINK_LOST",
       "statuses": [
         409
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "BADGE_LINK_USED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "passes"
       ]
     },
     {
@@ -9791,24 +9809,6 @@
       ],
       "modules": [
         "scan"
-      ]
-    },
-    {
-      "code": "BADGE_LINKED_ADMIN_ONLY",
-      "statuses": [
-        403
-      ],
-      "modules": [
-        "passes"
-      ]
-    },
-    {
-      "code": "BADGE_LINK_USED",
-      "statuses": [
-        403
-      ],
-      "modules": [
-        "passes"
       ]
     }
   ]

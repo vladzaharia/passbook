@@ -549,12 +549,8 @@
     "NOT_FOUND"
   ],
   "auth get /oidc/start": [],
-<<<<<<< HEAD
   "auth get /sign-in/continue": [],
-||||||| 9b19da170
-=======
   "auth get /step-up/done": [],
->>>>>>> origin/wp/step-up-server
   "auth post /breakglass": [
     "BREAKGLASS_DISABLED",
     "EMAIL_CONFLICT",
