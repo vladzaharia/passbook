@@ -189,6 +189,8 @@ mode and provider; Test configuration is not Live readiness. See the
   and [developer terms](https://developer.samsung.com/terms?location=us) do not by themselves
   establish a redistribution license.
 
+- **Bad release during an incident.** Hold the wallet, roll the release back while the hold is on (a rollback sends nothing while the wallet is off or held), then lift the hold. A revoked enrolment refuses the rollback.
+
 ### Before migration 0202 (Samsung schema 1)
 
 0202 refuses to run while any Samsung release was built from a schema 1 projection (it stops with a CHECK failure on `_cw11_no_samsung_schema1`, and nothing is applied). Check first with [Pre-Migration 0202 Check](runbooks/pre-migration-0202-check.md). No rows: apply. Samsung ships dark, so none are expected; if one exists, stop and ask the owner, as the code can no longer retire it.

@@ -175,6 +175,7 @@ export function sameScope(candidate: ProjectionCandidate, scope: ProjectionScope
 export async function verifiedCandidate(
   ctx: ServiceContext,
   candidate: ProjectionCandidate,
+  closedOk = false,
 ): Promise<boolean> {
   const policy = projectionPolicy(candidate.provider);
   if (
@@ -209,6 +210,7 @@ export async function verifiedCandidate(
         provider: candidate.provider,
       },
       { accountId: candidate.accountId, authorityEpoch: candidate.accountEpoch },
+      { closedOk },
     );
   } catch (error) {
     if (error instanceof UnavailableError) return false;
@@ -308,7 +310,7 @@ export async function scopedCandidate(
   if (!candidate || !sameScope(candidate, scope)) throw missing();
   if (
     candidate.candidateHash !== hash ||
-    !(await verifiedCandidate(ctx, candidate)) ||
+    !(await verifiedCandidate(ctx, candidate, rule === 'carry')) ||
     !(await currentPins(ctx, candidate, rule))
   )
     throw changed();

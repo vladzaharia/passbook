@@ -61,7 +61,12 @@ export async function startWalletReissue(
       action: 'wallet.reissue',
       targetType: 'org',
       targetId: scope.orgId,
-      detail: { provider: scope.provider, templateId: scope.templateId ?? null, instances },
+      detail: {
+        provider: scope.provider,
+        templateId: scope.templateId ?? null,
+        instances,
+        requested: true,
+      },
     });
   const op =
     operation && instances > 0
@@ -76,6 +81,20 @@ export async function startWalletReissue(
           },
         })))
       : null;
+  if (operation?.audit && instances > 0 && !op)
+    await recordAudit(ctx, {
+      orgId: scope.orgId,
+      actorType: operation.actor.type,
+      actorId: operation.actor.id,
+      action: 'wallet.reissue',
+      targetType: 'org',
+      targetId: scope.orgId,
+      detail: {
+        provider: scope.provider,
+        templateId: scope.templateId ?? null,
+        refused: 'OPERATION_START_FAILED',
+      },
+    });
   // The first attempt's chain is named for the operation; a retry gets a chain (and update keys) of its own.
   const reissueId = !op
     ? ctx.ids.id()

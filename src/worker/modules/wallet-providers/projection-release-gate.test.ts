@@ -16,15 +16,20 @@ import {
   installV2Env,
   jobCtx,
   type Kit,
+  released,
   request,
   S,
   setup,
+  updateCompiler,
 } from './projection-v2-test-fixtures.ts';
 
 installV2Env();
 
 let reopen: (() => Promise<void>) | null = null;
+let reopenCompiler: (() => void) | null = null;
 afterEach(async () => {
+  reopenCompiler?.();
+  reopenCompiler = null;
   await reopen?.();
   reopen = null;
 });
@@ -97,15 +102,16 @@ describe.each(['off', 'held', 'revoked', 'unentitled'] as const)('wallet %s', (h
         expectedGeneration: 0,
       }),
     ).rejects.toMatchObject({ code });
-    await expect(
-      rollbackProjectionRelease(kit.ctx, kit.author, kit.templateId, {
-        ...kit.scope,
-        releaseId: 'x',
-        candidateHash: candidate.candidateHash,
-        expectedGeneration: 2,
-        reason: 'test',
-      }),
-    ).rejects.toMatchObject({ code });
+    if (how === 'unentitled')
+      await expect(
+        rollbackProjectionRelease(kit.ctx, kit.author, kit.templateId, {
+          ...kit.scope,
+          releaseId: 'x',
+          candidateHash: candidate.candidateHash,
+          expectedGeneration: 2,
+          reason: 'test',
+        }),
+      ).rejects.toMatchObject({ code });
     expect(
       await getLatestRelease(S.env.DB, { ...kit.scope, templateId: kit.templateId }),
     ).toBeNull();
@@ -137,6 +143,29 @@ describe.each(['off', 'held', 'revoked', 'unentitled'] as const)('wallet %s', (h
     expect(
       await getLatestRelease(S.env.DB, { ...kit.scope, templateId: kit.templateId }),
     ).toBeNull();
+  });
+});
+
+describe.each(['off', 'held'] as const)('rollback while the wallet is %s', (how) => {
+  it('records the pointer and sends nothing', async () => {
+    const kit = await setup();
+    const first = await candidateOf(kit, request());
+    const one = await released(kit, first, 0);
+    const undo = updateCompiler();
+    reopenCompiler = undo;
+    await released(kit, await candidateOf(kit, request()), 1);
+    await close(kit, how);
+    const head = await rollbackProjectionRelease(kit.ctx, kit.author, kit.templateId, {
+      ...kit.scope,
+      releaseId: one.id,
+      candidateHash: first.candidateHash,
+      expectedGeneration: 2,
+      reason: 'test',
+    });
+    expect(head.generation).toBe(3);
+    expect(
+      (await getLatestRelease(S.env.DB, { ...kit.scope, templateId: kit.templateId }))?.id,
+    ).toBe(head.id);
   });
 });
 

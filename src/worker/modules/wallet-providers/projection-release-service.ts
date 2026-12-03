@@ -33,7 +33,7 @@ import {
   walletEnrolmentIssues,
   walletOrgDisabledReason,
 } from './provider-policy.ts';
-import { findEnrolmentGateRowById } from './repo-enrolment-gate.ts';
+import { findEnrolmentGateRowById, walletEntitled } from './repo-enrolment-gate.ts';
 import { writeProjectionRelease } from './repo-projection-release-write.ts';
 import type { ProjectionCandidate, ProjectionScope } from './repo-projection-store.ts';
 import { ensureSamsungCard } from './samsung-verification.ts';
@@ -68,6 +68,13 @@ export async function assertWalletOpen(
     throw new WalletProviderDisabledError(scope.provider, 'not_enrolled');
 }
 
+/** The plan check alone: a rollback restores an approved release and sends nothing while the wallet is closed. */
+async function assertWalletIncluded(db: D1Database, scope: ProjectionScope): Promise<void> {
+  if (await walletEntitled(db, scope.provider, scope.orgId)) return;
+  const feature = `wallet.${scope.provider}` as const;
+  throw new FeatureNotIncludedError(feature, featureNotIncluded(feature));
+}
+
 export async function publish(
   ctx: ServiceContext,
   authority: ProjectionAuthority,
@@ -87,7 +94,7 @@ export async function publish(
   )
     throw changed();
   const db = ctx.env.DB;
-  await assertWalletOpen(db, scope, candidate.accountId);
+  if (action === 'release') await assertWalletOpen(db, scope, candidate.accountId);
   const head = await getLatestRelease(db, scope);
   if ((head?.generation ?? 0) !== expectedGeneration) throw changed();
   if (!publishableSchema(candidate.provider, candidate.projection.schema))
@@ -178,7 +185,7 @@ export async function rollbackProjectionRelease(
   const scope = nativeScope(templateId, body);
   const authority = await authorizeTemplateWrite(ctx, auth, scope.orgId, 'templates:publish');
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
-  await assertWalletOpen(ctx.env.DB, scope);
+  await assertWalletIncluded(ctx.env.DB, scope);
   const target = await getRelease(ctx.env.DB, body.releaseId);
   if (
     !target ||
