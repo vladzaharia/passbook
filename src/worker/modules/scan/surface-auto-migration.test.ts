@@ -16,6 +16,9 @@ describe('0473 surface auto', () => {
       (await child(session.id, 'Auto console')).id,
       (await child(session.id, 'Auto handheld')).id,
       (await child(session.id, 'Pinned console')).id,
+      (await child(session.id, 'Auto desk')).id,
+      (await child(session.id, 'Auto customer')).id,
+      (await child(session.id, 'Pinned phone')).id,
     ];
     const set = (id: string | undefined, surface: string, effective: string) =>
       run(
@@ -26,6 +29,9 @@ describe('0473 surface auto', () => {
     await set(ids[0], 'auto', 'operator');
     await set(ids[1], 'auto', 'phone');
     await set(ids[2], 'operator', 'operator');
+    await set(ids[3], 'auto', 'desk');
+    await set(ids[4], 'auto', 'customer');
+    await set(ids[5], 'phone', 'phone');
     const steps = migration
       .split('\n')
       .filter((line) => !line.trim().startsWith('--'))
@@ -37,7 +43,14 @@ describe('0473 surface auto', () => {
       ids,
     );
     const byId = new Map(rows.map((r) => [r.scanner_id, r.surface]));
-    expect(ids.map((id) => byId.get(id))).toEqual(['operator', 'phone', 'operator']);
+    expect(ids.map((id) => byId.get(id))).toEqual([
+      'operator',
+      'phone',
+      'operator',
+      'phone',
+      'phone',
+      'phone',
+    ]);
     const left = await all(
       kit.env.DB,
       "SELECT scanner_id FROM scanning_devices WHERE surface='auto'",
