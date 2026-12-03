@@ -281,8 +281,8 @@ describe('health cache', () => {
       '/api/user-groups?search=passbook_platform_admins&pagination[limit]=100',
       '/api/user-groups?search=passbook_users&pagination[limit]=100',
       '/api/application-configuration/all',
-      '/api/api-keys',
       '/api/users/me',
+      '/api/api-keys?pagination[limit]=100&pagination[page]=1',
       '/api/oidc/clients/client-1',
     ]);
     await resetLedger();
@@ -294,8 +294,8 @@ describe('health cache', () => {
       '/api/admin/user-groups?search=passbook_platform_admins&pagination[limit]=100',
       '/api/admin/user-groups?search=passbook_users&pagination[limit]=100',
       '/api/admin/application-configuration',
-      '/api/api-keys',
       '/api/admin/users/me',
+      '/api/api-keys?pagination[limit]=100&pagination[page]=1',
       '/api/admin/oidc/clients/client-1',
     ]);
   });

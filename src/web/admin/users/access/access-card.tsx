@@ -13,6 +13,7 @@ import {
   Card,
   CardBody,
   CardHeader,
+  CardLink,
   ConfirmDialog,
   KeyValue,
   ListRow,
@@ -150,7 +151,10 @@ export function AccessCard({
 
   return (
     <Card>
-      <CardHeader title="Polaris ID access" />
+      <CardHeader
+        title="Polaris ID access"
+        actions={<CardLink to="/admin/platform/polaris-id">Polaris ID</CardLink>}
+      />
       <CardBody>
         <div className="flex flex-col gap-4">
           <KeyValue

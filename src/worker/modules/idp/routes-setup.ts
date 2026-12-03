@@ -1,9 +1,11 @@
+import type { Context } from 'hono';
 import {
   RotateScimSchema,
   SetupStatusSchema,
   StartSetupSchema,
 } from '../../../shared/contracts/idp-setup.ts';
 import { StartedOperationSchema } from '../../../shared/contracts/operations.ts';
+import type { AppBindings } from '../../platform/context.ts';
 import { idempotencyKeyHeader } from '../../platform/idempotency.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { ownUse } from '../../platform/router-scope.ts';
@@ -21,6 +23,27 @@ const WRITE = {
   signIn: 'oidc',
   stepUp: { maxAgeSec: STEP_UP_SECONDS },
 } as const;
+
+/**
+ * A Platform key sets up Polaris ID only where it cannot touch the sign-up policy: a preview, or a live run of named
+ * items without `signup_settings` and with no accepted lockout. Anything else, or a body it cannot read, needs a person.
+ */
+const keyNeedsPerson = async (c: Context<AppBindings>, body: Record<string, unknown> | null) => {
+  // No body at all is the default preview; a body that did not parse is refused.
+  if (!body)
+    return c.req.header('content-length') !== undefined && c.req.header('content-length') !== '0';
+  // The schema's default is a preview.
+  if (body.dryRun === undefined || body.dryRun === true) return false;
+  const items = body.items;
+  return !(
+    body.dryRun === false &&
+    body.acceptUnverified === undefined &&
+    Array.isArray(items) &&
+    items.length > 0 &&
+    !items.includes('signup_settings')
+  );
+};
+const SETUP_WRITE = { ...WRITE, key: { unless: keyNeedsPerson } } as const;
 
 /** Mount at /api/v1/platform. */
 export const idpSetupRoutes = createRouter();
@@ -52,13 +75,13 @@ register(
     method: 'post',
     path: '/idp/setup',
     summary:
-      'Set up Polaris ID: groups, the PassBook app and the SCIM connection. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`).',
+      'Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`).',
     operationId: 'polaris-setup.postPlatformIdpSetup',
     body: StartSetupSchema,
     bodyOptional: true,
     status: 202,
     response: StartedOperationSchema,
-    auth: WRITE,
+    auth: SETUP_WRITE,
   },
   async (c) => {
     const caller = callerOf(c, 'platform:settings');
