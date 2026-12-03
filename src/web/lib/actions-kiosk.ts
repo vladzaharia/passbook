@@ -22,6 +22,7 @@ export const KIOSK_ACTIONS = {
   'scan.kiosk.admit': a('Guest admitted from the kiosk', UserCheck, 'info'),
   'scan.kiosk.pin_lock_clear': a('Kiosk PIN lock cleared', UserCheck, 'info'),
   'scan.kiosk.unpair': a('Kiosk unpaired at the device', Unplug, 'warning'),
+  'scanning.device_type_change': a('Device type changed', Settings2, 'info'),
   'scan.device.pause': a('Device paused', MonitorPause, 'warning'),
   'scan.device.resume': a('Device resumed', MonitorPlay, 'success'),
 };

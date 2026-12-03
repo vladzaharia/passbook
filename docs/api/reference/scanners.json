@@ -3043,6 +3043,7 @@
     }
   },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
+    "description": "Switches a paired device to another type in place, with no re-pair. Send the type and the revision you last read. Add dryRun to check without changing it.",
     "request": {
       "type": "operator",
       "revision": 1795572000000

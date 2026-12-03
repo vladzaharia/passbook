@@ -4937,6 +4937,18 @@
     "fix": "Remove the field, or change the kiosk's settings under kiosk.",
     "retryable": false
   },
+  "DEVICE_TYPE_UNSUPPORTED": {
+    "title": "Type not supported by this device",
+    "when": "The device cannot act as the requested type, for example it has no input for a scanner.",
+    "fix": "Pick a type the device supports, then repeat the request.",
+    "retryable": false
+  },
+  "KIOSK_SETTINGS_REQUIRED": {
+    "title": "Kiosk settings required",
+    "when": "The device has no stored kiosk settings and the request sends none.",
+    "fix": "Send kiosk settings with the switch, then repeat the request.",
+    "retryable": false
+  },
   "KIOSK_SETTINGS_INVALID": {
     "title": "Kiosk settings invalid",
     "when": "The kiosk's stored settings no longer pass validation, so it cannot be controlled.",
