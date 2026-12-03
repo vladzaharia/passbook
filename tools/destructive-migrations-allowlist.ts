@@ -60,7 +60,7 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     reason: 'Rebuild keeps rows via _keep_ copies: widens the Polaris ID personal-group checks.',
   },
   {
-    file: '0472_idp_provision.sql',
+    file: '0473_idp_provision.sql',
     kind: 'table-rebuild',
     table: 'platform_invitations',
     reason:
