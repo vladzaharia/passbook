@@ -38,10 +38,16 @@ describe('statement and credit money routes', () => {
       sUrl(s.sid, '/approve'),
       sUrl(s.sid, '/rerate'),
       sUrl(s.sid, '/issue'),
+      sUrl(s.sid, '/void'),
+      sUrl(s.sid, '/reissue'),
       `/api/v1/platform/orgs/${s.orgId}/billing/credits/cr-${s.orgId}/revoke`,
     ];
     for (const url of urls) {
-      const body = url.endsWith('/revoke') ? {} : { revision: 0 };
+      const body = url.endsWith('/revoke')
+        ? {}
+        : url.endsWith('/void')
+          ? { revision: 0, reason: 'duplicate' }
+          : { revision: 0 };
       const a = await post(k, url, noMoney, body);
       expect([a.status, await codeOf(a)], url).toEqual([403, 'MONEY_SCOPE_REQUIRED']);
       expect((await post(k, url, onlyMoney, body)).status, url).toBe(403);

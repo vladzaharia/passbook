@@ -44756,6 +44756,1220 @@
           "allowedActions"
         ]
       },
+      "PlatformBillingStatementsVoidParams": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The revision the person saw."
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "duplicate",
+              "wrong_figures",
+              "customer_request",
+              "other"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "revision",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "PlatformBillingStatementsVoidResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "period",
+              "final",
+              "one_off",
+              "credit_note"
+            ]
+          },
+          "periodKey": {
+            "type": "string"
+          },
+          "reissue": {
+            "type": "integer"
+          },
+          "replacesId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "rated",
+              "approved",
+              "issued",
+              "paid",
+              "void",
+              "uncollectible"
+            ]
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "periodStartMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "periodEndMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "IANA zone the dates render in."
+          },
+          "zoneFallback": {
+            "type": "boolean"
+          },
+          "catalogVersion": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "usd"
+            ]
+          },
+          "subtotalMinor": {
+            "type": "integer"
+          },
+          "creditsMinor": {
+            "type": "integer"
+          },
+          "totalMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ratingInputHash": {
+            "type": "string"
+          },
+          "raterVersion": {
+            "type": "integer"
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ratedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "approvedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "issuedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "settledAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "position": {
+                  "type": "integer"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "plan",
+                    "addon",
+                    "extra",
+                    "proration",
+                    "auto_up",
+                    "addon_included",
+                    "addon_mapped",
+                    "over_cap",
+                    "event_pass",
+                    "event_pass_extra",
+                    "credit",
+                    "credit_carry",
+                    "adjustment"
+                  ]
+                },
+                "timing": {
+                  "type": "string",
+                  "enum": [
+                    "advance",
+                    "arrears"
+                  ]
+                },
+                "planId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "toPlanId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "addonId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "meter": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sizeId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "quantity": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "unitMinor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "amountMinor": {
+                  "type": "integer"
+                },
+                "coversStartMs": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "coversEndMs": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "source": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "credit",
+                        "purchase",
+                        "event_pass",
+                        "statement"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "revision"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "position",
+                "kind",
+                "timing",
+                "planId",
+                "toPlanId",
+                "addonId",
+                "meter",
+                "sizeId",
+                "quantity",
+                "unitMinor",
+                "amountMinor",
+                "coversStartMs",
+                "coversEndMs",
+                "source"
+              ]
+            }
+          },
+          "invoice": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "number": {
+                "type": "string"
+              },
+              "dueOn": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "dueAt": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "number",
+              "dueOn",
+              "dueAt"
+            ]
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "payment",
+                    "refund",
+                    "failure",
+                    "write_off"
+                  ]
+                },
+                "amountMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "refundsPaymentId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "occurredOn": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "occurredAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reference": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "amountMinor",
+                "refundsPaymentId",
+                "occurredOn",
+                "occurredAt",
+                "reason",
+                "reference"
+              ]
+            }
+          },
+          "creditApplications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "creditId": {
+                  "type": "string"
+                },
+                "amountMinor": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "applied",
+                    "reversed"
+                  ]
+                }
+              },
+              "required": [
+                "creditId",
+                "amountMinor",
+                "state"
+              ]
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "approve",
+                    "rerate",
+                    "issue",
+                    "void",
+                    "reissue",
+                    "invoiced",
+                    "paid",
+                    "payment_failed",
+                    "written_off",
+                    "refunded",
+                    "remote_voided"
+                  ]
+                },
+                "fromStatus": {
+                  "type": "string"
+                },
+                "toStatus": {
+                  "type": "string"
+                },
+                "fromRevision": {
+                  "type": "integer"
+                },
+                "toRevision": {
+                  "type": "integer"
+                },
+                "totalMinor": {
+                  "type": "integer"
+                },
+                "amountMinor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "admin",
+                    "webhook",
+                    "poll",
+                    "system"
+                  ]
+                },
+                "actor": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "user",
+                        "api_key"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id"
+                  ]
+                },
+                "createdAt": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "action",
+                "fromStatus",
+                "toStatus",
+                "fromRevision",
+                "toRevision",
+                "totalMinor",
+                "amountMinor",
+                "reason",
+                "note",
+                "source",
+                "actor",
+                "createdAt"
+              ]
+            }
+          },
+          "invoiceRef": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "remoteStatus": {
+                "type": "string"
+              },
+              "rank": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "remoteStatus",
+              "rank"
+            ]
+          },
+          "provider": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "capabilities": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "capabilities"
+            ]
+          },
+          "previousTotalMinor": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "approve",
+                "rerate",
+                "issue",
+                "mark_invoiced",
+                "mark_paid",
+                "mark_failed",
+                "write_off",
+                "refund",
+                "void",
+                "reissue"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "orgId",
+          "kind",
+          "periodKey",
+          "reissue",
+          "replacesId",
+          "status",
+          "revision",
+          "periodStartMs",
+          "periodEndMs",
+          "timeZone",
+          "zoneFallback",
+          "catalogVersion",
+          "currency",
+          "subtotalMinor",
+          "creditsMinor",
+          "totalMinor",
+          "ratingInputHash",
+          "raterVersion",
+          "evidence",
+          "note",
+          "ratedAt",
+          "approvedAt",
+          "issuedAt",
+          "settledAt",
+          "createdAt",
+          "lines",
+          "invoice",
+          "payments",
+          "creditApplications",
+          "actions",
+          "invoiceRef",
+          "provider",
+          "previousTotalMinor",
+          "allowedActions"
+        ]
+      },
+      "PlatformBillingStatementsReissueParams": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The revision the person saw."
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "PlatformBillingStatementsReissueResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "orgId": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "period",
+              "final",
+              "one_off",
+              "credit_note"
+            ]
+          },
+          "periodKey": {
+            "type": "string"
+          },
+          "reissue": {
+            "type": "integer"
+          },
+          "replacesId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "rated",
+              "approved",
+              "issued",
+              "paid",
+              "void",
+              "uncollectible"
+            ]
+          },
+          "revision": {
+            "type": "integer"
+          },
+          "periodStartMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "periodEndMs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "timeZone": {
+            "type": "string",
+            "description": "IANA zone the dates render in."
+          },
+          "zoneFallback": {
+            "type": "boolean"
+          },
+          "catalogVersion": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "usd"
+            ]
+          },
+          "subtotalMinor": {
+            "type": "integer"
+          },
+          "creditsMinor": {
+            "type": "integer"
+          },
+          "totalMinor": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "ratingInputHash": {
+            "type": "string"
+          },
+          "raterVersion": {
+            "type": "integer"
+          },
+          "evidence": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ratedAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "approvedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "issuedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "settledAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "position": {
+                  "type": "integer"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "plan",
+                    "addon",
+                    "extra",
+                    "proration",
+                    "auto_up",
+                    "addon_included",
+                    "addon_mapped",
+                    "over_cap",
+                    "event_pass",
+                    "event_pass_extra",
+                    "credit",
+                    "credit_carry",
+                    "adjustment"
+                  ]
+                },
+                "timing": {
+                  "type": "string",
+                  "enum": [
+                    "advance",
+                    "arrears"
+                  ]
+                },
+                "planId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "toPlanId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "addonId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "meter": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "sizeId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "quantity": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "unitMinor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "amountMinor": {
+                  "type": "integer"
+                },
+                "coversStartMs": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "coversEndMs": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "source": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "credit",
+                        "purchase",
+                        "event_pass",
+                        "statement"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "revision": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "revision"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "position",
+                "kind",
+                "timing",
+                "planId",
+                "toPlanId",
+                "addonId",
+                "meter",
+                "sizeId",
+                "quantity",
+                "unitMinor",
+                "amountMinor",
+                "coversStartMs",
+                "coversEndMs",
+                "source"
+              ]
+            }
+          },
+          "invoice": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "number": {
+                "type": "string"
+              },
+              "dueOn": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "dueAt": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "number",
+              "dueOn",
+              "dueAt"
+            ]
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "payment",
+                    "refund",
+                    "failure",
+                    "write_off"
+                  ]
+                },
+                "amountMinor": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "refundsPaymentId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "occurredOn": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                "occurredAt": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "reference": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "kind",
+                "amountMinor",
+                "refundsPaymentId",
+                "occurredOn",
+                "occurredAt",
+                "reason",
+                "reference"
+              ]
+            }
+          },
+          "creditApplications": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "creditId": {
+                  "type": "string"
+                },
+                "amountMinor": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "applied",
+                    "reversed"
+                  ]
+                }
+              },
+              "required": [
+                "creditId",
+                "amountMinor",
+                "state"
+              ]
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "approve",
+                    "rerate",
+                    "issue",
+                    "void",
+                    "reissue",
+                    "invoiced",
+                    "paid",
+                    "payment_failed",
+                    "written_off",
+                    "refunded",
+                    "remote_voided"
+                  ]
+                },
+                "fromStatus": {
+                  "type": "string"
+                },
+                "toStatus": {
+                  "type": "string"
+                },
+                "fromRevision": {
+                  "type": "integer"
+                },
+                "toRevision": {
+                  "type": "integer"
+                },
+                "totalMinor": {
+                  "type": "integer"
+                },
+                "amountMinor": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "reason": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "note": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "admin",
+                    "webhook",
+                    "poll",
+                    "system"
+                  ]
+                },
+                "actor": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "user",
+                        "api_key"
+                      ]
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id"
+                  ]
+                },
+                "createdAt": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "action",
+                "fromStatus",
+                "toStatus",
+                "fromRevision",
+                "toRevision",
+                "totalMinor",
+                "amountMinor",
+                "reason",
+                "note",
+                "source",
+                "actor",
+                "createdAt"
+              ]
+            }
+          },
+          "invoiceRef": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "remoteStatus": {
+                "type": "string"
+              },
+              "rank": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "remoteStatus",
+              "rank"
+            ]
+          },
+          "provider": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "capabilities": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "capabilities"
+            ]
+          },
+          "previousTotalMinor": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "allowedActions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "approve",
+                "rerate",
+                "issue",
+                "mark_invoiced",
+                "mark_paid",
+                "mark_failed",
+                "write_off",
+                "refund",
+                "void",
+                "reissue"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "orgId",
+          "kind",
+          "periodKey",
+          "reissue",
+          "replacesId",
+          "status",
+          "revision",
+          "periodStartMs",
+          "periodEndMs",
+          "timeZone",
+          "zoneFallback",
+          "catalogVersion",
+          "currency",
+          "subtotalMinor",
+          "creditsMinor",
+          "totalMinor",
+          "ratingInputHash",
+          "raterVersion",
+          "evidence",
+          "note",
+          "ratedAt",
+          "approvedAt",
+          "issuedAt",
+          "settledAt",
+          "createdAt",
+          "lines",
+          "invoice",
+          "payments",
+          "creditApplications",
+          "actions",
+          "invoiceRef",
+          "provider",
+          "previousTotalMinor",
+          "allowedActions"
+        ]
+      },
       "PlatformOrgsBillingStartEventPassResponse": {
         "type": "object",
         "properties": {
@@ -153032,6 +154246,575 @@
           "STATEMENT_NOT_FOUND",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/billing/statements/{sid}/void": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:billing"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:billing",
+        "summary": "Void a statement that is not paid (Idempotency-Key)",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "sid",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformBillingStatementsVoidParams"
+              },
+              "example": {
+                "revision": 3,
+                "reason": "duplicate",
+                "note": "Pilot pricing through March."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformBillingStatementsVoidResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-c98c7d89e8a6",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "kind": "period",
+                  "periodKey": "2028-01",
+                  "reissue": 28,
+                  "replacesId": "0193a1b2-7c00-7000-8000-a84e3330da89",
+                  "status": "rated",
+                  "revision": 3,
+                  "periodStartMs": 1708,
+                  "periodEndMs": 1250,
+                  "timeZone": "America/Los_Angeles",
+                  "zoneFallback": false,
+                  "catalogVersion": 6,
+                  "currency": "usd",
+                  "subtotalMinor": 128,
+                  "creditsMinor": 13,
+                  "totalMinor": 128,
+                  "ratingInputHash": "3f1c9a7be25d84106ac7e9b0d2f45a8c61e0b7d93a5c48f2e1d6b0a97c3e5f21",
+                  "raterVersion": 9,
+                  "evidence": {
+                    "tier": null
+                  },
+                  "note": "Pilot pricing through March.",
+                  "ratedAt": 1795570500000,
+                  "approvedAt": 1795570500000,
+                  "issuedAt": 1795570500000,
+                  "settledAt": 1795570500000,
+                  "createdAt": 1794362400000,
+                  "lines": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-9f6dd01d9bd3",
+                      "position": 25,
+                      "kind": "plan",
+                      "timing": "advance",
+                      "planId": "0193a1b2-7c00-7000-8000-11b78d7e274d",
+                      "toPlanId": "0193a1b2-7c00-7000-8000-cfe695420cdf",
+                      "addonId": "0193a1b2-7c00-7000-8000-353038ae810c",
+                      "meter": "emails",
+                      "sizeId": "0193a1b2-7c00-7000-8000-9e1603ff5a8a",
+                      "quantity": 13,
+                      "unitMinor": 29,
+                      "amountMinor": 8,
+                      "coversStartMs": 1876,
+                      "coversEndMs": 1352,
+                      "source": {
+                        "kind": "credit",
+                        "id": "0193a1b2-7c00-7000-8000-637811a8cac0",
+                        "revision": 3
+                      }
+                    }
+                  ],
+                  "invoice": {
+                    "number": "NWC-2028-0001",
+                    "dueOn": "2026-12-01",
+                    "dueAt": 1795570500000
+                  },
+                  "payments": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0e928ddb0a70",
+                      "kind": "payment",
+                      "amountMinor": 8,
+                      "refundsPaymentId": "0193a1b2-7c00-7000-8000-3928afbe4d0e",
+                      "occurredOn": "2026-12-01",
+                      "occurredAt": 1795570500000,
+                      "reason": "Unexpected role changes in Polaris ID.",
+                      "reference": "Check 1042"
+                    }
+                  ],
+                  "creditApplications": [
+                    {
+                      "creditId": "0193a1b2-7c00-7000-8000-8eac879526de",
+                      "amountMinor": 8,
+                      "state": "applied"
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-000000000073",
+                      "action": "approve",
+                      "fromStatus": "rated",
+                      "toStatus": "approved",
+                      "fromRevision": 3,
+                      "toRevision": 3,
+                      "totalMinor": 128,
+                      "amountMinor": 8,
+                      "reason": "Unexpected role changes in Polaris ID.",
+                      "note": "Pilot pricing through March.",
+                      "source": "admin",
+                      "actor": {
+                        "kind": "user",
+                        "id": "0193a1b2-7c00-7000-8000-000000000011"
+                      },
+                      "createdAt": 1794362400000
+                    }
+                  ],
+                  "invoiceRef": {
+                    "remoteStatus": "open",
+                    "rank": 11
+                  },
+                  "provider": {
+                    "id": "0193a1b2-7c00-7000-8000-6e17074f1397",
+                    "capabilities": {
+                      "tier": false
+                    }
+                  },
+                  "previousTotalMinor": null,
+                  "allowedActions": [
+                    "approve"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.postPlatformBillingStatementsBySidVoid",
+        "x-sdk": {
+          "resource": "platform.billing.statements",
+          "method": "void"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "ADDON_INCLUDED",
+          "ADDON_NOT_FOUND",
+          "ADDON_NOT_KEEPABLE",
+          "ADDON_NOT_SOLD",
+          "ADDON_REQUIRED",
+          "API_KEY_MISSING",
+          "AUTOUP_INSTEAD",
+          "AUTOUP_UNAVAILABLE",
+          "BILLING_ACCOUNT_CLOSED",
+          "BILLING_CHANGED",
+          "BILLING_PROVIDER_CONFLICT",
+          "BILLING_PROVIDER_NOT_FOUND",
+          "BILLING_PROVIDER_REJECTED",
+          "BILLING_PROVIDER_UNAVAILABLE",
+          "BILLING_WEBHOOK_SIGNATURE",
+          "CATALOG_CURRENT",
+          "CATALOG_DRAFT_EXISTS",
+          "CATALOG_INVALID",
+          "CATALOG_NOT_DRAFT",
+          "CATALOG_NOT_FOUND",
+          "CATALOG_NOT_PUBLISHED",
+          "CATALOG_PATCH_INVALID",
+          "CATALOG_PATCH_UNKNOWN",
+          "CATALOG_PLAN_MISSING",
+          "CATALOG_PUBLISH_RUNNING",
+          "CATALOG_RETIRED",
+          "CATALOG_RUN_NOT_FOUND",
+          "CATALOG_VERSION_CONFLICT",
+          "CREDIT_CONFLICT",
+          "CREDIT_CURRENCY",
+          "CREDIT_EXPIRY_RANGE",
+          "CREDIT_NOT_FOUND",
+          "CREDIT_REVOKED",
+          "ENTITLEMENTS_CHANGED",
+          "EVENT_PASS_CHANGED",
+          "EVENT_PASS_NOT_FOUND",
+          "EVENT_PASS_NOT_SOLD",
+          "EVENT_PASS_STARTED",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_REQUIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "IF_MATCH_REQUIRED",
+          "INVALID_API_KEY",
+          "INVALID_CURSOR",
+          "LINKAGE_ALREADY_DECIDED",
+          "LINKAGE_NOT_FOUND",
+          "LINKAGE_PAYER_NOT_IN_FINDING",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "ONE_OFF_MISMATCH",
+          "ORG_INACTIVE",
+          "ORG_NOT_FOUND",
+          "OVERLAY_BELOW_FLOOR",
+          "OVERLAY_NOT_FOUND",
+          "OVERLAY_VALUE_INVALID",
+          "OVER_NEW_LIMIT",
+          "PLAN_HOLD",
+          "PLAN_NOT_AVAILABLE",
+          "PLAN_NOT_CHANGEABLE",
+          "PLAN_NOT_FOUND",
+          "PLAN_ORG_KIND_MISMATCH",
+          "PLAN_QUOTED",
+          "PLAN_UNCHANGED",
+          "PRESET_MOVE_FAILED",
+          "PRESET_NOT_FOUND",
+          "PREVIEW_CHANGED",
+          "PURCHASE_NOT_FOUND",
+          "QUOTE_BELOW_FLOOR",
+          "QUOTE_CHANGED",
+          "QUOTE_EXPIRED",
+          "QUOTE_EXPIRY_INVALID",
+          "QUOTE_MARGIN_TOO_LOW",
+          "QUOTE_NOT_DRAFT",
+          "QUOTE_NOT_FOUND",
+          "QUOTE_NOT_OPEN",
+          "QUOTE_ORG_MISMATCH",
+          "QUOTE_STALE",
+          "RATE_LIMITED",
+          "STATEMENT_CONFLICT",
+          "STATEMENT_NOT_FOUND",
+          "STATEMENT_RERATED",
+          "STEP_UP_REQUIRED",
+          "STUB_ONE_PER_ADMIN",
+          "STUB_TOO_MANY_LIVE",
+          "SUBSCRIPTION_NOT_FOUND",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "UNDO_NOT_ALLOWED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/billing/statements/{sid}/reissue": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:billing"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:billing",
+        "summary": "Replace a statement that is not paid with a new rated one (Idempotency-Key)",
+        "tags": [
+          "billing"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "sid",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformBillingStatementsReissueParams"
+              },
+              "example": {
+                "revision": 3,
+                "note": "Pilot pricing through March."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformBillingStatementsReissueResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-7e01e4e14754",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "kind": "period",
+                  "periodKey": "2028-01",
+                  "reissue": 28,
+                  "replacesId": "0193a1b2-7c00-7000-8000-1b30c55de20c",
+                  "status": "rated",
+                  "revision": 3,
+                  "periodStartMs": 1708,
+                  "periodEndMs": 1250,
+                  "timeZone": "America/Los_Angeles",
+                  "zoneFallback": false,
+                  "catalogVersion": 6,
+                  "currency": "usd",
+                  "subtotalMinor": 128,
+                  "creditsMinor": 13,
+                  "totalMinor": 128,
+                  "ratingInputHash": "3f1c9a7be25d84106ac7e9b0d2f45a8c61e0b7d93a5c48f2e1d6b0a97c3e5f21",
+                  "raterVersion": 9,
+                  "evidence": {
+                    "tier": null
+                  },
+                  "note": "Pilot pricing through March.",
+                  "ratedAt": 1795570500000,
+                  "approvedAt": 1795570500000,
+                  "issuedAt": 1795570500000,
+                  "settledAt": 1795570500000,
+                  "createdAt": 1794362400000,
+                  "lines": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-9b58396ab668",
+                      "position": 25,
+                      "kind": "plan",
+                      "timing": "advance",
+                      "planId": "0193a1b2-7c00-7000-8000-4b96e5e6c224",
+                      "toPlanId": "0193a1b2-7c00-7000-8000-c269e5a0a2c4",
+                      "addonId": "0193a1b2-7c00-7000-8000-6b5e2c228e4a",
+                      "meter": "emails",
+                      "sizeId": "0193a1b2-7c00-7000-8000-80bbb0fc992b",
+                      "quantity": 13,
+                      "unitMinor": 29,
+                      "amountMinor": 8,
+                      "coversStartMs": 1876,
+                      "coversEndMs": 1352,
+                      "source": {
+                        "kind": "credit",
+                        "id": "0193a1b2-7c00-7000-8000-df9368a13cd5",
+                        "revision": 3
+                      }
+                    }
+                  ],
+                  "invoice": {
+                    "number": "NWC-2028-0001",
+                    "dueOn": "2026-12-01",
+                    "dueAt": 1795570500000
+                  },
+                  "payments": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-d004a3d093ff",
+                      "kind": "payment",
+                      "amountMinor": 8,
+                      "refundsPaymentId": "0193a1b2-7c00-7000-8000-0904ee0027f3",
+                      "occurredOn": "2026-12-01",
+                      "occurredAt": 1795570500000,
+                      "reason": "Unexpected role changes in Polaris ID.",
+                      "reference": "Check 1042"
+                    }
+                  ],
+                  "creditApplications": [
+                    {
+                      "creditId": "0193a1b2-7c00-7000-8000-273e335eb041",
+                      "amountMinor": 8,
+                      "state": "applied"
+                    }
+                  ],
+                  "actions": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-000000000073",
+                      "action": "approve",
+                      "fromStatus": "rated",
+                      "toStatus": "approved",
+                      "fromRevision": 3,
+                      "toRevision": 3,
+                      "totalMinor": 128,
+                      "amountMinor": 8,
+                      "reason": "Unexpected role changes in Polaris ID.",
+                      "note": "Pilot pricing through March.",
+                      "source": "admin",
+                      "actor": {
+                        "kind": "user",
+                        "id": "0193a1b2-7c00-7000-8000-000000000011"
+                      },
+                      "createdAt": 1794362400000
+                    }
+                  ],
+                  "invoiceRef": {
+                    "remoteStatus": "open",
+                    "rank": 11
+                  },
+                  "provider": {
+                    "id": "0193a1b2-7c00-7000-8000-68754f427e41",
+                    "capabilities": {
+                      "tier": false
+                    }
+                  },
+                  "previousTotalMinor": null,
+                  "allowedActions": [
+                    "approve"
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "billing.postPlatformBillingStatementsBySidReissue",
+        "x-sdk": {
+          "resource": "platform.billing.statements",
+          "method": "reissue"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "ADDON_INCLUDED",
+          "ADDON_NOT_FOUND",
+          "ADDON_NOT_KEEPABLE",
+          "ADDON_NOT_SOLD",
+          "ADDON_REQUIRED",
+          "API_KEY_MISSING",
+          "AUTOUP_INSTEAD",
+          "AUTOUP_UNAVAILABLE",
+          "BILLING_ACCOUNT_CLOSED",
+          "BILLING_CHANGED",
+          "BILLING_PROVIDER_CONFLICT",
+          "BILLING_PROVIDER_NOT_FOUND",
+          "BILLING_PROVIDER_REJECTED",
+          "BILLING_PROVIDER_UNAVAILABLE",
+          "BILLING_WEBHOOK_SIGNATURE",
+          "CATALOG_CURRENT",
+          "CATALOG_DRAFT_EXISTS",
+          "CATALOG_INVALID",
+          "CATALOG_NOT_DRAFT",
+          "CATALOG_NOT_FOUND",
+          "CATALOG_NOT_PUBLISHED",
+          "CATALOG_PATCH_INVALID",
+          "CATALOG_PATCH_UNKNOWN",
+          "CATALOG_PLAN_MISSING",
+          "CATALOG_PUBLISH_RUNNING",
+          "CATALOG_RETIRED",
+          "CATALOG_RUN_NOT_FOUND",
+          "CATALOG_VERSION_CONFLICT",
+          "CREDIT_CONFLICT",
+          "CREDIT_CURRENCY",
+          "CREDIT_EXPIRY_RANGE",
+          "CREDIT_NOT_FOUND",
+          "CREDIT_REVOKED",
+          "ENTITLEMENTS_CHANGED",
+          "EVENT_PASS_CHANGED",
+          "EVENT_PASS_NOT_FOUND",
+          "EVENT_PASS_NOT_SOLD",
+          "EVENT_PASS_STARTED",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_REQUIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "IF_MATCH_REQUIRED",
+          "INVALID_API_KEY",
+          "INVALID_CURSOR",
+          "LINKAGE_ALREADY_DECIDED",
+          "LINKAGE_NOT_FOUND",
+          "LINKAGE_PAYER_NOT_IN_FINDING",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "ONE_OFF_MISMATCH",
+          "ORG_INACTIVE",
+          "ORG_NOT_FOUND",
+          "OVERLAY_BELOW_FLOOR",
+          "OVERLAY_NOT_FOUND",
+          "OVERLAY_VALUE_INVALID",
+          "OVER_NEW_LIMIT",
+          "PLAN_HOLD",
+          "PLAN_NOT_AVAILABLE",
+          "PLAN_NOT_CHANGEABLE",
+          "PLAN_NOT_FOUND",
+          "PLAN_ORG_KIND_MISMATCH",
+          "PLAN_QUOTED",
+          "PLAN_UNCHANGED",
+          "PRESET_MOVE_FAILED",
+          "PRESET_NOT_FOUND",
+          "PREVIEW_CHANGED",
+          "PURCHASE_NOT_FOUND",
+          "QUOTE_BELOW_FLOOR",
+          "QUOTE_CHANGED",
+          "QUOTE_EXPIRED",
+          "QUOTE_EXPIRY_INVALID",
+          "QUOTE_MARGIN_TOO_LOW",
+          "QUOTE_NOT_DRAFT",
+          "QUOTE_NOT_FOUND",
+          "QUOTE_NOT_OPEN",
+          "QUOTE_ORG_MISMATCH",
+          "QUOTE_STALE",
+          "RATE_LIMITED",
+          "STATEMENT_CONFLICT",
+          "STATEMENT_NOT_FOUND",
+          "STATEMENT_RERATED",
+          "STEP_UP_REQUIRED",
+          "STUB_ONE_PER_ADMIN",
+          "STUB_TOO_MANY_LIVE",
+          "SUBSCRIPTION_NOT_FOUND",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "UNDO_NOT_ALLOWED",
           "VALIDATION"
         ]
       }

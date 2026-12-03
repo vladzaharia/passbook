@@ -236,3 +236,31 @@ describe('reissue', () => {
     expect(await lateAdjustments(jobCtxOf(k.rk.kit), s.orgId, prev)).toEqual([]);
   });
 });
+
+describe('the credit ledger', () => {
+  const holds = async (orgId: string, step: string) => {
+    const rows = await all<{ remaining_minor: number; amount_minor: number; held: number }>(
+      db(),
+      `SELECT c.remaining_minor, c.amount_minor,
+         COALESCE((SELECT SUM(a.amount_minor) FROM billing_credit_applications a
+                    WHERE a.credit_id = c.id AND a.state = 'applied'), 0) AS held
+       FROM billing_credits c WHERE c.org_id = ? AND c.revoked_at IS NULL`,
+      [orgId],
+    );
+    for (const c of rows) expect(c.remaining_minor, step).toBe(c.amount_minor - c.held);
+  };
+
+  it('keeps remaining = amount - applied through reissues and voids', async () => {
+    const s = await fresh(5000);
+    await holds(s.orgId, 'rated');
+    const first_ = (await (await reissue(s.sid, 0)).json()) as PlatformStatementDetailDto;
+    await holds(s.orgId, 'reissued');
+    expect((await post(k, sUrl(first_.id, '/approve'), admin, { revision: 0 })).status).toBe(200);
+    await holds(s.orgId, 'approved');
+    const second = (await (await reissue(first_.id, 1)).json()) as PlatformStatementDetailDto;
+    await holds(s.orgId, 'reissued approved');
+    expect((await voidIt(second.id, 0)).status).toBe(200);
+    await holds(s.orgId, 'voided');
+    expect((await credit(s.orgId))?.remaining_minor).toBe(5000);
+  });
+});
