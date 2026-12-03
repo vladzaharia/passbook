@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
+import { WalletProviderDisabledError } from '../modules/wallet-providers/provider-policy.ts';
 import {
   ConflictError,
   FeatureLimitError,
@@ -7,6 +8,7 @@ import {
   problemResponse,
   RateLimitedError,
   toProblem,
+  UnauthenticatedError,
 } from './errors.ts';
 
 describe('problem mapping', () => {
@@ -70,5 +72,15 @@ describe('problem mapping', () => {
 
   it('keeps subclasses distinct', () => {
     expect(new ConflictError().status).toBe(409);
+  });
+});
+
+describe('problem reason', () => {
+  it('is carried by SCANNER_REVOKED only', () => {
+    const revoked = new UnauthenticatedError('Removed.', 'SCANNER_REVOKED', { reason: 'unpaired' });
+    expect(toProblem(revoked)).toMatchObject({ code: 'SCANNER_REVOKED', reason: 'unpaired' });
+    const disabled = toProblem(new WalletProviderDisabledError('google', 'not_released'));
+    expect(disabled.code).toBe('WALLET_PROVIDER_DISABLED');
+    expect('reason' in disabled).toBe(false);
   });
 });

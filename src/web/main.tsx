@@ -1,6 +1,6 @@
 import './lib/setup-code-capture.ts';
 import { RouterProvider } from '@tanstack/react-router';
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { z } from 'zod';
 import './pass-card/barcode-loader.ts';
@@ -21,12 +21,33 @@ installChunkReload();
 const queryClient = createQueryClient();
 const router = createAppRouter({ queryClient });
 
+// Dev and e2e builds only: `import.meta.env.DEV` is false in a production build, so the branch and
+// the dynamic import are removed and the page is in no chunk.
+const visualPrint =
+  (import.meta.env.DEV || import.meta.env.VITE_E2E === '1') &&
+  new URLSearchParams(location.search).get('visual') === 'print-designer'
+    ? lazy(() =>
+        import('./admin/templates/designer/visual-print.tsx').then((m) => ({
+          default: m.PrintDesignerVisual,
+        })),
+      )
+    : null;
+
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root');
 createRoot(root).render(
   <StrictMode>
     <AppProviders queryClient={queryClient}>
-      <RouterProvider router={router} />
+      {visualPrint ? (
+        <Suspense fallback={null}>
+          {(() => {
+            const Visual = visualPrint;
+            return <Visual />;
+          })()}
+        </Suspense>
+      ) : (
+        <RouterProvider router={router} />
+      )}
     </AppProviders>
   </StrictMode>,
 );

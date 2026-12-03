@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-02",
+  "date": "2026-12-03",
   "changes": [
     {
       "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.regionFaces: field added",

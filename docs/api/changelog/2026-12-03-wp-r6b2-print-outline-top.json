@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.slots[].hideable: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.slots[].hideable: field added",
+      "note": "True for a content slot the org may hide."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.slots[].label: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.slots[].label: field added",
+      "note": "Slot name for people to read, such as Terms or Footer."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.slots[].locked: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.slots[].locked: field added",
+      "note": "True for the code, pass code and footer, which take no edit."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.slots[].order: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.slots[].order: field added",
+      "note": "Reading order of the slot on its face, from 0."
+    }
+  ]
+}
