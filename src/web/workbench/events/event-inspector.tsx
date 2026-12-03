@@ -20,7 +20,6 @@ import { Trace } from '../bench/trace.tsx';
 import { consolePrefillPath } from '../host/prefill.ts';
 import { CaptureView } from './capture-view.tsx';
 import { eventDeliveryRow } from './model.ts';
-import { useHere } from './use-address.ts';
 import type { FeedEvent } from './use-event-feed.ts';
 import { useCaptures, useDeliveryHost, useEventDeliveries, useEventsApi } from './use-events.ts';
 
@@ -177,7 +176,6 @@ function CaptureOpen({
   onOpen: (next: OpenDelivery) => void;
 }) {
   const api = useEventsApi();
-  const here = useHere();
   const key = useToolKey();
   const qc = useQueryClient();
   const [replaying, setReplaying] = useState(false);
@@ -226,7 +224,6 @@ function CaptureOpen({
       key={capture.id}
       capture={capture}
       loadSecret={() => api.captureSecret(capture.endpointId)}
-      next={here}
       onReplay={() => void replay()}
       replaying={replaying}
       onClose={() => onOpen({})}

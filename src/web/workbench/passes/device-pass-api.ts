@@ -23,11 +23,12 @@ async function call(
   csrf: string | undefined,
   body?: unknown,
   signal?: AbortSignal,
+  idempotencyKey?: string,
 ) {
   const headers: Record<string, string> = { accept: 'application/json' };
   if (method !== 'GET') {
     headers['x-csrf-token'] = csrf ?? '';
-    headers['idempotency-key'] = crypto.randomUUID();
+    headers['idempotency-key'] = idempotencyKey ?? crypto.randomUUID();
   }
   if (body !== undefined) headers['content-type'] = 'application/json';
   let res: Response;
@@ -57,10 +58,14 @@ export function useDevicePasses() {
   });
 }
 
-export type DeviceMake =
+export type DeviceMake = (
   | { kind: 'make'; passId: string }
   | { kind: 'code'; id: string }
-  | { kind: 'again'; id: string };
+  | { kind: 'again'; id: string }
+) & {
+  /** The click's Idempotency-Key: a step-up retry reuses it, so one click is one pass. */
+  key?: string;
+};
 
 /** Make one, take a new code, or add again: each answers the device pass with its one-time code. */
 export function useMakeDevicePass() {
@@ -73,7 +78,7 @@ export function useMakeDevicePass() {
           ? (['', { passId: v.passId }] as const)
           : ([`/${v.id}/${v.kind === 'code' ? 'code' : 'again'}`, undefined] as const);
       const out = await readJson(
-        await call('POST', path, csrf, body ?? {}),
+        await call('POST', path, csrf, body ?? {}, undefined, v.key),
         DevicePassResponseSchema,
         BASE,
       );

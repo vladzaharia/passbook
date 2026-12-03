@@ -7,9 +7,11 @@ import {
   sandboxWorking,
   startOverSandboxConfirm,
 } from '../../lib/confirms-developer.ts';
+import { isStepUp, requestStepUp } from '../../lib/step-up.ts';
 import { useOperation } from '../../ui/operation/index.ts';
 import {
   ActionError,
+  freshCsrf,
   mintKey,
   sandboxOfOperation,
   startDelete,
@@ -24,18 +26,6 @@ type Act = 'start-over' | 'delete';
 const COPY = { 'start-over': startOverSandboxConfirm, delete: deleteSandboxConfirm } as const;
 const HASH: Record<string, Act> = { '#start-over': 'start-over', '#delete-sandbox': 'delete' };
 const KIND: Record<string, Act> = { 'sandbox.delete': 'delete', 'sandbox.recreate': 'start-over' };
-/** The confirm that was open when Polaris ID took the person away for a fresh sign-in. */
-const RESUME = 'qs-manage-resume';
-
-const resumed = (): Act | null => {
-  try {
-    const v = sessionStorage.getItem(RESUME);
-    sessionStorage.removeItem(RESUME);
-    return v === 'delete' || v === 'start-over' ? v : null;
-  } catch {
-    return null;
-  }
-};
 
 /**
  * Start over and Delete sandbox, each behind a consequence confirm. Once confirmed, the confirm shows the operation
@@ -67,7 +57,7 @@ export function SandboxManage({
   const opRef = useRef(op);
   opRef.current = op;
   const [working, setWorking] = useState(false);
-  const [error, setError] = useState<{ text: string; signInUrl: string | undefined } | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [showCheck, setShowCheck] = useState(false);
   // Bumped on every request to open, so the confirm scrolls into view even when it is already open.
   const [opened, setOpened] = useState(0);
@@ -93,8 +83,6 @@ export function SandboxManage({
         // No history to edit: the hash stays and the next choice has none to change.
       }
     };
-    const back = resumed();
-    if (back) open(back);
     fromHash();
     window.addEventListener('hashchange', fromHash);
     return () => window.removeEventListener('hashchange', fromHash);
@@ -114,7 +102,7 @@ export function SandboxManage({
     setError(null);
     try {
       if (act === 'delete') {
-        const started = await startDelete(csrf);
+        const started = await startDelete(freshCsrf(csrf));
         startedOperation(started);
         onOp(started.id);
       } else {
@@ -123,19 +111,21 @@ export function SandboxManage({
         const token = await verify(host.current, siteKey, setShowCheck).catch(() => {
           throw new ActionError('The check did not pass. Try again.');
         });
-        const started = await startRecreate(csrf, token);
+        const started = await startRecreate(freshCsrf(csrf), token);
         startedOperation(started);
         onOp(started.id);
       }
     } catch (e) {
       // One is already running (another tab, a reload): follow it instead of showing an error.
       if (e instanceof ActionError && e.operationId) onOp(e.operationId);
-      else
-        setError(
-          e instanceof ActionError
-            ? { text: e.message, signInUrl: e.signInUrl }
-            : { text: "Couldn't reach PassBook. Try again.", signInUrl: undefined },
-        );
+      else if (isStepUp(e)) {
+        // The shared dialog asks for the sign-in; its Confirmed button runs this again, once.
+        requestStepUp({
+          signInUrl: (e as ActionError).signInUrl,
+          label: copy?.title ?? '',
+          retry: { label: copy?.confirmLabel ?? '', run },
+        });
+      } else setError(e instanceof ActionError ? e.message : "Couldn't reach PassBook. Try again.");
     } finally {
       busy.current = false;
       setWorking(false);
@@ -223,21 +213,7 @@ export function SandboxManage({
               <p className="sm">{copy.description}</p>
               {error ? (
                 <p className="sm qs-bad" role="alert">
-                  {error.text}{' '}
-                  {error.signInUrl ? (
-                    <a
-                      href={error.signInUrl}
-                      onClick={() => {
-                        try {
-                          sessionStorage.setItem(RESUME, act);
-                        } catch {
-                          // The confirm just will not reopen after the sign-in.
-                        }
-                      }}
-                    >
-                      Continue to Polaris ID
-                    </a>
-                  ) : null}
+                  {error}
                 </p>
               ) : null}
               <div className="row g2 wrap-row">
