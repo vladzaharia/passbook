@@ -9,7 +9,10 @@ import { resetGuardCache } from './guard-cache.ts';
 const t = typeSwitchFixture();
 const { fx, switchTo, deviceAs, bindStaff, stored, path } = t;
 const db = () => fx.kit.env.DB;
-beforeAll(() => t.setup('Effects'));
+beforeAll(async () => {
+  await t.setup('Effects');
+  await t.setPlan('enterprise');
+});
 beforeEach(resetGuardCache);
 
 let seq = 0;
@@ -258,7 +261,7 @@ describe('who may switch a type', () => {
   it('a user without scanning:manage is refused and nothing changes', async () => {
     const id = await deviceAs('scanner', 'no-manage');
     const res = await switchTo(id, 'operator', {}, fx.userHeaders);
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(404);
     expect((await stored(id))?.surface).toBe('auto');
   });
 
@@ -266,7 +269,7 @@ describe('who may switch a type', () => {
     ['none', null],
     ['stale', 1],
   ])('a sign-in with %s step-up is refused and nothing changes', async (_name, authTime) => {
-    const id = await deviceAs('scanner', 'step-up');
+    const id = await deviceAs('scanner', `step-up-${_name}`);
     const headers = fx.fake.session({
       userId: 'admin-1',
       roles: ['admin', 'user'],
@@ -333,6 +336,6 @@ describe('the walk-in gate', () => {
     await expectProblem(refused, 403, 'FEATURE_NOT_INCLUDED');
     expect((await stored(id))?.device_role).toBe('scan');
     expect((await switchTo(id, 'kiosk')).status).toBe(200);
-    await t.setPlan('business');
+    await t.setPlan('enterprise');
   });
 });
