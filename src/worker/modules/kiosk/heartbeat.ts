@@ -12,6 +12,7 @@ import type { ScanActor } from '../scan/guard.ts';
 import { scannerEpochsOf } from '../scan/repo-device.ts';
 import { pausedAtOf } from '../scan/repo-device-pause.ts';
 import { upsertKioskStatus } from './repo-status-write.ts';
+import { kioskBeat } from './status-events.ts';
 
 type Heartbeat = z.infer<typeof KioskHeartbeatSchema>;
 type HeartbeatResult = z.infer<typeof KioskHeartbeatResultSchema>;
@@ -29,6 +30,7 @@ export async function kioskHeartbeat(
   const scanner = actor.scanner;
   if (!scanner) throw new AppError('KIOSK_ONLY', 403, 'This is for a kiosk.');
   const now = ctx.clock.now();
+  await kioskBeat(ctx, { scannerId: scanner.id, orgId: scanner.orgId, mode: scanner.mode });
   await upsertKioskStatus(ctx.env.DB, scanner, {
     screen: body.screen,
     batteryPct: body.battery?.pct ?? null,

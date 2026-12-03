@@ -8,6 +8,7 @@ import { reportDenied } from '../../platform/denied.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import { ipAllowed } from '../../platform/ip-allow.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { kioskNetworkRefused } from '../kiosk/status-events.ts';
 import type { ScanActor } from './actor.ts';
 import type { ScannerRow } from './repo-device.ts';
 import { pausedAtOf } from './repo-device-pause.ts';
@@ -85,6 +86,7 @@ export async function kioskGate(
       scannerId: row.id,
     });
     report(c, auth);
+    await kioskNetworkRefused(ctx, { scannerId: row.id, orgId: row.orgId, mode: row.mode });
     throw new ForbiddenError('This kiosk cannot be used from this network.', 'KIOSK_NETWORK');
   }
   // The router runs the first matching handler: every one of them must be allowed, not only the last.
