@@ -1201,7 +1201,40 @@ const REGISTRY: {
                 },
                 "type": "fill",
                 "role": "bg",
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                },
                 "bleed": true
+              },
+              {
+                "id": "chip",
+                "box": {
+                  "l": 3.75,
+                  "t": 3.25,
+                  "w": 8.5,
+                  "h": 8.5
+                },
+                "type": "fill",
+                "role": "paper",
+                "radius": 2,
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                }
+              },
+              {
+                "id": "rule-b",
+                "box": {
+                  "l": 0,
+                  "t": 46.7,
+                  "r": 0,
+                  "h": 0.8
+                },
+                "type": "rule",
+                "role": "ink",
+                "weight": 0.8,
+                "dir": "h"
               },
               {
                 "id": "logo",
@@ -1340,7 +1373,8 @@ const REGISTRY: {
                 {
                   "id": "facts",
                   "kind": "columns",
-                  "source": "fields"
+                  "source": "fields",
+                  "columns": 3
                 }
               ]
             }
@@ -1565,7 +1599,40 @@ const REGISTRY: {
                 },
                 "type": "fill",
                 "role": "bg",
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                },
                 "bleed": true
+              },
+              {
+                "id": "chip",
+                "box": {
+                  "l": 3.75,
+                  "t": 2.75,
+                  "w": 8.5,
+                  "h": 8.5
+                },
+                "type": "fill",
+                "role": "paper",
+                "radius": 2,
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                }
+              },
+              {
+                "id": "rule-b",
+                "box": {
+                  "l": 0,
+                  "t": 31.2,
+                  "r": 0,
+                  "h": 0.8
+                },
+                "type": "rule",
+                "role": "ink",
+                "weight": 0.8,
+                "dir": "h"
               },
               {
                 "id": "logo",
@@ -1648,7 +1715,7 @@ const REGISTRY: {
                 "id": "perf",
                 "box": {
                   "l": 3,
-                  "t": 32.2,
+                  "t": 33.6,
                   "r": 3,
                   "h": 0.6
                 },
@@ -1659,8 +1726,8 @@ const REGISTRY: {
               {
                 "id": "code",
                 "box": {
-                  "l": 4,
-                  "t": 35,
+                  "l": 3,
+                  "t": 34.6,
                   "w": 28,
                   "h": 28
                 },
@@ -1674,15 +1741,15 @@ const REGISTRY: {
                 "region": "lead",
                 "boxes": [
                   {
-                    "l": 33.5,
-                    "t": 35,
-                    "w": 16.5,
+                    "l": 33,
+                    "t": 45.9,
+                    "w": 15.5,
                     "h": 5
                   },
                   {
-                    "l": 33.5,
-                    "t": 40.5,
-                    "w": 16.5,
+                    "l": 33,
+                    "t": 50.9,
+                    "w": 15.5,
                     "h": 5
                   }
                 ],
@@ -1699,15 +1766,9 @@ const REGISTRY: {
                 "region": "details",
                 "boxes": [
                   {
-                    "l": 33.5,
-                    "t": 46,
-                    "w": 16.5,
-                    "h": 5
-                  },
-                  {
-                    "l": 33.5,
-                    "t": 51.5,
-                    "w": 16.5,
+                    "l": 33,
+                    "t": 55.9,
+                    "w": 15.5,
                     "h": 5
                   }
                 ],
@@ -1722,8 +1783,8 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 4,
-                  "t": 65,
+                  "l": 9,
+                  "t": 63.2,
                   "w": 36,
                   "h": 9.3
                 },
@@ -1738,7 +1799,7 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 76.5,
+                    "t": 75.5,
                     "w": 46,
                     "h": 5.5
                   }
@@ -1801,7 +1862,40 @@ const REGISTRY: {
                 },
                 "type": "fill",
                 "role": "bg",
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                },
                 "bleed": true
+              },
+              {
+                "id": "chip",
+                "box": {
+                  "l": 3.75,
+                  "t": 3.25,
+                  "w": 8.5,
+                  "h": 8.5
+                },
+                "type": "fill",
+                "role": "paper",
+                "radius": 2,
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                }
+              },
+              {
+                "id": "rule-b",
+                "box": {
+                  "l": 0,
+                  "t": 38.7,
+                  "w": 60.5,
+                  "h": 0.8
+                },
+                "type": "rule",
+                "role": "ink",
+                "weight": 0.8,
+                "dir": "h"
               },
               {
                 "id": "logo",
@@ -1874,7 +1968,7 @@ const REGISTRY: {
               {
                 "id": "kicker",
                 "box": {
-                  "l": 72,
+                  "l": 79,
                   "t": 4,
                   "w": 3.6,
                   "h": 46
@@ -1904,14 +1998,14 @@ const REGISTRY: {
                   {
                     "l": 4,
                     "t": 40.5,
-                    "w": 25.5,
+                    "w": 53,
                     "h": 9.5
                   },
                   {
-                    "l": 31.5,
-                    "t": 40.5,
-                    "w": 25.5,
-                    "h": 9.5
+                    "l": 64,
+                    "t": 5,
+                    "w": 14.5,
+                    "h": 44
                   }
                 ],
                 "base": 8,
@@ -1941,7 +2035,9 @@ const REGISTRY: {
                 {
                   "id": "facts",
                   "kind": "columns",
-                  "source": "fields"
+                  "source": "fields",
+                  "columns": 1,
+                  "size": "m"
                 }
               ]
             }
@@ -2168,7 +2264,40 @@ const REGISTRY: {
                 },
                 "type": "fill",
                 "role": "bg",
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                },
                 "bleed": true
+              },
+              {
+                "id": "chip",
+                "box": {
+                  "l": 3.75,
+                  "t": 3.25,
+                  "w": 8.5,
+                  "h": 8.5
+                },
+                "type": "fill",
+                "role": "paper",
+                "radius": 2,
+                "stroke": {
+                  "width": 0.4,
+                  "role": "ink"
+                }
+              },
+              {
+                "id": "rule-b",
+                "box": {
+                  "l": 0,
+                  "t": 32.7,
+                  "w": 44,
+                  "h": 0.8
+                },
+                "type": "rule",
+                "role": "ink",
+                "weight": 0.8,
+                "dir": "h"
               },
               {
                 "id": "logo",
@@ -8206,4 +8335,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","title","typed"]},"crew-stub":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","main","perf","r-details","r-foot","r-info","r-lead","rule-b","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","title","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","title","typed"]},"crew-stub":{"aliases":[],"slots":["band","bg","block","chip","code","hero","kicker","logo","main","perf","r-details","r-foot","r-info","r-lead","rule-b","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","title","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};

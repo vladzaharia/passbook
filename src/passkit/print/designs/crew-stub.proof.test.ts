@@ -265,6 +265,50 @@ describe('crew-stub on the product sample', () => {
     });
   });
 
+  it.each(SIZES)('%s: no sample face draws a "+N more" summary', (size) => {
+    for (const faces of ['both', 'front'] as const)
+      for (const ink of ['colour', 'mono'] as const) {
+        const scene = layoutScene(input(size, faces, ink));
+        for (const page of scene.pages)
+          expect(JSON.stringify(page.items), `${size} ${faces} ${ink} ${page.face}`).not.toMatch(
+            /\+\d+ more/,
+          );
+      }
+  });
+
+  it.each(SIZES)(
+    '%s: the mono main panel keeps a heavy foot rule and an outlined logo chip',
+    (size) => {
+      type Item = { type: string; [k: string]: unknown };
+      for (const faces of ['both', 'front'] as const) {
+        const scene = layoutScene(input(size, faces, 'mono'));
+        for (const page of scene.pages) {
+          if (page.face === 'back') continue;
+          const items = page.items as unknown as Item[];
+          const heavy = items.filter(
+            (i) =>
+              i.type === 'line' &&
+              !Array.isArray(i.dash) &&
+              (i.color as string) === '#000000' &&
+              (i.width as number) >= 0.7 &&
+              Math.abs((i.y1 as number) - (i.y2 as number)) < 0.01,
+          );
+          expect(heavy.length, `${size} ${faces} ${page.face}: no heavy foot rule`).toBeGreaterThan(
+            0,
+          );
+          const chip = items.filter(
+            (i) =>
+              i.type === 'rect' &&
+              (i.w as number) < 10 &&
+              (i.h as number) < 10 &&
+              (i.stroke as { width: number } | undefined)?.width !== undefined,
+          );
+          expect(chip.length, `${size} ${faces} ${page.face}: no outlined chip`).toBeGreaterThan(0);
+        }
+      }
+    },
+  );
+
   it.each(SIZES)('%s: no text on any face sets below 6 pt', (size) => {
     for (const faces of ['both', 'front'] as const) {
       const scene = layoutScene(input(size, faces));
