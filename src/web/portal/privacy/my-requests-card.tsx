@@ -3,7 +3,6 @@ import { Download, FileLock2, Undo2 } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import type { MyDataRequest } from '@/shared/contracts/data-requests.ts';
 import { DATA_REQUEST_COPY } from '@/shared/copy/privacy.ts';
-import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { useGraceLine } from '@/web/admin/privacy/grace.ts';
 import { RequestStatePill } from '@/web/admin/privacy/state-pill.tsx';
 import { formatDay } from '@/web/lib/format.ts';
@@ -39,7 +38,7 @@ function RequestRow({ r, onWithdraw }: { r: MyDataRequest; onWithdraw: () => voi
     () => void client.invalidateQueries({ queryKey: myRequestsKey }),
     [client],
   );
-  const grace = useGraceLine(r.startsAt, DEFAULT_TIME_ZONE, refresh);
+  const grace = useGraceLine(r.startsAt, r.timeZone, refresh);
   const canWithdraw = r.state === 'open' || (r.state === 'erasing' && grace !== null);
   const closed =
     r.closedAt === null

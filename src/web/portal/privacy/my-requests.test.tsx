@@ -1,6 +1,6 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { json, renderApp } from '../../lib/test-utils.tsx';
 
 const mine = (over: Record<string, unknown> = {}) => ({
@@ -14,6 +14,7 @@ const mine = (over: Record<string, unknown> = {}) => ({
   closedAt: null,
   exportReady: false,
   startsAt: null,
+  timeZone: 'America/Los_Angeles',
   ...over,
 });
 
@@ -53,6 +54,25 @@ describe('my data requests', () => {
       screen.getByRole('button', { name: /Withdraw request to Acme Gym/ }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Deletes in/)).toBeInTheDocument();
+  });
+
+  it('shows the grace end in the org time zone', async () => {
+    const now = Date.UTC(2026, 11, 3, 20, 0, 0);
+    const spy = vi.spyOn(Date, 'now').mockReturnValue(now);
+    try {
+      await setup([
+        mine({
+          id: 'd4',
+          kind: 'erasure',
+          state: 'erasing',
+          startsAt: now + 600_000,
+          timeZone: 'Europe/Berlin',
+        }),
+      ]);
+      expect(await screen.findByText(/Deletes in.*9:10/)).toBeInTheDocument();
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('lists the orgs the server names, not the loaded passes', async () => {
