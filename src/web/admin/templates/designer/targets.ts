@@ -37,6 +37,33 @@ function blockAt(doc: DesignDoc, path: string): string | undefined {
   return at ? paper?.blocks?.regions?.[at[1] as string]?.blocks?.[Number(at[2])]?.id : undefined;
 }
 
+const PRINT_OPTIONS =
+  /^paper\.(ink|punch|add|logo|kind|barcode|sheet|fields|terms|bring|holder|buddy|fold)\b/;
+
+/** The row or disclosure of the print outline an issue about the design, a fixed slot or its settings is about. */
+function printTarget(issue: ValidationIssue, path: string): Selection | null {
+  const slot = /^paper\.custom\.slots\.([\w-]+)/.exec(path)?.[1];
+  const key =
+    slot !== undefined
+      ? `fixed:${slot}`
+      : /^paper\.custom\.options\b/.test(path)
+        ? 'options'
+        : /^paper\.custom\b/.test(path)
+          ? 'fixed'
+          : /^paper\.palette\b/.test(path) || /^PAPER_(COLOR|CONTRAST)/.test(issue.code)
+            ? 'colours'
+            : /^paper\.art\b/.test(path) ||
+                issue.code.startsWith('PAPER_ART') ||
+                /^print-[\w-]+\.png$/.test(path)
+              ? 'images'
+              : PRINT_OPTIONS.test(path)
+                ? 'options'
+                : /^paper(\.|$)/.test(path)
+                  ? 'design'
+                  : null;
+  return key ? { section: 'print-design', key } : null;
+}
+
 /** The part of the designer an issue is about, from its path; null when it has no home. */
 export function issueTarget(issue: ValidationIssue, doc: DesignDoc): Selection | null {
   const path = issue.path ?? '';
@@ -62,6 +89,8 @@ export function issueTarget(issue: ValidationIssue, doc: DesignDoc): Selection |
     const id = typeof issue.params?.name === 'string' ? issue.params.name : blockAt(doc, path);
     return { section: 'print-blocks', ...(id ? { key: id } : {}) };
   }
+  const print = printTarget(issue, path);
+  if (print) return print;
   if (issue.code === 'MISSING_ICON') return { section: 'images', key: 'icon' };
   const png = /^(?:[\w-]+\.lproj\/)?([A-Za-z]+)(?:@[23]x)?\.png$/.exec(path);
   if (png) return { section: 'images', key: png[1] };

@@ -49,7 +49,10 @@ export function IssueRows({ rows }: { rows: readonly IssueRow[] }) {
               target ? (
                 <span className="text-fg-muted">
                   {sectionLabel(target.section)}
-                  {target.key && target.section !== 'access' && target.section !== 'print-blocks'
+                  {target.key &&
+                  target.section !== 'access' &&
+                  target.section !== 'print-blocks' &&
+                  target.section !== 'print-design'
                     ? `: ${target.key}`
                     : ''}
                 </span>

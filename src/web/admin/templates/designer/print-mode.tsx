@@ -17,6 +17,7 @@ import { usePrintDesign } from './print-design-api.ts';
 import { blockIssues, PrintIssues } from './print-issues.tsx';
 import { layoutPrint } from './print-layout.ts';
 import { printLook } from './print-look.ts';
+import { usePrintTop } from './print-mode-top.tsx';
 import { PrintOutline } from './print-outline.tsx';
 import { type FitNote, fitNotes } from './print-outline-fit.ts';
 import { type FaceName, nameOf } from './print-outline-model.ts';
@@ -167,6 +168,18 @@ export function PrintMode({
     ],
     [doc.manifest, doc.passJson, worstFit, drawn],
   );
+  const parts = usePrintTop({
+    orgId,
+    templateId,
+    detail: detail.data,
+    designId,
+    size,
+    paper,
+    look,
+    card,
+    tick,
+    bump: () => setTick((t) => t + 1),
+  });
   const pageFace = card && face === 'back' ? 1 : 0;
   if (designId && detail.isError)
     return detailError(detail, { entity: 'template', noun: 'Design', to: '/admin/templates' });
@@ -206,6 +219,8 @@ export function PrintMode({
               selected={selected}
               onSelect={pick}
               revealTick={tick}
+              top={parts.top}
+              fixed={parts.fixed}
             />
           </div>
         )
@@ -241,7 +256,9 @@ export function PrintMode({
               pick(id);
               setTick((t) => t + 1);
             }}
+            onTarget={parts.reveal}
           />
+          {parts.wizard}
           {issues}
         </div>
       }

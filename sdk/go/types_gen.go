@@ -18324,6 +18324,10 @@ type PrintDesignsRetrieveResponseSlotsItem struct {
 	Type     string         `json:"type"`
 	Face     string         `json:"face"`
 	Bind     map[string]any `json:"bind"`
+	Label    string         `json:"label"`
+	Order    int64          `json:"order"`
+	Locked   bool           `json:"locked"`
+	Hideable bool           `json:"hideable"`
 	Editable bool           `json:"editable"`
 }
 

@@ -14228,6 +14228,10 @@ export type PrintDesignsRetrieveResponse = {
     type: string;
     face: "front" | "back" | "solo";
     bind: Record<string, unknown> | null;
+    label: string;
+    order: number;
+    locked: boolean;
+    hideable: boolean;
     editable: boolean;
   }>;
   baseline: {

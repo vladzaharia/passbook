@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BLOCK_REGIONS,
   type Block,
@@ -66,6 +66,8 @@ export function PrintOutline({
   selected: given,
   onSelect,
   revealTick = 0,
+  top,
+  fixed,
 }: {
   paper: Dict;
   size: PaperSize;
@@ -85,6 +87,10 @@ export function PrintOutline({
   onSelect?: (id: string | null) => void;
   /** Bumped on each pick from elsewhere (an issue) so a repeat pick shows the block again. */
   revealTick?: number;
+  /** The Design row and disclosures, above the face control. */
+  top?: ReactNode;
+  /** The Fixed group of the face shown, first among its sections. */
+  fixed?: (face: 'front' | 'back') => ReactNode;
 }) {
   const [own, setOwn] = useState<string | null>(null);
   const selected = given !== undefined ? given : own;
@@ -207,6 +213,7 @@ export function PrintOutline({
 
   return (
     <div className="grid gap-3">
+      {top}
       {faces.length > 1 ? (
         <SegmentedControl
           label={COPY.faceLabel}
@@ -226,6 +233,7 @@ export function PrintOutline({
         className="m-0 grid list-none gap-2 p-0"
         aria-label={COPY.blocksOf(stockOf(size) === 'card')}
       >
+        {fixed?.(current === 'back' ? 'back' : 'front')}
         {regions.map((region) => (
           <PrintRegionPanel
             key={`${current}:${region}`}
