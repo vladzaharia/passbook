@@ -17,6 +17,8 @@ export function checkFactsRules(face: PlacedFace, issues: PrintIssue[]): void {
       if (slot.ruleWeight < CARD_RULE_MIN_DOTS * DOT_MM - 1e-9)
         add(`rule ${slot.ruleWeight} mm, card floor ${CARD_RULE_MIN_DOTS} dots`);
     }
+    if (slot.ruleRole === 'bg' || slot.ruleRole === 'paper')
+      add(`rule role ${slot.ruleRole} is the page ground`);
     const w = ruleWeight(slot, face.stock);
     if (slot.pad !== undefined && slot.pad < w) add(`pad ${slot.pad} mm under the rule weight`);
   }
