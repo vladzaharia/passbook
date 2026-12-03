@@ -12,6 +12,7 @@ import {
   type PageReport,
   parseArgs,
   pastEdge,
+  photoRef,
   reportRows,
 } from './render-print-design.ts';
 
@@ -38,6 +39,14 @@ describe('parseArgs', () => {
     expect(() => parseArgs(['--design', 'a', '--out', 'o', '--x', '1'])).toThrow(/unknown flag/);
     expect(() => parseArgs(['--design', 'a', '--out', 'o', '--ink', 'red'])).toThrow(/--ink/);
     expect(() => parseArgs(['--design', 'a', '--out', 'o', '--accent', 'red'])).toThrow(/#rrggbb/);
+  });
+});
+
+describe('photo', () => {
+  it('takes a file and turns a picture into a data URI', () => {
+    expect(parseArgs(['--design', 'a', '--out', 'o', '--photo', 'p.png']).photo).toBe('p.png');
+    expect(photoRef('p.png', new Uint8Array([1, 2]))).toBe('data:image/png;base64,AQI=');
+    expect(() => photoRef('p.gif', new Uint8Array())).toThrow(/png, jpg or svg/);
   });
 });
 

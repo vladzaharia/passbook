@@ -50,6 +50,7 @@ export function sceneFor(
   c: Combo,
   accent: string | undefined,
   override: { holder?: string | undefined; type?: string | undefined } = {},
+  withPhoto = false,
 ): Scene<Drawn> {
   const worst = c.content === 'worst';
   const base = worst
@@ -73,6 +74,7 @@ export function sceneFor(
     colours: { pass: { bg: '#1d3557', fg: '#ffffff', label: accent ?? '#e63946' } },
     mode: 'live',
     ink: c.ink,
+    ...(withPhoto ? { images: { photo: 'photo' } } : {}),
     code: {
       value: SAMPLE_CODE,
       draw: (sym) => {
@@ -95,8 +97,21 @@ const flat = (items: readonly SceneItem<Drawn>[]): SceneItem<Drawn>[] =>
   );
 
 /** The page as a standalone SVG, `fonts` being the @font-face CSS to embed. */
-export function pageSvg(scene: Scene<Drawn>, page: number, label: string, fonts: string): string {
-  const svg = renderToStaticMarkup(createElement(SceneSvg, { scene: scene as never, page, label }));
+export function pageSvg(
+  scene: Scene<Drawn>,
+  page: number,
+  label: string,
+  fonts: string,
+  photo?: string,
+): string {
+  const svg = renderToStaticMarkup(
+    createElement(SceneSvg, {
+      scene: scene as never,
+      page,
+      label,
+      ...(photo ? { images: { photo } } : {}),
+    }),
+  );
   return svg
     .replace(/^<svg /, '<svg xmlns:xlink="http://www.w3.org/1999/xlink" ')
     .replace(/(<svg[^>]*>)/, `$1<style>${fonts}</style>`);

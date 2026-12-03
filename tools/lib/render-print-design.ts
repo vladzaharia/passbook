@@ -15,11 +15,13 @@ export interface RenderArgs {
   /** Replaces the holder name (`--holder`) or the pass type (`--type`) of the sample or worst-case content. */
   holder?: string;
   type?: string;
+  /** A picture file drawn as the holder photo; none by default. */
+  photo?: string;
   out: string;
 }
 
 export const USAGE =
-  'usage: npx tsx tools/render-print-design.ts --design <id> [--size <size>|all] [--faces both|front|solo|all] [--ink colour|mono|both] [--content sample|worst|plain|both] [--accent <hex>] [--holder <name>] [--type <word>] --out <dir>';
+  'usage: npx tsx tools/render-print-design.ts --design <id> [--size <size>|all] [--faces both|front|solo|all] [--ink colour|mono|both] [--content sample|worst|plain|both] [--accent <hex>] [--photo <file>] [--holder <name>] [--type <word>] --out <dir>';
 
 const oneOf = <T extends string>(flag: string, value: string, allowed: readonly T[]): T => {
   if (!(allowed as readonly string[]).includes(value))
@@ -36,7 +38,7 @@ export function parseArgs(argv: readonly string[]): RenderArgs {
       throw new Error(`bad argument "${flag}"\n${USAGE}`);
     given.set(flag.slice(2), value);
   }
-  const known = ['design', 'size', 'faces', 'ink', 'content', 'accent', 'holder', 'type', 'out'];
+  const known = ['design', 'size', 'faces', 'ink', 'content', 'accent', 'holder', 'type', 'photo', 'out'];
   for (const k of given.keys())
     if (!known.includes(k)) throw new Error(`unknown flag --${k}\n${USAGE}`);
   const design = given.get('design');
@@ -45,6 +47,7 @@ export function parseArgs(argv: readonly string[]): RenderArgs {
   const accent = given.get('accent');
   if (accent !== undefined && !/^#[0-9a-fA-F]{6}$/.test(accent))
     throw new Error(`--accent takes a #rrggbb colour, not "${accent}"`);
+  const photo = given.get('photo');
   return {
     design,
     size: given.get('size') ?? 'all',
@@ -54,6 +57,7 @@ export function parseArgs(argv: readonly string[]): RenderArgs {
     ...(accent ? { accent: accent.toLowerCase() } : {}),
     ...(given.get('holder') ? { holder: given.get('holder') } : {}),
     ...(given.get('type') ? { type: given.get('type') } : {}),
+    ...(photo ? { photo } : {}),
     out,
   };
 }
@@ -167,6 +171,20 @@ export function formatTable(rows: readonly string[][]): string {
 /** Exit code: 1 on any decode failure or clipped box. */
 export const exitCode = (pages: readonly PageReport[]): 0 | 1 =>
   pages.some((p) => (p.hasCode && p.decoded === null) || p.clipped.length > 0) ? 1 : 0;
+
+const PHOTO_TYPES: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  svg: 'image/svg+xml',
+};
+
+/** A picture file as a data URI the SVG page can draw. */
+export function photoRef(file: string, bytes: Uint8Array): string {
+  const type = PHOTO_TYPES[file.split('.').pop()?.toLowerCase() ?? ''];
+  if (!type) throw new Error(`--photo takes a png, jpg or svg file, not "${file}"`);
+  return `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;
+}
 
 /** The slice of a scene item the edge check reads. */
 export interface EdgeItem {
