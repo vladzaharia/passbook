@@ -5171,6 +5171,186 @@
       }
     },
     {
+      "type": "scanner.type_changed",
+      "summary": "An admin switched a device to another type.",
+      "schema": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "type": {
+            "type": "string",
+            "const": "scanner.type_changed"
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": [
+              "2026-12-01",
+              "2026-11-20",
+              "2026-12-02"
+            ]
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "pass": {
+            "type": "null"
+          },
+          "links": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "connectionId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "objectType": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "externalId": {
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "primary",
+                    "secondary"
+                  ]
+                }
+              },
+              "required": [
+                "connectionId",
+                "objectType",
+                "externalId",
+                "role"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "connection": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "connectorType": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "required": [
+              "id",
+              "connectorType"
+            ],
+            "additionalProperties": false
+          },
+          "helpRequest": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "sessionId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "from": {
+                "type": "string",
+                "enum": [
+                  "scanner",
+                  "operator",
+                  "customer",
+                  "kiosk",
+                  "monitor"
+                ]
+              },
+              "to": {
+                "type": "string",
+                "enum": [
+                  "scanner",
+                  "operator",
+                  "customer",
+                  "kiosk",
+                  "monitor"
+                ]
+              }
+            },
+            "required": [
+              "scannerId",
+              "sessionId",
+              "from",
+              "to"
+            ],
+            "additionalProperties": false
+          },
+          "requestId": {
+            "type": "string"
+          },
+          "sample": {
+            "type": "boolean",
+            "const": true
+          },
+          "simulated": {
+            "type": "boolean",
+            "const": true
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "orgId",
+          "mode",
+          "pass",
+          "data"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "type": "webhook.test",
       "summary": "Sent on request to test an endpoint.",
       "schema": {

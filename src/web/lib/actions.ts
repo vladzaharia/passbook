@@ -168,6 +168,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'scanning.session_closed': a('Session closed', ENTITY.scanner.icon, 'info'),
   'scanning.session_hold_cleared': a('Session back on hours', Settings, 'info'),
   'scanning.device_update': a('Scanning device changed', Settings, 'info'),
+  'scanning.device_type_change': a('Scanning device type changed', Settings, 'info'),
   'scanner.create': a('Scanner created', ENTITY.scanner.icon, 'success'),
   'scanner.setup_create': a('Scanner setup created', ENTITY.scanner.icon, 'success'),
   'scanner.setup_update': a('Scanner setup changed', Settings, 'info'),

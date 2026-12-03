@@ -82,6 +82,12 @@ const DATA: Record<WebhookEventType, Record<string, unknown>> = {
     deviceRole: 'kiosk',
     status: 'paused',
   },
+  'scanner.type_changed': {
+    scannerId: 'sample-scanner',
+    sessionId: 'sample-session',
+    from: 'scanner',
+    to: 'operator',
+  },
   'webhook.test': {},
 };
 
@@ -118,7 +124,7 @@ export function sampleRow(
       ? CONNECTION
       : type.startsWith('help_request.')
         ? HELP_ROW
-        : type === 'scanner.status_changed'
+        : type.startsWith('scanner.')
           ? NO_PASS
           : SAMPLE_PASS),
     type,

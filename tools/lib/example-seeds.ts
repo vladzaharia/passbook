@@ -1139,6 +1139,11 @@ export const SEEDS: Record<string, unknown> = {
     updatedAt: T.now,
   },
   'scanners.patchScanningSessionsByIdDevicesByDeviceId request': { name: 'Front desk tablet' },
+  'scanners.postScanningSessionsByIdDevicesByDeviceIdType request': {
+    type: 'operator',
+    revision: T.now,
+  },
+  'scanners.postScanningSessionsByIdDevicesByDeviceIdType response': { warnings: [] },
   'scanners.postScanningSessionsByIdDevices request': { name: 'Side door phone', surface: 'auto' },
   'scanners.patchScanningSessionsById request': { name: 'Evening shift' },
   'scanners.patchScannersById request': { name: 'Front desk' },

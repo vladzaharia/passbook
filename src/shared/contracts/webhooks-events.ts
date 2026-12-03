@@ -31,6 +31,7 @@ export const WEBHOOK_EVENT_TYPES = [
   'help_request.resolved',
   'help_request.expired',
   'scanner.status_changed',
+  'scanner.type_changed',
   'webhook.test',
 ] as const;
 export const WebhookEventTypeSchema = z.enum(WEBHOOK_EVENT_TYPES);
@@ -50,14 +51,12 @@ export const SubscribableEventTypeSchema = z.enum(
 /** What a connector may send upstream: a connection event never loops back (a failed op would raise an event, which would raise an op), and a help or scanner event describes no pass. */
 type Upstream = Exclude<
   WebhookEventType,
-  'webhook.test' | `connection.${string}` | `help_request.${string}` | 'scanner.status_changed'
+  'webhook.test' | `connection.${string}` | `help_request.${string}` | `scanner.${string}`
 >;
 export const OutboundEventTypeSchema = z.enum(
   SUBSCRIBABLE_EVENT_TYPES.filter(
     (t) =>
-      !t.startsWith('connection.') &&
-      !t.startsWith('help_request.') &&
-      t !== 'scanner.status_changed',
+      !t.startsWith('connection.') && !t.startsWith('help_request.') && !t.startsWith('scanner.'),
   ) as [Upstream, ...Upstream[]],
 );
 
@@ -268,6 +267,7 @@ export const WebhookEventSchema = z.discriminatedUnion('type', [
   envelope('help_request.resolved', z.null()),
   envelope('help_request.expired', z.null()),
   envelope('scanner.status_changed', z.null()),
+  envelope('scanner.type_changed', z.null()),
   envelope('webhook.test', z.null()),
 ]);
 export type WebhookEvent = z.infer<typeof WebhookEventSchema>;

@@ -213,6 +213,8 @@ function dataOf(row: FeedRow, type: WebhookEventType): Out {
         deviceRole: 'string',
         status: 'string',
       });
+    case 'scanner.type_changed':
+      return pick(d, { scannerId: 'string', sessionId: 'string', from: 'string', to: 'string' });
     case 'webhook.test':
       return {};
   }
