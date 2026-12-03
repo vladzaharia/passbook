@@ -51,5 +51,8 @@ function decide(ctx: FaceCtx, s: SlotOf<'region'>, b: Block, t: Tally): Block | 
     t.images++;
   }
   if (!b.keep) return b;
-  return ++t.keeps > MAX_KEEP ? { ...b, keep: undefined } : b;
+  if (++t.keeps <= MAX_KEEP) return b;
+  // Past the limit the block stays, but as an ordinary one: the org is told (03 3.9).
+  ctx.fit({ slot: s.id, block: b.id, event: 'demoted', face: ctx.face, size: ctx.input.size });
+  return { ...b, keep: undefined };
 }

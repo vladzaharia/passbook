@@ -82,16 +82,20 @@ export function layoutCode(
   const cap = d ? MAX_SHARE * d.symbolMm : Number.POSITIVE_INFINITY;
   const want = b.size === 'm' ? floor * GROW : floor;
   const quiet = 2 * QR_QUIET;
+  // The tile sits on the 1/300 inch grid and must stay inside the box: start at the next grid line.
+  const onGrid = (v: number) => Math.ceil(v / DOT_MM - 1e-6) * DOT_MM;
+  const dx = onGrid(x) - x;
+  const dy = onGrid(y) - y;
   const fits = (n: number) =>
-    n * hit.modules * DOT_MM <= cap + 1e-6 && (hit.modules + quiet) * n * DOT_MM <= w + 1e-6;
+    n * hit.modules * DOT_MM <= cap + 1e-6 && dx + (hit.modules + quiet) * n * DOT_MM <= w + 1e-6;
   let n = Math.ceil(want / (hit.modules * DOT_MM) - 1e-9);
   while (n > 0 && !fits(n)) n--;
   // Below the floor the symbol no longer scans from a hand's length: leave it out.
   if (n * hit.modules * DOT_MM < floor - 1e-6) return none;
   const side = (hit.modules + quiet) * n * DOT_MM;
-  const rect = { x, y, w: side, h: side };
+  const rect = { x: x + dx, y: y + dy, w: side, h: side };
   if (d && gap(rect, d.tile) < MIN_GAP_MM - 1e-6) return none;
   const drawn = place(rect, n);
   if (!drawn) return none;
-  return { items: drawn.items, h: side, base: 0, pt: 0, ellipsized: false, lossy: false };
+  return { items: drawn.items, h: dy + side, base: 0, pt: 0, ellipsized: false, lossy: false };
 }

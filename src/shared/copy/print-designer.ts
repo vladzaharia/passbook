@@ -98,5 +98,8 @@ export const PRINT_DESIGNER_COPY = {
     ellipsized: 'Cut short.',
     overflow: 'Still too tall.',
     unmapped: 'No place on this design.',
+    cut: 'Trimmed to fit.',
+    moved: 'Moved to fit.',
+    demoted: 'Shown smaller to fit.',
   },
 } as const;
