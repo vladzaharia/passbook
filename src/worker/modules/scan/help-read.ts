@@ -10,7 +10,9 @@ import type { ScanActor } from './guard.ts';
 import { helpInReach, responderOf } from './help-claim.ts';
 import { expireIfLapsed } from './help-expire.ts';
 import { helpError } from './help-raise-errors.ts';
-import { helpOf, listHelp } from './repo-help.ts';
+import { helpOf } from './repo-help.ts';
+import { listHelpRead } from './repo-help-read.ts';
+import { scanReadAuthority } from './repo-read-authority.ts';
 import { ROLE_RANK } from './rules.ts';
 
 type ListQuery = z.infer<typeof ScanHelpListQuerySchema>;
@@ -48,12 +50,19 @@ export async function listHelpFor(
 ): Promise<{ items: ScanHelpRequest[]; nextCursor: string | null }> {
   const mine = isScreen(actor) || (!!actor.scanner && query.mine === '1');
   if (!mine) assertDesk(actor);
-  const rows = await listHelp(ctx.env.DB, actor.orgId, actor.mode, scopeSessionId(actor) ?? '', {
-    open: query.open === '1',
-    requesterScannerId: mine ? actor.scanner?.id : undefined,
-    cursor: query.cursor,
-    limit: query.limit + 1,
-  });
+  const rows = await listHelpRead(
+    ctx.env.DB,
+    scanReadAuthority(actor, { now: ctx.clock.now() }),
+    actor.orgId,
+    actor.mode,
+    scopeSessionId(actor) ?? '',
+    {
+      open: query.open === '1',
+      requesterScannerId: mine ? actor.scanner?.id : undefined,
+      cursor: query.cursor,
+      limit: query.limit + 1,
+    },
+  );
   const more = rows.length > query.limit;
   const page = rows.slice(0, query.limit);
   const live = await Promise.all(page.map((r) => expireIfLapsed(ctx, r)));

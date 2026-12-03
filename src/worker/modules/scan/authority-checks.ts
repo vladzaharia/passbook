@@ -93,7 +93,8 @@ export function scanActorChecks(actor: ScanActor, input: ScanChecksInput): Check
   const epochs = scanEpochsOf(actor);
   if (!epochs) throw epochsMissing();
   // A till's key acts through its terminal: the key must still be live, in this org and mode, at commit.
-  const checks: Check[] = [];
+  // The SQL tenant is the principal's own org: it must be the org the JS actor (and the binds) name.
+  const checks: Check[] = [{ reason: 'actor', ok: (b) => `a.org_id = ${b.bind(actor.orgId)}` }];
   if (actor.apiKeyId && actor.scanner) {
     if (actor.apiKeyOrgRevision === undefined) throw epochsMissing();
     checks.push(
