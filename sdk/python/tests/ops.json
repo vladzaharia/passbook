@@ -3492,6 +3492,31 @@
   "cursor": null
  },
  {
+  "id": "connections.getConnectionsByIdZapierKey",
+  "call": "connections.retrieve_zapier_key",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/connections/{id}/zapier-key",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "prefix": "x",
+   "createdAt": 0,
+   "lastUsedAt": 0
+  }
+ },
+ {
   "id": "connections.postConnectionsByIdZapierKey",
   "call": "connections.create_zapier_key",
   "published": true,
@@ -8728,6 +8753,52 @@
   "cursor": null
  },
  {
+  "id": "print-designs.postOrgsByOrgIdPrintDesignsFit",
+  "call": "print_designs.check_fit",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/orgs/{orgId}/print-designs/fit",
+  "pathParams": [
+   {
+    "name": "orgId",
+    "py": "org_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "design": "x",
+   "size": "letter"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "faces": [
+    {
+     "face": "front",
+     "fit": [
+      {
+       "slot": "x",
+       "block": "x",
+       "event": "x",
+       "face": "x",
+       "size": "x"
+      }
+     ]
+    }
+   ],
+   "issues": [
+    {
+     "severity": "error",
+     "code": "x",
+     "message": "x"
+    }
+   ]
+  }
+ },
+ {
   "id": "print-designs.postOrgsByOrgIdPrintDesignsPreview",
   "call": "print_designs.download_preview_pdf",
   "published": true,
@@ -8819,10 +8890,16 @@
      "type": "x",
      "face": "front",
      "bind": {},
+     "label": "x",
+     "order": 0,
+     "locked": false,
+     "hideable": false,
      "editable": false
     }
    ],
-   "baseline": {}
+   "baseline": {},
+   "regionFaces": {},
+   "regionRules": {}
   }
  },
  {
@@ -20256,6 +20333,59 @@
   "result": {}
  },
  {
+  "id": "templates.postTemplatesByIdOps",
+  "call": "templates.apply_ops",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/templates/{id}/ops",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "baseVersion": "x",
+   "ops": [
+    {}
+   ]
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "saved": false,
+   "version": "x",
+   "created": false,
+   "displayOnly": false,
+   "report": {
+    "ok": false,
+    "issues": [
+     {
+      "severity": "error",
+      "code": "x",
+      "message": "x"
+     }
+    ]
+   },
+   "assets": [
+    {
+     "name": "x",
+     "slot": "x",
+     "scale": 1,
+     "size": 0,
+     "sha1": "x",
+     "crc32": 0
+    }
+   ],
+   "passJson": {},
+   "template": null
+  }
+ },
+ {
   "id": "templates.getTemplatesByIdPackage",
   "call": "templates.download_package",
   "published": true,
@@ -21776,6 +21906,7 @@
      "secretCreatedAt": 0,
      "previousSecretExpiresAt": 0,
      "ownerConnectionId": "x",
+     "disabledReason": "revoked",
      "createdAt": 0
     }
    ],
@@ -21825,6 +21956,7 @@
     "secretCreatedAt": 0,
     "previousSecretExpiresAt": 0,
     "ownerConnectionId": "x",
+    "disabledReason": "revoked",
     "createdAt": 0
    },
    "secret": "x"
@@ -21868,6 +22000,7 @@
     "secretCreatedAt": 0,
     "previousSecretExpiresAt": 0,
     "ownerConnectionId": "x",
+    "disabledReason": "revoked",
     "createdAt": 0
    },
    "secret": "x"
@@ -21982,6 +22115,7 @@
    "secretCreatedAt": 0,
    "previousSecretExpiresAt": 0,
    "ownerConnectionId": "x",
+   "disabledReason": "revoked",
    "createdAt": 0
   }
  },
@@ -22028,6 +22162,7 @@
    "secretCreatedAt": 0,
    "previousSecretExpiresAt": 0,
    "ownerConnectionId": "x",
+   "disabledReason": "revoked",
    "createdAt": 0
   }
  },

@@ -1,3 +1,4 @@
+import type { OverrideSpend } from './repo-override-grant.ts';
 import type { ScanRedeem } from './repo-redeem-grant.ts';
 import type { ApprovalDecision, ScanApprover } from './scan-write-grant.ts';
 
@@ -8,6 +9,7 @@ export interface ApprovedInput {
   approvedAuthEpoch: number | null;
   approvedSole?: boolean;
   approvedRedeem?: Omit<ScanRedeem, 'scanId'>;
+  approvedOverride?: Omit<OverrideSpend, 'scanId'>;
   /** Approve as: the named person the grant fences, whose name the scan records as `approved_for`. */
   approvedAs?: { staffId: string; role: 'desk' | 'manager'; authEpoch: number };
   decided?: ApprovalDecision;
@@ -30,6 +32,7 @@ export function approverOf(i: ApprovedInput, scanId: string): ScanApprover | nul
     deskOk: i.approvedRole === 'desk',
     ...(i.approvedSole ? { sole: { scanId } } : {}),
     ...(i.approvedRedeem ? { redeem: { ...i.approvedRedeem, scanId } } : {}),
+    ...(i.approvedOverride ? { override: { ...i.approvedOverride, scanId } } : {}),
     ...(i.decided ? { decided: { scanId, detail: i.decided } } : {}),
   };
 }

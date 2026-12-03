@@ -1,9 +1,7 @@
 import type { EntitlementKey, EntitlementValue } from '@/shared/contracts/entitlements.ts';
 import { connectorName } from '@/shared/copy/connectors.ts';
+import { words } from '@/shared/entitlement-options.ts';
 import { formatValue } from '@/web/admin/orgs/features/values.ts';
-
-const words = (id: string): string =>
-  id.charAt(0).toUpperCase() + id.slice(1).replace(/[-_]+/g, ' ');
 
 /** One `connectors` entry: a type, `*`, or `type/*` for every recipe of a type. */
 function entryLabel(entry: string): string {

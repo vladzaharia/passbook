@@ -8,7 +8,7 @@ import {
   OAuthStartSchema,
 } from '../../../shared/contracts/index.ts';
 import { connectors } from '../../connectors/registry.ts';
-import { modeOf, SESSION_COOKIE } from '../../platform/auth.ts';
+import { SESSION_COOKIE } from '../../platform/auth.ts';
 import type { SessionAuth } from '../../platform/auth-types.ts';
 import { type AppBindings, actorOf } from '../../platform/context.ts';
 import { baseUrl } from '../../platform/env.ts';
@@ -17,7 +17,7 @@ import { register } from '../../platform/openapi.ts';
 import { clientIp, rateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
-import { authorizeStoredConnection } from './access.ts';
+import { assertLive, authorizeStoredConnection } from './access.ts';
 import { registerConnectionHookRoutes } from './hooks-routes.ts';
 import { finishOAuth, startOAuth } from './oauth-flow.ts';
 import { revokeOAuth } from './oauth-tokens.ts';
@@ -28,7 +28,7 @@ const notFound = () => new NotFoundError('Connection not found.', 'CONNECTION_NO
 
 /** The connection and its OAuth connector, for a caller who may manage it; a stranger gets a 404. */
 async function manageable(c: Parameters<typeof serviceContext>[0], id: string) {
-  if (modeOf(c.var.auth) !== 'live') throw notFound();
+  assertLive(c.var.auth);
   const ctx = serviceContext(c);
   const conn = await getConnection(ctx.env.DB, id);
   if (!conn) throw notFound();

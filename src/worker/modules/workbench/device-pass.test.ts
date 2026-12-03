@@ -5,6 +5,7 @@ import { DevicePassResponseSchema } from '../../../shared/contracts/device-passe
 import { all, first } from '../../platform/db.ts';
 import { bearer } from '../developer/try-token-test-fixtures.ts';
 import { type DevicePassKit, devicePassKit } from './device-pass-test-fixtures.ts';
+import { insertDevicePass } from './repo-device-pass.ts';
 
 let t: DevicePassKit;
 beforeAll(async () => {
@@ -158,6 +159,23 @@ describe('L10: device pass guards', () => {
     const res = await t.api('POST', '/developer/device-passes', d.browser, { passId: d.passId });
     await expectProblem(res, 429, 'DEVICE_PASS_RATE_LIMITED');
     expect(res.headers.get('retry-after')).toBe('3600');
+    const refused = await insertDevicePass(t.kit.env.DB, {
+      id: 'hour-cap-direct',
+      orgId: d.made.orgId,
+      passId: d.passId,
+      userId: d.user.id,
+      authNonce: 'n',
+      codeHash: 'h',
+      codeExpiresAt: t.kit.clock.now() + 60_000,
+      againOf: null,
+      sourceVersion: 1,
+      now: t.kit.clock.now(),
+      expiresAt: t.kit.clock.now() + 3_600_000,
+      cap: 100,
+      hourSince: t.kit.clock.now() - 3_600_000,
+      hourCap: 10,
+    });
+    expect(refused).toBe(false);
   });
 
   it('refuses a voided source pass', async () => {

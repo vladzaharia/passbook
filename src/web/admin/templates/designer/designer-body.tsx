@@ -1,3 +1,4 @@
+import type { OpContext } from '@/shared/designer-ops/apply.ts';
 // Lazy boundaries of the designer core (lazy-boundary.test.ts holds them).
 //
 // Eager, in the first load: the reducer and ops, the draft and save flow, the stage with the Apple
@@ -90,7 +91,7 @@ export function DesignerModeView({
   wallets: WalletChannels;
   wallet: WalletName | undefined;
   onWallet: (wallet: WalletName) => void;
-  edit: (op: Op, merge?: string) => void;
+  edit: (op: Op, merge?: string, ctx?: OpContext) => void;
   assetBase: string;
   stripUrl: string | null;
 }) {
@@ -151,7 +152,11 @@ export function DesignerModeView({
           manifest={doc.manifest}
           templateId={creating ? undefined : templateId}
           orgId={orgId}
-          onPaper={readOnly || phone ? undefined : (patch) => edit({ op: 'paper', patch }, 'paper')}
+          onPaper={
+            readOnly || phone
+              ? undefined
+              : (patch, ctx) => edit({ op: 'paper', patch }, 'paper', ctx)
+          }
           passJson={shown}
           target={previewTargetOf(doc.passJson, doc.target)}
           assets={doc.assets}

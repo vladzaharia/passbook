@@ -10,7 +10,7 @@ import {
   requireStepUp,
   STEP_UP_SECONDS,
 } from '../../platform/sign-in-guard.ts';
-import { authorizeStoredConnection } from '../connections/access.ts';
+import { assertLive, authorizeStoredConnection } from '../connections/access.ts';
 import { requireConnection } from '../connections/service-shared.ts';
 import { removeOwnedHook } from './service-admin.ts';
 
@@ -35,6 +35,7 @@ export function registerZapierHookAdminRoute(router: OpenAPIHono<AppBindings>): 
     async (c) => {
       const ctx = serviceContext(c);
       const auth = c.var.auth;
+      assertLive(auth);
       if (auth?.kind === 'session') assertStrictSignIn(c, auth);
       const { id, hookId } = c.req.valid('param');
       const connection = await requireConnection(ctx, id);

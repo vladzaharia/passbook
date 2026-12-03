@@ -11,6 +11,7 @@
     "src/shared",
     "src/generated",
     "src/web/pass-card",
+    "workers/alerts/src",
     "workers/apple-provisioner/src",
     "workers/polaris-binding/src",
     "test",

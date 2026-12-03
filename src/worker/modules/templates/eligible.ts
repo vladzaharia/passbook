@@ -40,5 +40,5 @@ export async function eligibleTemplates(
     else throw new ForbiddenError();
   }
   const authority = await tenantAuthorityOf(ctx, auth, query.orgId, capability);
-  return listEligibleReleases(ctx.env.DB, query, authority, ctx.clock.now());
+  return listEligibleReleases(ctx.env.DB, query, authority, ctx.clock.now(), ctx.log);
 }

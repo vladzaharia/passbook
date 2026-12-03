@@ -258,6 +258,8 @@ export async function createRuntime(
     },
     camera,
     tapCamera: tapOnly.tap,
+    /** A resize or fold moved the surface: close or reopen the camera as the new one needs. */
+    turnCamera: () => tapOnly.turn(() => wakeLock.requestQuiet()),
     closeCamera: tapOnly.close,
     readNfc() {
       native?.readNfc();

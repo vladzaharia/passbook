@@ -7,6 +7,9 @@ import {
   configProblems,
   currentVersionId,
   deployedVersionId,
+  deployOrder,
+  mainTailProblems,
+  missingTail,
   servesAtFull,
   sharedImports,
 } from './aux-workers.ts';
@@ -17,6 +20,7 @@ const ok = {
   account_id: 'acct',
   workers_dev: false,
   preview_urls: false,
+  tail_consumers: [{ service: 'alerts' }],
   d1_databases: [
     { binding: 'DB', database_name: 'w', database_id: '2f45d954-834e-4ba1-baf0-164655b9b98c' },
   ],
@@ -36,6 +40,68 @@ describe('configProblems', () => {
       ],
     };
     expect(configProblems('w', bad, main)).toHaveLength(3);
+  });
+  it('requires the alerts tail consumer on every other Worker', () => {
+    const { tail_consumers: _t, ...none } = ok;
+    expect(configProblems('w', none, main)).toEqual([expect.stringContaining('tail_consumers')]);
+  });
+  it('holds alerts itself to no tail, no traces, no invocation logs and a mail binding', () => {
+    const alerts = {
+      ...ok,
+      name: 'alerts',
+      d1_databases: [],
+      tail_consumers: [{ service: 'alerts' }],
+      send_email: [{ name: 'EMAIL' }],
+      observability: { traces: { enabled: false }, logs: { invocation_logs: false } },
+    };
+    expect(configProblems('alerts', alerts, main)).toEqual([
+      expect.stringContaining('tail_consumers must not be set'),
+    ]);
+    expect(
+      configProblems(
+        'alerts',
+        { ...alerts, tail_consumers: undefined, send_email: undefined, observability: {} },
+        main,
+      ),
+    ).toHaveLength(3);
+    expect(configProblems('alerts', { ...alerts, tail_consumers: undefined }, main)).toEqual([]);
+  });
+});
+
+describe('deployOrder', () => {
+  it('puts a Worker named in tail_consumers or services before its users', () => {
+    expect(
+      deployOrder({
+        a: { services: [{ binding: 'X', service: 'z' }] },
+        b: { tail_consumers: [{ service: 'z' }] },
+        z: {},
+      }),
+    ).toEqual(['z', 'a', 'b']);
+  });
+  it('ignores services outside the folders and survives a cycle', () => {
+    expect(
+      deployOrder({
+        a: {
+          services: [
+            { binding: 'P', service: 'pocket-id' },
+            { binding: 'B', service: 'b' },
+          ],
+        },
+        b: { services: [{ binding: 'A', service: 'a' }] },
+      }),
+    ).toEqual(['b', 'a']);
+  });
+});
+
+describe('main Worker tail', () => {
+  it('fails when the main config lacks alerts', () => {
+    expect(mainTailProblems({ tailConsumers: [] })).toHaveLength(1);
+    expect(mainTailProblems({ tailConsumers: ['alerts'] })).toEqual([]);
+  });
+  it('reads script settings', () => {
+    expect(missingTail({ tail_consumers: [{ service: 'alerts' }] })).toBe(false);
+    expect(missingTail({ tail_consumers: null })).toBe(true);
+    expect(missingTail({})).toBe(true);
   });
 });
 

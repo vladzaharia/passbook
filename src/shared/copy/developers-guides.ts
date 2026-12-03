@@ -73,6 +73,24 @@ export const DEV_GUIDES = [
     line: 'Shopify, Stripe and more',
     step: 'connect',
   },
+  {
+    id: 'connect-with-oauth',
+    title: 'Connect with OAuth',
+    line: 'Sign in to a vendor, revoke',
+    step: 'connect',
+  },
+  {
+    id: 'two-way-sync',
+    title: 'Two-way sync',
+    line: 'Outbound, conflicts, retries',
+    step: 'connect',
+  },
+  {
+    id: 'links-and-external-ids',
+    title: 'Links and external IDs',
+    line: 'Tie a pass to upstream objects',
+    step: 'connect',
+  },
   { id: 'partner-apps', title: 'Partner apps', line: 'Installations', step: 'connect' },
   { id: 'go-live', title: 'Go live', line: 'The checklist', step: 'launch' },
 ] as const satisfies readonly { id: string; title: string; line: string; step: DevGuideStep }[];

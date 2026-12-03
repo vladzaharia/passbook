@@ -27,6 +27,7 @@ import {
 import { useUploadDraft } from './files/use-upload-draft.ts';
 import { takeConnectionPrefill, wizardStart } from './import-handoff.ts';
 import { type Lifecycle, lifecycleError } from './lifecycle-fields.tsx';
+import { LockedTileView } from './locked-tile-view.tsx';
 import { useWizardObjects } from './objects-step.tsx';
 import { useRestSample } from './rest/use-mapping-seed.ts';
 import { useRecipeSetup } from './setup-api.ts';
@@ -136,6 +137,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   const catalog = connectors.data?.items;
   const tiles = useMemo(() => (catalog ? buildTiles(catalog) : []), [catalog]);
   const recipeNow = draft.config.recipe as RecipeId | undefined;
+  const lockedTile = tiles.find((t) => t.key === tileKey(type, recipeNow) && t.locked);
   const pickTile = (tile: ConnectorTile) => {
     if (tile.key === tileKey(type, recipeNow)) return;
     const hadSender = tileKey(type, recipeNow) !== type;
@@ -241,7 +243,9 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
         onBack={step > 0 ? () => setStep(step - 1) : undefined}
         onNext={next}
         nextLabel={nextLabelOf(step, currentCreate && create.isError, noMappings)}
-        nextDisabled={(step === 0 && !type) || (step === STEP.review && blockCreate)}
+        nextDisabled={
+          (step === 0 && (!type || Boolean(lockedTile))) || (step === STEP.review && blockCreate)
+        }
         busy={(currentCreate && create.isPending) || Boolean(created)}
       >
         {step === 0 ? (
@@ -256,6 +260,13 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
             orgId={orgId}
             onOrg={setOrgId}
             showErrors={showErrors}
+          />
+        ) : null}
+        {step === 0 && lockedTile && orgId ? (
+          <LockedTileView
+            tile={lockedTile}
+            orgId={orgId}
+            canManage={Boolean(membership?.capabilities.includes('org:manage'))}
           />
         ) : null}
         {step === 0 && connectors.isError ? (

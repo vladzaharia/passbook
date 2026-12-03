@@ -70,6 +70,10 @@ async function sendIdentityProof(
   throw new ForbiddenError('Check your email.', 'EMAIL_PROOF_SENT');
 }
 
+/** A step-up must come back as the person who started it. The one place to move behind a provider port. */
+export const isSameStepUpUser = (recordedUserId: string, resolvedUserId: string | null): boolean =>
+  resolvedUserId === recordedUserId;
+
 /** Pocket ID sign-in. Identity is (provider, subject); email only links per `oidc.trustEmail`. */
 export async function signInOidc(
   ctx: ServiceContext,
@@ -92,6 +96,13 @@ export async function signInOidc(
   const identity = await repo.findIdentity(db, OIDC_PROVIDER, claims.sub);
   let user = identity ? await repo.getUser(db, identity.user_id) : null;
   let linkVia: 'trusted_email' | 'new_user' = 'new_user';
+  if (sign.stepUpUserId) {
+    // Before anything is linked, created or revoked: an unlinked subject counts as the owner of its proven address.
+    const resolved =
+      user?.id ?? (await repo.findUserByProvenEmail(db, email, { primaryOnly: true }))?.id ?? null;
+    if (!isSameStepUpUser(sign.stepUpUserId, resolved))
+      throw new ForbiddenError('Different account.', 'STEP_UP_WRONG_ACCOUNT');
+  }
   if (!user) {
     // Only a proven address names an owner: a primary email on an account that signs in through a
     // provider may be an unverified claim.

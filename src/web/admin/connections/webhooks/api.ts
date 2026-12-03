@@ -53,13 +53,15 @@ export const webhookKeys = {
 
 const refresh = (qc: QueryClient) => qc.invalidateQueries({ queryKey: webhookKeys.all });
 
+/** `owner` is `none` (your own endpoints, the default) or the Zapier connection that made them. */
 export function useWebhookEndpoints(orgId: string | undefined, enabled: boolean) {
   const api = useToolApi();
   const mode = useToolMode();
   const toolKey = useToolKey();
   return useQuery({
     queryKey: [...webhookKeys.list(orgId, mode), ...toolKey],
-    queryFn: ({ signal }) => api.get(BASE, WebhookEndpointListSchema, { query: { orgId }, signal }),
+    queryFn: ({ signal }) =>
+      api.get(BASE, WebhookEndpointListSchema, { query: { orgId, owner: 'none' }, signal }),
     enabled: Boolean(orgId) && enabled,
     // Health moves on its own (a failing endpoint is disabled by a timer).
     refetchInterval: 30_000,

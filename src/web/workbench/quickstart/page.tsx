@@ -4,7 +4,7 @@ import { EmptyStage, Layout, Progress, Step, Tag } from './parts.tsx';
 
 const C = QS_COPY.steps;
 /** Straight to Polaris ID: the sandbox step is where the page picks up. */
-const POLARIS_HERE = `/auth/oidc/start?next=${encodeURIComponent(`${wbPath('', 'quickstart')}#sandbox`)}`;
+const POLARIS_HERE = `/login?next=${encodeURIComponent(`${wbPath('', 'quickstart')}#sandbox`)}`;
 
 /** What a signed-out visitor sees: the five steps with the first one to do. The signed-in page replaces it. */
 export function QuickstartView() {

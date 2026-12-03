@@ -1,7 +1,8 @@
+import { MY_APPROVALS_COPY } from '../../shared/copy/my-approvals.ts';
 import { SCAN_BADGE_COPY } from '../../shared/copy/scan-badges.ts';
 import { notice } from './org-closed.ts';
 
-export type BadgeNoticeKind = 'linked' | 'unlinked' | 'pin_reset';
+export type BadgeNoticeKind = 'linked' | 'unlinked' | 'pin_reset' | 'override_not_me';
 
 const HOLDER: Record<
   BadgeNoticeKind,
@@ -14,6 +15,11 @@ const HOLDER: Record<
   unlinked: {
     subject: 'Your pass is no longer a staff badge',
     body: (pass, org) => `Your pass ${pass} can no longer sign in to scanning at ${org}.`,
+  },
+  override_not_me: {
+    subject: 'Your badge link ended',
+    body: (pass, org) =>
+      `You said an approval was not you. Your pass ${pass} can no longer sign in to scanning at ${org}. An admin was told.`,
   },
   pin_reset: {
     subject: 'Your badge PIN was reset',
@@ -31,6 +37,11 @@ const ADMIN: Record<BadgeNoticeKind, { subject: string; body: (staff: string) =>
   unlinked: {
     subject: 'Staff badge unlinked',
     body: (staff) => `A badge was unlinked from ${staff}. They are signed out of every scanner.`,
+  },
+  override_not_me: {
+    subject: 'Approval disowned',
+    body: (staff) =>
+      `${staff} said an in-person approval was not them. Their badge link ended and their badge PIN was cleared: rotate the pass code before linking it again. Basic NFC tags linked to the badge stay valid after the rotation: unlink them.`,
   },
   pin_reset: {
     subject: 'Badge PIN reset',
@@ -50,4 +61,22 @@ export const badgeAdminEmail = (base: string, kind: BadgeNoticeKind, staff: stri
     ADMIN[kind].body(staff),
     org,
     ADMIN[kind].subject,
+  );
+
+/** To the Manager whose badge approved an in-person override. Names the action, requester and device, never a code or PIN. */
+export const overrideReceiptEmail = (
+  base: string,
+  input: { line: string; requester: string; overrideId: string },
+  org: string,
+) =>
+  notice(
+    base,
+    `You approved ${input.line}`,
+    MY_APPROVALS_COPY.receiptMail
+      .replace('{line}', input.line)
+      .replace('{requester}', input.requester)
+      .replace('{org}', org),
+    org,
+    'You approved an override',
+    { href: `${base}/account/approvals/${input.overrideId}`, label: SCAN_BADGE_COPY.notMe },
   );

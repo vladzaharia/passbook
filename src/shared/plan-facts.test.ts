@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ENTITLEMENT_KEYS, presetValues } from './contracts/entitlements.ts';
 import { COMPARE_ROWS, NOT_COMPARED } from './copy/plans.ts';
+import { OPTION_KEYS, optionLines } from './entitlement-options.ts';
 import { planFacts } from './plan-facts.ts';
 
 describe('planFacts', () => {
@@ -57,9 +58,19 @@ describe('planFacts', () => {
 
 describe('compare rows', () => {
   it('lists every registry key once: compared, or left out with a reason', () => {
-    const compared = COMPARE_ROWS.flatMap((g) => g.rows.map((r) => r.key));
+    const keys = COMPARE_ROWS.flatMap((g) => g.rows.map((r) => r.key));
+    const compared = [...new Set(keys)];
     const left = Object.keys(NOT_COMPARED);
-    expect(new Set(compared).size).toBe(compared.length);
     expect([...compared, ...left].sort()).toEqual([...ENTITLEMENT_KEYS].sort());
+  });
+
+  it('gives a split feature one row per option and every other key one row', () => {
+    const rows = COMPARE_ROWS.flatMap((g) => g.rows);
+    for (const key of OPTION_KEYS) {
+      const own = rows.filter((r) => r.key === key);
+      expect(own.map((r) => r.option)).toEqual(optionLines(key)?.map((l) => l.id));
+    }
+    const plain = rows.filter((r) => r.kind !== 'option').map((r) => r.key);
+    expect(new Set(plain).size).toBe(plain.length);
   });
 });

@@ -16,7 +16,12 @@ import {
 import { instanceCheck } from './repo-instance-current.ts';
 import { pinnedKeysetSql } from './repo-keyset-pin.ts';
 import { commitWalletGrant, walletQueueGrant } from './repo-queue-grant.ts';
+import { credentialOfInstance } from './repo-rate-breaker.ts';
+import { MAX_REVOKE_RATE_LIMIT_MS } from './retry-limits.ts';
 import { SAMSUNG_UNCONFIRMED_SERVE_MS } from './samsung-limits.ts';
+
+/** An open breaker lasts at least this long, so a rate limit with no hint still holds back the issuer. */
+const MIN_BREAKER_MS = 60_000;
 
 /**
  * Records the result under the record grant, whatever the org's state: lineage only. `is_current` stays a value of
@@ -41,6 +46,7 @@ export async function finishOperation(
       : p.result.kind === 'not_issued'
         ? 'not_issued'
         : p.result.reason;
+  const hintMs = p.result.kind === 'failure' ? p.result.rateLimitHintMs : undefined;
   const retryMs = p.result.kind === 'failure' ? (p.result.retryAfterMs ?? 0) : 0;
   // Shared by the operation UPDATE and the outcome INSERT, which runs first so it sees the claimed row.
   const claimedWhere = `op.id = proven.id AND op.id = ? AND op.instance_id = ? AND op.version = ? AND op.attempts = ?
@@ -136,6 +142,7 @@ export async function finishOperation(
         success,
         retryable,
         p.now,
+        reason === 'rate_limited' ? MAX_REVOKE_RATE_LIMIT_MS : 300_000,
         retryMs,
         reason,
         p.result.httpStatus ?? null,
@@ -161,6 +168,37 @@ export async function finishOperation(
         [p.now, p.now, p.instanceId, p.provider, p.operationId, p.hash, p.attempt, p.now],
       ),
     );
+  // Same grant as the result, so the breaker is atomic with it; every instance of the same credential and issuer reads this column.
+  const breakerUntil =
+    p.provider === 'google' && reason === 'rate_limited'
+      ? p.now + Math.min(Math.max(hintMs ?? 0, MIN_BREAKER_MS), MAX_REVOKE_RATE_LIMIT_MS)
+      : null;
+  if (breakerUntil !== null)
+    g.include(
+      writePart(
+        `UPDATE wallet_provider_instances AS i SET rate_limited_until = MAX(COALESCE(i.rate_limited_until, 0), ?)
+    WHERE i.id = ? AND org_id = {org} AND mode = {mode} AND i.provider = 'google'
+    AND pass_id IN (SELECT pass.id FROM passes pass WHERE pass.org_id = {org} AND pass.mode = {mode})
+    AND i.credential_keyset_commitment = ${pinnedKeysetSql}
+    AND EXISTS (SELECT 1 FROM wallet_provider_instance_operations op WHERE op.id = ? AND op.state IN ('retry', 'failed')
+      AND op.reason_code = 'rate_limited' AND op.claim_hash = ? AND op.attempts = ? AND op.last_result_at = ?
+      AND ${PART_CURRENT}) AND {grant}`,
+        [breakerUntil, p.instanceId, p.operationId, p.hash, p.attempt, p.now],
+      ),
+    );
+  // An expired value is dropped when this instance finishes an operation; an open one is never touched.
+  else if (p.provider === 'google')
+    g.include(
+      writePart(
+        `UPDATE wallet_provider_instances AS i SET rate_limited_until = NULL
+    WHERE i.id = ? AND org_id = {org} AND mode = {mode} AND i.provider = 'google' AND i.rate_limited_until <= ?
+    AND pass_id IN (SELECT pass.id FROM passes pass WHERE pass.org_id = {org} AND pass.mode = {mode})
+    AND i.credential_keyset_commitment = ${pinnedKeysetSql}
+    AND EXISTS (SELECT 1 FROM wallet_provider_instance_operations op WHERE op.id = ?
+      AND op.claim_hash = ? AND op.attempts = ? AND op.last_result_at = ? AND ${PART_CURRENT}) AND {grant}`,
+        [p.instanceId, p.now, p.operationId, p.hash, p.attempt, p.now],
+      ),
+    );
   const committed = await commitWalletGrant(g);
   if (!('results' in committed)) return null;
   if (committed.results[(p.raw ? 1 : 0) + (confirms ? 1 : 0)]?.results.length !== 1) return null;
@@ -171,6 +209,15 @@ export async function finishOperation(
       AND op.id = ? AND op.version = ? AND op.attempts = ? AND op.claim_hash = ?`,
     [...scope(p), p.operationId, p.version, p.attempt, p.hash],
   );
+  if (breakerUntil !== null) {
+    const credential = await credentialOfInstance(db, p.instanceId);
+    if (credential)
+      ctx.log.warn('wallet.rate_breaker_open', {
+        code: 'WALLET_RATE_BREAKER_OPEN',
+        credentialId: credential.id,
+        scope: credential.scope,
+      });
+  }
   if (stored?.state === 'failed' && stored.kind === 'revoke')
     ctx.log.error('wallet.revoke_failed', {
       code: 'WALLET_REVOKE_STRANDED',

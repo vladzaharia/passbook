@@ -238,9 +238,8 @@ export function paperContent(input: PaperContentInput): PaperContent {
     const key = ref.split('.').at(-1);
     const f = fields.find((x) => x.path === ref || x.key === key);
     const value = f?.text.trim();
-    // Never a second door credential: a field equal to the lookup value, a barcode message, its
-    // alt text, the scan code or the serial.
-    if (!f || !value || credentials.has(value)) return [];
+    // Never a second door credential, bare or inside longer text (blocks draw these raw).
+    if (!f || !value || isCredential(value)) return [];
     return [{ ...(f.label ? { label: f.label } : {}), text: value }];
   });
   const mono = design.ink === 'mono';

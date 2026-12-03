@@ -3,6 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { fakeAuth, fixtures, makeEnv, makeOrg } from '../../../../test/helpers/index.ts';
 import { pemBlock } from '../../../../test/helpers/pem.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import { buildManifest, signManifest } from '../../../passkit/index.ts';
 import { createFixtureIdentity } from '../../../passkit/testing/fixture-identity.ts';
 import { createApp } from '../../app.ts';
@@ -12,9 +13,9 @@ import type { AppEnv } from '../../platform/env.ts';
 import { nullLogger } from '../../platform/log.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { checkIdentityById, runDailyIdentityChecks } from './check.ts';
-import { clearIdentityKeyCache } from './db-resolver.ts';
+import { clearIdentityKeyCache, loadIdentityKey } from './db-resolver.ts';
 import { LEGACY_P12, P12_PASSWORD } from './p12-fixtures.ts';
-import { ensurePlatformIdentity } from './repo.ts';
+import { ensurePlatformIdentity, getIdentityRow } from './repo.ts';
 import { createIdentityResolver } from './resolver.ts';
 
 const fake = fakeAuth();
@@ -629,6 +630,24 @@ describe('db identity resolver', () => {
     });
   });
 
+  it('drops a cached key after ten minutes', async () => {
+    const f = await acme();
+    const dto = (await (await upload(f)).json()) as Dto;
+    const row = await getIdentityRow(env.DB, dto.id);
+    if (!row) throw new Error('no identity row');
+    clearIdentityKeyCache();
+    const pem = await loadIdentityKey(appEnv, row, () => 1_000);
+    await run(
+      env.DB,
+      'UPDATE credentials SET ciphertext = zeroblob(64) WHERE id = (SELECT credential_id FROM signing_identities WHERE id = ?)',
+      [dto.id],
+    );
+    expect(await loadIdentityKey(appEnv, row, () => 1_000 + 599_000)).toBe(pem);
+    await expect(loadIdentityKey(appEnv, row, () => 1_000 + 601_000)).rejects.toMatchObject({
+      code: 'IDENTITY_KEY_UNREADABLE',
+    });
+  });
+
   it('refuses an org identity upload when the plan lacks identity.own', async () => {
     const f = await acme();
     const org = await makeOrg(fixtures(base), { preset: 'standard' });
@@ -752,7 +771,7 @@ describe('identity checks', () => {
     const dto = (await (await upload(f)).json()) as Dto;
     // Real clock: the uploaded certificate is minted at wall time.
     const ctx = createServiceContext(appEnv, { clock: new ManualClock(Date.now()) });
-    await run(env.DB, "DELETE FROM audit_log WHERE action LIKE 'identity.exp%'");
+    await editAuditLog(env.DB, "DELETE FROM audit_log WHERE action LIKE 'identity.exp%'");
     await runDailyIdentityChecks(ctx);
     const rows = await all<{ action: string; target_id: string }>(
       env.DB,

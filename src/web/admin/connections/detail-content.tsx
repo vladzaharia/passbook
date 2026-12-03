@@ -50,6 +50,7 @@ import { type TestOutcome, TestResult } from './test-result.tsx';
 import { useDetailTab } from './use-detail-tab.ts';
 import { WebhookPanel } from './webhook.tsx';
 import { WebhookFailures } from './webhook-failures.tsx';
+import { ZapsTabPanel } from './zaps-tab.tsx';
 
 export function ConnectionDetail({
   c,
@@ -82,7 +83,8 @@ export function ConnectionDetail({
   // Only a sender's own secret is checked for its look; the guide says how.
   const guide = useConnectionSetup(showWebhook && sender?.pasteSecret ? c.id : undefined);
   const canSync = caps ? caps.poll || caps.snapshot || caps.upload : c.mode !== 'webhook';
-  const [tab, setTab] = useDetailTab(search, { webhook: showWebhook, file: showFile, ...syncTab });
+  const shown = { webhook: showWebhook, file: showFile, zaps: c.connectorType === 'zapier' };
+  const [tab, setTab] = useDetailTab(search, { ...shown, ...syncTab });
   const Icon = connectorIcon(c.connectorType);
   const orgName = orgs.data?.items.find((o) => o.id === c.orgId)?.name ?? '—';
   async function runTest() {
@@ -231,6 +233,7 @@ export function ConnectionDetail({
         <Tabs value={tab} onValueChange={setTab} className="min-w-0">
           <TabsList aria-label="Connection sections">
             {showFile ? <TabsTrigger value="file">File</TabsTrigger> : null}
+            {shown.zaps ? <TabsTrigger value="zaps">Zaps</TabsTrigger> : null}
             <TabsTrigger value="health">Health</TabsTrigger>
             <TabsTrigger value="mapping">Mapping</TabsTrigger>
             <TabsTrigger value="config">Configuration</TabsTrigger>
@@ -249,6 +252,7 @@ export function ConnectionDetail({
               />
             </TabsContent>
           ) : null}
+          {shown.zaps ? <ZapsTabPanel c={c} canManage={canManage} /> : null}
           <TabsContent value="health">
             {showWebhook && live && c.health === 'awaiting' ? <AwaitingCard c={c} /> : null}
             <HealthPanel

@@ -118,7 +118,7 @@
   place-items: center;
   color: var(--v-on);
 }
-.scan-custom-badge .scan-verdict-glyph {
+.scan-shell .scan-result .scan-custom-badge .scan-verdict-glyph {
   width: 27px;
   height: 24px;
 }
@@ -167,69 +167,69 @@
   max-width: 100%;
 }
 @media (min-width: 1024px) {
-  .scan-result {
+  .scan-shell:not([data-surface="duo"]) .scan-result {
     flex-direction: row;
     flex-wrap: wrap;
     border-radius: 32px;
   }
-  .scan-result:not(:has(.scan-result-body:not(:empty))) {
+  .scan-shell:not([data-surface="duo"]) .scan-result:not(:has(.scan-result-body:not(:empty))) {
     width: 600px;
   }
-  .scan-result-band {
+  .scan-shell:not([data-surface="duo"]) .scan-result-band {
     display: block;
     width: min(400px, 55%);
     padding: 32px;
     min-height: 240px;
   }
-  .scan-result-band[data-layout] {
+  .scan-shell:not([data-surface="duo"]) .scan-result-band[data-layout] {
     display: block;
     padding: 32px;
   }
   /* The word sizes to the band, so a long one ("redeemed") is never cut mid-word. */
-  .scan-result-band {
+  .scan-shell:not([data-surface="duo"]) .scan-result-band {
     container-type: inline-size;
   }
-  .scan-result-band h1,
-  .scan-result-band[data-layout="custom"] h1 {
+  .scan-shell:not([data-surface="duo"]) .scan-result-band h1,
+  .scan-shell:not([data-surface="duo"]) .scan-result-band[data-layout="custom"] h1 {
     font-size: min(52px, 17cqi);
     line-height: 1.08;
     margin-top: 20px;
   }
-  .scan-result-band p {
+  .scan-shell:not([data-surface="duo"]) .scan-result-band p {
     font-size: 20px;
     line-height: 26px;
     /* Two sentences ("... Front desk. Check ID.") split evenly, never one short line on its own. */
     text-wrap: balance;
   }
-  .scan-verdict-glyph,
-  .scan-result-band[data-layout="stack"] .scan-verdict-glyph {
+  .scan-shell:not([data-surface="duo"]) .scan-verdict-glyph,
+  .scan-shell:not([data-surface="duo"]) .scan-result-band[data-layout="stack"] .scan-verdict-glyph {
     width: 90px;
     height: 80px;
   }
-  .scan-result-band .scan-verdict-custom {
+  .scan-shell:not([data-surface="duo"]) .scan-result-band .scan-verdict-custom {
     font-size: 32px;
     line-height: 38px;
   }
-  .scan-result-body {
+  .scan-shell:not([data-surface="duo"]) .scan-result-body {
     flex: 1;
     padding: 20px 24px;
     gap: 14px;
   }
-  .scan-result-holder {
+  .scan-shell:not([data-surface="duo"]) .scan-result-holder {
     font-size: 32px;
     line-height: 38px;
   }
-  .scan-identity-meta,
-  .scan-result-notes {
+  .scan-shell:not([data-surface="duo"]) .scan-identity-meta,
+  .scan-shell:not([data-surface="duo"]) .scan-result-notes {
     font-size: 17px;
     line-height: 22px;
   }
-  .scan-identity-photo {
+  .scan-shell:not([data-surface="duo"]) .scan-identity-photo {
     width: 128px;
     height: 128px;
     border-radius: 22px;
   }
-  .scan-result[data-kind="ready"] {
+  .scan-shell:not([data-surface="duo"]) .scan-result[data-kind="ready"] {
     flex-direction: column;
   }
 }
@@ -281,19 +281,19 @@
     line-height: 26px;
   }
 }
-
 @media (min-width: 1024px) {
-  .scan-result:not(:has(.scan-result-body:not(:empty))) .scan-result-band {
+  .scan-shell:not([data-surface="duo"])
+    .scan-result:not(:has(.scan-result-body:not(:empty)))
+    .scan-result-band {
     width: 100%;
   }
 }
 @media (min-width: 1024px) and (max-height: 650px) {
-  .scan-result-band {
+  .scan-shell:not([data-surface="duo"]) .scan-result-band {
     width: min(260px, 42%);
     min-height: 0;
   }
 }
-
 /* The pass sheet fills a phone: the verdict waits behind it instead of showing through the slide. */
 @media (max-width: 639px) {
   body:has(.scan-detail-sheet) .scan-result {

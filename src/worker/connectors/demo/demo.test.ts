@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ConnectorContext } from '../types.ts';
-import connector from './index.ts';
+import connector, { stampOf } from './index.ts';
 
 type Cfg = ReturnType<typeof connector.configSchema.parse>;
 
@@ -88,5 +88,18 @@ describe('demo connector', () => {
     await expect(connector.fetchRecord(c, 'm-001')).rejects.toMatchObject({ code });
     await expect(connector.listChanges?.(c, null)).rejects.toMatchObject({ code });
     await expect(connector.test?.(c)).rejects.toMatchObject({ code });
+  });
+});
+
+describe('demo connector window', () => {
+  it('lists only records dated in [since, until), in whole ms', async () => {
+    const c = ctx({ count: 6 });
+    const cfg = c.connection.config;
+    const refs = async (since: number, until: number) =>
+      ((await connector.listChanges?.(c, null, { since, until }))?.changes ?? []).map((x) => x.ref);
+    expect(await refs(stampOf(cfg, 2), stampOf(cfg, 4))).toEqual(['m-002', 'm-003']);
+    expect(await refs(stampOf(cfg, 2), stampOf(cfg, 2) + 1)).toEqual(['m-002']);
+    expect(await refs(stampOf(cfg, 2) + 1, stampOf(cfg, 3))).toEqual([]);
+    expect((await listAll(c)).changes).toHaveLength(6);
   });
 });

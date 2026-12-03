@@ -26,7 +26,7 @@
     // Exact claim keys outside passbook_* the binding may write. Keep empty unless an app needs a bare key.
     "CLAIM_KEYS": "[]",
     // Role registry by exact group name. placeRoleGroups finds or makes each group and records its id in D1; a protected role may list several names.
-    "GROUPS": "{\"aliases\":[\"wallet_org_admins\"],\"console\":{\"name\":\"passbook_console\"},\"developer\":{\"name\":\"passbook_developers\"},\"personal\":{\"name\":\"passbook_personal\",\"friendlyName\":\"PassBook personal org\"},\"platform_admin\":[{\"name\":\"wallet_admins\",\"protected\":true},{\"name\":\"passbook_platform_admins\",\"protected\":true}],\"users\":[{\"name\":\"wallet_users\",\"protected\":true},{\"name\":\"passbook_users\",\"protected\":true}]}"
+    "GROUPS": "{\"aliases\":[\"wallet_org_admins\"],\"console\":{\"name\":\"passbook_console\"},\"developer\":{\"name\":\"passbook_developers\"},\"personal\":{\"name\":\"passbook_personal\",\"friendlyName\":\"PassBook personal org\"},\"platform_admin\":[{\"name\":\"wallet_admins\",\"protected\":true},{\"name\":\"passbook_platform_admins\",\"protected\":true}],\"users\":[{\"name\":\"wallet_users\",\"protected\":true},{\"name\":\"passbook_users\",\"friendlyName\":\"PassBook users\",\"protected\":true}],\"renames\":{\"wallet_admins\":\"passbook_platform_admins\",\"wallet_users\":\"passbook_users\",\"wallet_org_admins\":\"passbook_console\"}}"
   },
   "d1_databases": [
     {
@@ -40,6 +40,7 @@
   // Polaris ID is the `pocket-id` Worker in this account: admin calls go through the binding, not public HTTPS.
   // POCKET_ID_ORIGIN stays the request URL and Host. Remove this entry to use public HTTPS (health().transport shows which).
   "services": [{ "binding": "POLARIS", "service": "pocket-id" }],
+  "tail_consumers": [{ "service": "alerts" }],
   "secrets": { "required": ["POCKET_ID_API_KEY"] },
   // Traces would record request attributes of calls that carry the key; logs are enough.
   "observability": { "enabled": true, "traces": { "enabled": false } }

@@ -247,7 +247,7 @@ test.describe('platform administrator', () => {
       const deniedList = await api.ctx.get(listPath);
       expect(deniedList.status()).toBe(403);
       const deniedDetail = await api.ctx.get(`/api/v1/passes/${encodeURIComponent(pass.id)}`);
-      expect(deniedDetail.status()).toBe(403);
+      expect(deniedDetail.status()).toBe(404);
 
       requests.length = 0;
       await page.goto(`/admin/passes?orgId=${encodeURIComponent(org.id)}`);

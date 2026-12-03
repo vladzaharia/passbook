@@ -315,5 +315,15 @@
       ],
       "nextCursor": "c1.4812"
     }
+  },
+  "orgs.postPlatformOrgsByIdSecurityNotice": {
+    "request": {
+      "subject": "Your Northwind Climbing pass",
+      "body": "We contained the incident at 10:00. Rotate your API keys today."
+    },
+    "response": {
+      "sent": 4,
+      "failed": 28
+    }
   }
 }

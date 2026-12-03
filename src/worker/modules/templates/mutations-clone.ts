@@ -10,6 +10,7 @@ import { authorizeTemplateWrite, type TemplateAuthority } from './access.ts';
 import { putVersionAsset } from './asset-storage.ts';
 import { readAll } from './mutations-assets.ts';
 import { contentVersion } from './package/hash.ts';
+import { withoutFamily } from './package/manifest-identity.ts';
 import { stylesOf } from './package/slots.ts';
 import {
   type CommitArgs,
@@ -95,7 +96,9 @@ export async function commitClonedVersion(
   }: CloneVersionArgs,
 ) {
   const { authority, org, plan, slug, name, createdBy } = clone;
-  const manifest = { ...template.manifest, name } as TemplateManifest & { org?: unknown };
+  const manifest = withoutFamily({ ...template.manifest, name }) as TemplateManifest & {
+    org?: unknown;
+  };
   delete manifest.org;
   // A copy of a blueprint is a template: it issues passes.
   delete manifest.blueprint;

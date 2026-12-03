@@ -3,6 +3,8 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { EligibleTemplate } from '../../../shared/contracts/template-releases.ts';
 import { scanOf } from '../../../shared/scan-defaults.ts';
 import { all } from '../../platform/db.ts';
+import { parseJsonValue } from '../../platform/json-column.ts';
+import type { Logger } from '../../platform/log.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { tenantPassAuthorityParams, tenantPassAuthoritySql } from '../passes/repo-authority.ts';
 import { entryRuleOf } from './entry-rule.ts';
@@ -24,6 +26,7 @@ export async function listEligibleReleases(
   query: EligibleReleaseQuery,
   authority: TenantPassWrite,
   now: number,
+  log?: Logger,
 ): Promise<{ items: EligibleTemplate[]; nextCursor: string | null }> {
   const rows = await all<Omit<EligibleTemplate, 'supportsCheckIn' | 'rule'> & { manifest: string }>(
     db,
@@ -62,13 +65,17 @@ export async function listEligibleReleases(
   );
   const page = rows.slice(0, query.limit);
   return {
-    items: page.map(({ manifest, ...item }) => ({
-      ...item,
-      supportsCheckIn: scanOf(JSON.parse(manifest) as TemplateManifest).actions.some(
-        (a) => a.kind === 'check_in',
-      ),
-      rule: entryRuleOf(JSON.parse(manifest) as TemplateManifest),
-    })),
+    items: page.map(({ manifest, ...item }) => {
+      const parsed = parseJsonValue(manifest, 'template_versions.manifest', log);
+      if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed))
+        return { ...item, supportsCheckIn: false, rule: null };
+      const m = parsed as TemplateManifest;
+      return {
+        ...item,
+        supportsCheckIn: scanOf(m).actions.some((a) => a.kind === 'check_in'),
+        rule: entryRuleOf(m),
+      };
+    }),
     nextCursor: rows.length > query.limit ? (page.at(-1)?.templateId ?? null) : null,
   };
 }

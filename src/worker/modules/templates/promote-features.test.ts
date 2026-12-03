@@ -284,4 +284,11 @@ describe('version features', () => {
       }),
     ).toEqual([{ key: 'passes.beacons' }]);
   });
+
+  it('needs nfc.wallet only when the manifest enables NFC', () => {
+    const of = (nfc: unknown) => versionFeatures({ passJson: {}, manifest: { nfc } });
+    expect(of({ enabled: true })).toEqual([{ key: 'nfc.wallet' }]);
+    expect(of({ enabled: false })).toEqual([]);
+    expect(of(undefined)).toEqual([]);
+  });
 });

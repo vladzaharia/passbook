@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "POST /api/v1/platform/orgs/{id}/security-notice new operation",
+      "class": "additive",
+      "operationId": "orgs.postPlatformOrgsByIdSecurityNotice",
+      "op": "POST /api/v1/platform/orgs/{id}/security-notice",
+      "change": "new operation",
+      "note": "A platform admin can email an organization's admins a security notice; it needs a recent sign-in and is audited."
+    }
+  ]
+}
