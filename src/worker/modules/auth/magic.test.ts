@@ -301,9 +301,12 @@ describe('request', () => {
     const [first1, second] = [await makeOrg(f()), await makeOrg(f())];
     const email = addr();
     const tpl = makeTemplate().resolved;
-    await makePass(f(), { orgId: first1.id, template: tpl, holderEmail: email });
+    // One clock for both passes: `f()` starts a new clock each call, which left the two created_at equal
+    // and the order to the random part of the ids.
+    const onClock = fixtures(h.env, h.clock);
+    await makePass(onClock, { orgId: first1.id, template: tpl, holderEmail: email });
     h.clock.advance(1000);
-    await makePass(f(), { orgId: second.id, template: tpl, holderEmail: email });
+    await makePass(onClock, { orgId: second.id, template: tpl, holderEmail: email });
     expect((await requestLink(email)).status).toBe(202);
     expect(h.mail).toHaveLength(1);
     expect(await orgCount(first1.id)).toBe(1);
