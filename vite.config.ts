@@ -342,6 +342,8 @@ export default defineConfig(({ command }) => ({
       }) => {
         // Arrays append, so the file's own IDP (the production polaris-binding) would follow ours and win. e2e drops it first; the build never takes this branch.
         if (e2e && c.services) c.services = c.services.filter((s) => s.binding !== 'IDP');
+        // The dev server runs the top-level bindings (the plugin ignores `env.e2e` here), so the raised limits go in place too.
+        if (e2e && command === 'serve') c.ratelimits = e2eRatelimits(c.ratelimits);
         return {
           // Local runs only see the .dev.vars secrets that `secrets.required` names (tools/lib/dev-secrets.ts).
           ...(command === 'serve' || e2e ? localSecrets(e2e) : {}),
