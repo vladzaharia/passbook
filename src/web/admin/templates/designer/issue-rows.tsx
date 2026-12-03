@@ -5,6 +5,7 @@ import { type Selection, sectionLabel } from '@/shared/designer-ops/doc.ts';
 import type { Op } from '@/shared/designer-ops/types.ts';
 import { Button } from '../../../ui/index.ts';
 import { useDesigner } from './context.tsx';
+import { ISSUE_FIX, IssueShell } from './issue-shell.tsx';
 
 export interface IssueRow {
   id: string;
@@ -25,52 +26,49 @@ export function IssueRows({ rows }: { rows: readonly IssueRow[] }) {
     <ul className="grid gap-1">
       {rows.map((row) => {
         const Icon = row.severity === 'error' ? CircleAlert : TriangleAlert;
-        const body = (
-          <>
-            <Icon
-              aria-hidden
-              className={
-                row.severity === 'error'
-                  ? 'size-4 shrink-0 text-danger'
-                  : 'size-4 shrink-0 text-warning'
-              }
-            />
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm text-fg-strong">
+        const target = row.target;
+        return (
+          <IssueShell
+            key={row.id}
+            icon={
+              <Icon
+                aria-hidden
+                className={
+                  row.severity === 'error'
+                    ? 'size-4 shrink-0 text-danger'
+                    : 'size-4 shrink-0 text-warning'
+                }
+              />
+            }
+            title={
+              <span className="text-fg-strong">
                 {row.issue ? issueWords(row.issue) : row.message}
               </span>
-              {row.target ? (
-                <span className="text-xs text-fg-muted">
-                  {sectionLabel(row.target.section)}
-                  {row.target.key && row.target.section !== 'access' ? `: ${row.target.key}` : ''}
+            }
+            sub={
+              target ? (
+                <span className="text-fg-muted">
+                  {sectionLabel(target.section)}
+                  {target.key && target.section !== 'access' ? `: ${target.key}` : ''}
                 </span>
               ) : row.managed ? (
-                <span className="text-xs text-fg-muted">Set by PassBook</span>
-              ) : null}
-            </span>
-          </>
-        );
-        return (
-          <li key={row.id}>
-            {row.target ? (
-              <button
-                type="button"
-                className="dz-issue"
-                onClick={() => focusTarget(row.target as Selection)}
-              >
-                {body}
-              </button>
-            ) : (
-              <div className="dz-issue" data-static>
-                {body}
-              </div>
-            )}
-            {row.fix ? (
-              <Button size="sm" variant="outline" onClick={() => edit((row.fix as { op: Op }).op)}>
-                {row.fix.label}
-              </Button>
-            ) : null}
-          </li>
+                <span className="text-fg-muted">Set by PassBook</span>
+              ) : null
+            }
+            fix={
+              row.fix ? (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className={ISSUE_FIX}
+                  onClick={() => edit((row.fix as { op: Op }).op)}
+                >
+                  {row.fix.label}
+                </Button>
+              ) : null
+            }
+            onClick={target ? () => focusTarget(target) : undefined}
+          />
         );
       })}
     </ul>

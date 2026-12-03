@@ -1,29 +1,12 @@
 import { CircleCheck } from 'lucide-react';
-import { lazy, Suspense } from 'react';
 import type { ValidationIssue } from '@/passkit/types.ts';
 import type { Selection } from '@/shared/designer-ops/doc.ts';
 import type { Op } from '@/shared/designer-ops/types.ts';
-import { Skeleton } from '../../../ui/index.ts';
 import { useDesigner } from './context.tsx';
 import { contrastWarnings } from './contrast.ts';
 import type { IssueRow } from './issue-rows.tsx';
-import { LoadBoundary } from './load-boundary.tsx';
+import { LazyIssueRows } from './lazy-rows.tsx';
 import { issueTarget, platformManaged } from './targets.ts';
-
-const IssueRows = lazy(() => import('./issue-rows.tsx').then((m) => ({ default: m.IssueRows })));
-
-/** One bar per row while the words load, so the list does not jump. */
-function IssueRowsSkeleton({ count }: { count: number }) {
-  return (
-    <div role="status" aria-busy className="grid gap-1">
-      <span className="sr-only">Loading issues</span>
-      {Array.from({ length: count }, (_, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: fixed placeholders
-        <Skeleton key={i} className="h-12 w-full rounded-lg" />
-      ))}
-    </div>
-  );
-}
 
 const ORDER = { error: 0, warning: 1 } as const;
 
@@ -91,11 +74,7 @@ export function Issues({
           </p>
         )
       ) : (
-        <LoadBoundary label="Issues">
-          <Suspense fallback={<IssueRowsSkeleton count={rows.length} />}>
-            {rows.length > 0 ? <IssueRows rows={rows} /> : <ul className="grid gap-1" />}
-          </Suspense>
-        </LoadBoundary>
+        <LazyIssueRows rows={rows} />
       )}
     </section>
   );
