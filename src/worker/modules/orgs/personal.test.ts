@@ -68,7 +68,7 @@ describe('ensurePersonalOrg', () => {
     const db = appEnv.DB;
     expect(
       await first(db, 'SELECT preset FROM org_entitlements WHERE org_id = ?', [org?.id]),
-    ).toMatchObject({ preset: 'legacy' });
+    ).toMatchObject({ preset: 'personal' });
     const member = await first<{ roles: string; invitation_id: string }>(
       db,
       'SELECT roles, invitation_id FROM org_memberships WHERE org_id = ? AND user_id = ? AND revoked_at IS NULL',
