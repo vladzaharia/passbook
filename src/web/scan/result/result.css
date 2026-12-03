@@ -118,7 +118,7 @@
   place-items: center;
   color: var(--v-on);
 }
-.scan-custom-badge .scan-verdict-glyph {
+.scan-shell .scan-result .scan-custom-badge .scan-verdict-glyph {
   width: 27px;
   height: 24px;
 }
