@@ -30,7 +30,7 @@ const STYLE_OF: Record<string, string> = {
   'starter-booking': 'generic',
   'starter-pickup': 'generic',
   'starter-permit': 'generic',
-  'starter-id-card': 'generic',
+  'starter-id-card': 'posterGeneric',
   'starter-monthly-pass': 'generic',
   'starter-day-pass': 'generic',
   'starter-guest-pass': 'generic',
@@ -44,6 +44,7 @@ const STYLE_OF: Record<string, string> = {
 const POSTER = new Set(['starter-event-ticket', 'starter-multi-day-pass']);
 
 const SCAN_CODED = new Set([
+  'starter-id-card',
   'starter-coupon',
   'starter-access-card',
   'starter-generic',
@@ -61,7 +62,7 @@ const SCAN_CODED = new Set([
   'starter-credential',
   'starter-staff-badge',
   'starter-visitor-pass',
-  // PS-28: every blueprint's barcode is the scan code (the ID card keeps its number, PS-19).
+  // PS-28: every blueprint's barcode is the scan code.
   'starter-event-ticket',
   'starter-boarding-pass',
   'starter-poster-generic',

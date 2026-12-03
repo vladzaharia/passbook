@@ -993,26 +993,35 @@ exports[`resolveWalletView over every starter and baked template > starter-hotel
 exports[`resolveWalletView over every starter and baked template > starter-id-card 1`] = `
 {
   "barcodes": [
-    "code39 290014",
-    "qr 290014",
+    "qr SNAPSHOT-SCAN-CODE",
   ],
   "colors": {
-    "background": "#f4f4f0",
-    "foreground": "#141416",
-    "label": "#c41e3a",
+    "background": "#141416",
+    "foreground": "#ffffff",
+    "label": "#f2677f",
   },
   "events": [],
   "featured": [],
   "fields": [
     "headerFields.role",
+    "headerFields.role-poster",
     "primaryFields.holder",
+    "primaryFields.holder-poster",
     "secondaryFields.number",
     "secondaryFields.unit",
     "auxiliaryFields.until",
+    "additionalInfoFields.number-poster",
+    "additionalInfoFields.unit-poster",
+    "footerFields.until-poster",
     "backFields.message",
     "backFields.terms",
+    "backFields.lost",
     "backFields.contact",
     "backFields.pass-service",
+    "backFields.terms-poster",
+    "backFields.lost-poster",
+    "backFields.contact-poster",
+    "backFields.pass-service-poster",
   ],
   "flags": [
     true,
@@ -1020,6 +1029,10 @@ exports[`resolveWalletView over every starter and baked template > starter-id-ca
     false,
   ],
   "images": {
+    "artwork": [
+      "artwork@3x.png",
+      "artwork@2x.png",
+    ],
     "icon": [
       "icon@3x.png",
       "icon@2x.png",
@@ -1027,6 +1040,10 @@ exports[`resolveWalletView over every starter and baked template > starter-id-ca
     "logo": [
       "logo@3x.png",
       "logo@2x.png",
+    ],
+    "primaryLogo": [
+      "primaryLogo@3x.png",
+      "primaryLogo@2x.png",
     ],
     "thumbnail": [
       "thumbnail@3x.png",

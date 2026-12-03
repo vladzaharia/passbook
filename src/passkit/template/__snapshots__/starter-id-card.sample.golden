@@ -4,14 +4,8 @@
   "barcodes": [
     {
       "altText": "290014",
-      "format": "PKBarcodeFormatCode39",
-      "message": "290014",
-      "messageEncoding": "iso-8859-1"
-    },
-    {
-      "altText": "290014",
       "format": "PKBarcodeFormatQR",
-      "message": "290014",
+      "message": "SNAPSHOT-SCAN-CODE",
       "messageEncoding": "iso-8859-1"
     }
   ],
