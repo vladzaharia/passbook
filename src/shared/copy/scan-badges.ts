@@ -44,6 +44,67 @@ export const ASSURANCE_LEVEL_LABEL = {
   top: 'Polaris ID',
 } as const;
 
+/** Badge onboarding: wizard, admin dialog, chips and the invite notice. `{host}` is the canonical host. */
+export const BADGE_SETUP_COPY = {
+  finishSetup: 'Finish badge setup',
+  setUpRow: 'Staff badge: Set up',
+  setUp: 'Set up',
+  steps: ['Badge', 'Code', 'PIN', 'Wallet', 'Scanner app', 'Done'],
+  claimPending: 'Claim pending. Check your email.',
+  codeTitle: 'Setup code',
+  codeHint: 'From your admin or card.',
+  codeFooter: 'Type a setup code only at {host}.',
+  codeExpired: 'Code expired. Ask an admin for a new one.',
+  codeInvalid: 'Code not valid.',
+  pinTitle: 'Badge PIN',
+  pinAgain: 'Again',
+  setPin: 'Set PIN',
+  pinLocked: 'Too many tries. Try again at {time}.',
+  pinSetDone: 'PIN set',
+  testBadge: 'Test badge. PIN not saved.',
+  badgeOff: 'Badge off. Ask an admin.',
+  walletTitle: 'Add to Wallet',
+  inWallet: 'In Wallet',
+  openOnPhone: 'Open on your phone',
+  linkSpent: 'Ask an admin for a new link.',
+  appTitle: 'Scanner app',
+  appHint: "Your org's scanners work too.",
+  appPairs: 'An admin pairs it.',
+  webScanner: 'Web scanner',
+  doneReady: 'Badge ready',
+  doneAlmost: 'Almost there',
+  doneHint: 'On a scanner, tap Use badge.',
+  claimed: 'Claimed',
+  fix: 'Fix',
+  get: 'Get',
+  notMeDone: 'We told your admins.',
+  linkResultTitle: 'Badge linked',
+  copy: 'Copy',
+  printCard: 'Print card',
+  cardNoShare: 'Do not share',
+  newCode: 'New code',
+  resendInvite: 'Resend invite',
+  dismissReview: 'Dismiss review',
+  noHolder: 'This pass has no holder email. Link a pass that has one.',
+  holderMismatch: "This pass's holder differs from this person's other badges.",
+  pinAlreadySet: 'This person already has a PIN. Reset it first.',
+  badgeReady: 'Badge is ready. No invite needed.',
+  inviteSubject: 'Set up your staff badge for {org}',
+  inviteLine: '{name} can now sign in to scanning at {org}.',
+  inviteFooter: 'PassBook never asks for a PIN or code by email.',
+} as const;
+
+/** Admin staff-list chips, by `badgeState`. `none` shows no chip. */
+export const BADGE_STATE_CHIP = {
+  none: '',
+  invited: 'Invited',
+  claimed: 'Claimed',
+  pin_set: 'PIN set',
+  ready: 'Ready',
+  code_expired: 'Code expired',
+  review: 'Review',
+} as const;
+
 /** Credential chips on a scan result. */
 export const CREDENTIAL_CHIP_LABEL = {
   static: 'Static',

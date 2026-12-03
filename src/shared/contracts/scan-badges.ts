@@ -13,7 +13,6 @@ import {
   ScanRoleSchema,
   ScanUndoRequestSchema,
 } from './scan.ts';
-import { ScanOverrideApprovalSchema } from './scan-base.ts';
 import {
   BADGE_ONBOARDING_ERROR_CODES,
   BadgeOnboardingSchema,
@@ -21,8 +20,7 @@ import {
   SetupCodeInputSchema,
   SetupCodeIssueSchema,
 } from './scan-badge-onboarding.ts';
-
-export * from './scan-badge-onboarding.ts';
+import { ScanOverrideApprovalSchema } from './scan-base.ts';
 
 export {
   type AssuranceLevel,
@@ -30,6 +28,7 @@ export {
   type ScanCredential,
   ScanCredentialSchema,
 } from './assurance.ts';
+export * from './scan-badge-onboarding.ts';
 
 /** Rolling codes are `PBR1` + channel + handle + value; channel `W` is the portal's live code. */
 export const ROLLING_CODE_PREFIX = 'PBR1';
