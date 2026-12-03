@@ -9,6 +9,7 @@ import { platformEventPassRoutes } from './modules/billing/routes-event-pass.ts'
 import { platformLinkageRoutes } from './modules/billing/routes-linkage.ts';
 import { platformOverlayRoutes } from './modules/billing/routes-overlay.ts';
 import { platformQuoteRoutes } from './modules/billing/routes-quotes.ts';
+import { platformStatementCollectRoutes } from './modules/billing/routes-statement-collect.ts';
 import { platformStatementRoutes } from './modules/billing/routes-statements.ts';
 import { platformIdentityRoutes } from './modules/identities/routes-platform.ts';
 import { platformAppleRoutes } from './modules/identities/routes-wallet.ts';
@@ -46,6 +47,7 @@ export const platformMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/platform', platformBillingRoutes],
     ['/api/v1/platform', platformCreditRoutes],
     ['/api/v1/platform', platformStatementRoutes],
+    ['/api/v1/platform', platformStatementCollectRoutes],
     ['/api/v1/platform', platformEventPassRoutes],
     ['/api/v1/platform', platformLinkageRoutes],
     ['/api/v1/platform', platformOverlayRoutes],
