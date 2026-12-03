@@ -187,7 +187,7 @@ export const KioskConfigSchema = z.strictObject({
     .nullable(),
   /** The host picker shows. */
   hostPicker: z.boolean(),
-  /** A Connections endpoint takes `help_request.opened` (K-D20). */
+  /** Help requests can be answered: the plan includes approvals, or the org is in test mode (K-D20). */
   helpConnected: z.boolean(),
   nfcReader: NfcReaderSettingsSchema,
   /** Higher than the device's stored one: forget the pinned reader. */
@@ -253,6 +253,9 @@ export const KioskStaffExitSchema = z.strictObject({ pin: ScanPinSchema });
 export const KIOSK_ERROR_STATUS = { KIOSK_NETWORK: 403, KIOSK_TOO_MANY_LOOKUPS: 429 } as const;
 
 /** `GET …/kiosk-status`: the live mirror for admin. */
+/** What a kiosk's PIN lock is spent on: its own counters, the org-wide kiosk counter, or nothing. */
+export const KioskPinLockScopeSchema = z.enum(['device', 'org']).nullable();
+
 export const KioskStatusSchema = z.strictObject({
   screen: z.union([KioskScreenSchema, z.literal('home')]).nullable(),
   at: TimestampSchema.nullable(),
@@ -275,5 +278,9 @@ export const KioskStatusSchema = z.strictObject({
     medianAnswerS: z.number().int().min(0).nullable(),
   }),
   misses: z.strictObject({ today: z.number().int().min(0), locked: z.boolean() }),
+  /** Staff sign-in is refused for wrong PINs; an admin can clear it. */
+  pinLocked: z.boolean(),
+  /** What is spent: this kiosk's own budget (`device`, which wins) or the org-wide kiosk counter (`org`). */
+  pinLockScope: KioskPinLockScopeSchema,
 });
 export type KioskStatus = z.infer<typeof KioskStatusSchema>;

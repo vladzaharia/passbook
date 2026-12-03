@@ -4443,6 +4443,11 @@
     {
       "code": "KIOSK_SETTINGS_INVALID",
       "statuses": [
+        409,
+        422
+      ],
+      "primary": [
+        409,
         422
       ],
       "modules": [

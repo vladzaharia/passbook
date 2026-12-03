@@ -8610,6 +8610,11 @@
     "STAFF_REQUIRED",
     "TEMPLATE_NOT_FOUND"
   ],
+  "scan get /kiosk/config": [
+    "KIOSK_ONLY",
+    "KIOSK_SETTINGS_INVALID",
+    "SCANNER_UNAUTHENTICATED"
+  ],
   "scan get /kiosk/hosts": [
     "KIOSK_ONLY",
     "KIOSK_TOO_MANY_LOOKUPS",
@@ -9207,6 +9212,10 @@
     "VALIDATION",
     "VERSION_CONFLICT",
     "WALLET_PROJECTION_UNSUPPORTED"
+  ],
+  "scan post /kiosk/heartbeat": [
+    "KIOSK_ONLY",
+    "SCANNER_UNAUTHENTICATED"
   ],
   "scan post /kiosk/lookup": [
     "ACTOR_CHANGED",
@@ -10886,6 +10895,19 @@
     "UNAUTHENTICATED",
     "USER_NOT_FOUND",
     "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scanners post /{id}/devices/{deviceId}/clear-pin-lock": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "KIOSK_NOT_FOUND",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "SCANNER_NOT_FOUND",
+    "SCANNING_SESSION_NOT_FOUND",
+    "SCAN_MODE_LIVE_ONLY",
+    "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners post /{id}/hold": [

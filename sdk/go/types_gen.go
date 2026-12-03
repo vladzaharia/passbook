@@ -21666,6 +21666,14 @@ type ScanningSessionsCreateParamsSettingsTags struct {
 	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
+type ScanningSessionsDevicesClearPinLockResponse struct {
+	ScannerID    string  `json:"scannerId"`
+	PINLocked    bool    `json:"pinLocked"`
+	PINLockScope *string `json:"pinLockScope"`
+}
+
+type ScanningSessionsDevicesClearPinLockResult = ScanningSessionsDevicesClearPinLockResponse
+
 type ScanningSessionsDevicesCreateBody = ScanningSessionsDevicesCreateParams
 
 type ScanningSessionsDevicesCreateParams struct {
@@ -21734,14 +21742,16 @@ type ScanningSessionsDevicesCreateParamsOverrides struct {
 type ScanningSessionsDevicesCreateResult = CreatedScanningDevice
 
 type ScanningSessionsDevicesKioskStatusResponse struct {
-	Screen    *string                                          `json:"screen"`
-	At        *int64                                           `json:"at"`
-	Battery   map[string]any                                   `json:"battery"`
-	Camera    *string                                          `json:"camera"`
-	NFCReader NfcReaderStatus                                  `json:"nfcReader"`
-	Today     ScanningSessionsDevicesKioskStatusResponseToday  `json:"today"`
-	Help      ScanningSessionsDevicesKioskStatusResponseHelp   `json:"help"`
-	Misses    ScanningSessionsDevicesKioskStatusResponseMisses `json:"misses"`
+	Screen       *string                                          `json:"screen"`
+	At           *int64                                           `json:"at"`
+	Battery      map[string]any                                   `json:"battery"`
+	Camera       *string                                          `json:"camera"`
+	NFCReader    NfcReaderStatus                                  `json:"nfcReader"`
+	Today        ScanningSessionsDevicesKioskStatusResponseToday  `json:"today"`
+	Help         ScanningSessionsDevicesKioskStatusResponseHelp   `json:"help"`
+	Misses       ScanningSessionsDevicesKioskStatusResponseMisses `json:"misses"`
+	PINLocked    bool                                             `json:"pinLocked"`
+	PINLockScope *string                                          `json:"pinLockScope"`
 }
 
 type ScanningSessionsDevicesKioskStatusResponseHelp struct {

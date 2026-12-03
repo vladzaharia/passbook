@@ -2648,6 +2648,15 @@ func newScanningSessionsDevicesResource(c *core) *ScanningSessionsDevicesResourc
 	}
 }
 
+// ClearPINLock Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`
+func (r *ScanningSessionsDevicesResource) ClearPINLock(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesClearPinLockResult, error) {
+	var out ScanningSessionsDevicesClearPinLockResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/clear-pin-lock"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Create Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`
 func (r *ScanningSessionsDevicesResource) Create(ctx context.Context, id string, body *ScanningSessionsDevicesCreateBody, opts ...RequestOption) (*ScanningSessionsDevicesCreateResult, error) {
 	var out ScanningSessionsDevicesCreateResult
