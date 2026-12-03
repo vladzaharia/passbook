@@ -40,6 +40,9 @@ export function registerScanningAuthorityDeviceCredential() {
     const templateId = await kit.scanTemplate('Device report fence', { actions: [CHECK_IN] });
     await ensureCredentialRefKeyset(kit.env.DB, kit.env);
     const { session, device } = await sessionWithDevice({ templateIds: [templateId] }, 'phone');
+    await kit.env.DB.prepare("UPDATE scanning_devices SET surface = 'auto' WHERE scanner_id = ?")
+      .bind(device.id)
+      .run();
     const before = await first(
       kit.env.DB,
       `SELECT s.device_role,d.surface,d.effective_surface,d.capabilities,d.reported_at

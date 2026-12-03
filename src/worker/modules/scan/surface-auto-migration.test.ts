@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import migration from '../../../../migrations/0463_scan_surface_auto.sql?raw';
+import migration from '../../../../migrations/0473_scan_surface_auto.sql?raw';
 import { all, run } from '../../platform/db.ts';
 import { type SessionLiveFixtures, sessionLiveFixtures } from './session-live-test-fixtures.ts';
 
@@ -8,7 +8,7 @@ beforeAll(async () => {
   fixtures = await sessionLiveFixtures();
 });
 
-describe('0463 surface auto', () => {
+describe('0473 surface auto', () => {
   it('keeps a Console as Console and turns every other auto layout into Handheld', async () => {
     const { kit, parent, child } = fixtures;
     const session = await parent('Auto surface');
