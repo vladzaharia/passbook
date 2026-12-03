@@ -256,4 +256,66 @@ describe('the credit ledger keeps remaining = amount - applied (S2b D5)', () => 
     });
     await expect(again.commit()).rejects.toBeDefined();
   });
+
+  const revokeNow = async (id: string) => {
+    await run(db(), 'UPDATE billing_credits SET remaining_minor = 0 WHERE id = ?', [id]);
+    await run(db(), "UPDATE billing_credits SET revoked_at = 1, revoked_by = 'u' WHERE id = ?", [
+      id,
+    ]);
+  };
+  const voided = (statementId: string) =>
+    run(
+      db(),
+      "UPDATE billing_statements SET status = 'void', revision = revision + 1 WHERE id = ?",
+      [statementId],
+    );
+  const appliedRows = async (statementId: string) =>
+    (
+      await first<{ n: number }>(
+        db(),
+        "SELECT COUNT(*) AS n FROM billing_credit_applications WHERE statement_id = ? AND state = 'applied'",
+        [statementId],
+      )
+    )?.n;
+
+  it('a void reverses a credit revoked since rating and leaves it revoked at 0', async () => {
+    const { orgId, statementId } = await approved('2027-09', 'cr-vr', 10_000_000);
+    await revokeNow('cr-vr');
+    await voided(statementId);
+    const g = moneyGrant(orgId);
+    voidApplications(g, {
+      statementId,
+      giveBack: [],
+      revoked: ['cr-vr'],
+      now: rk.kit.clock.now(),
+      gate: [],
+    });
+    await g.commit();
+    expect(await appliedRows(statementId)).toBe(0);
+    expect(await balance('cr-vr')).toBe(0);
+    const row = await first<{ revoked_at: number | null }>(
+      db(),
+      'SELECT revoked_at FROM billing_credits WHERE id = ?',
+      ['cr-vr'],
+    );
+    expect(row?.revoked_at).not.toBeNull();
+    await expectInvariant(orgId, 'after void of revoked');
+  });
+
+  it('a revoke racing the void aborts it rather than reviving the balance', async () => {
+    const { orgId, statementId, held } = await approved('2027-10', 'cr-race', 10_000_000);
+    await voided(statementId);
+    const left = (await balance('cr-race')) ?? -1;
+    const g = moneyGrant(orgId);
+    voidApplications(g, {
+      statementId,
+      giveBack: [giveBack('cr-race', held.get('cr-race') ?? 0, left)],
+      now: rk.kit.clock.now(),
+      gate: [],
+    });
+    await revokeNow('cr-race');
+    await expect(g.commit()).rejects.toBeDefined();
+    expect(await balance('cr-race')).toBe(0);
+    expect(await appliedRows(statementId)).toBe(1);
+  });
 });
