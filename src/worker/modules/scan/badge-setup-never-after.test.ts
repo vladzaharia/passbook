@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { setupCodeMatches } from './badge-setup.ts';
-import { type NeverKit, neverKit } from './badge-setup-never-kit.ts';
+import { type NeverKit, neverKit } from './badge-setup-never-test-fixtures.ts';
 import { getBadgeSetup } from './repo-badge-setup.ts';
 
 let k: NeverKit;

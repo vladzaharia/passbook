@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
-import { type NeverKit, neverKit } from './badge-setup-never-kit.ts';
+import { type NeverKit, neverKit } from './badge-setup-never-test-fixtures.ts';
 import { startScanCredentialTransfer } from './test-kit.ts';
 
 let k: NeverKit;

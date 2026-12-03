@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeUser } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
-import { bare, type NeverKit, neverKit } from './badge-setup-never-kit.ts';
+import { bare, type NeverKit, neverKit } from './badge-setup-never-test-fixtures.ts';
 
 let k: NeverKit;
 let logged: string[];
