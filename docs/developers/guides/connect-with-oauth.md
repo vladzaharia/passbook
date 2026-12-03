@@ -77,3 +77,7 @@ The answer is `{"revoked":true}`.
 | [STEP_UP_REQUIRED](/developers/errors/STEP_UP_REQUIRED) | The session signed in too long ago. | Sign in again. |
 | [404 CONNECTION_NOT_FOUND](/developers/errors/CONNECTION_NOT_FOUND) | Wrong connection, or a Test environment. | Use the live organization. |
 | [422 VALIDATION](/developers/errors/VALIDATION) | The connector does not use OAuth. | Check `capabilities.auth`. |
+
+## Result
+
+The connection holds tokens you never see, refreshed before they expire. After a revoke the answer is `{"revoked":true}` and the stored tokens are gone.

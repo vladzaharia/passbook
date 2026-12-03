@@ -93,3 +93,7 @@ A sync that would void many passes stops and waits. `POST /connections/{id}/void
 | [422 VALIDATION](/developers/errors/VALIDATION) | The connector sends nothing upstream, or deletes no upstream record. | Check its capabilities. |
 | [404 CONNECTION_CONFLICT_NOT_FOUND](/developers/errors/CONNECTION_CONFLICT_NOT_FOUND) | The `cid` is not on this connection. | List the conflicts and use an `id` from the page. |
 | [404 CONNECTION_NOT_FOUND](/developers/errors/CONNECTION_NOT_FOUND) | Wrong connection, or a Test key. | Use a live key. |
+
+## Result
+
+Outbound is on, the `dead` count is empty and no conflict is open.
