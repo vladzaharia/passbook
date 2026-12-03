@@ -81,7 +81,7 @@ export async function allowLegacyPassJson(db: D1Database): Promise<void> {
 }
 
 /**
- * Deletes or rewrites audit rows, which `audit_log_no_update` and `audit_log_no_delete` (0481) forbid in
+ * Deletes or rewrites audit rows, which `audit_log_no_update` and `audit_log_no_delete` (0477) forbid in
  * production. The worker test setup restores the triggers afterwards.
  */
 export async function editAuditLog(
