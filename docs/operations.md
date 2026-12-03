@@ -164,6 +164,7 @@ The `alerts` Worker (`workers/alerts`) is a tail consumer of the main Worker, `p
 | `provisioner.cert_revoked` | apple-provisioner | A pass certificate was revoked. |
 | `provisioner.budget_high` | apple-provisioner | An App Store Connect budget is past half. |
 | `provisioner.ledger_write_failed` | apple-provisioner | The call ledger could not be written. |
+| `provisioner.revoke_frozen` | apple-provisioner | Revoking froze after 2 revokes in 7 days; the owner thaws it (runbook apple-provisioner-setup). |
 | `TAIL_EXCEPTION` | any | A Worker threw, ran out of CPU or was cancelled ten times in the window. |
 
 ## Platform default identity
