@@ -5,22 +5,25 @@ import { execFileSync } from 'node:child_process';
 
 export const CI_WORKFLOW_PATH = '.github/workflows/ci.yml';
 
-/** Jobs that only run, and only succeed, in a full run. A job family also matches its matrix legs, `name (1)`. */
-export const FULL_JOBS = [
-  'lane',
-  'secrets',
-  'check',
-  'sdk',
-  'e2e',
-  'camera',
-  'wallets',
-  'combined',
-  'coverage-node',
-  'coverage-node-merge',
-  'coverage-worker',
-  'coverage-worker-merge',
-  'gate',
-] as const;
+/**
+ * Jobs that only run, and only succeed, in a full run, with their matrix size (1: no matrix, the bare name).
+ * A matrix leg is named `family (1)` .. `family (n)`. tools/ci-reuse-verdict.test.ts checks these against ci.yml.
+ */
+export const FULL_JOBS: Record<string, number> = {
+  lane: 1,
+  secrets: 1,
+  check: 1,
+  sdk: 1,
+  e2e: 3,
+  camera: 1,
+  wallets: 1,
+  combined: 1,
+  'coverage-node': 4,
+  'coverage-node-merge': 1,
+  'coverage-worker': 24,
+  'coverage-worker-merge': 1,
+  gate: 1,
+};
 
 export interface VerdictJob {
   name: string;
@@ -65,14 +68,22 @@ export interface Verdict {
 const no = (reason: string): Verdict => ({ reuse: false, reason });
 const isCiWorkflow = (path: string) =>
   path === CI_WORKFLOW_PATH || path.startsWith(`${CI_WORKFLOW_PATH}@`);
-const inFamily = (job: string, family: string) => job === family || job.startsWith(`${family} (`);
+const legNames = (family: string, size: number) =>
+  size === 1 ? [family] : Array.from({ length: size }, (_, i) => `${family} (${i + 1})`);
 
-function missingFullJob(jobs: VerdictJob[]): string | null {
-  for (const family of FULL_JOBS) {
-    const legs = jobs.filter((j) => inFamily(j.name, family));
-    if (legs.length === 0) return `${family} did not run`;
-    const bad = legs.find((j) => j.conclusion !== 'success');
-    if (bad) return `${bad.name} is ${bad.conclusion ?? 'unfinished'}`;
+/** The first reason these jobs are not a full, green run: every leg exactly once, each a success, no extra legs. */
+function notFull(jobs: VerdictJob[]): string | null {
+  for (const [family, size] of Object.entries(FULL_JOBS)) {
+    const expected = legNames(family, size);
+    for (const name of expected) {
+      const found = jobs.filter((j) => j.name === name);
+      if (found.length === 0) return `${name} did not run`;
+      if (found.length > 1) return `${name} appears ${found.length} times`;
+      if (found[0].conclusion !== 'success')
+        return `${name} is ${found[0].conclusion ?? 'unfinished'}`;
+    }
+    const extra = jobs.find((j) => j.name.startsWith(`${family} (`) && !expected.includes(j.name));
+    if (extra) return `unexpected job ${extra.name}`;
   }
   return null;
 }
@@ -102,7 +113,7 @@ export function decide(input: VerdictInput): Verdict {
       why = `ci run ${run.id} has no jobs for its latest attempt`;
       continue;
     }
-    const missing = missingFullJob(run.jobs);
+    const missing = notFull(run.jobs);
     if (missing) {
       why = `ci run ${run.id} is not a full run: ${missing}`;
       continue;

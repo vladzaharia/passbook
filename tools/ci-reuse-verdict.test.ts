@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   CI_WORKFLOW_PATH,
@@ -11,10 +12,13 @@ import {
 
 const REPO = 'owner/wallet';
 const fullJobs = (): VerdictJob[] =>
-  FULL_JOBS.flatMap((name) =>
-    name === 'e2e'
-      ? [1, 2, 3].map((n) => ({ name: `e2e (${n})`, conclusion: 'success' }))
-      : [{ name, conclusion: 'success' }],
+  Object.entries(FULL_JOBS).flatMap(([name, size]) =>
+    size === 1
+      ? [{ name, conclusion: 'success' }]
+      : Array.from({ length: size }, (_, i) => ({
+          name: `${name} (${i + 1})`,
+          conclusion: 'success',
+        })),
   );
 const run = (over: Partial<VerdictRun> = {}): VerdictRun => ({
   id: 10,
@@ -85,6 +89,43 @@ describe('ci reuse verdict', () => {
       j.name === 'e2e (2)' ? { ...j, conclusion: 'failure' } : j,
     );
     expect(decide(input([run({ jobs: oneLeg })])).reuse).toBe(false);
+  });
+
+  it('needs every matrix leg exactly once', () => {
+    const jobs = fullJobs();
+    expect(decide(input([run({ jobs: jobs.filter((j) => j.name !== 'e2e (3)') })])).reason).toMatch(
+      /e2e \(3\) did not run/,
+    );
+    expect(
+      decide(input([run({ jobs: jobs.filter((j) => !j.name.startsWith('coverage-worker (2')) })]))
+        .reuse,
+    ).toBe(false);
+    expect(
+      decide(input([run({ jobs: [...jobs, { name: 'e2e (1)', conclusion: 'success' }] })])).reason,
+    ).toMatch(/appears 2 times/);
+    expect(
+      decide(input([run({ jobs: [...jobs, { name: 'e2e (4)', conclusion: 'success' }] })])).reason,
+    ).toMatch(/unexpected/);
+    expect(decide(input([run({ jobs: [{ name: 'e2e (1)', conclusion: 'success' }] })])).reuse).toBe(
+      false,
+    );
+  });
+
+  it('keeps FULL_JOBS in step with the matrices in ci.yml', () => {
+    const text = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+    const blocks = text
+      .split(/^jobs:\n/m)[1]
+      .split(/^ {2}(?=[a-z][a-z0-9-]*:$)/m)
+      .filter(Boolean);
+    const sizes: Record<string, number> = {};
+    for (const block of blocks) {
+      const name = block.match(/^([a-z][a-z0-9-]*):/)?.[1];
+      if (!name) continue;
+      const shards = block.match(/^ {8}shard: \[([^\]]*)\]/m)?.[1];
+      sizes[name] = shards ? shards.split(',').length : 1;
+    }
+    delete sizes.predeploy; // release branch only
+    expect(sizes).toEqual(FULL_JOBS);
   });
 
   it('does not count a reused (skipped) run as full', () => {
