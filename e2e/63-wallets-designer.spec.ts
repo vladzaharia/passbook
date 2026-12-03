@@ -70,6 +70,10 @@ test.beforeAll(async () => {
   templateId = await storeCard();
 });
 
+test.afterAll(async () => {
+  await admin.dispose();
+});
+
 test.afterEach(async ({ page }) => {
   // A channels read still in flight when a test ends is not its failure.
   await page.unrouteAll({ behavior: 'ignoreErrors' });

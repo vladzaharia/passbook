@@ -58,6 +58,7 @@ Test routes before auth exists: `createApp({ stores: fakeAuth().stores })` and s
 ## Handing over a PR
 
 - Run `npm run check:combined` on a head that contains current main before marking ready. It runs the inventories, snapshots and budgets that a combination breaks. A PR whose own CI is red is not ready.
+- A PR's CI runs only while the PR is ready and carries the `ci` label; runners are kept for main and its deploy. Ask the integrator whether a main run is coming and add the label only if none is. A sweep's run is the usual verdict.
 - Migrations take any number above main's max; the integrator renumbers at merge with `tools/renumber-migrations.ts` (`--check` lists what moves), then `npm run gen`.
 - Tests never hard-code a migration number other than their own file's, via a named constant.
 - A new route, table, page or operation adds its inventory entries in the same PR. After a route or schema change, `npm run gen:snapshots` then `npm run gen` refresh the OpenAPI and route snapshots (it writes the reference examples between two snapshot passes).
