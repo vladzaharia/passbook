@@ -64,7 +64,7 @@ export interface GuardOptions {
   staffOptional?: boolean;
   /** `GET /scan/session` and `POST /scan/unpair`: a customer or monitor screen may call them. */
   screens?: boolean;
-  /** `/scan/help`: a kiosk, customer or monitor device may raise, cancel and read its own request. */
+  /** `/scan/help`: a customer or monitor device may raise, cancel and read its own request. */
   help?: boolean;
   /** Reads that poll (`GET /scan/help`): the staff binding is checked but its idle timer is not touched. */
   keepIdle?: boolean;

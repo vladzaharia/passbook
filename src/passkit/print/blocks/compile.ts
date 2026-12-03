@@ -110,9 +110,9 @@ export function compileFace(ctx: FaceCtx): RegionPlan[] {
       const r = resolveRegion(byRegion, region);
       const plan = r.ok ? plans.get(r.region) : undefined;
       if (!plan || (r.ok && r.region !== region) !== aliased) continue;
-      // An untouched region draws the design's baseline, less the blocks this template cannot bind.
       const saved = ctx.input.blocks?.[region];
       const base = saved ? undefined : ctx.baseline?.[region];
+      // An untouched region draws the design's baseline, less the blocks this template cannot bind.
       const list =
         saved ??
         (base ? baselineForTemplate(base, ctx.input.bind ?? contentScope(ctx.input.content)) : []);

@@ -22,4 +22,4 @@ Existing sessions keep their roles until they end. Revoke platform admin session
 
 ## Verify
 
-Settings, Polaris ID shows the group lists and how many subjects are pinned (a count only, never the ids).
+Platform, Polaris ID shows the group lists and how many subjects are pinned (a count only, never the ids).

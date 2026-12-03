@@ -31,6 +31,7 @@ import { handleUncertainRecheck } from '../modules/wallet-providers/health-job.t
 import { handleProjectionSystem } from '../modules/wallet-providers/projection-system-job.ts';
 import { handleWalletReissue } from '../modules/wallet-providers/wallet-reissue.ts';
 import { handleWebhookDeliver } from '../modules/webhooks/jobs.ts';
+import { handleZapierPlan } from '../modules/zapier/jobs.ts';
 import type { ServiceContext } from '../platform/service-context.ts';
 import type { Job, JobKind, JobOf } from './types.ts';
 
@@ -68,6 +69,7 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'channel.apple_bump': handleAppleBump,
   'channel.capability': handleCapabilityChange,
   'channel.entitlement': handleEntitlementApply,
+  'zapier.plan': handleZapierPlan,
   'channel.replace_code': handleReplaceCode,
   'prints.bulk': handlePrintsBulk,
   'prints.claimed_rotate': handleClaimedRotate,
@@ -128,6 +130,8 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'channel.capability':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'channel.entitlement':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'zapier.plan':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'channel.replace_code':
       return JOB_HANDLERS[job.kind](job, ctx);

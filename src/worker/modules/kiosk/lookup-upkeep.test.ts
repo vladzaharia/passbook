@@ -57,7 +57,7 @@ describe('find me upkeep', () => {
 
   it('leaves the staff binding idle timer alone on a guest lookup', async () => {
     const staff = await kit.staff('desk');
-    const seen = kit.clock.now() - 14 * 60_000 - 30_000;
+    const seen = kit.clock.now() - 30_000;
     const k = await pairKiosk(
       kit,
       templateId,

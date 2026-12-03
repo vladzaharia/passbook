@@ -5201,6 +5201,42 @@
     "fix": "Use the web console for this.",
     "retryable": false
   },
+  "KIOSK_NETWORK": {
+    "title": "Kiosk network",
+    "when": "The kiosk's request came from outside the network it is locked to.",
+    "fix": "Use the kiosk on its configured network, or change the lock in its settings.",
+    "retryable": false
+  },
+  "KIOSK_NOT_ALLOWED": {
+    "title": "Not for a kiosk",
+    "when": "The kiosk key called an endpoint a kiosk may not use.",
+    "fix": "Use the kiosk endpoints, or call from a staff device.",
+    "retryable": false
+  },
+  "KIOSK_PAUSED": {
+    "title": "Kiosk paused",
+    "when": "The kiosk is paused, so it refuses guest requests.",
+    "fix": "Resume the kiosk, then repeat the request.",
+    "retryable": false
+  },
+  "KIOSK_PIN_LOCKED": {
+    "title": "Kiosk PIN locked",
+    "when": "Too many wrong staff PINs were entered at this kiosk, or at the org's kiosks, today.",
+    "fix": "Try again later, or sign in on a staff device.",
+    "retryable": false
+  },
+  "KIOSK_PIN_RESET": {
+    "title": "PIN reset needed",
+    "when": "The staff member must set a new PIN, which a kiosk cannot do.",
+    "fix": "Set the PIN on a staff device, then sign in at the kiosk.",
+    "retryable": false
+  },
+  "KIOSK_STAFF_SIGN_IN_OFF": {
+    "title": "Kiosk staff sign-in off",
+    "when": "Staff sign-in is not available on this kiosk, or the org has more staff than PIN-only sign-in allows.",
+    "fix": "Sign in on a staff device.",
+    "retryable": false
+  },
   "BADGE_PASS_AMBIGUOUS": {
     "title": "Member number matches more than one pass",
     "when": "More than one active pass of that template has this member number.",
@@ -5236,5 +5272,29 @@
     "when": "The link was ended by another change before it could be read back.",
     "fix": "List the staff member's badges, then link again if it is missing.",
     "retryable": true
+  },
+  "WEBHOOK_ENDPOINT_OWNED": {
+    "title": "Webhook endpoint managed by Zapier",
+    "when": "The endpoint belongs to a Zapier connection, so it cannot be changed here.",
+    "fix": "Turn the Zap off in Zapier, or remove the hook from the connection in the admin.",
+    "retryable": false
+  },
+  "ZAPIER_HOOK_HOST": {
+    "title": "Not a Zapier hook",
+    "when": "The hook URL is not on a Zapier hook host.",
+    "fix": "Send the target URL Zapier gave your Zap.",
+    "retryable": false
+  },
+  "ZAPIER_HOOK_LIMIT": {
+    "title": "Hook limit reached",
+    "when": "This connection already has 100 hooks.",
+    "fix": "Turn off a Zap you no longer use, then try again.",
+    "retryable": false
+  },
+  "ZAPIER_KEY_UNBOUND": {
+    "title": "Key not bound to Zapier",
+    "when": "The key is not bound to a Zapier connection.",
+    "fix": "Create the key from the Zapier connection in PassBook.",
+    "retryable": false
   }
 }

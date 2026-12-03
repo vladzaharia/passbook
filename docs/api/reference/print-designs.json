@@ -193,6 +193,7 @@
     }
   },
   "print-designs.postOrgsByOrgIdPrintDesignsFit": {
+    "description": "What fitting and the save checks say about a design's blocks on sample content, without saving. Nothing is printed.",
     "request": {
       "design": "daypass-bold",
       "size": "letter",
