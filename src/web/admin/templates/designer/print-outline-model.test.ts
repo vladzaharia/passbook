@@ -3,10 +3,10 @@ import type { Block } from '@/passkit/print/blocks/schema.ts';
 import {
   addReason,
   facesOf,
+  idsOf,
   NEW_BLOCK,
   regionsOn,
   stockFor,
-  storedIds,
   summaryOf,
 } from './print-outline-model.ts';
 
@@ -47,8 +47,6 @@ describe('print outline model', () => {
     expect(summaryOf({ id: 'a', kind: 'field', label: 'Seat', text: '12' } as Block)).toBe(
       'Seat: 12',
     );
-    expect(storedIds({ blocks: { regions: { details: { blocks: [{ id: 'a' }] } } } })).toEqual(
-      new Set(['a']),
-    );
+    expect(idsOf({ details: { blocks: [{ id: 'a' } as Block] } })).toEqual(new Set(['a']));
   });
 });

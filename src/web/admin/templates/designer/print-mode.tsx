@@ -17,7 +17,8 @@ import { usePrintDesign } from './print-design-api.ts';
 import { blockIssues, PrintIssues } from './print-issues.tsx';
 import { printLook } from './print-look.ts';
 import { type FitNote, fitNotes, PrintOutline } from './print-outline.tsx';
-import type { FaceName } from './print-outline-model.ts';
+import { type FaceName, nameOf } from './print-outline-model.ts';
+import { useRemovalUndo } from './print-removal.ts';
 import { PrintScene } from './print-scene.tsx';
 import { type Manifest, scanBindingOptions } from './scan/scan-fields.tsx';
 
@@ -36,7 +37,8 @@ export function PrintMode({
   orgId: string | undefined;
   issues: React.ReactNode;
 }) {
-  const { doc, dispatch, readOnly } = useDesigner();
+  const { doc, dispatch, readOnly, state, select } = useDesigner();
+  const removal = useRemovalUndo(doc, dispatch);
   const brand = useOrgBrand(orgId);
   const [fit, setFit] = useState<readonly FitEvent[]>([]);
   const [face, setFace] = useState<FaceName>('front');
@@ -109,11 +111,12 @@ export function PrintMode({
     () => ({
       run: (op: PaperBlockOp, merge?: string) => apply([op], merge),
       remove: (id: string) => {
-        if (apply([{ op: 'paper-block-remove', id }]))
-          toast.undo('Removed', () => dispatch({ type: 'undo' }));
+        removal.arm();
+        if (apply([{ op: 'paper-block-remove', id }])) toast.undo(COPY.removedToast, removal.undo);
+        else removal.disarm();
       },
     }),
-    [apply, dispatch],
+    [apply, removal],
   );
 
   const drawn: BlockLists | undefined = baselines
@@ -124,6 +127,21 @@ export function PrintMode({
         ]),
       )
     : undefined;
+  const labels = useMemo(
+    () =>
+      new Map(
+        BLOCK_REGIONS.flatMap((r) => regionView(paper, r, known).blocks).map((b) => [
+          b.id,
+          nameOf(b),
+        ]),
+      ),
+    [paper, known],
+  );
+  const selected = state.select.section === 'print-blocks' ? (state.select.key ?? null) : null;
+  const pick = useCallback(
+    (id: string | null) => select({ section: 'print-blocks', ...(id ? { key: id } : {}) }),
+    [select],
+  );
   const flagged = useMemo<FitNote[]>(
     () => [
       ...blockIssues(doc.manifest as Dict, doc.passJson as Dict).map((i) => ({
@@ -161,6 +179,8 @@ export function PrintMode({
             face={face}
             onFace={setFace}
             actions={actions}
+            selected={selected}
+            onSelect={pick}
           />
         )
       }
@@ -181,7 +201,12 @@ export function PrintMode({
       }
       issues={
         <div className="grid gap-3">
-          <PrintIssues manifest={doc.manifest as Dict} passJson={doc.passJson as Dict} skipBlocks />
+          <PrintIssues
+            manifest={doc.manifest as Dict}
+            passJson={doc.passJson as Dict}
+            labelOf={(id) => labels.get(id)}
+            onPick={pick}
+          />
           {issues}
         </div>
       }

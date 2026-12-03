@@ -1,4 +1,4 @@
-/** The print mode's outline with the `fixture-regions` design, no sign-in (`/login?visual=print-designer&size=cr80|letter`). Dev and e2e builds only. */
+/** The print mode outline with the `fixture-regions` design and no sign-in, on any app path (`/` is the marketing page): `/login?visual=print-designer&size=cr80|letter`. Dev and e2e builds only. */
 import { useCallback, useMemo, useState } from 'react';
 import type { Block, BlockLists } from '@/passkit/print/blocks/schema.ts';
 import { REGIONS } from '@/passkit/print/layout-fixtures.ts';

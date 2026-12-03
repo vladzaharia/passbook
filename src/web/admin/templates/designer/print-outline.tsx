@@ -1,10 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   BLOCK_REGIONS,
   type Block,
   type BlockKind,
   type BlockRegion,
-  MAX_BLOCKS_PER_PRINT,
   MAX_BLOCKS_PER_REGION,
 } from '@/passkit/print/blocks/schema.ts';
 import type { FitEvent } from '@/passkit/print/blocks/types.ts';
@@ -14,20 +13,25 @@ import { regionView } from '@/shared/designer-ops/apply-paper-blocks.ts';
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
 import { resetRegionConfirm } from '../../../lib/confirms-print.ts';
 import { ConfirmDialog, SegmentedControl } from '../../../ui/index.ts';
-import type { BlockNote } from './print-block-row.tsx';
 import {
   addReason,
+  discardedBy,
   type FaceName,
   facesOf,
+  idsOf,
+  keepFull,
   NEW_BLOCK,
+  nameOf,
+  OUTLINE_ORDER,
   type RegionFaceMap,
   type RegionRuleMap,
   regionsOn,
+  restoreReason,
   stockFor,
-  storedIds,
   summaryOf,
 } from './print-outline-model.ts';
 import { PrintRegionPanel } from './print-outline-region.tsx';
+import { type RowContext, rowModel } from './print-outline-row-model.ts';
 import type { Manifest, Option } from './scan/scan-fields.tsx';
 
 type Dict = Record<string, unknown>;
@@ -62,7 +66,7 @@ export function fitNotes(events: readonly FitEvent[]): FitNote[] {
   }));
 }
 
-/** The six regions of one face, each with its blocks, add palette, move and reset. */
+/** The regions of one face, each with its blocks, add palette, move and reset. */
 export function PrintOutline({
   paper,
   size,
@@ -75,6 +79,8 @@ export function PrintOutline({
   face,
   onFace,
   actions,
+  selected: given,
+  onSelect,
 }: {
   paper: Dict;
   size: PaperSize;
@@ -89,17 +95,32 @@ export function PrintOutline({
   face: FaceName;
   onFace: (face: FaceName) => void;
   actions: OutlineActions;
+  /** The selected block id; the outline keeps its own when the host does not. */
+  selected?: string | null;
+  onSelect?: (id: string | null) => void;
 }) {
-  const [selected, setSelected] = useState<string | null>(null);
+  const [own, setOwn] = useState<string | null>(null);
+  const selected = given !== undefined ? given : own;
+  const select = useCallback(
+    (id: string | null) => {
+      setOwn(id);
+      onSelect?.(id);
+    },
+    [onSelect],
+  );
+  const [closed, setClosed] = useState<ReadonlySet<BlockRegion>>(new Set());
   const [resetting, setResetting] = useState<BlockRegion | null>(null);
+  const [said, setSaid] = useState('');
+  const say = (m: string) => setSaid((s) => (s === m ? `${m}\u200b` : m));
   const pending = useRef<{ before: Set<string> | null; id: string | null } | null>(null);
+  const shown = useRef<string | null>(null);
   const ready = regionFaces !== undefined && regionRules !== undefined;
   const faces = regionFaces ? facesOf(regionFaces) : [];
   const current = faces.includes(face) ? face : (faces[0] ?? face);
   const stored = (paper.blocks as { regions?: Dict } | undefined)?.regions ?? {};
   const regions = regionFaces
     ? regionsOn(regionFaces, current)
-    : BLOCK_REGIONS.filter((r) => r in stored);
+    : OUTLINE_ORDER.filter((r) => r in stored);
   const views = useMemo(
     () =>
       Object.fromEntries(BLOCK_REGIONS.map((r) => [r, regionView(paper, r, baselines)])) as Record<
@@ -112,20 +133,33 @@ export function PrintOutline({
     regionFaces ? r in regionFaces : r in stored || r in baselines;
   const all = BLOCK_REGIONS.filter(drawn).flatMap((r) => views[r].blocks);
   const faceBlocks = regions.flatMap((r) => views[r].blocks);
+  const kept = keepFull(faceBlocks);
 
-  // After an op: select what it created and keep focus on the block it moved.
+  // After an op: select what it created (told from every block the outline showed) and focus the block it moved.
   useEffect(() => {
     const p = pending.current;
     if (!p) return;
     pending.current = null;
-    const fresh = p.before ? [...storedIds(paper)].find((id) => !p.before?.has(id)) : undefined;
+    const fresh = p.before ? [...idsOf(views)].find((id) => !p.before?.has(id)) : undefined;
     const id = fresh ?? p.id;
-    if (fresh) setSelected(fresh);
+    if (fresh) select(fresh);
     if (id) focusTarget(`print:${id}`);
-  }, [paper]);
+  }, [views, select]);
+
+  // A selection from elsewhere (an issue): show its face and region.
+  useEffect(() => {
+    if (!selected || shown.current === selected) return;
+    const at = BLOCK_REGIONS.find((r) => views[r].blocks.some((b) => b.id === selected));
+    if (!at) return;
+    shown.current = selected;
+    const f = regionFaces?.[at];
+    if (f && f !== current) onFace(f);
+    setClosed((c) => (c.has(at) ? new Set([...c].filter((r) => r !== at)) : c));
+    focusTarget(`print:${selected}`);
+  }, [selected, views, regionFaces, current, onFace]);
 
   const run = (op: PaperBlockOp, id: string | null, created = false, merge?: string) => {
-    pending.current = { before: created ? storedIds(paper) : null, id };
+    pending.current = { before: created ? idsOf(views) : null, id };
     const ok = actions.run(op, merge);
     if (!ok) pending.current = null;
     return ok;
@@ -134,36 +168,54 @@ export function PrintOutline({
   const kindsOf = (region: BlockRegion): BlockKind[] => regionRules?.[region]?.allow ?? [];
   const capOf = (region: BlockRegion) =>
     Math.min(MAX_BLOCKS_PER_REGION, regionRules?.[region]?.cap ?? MAX_BLOCKS_PER_REGION);
+  const factsOf = (region: BlockRegion) => ({
+    region,
+    stock: stockFor(size, current),
+    regionBlocks: views[region].blocks.length,
+    cap: capOf(region),
+    printBlocks: all.length,
+    face: faceBlocks,
+  });
   const reasonOf = (region: BlockRegion, kind: BlockKind) =>
-    addReason(kind, {
-      region,
-      stock: stockFor(size, current),
-      regionBlocks: views[region].blocks.length,
-      cap: capOf(region),
-      printBlocks: all.length,
-      face: faceBlocks,
-    });
-
-  const targetsOf = (b: Block, from: BlockRegion) =>
-    ready
-      ? regions
-          .filter((r) => r !== from)
-          .map((r) => {
-            const reason = !kindsOf(r).includes(b.kind)
-              ? COPY.moveNo
-              : views[r].blocks.length >= capOf(r)
-                ? COPY.moveFull
-                : undefined;
-            return { region: r, label: COPY.regionName[r], reason };
-          })
-      : [];
-  const notesOf = (id: string): BlockNote[] => {
-    return notes
-      .filter((n) => n.block === id)
-      .map((n) => ({ tone: n.tone, text: n.text, badge: n.badge }));
+    !ready ? COPY.why.designLoading : addReason(kind, factsOf(region));
+  // Names are unique across regions: a repeat takes its region and place.
+  const names = useMemo(() => {
+    const base = new Map<string, string>();
+    const count = new Map<string, number>();
+    for (const r of OUTLINE_ORDER)
+      for (const b of views[r].blocks) count.set(nameOf(b), (count.get(nameOf(b)) ?? 0) + 1);
+    for (const r of OUTLINE_ORDER)
+      for (const [i, b] of views[r].blocks.entries())
+        base.set(
+          b.id,
+          (count.get(nameOf(b)) ?? 0) > 1
+            ? `${nameOf(b)}, ${COPY.regionName[r]} ${i + 1}`
+            : nameOf(b),
+        );
+    return base;
+  }, [views]);
+  const ctx: RowContext = {
+    views,
+    baselines,
+    notes,
+    names,
+    ready,
+    regions,
+    all,
+    selected,
+    actions,
+    kindsOf,
+    capOf,
+    reasonOf,
+    select,
+    run,
+    say,
+    reveal: (to) => setClosed((c) => new Set([...c].filter((r) => r !== to))),
+    focus: focusTarget,
   };
-  const keepUsed = all.filter((b) => b.keep).length;
-  const resetBlocks = resetting ? views[resetting].blocks : [];
+  const resetBlocks = resetting
+    ? discardedBy(views[resetting].blocks, baselines[resetting] ?? [])
+    : [];
 
   return (
     <div className="grid gap-3">
@@ -173,7 +225,7 @@ export function PrintOutline({
           block
           value={current}
           onValueChange={(f) => {
-            setSelected(null);
+            select(null);
             onFace(f);
           }}
           options={faces.map((f) => ({
@@ -190,67 +242,31 @@ export function PrintOutline({
           <PrintRegionPanel
             key={`${current}:${region}`}
             region={region}
+            open={!closed.has(region)}
+            onOpen={(o) =>
+              setClosed(
+                (c) => new Set([...c].filter((r) => r !== region).concat(o ? [] : [region])),
+              )
+            }
             view={views[region]}
             baseline={baselines[region] ?? []}
             kinds={kindsOf(region)}
             cap={capOf(region)}
-            addReason={(k) =>
-              !ready
-                ? COPY.why.designLoading
-                : all.length >= MAX_BLOCKS_PER_PRINT
-                  ? COPY.why.printFull
-                  : reasonOf(region, k)
+            addReason={(k) => reasonOf(region, k)}
+            restoreReason={(b) =>
+              ready ? restoreReason(b, kindsOf(region), factsOf(region)) : COPY.why.designLoading
             }
             resetReason={ready ? undefined : COPY.why.designLoading}
-            keepUsed={keepUsed}
+            keepFull={kept}
             shared={{ options, manifest }}
             selected={selected}
-            rowFor={(b, i) => {
-              const own = notesOf(b.id);
-              const keepIssue = own.find((n) => n.tone === 'danger');
-              return {
-                name: `${COPY.addKind[b.kind]} ${i + 1}`,
-                targets: targetsOf(b, region),
-                moveReason: ready ? undefined : COPY.why.designLoading,
-                notes: own,
-                badge: keepIssue ? undefined : own.find((n) => n.badge)?.badge,
-                duplicateReason:
-                  views[region].blocks.length >= MAX_BLOCKS_PER_REGION
-                    ? COPY.why.regionFull
-                    : all.length >= MAX_BLOCKS_PER_PRINT
-                      ? COPY.why.printFull
-                      : b.kind === 'code' || b.kind === 'image'
-                        ? reasonOf(region, b.kind)
-                        : undefined,
-                onToggle: () => setSelected(selected === b.id ? null : b.id),
-                set: (patch, merge) =>
-                  actions.run({ op: 'paper-block-set', id: b.id, patch }, merge),
-                onNudge: (delta) => run({ op: 'paper-block-nudge', id: b.id, delta }, b.id),
-                onDuplicate: () => run({ op: 'paper-block-duplicate', id: b.id }, null, true),
-                onRemove: () => {
-                  const neighbour = views[region].blocks[i + 1] ?? views[region].blocks[i - 1];
-                  actions.remove(b.id);
-                  setSelected(null);
-                  focusTarget(
-                    neighbour ? `print:${neighbour.id}` : `scan-display:region-${region}`,
-                  );
-                },
-                onMove: (to) =>
-                  run(
-                    {
-                      op: 'paper-block-move',
-                      id: b.id,
-                      region: to,
-                      index: views[to].blocks.length,
-                    },
-                    b.id,
-                    true,
-                  ),
-              };
+            rowFor={(b, i) => rowModel(ctx, region, b, i)}
+            onAdd={(kind) => {
+              if (
+                run({ op: 'paper-block-add', region, block: NEW_BLOCK[kind] as never }, null, true)
+              )
+                say(COPY.added(COPY.addKind[kind]));
             }}
-            onAdd={(kind) =>
-              run({ op: 'paper-block-add', region, block: NEW_BLOCK[kind] as never }, null, true)
-            }
             onRestore={(b, index) =>
               run(
                 {
@@ -262,10 +278,17 @@ export function PrintOutline({
                 b.id,
               )
             }
-            onReset={() => setResetting(region)}
+            onReset={(to) =>
+              to === 'baseline'
+                ? actions.run({ op: 'paper-region-reset', region, to })
+                : setResetting(region)
+            }
           />
         ))}
       </ul>
+      <p className="sr-only" role="status" aria-live="polite">
+        {said}
+      </p>
       {resetting ? (
         <ConfirmDialog
           open
@@ -279,7 +302,7 @@ export function PrintOutline({
           )}
           onConfirm={() => {
             actions.run({ op: 'paper-region-reset', region: resetting, to: 'design' });
-            setSelected(null);
+            select(null);
           }}
         />
       ) : null}

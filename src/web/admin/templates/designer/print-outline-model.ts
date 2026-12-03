@@ -1,3 +1,4 @@
+import { MAX_KEEP } from '@/passkit/print/blocks/limits.ts';
 import type { RegionStock } from '@/passkit/print/blocks/regions.ts';
 import {
   BLOCK_REGIONS,
@@ -21,9 +22,19 @@ const FACE_ORDER: readonly FaceName[] = ['front', 'back', 'solo'];
 export const facesOf = (regionFaces: RegionFaceMap): FaceName[] =>
   FACE_ORDER.filter((f) => Object.values(regionFaces).includes(f));
 
-/** The regions a face draws, in the outline's order. Aliased and undrawn regions are absent. */
+/** The outline's order (03 5.2 item 5): Top, Details, Stub, Info, Small print, Cut-out card. */
+export const OUTLINE_ORDER: readonly BlockRegion[] = [
+  'lead',
+  'details',
+  'stub',
+  'info',
+  'foot',
+  'cutout',
+];
+
+/** The regions a face draws, in the outline's order. Undrawn regions are absent. */
 export const regionsOn = (regionFaces: RegionFaceMap, face: FaceName): BlockRegion[] =>
-  BLOCK_REGIONS.filter((r) => regionFaces[r] === face);
+  OUTLINE_ORDER.filter((r) => regionFaces[r] === face);
 
 /** The stock rule set a region follows, as the ops and the fitter read it. */
 export function stockFor(size: PaperSize, face: FaceName): RegionStock {
@@ -108,9 +119,45 @@ export function summaryOf(b: Block): string {
   }
 }
 
-/** Ids present in a paper block's stored regions, for finding the block an add created. */
-export function storedIds(paper: unknown): Set<string> {
-  const regions = ((paper as { blocks?: { regions?: Record<string, { blocks: Block[] }> } })?.blocks
-    ?.regions ?? {}) as Record<string, { blocks: Block[] } | undefined>;
-  return new Set(Object.values(regions).flatMap((l) => (l?.blocks ?? []).map((b) => b.id)));
+/** The ids of every block the outline shows, in region order: what an op's new block is told from. */
+export const idsOf = (views: Partial<Record<BlockRegion, { blocks: readonly Block[] }>>) =>
+  new Set(BLOCK_REGIONS.flatMap((r) => (views[r]?.blocks ?? []).map((b) => b.id)));
+
+const TAGS = new Set(['id', 'from', 'fromHash', 'base']);
+const bodyOf = (b: Block) =>
+  JSON.stringify(
+    Object.entries(b)
+      .filter(([k]) => !TAGS.has(k))
+      .sort(([x], [y]) => (x < y ? -1 : 1)),
+  );
+
+/** A design block changed from the design's version. */
+export const differs = (b: Block, base: Block | undefined) => !!base && bodyOf(b) !== bodyOf(base);
+
+/** What the region's `Use the design's` discards: own blocks and edited copies. */
+export const discardedBy = (blocks: readonly Block[], baseline: readonly Block[]) =>
+  blocks.filter((b) => {
+    const base = b.from ? baseline.find((x) => x.id === b.from) : undefined;
+    return !b.from || !base || differs(b, base);
+  });
+
+/** The `paper-block-set` patch that returns a block to the design's version. */
+export function resetPatch(b: Block, base: Block): Record<string, unknown> {
+  const patch: Record<string, unknown> = {};
+  for (const k of new Set([...Object.keys(b), ...Object.keys(base)]))
+    if (!TAGS.has(k) && k !== 'kind') patch[k] = (base as Record<string, unknown>)[k] ?? null;
+  return patch;
 }
+
+/** Whether Keep can turn on: the op counts kept blocks per face. */
+export const keepFull = (face: readonly Block[]) => face.filter((b) => b.keep).length >= MAX_KEEP;
+
+/** The block as a name: its kind and what it holds. */
+export const nameOf = (b: Block) => {
+  const s = summaryOf(b);
+  return s ? `${COPY.addKind[b.kind]}, ${s}` : COPY.addKind[b.kind];
+};
+
+/** Why a removed design block cannot come back now: its kind, then the caps its kind meets. */
+export const restoreReason = (b: Block, kinds: readonly BlockKind[], f: AddFacts) =>
+  kinds.includes(b.kind) ? addReason(b.kind, f) : COPY.why.kindNo;

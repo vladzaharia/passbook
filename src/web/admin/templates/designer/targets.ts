@@ -28,6 +28,15 @@ export const platformManaged = (issue: ValidationIssue): boolean =>
     issue.path ?? '',
   );
 
+/** The id of the block a `paper.blocks.regions.<region>.blocks.<n>` path points at. */
+function blockAt(doc: DesignDoc, path: string): string | undefined {
+  const at = /^paper\.blocks\.regions\.(\w+)\.blocks\.(\d+)/.exec(path);
+  const paper = doc.manifest.paper as {
+    blocks?: { regions?: Record<string, { blocks?: { id?: string }[] }> };
+  };
+  return at ? paper?.blocks?.regions?.[at[1] as string]?.blocks?.[Number(at[2])]?.id : undefined;
+}
+
 /** The part of the designer an issue is about, from its path; null when it has no home. */
 export function issueTarget(issue: ValidationIssue, doc: DesignDoc): Selection | null {
   const path = issue.path ?? '';
@@ -49,6 +58,10 @@ export function issueTarget(issue: ValidationIssue, doc: DesignDoc): Selection |
   }
   const wallet = walletsIssueTarget(issue);
   if (wallet) return wallet;
+  if (/^paper\.blocks\b/.test(path) || issue.code.startsWith('PAPER_BLOCK')) {
+    const id = typeof issue.params?.name === 'string' ? issue.params.name : blockAt(doc, path);
+    return { section: 'print-blocks', ...(id ? { key: id } : {}) };
+  }
   if (issue.code === 'MISSING_ICON') return { section: 'images', key: 'icon' };
   const png = /^(?:[\w-]+\.lproj\/)?([A-Za-z]+)(?:@[23]x)?\.png$/.exec(path);
   if (png) return { section: 'images', key: png[1] };

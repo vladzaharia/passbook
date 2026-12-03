@@ -104,7 +104,7 @@ const stored = () =>
 const addHeading = async () => {
   const user = userEvent.setup();
   await user.click(screen.getByRole('button', { name: 'Add block' }));
-  await user.click(screen.getByRole('button', { name: 'Add heading' }));
+  await user.click(screen.getByRole('radio', { name: /Heading/ }));
 };
 
 describe('print mode baseline for the document being edited', () => {

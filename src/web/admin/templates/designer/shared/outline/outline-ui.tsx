@@ -97,6 +97,7 @@ function Keys({
   onMove,
   onDuplicate,
   onRemove,
+  menu,
   disabledDuplicate,
   disabledRemove,
   upReason,
@@ -107,7 +108,10 @@ function Keys({
   length: number;
   onMove: (delta: -1 | 1) => void;
   onDuplicate?: () => void;
-  onRemove: () => void;
+  /** Absent where the row's menu holds Remove (print blocks). */
+  onRemove?: (() => void) | undefined;
+  /** A row menu after the buttons. */
+  menu?: ReactNode;
   disabledDuplicate?: string | undefined;
   disabledRemove?: string | undefined;
   upReason?: string | undefined;
@@ -138,13 +142,16 @@ function Keys({
           onClick={onDuplicate}
         />
       ) : null}
-      <IconButton
-        label={`Remove ${name}${disabledRemove ? `: ${disabledRemove}` : ''}`}
-        icon={<Trash2 aria-hidden />}
-        size="sm"
-        disabled={!!disabledRemove}
-        onClick={onRemove}
-      />
+      {onRemove ? (
+        <IconButton
+          label={`Remove ${name}${disabledRemove ? `: ${disabledRemove}` : ''}`}
+          icon={<Trash2 aria-hidden />}
+          size="sm"
+          disabled={!!disabledRemove}
+          onClick={onRemove}
+        />
+      ) : null}
+      {menu}
     </div>
   );
 }
