@@ -26,6 +26,7 @@
     // Exact claim keys outside passbook_* the binding may write. Keep empty unless an app needs a bare key.
     "CLAIM_KEYS": "[]",
     // Shared breaker caps, all runs together, per 10 minutes and per hour. Over a cap, removals and disables freeze (owner thaws); deletes are refused. Raise before a planned large offboarding (docs/operations.md).
+    // Each hourly cap should be at least its 10-minute (burst) cap, because the lower one wins.
     "BREAKER_BURST_REMOVALS": "50",
     "BREAKER_BURST_DISABLES": "10",
     "BREAKER_BURST_DELETES": "20",

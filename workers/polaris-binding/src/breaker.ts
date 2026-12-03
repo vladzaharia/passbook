@@ -136,7 +136,7 @@ export async function claim(
     if (u.removals === 0 && u.disables === 0) return trip(db, meta, at, 'shared');
     // A dry run counts and alerts but never freezes.
     if (!opts.dry) await writeFreeze(db, 'breaker_global', meta.actor ?? 'system:binding', at);
-    return trip(db, meta, at, 'frozen');
+    return trip(db, meta, at, 'frozen', opts.dry);
   }
   if (!(await take(db, key, u, perRun, at))) {
     await refund();
@@ -149,6 +149,7 @@ async function trip(
   meta: Meta,
   at: number,
   scope: 'run' | 'shared' | 'frozen',
+  dry = false,
 ): Promise<never> {
   await noteCall(db, 'breaker', meta, at, 'IDP_BREAKER');
   alert('error', 'binding.breaker', {
@@ -159,7 +160,9 @@ async function trip(
   throw new IdpError(
     'IDP_BREAKER',
     scope === 'frozen'
-      ? 'Too many changes across runs; changes are paused.'
+      ? dry
+        ? 'Too many changes across runs; a live run would pause changes.'
+        : 'Too many changes across runs; changes are paused.'
       : scope === 'shared'
         ? 'Too many deletes across runs; try again later.'
         : 'This run reached its limit of changes.',
