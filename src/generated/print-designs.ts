@@ -49,10 +49,10 @@ const REGISTRY: {
               {
                 "id": "cell-1",
                 "box": {
-                  "l": 47,
-                  "t": 2,
+                  "l": 46,
+                  "t": 3,
                   "w": 5,
-                  "h": 8.8
+                  "h": 8.578
                 },
                 "type": "rule",
                 "role": "ink",
@@ -62,10 +62,10 @@ const REGISTRY: {
               {
                 "id": "cell-2",
                 "box": {
-                  "l": 47,
-                  "t": 11.1,
+                  "l": 46,
+                  "t": 11.878,
                   "w": 5,
-                  "h": 8.8
+                  "h": 8.578
                 },
                 "type": "rule",
                 "role": "ink",
@@ -75,10 +75,10 @@ const REGISTRY: {
               {
                 "id": "cell-3",
                 "box": {
-                  "l": 47,
-                  "t": 20.2,
+                  "l": 46,
+                  "t": 20.756,
                   "w": 5,
-                  "h": 8.8
+                  "h": 8.578
                 },
                 "type": "rule",
                 "role": "ink",
@@ -88,10 +88,10 @@ const REGISTRY: {
               {
                 "id": "cell-4",
                 "box": {
-                  "l": 47,
-                  "t": 29.3,
+                  "l": 46,
+                  "t": 29.634,
                   "w": 5,
-                  "h": 8.8
+                  "h": 8.578
                 },
                 "type": "rule",
                 "role": "ink",
@@ -101,10 +101,10 @@ const REGISTRY: {
               {
                 "id": "cell-5",
                 "box": {
-                  "l": 47,
-                  "t": 38.4,
+                  "l": 46,
+                  "t": 38.512,
                   "w": 5,
-                  "h": 8.8
+                  "h": 8.578
                 },
                 "type": "rule",
                 "role": "ink",
@@ -114,10 +114,10 @@ const REGISTRY: {
               {
                 "id": "cell-6",
                 "box": {
-                  "l": 47,
-                  "t": 47.5,
+                  "l": 46,
+                  "t": 47.39,
                   "w": 5,
-                  "h": 8.8
+                  "h": 8.578
                 },
                 "type": "rule",
                 "role": "ink",
@@ -127,10 +127,10 @@ const REGISTRY: {
               {
                 "id": "cell-7",
                 "box": {
-                  "l": 47,
-                  "t": 56.6,
+                  "l": 46,
+                  "t": 56.268,
                   "w": 5,
-                  "h": 8.8
+                  "h": 8.578
                 },
                 "type": "rule",
                 "role": "ink",
@@ -140,10 +140,10 @@ const REGISTRY: {
               {
                 "id": "cell-8",
                 "box": {
-                  "l": 47,
-                  "t": 65.7,
+                  "l": 46,
+                  "t": 65.146,
                   "w": 5,
-                  "h": 8.8
+                  "h": 8.578
                 },
                 "type": "rule",
                 "role": "ink",
@@ -153,10 +153,10 @@ const REGISTRY: {
               {
                 "id": "cell-9",
                 "box": {
-                  "l": 47,
-                  "t": 74.8,
+                  "l": 46,
+                  "t": 74.024,
                   "w": 5,
-                  "h": 8.8
+                  "h": 8.578
                 },
                 "type": "rule",
                 "role": "ink",
@@ -178,7 +178,7 @@ const REGISTRY: {
                 "id": "kicker",
                 "box": {
                   "l": 4,
-                  "t": 13.6,
+                  "t": 13,
                   "w": 40,
                   "h": 3.2
                 },
@@ -200,9 +200,9 @@ const REGISTRY: {
                 "id": "hero",
                 "box": {
                   "l": 4,
-                  "t": 17.2,
+                  "t": 16.4,
                   "w": 40,
-                  "h": 7.8
+                  "h": 9.2
                 },
                 "type": "text",
                 "bind": {
@@ -213,7 +213,7 @@ const REGISTRY: {
                   17,
                   10
                 ],
-                "lines": 1,
+                "lines": 2,
                 "ls": -0.01,
                 "colour": "ink"
               },
@@ -224,13 +224,13 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 25.2,
+                    "t": 26,
                     "w": 19.4,
                     "h": 5
                   },
                   {
                     "l": 24.6,
-                    "t": 25.2,
+                    "t": 26,
                     "w": 19.4,
                     "h": 5
                   }
@@ -249,7 +249,7 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 30.6,
+                    "t": 31.4,
                     "w": 40,
                     "h": 5
                   }
@@ -363,10 +363,10 @@ const REGISTRY: {
               {
                 "id": "cell-1",
                 "box": {
-                  "l": 78.6,
-                  "t": 2,
+                  "l": 77.6,
+                  "t": 3,
                   "w": 5,
-                  "h": 8.083
+                  "h": 7.74
                 },
                 "type": "rule",
                 "role": "ink",
@@ -376,10 +376,10 @@ const REGISTRY: {
               {
                 "id": "cell-2",
                 "box": {
-                  "l": 78.6,
-                  "t": 10.383,
+                  "l": 77.6,
+                  "t": 11.047,
                   "w": 5,
-                  "h": 8.083
+                  "h": 7.74
                 },
                 "type": "rule",
                 "role": "ink",
@@ -389,10 +389,10 @@ const REGISTRY: {
               {
                 "id": "cell-3",
                 "box": {
-                  "l": 78.6,
-                  "t": 18.766,
+                  "l": 77.6,
+                  "t": 19.094,
                   "w": 5,
-                  "h": 8.083
+                  "h": 7.74
                 },
                 "type": "rule",
                 "role": "ink",
@@ -402,10 +402,10 @@ const REGISTRY: {
               {
                 "id": "cell-4",
                 "box": {
-                  "l": 78.6,
-                  "t": 27.149,
+                  "l": 77.6,
+                  "t": 27.141,
                   "w": 5,
-                  "h": 8.083
+                  "h": 7.74
                 },
                 "type": "rule",
                 "role": "ink",
@@ -415,10 +415,10 @@ const REGISTRY: {
               {
                 "id": "cell-5",
                 "box": {
-                  "l": 78.6,
-                  "t": 35.532,
+                  "l": 77.6,
+                  "t": 35.188,
                   "w": 5,
-                  "h": 8.083
+                  "h": 7.74
                 },
                 "type": "rule",
                 "role": "ink",
@@ -428,10 +428,10 @@ const REGISTRY: {
               {
                 "id": "cell-6",
                 "box": {
-                  "l": 78.6,
-                  "t": 43.915,
+                  "l": 77.6,
+                  "t": 43.235,
                   "w": 5,
-                  "h": 8.083
+                  "h": 7.74
                 },
                 "type": "rule",
                 "role": "ink",
@@ -477,7 +477,7 @@ const REGISTRY: {
                   "l": 4,
                   "t": 18,
                   "w": 38,
-                  "h": 7.4
+                  "h": 9.4
                 },
                 "type": "text",
                 "bind": {
@@ -488,7 +488,7 @@ const REGISTRY: {
                   17,
                   10
                 ],
-                "lines": 1,
+                "lines": 2,
                 "ls": -0.01,
                 "colour": "ink"
               },
