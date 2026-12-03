@@ -1,7 +1,16 @@
-import { readFileSync } from 'node:fs';
-import { type APIRequestContext, type Browser, expect, request } from '@playwright/test';
+import { mkdirSync, readFileSync, renameSync, statSync } from 'node:fs';
+import { dirname } from 'node:path';
+import {
+  type APIRequestContext,
+  type Browser,
+  type BrowserContext,
+  chromium,
+  expect,
+  type Page,
+  request,
+} from '@playwright/test';
 import { e2eOrigin } from '../../tools/lib/e2e-ports.ts';
-import { type Role, stateFile, stepUpAdmin } from './auth.ts';
+import { type Role, startOidcAs, stateFile } from './auth.ts';
 
 export const BASE = e2eOrigin;
 
@@ -25,10 +34,65 @@ export async function apiAs(role: Role): Promise<Api> {
   return apiFrom(await request.newContext({ baseURL: BASE, storageState: stateFile(role) }));
 }
 
+/** Routes that need a recent sign-in accept one up to ten minutes old (STEP_UP_SECONDS); reuse a saved one only while it is half that. */
+const RECENT_ADMIN_MS = 5 * 60_000;
+const recentAdminFile = 'e2e/.auth/admin-recent.json';
+
+/**
+ * An admin session signed in recently, for routes that need a recent sign-in. It is saved to its own
+ * file and reused while younger than RECENT_ADMIN_MS, so a shard signs in about once per window. The
+ * shared admin session is never presented, so the sign-in cannot revoke it. The caller disposes the Api.
+ */
+export async function recentAdminApi(): Promise<Api> {
+  return apiFrom(
+    await request.newContext({ baseURL: BASE, storageState: await recentAdminState() }),
+  );
+}
+
+/** The path of a saved admin session signed in recently (see recentAdminApi), for a browser context that makes step-up calls. */
+export async function recentAdminState(): Promise<string> {
+  try {
+    if (Date.now() - statSync(recentAdminFile).mtimeMs < RECENT_ADMIN_MS) {
+      const ctx = await request.newContext({ baseURL: BASE, storageState: recentAdminFile });
+      try {
+        if ((await ctx.get('/api/v1/orgs')).ok()) return recentAdminFile;
+      } finally {
+        await ctx.dispose();
+      }
+    }
+  } catch {
+    // No saved session, or the server no longer knows it: sign in below.
+  }
+  const browser = await chromium.launch();
+  try {
+    // Playwright Test gives every context the running test's `use` options, so a spec on the shared admin
+    // storageState would present that cookie here and the sign-in would revoke it: start empty.
+    const context = await browser.newContext({
+      baseURL: BASE,
+      storageState: { cookies: [], origins: [] },
+    });
+    const page = await context.newPage();
+    await startOidcAs(page, 'admin', '/admin', 'prompt=login&max_age=0&');
+    await page.waitForURL(/\/admin/);
+    mkdirSync(dirname(recentAdminFile), { recursive: true });
+    const tmp = `${recentAdminFile}.${process.pid}.${Date.now()}.tmp`;
+    await context.storageState({ path: tmp });
+    renameSync(tmp, recentAdminFile);
+  } finally {
+    await browser.close();
+  }
+  return recentAdminFile;
+}
+
 /** An Api over an existing request context, such as a page's after a fresh sign-in. */
 export async function apiFrom(ctx: APIRequestContext): Promise<Api> {
-  const session = await (await ctx.get('/api/v1/session')).json();
-  const csrf = session.csrfToken as string;
+  let csrf: string;
+  try {
+    csrf = (await (await ctx.get('/api/v1/session')).json()).csrfToken as string;
+  } catch (error) {
+    await ctx.dispose();
+    throw error;
+  }
   const send = async (
     method: string,
     path: string,
@@ -186,13 +250,26 @@ export async function createPass(
 }
 
 /**
- * The admin signed in again just now, for actions that need a recent sign-in (webhook endpoints).
- * The stored session is minutes old by the time a long CI shard reaches the spec.
+ * The admin signed in recently, for actions that need a recent sign-in (webhook endpoints).
+ * Uses the recent-session file, never the shared admin session.
  */
 export async function freshAdminApi(browser: Browser): Promise<Api> {
-  const context = await browser.newContext({ storageState: stateFile('admin') });
-  const page = await context.newPage();
-  await stepUpAdmin(page);
-  const api = await apiFrom(context.request);
-  return { ...api, dispose: () => context.close() };
+  const context = await browser.newContext({ storageState: await recentAdminState() });
+  try {
+    const api = await apiFrom(context.request);
+    return { ...api, dispose: () => context.close() };
+  } catch (error) {
+    await context.close();
+    throw error;
+  }
+}
+
+/** Gives the page's context the recent admin session, for UI actions that need a recent sign-in. The shared admin session is not touched. */
+export async function stepUpAdmin(page: Page) {
+  const { cookies } = JSON.parse(readFileSync(await recentAdminState(), 'utf8')) as {
+    cookies: Parameters<BrowserContext['addCookies']>[0];
+  };
+  const context = page.context();
+  await context.clearCookies();
+  await context.addCookies(cookies);
 }

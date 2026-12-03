@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
-import { apiAs, BASE, uid } from './helpers/api.ts';
+import { BASE, recentAdminApi, uid } from './helpers/api.ts';
 import { readSeed } from './helpers/seed.ts';
 import { shots } from './helpers/shots.ts';
 
@@ -83,7 +83,7 @@ async function timedShots(
 }
 
 async function made(secret: string) {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const row = await api.send('POST', '/api/v1/connections', {
     orgId: readSeed().org.id,
     connectorType: 'webhook-push',

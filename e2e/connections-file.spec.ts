@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
-import { apiAs, requireActiveTemplateRelease, seedTemplateId, uid } from './helpers/api.ts';
-import { stepUpAdmin } from './helpers/auth.ts';
+import {
+  apiAs,
+  requireActiveTemplateRelease,
+  seedTemplateId,
+  stepUpAdmin,
+  uid,
+} from './helpers/api.ts';
 import { sandboxOrgId } from './helpers/sandbox.ts';
 import { addOrgMember, readSeed } from './helpers/seed.ts';
 import { shots } from './helpers/shots.ts';

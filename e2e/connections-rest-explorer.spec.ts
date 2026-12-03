@@ -1,6 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
-import { apiAs, uid } from './helpers/api.ts';
-import { stepUpAdmin } from './helpers/auth.ts';
+import { apiAs, stepUpAdmin, uid } from './helpers/api.ts';
 import { readSeed } from './helpers/seed.ts';
 import { shots } from './helpers/shots.ts';
 

@@ -1,7 +1,13 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { apiAs, BASE, createPass, requireActiveTemplateRelease, uid } from './helpers/api.ts';
-import { stepUpAdmin } from './helpers/auth.ts';
+import {
+  apiAs,
+  BASE,
+  createPass,
+  requireActiveTemplateRelease,
+  stepUpAdmin,
+  uid,
+} from './helpers/api.ts';
 import { d1 } from './helpers/platform-root.ts';
 import { templateFromBlueprint } from './helpers/releases.ts';
 
