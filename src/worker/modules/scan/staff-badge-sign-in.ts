@@ -5,6 +5,7 @@ import {
   type BadgePinRequiredSchema,
 } from '../../../shared/contracts/scan-badges.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { grant } from '../../platform/authority.ts';
 import { grantedBatchWith } from '../../platform/authority-batch.ts';
 import { bump } from '../../platform/counters.ts';
@@ -38,6 +39,12 @@ export type BadgePinRequired = z.infer<typeof BadgePinRequiredSchema>;
 /** The one answer to every refusal of a badge: it says nothing of the person, the pass or the level. */
 export const notAccepted = (): ForbiddenError =>
   new ForbiddenError("This badge can't sign in here.", 'BADGE_NOT_ACCEPTED');
+
+/** A kiosk takes no badge sign-in or step-up: the allowlist refuses it, and so does the service. */
+export const refuseKiosk = (scanner: { deviceRole?: unknown } | null | undefined): void => {
+  if (isKioskRole(scanner?.deviceRole))
+    throw new ForbiddenError('A kiosk cannot do this.', 'KIOSK_NOT_ALLOWED');
+};
 
 const challengeInvalid = (): AppError =>
   new AppError('BADGE_CHALLENGE_INVALID', 400, 'Scan the badge again.');
@@ -177,6 +184,7 @@ export async function signInWithBadge(
   actor: ScanActor,
   read: unknown,
 ): Promise<BadgeSignInResult> {
+  refuseKiosk(actor.scanner);
   const scanner = requireSignIn(actor);
   await limitBadgeReads(ctx, scanner.id);
   const policyRead = await readBadgePolicy(ctx, actor.orgId);
@@ -233,6 +241,7 @@ export async function signInWithBadgePin(
   actor: ScanActor,
   input: { challenge: string; pin: string },
 ): Promise<ScanSession> {
+  refuseKiosk(actor.scanner);
   const scanner = requireSignIn(actor);
   const now = ctx.clock.now();
   const row = await peekBadgeChallenge(ctx.env.DB, actor.orgId, scanner.id, input.challenge, now);

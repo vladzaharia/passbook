@@ -1,3 +1,4 @@
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { safeEqual } from '../../platform/ids.ts';
 import { cacheEvict, type GuardCacheEntry } from './guard-cache.ts';
 import { type ScannerRow as ScanScannerRow, scannerEpochsOf } from './repo-device.ts';
@@ -23,6 +24,7 @@ interface Moving {
   staff_level: ScanScannerRow['staffLevel'];
   staff_step_level: ScanScannerRow['staffStepLevel'];
   staff_step_seen_at: number | null;
+  paused_at: number | null;
   token_hash: string | null;
   csrf_secret: string | null;
   has_screens: number;
@@ -85,7 +87,8 @@ export async function revalidateHit(
   const { scanner } = entry.reads;
   const staffMatters = scanner.kind !== 'terminal' && entry.staffSignIn !== false;
   // Nothing is read here, so whether screens watch the device is unknown: the publish reads it itself.
-  if (options.grant && !staffMatters) {
+  // Never for a kiosk: its gate (network, allow-list, pause) must see this request's epochs and settings.
+  if (options.grant && !staffMatters && !isKioskRole(scanner.deviceRole)) {
     return { ...entry.reads, scanner: { ...scanner, hasScreens: undefined } };
   }
   const statements = hitStatements(
@@ -117,6 +120,7 @@ export async function revalidateHit(
   }
   return {
     ...entry.reads,
+    pausedAt: moving.paused_at,
     scanner: {
       ...scanner,
       csrfSecret: moving.csrf_secret,

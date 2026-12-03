@@ -102,6 +102,8 @@ export const KIOSK_COPY = {
     staff: 'Staff',
     pinTitle: 'Staff PIN',
     pinBad: 'Wrong PIN. {n} tries left.',
+    pinLocked: 'Too many wrong PINs. Try again later or use a staff device.',
+    signInOff: 'Staff sign-in is off on this kiosk. Use a staff device.',
     admitAnyway: 'Admit anyway',
     lastRefusal: 'Last: {sub} · {time}',
     pinAgain: 'PIN again',

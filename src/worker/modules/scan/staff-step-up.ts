@@ -29,6 +29,7 @@ import {
   issueBadgeChallenge,
   limitBadgeReads,
   notAccepted,
+  refuseKiosk,
 } from './staff-badge-sign-in.ts';
 import { bindingLevel } from './staff-binding.ts';
 import { staffSession } from './staff-session.ts';
@@ -115,6 +116,7 @@ export async function stepUp(
   actor: ScanActor,
   input: StepUpInput,
 ): Promise<StepUpResult> {
+  refuseKiosk(actor.scanner);
   const scanner = actor.scanner;
   if (!scanner || !actor.staff || !scanner.staffId)
     throw new ForbiddenError('Sign in first.', 'STAFF_NOT_BOUND');

@@ -1,6 +1,7 @@
 import { type AssuranceLevel, maxLevel } from '../../../shared/contracts/assurance.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { BADGE_LIMITS } from '../../../shared/contracts/scan-badges.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { type Check, rowIs } from '../../platform/authority-checks.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { fenceOfBadge } from './repo-badge-fence.ts';
@@ -10,9 +11,14 @@ import { type BindingEndReason, touchStaff, unbindStaff } from './repo-device-st
 import { clearStepUp } from './repo-device-step.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
 
-import { STAFF_IDLE_MS, STAFF_MAX_MS, STAFF_TOUCH_EVERY_MS } from './staff-limits.ts';
+import {
+  STAFF_IDLE_MS,
+  STAFF_MAX_MS,
+  STAFF_TOUCH_EVERY_MS,
+  staffLimitsOf,
+} from './staff-limits.ts';
 
-export { nextStamping } from './step-gestures.ts';
+export { markGuestRoute, nextStamping } from './step-gestures.ts';
 export { STAFF_IDLE_MS, STAFF_MAX_MS, STAFF_TOUCH_EVERY_MS };
 /** An extended binding stops this long after the sign-in at the latest. */
 export const STAFF_HARD_MAX_MS = 14 * 3_600_000;
@@ -32,12 +38,16 @@ export interface BoundStaff {
 }
 
 /** When a binding ends: its `staffUntil`, else 12 hours after sign-in. */
-export const bindingEnd = (scanner: ScannerRow): number =>
-  scanner.staffUntil ?? (scanner.staffSince ?? 0) + STAFF_MAX_MS;
+export const bindingEnd = (scanner: ScannerRow): number => {
+  const cap = (scanner.staffSince ?? 0) + staffLimitsOf(scanner.deviceRole).maxMs;
+  // A kiosk's binding never outlasts its cap, extended or not.
+  return isKioskRole(scanner.deviceRole) ? cap : (scanner.staffUntil ?? cap);
+};
 
 /** True when a signed-in person's binding ran out: 15 minutes idle or its end. */
 export const bindingExpired = (scanner: ScannerRow, now: number): boolean =>
-  now - (scanner.staffSeenAt ?? 0) > STAFF_IDLE_MS || now > bindingEnd(scanner);
+  now - (scanner.staffSeenAt ?? 0) > staffLimitsOf(scanner.deviceRole).idleMs ||
+  now > bindingEnd(scanner);
 
 /** A step-up counts while its idle clock runs (user actions move it, polls do not) and the binding stands. */
 export const stepUpLive = (scanner: ScannerRow, now: number): boolean =>
@@ -140,10 +150,11 @@ export async function boundStaff(
     if (!stepUpLive(scanner, now)) clearStepUp(scanner);
   }
   // Off the request path: the write is guarded by its WHERE, and the grant re-checks idle in SQL.
-  if (touch && (scanner.staffSeenAt ?? 0) <= now - STAFF_TOUCH_EVERY_MS) {
-    const touching = touchStaff(ctx.env.DB, scanner, now, STAFF_TOUCH_EVERY_MS);
+  const { idleMs, touchMs } = staffLimitsOf(scanner.deviceRole);
+  if (touch && (scanner.staffSeenAt ?? 0) <= now - touchMs) {
+    const touching = touchStaff(ctx.env.DB, scanner, now, touchMs);
     // Near the idle limit the grant must see the renewed `staff_seen_at`, so wait for the write.
-    if ((scanner.staffSeenAt ?? 0) < now - (STAFF_IDLE_MS - STAFF_TOUCH_EVERY_MS)) await touching;
+    if ((scanner.staffSeenAt ?? 0) < now - (idleMs - touchMs)) await touching;
     else ctx.waitUntil(touching);
   }
   return {

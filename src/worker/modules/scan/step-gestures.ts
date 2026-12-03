@@ -57,6 +57,16 @@ export function personAct<T extends { replay?: boolean }>(
   return outcome;
 }
 
+const guestRoutes = new WeakSet<object>();
+
+/**
+ * A kiosk guest route answers as the guest device. A signed-in person's binding is still on the row,
+ * so only the route flag, not the binding, keeps guest traffic from stamping their step-up.
+ */
+export const markGuestRoute = (c: object): void => {
+  guestRoutes.add(c);
+};
+
 /** For tests: whether `personAct` marked this request. */
 export const wasPersonAct = (c: object): boolean => acts.has(c);
 
@@ -73,6 +83,7 @@ export async function nextStamping(
   if (
     ok &&
     !keepIdle &&
+    !guestRoutes.has(c) &&
     scanner?.staffStepLevel != null &&
     (acts.has(c) || isGesture(c.req.method, c.req.path))
   )

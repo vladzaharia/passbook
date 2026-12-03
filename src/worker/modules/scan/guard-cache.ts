@@ -156,6 +156,7 @@ export const REVALIDATED_COLUMNS: Record<string, readonly string[] | '*'> = {
     'staff_level',
     'staff_step_level',
     'staff_step_seen_at',
+    'paused_at',
   ],
   scan_staff: '*',
 };

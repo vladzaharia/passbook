@@ -25,31 +25,34 @@ const COLUMNS = [
 ];
 
 const unbindSites = (text: string) => text.match(/(?<![\w])staff_id: null/g)?.length ?? 0;
-const clears = (text: string) => text.match(/CLEAR_BADGE_BINDING/g)?.length ?? 0;
 
 describe('unbind writers clear the seven badge columns', () => {
   it('names exactly the seven columns', () => {
     expect(Object.keys(CLEAR_BADGE_BINDING).sort()).toEqual([...COLUMNS].sort());
   });
 
-  it('is spread by every writer that sets staff_id to null', () => {
-    const writers = Object.entries(sources).filter(
+  it('is spread by every writer that unbinds, through the one full constant', () => {
+    const users = Object.entries(sources).filter(
       ([name, text]) =>
-        !name.includes('.test.') && !name.includes('fixtures') && unbindSites(text) > 0,
+        !name.includes('.test.') &&
+        !name.includes('fixtures') &&
+        name !== './staff-binding-clear.ts' &&
+        /CLEAR_STAFF_BINDING/.test(text),
     );
-    expect(writers.length).toBeGreaterThanOrEqual(5);
-    const missing = writers
-      .filter(([name, text]) => name !== './help-claim.ts' && clears(text) === 0)
-      .map(([name]) => name);
-    expect(missing).toEqual([]);
+    expect(users.length).toBeGreaterThanOrEqual(5);
   });
 
-  it('is spread at least once per unbind site in each writer', () => {
-    const short = Object.entries(sources)
+  it('has no writer spelling its own staff_id null outside the constant', () => {
+    const own = Object.entries(sources)
       .filter(([name]) => !name.includes('.test.') && !name.includes('fixtures'))
-      .filter(([, text]) => unbindSites(text) > 0 && clears(text) < unbindSites(text))
+      .filter(
+        ([name, text]) =>
+          name !== './staff-binding-clear.ts' &&
+          name !== './help-claim.ts' &&
+          unbindSites(text) > 0,
+      )
       .map(([name]) => name);
-    expect(short).toEqual([]);
+    expect(own).toEqual([]);
   });
 });
 

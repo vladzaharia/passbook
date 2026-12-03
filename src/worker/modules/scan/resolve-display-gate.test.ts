@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { scannerActor, withRole } from './actor.ts';
 import { assertLiveFeatures } from './live-features.ts';
-import { usesCustomScreen } from './repo-custom-screens.ts';
+import { customScreenTemplate } from './repo-custom-screens.ts';
 import { getScanner } from './repo-device.ts';
 import { candidateById } from './repo-lookup.ts';
 import { readScannerScope } from './repo-scope.ts';
@@ -54,7 +54,7 @@ describe('Go live with a custom screen', () => {
   it('adds scanning.displayCustom to the re-check when a template carries one', async () => {
     await setPlan('standard');
     await customTemplate();
-    expect(await usesCustomScreen(kit.env.DB, kit.org.id)).toBe(true);
+    expect(await customScreenTemplate(kit.env.DB, kit.org.id)).toBe('Custom screen');
     const err = await assertLiveFeatures(kit.ctx, kit.org.id, [
       { key: 'scanning.displayCustom' },
     ]).then(

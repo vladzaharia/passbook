@@ -17,9 +17,9 @@ export function hitStatements(
     stmt(
       db,
       `SELECT revoked_at, credential_epoch, config_epoch, staff_id, staff_since, staff_auth_epoch,
-         staff_seen_at, staff_confirmed_at, staff_until, staff_via, staff_badge_id, staff_badge_credential_generation,
-         staff_badge_lifecycle_generation, staff_level, staff_step_level, staff_step_seen_at,
-         token_hash, csrf_secret,
+         staff_seen_at, staff_confirmed_at, staff_until, paused_at, staff_via, staff_badge_id,
+         staff_badge_credential_generation, staff_badge_lifecycle_generation, staff_level, staff_step_level,
+         staff_step_seen_at, token_hash, csrf_secret,
          ${HAS_SCREENS_SQL} AS has_screens,
          (SELECT status FROM orgs WHERE orgs.id=scanners.org_id) AS org_status,
          (SELECT config_epoch || ':' || status || ':' || updated_at FROM scanning_sessions WHERE id = ?2) AS session_mark,

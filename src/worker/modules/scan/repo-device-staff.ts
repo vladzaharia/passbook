@@ -11,8 +11,8 @@ import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
 import { releaseClaims } from './repo-help-transition.ts';
 import { deleteSubscription } from './repo-push.ts';
 import { bindingNotEnded } from './repo-staff-binding-check.ts';
-import { CLEAR_BADGE_BINDING } from './staff-binding-clear.ts';
-import { STAFF_IDLE_MS } from './staff-limits.ts';
+import { CLEAR_BADGE_BINDING, CLEAR_STAFF_BINDING } from './staff-binding-clear.ts';
+import { staffLimitsOf } from './staff-limits.ts';
 
 type Db = D1Database;
 
@@ -155,13 +155,7 @@ export async function unbindStaff(
   g.update('scanners', {
     tag: RACE_STAFF_UNBIND,
     set: {
-      staff_id: null,
-      staff_since: null,
-      staff_seen_at: null,
-      staff_confirmed_at: null,
-      staff_until: null,
-      staff_auth_epoch: 0,
-      ...CLEAR_BADGE_BINDING,
+      ...CLEAR_STAFF_BINDING,
     },
     inc: ['updated_at'],
     where: {
@@ -237,12 +231,12 @@ export async function confirmStaff(
           id: scanner.id,
           staff_id: staff.id,
           staff_auth_epoch: staff.authEpoch,
-          staff_seen_at: gt(now - STAFF_IDLE_MS - 1),
+          staff_seen_at: gt(now - staffLimitsOf(scanner.deviceRole).idleMs - 1),
         },
         undefined,
         'staff',
       ),
-      bindingNotEnded(scanner.id, now),
+      bindingNotEnded(scanner.id, now, scanner.deviceRole),
     ],
     principal: {
       kind: 'scanner',
