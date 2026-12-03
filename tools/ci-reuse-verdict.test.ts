@@ -82,10 +82,8 @@ describe('ci reuse verdict', () => {
   });
 
   it('does not reuse a run that lacks a full-lane job or has a skipped one', () => {
-    const without = fullJobs().filter((j) => j.name !== 'coverage-worker-merge');
-    expect(decide(input([run({ jobs: without })])).reason).toMatch(
-      /coverage-worker-merge did not run/,
-    );
+    const without = fullJobs().filter((j) => j.name !== 'worker (16)');
+    expect(decide(input([run({ jobs: without })])).reason).toMatch(/worker \(16\) did not run/);
     const skipped = fullJobs().map((j) =>
       j.name === 'camera' ? { ...j, conclusion: 'skipped' } : j,
     );
@@ -102,8 +100,7 @@ describe('ci reuse verdict', () => {
       /e2e \(3\) did not run/,
     );
     expect(
-      decide(input([run({ jobs: jobs.filter((j) => !j.name.startsWith('coverage-worker (2')) })]))
-        .reuse,
+      decide(input([run({ jobs: jobs.filter((j) => !j.name.startsWith('worker (2')) })])).reuse,
     ).toBe(false);
     expect(
       decide(input([run({ jobs: [...jobs, { name: 'e2e (1)', conclusion: 'success' }] })])).reason,
@@ -286,7 +283,7 @@ describe('deployRunProblem', () => {
 describe('gateProblems', () => {
   const needs = (over: Record<string, string> = {}) =>
     Object.fromEntries(
-      ['lane', 'secrets', 'check', 'e2e', 'coverage-worker-merge'].map((n) => [
+      ['lane', 'secrets', 'check', 'e2e', 'worker'].map((n) => [
         n,
         { result: over[n] ?? 'success' },
       ]),

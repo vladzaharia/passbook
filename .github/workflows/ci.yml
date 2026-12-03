@@ -33,9 +33,15 @@ jobs:
           persist-credentials: false # install scripts run in this job
           fetch-depth: 0 # HEAD and its parents for their trees, and the previous main tip for the base-ref checks
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
         with:
           node-version-file: .node-version
           cache: npm
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: nm
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
       - id: reuse
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         env:
@@ -56,13 +62,15 @@ jobs:
         run: npm audit --omit=dev --audit-level=high
       # Nothing else compares a sweep with main (its PR run is skipped, its push run saw only its own tip), so on a reuse
       # run the base-ref checks of `check:rules` here, against the previous main tip.
+      - name: Install
+        if: ${{ steps.reuse.outputs.reuse == 'true' && steps.nm.outputs.cache-hit != 'true' }}
+        run: timeout 180 npm ci || timeout 420 npm ci
       - name: Base-ref checks against the previous main tip
         if: ${{ steps.reuse.outputs.reuse == 'true' }}
         env:
           EVENT_NAME: ${{ github.event_name }}
           BEFORE: ${{ github.event.before }}
         run: |
-          timeout 180 npm ci || timeout 420 npm ci
           OPENAPI_BASE=$(node tools/ci-reuse-verdict.ts base)
           export OPENAPI_BASE
           echo "Base: $OPENAPI_BASE"
@@ -104,9 +112,15 @@ jobs:
         with:
           fetch-depth: 0
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
         with:
           node-version-file: .node-version
           cache: npm
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: nm
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
       # The base-ref checks (migrations, openapi, print ids, changelog) need history. A PR compares with its base, a main or
       # release push with the previous tip, a land/** push with where it left main (its PR run is skipped).
       - name: Base for the base-ref checks
@@ -119,7 +133,8 @@ jobs:
           base=$(node tools/ci-reuse-verdict.ts base)
           echo "OPENAPI_BASE=$base" >> "$GITHUB_ENV"
       # Every install is bounded and tried twice: a stalled registry fetch (10 min, 2026-12-03) cost a main run a shard.
-      - run: timeout 180 npm ci || timeout 420 npm ci
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: timeout 180 npm ci || timeout 420 npm ci
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
       # `npm run check` minus the tests, which run sharded in `test`.
@@ -150,13 +165,20 @@ jobs:
           go-version-file: sdk/go/go.mod
           cache-dependency-path: sdk/go/go.mod
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
         with:
           node-version-file: .node-version
           cache: npm
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: nm
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
       - run: pip install -e 'sdk/python[test]'
       - run: npm run test:sdk
       # Release checks from docs/operations.md "SDK release checks". The Python build is unverified locally.
-      - run: timeout 180 npm ci || timeout 420 npm ci
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: timeout 180 npm ci || timeout 420 npm ci
       - name: TypeScript SDK builds and packs
         run: |
           npx tsc -p sdk/typescript/tsconfig.build.json
@@ -193,10 +215,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
         with:
           node-version-file: .node-version
           cache: npm
-      - run: timeout 180 npm ci || timeout 420 npm ci
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: nm
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-playwright-v1.64.1-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: timeout 180 npm ci || timeout 420 npm ci
       - run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
         env:
           WALLET_E2E_PREVIEW: '1'
@@ -228,10 +257,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
         with:
           node-version-file: .node-version
           cache: npm
-      - run: timeout 180 npm ci || timeout 420 npm ci
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: nm
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-playwright-v1.64.1-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: timeout 180 npm ci || timeout 420 npm ci
       - run: npm run test:e2e:camera
         env:
           WALLET_E2E_PREVIEW: '1'
@@ -264,10 +300,17 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
         with:
           node-version-file: .node-version
           cache: npm
-      - run: timeout 180 npm ci || timeout 420 npm ci
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: nm
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-playwright-v1.64.1-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: timeout 180 npm ci || timeout 420 npm ci
       - run: npm run test:e2e:wallets
         env:
           WALLET_E2E_PREVIEW: '1'
@@ -280,8 +323,6 @@ jobs:
             playwright-report
             test-results
 
-  # Unit and web tests run in four shards under v8 coverage (one job took 20-27 min, the longest in the run);
-  # the merge job applies the thresholds, as for the worker suite.
   combined:
     # The cross-cutting tests (inventories, snapshots, budgets) on one runner, first verdict on a combined head. Does not gate the shards.
     needs: lane
@@ -292,67 +333,25 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
         with:
           node-version-file: .node-version
           cache: npm
-      - run: timeout 180 npm ci || timeout 420 npm ci
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: nm
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: timeout 180 npm ci || timeout 420 npm ci
       # The baked sync only settles when the generated stamp strips are in public/.
       - run: node tools/build-templates.ts
       # The ticket PDF's Noto Sans TTFs are copied into public/fonts by gen; worker tests read them from ASSETS.
       - run: node tools/build-ssr-tokens.ts
       - run: npm run check:combined
 
-  coverage-node:
-    # Draft PRs skip CI; marking a PR ready runs it.
-    needs: lane
-    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
-    if: ${{ !github.event.pull_request.draft && needs.lane.outputs.reuse != 'true' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - run: timeout 180 npm ci || timeout 420 npm ci
-      - name: Unit and web coverage shard (thresholds apply after the merge)
-        run: npm run coverage:node -- --shard=${{ matrix.shard }}/4 --reporter=blob --reporter=default
-        env:
-          COVERAGE_SHARD: '1'
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: node-coverage-${{ matrix.shard }}
-          path: .vitest/blob
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
-
-  coverage-node-merge:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    needs: coverage-node
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - run: timeout 180 npm ci || timeout 420 npm ci
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: node-coverage-*
-          path: .vitest/blob
-          merge-multiple: true
-      - name: Coverage thresholds (unit and web)
-        run: npm run coverage:node -- --merge-reports --silent
-
-  # The worker suite runs once, here, under istanbul; the merge job applies the thresholds.
-  coverage-worker:
+  # Unit, web and worker tests run uninstrumented in shards; coverage and its thresholds run nightly (coverage.yml).
+  unit:
     # Draft PRs skip CI; marking a PR ready runs it.
     needs: lane
     # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
@@ -362,53 +361,85 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+        shard: [1, 2, 3]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
         with:
           node-version-file: .node-version
           cache: npm
-      - run: timeout 180 npm ci || timeout 420 npm ci
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: nm
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: timeout 180 npm ci || timeout 420 npm ci
+      - run: npm run test:unit -- --shard=${{ matrix.shard }}/3
+
+  web:
+    # Draft PRs skip CI; marking a PR ready runs it.
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ !github.event.pull_request.draft && needs.lane.outputs.reuse != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: nm
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: timeout 180 npm ci || timeout 420 npm ci
+      - run: npm run test:web -- --shard=${{ matrix.shard }}/3
+
+  worker:
+    # Draft PRs skip CI; marking a PR ready runs it.
+    needs: lane
+    # A main push whose tree already has a full green ci run skips the heavy jobs (tools/ci-reuse-verdict.ts); `gate` still decides.
+    if: ${{ !github.event.pull_request.draft && needs.lane.outputs.reuse != 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: nm
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: timeout 180 npm ci || timeout 420 npm ci
       # The baked sync only settles when the generated stamp strips are in public/.
       - run: node tools/build-templates.ts
       # The ticket PDF's Noto Sans TTFs are copied into public/fonts by gen; worker tests read them from ASSETS.
       - run: node tools/build-ssr-tokens.ts
-      - name: Worker coverage shard (thresholds apply after the merge)
-        run: npm run coverage:worker -- --shard=${{ matrix.shard }}/24 --reporter=blob --reporter=default
-        env:
-          COVERAGE_SHARD: '1'
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: worker-coverage-${{ matrix.shard }}
-          path: .vitest/blob
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 1
-
-  coverage-worker-merge:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    needs: coverage-worker
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .node-version
-          cache: npm
-      - run: timeout 180 npm ci || timeout 420 npm ci
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: worker-coverage-*
-          path: .vitest/blob
-          merge-multiple: true
-      - name: Coverage thresholds (worker)
-        run: npm run coverage:worker -- --merge-reports --silent
+      - run: npm run test:worker -- --shard=${{ matrix.shard }}/16
 
   # The one verdict deploy.yml reads. On a reuse the heavy jobs are skipped and lane vouches for them; otherwise every job must have succeeded.
   gate:
     if: ${{ always() && !github.event.pull_request.draft && !(github.event_name == 'pull_request' && startsWith(github.head_ref, 'land/') && github.event.pull_request.head.repo.full_name == github.repository) }}
-    needs: [lane, secrets, check, sdk, e2e, camera, wallets, combined, coverage-node-merge, coverage-worker-merge]
+    needs: [lane, secrets, check, sdk, e2e, camera, wallets, combined, unit, web, worker]
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -428,13 +459,20 @@ jobs:
     if: github.ref == 'refs/heads/release'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    needs: [check, coverage-node-merge, coverage-worker-merge]
+    needs: [check, unit, web, worker]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        id: node
         with:
           node-version-file: .node-version
           cache: npm
-      - run: timeout 180 npm ci || timeout 420 npm ci
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        id: nm
+        with:
+          path: node_modules
+          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.nm.outputs.cache-hit != 'true'
+        run: timeout 180 npm ci || timeout 420 npm ci
       - name: wrangler.jsonc has no placeholder ids or keys
         run: npm run deploy:check

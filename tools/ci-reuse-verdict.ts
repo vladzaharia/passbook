@@ -19,10 +19,9 @@ export const FULL_JOBS: Record<string, number> = {
   camera: 1,
   wallets: 1,
   combined: 1,
-  'coverage-node': 4,
-  'coverage-node-merge': 1,
-  'coverage-worker': 24,
-  'coverage-worker-merge': 1,
+  unit: 3,
+  web: 3,
+  worker: 16,
   gate: 1,
 };
 
