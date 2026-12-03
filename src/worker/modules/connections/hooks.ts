@@ -20,6 +20,8 @@ import { auditActor, requireConnection } from './service.ts';
 export const RENEW_AHEAD_MS = 24 * 3_600_000;
 const RENEW_BATCH = 20;
 /** The widest window one backfill may ask for. */
+/** Earlier than this is a seconds value or a typo. */
+const MIN_BACKFILL_MS = Date.UTC(2000, 0, 1);
 export const MAX_BACKFILL_MS = 366 * 24 * 3_600_000;
 
 const isManaged = (def: ConnectorDefinition | undefined): def is ConnectorDefinition =>
@@ -157,10 +159,11 @@ export async function renewDueHooks(ctx: ServiceContext): Promise<void> {
 }
 
 /**
- * Replays a window through the sync engine: one admin run of its own, so it is chained at the
+ * Replays a window through the sync engine: one run of its own (trigger `backfill`), chained at the
  * engine's per-instance write budget (`WRITE_BUDGET_PER_INSTANCE`) and its hand-off limit. Every
  * pull of the run carries the window as `{ since: from, until: to }` (ms, `to` exclusive), and
- * the run neither reads nor moves the connection's cursor.
+ * the run neither reads nor moves the connection's cursor or schedule. A connection has one open run:
+ * the same window again while it runs returns that run, anything else gets a 409.
  */
 export async function backfill(
   ctx: ServiceContext,
@@ -170,27 +173,29 @@ export async function backfill(
   authority?: ConnectionAuthority,
 ): Promise<{ runId: string; workflowInstanceId: string }> {
   const conn = await requireConnection(ctx, id);
-  if (!connectors.get(conn.connectorType)?.capabilities.read?.window)
+  const def = connectors.get(conn.connectorType);
+  if (!def?.capabilities.read?.window || !(def.hasList?.(conn.config) ?? true))
     throw new ValidationError(
       "This connector can't backfill a date range.",
       [],
       'BACKFILL_UNSUPPORTED',
     );
-  if (window.to - window.from > MAX_BACKFILL_MS || window.to > ctx.clock.now() + 60_000)
+  if (window.from < MIN_BACKFILL_MS)
     throw new ValidationError(
-      'Choose a window of at most a year that has begun.',
+      'The window starts before 2000. Use milliseconds since the epoch.',
       [],
       'BACKFILL_WINDOW',
     );
-  const started = await syncNow(
-    ctx,
-    actor,
-    id,
-    authority,
-    `backfill:${window.from}:${window.to}`,
-    undefined,
-    { since: window.from, until: window.to },
-  );
+  if (window.to - window.from > MAX_BACKFILL_MS || window.to > ctx.clock.now() + 60_000)
+    throw new ValidationError(
+      'Choose a window of at most a year that has ended.',
+      [],
+      'BACKFILL_WINDOW',
+    );
+  const started = await syncNow(ctx, actor, id, authority, undefined, undefined, {
+    since: window.from,
+    until: window.to,
+  });
   await recordAudit(ctx, {
     orgId: conn.orgId,
     ...auditActor(actor),

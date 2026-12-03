@@ -12,7 +12,7 @@ export interface ConnectionSyncParams {
   generation: number;
   /** Credential reference keyset captured before the enqueue was committed. */
   credentialKeysetCommitment: string;
-  trigger: 'schedule' | 'webhook' | 'admin';
+  trigger: 'schedule' | 'webhook' | 'admin' | 'backfill';
   /** connection_runs id; defaults to the instance id. */
   runId?: string;
   /** Set on a continuation instance (id `<runId>-c<seq>`) started by a hand-off. */

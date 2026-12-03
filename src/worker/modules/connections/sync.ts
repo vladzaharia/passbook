@@ -60,7 +60,7 @@ export async function startRun(
     connectionId: string;
     orgId: string;
     runId: string;
-    trigger: 'schedule' | 'webhook' | 'admin';
+    trigger: 'schedule' | 'webhook' | 'admin' | 'backfill';
     generation: number;
     credentialKeysetCommitment: string;
     instanceId?: string;

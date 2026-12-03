@@ -87298,7 +87298,8 @@
         "required": [
           "from",
           "to"
-        ]
+        ],
+        "description": "One run per connection, and a backfill is never joined. The same window again while its run is open returns that run; once it finishes, the same window starts a new run. Any other request while a sync or backfill runs gets 409 CONNECTION_SYNC_RUNNING."
       },
       "ConnectionsBackfillResponse": {
         "type": "object",

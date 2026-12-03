@@ -26,6 +26,7 @@ import {
   noteListing,
   type SyncChain,
   spent,
+  stopBackfill,
 } from './sync-chain.ts';
 import { type StepResult, validStep } from './sync-context.ts';
 import { syncReport } from './sync-progress.ts';
@@ -40,7 +41,7 @@ export interface SyncRunParams {
   orgId: string;
   generation: number;
   credentialKeysetCommitment: string;
-  trigger: 'schedule' | 'webhook' | 'admin';
+  trigger: 'schedule' | 'webhook' | 'admin' | 'backfill';
   /** Connection_runs id and tracking row; continuation instances share the first instance's. */
   runId: string;
   instanceId: string;
@@ -53,6 +54,8 @@ export interface SyncRunParams {
   operationAttempt?: number;
   /** A backfill's range: pulls are limited to it and the connection's cursor is not read or moved. */
   window?: ListWindow;
+  /** Pages per instance before a windowed run hands off; defaults to the production cap. */
+  maxPages?: number;
 }
 
 const MAX_SAMPLES = 5;
@@ -159,7 +162,8 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
       if (start.useList) {
         let cursor = p.window ? (p.chain?.cursor ?? null) : start.cursor;
         let settling = false;
-        pages: for (let page = 0; page < MAX_PAGES_PER_RUN; page++) {
+        const maxPages = p.maxPages ?? MAX_PAGES_PER_RUN;
+        pages: for (let page = 0; page < maxPages; page++) {
           const current = cursor;
           const fetched = await step.do(`page-${page}`, () =>
             fetchListPage(sctx, {
@@ -220,10 +224,13 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
             break;
           settling = !fetched.hasMore;
           cursor = fetched.cursor;
-          const overBudget = spent(totals) - spentBefore >= budget;
+          // A window has no cursor to resume from but its own: a cut-off page run hands off like a full budget.
+          const overBudget =
+            spent(totals) - spentBefore >= budget || (!!p.window && page === maxPages - 1);
           // No hand-off while issuance is blocked (the cursor did not move) or past the chain cap.
           if (overBudget && (releaseBlocked || seq >= MAX_HANDOFFS)) {
-            noteCapped(sctx, p.connectionId, samples);
+            if (p.window) failure ??= stopBackfill(samples);
+            else noteCapped(sctx, p.connectionId, samples);
             break;
           }
           // The next listChanges call is a request too.
@@ -247,6 +254,8 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
             break;
           }
         }
+      } else if (p.window) {
+        failure = { code: 'CONFIG', httpStatus: null, retryAfterMs: null };
       } else {
         const due = await step.do('due', () =>
           dueRefs(sctx, {
@@ -311,7 +320,8 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
         startedAt,
         errorDetail: samples.length ? samples.join('\n') : null,
       },
-      { countsForBreaker: true },
+      // A backfill is a record of the run only: it never moves health, the breaker or the schedule.
+      p.window ? { countsForBreaker: false, reschedule: false } : { countsForBreaker: true },
     );
   });
   await saving.done();

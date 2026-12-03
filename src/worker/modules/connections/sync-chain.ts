@@ -7,7 +7,8 @@ import type { ConnectionRow } from './repo.ts';
 import { syncRunCurrent } from './repo-runs.ts';
 import { workflowSyncTracking } from './repo-sync.ts';
 import { setChainTip } from './repo-sync-open.ts';
-import { type StaleCode, syncContext, syncKeysetCurrent } from './sync-context.ts';
+import type { Failure } from './runtime.ts';
+import { count, type StaleCode, syncContext, syncKeysetCurrent } from './sync-context.ts';
 import { assertSyncAuthority } from './sync-runner-validation.ts';
 
 /** Continuations a single run may chain; a longer listing resumes on the next scheduled run. */
@@ -44,13 +45,17 @@ export function noteCapped(sctx: ServiceContext, connectionId: string, samples: 
   samples.push('SYNC_CAPPED: stopped at the run limit; the next run continues');
 }
 
+/** A backfill that hit the hand-off cap ends as an error naming what it left out. */
+export function stopBackfill(samples: string[]): Failure {
+  noteListing(samples, 'BACKFILL_INCOMPLETE: Backfill stopped before the end of its range.');
+  return { code: 'BACKFILL_INCOMPLETE', httpStatus: null, retryAfterMs: null };
+}
+
 /** A line the connector asked to show on the run (a listing cut short), kept with the first samples. */
 export function noteListing(samples: string[], note: string): void {
   samples.length = Math.min(samples.length, 4);
   samples.push(note);
 }
-
-const count = (n: unknown): boolean => Number.isSafeInteger(n) && (n as number) >= 0;
 
 /** A window is whole ms with `since` before `until`. */
 export function assertSyncWindow(window: ListWindow | undefined): void {
@@ -78,6 +83,9 @@ export function assertSyncChain(chain: SyncChain | undefined): void {
     !Array.isArray(chain.samples) ||
     chain.samples.length > 5 ||
     !chain.samples.every((x) => typeof x === 'string') ||
+    (chain.cursor !== undefined &&
+      chain.cursor !== null &&
+      (typeof chain.cursor !== 'string' || chain.cursor.length > 2048)) ||
     !t ||
     ![t.seen, t.changed, t.created, t.missing, t.errors].every(count)
   )
@@ -96,7 +104,7 @@ export async function handOff(
     generation: number;
     mode: ConnectionRow['mode'];
     credentialKeysetCommitment: string;
-    trigger: 'schedule' | 'webhook' | 'admin';
+    trigger: 'schedule' | 'webhook' | 'admin' | 'backfill';
     runId: string;
     instanceId: string;
     operationId?: string | undefined;

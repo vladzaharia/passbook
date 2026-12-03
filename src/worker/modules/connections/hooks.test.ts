@@ -210,7 +210,7 @@ describe('revoke', () => {
 
 describe('backfill', () => {
   const DAY_MS = DAY;
-  it('starts one admin run of its own, chained by the engine, and joins the same window', async () => {
+  it('starts one backfill run of its own, chained by the engine, and joins the same window', async () => {
     const wf = withWorkflow(kit);
     const now = kit.clock.now();
     const window = { from: now - 30 * DAY_MS, to: now - DAY_MS };
@@ -219,7 +219,7 @@ describe('backfill', () => {
     expect(again.workflowInstanceId).toBe(a.workflowInstanceId);
     expect(new Set(wf.created.map((c) => c.id)).size).toBe(1);
     expect(wf.created[0]?.params).toMatchObject({
-      trigger: 'admin',
+      trigger: 'backfill',
       connectionId: connId,
       window: { since: window.from, until: window.to },
     });
@@ -228,6 +228,19 @@ describe('backfill', () => {
       "SELECT 1 FROM audit_log WHERE action = 'connection.backfill'",
     );
     expect(rows.length).toBeGreaterThan(0);
+    // Audited once, as a backfill.
+    expect(
+      await all(kit.env.DB, "SELECT 1 FROM audit_log WHERE action = 'connection.sync'"),
+    ).toEqual([]);
+  });
+
+  it('refuses a bound that is not in milliseconds since the epoch', async () => {
+    await expect(
+      backfill(kit.sctx, actor(), connId, { from: 1_700_000_000, to: 1_700_086_400 }),
+    ).rejects.toMatchObject({
+      code: 'BACKFILL_WINDOW',
+      message: expect.stringContaining('milliseconds since the epoch'),
+    });
   });
 
   it('refuses a window over a year, one in the future, and a source that cannot list', async () => {

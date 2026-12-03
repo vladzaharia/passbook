@@ -20,9 +20,10 @@ export interface StepResult extends Totals {
   samples: string[];
 }
 
+export const count = (n: unknown): boolean => Number.isSafeInteger(n) && (n as number) >= 0;
+
 /** A step result read back from a workflow step must have the shape this run relies on. */
 export function validStep(r: StepResult): boolean {
-  const count = (n: unknown) => Number.isSafeInteger(n) && (n as number) >= 0;
   return !(
     !r ||
     typeof r !== 'object' ||

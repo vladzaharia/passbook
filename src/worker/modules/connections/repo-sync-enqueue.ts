@@ -33,7 +33,7 @@ export async function commitSyncEnqueue(
     connectionId: string;
     generation: number;
     credentialKeysetCommitment: string;
-    trigger: 'schedule' | 'webhook' | 'admin';
+    trigger: 'schedule' | 'webhook' | 'admin' | 'backfill';
     actorId: string | null;
     startedAt: number;
   },

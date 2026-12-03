@@ -135,6 +135,7 @@ const definition: ConnectorDefinition<Config, undefined> = {
       ...refs(c),
       ...c.missing.filter((m) => !(l.indexOf(m) !== null && (l.indexOf(m) ?? 0) <= c.count)),
     ];
+    // A deletion has no date here, so a window never lists one: a backfill only creates and changes.
     const all = window
       ? everything.filter((ref) => {
           const index = l.indexOf(ref);

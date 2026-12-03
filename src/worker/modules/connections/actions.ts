@@ -20,7 +20,8 @@ import { recordTestRun } from './repo-run-test.ts';
 import { listRuns } from './repo-runs.ts';
 import { summary } from './repo-stats.ts';
 import { classify, prepare } from './runtime.ts';
-import { adminBucketMs, adminInstanceId, startSync } from './schedule.ts';
+import { startSync } from './schedule.ts';
+import { adminBucketMs, adminInstanceId, backfillInstanceId } from './schedule-ids.ts';
 import { dropCredentials, newWebhookSecret, overlapPatch, storeCredential } from './secrets.ts';
 import { auditActor, requireConnection } from './service.ts';
 import type { SyncOperation } from './sync-operation.ts';
@@ -112,29 +113,28 @@ export async function syncNow(
   if (!(await isOrgActive(sctx, conn.orgId))) {
     throw new ForbiddenError('The organization is not active.', 'ORG_INACTIVE');
   }
-  const instanceId = await adminInstanceId(
-    conn,
-    sctx.clock.now(),
-    adminBucketMs(sctx.env),
-    purpose,
-  );
+  const instanceId = window
+    ? await backfillInstanceId(conn, sctx.clock.now(), window)
+    : await adminInstanceId(conn, sctx.clock.now(), adminBucketMs(sctx.env), purpose);
   const started = await startSync(
     sctx,
     conn,
-    'admin',
+    window ? 'backfill' : 'admin',
     instanceId,
     actor.id,
     authority,
     operation,
     window,
   );
-  await recordAudit(sctx, {
-    orgId: conn.orgId,
-    ...auditActor(actor),
-    action: 'connection.sync',
-    targetType: 'connection',
-    targetId: id,
-  });
+  // A backfill is audited once, as `connection.backfill`.
+  if (!window)
+    await recordAudit(sctx, {
+      orgId: conn.orgId,
+      ...auditActor(actor),
+      action: 'connection.sync',
+      targetType: 'connection',
+      targetId: id,
+    });
   return started;
 }
 
