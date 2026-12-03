@@ -24,7 +24,7 @@ describe('formatValue', () => {
     expect(formatValue('connectors', ['csv-url', 'webhook-push/*'])).toBe(
       'CSV sheet link, Webhook push',
     );
-    expect(formatValue('templates.stylesBlocked', [])).toContain('Poster passes');
+    expect(formatValue('templates.stylesBlocked', [])).toBe('All');
     expect(formatValue('templates.stylesBlocked', ['*'])).toBe('None');
     expect(formatValue('print', undefined)).toBe('Off');
   });
