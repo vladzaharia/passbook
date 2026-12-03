@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { SIGN_IN_CARD_COPY } from '@/shared/copy/login-reasons.ts';
 import { AUTH_PAGE_COPY, SIGN_IN_FOOTER, SIGN_IN_SENT } from '@/shared/copy/sign-in.ts';
+import { TURNSTILE_ACTION, TURNSTILE_SIGN_IN_ACTION } from '@/shared/turnstile.ts';
 import { prefersReducedMotion } from '../lib/motion.ts';
 import { Callout, Skeleton } from '../ui/index.ts';
 import { ChooseFace } from './login-choose-face.tsx';
@@ -131,6 +132,9 @@ export function LoginCard({ next, notice, direct = false, methods, front, scene 
   const emailRef = useRef<HTMLInputElement>(null);
   const codeRef = useRef<HTMLInputElement>(null);
   const face = sent ? 'code' : 'email';
+  // Discovery posts /auth/sign-in; every other request from the card is the magic-link one.
+  const action =
+    direct || sent || step.kind !== 'ask' ? TURNSTILE_ACTION : TURNSTILE_SIGN_IN_ACTION;
   const lastFace = useRef(face);
   const sizing = useFaceHeight(face);
 
@@ -287,6 +291,7 @@ export function LoginCard({ next, notice, direct = false, methods, front, scene 
         >
           <Turnstile
             siteKey={methods.siteKey}
+            action={action}
             {...signIn.widget}
             onInteractive={setChallengeShown}
           />

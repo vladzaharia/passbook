@@ -268,6 +268,30 @@ describe('POST /auth/sign-in', () => {
     }
   });
 
+  it('accepts sign_in on discovery and magic_request on the link request, each only for its own', async () => {
+    const strict = await harness({ TURNSTILE_SECRET: 'real-secret' });
+    try {
+      const discover = () =>
+        strict.call('/auth/sign-in', {
+          method: 'POST',
+          json: { email: addr(), turnstileToken: 'ok' },
+        });
+      const magic = () =>
+        strict.call('/auth/magic/request', {
+          method: 'POST',
+          json: { email: addr(), turnstileToken: 'ok' },
+        });
+      strict.turnstileAction.value = 'sign_in';
+      expect((await discover()).status).toBe(200);
+      expect((await magic()).status).toBe(403);
+      strict.turnstileAction.value = 'magic_request';
+      expect((await magic()).status).toBe(202);
+      expect((await discover()).status).toBe(403);
+    } finally {
+      strict.restore();
+    }
+  });
+
   it('leaves no counter and no discovery after a Turnstile failure', async () => {
     const email = await staff();
     const before = await discoverCounters();

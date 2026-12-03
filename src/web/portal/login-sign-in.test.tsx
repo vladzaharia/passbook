@@ -53,6 +53,24 @@ const cont = (user: ReturnType<typeof userEvent.setup>) =>
   user.click(screen.getByRole('button', { name: 'Continue' }));
 
 describe('one sign-in card', () => {
+  it('sets the sign_in action on the email face and magic_request on the link step', async () => {
+    const { user } = await setup(() =>
+      json({
+        method: 'redirect',
+        provider: { id: 'polaris', label: 'Polaris ID' },
+        url: '/auth/oidc/start',
+      }),
+    );
+    const actions = () =>
+      vi
+        .mocked(window.turnstile?.render as NonNullable<typeof window.turnstile>['render'])
+        .mock.calls.map(([, o]) => (o as { action: string }).action);
+    expect(actions().at(-1)).toBe('sign_in');
+    await cont(user);
+    await screen.findByRole('button', { name: 'Use email instead' });
+    await waitFor(() => expect(actions().at(-1)).toBe('magic_request'));
+  });
+
   it('shows the email face: Email, Continue, passkey autofill, footer', async () => {
     const { container } = await setup(() => json({ method: 'email' }));
     const email = screen.getByLabelText('Email');
@@ -111,7 +129,7 @@ describe('one sign-in card', () => {
       json({
         method: 'choose',
         providers: [
-          { id: 'org', label: 'Acme', url: '/auth/org/start' },
+          { id: 'org', label: 'Acme', url: '/auth/org-sso/acme/start' },
           { id: 'polaris', label: 'Polaris ID', url: '/auth/oidc/start' },
         ],
         email: true,
@@ -120,7 +138,7 @@ describe('one sign-in card', () => {
     await cont(user);
     expect(await screen.findByRole('heading', { name: 'Choose how to sign in' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Acme' }));
-    expect(goTo).toHaveBeenCalledWith('/auth/org/start');
+    expect(goTo).toHaveBeenCalledWith('/auth/org-sso/acme/start');
     expect(screen.getByRole('button', { name: 'Polaris ID' })).toBeVisible();
     token('tok-2');
     await user.click(screen.getByRole('button', { name: 'Email me a sign-in link' }));
@@ -132,7 +150,7 @@ describe('one sign-in card', () => {
     const { user } = await setup(() =>
       json({
         method: 'choose',
-        providers: [{ id: 'org', label: 'Acme', url: '/auth/org/start' }],
+        providers: [{ id: 'org', label: 'Acme', url: '/auth/org-sso/acme/start' }],
         email: false,
       }),
     );
