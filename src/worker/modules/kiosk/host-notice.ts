@@ -3,6 +3,7 @@ import { KioskDeviceSettingsSchema } from '../../../shared/contracts/scan-kiosk.
 import { strictEmail } from '../../../shared/email.ts';
 import { kioskHostEmail } from '../../email/kiosk-host.ts';
 import type { JobOf } from '../../jobs/types.ts';
+import { bump } from '../../platform/counters.ts';
 import { first } from '../../platform/db.ts';
 import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -44,8 +45,10 @@ async function recipientOf(ctx: ServiceContext, ids: HostNoticeIds): Promise<Rec
   const scanner = await getScanner(db, ids.scannerId);
   if (!scanner || !sameScope(scanner, ids) || scanner.revokedAt !== null) return null;
   const pass = (await passRowById(db, ids.orgId, ids.passId)).find((p) => p.mode === ids.mode);
-  if (!pass || pass.status !== 'active') return null;
-  if (!(await first(db, "SELECT 1 AS ok FROM orgs WHERE id = ? AND status = 'active'", [ids.orgId])))
+  if (pass?.status !== 'active') return null;
+  if (
+    !(await first(db, "SELECT 1 AS ok FROM orgs WHERE id = ? AND status = 'active'", [ids.orgId]))
+  )
     return null;
   if (ids.hostId) {
     const host = await hostById(db, ids.orgId, ids.hostId);
@@ -68,6 +71,8 @@ async function recipientOf(ctx: ServiceContext, ids: HostNoticeIds): Promise<Rec
   return address ? { address, name: null, scanner, pass } : null;
 }
 
+const ENQUEUE_MS = 300;
+
 const firstWord = (name: string) => name.trim().split(/\s+/)[0]?.slice(0, 24) ?? '';
 
 /**
@@ -77,6 +82,7 @@ const firstWord = (name: string) => name.trim().split(/\s+/)[0]?.slice(0, 24) ??
 export async function notifyHost(
   ctx: ServiceContext,
   ids: HostNoticeIds,
+  wait: (ms: number) => Promise<void> = (ms) => new Promise((done) => setTimeout(done, ms)),
 ): Promise<{ notified: boolean; hostName?: string } | null> {
   // Test passes are free and take any address, and a developer org sends no real mail: neither mails a host.
   if (ids.mode !== 'live' || (await isPreviewOnlyOrg(ctx.env.DB, ids.orgId)))
@@ -94,8 +100,11 @@ export async function notifyHost(
   )
     return answer(false);
   try {
-    await ctx.env.JOBS.send({ kind: 'kiosk.host_notice', ...ids, at: ctx.clock.now() });
-    return answer(true);
+    // The guest waits on this answer: a slow queue reads as not notified, the check-in stands.
+    const queued = ctx.env.JOBS.send({ kind: 'kiosk.host_notice', ...ids, at: ctx.clock.now() });
+    queued.catch(() => undefined);
+    const won = await Promise.race([queued.then(() => true), wait(ENQUEUE_MS).then(() => false)]);
+    return answer(won);
   } catch {
     ctx.log.error('kiosk.host_notice.enqueue_failed', {
       orgId: ids.orgId,
@@ -132,12 +141,16 @@ export async function handleKioskHostNotice(
     // No org 12/24 h setting exists yet; the US 12 h clock stands until one does.
     clock24: false,
   });
+  // Once per notice: a queue retry after the mail went out finds the claim and stops. The job's `at` is the window.
+  const sentKey = `kiosk:hostnotice:sent:${ids.passId}`;
+  if ((await bump(ctx.env.DB, sentKey, at)) > 1) return;
   try {
     await createEmailBindingMailer(ctx.env).send({ to: to.address, ...mail });
     ctx.log.info('kiosk.host_notice.sent', { orgId: ids.orgId, code: 'KIOSK_HOST_NOTICE' });
   } catch (error) {
     // Provider errors can carry the message, so none is logged; the queue retries.
     ctx.log.error('kiosk.host_notice.failed', { orgId: ids.orgId, code: 'KIOSK_HOST_NOTICE_SEND' });
+    await bump(ctx.env.DB, sentKey, at, -1);
     throw error;
   }
 }

@@ -3,9 +3,9 @@ import { makeOrg } from '../../../../test/helpers/index.ts';
 import { localDate } from '../../../shared/zoned.ts';
 import { kioskHostEmail } from '../../email/kiosk-host.ts';
 import type { AppEnv } from '../../platform/env.ts';
-import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
+import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { handleKioskHostNotice, notifyHost } from './host-notice.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
@@ -191,6 +191,33 @@ describe('rechecked at send time', () => {
       kit.ctx,
     );
     expect(mail).toHaveLength(0);
+  });
+});
+
+describe('a slow queue', () => {
+  it('answers not notified once the wait runs out', async () => {
+    vi.spyOn(kit.env.JOBS, 'send').mockReturnValue(new Promise(() => undefined));
+    const pass = await guest();
+    expect(await notifyHost(kit.ctx, ids(pass.id), () => Promise.resolve())).toEqual({
+      notified: false,
+    });
+  });
+});
+
+describe('once only', () => {
+  it('mails a retried job once, and again after a failed send', async () => {
+    const pass = await guest();
+    const job = { kind: 'kiosk.host_notice' as const, ...ids(pass.id), at: kit.clock.now() };
+    await handleKioskHostNotice(job, kit.ctx);
+    await handleKioskHostNotice(job, kit.ctx);
+    expect(mail).toHaveLength(1);
+    const other = await guest();
+    const again = { ...job, ...ids(other.id) };
+    const send = vi.fn().mockRejectedValueOnce(new Error('down')).mockResolvedValue({});
+    Object.assign(kit.env, { EMAIL: { send } });
+    await expect(handleKioskHostNotice(again, kit.ctx)).rejects.toThrow('down');
+    await handleKioskHostNotice(again, kit.ctx);
+    expect(send).toHaveBeenCalledTimes(2);
   });
 });
 
