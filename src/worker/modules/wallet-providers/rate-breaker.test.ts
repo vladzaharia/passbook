@@ -27,6 +27,7 @@ async function attachCredential(
   instanceId: string,
   id: string,
   scope: 'org' | 'platform' = 'org',
+  issuer = id,
 ) {
   const db = f.kit.env.DB;
   for (const name of [
@@ -43,16 +44,24 @@ async function attachCredential(
       created_at, updated_at) VALUES (?, ?, ?, ?, 'google', ?, 'abcd', 1, 1)`,
       [id, scope, scope === 'org' ? f.kit.org.id : null, 'test', await sha256Hex(id)],
     );
+  // The issuer is the account's identity_hash; a change to it moves the authority epoch, which this test does not exercise.
+  await run(db, 'DROP TRIGGER IF EXISTS wallet_provider_accounts_authority_epoch');
+  const issuerHash = await sha256Hex(`issuer:${issuer}`);
   await run(
     db,
-    `UPDATE wallet_provider_accounts SET credential_source_id = ?
+    `UPDATE wallet_provider_accounts SET credential_source_id = ?, identity_hash = ?
     WHERE id = (SELECT account_id FROM wallet_provider_instances WHERE id = ?)`,
-    [id, instanceId],
+    [id, issuerHash, instanceId],
   );
 }
 
 /** A pending Google upsert of the world's pass, on credential `credentialId`. */
-async function pending(f: World, credentialId: string, scope: 'org' | 'platform' = 'org') {
+async function pending(
+  f: World,
+  credentialId: string,
+  scope: 'org' | 'platform' = 'org',
+  issuer = credentialId,
+) {
   // The first tap queues the upsert and answers "preparing".
   await issueWalletOffer(f.kit.ctx, await tokenOf(f), 'google').catch(() => undefined);
   const op = await first<{ instanceId: string; version: number; id: string }>(
@@ -63,7 +72,7 @@ async function pending(f: World, credentialId: string, scope: 'org' | 'platform'
     [f.kit.org.id],
   );
   if (!op) throw new Error('the fixture queued no operation');
-  await attachCredential(f, op.instanceId, credentialId, scope);
+  await attachCredential(f, op.instanceId, credentialId, scope, issuer);
   // The fixture runs the tap's upsert inline; put it back in the queue.
   await run(
     f.kit.env.DB,
@@ -105,13 +114,19 @@ async function rateLimit(f: World, p: Awaited<ReturnType<typeof pending>>, hint:
   expect(
     await completeWalletOperation(ctx, {
       ...claim,
-      result: { kind: 'failure', reason: 'rate_limited', retryable: true, retryAfterMs: hint },
+      result: {
+        kind: 'failure',
+        reason: 'rate_limited',
+        retryable: true,
+        retryAfterMs: Math.max(hint, 1_000),
+        rateLimitHintMs: hint,
+      },
     } as never),
   ).toBe('retry');
 }
 
 describe('per-credential rate breaker', () => {
-  it('holds back another org on the same credential, not one with its own, and clears on expiry', async () => {
+  it('holds back another org on the same credential and issuer, not one with its own, and clears on expiry', async () => {
     const { f: a } = await fixture();
     const { f: b } = await fixture();
     const { f: c } = await fixture();
@@ -131,7 +146,7 @@ describe('per-credential rate breaker', () => {
       );
     expect(await rateRow(T + 1)).toMatchObject({
       state: 'degraded',
-      detail: 'Google is rate limiting the platform credential; syncs resume when it clears.',
+      detail: expect.stringContaining('on the platform credential'),
       data: { platform: 1, org: 0, credentials: 1 },
     });
     const due = (await listDueWalletOperations(a.kit.env.DB, T + 1, 100)).map((o) => o.id);
@@ -205,6 +220,7 @@ describe('per-credential rate breaker', () => {
       reason: 'rate_limited',
       retryable: true,
       retryAfterMs: 600_000,
+      rateLimitHintMs: 600_000,
     };
     expect(await completeWalletOperation(ctx, { ...claim, result } as never)).toBe('retry');
     expect(await until(f, p.credentialId)).toBe(T + 600_000);
@@ -282,7 +298,7 @@ describe('per-credential rate breaker', () => {
     ).find((r) => r.id === 'wallet-rate-limit');
     expect(row).toMatchObject({
       state: 'degraded',
-      detail: "Google is rate limiting an org credential; that org's syncs resume when it clears.",
+      detail: expect.stringContaining('its syncs resume when it clears'),
       data: { platform: 0, org: 1, credentials: 1 },
     });
   });
@@ -321,6 +337,74 @@ describe('per-credential rate breaker', () => {
       result: { kind: 'failure', reason: 'unavailable', retryable: true },
     } as never);
     expect(await until(g, q.credentialId)).toBe(T + 500_000);
+  });
+
+  it('does not hold back an org with a different issuer on the same platform credential', async () => {
+    const { f: a } = await fixture();
+    const { f: b } = await fixture();
+    const pa = await pending(a, 'shared-credential', 'platform', 'issuer-a');
+    const pb = await pending(b, 'shared-credential', 'platform', 'issuer-b');
+    const T = nowOf(a);
+    b.kit.clock.set(T);
+    await rateLimit(a, pa, 60_000);
+    for (const w of [a, b]) w.kit.clock.set(T + 1);
+    const due = (await listDueWalletOperations(a.kit.env.DB, T + 1, 100)).map((o) => o.id);
+    expect(due).toContain(pb.id);
+    expect(due).not.toContain(pa.id);
+    const claimB = { ...pb.ref, claimHandle: newWalletClaimHandle(), now: T + 1 };
+    expect(await claimWalletOperation(jobCtxOf(b.kit), claimB)).toBe('claimed');
+    const row = (
+      await checkWalletCredentials({ ...jobCtxOf(a.kit), clock: { now: () => T + 1 } })
+    ).find((r) => r.id === 'wallet-rate-limit');
+    expect(row?.data).toMatchObject({ platform: 1, org: 0, credentials: 1 });
+    expect(row?.detail).toContain('on the platform credential');
+  });
+
+  it('holds back the same issuer on the same credential', async () => {
+    const { f: a } = await fixture();
+    const { f: b } = await fixture();
+    const pa = await pending(a, 'shared-credential', 'platform', 'issuer-same');
+    const pb = await pending(b, 'shared-credential', 'platform', 'issuer-same');
+    const T = nowOf(a);
+    b.kit.clock.set(T);
+    await rateLimit(a, pa, 60_000);
+    b.kit.clock.set(T + 1);
+    const claimB = { ...pb.ref, claimHandle: newWalletClaimHandle(), now: T + 1 };
+    expect(await claimWalletOperation(jobCtxOf(b.kit), claimB)).toBe('not_claimable');
+  });
+
+  it('follows the Google hint, not the attempt count', async () => {
+    const worlds: Awaited<ReturnType<typeof fixture>>[] = [];
+    for (let n = 0; n < 5; n++) worlds.push(await fixture());
+    const lengthAt = async (n: number, attempt: number, hint?: number) => {
+      const f = worlds[n]!.f;
+      const p = await pending(f, `len-credential-${n}`);
+      await run(
+        f.kit.env.DB,
+        'UPDATE wallet_provider_instance_operations SET attempts = ? WHERE id = ?',
+        [attempt - 1, p.id],
+      );
+      const ctx = jobCtxOf(f.kit);
+      const claim = { ...p.ref, claimHandle: newWalletClaimHandle(), now: nowOf(f) };
+      expect(await claimWalletOperation(ctx, claim)).toBe('claimed');
+      const T = nowOf(f);
+      await completeWalletOperation(ctx, {
+        ...claim,
+        result: {
+          kind: 'failure',
+          reason: 'rate_limited',
+          retryable: true,
+          retryAfterMs: 2 ** attempt * 1_000,
+          ...(hint === undefined ? {} : { rateLimitHintMs: hint }),
+        },
+      } as never);
+      return ((await until(f, p.credentialId)) ?? 0) - T;
+    };
+    expect(await lengthAt(0, 1, 90_000)).toBe(90_000);
+    expect(await lengthAt(1, 5, 90_000)).toBe(90_000);
+    expect(await lengthAt(2, 5)).toBe(60_000);
+    expect(await lengthAt(3, 1, 5_000)).toBe(60_000);
+    expect(await lengthAt(4, 2, 7_200_000)).toBe(3_600_000);
   });
 
   it('the breaker lookup uses the rate-limited index, not a walk of the credential', async () => {

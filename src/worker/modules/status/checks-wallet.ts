@@ -80,9 +80,14 @@ export async function checkWalletCredentials(ctx: ServiceContext): Promise<Draft
             state: 'degraded',
             detail:
               limited.platform > 0
-                ? 'Google is rate limiting the platform credential; syncs resume when it clears.'
-                : "Google is rate limiting an org credential; that org's syncs resume when it clears.",
-            data: { platform: limited.platform, org: limited.org, credentials: limitedTotal },
+                ? `Google is rate limiting the issuer of ${limited.orgs.join(', ')} on the platform credential; that issuer's syncs resume when it clears.`
+                : `Google is rate limiting the issuer of ${limited.orgs.join(', ')}; its syncs resume when it clears.`,
+            data: {
+              platform: limited.platform,
+              org: limited.org,
+              credentials: limitedTotal,
+              orgs: limited.orgs.join(', '),
+            },
           } satisfies Draft,
         ]
       : []),

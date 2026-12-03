@@ -111,7 +111,8 @@ export async function completeWalletOperation(
         (result.reason as string) === 'ok' ||
         (result.reason as string) === 'not_issued' ||
         (result.retryAfterMs !== undefined &&
-          (!validTime(result.retryAfterMs) || result.retryAfterMs > 3_600_000)))) ||
+          (!validTime(result.retryAfterMs) || result.retryAfterMs > 3_600_000)) ||
+        (result.rateLimitHintMs !== undefined && !validTime(result.rateLimitHintMs)))) ||
     (result.kind === 'not_issued' &&
       (result.httpStatus !== undefined || result.rawBody !== undefined))
   )

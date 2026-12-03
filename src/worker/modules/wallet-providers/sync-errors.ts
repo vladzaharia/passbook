@@ -18,6 +18,8 @@ export interface WalletSyncFailure {
   disposition: 'retry' | 'failed' | 'uncertain';
   status: number | null;
   retryAfterMs: number | null;
+  /** Google's own rate limit hint, unchanged by the attempt count; the breaker length follows it alone. */
+  rateLimitHintMs?: number;
 }
 
 export const MAX_WALLET_SYNC_ATTEMPTS = 8;
@@ -105,6 +107,9 @@ export function classifyWalletSyncFailure(
               operationKind === 'revoke' ? MAX_REVOKE_RATE_LIMIT_MS : MAX_RETRY_MS,
             )
           : null,
+        ...(error.retryAfterMs !== undefined && Number.isFinite(error.retryAfterMs)
+          ? { rateLimitHintMs: error.retryAfterMs }
+          : {}),
       };
     }
     if (error.code === 'unauthorized' && error.staleToken) {

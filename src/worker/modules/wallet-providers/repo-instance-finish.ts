@@ -20,7 +20,7 @@ import { credentialOfInstance } from './repo-rate-breaker.ts';
 import { MAX_REVOKE_RATE_LIMIT_MS } from './retry-limits.ts';
 import { SAMSUNG_UNCONFIRMED_SERVE_MS } from './samsung-limits.ts';
 
-/** An open breaker lasts at least this long, so a rate limit with no hint still holds back the credential. */
+/** An open breaker lasts at least this long, so a rate limit with no hint still holds back the issuer. */
 const MIN_BREAKER_MS = 60_000;
 
 /**
@@ -46,6 +46,7 @@ export async function finishOperation(
       : p.result.kind === 'not_issued'
         ? 'not_issued'
         : p.result.reason;
+  const hintMs = p.result.kind === 'failure' ? p.result.rateLimitHintMs : undefined;
   const retryMs = p.result.kind === 'failure' ? (p.result.retryAfterMs ?? 0) : 0;
   // Shared by the operation UPDATE and the outcome INSERT, which runs first so it sees the claimed row.
   const claimedWhere = `op.id = proven.id AND op.id = ? AND op.instance_id = ? AND op.version = ? AND op.attempts = ?
@@ -167,10 +168,10 @@ export async function finishOperation(
         [p.now, p.now, p.instanceId, p.provider, p.operationId, p.hash, p.attempt, p.now],
       ),
     );
-  // Same grant as the result, so the breaker is atomic with it; every instance on the credential reads this column.
+  // Same grant as the result, so the breaker is atomic with it; every instance of the same credential and issuer reads this column.
   const breakerUntil =
     p.provider === 'google' && reason === 'rate_limited'
-      ? p.now + Math.min(Math.max(retryMs, MIN_BREAKER_MS), MAX_REVOKE_RATE_LIMIT_MS)
+      ? p.now + Math.min(Math.max(hintMs ?? 0, MIN_BREAKER_MS), MAX_REVOKE_RATE_LIMIT_MS)
       : null;
   if (breakerUntil !== null)
     g.include(
