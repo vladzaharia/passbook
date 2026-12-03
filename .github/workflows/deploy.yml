@@ -47,6 +47,7 @@ jobs:
         with:
           ref: ${{ env.SHA }}
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Skip when a newer commit is deployed
         id: order
@@ -205,9 +206,11 @@ jobs:
 
       - name: Mark deployed
         if: steps.deploy.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           git tag -f deployed/production "$SHA"
-          git push --force origin refs/tags/deployed/production
+          git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}" refs/tags/deployed/production
 
       - name: Smoke checks
         id: smoke
