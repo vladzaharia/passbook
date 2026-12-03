@@ -1022,10 +1022,12 @@ class PlatformInvitationsResource:
         self,
         *,
         cursor: str | None = None,
+        limit: int | None = None,
+        state: _Literal["pending", "accepted", "expired", "revoked"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.PlatformInvitationsListItem]:
         """List platform invitations `GET /api/v1/platform/invitations`"""
-        return self._core.paginate("GET", "/api/v1/platform/invitations", query={"cursor": cursor}, result=m.PlatformInvitationsListResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", "/api/v1/platform/invitations", query={"cursor": cursor, "limit": limit, "state": state}, result=m.PlatformInvitationsListResult, cursor_param="cursor", **opts)
 
 
 class PlatformWalletAccountsGoogleManagedResource:

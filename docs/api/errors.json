@@ -885,6 +885,15 @@
       ]
     },
     {
+      "code": "BADGE_CHALLENGE_INVALID",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_LIMIT",
       "statuses": [
         409
@@ -896,6 +905,20 @@
     {
       "code": "BADGE_LINK_LOST",
       "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_NOT_ACCEPTED",
+      "statuses": [
+        403,
+        409
+      ],
+      "primary": [
+        403,
         409
       ],
       "modules": [
@@ -3647,6 +3670,15 @@
       ]
     },
     {
+      "code": "IDP_SETUP_BLOCKED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_SETUP_CLIENT_MISSING",
       "statuses": [
         409
@@ -3693,6 +3725,15 @@
     },
     {
       "code": "IDP_SETUP_MIRROR_EMPTY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "IDP_SETUP_REQUIRED",
       "statuses": [
         409
       ],
@@ -4513,6 +4554,15 @@
         "dev-access",
         "idp",
         "orgs"
+      ]
+    },
+    {
+      "code": "LEVEL_TOO_LOW",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -5707,6 +5757,7 @@
         403
       ],
       "modules": [
+        "idp",
         "nfc",
         "platform"
       ]
@@ -5751,6 +5802,15 @@
       "code": "PIN_INVALID",
       "statuses": [
         400
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PIN_LOCKED",
+      "statuses": [
+        429
       ],
       "modules": [
         "scan"
@@ -6045,6 +6105,69 @@
       ],
       "modules": [
         "prints"
+      ]
+    },
+    {
+      "code": "PROVISION_ORG_INVITATION_ENDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_ORG_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_ORG_PERSONAL",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_RATE",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_SEND_FAILED",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_SLUG_TAKEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "PROVISION_SUPPORT_ALONE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "idp"
       ]
     },
     {

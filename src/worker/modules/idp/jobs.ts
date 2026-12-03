@@ -27,6 +27,12 @@ const SWEEP_LIMIT = 20;
 
 type Gate = Pick<RunEnv, 'dry' | 'blocked'>;
 
+/** Why a run may not start: paused, judged unsafe (`setupBlock` names what Set up cannot fix), or no answer. */
+export type GateResult =
+  | ({ ok: true } & Gate)
+  | { ok: false; why: 'frozen' | 'unavailable' }
+  | { ok: false; why: 'unsafe'; setupBlock: string[] };
+
 /**
  * One health read per run. Polaris ID unreachable, frozen or unsafe ends the run before any change is
  * attempted; marks stay due. `dry` is Polaris ID's mode.
@@ -34,11 +40,7 @@ type Gate = Pick<RunEnv, 'dry' | 'blocked'>;
  * A dry run records drift rows and nothing else: no observed state, error codes, hold, session change, sandbox
  * close, sponsorship settle, claim sweep or reconcile mark. Its marks stay, due again after `DRY_DEFER_MS`.
  */
-export async function openGate(
-  ctx: ServiceContext,
-  rpc: IdpRpc,
-  job: string,
-): Promise<Gate | null> {
+export async function openGate(ctx: ServiceContext, rpc: IdpRpc, job: string): Promise<GateResult> {
   try {
     const health = await rpc.health();
     if (health.frozen || !health.ok || health.unsafe.length > 0) {
@@ -46,12 +48,13 @@ export async function openGate(
         code: health.frozen ? 'IDP_FROZEN' : 'IDP_UNSAFE_CONFIG',
         unsafe: health.unsafe.length,
       });
-      return null;
+      if (health.frozen) return { ok: false, why: 'frozen' };
+      return { ok: false, why: 'unsafe', setupBlock: health.setupBlock };
     }
-    return { dry: health.mode !== 'live', blocked: new Set(health.blocked) };
+    return { ok: true, dry: health.mode !== 'live', blocked: new Set(health.blocked) };
   } catch (error) {
     ctx.log.warn(`${job}.unavailable`, { code: idpCodeOf(error) ?? 'IDP_UNAVAILABLE' });
-    return null;
+    return { ok: false, why: 'unavailable' };
   }
 }
 
@@ -132,7 +135,7 @@ export async function drainIdp(
   await leased(ctx, db, 'idp.drain', async (renew) => {
     const rpc = idpClient(counter.env, ctx.log);
     const gate = await openGate(ctx, rpc, 'idp.drain');
-    if (!gate) return;
+    if (!gate.ok) return;
     if (!gate.dry) {
       await sweepClaims(db, claims, ctx.clock.now());
       await sweepRevocations(counted);
@@ -143,7 +146,8 @@ export async function drainIdp(
       ctx: counted,
       rpc,
       runId: ctx.ids.id(),
-      ...gate,
+      dry: gate.dry,
+      blocked: gate.blocked,
       renew,
     };
     let targets = 0;
@@ -195,12 +199,13 @@ export async function reconcileIdp(ctx: ServiceContext, cap = RECONCILE_QUERY_CA
     async (renew) => {
       const rpc = idpClient(counter.env, ctx.log);
       const gate = await openGate(ctx, rpc, 'idp.reconcile');
-      if (!gate) return;
+      if (!gate.ok) return;
       const env: RunEnv = {
         ctx: counted,
         rpc,
         runId: ctx.ids.id(),
-        ...gate,
+        dry: gate.dry,
+        blocked: gate.blocked,
         renew,
       };
       await reconcile(env, counter.count, limit);
