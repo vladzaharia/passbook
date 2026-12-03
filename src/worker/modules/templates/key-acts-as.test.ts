@@ -236,3 +236,22 @@ describe('who a key acts as on the release path', () => {
     );
   });
 });
+
+describe('designer ops with an API key', () => {
+  it('a templates:write key applies ops; a template-limited key is refused', async () => {
+    const t = await setup();
+    const id = t.template.id;
+    const base = t.template.versions[0]?.version ?? '';
+    const ops = { baseVersion: base, ops: [{ op: 'paper', patch: { size: 'cr80' } }] };
+    const res = await send('POST', `/templates/${id}/ops?dryRun=true`, t.service, ops);
+    expect(res.status, await res.clone().text()).toBe(200);
+    const limited = await keyRow(t.org.id, {
+      mode: 'test',
+      createdBy: t.owner.userId,
+      templateIds: [id],
+    });
+    await expectProblem(await send('POST', `/templates/${id}/ops`, limited, ops), 403, [
+      'API_KEY_RESTRICTED_ROUTE',
+    ]);
+  });
+});
