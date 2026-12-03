@@ -44,8 +44,10 @@ jobs:
           printf '%s\n' "$out" >> "$GITHUB_OUTPUT"
       - name: Say which run was reused
         if: ${{ steps.reuse.outputs.reuse == 'true' }}
+        env:
+          RUN_ID: ${{ steps.reuse.outputs.run_id }}
         run: |
-          echo "Reused full ci run ${{ steps.reuse.outputs.run_id }}: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ steps.reuse.outputs.run_id }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Reused full ci run $RUN_ID: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" >> "$GITHUB_STEP_SUMMARY"
       # `check` is skipped on a reuse, and a new advisory can land without a new commit, so audit on every main push.
       - name: Audit production dependencies
         if: ${{ steps.reuse.outputs.reuse == 'true' }}
