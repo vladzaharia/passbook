@@ -29,6 +29,7 @@ import { joinLedgerRow, joinOnlyInserts, pinOf } from './authority-pin.ts';
 import type { GrantScope, Principal } from './authority-principal.ts';
 import { assertReceipt, type ReceiptStatement } from './authority-receipt.ts';
 import { keyMayJoin, keyMayRow, keyMayWrite } from './authority-restrict.ts';
+import { restrictedColumnRefusal } from './authority-restricted.ts';
 import {
   assertBudget,
   type BuiltStatement,
@@ -128,7 +129,14 @@ export class Grant {
     return this.#push(build(allowed, this.#pin, this.#keyed));
   }
 
+  /** A column only some purposes set (`RESTRICTED_COLUMNS`) is refused under any other. */
+  #assertColumns(table: string, columns: readonly string[]): void {
+    const refused = restrictedColumnRefusal(table, this.purpose, columns);
+    if (refused) throw new AuthorityError('GRANT_SCOPE_OVERRIDE', refused);
+  }
+
   update(table: string, options: WriteOptions): GrantedStatement {
+    this.#assertColumns(table, [...Object.keys(options.set ?? {}), ...(options.inc ?? [])]);
     return this.#write('updating', keyMayRow(table), table, (t, pin, keyed) =>
       tagged(buildUpdate(this.id, this.scope, t, options, pin, keyed), options.tag),
     );
@@ -168,6 +176,12 @@ export class Grant {
     values: SqlValue[],
     options: UpsertOptions,
   ): GrantedStatement {
+    this.#assertColumns(table, [
+      ...(options.update ?? []),
+      ...Object.keys(options.copy ?? {}),
+      ...Object.keys(options.set ?? {}),
+      ...(options.inc ?? []),
+    ]);
     return this.#write('upserting', keyMayRow(table, options.from), table, (t, pin, keyed) =>
       tagged(
         buildUpsert(this.id, this.scope, t, columns, values, options, pin, keyed),

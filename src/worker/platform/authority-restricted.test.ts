@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOG_TABLES } from './authority-restricted/billing-catalog.ts';
-import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
+import {
+  INSERT_ONLY_PURPOSES,
+  RESTRICTED_COLUMNS,
+  RESTRICTED_TABLES,
+  restrictedColumnRefusal,
+} from './authority-restricted.ts';
 import { GUARDED_TABLES } from './authority-tables.ts';
 
 const KEYSET = ['create', 'rotate', 'retire_key', 'revoke_key', 'disable'].map(
@@ -118,5 +123,19 @@ describe('platform tables that take inserts and deletes', () => {
   it('are all restricted to named purposes', () => {
     for (const [table, t] of Object.entries(GUARDED_TABLES))
       if (t.platform?.rows) expect(RESTRICTED_TABLES[table], table).toBeDefined();
+  });
+});
+
+describe('restricted columns', () => {
+  it('only the publish purpose sets a catalog version status', () => {
+    const publish = ['platform.catalog.publish'];
+    expect(RESTRICTED_COLUMNS).toEqual({
+      catalog_versions: { status: publish, published_at: publish },
+    });
+    const refuse = (purpose: string, col: string) =>
+      restrictedColumnRefusal('catalog_versions', purpose, [col]);
+    expect(refuse('platform.catalog.save', 'status')).toMatch(/platform\.catalog\.publish/);
+    expect(refuse('platform.catalog.save', 'doc_json')).toBe(null);
+    expect(refuse('platform.catalog.publish', 'status')).toBe(null);
   });
 });

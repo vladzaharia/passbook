@@ -44,3 +44,24 @@ export const RESTRICTED_TABLES = assemble('restricted');
 
 /** Restricted purposes that may only insert into a table (no update, delete or upsert). */
 export const INSERT_ONLY_PURPOSES = assemble('insertOnly');
+
+/** Columns only the listed purposes may set when they change a row (table -> column -> purposes). */
+export const RESTRICTED_COLUMNS: Readonly<
+  Record<string, Readonly<Record<string, readonly string[]>>>
+> = Object.fromEntries(AREAS.flatMap((a) => Object.entries(a.columns ?? {})));
+
+/** Why `purpose` may not set one of `columns` on `table` in an update or upsert, or null. Inserts stay with the triggers. */
+export function restrictedColumnRefusal(
+  table: string,
+  purpose: string,
+  columns: readonly string[],
+): string | null {
+  const rules = RESTRICTED_COLUMNS[table.toLowerCase()];
+  if (!rules) return null;
+  for (const column of columns) {
+    const only = rules[column];
+    if (only && !only.includes(purpose))
+      return `${table}.${column} is set only by ${only.join(' or ')}.`;
+  }
+  return null;
+}
