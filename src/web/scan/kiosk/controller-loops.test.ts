@@ -64,6 +64,43 @@ describe('heartbeat and poll under failure', () => {
     s.controller.stop();
   });
 
+  it('keeps the normal cadence after a 4xx answer', async () => {
+    const s = setup({
+      'POST /scan/kiosk/heartbeat': () => {
+        throw new ScanApiError({ status: 403, code: 'x', detail: 'x' });
+      },
+    });
+    await s.controller.start();
+    await s.clock.advance(0);
+    await s.clock.advance(30_000);
+    expect(s.server.called('POST', '/scan/kiosk/heartbeat')).toHaveLength(2);
+    s.controller.stop();
+  });
+
+  it('tells the owner once even when a call works between two revoked answers', async () => {
+    let n = 0;
+    const onExit = vi.fn();
+    const s = setup({
+      'POST /scan/kiosk/heartbeat': () => {
+        if (n++ % 2 === 0)
+          throw new ScanApiError({ status: 401, code: 'SCANNER_REVOKED', detail: 'x' });
+        return { configEpoch: 1, paused: false };
+      },
+    });
+    const controller = createKioskController({
+      api: s.server.api,
+      clock: s.clock,
+      scannerId: 'sc1',
+      onExit,
+    });
+    await controller.start();
+    await s.clock.advance(0);
+    await s.clock.advance(30_000);
+    await s.clock.advance(30_000);
+    expect(onExit).toHaveBeenCalledTimes(1);
+    controller.stop();
+  });
+
   it('does not re-pause from a heartbeat answer older than a resume', async () => {
     let release: (v: unknown) => void = () => undefined;
     let n = 0;
@@ -136,6 +173,8 @@ describe('leaving the staff menu', () => {
     s.controller.hide();
     await s.clock.advance(10);
     expect(s.controller.getState().screen.s).toBe('home');
+    expect(s.server.staff.staffSignOut).toHaveBeenCalledTimes(1);
+    await s.clock.advance(3000);
     expect(s.server.staff.staffSignOut).toHaveBeenCalledTimes(2);
     s.controller.stop();
   });

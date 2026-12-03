@@ -37,7 +37,12 @@ const unreachable = (error: unknown): boolean =>
  */
 export function createKioskController(deps: KioskDeps) {
   const { clock } = deps;
-  const api = guardKioskApi(deps.api, () => deps.onExit?.());
+  let exited = false;
+  const api = guardKioskApi(deps.api, () => {
+    if (exited) return;
+    exited = true;
+    deps.onExit?.();
+  });
   const newId = deps.newId ?? scanId;
   let state = initialState(null, clock.now());
   let listFresh = false;
@@ -62,6 +67,7 @@ export function createKioskController(deps: KioskDeps) {
     state: () => state,
     signal: () => abort.signal,
     newId,
+    wait: (ms) => new Promise<void>((resolve) => clock.setTimeout(resolve, ms)),
     scanSent: (id) => {
       lastScanId = id;
     },
@@ -150,6 +156,9 @@ export function createKioskController(deps: KioskDeps) {
 
   /** Doubles the wait per failure, up to `cap`. */
   const backoff = (base: number, fails: number, cap: number) => Math.min(base * 2 ** fails, cap);
+  /** Only a dead connection or a 5xx says the server is struggling; a 4xx answer is not load. */
+  const struggling = (error: unknown) =>
+    !(error instanceof ScanApiError) || error.status === 0 || error.status >= 500;
 
   async function heartbeat() {
     try {
@@ -165,7 +174,7 @@ export function createKioskController(deps: KioskDeps) {
         });
       if (res.configEpoch !== state.config?.configEpoch) await loadConfig();
     } catch (error) {
-      beatFails++;
+      beatFails = struggling(error) ? beatFails + 1 : 0;
       deps.report?.('kiosk.heartbeat_failed', error);
       if (unreachable(error)) setOnline(false);
     }
@@ -192,7 +201,7 @@ export function createKioskController(deps: KioskDeps) {
       if (sc.s === 'help' && sc.requestId)
         dispatch({ type: 'helpView', epoch: state.epoch, view: await api.help(sc.requestId) });
     } catch (error) {
-      pollFails++;
+      pollFails = struggling(error) ? pollFails + 1 : 0;
       deps.report?.('kiosk.poll_failed', error);
       if (unreachable(error)) setOnline(false);
     }
