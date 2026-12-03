@@ -6909,8 +6909,8 @@ export type PassDetail = {
     id: string;
     name: string | null;
   }>;
-  downloadUrl: string;
-  publicUrl: string;
+  downloadUrl: string | null;
+  publicUrl: string | null;
   testPreview?: boolean;
   channels?: {
     mobile?: {

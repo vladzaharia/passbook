@@ -11172,10 +11172,16 @@
             }
           },
           "downloadUrl": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "publicUrl": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "testPreview": {
             "type": "boolean",

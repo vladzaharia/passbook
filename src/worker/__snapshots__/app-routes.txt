@@ -2881,6 +2881,8 @@ ALL /p/:token/wallet/:provider
 ALL /p/wallet/samsung/:offer
 GET /p/:token/wallet/:provider
 GET /p/:token/wallet/:provider
+POST /p/:token/wallet/:provider
+POST /p/:token/wallet/:provider
 GET /p/wallet/samsung/:offer
 GET /p/wallet/samsung/:offer
 ALL /w/i/*
@@ -2933,6 +2935,8 @@ GET /p/:token/barcode
 GET /p/:token/barcode
 GET /p/:token/pass.pkpass
 GET /p/:token/pass.pkpass
+POST /p/:token/pass.pkpass
+POST /p/:token/pass.pkpass
 GET /p/:token/assets/:name
 GET /p/:token/assets/:name
 ALL /preview/*

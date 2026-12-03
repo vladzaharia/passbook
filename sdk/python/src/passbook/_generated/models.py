@@ -10036,8 +10036,8 @@ class PassDetail(_Model):
     stamps: _Dict[str, _Any] | None = None
     term: _Dict[str, _Any] | None = None
     blockedUsers: _List[PassDetailBlockedUsersItem]
-    downloadUrl: str
-    publicUrl: str
+    downloadUrl: str | None
+    publicUrl: str | None
     testPreview: bool | None = None
     channels: PassDetailChannels | None = None
     registrations: int
