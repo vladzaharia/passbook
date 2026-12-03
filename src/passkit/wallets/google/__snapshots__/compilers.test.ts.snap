@@ -7542,12 +7542,12 @@ exports[`Google compilers over every starter and baked template > starter-staff-
         "id": "footerFields.team-poster",
       },
       {
-        "body": "For entry checks and attendance. It does not open doors.",
+        "body": "For entry checks and attendance.",
         "header": "Terms",
         "id": "backFields.terms",
       },
       {
-        "body": "For entry checks and attendance. It does not open doors.",
+        "body": "For entry checks and attendance.",
         "header": "Terms",
         "id": "backFields.terms-poster",
       },
@@ -7718,12 +7718,12 @@ exports[`Google compilers over every starter and baked template > starter-staff-
         "id": "footerFields.team-poster",
       },
       {
-        "body": "For entry checks and attendance. It does not open doors.",
+        "body": "For entry checks and attendance.",
         "header": "Terms",
         "id": "backFields.terms",
       },
       {
-        "body": "For entry checks and attendance. It does not open doors.",
+        "body": "For entry checks and attendance.",
         "header": "Terms",
         "id": "backFields.terms-poster",
       },

@@ -65,7 +65,7 @@
       {
         "key": "terms-poster",
         "label": "Terms",
-        "value": "For entry checks and attendance. It does not open doors."
+        "value": "For entry checks and attendance."
       },
       {
         "key": "contact-poster",
@@ -131,7 +131,7 @@
       {
         "key": "terms",
         "label": "Terms",
-        "value": "For entry checks and attendance. It does not open doors."
+        "value": "For entry checks and attendance."
       },
       {
         "key": "contact",

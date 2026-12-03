@@ -2,7 +2,7 @@
 import type { BakedTemplate } from '../worker/modules/templates/baked-types.ts';
 
 /** Hash of every template id@version; syncBakedTemplates() runs once per isolate per value. */
-export const BAKED_BUILD_HASH = "cca825e509d45fa0be6dbad40300341252936afb";
+export const BAKED_BUILD_HASH = "78835b12d577bb4777cce889064661bdc7109dbf";
 
 export const bakedTemplates: readonly BakedTemplate[] = [
   {
@@ -13275,9 +13275,9 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-staff-badge",
     "slug": "starter-staff-badge",
-    "version": "6a4402dbc1b8fe5d",
+    "version": "019614aaf7303301",
     "name": "Staff badge",
-    "description": "Entry check and attendance for your team. Never a door credential.",
+    "description": "Opens your doors. Entry and attendance for your team.",
     "org": null,
     "blueprint": true,
     "styles": [
@@ -13287,7 +13287,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
     "manifest": {
       "schema": 1,
       "name": "Staff badge",
-      "description": "Entry check and attendance for your team. Never a door credential.",
+      "description": "Opens your doors. Entry and attendance for your team.",
       "wallets": {
         "schema": 1,
         "google": {
@@ -13773,7 +13773,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
           {
             "key": "terms-poster",
             "label": "Terms",
-            "value": "For entry checks and attendance. It does not open doors."
+            "value": "For entry checks and attendance."
           },
           {
             "key": "contact-poster",
@@ -13839,7 +13839,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
           {
             "key": "terms",
             "label": "Terms",
-            "value": "For entry checks and attendance. It does not open doors."
+            "value": "For entry checks and attendance."
           },
           {
             "key": "contact",
@@ -13866,7 +13866,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 896,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/artwork@2x.png"
+          "path": "/templates/starter-staff-badge/019614aaf7303301/artwork@2x.png"
         }
       },
       {
@@ -13880,7 +13880,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1344,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/artwork@3x.png"
+          "path": "/templates/starter-staff-badge/019614aaf7303301/artwork@3x.png"
         }
       },
       {
@@ -13893,7 +13893,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 1636045370,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/en.lproj/pass.strings"
+          "path": "/templates/starter-staff-badge/019614aaf7303301/en.lproj/pass.strings"
         }
       },
       {
@@ -13907,7 +13907,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/icon@2x.png"
+          "path": "/templates/starter-staff-badge/019614aaf7303301/icon@2x.png"
         }
       },
       {
@@ -13921,7 +13921,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/icon@3x.png"
+          "path": "/templates/starter-staff-badge/019614aaf7303301/icon@3x.png"
         }
       },
       {
@@ -13935,7 +13935,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/logo@2x.png"
+          "path": "/templates/starter-staff-badge/019614aaf7303301/logo@2x.png"
         }
       },
       {
@@ -13949,7 +13949,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/logo@3x.png"
+          "path": "/templates/starter-staff-badge/019614aaf7303301/logo@3x.png"
         }
       },
       {
@@ -13963,7 +13963,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 60,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/primaryLogo@2x.png"
+          "path": "/templates/starter-staff-badge/019614aaf7303301/primaryLogo@2x.png"
         }
       },
       {
@@ -13977,7 +13977,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 90,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/primaryLogo@3x.png"
+          "path": "/templates/starter-staff-badge/019614aaf7303301/primaryLogo@3x.png"
         }
       },
       {
@@ -13991,7 +13991,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 180,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/thumbnail@2x.png"
+          "path": "/templates/starter-staff-badge/019614aaf7303301/thumbnail@2x.png"
         }
       },
       {
@@ -14005,7 +14005,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 270,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/thumbnail@3x.png"
+          "path": "/templates/starter-staff-badge/019614aaf7303301/thumbnail@3x.png"
         }
       },
       {
@@ -14019,7 +14019,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/wallets/google/logo.png"
+          "path": "/templates/starter-staff-badge/019614aaf7303301/wallets/google/logo.png"
         }
       },
       {
@@ -14033,7 +14033,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1860,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/6a4402dbc1b8fe5d/wallets/google/thumbnail.png"
+          "path": "/templates/starter-staff-badge/019614aaf7303301/wallets/google/thumbnail.png"
         }
       }
     ],

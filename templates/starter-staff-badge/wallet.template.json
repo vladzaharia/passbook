@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "Staff badge",
-  "description": "Entry check and attendance for your team. Never a door credential.",
+  "description": "Opens your doors. Entry and attendance for your team.",
   "wallets": {
     "schema": 1,
     "google": {
