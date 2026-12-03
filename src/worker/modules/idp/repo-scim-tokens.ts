@@ -96,32 +96,31 @@ export const purgeRetired = (db: D1Database, before: number) =>
   );
 
 /**
- * Retires every live token (`ids`: the active one and the pending one) and writes the audit row in one batch;
- * the row lands only if this call retired one. Returns whether it did.
+ * Retires every live token (active and pending, by state: a token minted meanwhile is included) and writes the
+ * audit row in one batch; the row lands only if a live token existed. Returns whether it did.
  */
 export async function retireLive(
   db: D1Database,
   ctx: Parameters<typeof auditStmtWhere>[1],
-  ids: string[],
   now: number,
   audit: AuditEntry,
 ): Promise<boolean> {
-  const marks = ids.map(() => '?').join(', ');
+  // The audit row goes first, while a live token still exists to match; the update then retires every one.
   const results = await batch(db, [
-    stmt(
-      db,
-      `UPDATE idp_scim_tokens SET state = 'retired', retired_at = ? WHERE id IN (${marks}) AND state IN ('active', 'pending')`,
-      [now, ...ids],
-    ),
     auditStmtWhere(
       db,
       ctx,
       audit,
-      `EXISTS (SELECT 1 FROM idp_scim_tokens WHERE id IN (${marks}) AND state = 'retired' AND retired_at = ?)`,
-      [...ids, now],
+      "EXISTS (SELECT 1 FROM idp_scim_tokens WHERE state IN ('active', 'pending'))",
+      [],
+    ),
+    stmt(
+      db,
+      "UPDATE idp_scim_tokens SET state = 'retired', retired_at = ? WHERE state IN ('active', 'pending')",
+      [now],
     ),
   ]);
-  return (results[0]?.meta.changes ?? 0) > 0;
+  return (results[1]?.meta.changes ?? 0) > 0;
 }
 
 /** True once any token has been made active: from then on the `SCIM_BEARER_TOKEN` secret is never valid again. */

@@ -2,10 +2,8 @@ import type { Actor } from '../../platform/actor.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
-  activeToken,
   flipToActive,
   insertPending,
-  pendingToken,
   purgeRetired,
   retireLive,
   retireStalePending,
@@ -64,19 +62,12 @@ export async function dailyScimTokens(ctx: ServiceContext): Promise<void> {
  * isolate forgets its cached rows; others refuse the tokens within 5 s. The env secret stays inert afterwards.
  */
 export async function retireActiveScimToken(ctx: ServiceContext, actor: Actor): Promise<boolean> {
-  const live = [await activeToken(ctx.env.DB), await pendingToken(ctx.env.DB)].filter(
-    (t) => t !== null,
-  );
-  if (live.length === 0) return false;
-  const ids = live.map((t) => t.id);
-  const revoked = await retireLive(ctx.env.DB, ctx, ids, ctx.clock.now(), {
+  const revoked = await retireLive(ctx.env.DB, ctx, ctx.clock.now(), {
     actorType: actor.actorType,
     actorId: actor.actorId,
     action: 'idp.scim_token_revoked',
     targetType: 'idp',
     targetId: 'scim_token',
-    // The audit redactor drops identifiers of this length, so the row carries the count; target_id names the token kind.
-    detail: { retired: ids.length },
   });
   dropScimTokenCache();
   return revoked;

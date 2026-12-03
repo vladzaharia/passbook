@@ -105,17 +105,41 @@ describe('SCIM receiver: D1 tokens', () => {
     const actor = { actorType: 'user', actorId: 'admin-1' } as Parameters<
       typeof retireActiveScimToken
     >[1];
+    const before = (await await all(env.DB, "SELECT 1 FROM audit_log WHERE action = 'idp.scim_token_revoked'")).length;
     expect(await retireActiveScimToken(s.r.ctx, actor)).toBe(true);
     expect(await activateScimToken(s.r.ctx, b.id)).toBe(false);
     s.r.f.clock.advance(6_000);
     expect(await status(s, a.token)).toBe(404);
     expect(await status(s, b.token)).toBe(404);
     expect(await status(s, TOKEN)).toBe(404);
-    const audit = await all<{ detail: string }>(
-      env.DB,
-      "SELECT detail FROM audit_log WHERE action = 'idp.scim_token_revoked' AND detail LIKE '%\"retired\":2%'",
-    );
-    expect(audit).toHaveLength(1);
+    expect(
+      await all(env.DB, "SELECT 1 FROM audit_log WHERE action = 'idp.scim_token_revoked'"),
+    ).toHaveLength(before + 1);
+  });
+
+  it('a revoke retires by state: a pending token with no active one is retired and counts as revoked', async () => {
+    const s = await scimRig();
+    const b = await mintScimToken(s.r.ctx, 'actor-1');
+    const actor = { actorType: 'user', actorId: 'admin-1' } as Parameters<
+      typeof retireActiveScimToken
+    >[1];
+    expect(await retireActiveScimToken(s.r.ctx, actor)).toBe(true);
+    expect((await stateOf(b.token))?.state).toBe('retired');
+    expect(await retireActiveScimToken(s.r.ctx, actor)).toBe(false);
+  });
+
+  it('the purge keeps the activated marker row 30 days after a revoke', async () => {
+    const s = await scimRig();
+    const a = await mintScimToken(s.r.ctx, 'actor-1');
+    await activateScimToken(s.r.ctx, a.id);
+    const actor = { actorType: 'user', actorId: 'admin-1' } as Parameters<
+      typeof retireActiveScimToken
+    >[1];
+    expect(await retireActiveScimToken(s.r.ctx, actor)).toBe(true);
+    s.r.f.clock.advance(31 * 86_400_000);
+    await dailyScimTokens(s.r.ctx);
+    expect((await stateOf(a.token))?.state).toBe('retired');
+    expect(await status(s, TOKEN)).toBe(404);
   });
 
   it('writes last_auth_at at most once a minute', async () => {

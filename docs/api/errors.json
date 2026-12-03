@@ -1116,6 +1116,24 @@
       ]
     },
     {
+      "code": "BREAKGLASS_EMAIL_TAKEN",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "auth"
+      ]
+    },
+    {
+      "code": "BREAKGLASS_UNLINKED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "auth"
+      ]
+    },
+    {
       "code": "BREAK_GLASS_USER",
       "statuses": [
         409

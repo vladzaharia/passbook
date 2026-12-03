@@ -549,7 +549,8 @@
   "auth get /oidc/start": [],
   "auth post /breakglass": [
     "BREAKGLASS_DISABLED",
-    "EMAIL_CONFLICT",
+    "BREAKGLASS_EMAIL_TAKEN",
+    "BREAKGLASS_UNLINKED",
     "NOT_FOUND"
   ],
   "auth post /logout": [
