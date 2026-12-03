@@ -79,4 +79,11 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     reason:
       "Backfill copies each version's signer_ref from its credential; every row is the target.",
   },
+  {
+    file: '0481_authority_holder_badge_pin.sql',
+    kind: 'table-rebuild',
+    table: 'authority_grants',
+    reason:
+      'Rebuild keeps rows via a _keep_ copy: widens the purpose CHECK for the holder badge PIN.',
+  },
 ];
