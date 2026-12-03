@@ -94,6 +94,7 @@ const PUBLIC = [
   'POST /auth/magic/consume',
   'POST /auth/magic/request',
   'POST /auth/magic/resend',
+  'POST /auth/sign-in',
   'POST /hooks/billing/:provider',
   'POST /hooks/connections/:id',
   // The vendor sends the browser back: the handler reads the session cookie, binds the one-time state to that session and re-checks integrations:manage.
