@@ -485,6 +485,7 @@ const FIELD: Record<string, Maker> = {
   requestBody: t('{"limit":25}'),
   responseBody: t('{"items":[],"nextCursor":null}'),
   orgSlug: t(ORG_SLUG),
+  setupCode: t('7KQM-4XHD'),
   period: t('2026-11'),
   publicKey: t(
     'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM',

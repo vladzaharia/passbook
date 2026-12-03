@@ -1,0 +1,101 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/scan-staff/{id}/badges/{badgeId} 200.onboarding: field added",
+      "class": "additive",
+      "operationId": "scan-staff.deleteScanStaffByIdBadgesByBadgeId",
+      "op": "DELETE /api/v1/scan-staff/{id}/badges/{badgeId}",
+      "change": "200.onboarding: field added",
+      "note": "Badge setup progress, derived by the server."
+    },
+    {
+      "key": "GET /api/v1/scan-staff 200.items[].badgeState: field added",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaff",
+      "op": "GET /api/v1/scan-staff",
+      "change": "200.items[].badgeState: field added",
+      "note": "Person badge state: none, invited, claimed, pin_set, ready, code_expired or review."
+    },
+    {
+      "key": "GET /api/v1/scan-staff/{id}/badges 200.items[].onboarding: field added",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaffByIdBadges",
+      "op": "GET /api/v1/scan-staff/{id}/badges",
+      "change": "200.items[].onboarding: field added",
+      "note": "Badge setup progress, derived by the server."
+    },
+    {
+      "key": "GET /api/v1/scan-staff/{id}/badges/{badgeId} 200.onboarding: field added",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaffByIdBadgesByBadgeId",
+      "op": "GET /api/v1/scan-staff/{id}/badges/{badgeId}",
+      "change": "200.onboarding: field added",
+      "note": "Badge setup progress, derived by the server."
+    },
+    {
+      "key": "GET /api/v1/scan-staff/{id}/badges/preview 200.holderEmailMasked: field added",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaffByIdBadgesPreview",
+      "op": "GET /api/v1/scan-staff/{id}/badges/preview",
+      "change": "200.holderEmailMasked: field added",
+      "note": "Masked holder email of the pass to link."
+    },
+    {
+      "key": "GET /api/v1/scan-staff/{id}/badges/preview 200.holderMismatch: field added",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaffByIdBadgesPreview",
+      "op": "GET /api/v1/scan-staff/{id}/badges/preview",
+      "change": "200.holderMismatch: field added",
+      "note": "True when the pass holder differs from the person's other badges."
+    },
+    {
+      "key": "PATCH /api/v1/scan-staff/{id} 200.badgeState: field added",
+      "class": "additive",
+      "operationId": "scan-staff.patchScanStaffById",
+      "op": "PATCH /api/v1/scan-staff/{id}",
+      "change": "200.badgeState: field added",
+      "note": "Person badge state: none, invited, claimed, pin_set, ready, code_expired or review."
+    },
+    {
+      "key": "POST /api/v1/scan-staff 201.staff.badgeState: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaff",
+      "op": "POST /api/v1/scan-staff",
+      "change": "201.staff.badgeState: field added",
+      "note": "Person badge state: none, invited, claimed, pin_set, ready, code_expired or review."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/badge-pin/reset 200.setupCode: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdBadgePinReset",
+      "op": "POST /api/v1/scan-staff/{id}/badge-pin/reset",
+      "change": "200.setupCode: field added",
+      "note": "Fresh setup code for the named badge, returned once."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/badge-pin/reset 200.setupExpiresAt: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdBadgePinReset",
+      "op": "POST /api/v1/scan-staff/{id}/badge-pin/reset",
+      "change": "200.setupExpiresAt: field added",
+      "note": "When the new setup code expires."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/badges 201.onboarding: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdBadges",
+      "op": "POST /api/v1/scan-staff/{id}/badges",
+      "change": "201.onboarding: field added",
+      "note": "Badge setup progress, derived by the server."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/unlock-pin 200.badgeState: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdUnlockPin",
+      "op": "POST /api/v1/scan-staff/{id}/unlock-pin",
+      "change": "200.badgeState: field added",
+      "note": "Person badge state: none, invited, claimed, pin_set, ready, code_expired or review."
+    }
+  ]
+}

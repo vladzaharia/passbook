@@ -7764,6 +7764,15 @@
       ]
     },
     {
+      "code": "SETUP_CODE_INVALID",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "me"
+      ]
+    },
+    {
       "code": "SIMULATE_DEVICE_NOT_FOUND",
       "statuses": [
         404

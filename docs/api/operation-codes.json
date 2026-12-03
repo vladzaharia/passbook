@@ -4137,6 +4137,7 @@
     "PIN_INVALID",
     "PIN_LOCKED",
     "PIN_WEAK",
+    "SETUP_CODE_INVALID",
     "STEP_UP_REQUIRED"
   ],
   "message-rules delete /{id}": [
