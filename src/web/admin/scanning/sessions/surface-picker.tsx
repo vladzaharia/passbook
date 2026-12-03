@@ -5,7 +5,6 @@ import { cn } from '@/web/lib/cn.ts';
 import { FormField, Select } from '@/web/ui/index.ts';
 
 export const SURFACE_ICON = {
-  auto: Smartphone,
   phone: Smartphone,
   operator: MonitorCheck,
   desk: Monitor,

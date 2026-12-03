@@ -58,8 +58,7 @@ export const SetupEventSchema = z.union([
 ]);
 export type SetupEvent = z.infer<typeof SetupEventSchema>;
 
-// `auto` is legacy input only; the planner maps it to phone.
-export const SetupLayoutSchema = z.enum(['auto', 'phone', 'operator', 'customer']);
+export const SetupLayoutSchema = z.enum(['phone', 'operator', 'customer']);
 export const SetupDeviceSchema = z.strictObject({
   /** Absent: "<door> 1", "<door> 2". */
   name: PlainLineSchema(40).optional(),

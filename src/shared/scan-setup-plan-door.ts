@@ -147,7 +147,7 @@ export function planDoor(door: SetupDoor, i: number, env: DoorPlanEnv): PlannedS
   };
   const sessionReader = settings.reader ?? 'none';
   const devices = (door.devices ?? [{}]).map((d, n) => {
-    const layout = d.layout === undefined || d.layout === 'auto' ? 'phone' : d.layout;
+    const layout = d.layout ?? 'phone';
     const reader =
       d.reader === 'barcode' ? 'barcode' : d.reader === 'camera' ? 'none' : sessionReader;
     const dir = d.direction ?? (reader === 'barcode' && needsExit ? 'in' : direction);

@@ -143,8 +143,7 @@ export function initialDraft(
     staff: [],
     devices: spec.devices.map((v) => ({
       id: uid('d'),
-      layout:
-        v.reader === 'barcode' ? 'barcode' : v.layout === 'auto' || !v.layout ? 'phone' : v.layout,
+      layout: v.reader === 'barcode' ? 'barcode' : (v.layout ?? 'phone'),
       ...(v.direction ? { direction: v.direction } : {}),
     })),
     timeZone,
