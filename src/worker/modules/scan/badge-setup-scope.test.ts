@@ -4,6 +4,7 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import { createApp } from '../../app.ts';
 import { all, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
+import { staffPinsOnRoot } from '../status/repo.ts';
 import { type BadgeKit, badgeKit } from './badge-storage-test-fixtures.ts';
 import { getBadgeSetup } from './repo-badge-setup.ts';
 import { grantScanMembership, ORIGIN } from './test-kit.ts';
@@ -105,5 +106,18 @@ describe('BO3 racing PIN change', () => {
     expect(res.status).toBe(409);
     expect(await hashOf(id)).toBeNull();
     expect((await call('POST', `${staffId}/badges/${id}/setup-code`, 'live')).status).toBe(200);
+  });
+});
+
+describe('BO3 root retirement counts', () => {
+  it('counts unexpired setup codes on their root, and not expired ones', async () => {
+    const pins = await staffPinsOnRoot(b.db, 1, 1);
+    const before = await staffPinsOnRoot(b.db, 1, 1, now());
+    const id = await link('live', 6);
+    const setup = await getBadgeSetup(b.db, b.kit.org.id, id);
+    expect(setup?.macVersion).toBe(1);
+    expect(await staffPinsOnRoot(b.db, 1, 1, now())).toBe(before + 1);
+    expect(await staffPinsOnRoot(b.db, 1, 1)).toBe(pins);
+    expect(await staffPinsOnRoot(b.db, 1, 1, (setup?.expiresAt ?? 0) + 1)).toBeLessThan(before + 1);
   });
 });
