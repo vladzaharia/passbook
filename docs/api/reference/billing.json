@@ -2766,6 +2766,7 @@
     }
   },
   "billing.postPlatformBillingStatementsBySidMarkInvoiced": {
+    "description": "Records that the invoice for an issued statement went out, with its number and due date. The invoice number must be unique. Repeating the same Idempotency-Key replays the first answer. Needs platform:billing.money on a key.",
     "request": {
       "revision": 4,
       "number": "NWC-2026-12",
@@ -2882,6 +2883,7 @@
     }
   },
   "billing.postPlatformBillingStatementsBySidMarkPaid": {
+    "description": "Records the payment of an issued statement. The amount must equal the statement total. Repeating the same Idempotency-Key replays the first answer. Needs platform:billing.money on a key.",
     "request": {
       "revision": 5,
       "amountMinor": 12800,
@@ -2999,6 +3001,7 @@
     }
   },
   "billing.postPlatformBillingStatementsBySidMarkFailed": {
+    "description": "Records a failed collection attempt on an issued statement, with a reason and when it failed. Repeating the same Idempotency-Key replays the first answer. Needs platform:billing.money on a key.",
     "request": {
       "revision": 5,
       "reason": "declined",
@@ -3115,6 +3118,7 @@
     }
   },
   "billing.postPlatformBillingStatementsBySidWriteOff": {
+    "description": "Writes an issued statement off as uncollectible, with a reason. Repeating the same Idempotency-Key replays the first answer. Needs platform:billing.money on a key.",
     "request": {
       "revision": 5,
       "reason": "customer_gone"
@@ -3230,6 +3234,7 @@
     }
   },
   "billing.postPlatformBillingStatementsBySidRefund": {
+    "description": "Refunds all or part of a paid statement. The sum of refunds cannot exceed the payment. Repeating the same Idempotency-Key replays the first answer. Needs platform:billing.money on a key.",
     "request": {
       "paymentId": "0193a1b2-7c00-7000-8000-0000000000c1",
       "amountMinor": 2500,

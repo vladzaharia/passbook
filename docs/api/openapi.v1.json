@@ -157929,6 +157929,7 @@
           "resource": "platform.billing.statements",
           "method": "markInvoiced"
         },
+        "description": "Records that the invoice for an issued statement went out, with its number and due date. The invoice number must be unique. Repeating the same Idempotency-Key replays the first answer. Needs platform:billing.money on a key.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -158147,6 +158148,7 @@
           "resource": "platform.billing.statements",
           "method": "markPaid"
         },
+        "description": "Records the payment of an issued statement. The amount must equal the statement total. Repeating the same Idempotency-Key replays the first answer. Needs platform:billing.money on a key.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -158365,6 +158367,7 @@
           "resource": "platform.billing.statements",
           "method": "markFailed"
         },
+        "description": "Records a failed collection attempt on an issued statement, with a reason and when it failed. Repeating the same Idempotency-Key replays the first answer. Needs platform:billing.money on a key.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -158581,6 +158584,7 @@
           "resource": "platform.billing.statements",
           "method": "writeOff"
         },
+        "description": "Writes an issued statement off as uncollectible, with a reason. Repeating the same Idempotency-Key replays the first answer. Needs platform:billing.money on a key.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,
@@ -158799,6 +158803,7 @@
           "resource": "platform.billing.statements",
           "method": "refund"
         },
+        "description": "Refunds all or part of a paid statement. The sum of refunds cannot exceed the payment. Repeating the same Idempotency-Key replays the first answer. Needs platform:billing.money on a key.",
         "x-sign-in": "idp",
         "x-step-up": {
           "maxAgeSec": 600,

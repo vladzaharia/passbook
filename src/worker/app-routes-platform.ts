@@ -9,8 +9,8 @@ import { platformEventPassRoutes } from './modules/billing/routes-event-pass.ts'
 import { platformLinkageRoutes } from './modules/billing/routes-linkage.ts';
 import { platformOverlayRoutes } from './modules/billing/routes-overlay.ts';
 import { platformQuoteRoutes } from './modules/billing/routes-quotes.ts';
-import { platformStatementFixRoutes } from './modules/billing/routes-statement-fix.ts';
 import { platformStatementCollectRoutes } from './modules/billing/routes-statement-collect.ts';
+import { platformStatementFixRoutes } from './modules/billing/routes-statement-fix.ts';
 import { platformStatementRoutes } from './modules/billing/routes-statements.ts';
 import { platformIdentityRoutes } from './modules/identities/routes-platform.ts';
 import { platformAppleRoutes } from './modules/identities/routes-wallet.ts';
