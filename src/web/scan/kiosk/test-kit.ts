@@ -50,8 +50,7 @@ export interface Call {
   opts?: { signal?: AbortSignal; retry?: false };
 }
 
-const full = (path: string) =>
-  path === '' ? '/scan' : path.startsWith('/staff') ? path : `/scan${path}`;
+const full = (path: string) => `/scan${path}`;
 
 /**
  * A server that answers only the kiosk allowlist: a path outside it throws, a body the endpoint's
@@ -74,33 +73,26 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
     if (ep.request && !ep.request.safeParse(body).success)
       throw new Error(`Body refused by the endpoint schema: ${method} ${url}`);
     calls.push({ method, path: url, body, opts });
-    const handler = handlers[`${method} ${ep.path}`];
+    const handler = (handlers as Record<string, Handler>)[`${method} ${ep.path}`];
     if (!handler) throw new Error(`No fake for ${method} ${ep.path}`);
     const data = await handler(body);
     return schema ? schema.parse(data) : undefined;
   }) as ScanRequest;
   const staff = {
-    staffSignIn: vi.fn(),
-    staffSignOut: vi.fn(async () => undefined),
-    staffNewPin: vi.fn(),
+    staffSignIn: vi.fn(
+      async (_body: unknown): Promise<unknown> => ({
+        staff: { name: 'Dana', role: 'desk' },
+        expiresAt: 5_120_000,
+      }),
+    ),
+    staffSignOut: vi.fn(async (): Promise<unknown> => ({ staff: null, expiresAt: null })),
   };
-  const listed = (method: string, path: string) => {
-    if (!KIOSK_ALLOWED_ENDPOINTS.some((e) => e.method === method && e.path === path))
-      throw new Error(`Not on the kiosk allowlist: ${method} ${path}`);
-    calls.push({ method, path, body: undefined });
+  handlers = {
+    'POST /scan/staff': (body) => staff.staffSignIn(body),
+    'DELETE /scan/staff': () => staff.staffSignOut(),
+    ...handlers,
   };
-  const api = createKioskApi({
-    request,
-    staffSignIn: (body: unknown) => {
-      listed('POST', '/scan/staff');
-      return staff.staffSignIn(body);
-    },
-    staffSignOut: () => {
-      listed('DELETE', '/scan/staff');
-      return staff.staffSignOut();
-    },
-    staffNewPin: staff.staffNewPin,
-  } as never);
+  const api = createKioskApi({ request, staffNewPin: vi.fn() } as never);
   return {
     api,
     calls,

@@ -320,7 +320,10 @@ describe('admit from afar', () => {
 describe('staff menu', () => {
   it('signs in with the shared PIN call and signs out after 20 s of no touch', async () => {
     const { clock, server, controller } = setup();
-    server.staff.staffSignIn.mockResolvedValue({ staff: { id: 's1', name: 'Sam', role: 'desk' } });
+    server.staff.staffSignIn.mockResolvedValue({
+      staff: { name: 'Sam', role: 'desk' },
+      expiresAt: T0 + 120_000,
+    });
     await controller.start();
     controller.dispatch({ type: 'open', to: 'staff' });
     controller.dispatch({ type: 'staffPin', pin: '123456' });

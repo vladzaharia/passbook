@@ -8,6 +8,7 @@ import {
   type KioskHeartbeatSchema,
   type KioskLookupSchema,
   KioskPausedSchema,
+  KioskStaffSessionSchema,
   type KioskStaffAdmitSchema,
   type KioskStaffExitSchema,
   KioskUnpairedSchema,
@@ -37,7 +38,7 @@ const seg = encodeURIComponent;
  * each send can spend a guess from the device's budget or a single-use handle. Paths are relative to `/api/v1/scan`.
  */
 export function createKioskApi(
-  api: Pick<ScanApi, 'request' | 'staffSignIn' | 'staffSignOut' | 'staffNewPin'>,
+  api: Pick<ScanApi, 'request' | 'staffNewPin'>,
 ) {
   const { request } = api;
   return {
@@ -81,10 +82,12 @@ export function createKioskApi(
       request('POST', `/help/${seg(id)}/cancel`, KioskHelpViewSchema, {}, call),
     help: (id: string, call?: Call) =>
       request('GET', `/help/${seg(id)}`, KioskHelpViewSchema, undefined, call),
-    /** The shared staff PIN session: sign in, the new-PIN step, and the 20 s menu lock. */
-    staffSignIn: api.staffSignIn,
+    /** The staff PIN session on the shared route: a kiosk is answered with who is in and when it ends, never the session. */
+    staffSignIn: (body: { pin: string }, call?: Call) =>
+      request('POST', '/staff', KioskStaffSessionSchema, body, { ...call, retry: false }),
     staffNewPin: api.staffNewPin,
-    staffSignOut: api.staffSignOut,
+    staffSignOut: (call?: Call) =>
+      request('DELETE', '/staff', KioskStaffSessionSchema, undefined, call),
     staffLookup: (body: Body<typeof KioskStaffLookupSchema>, call?: Call) =>
       request('POST', '/kiosk/staff/lookup', KioskStaffLookupResultSchema, body, call),
     staffAdmit: (body: Body<typeof KioskStaffAdmitSchema>, call?: Call) =>

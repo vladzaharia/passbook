@@ -26,7 +26,10 @@ function setup(extra: Record<string, (b: unknown) => unknown> = {}) {
     'POST /scan/kiosk/staff/exit': () => ({ unpaired: true }),
     ...extra,
   });
-  server.staff.staffSignIn.mockResolvedValue({ staff: { id: 's1', name: 'Dana', role: 'desk' } });
+  server.staff.staffSignIn.mockResolvedValue({
+    staff: { name: 'Dana', role: 'desk' },
+    expiresAt: T0 + 120_000,
+  });
   const onExit = vi.fn();
   const controller = createKioskController({
     api: server.api,
