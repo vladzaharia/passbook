@@ -18,7 +18,7 @@ const WITH_BAD: Record<string, object> = {
     title: T,
     pairs: [
       { label: T, text: T },
-      { label: 'b', text: T },
+      { label: T, text: T },
     ],
   },
   terms: { text: T },
