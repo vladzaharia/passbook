@@ -10,6 +10,7 @@ import { findings, keepIds, longText, worstCase, worstContent } from '../blocks/
 import { facesOf } from '../frames.ts';
 import { layoutScene } from '../layout.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
+import { PT } from '../layout-types.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { PrintDesign } from '../schema.ts';
 
@@ -222,4 +223,43 @@ describe('ledger on the product sample', () => {
       }
     },
   );
+});
+
+describe('ledger faces on the sample: summaries, holder, smallest text', () => {
+  type Item = { type: string; size?: number; runs?: { text: string }[] };
+  const texts = (items: readonly object[]): Item[] =>
+    (items as Item[]).flatMap((i) => {
+      const inner = (i as { items?: object[] }).items;
+      return [i, ...(inner ? texts(inner) : [])];
+    });
+  const drawn = (i: Item) => (i.runs ?? []).map((r) => r.text).join('');
+  const OWNED = ['cr80', 'cr80p', 'letter', 'legal', 'a4', 'tabloid', 'half-letter', 'half'];
+
+  it.each(OWNED)('%s: no "+N more", holder largest, org once; smallest text reported', (size) => {
+    const smallest: Record<string, number> = {};
+    for (const faces of ['both', 'front'] as const)
+      for (const ink of ['colour', 'mono'] as const) {
+        const base = inputFor(LEDGER, size as never, { faces, ink });
+        const content = sampleContent();
+        const scene = layoutScene({
+          ...base,
+          content: { ...content, roles: { ...content.roles, brand: 'Zzq Corp' } },
+        });
+        for (const page of scene.pages) {
+          const text = texts(page.items).filter((t) => t.type === 'text');
+          const where = `${size} ${faces} ${ink} ${page.face}`;
+          for (const t of text) expect(drawn(t), where).not.toMatch(/\+\d+ more/i);
+          const hero = text.filter((t) => /Alex Morgan/.test(drawn(t)));
+          if (hero.length) {
+            for (const t of text.filter((q) => q !== hero[0]))
+              expect(hero[0]?.size ?? 0, `${where}: "${drawn(t)}"`).toBeGreaterThan(t.size ?? 0);
+          }
+          expect(text.filter((t) => /Zzq Corp/i.test(drawn(t))).length, where).toBe(1);
+          const min = Math.min(...text.map((t) => t.size ?? 99)) / PT;
+          expect(min, where).toBeGreaterThanOrEqual(5.95);
+          smallest[page.face] = Math.min(smallest[page.face] ?? 99, min);
+        }
+      }
+    expect(Object.keys(smallest).length).toBeGreaterThan(0);
+  });
 });
