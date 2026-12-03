@@ -1,9 +1,10 @@
-import { stmt } from '../../platform/db.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { safeEqual } from '../../platform/ids.ts';
 import { cacheEvict, type GuardCacheEntry } from './guard-cache.ts';
-import { HAS_SCREENS_SQL, scannerEpochsOf } from './repo-device.ts';
+import { scannerEpochsOf } from './repo-device.ts';
 import type { GuardReads } from './repo-guard.ts';
-import { COLUMNS as STAFF_COLUMNS, type StaffRaw } from './repo-staff.ts';
+import { hitStatements } from './repo-guard-hit.ts';
+import type { StaffRaw } from './repo-staff.ts';
 
 interface Moving {
   revoked_at: number | null;
@@ -16,11 +17,13 @@ interface Moving {
   staff_seen_at: number | null;
   staff_confirmed_at: number | null;
   staff_until: number | null;
+  paused_at: number | null;
   token_hash: string | null;
   csrf_secret: string | null;
   has_screens: number;
   session_mark: string | null;
   events_mark: string | null;
+  usable_mark: string | null;
 }
 
 /** What a session's divergence is judged by: its epoch, status and `updated_at` (the roster's key). */
@@ -34,6 +37,28 @@ const eventsMarkOf = (reads: GuardReads): string =>
   [...reads.events.values()]
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
     .map((e) => `${e.id}:${e.config_epoch}:${e.archived_at ?? ''}`)
+    .join('|');
+
+/** Every template id the entry's scope names: the scanner's own list and each event's. */
+const scopeTemplateIdsOf = (reads: GuardReads): string[] => [
+  ...reads.scannerTemplates.map((t) => t.template_id),
+  ...[...reads.eventTemplates.values()].flatMap((rows) => rows.map((t) => t.template_id)),
+];
+
+/**
+ * The scope's templates that have an approved release now: an approval or a withdrawal moves no epoch,
+ * but it turns the scope valid or invalid, so a hit compares it.
+ */
+const usableMarkOf = (reads: GuardReads): string =>
+  [
+    ...new Set([
+      ...reads.usableTemplateIds,
+      ...reads.scannerTemplates.map((t) => t.live_template_id),
+      ...[...reads.eventTemplates.values()].flatMap((rows) => rows.map((t) => t.live_template_id)),
+    ]),
+  ]
+    .filter((id): id is string => id !== null)
+    .sort()
     .join('|');
 
 /**
@@ -55,34 +80,19 @@ export async function revalidateHit(
   const { scanner } = entry.reads;
   const staffMatters = scanner.kind !== 'terminal' && entry.staffSignIn !== false;
   // Nothing is read here, so whether screens watch the device is unknown: the publish reads it itself.
-  if (options.grant && !staffMatters) {
+  // Never for a kiosk: its gate (network, allow-list, pause) must see this request's epochs and settings.
+  if (options.grant && !staffMatters && !isKioskRole(scanner.deviceRole)) {
     return { ...entry.reads, scanner: { ...scanner, hasScreens: undefined } };
   }
-  const statements = [
-    stmt(
-      db,
-      `SELECT revoked_at, credential_epoch, config_epoch, staff_id, staff_since, staff_auth_epoch,
-         staff_seen_at, staff_confirmed_at, staff_until, token_hash, csrf_secret,
-         ${HAS_SCREENS_SQL} AS has_screens,
-         (SELECT status FROM orgs WHERE orgs.id=scanners.org_id) AS org_status,
-         (SELECT config_epoch || ':' || status || ':' || updated_at FROM scanning_sessions WHERE id = ?2) AS session_mark,
-         (SELECT group_concat(id || ':' || config_epoch || ':' || COALESCE(archived_at, ''), '|')
-            FROM (SELECT id, config_epoch, archived_at FROM scan_events
-                  WHERE id IN (SELECT value FROM json_each(?3)) ORDER BY id)) AS events_mark
-         FROM scanners WHERE id = ?1`,
-      [scanner.id, entry.reads.session?.id ?? null, JSON.stringify([...entry.reads.events.keys()])],
-    ),
-    ...(staffMatters
-      ? [
-          stmt(
-            db,
-            `SELECT ${STAFF_COLUMNS} FROM scan_staff
-               WHERE id = (SELECT staff_id FROM scanners WHERE id = ?1) AND org_id = ?2`,
-            [scanner.id, scanner.orgId],
-          ),
-        ]
-      : []),
-  ];
+  const statements = hitStatements(
+    db,
+    scanner.id,
+    scanner.orgId,
+    entry.reads.session?.id ?? null,
+    [...entry.reads.events.keys()],
+    scopeTemplateIdsOf(entry.reads),
+    staffMatters,
+  );
   const results = await db.batch(statements);
   const moving = results[0]?.results?.[0] as Moving | undefined;
   const epochs = scannerEpochsOf(scanner);
@@ -95,13 +105,15 @@ export async function revalidateHit(
     !moving.token_hash ||
     !(await safeEqual(hash, moving.token_hash)) ||
     moving.session_mark !== sessionMarkOf(entry.reads) ||
-    (moving.events_mark ?? '') !== eventsMarkOf(entry.reads)
+    (moving.events_mark ?? '') !== eventsMarkOf(entry.reads) ||
+    (moving.usable_mark ?? '') !== usableMarkOf(entry.reads)
   ) {
     cacheEvict(hash);
     return null;
   }
   return {
     ...entry.reads,
+    pausedAt: moving.paused_at,
     scanner: {
       ...scanner,
       csrfSecret: moving.csrf_secret,

@@ -51,8 +51,9 @@ export function createScannerStore(env: AppEnv, clock: Clock = systemClock): Sca
       if (!SCANNER_TOKEN.test(token)) return null;
       const now = clock.now();
       const hash = await sha256Hex(token);
-      // An upload is not a contact and its floor reads the contact stamps: it always reads afresh.
-      let cached = meta?.contact === false ? undefined : cacheGet(hash, now);
+      // An upload is not a contact and its floor reads the contact stamps: it always reads afresh. So does a guard re-run.
+      // Only the guard passes `meta` and revalidates a hit (`guard-cache-hit.ts`); a bare resolve is no request, so it never trusts the cache.
+      let cached = !meta || meta.contact === false || meta.fresh ? undefined : cacheGet(hash, now);
       if (cached && scannerExpired(cached.reads.scanner, now)) {
         cacheEvict(hash);
         cached = undefined;

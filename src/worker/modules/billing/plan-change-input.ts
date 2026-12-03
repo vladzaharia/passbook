@@ -8,6 +8,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { type OrgUsage, orgUsage } from '../orgs/repo-usage.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { daysBetween, type Period, periodAt } from '../usage/periods.ts';
+import { overlayRateInput } from './rate-overlay.ts';
 import {
   type AccountRow,
   accountRow,
@@ -20,6 +21,7 @@ import {
   type ChangeSubscription,
   ratedUsage,
 } from './repo-plan-change.ts';
+import { managedHold } from './repo-plan-change-managed.ts';
 
 export interface ChangeContext {
   orgId: string;
@@ -44,7 +46,11 @@ const dayDiff = (a: string, b: string): number =>
   Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
 /** The annual term as the rater wants it: local days from the term's start to its end, and what is left. */
-function annualTerm(sub: ChangeSubscription, period: Period, zone: string): AnnualTerm {
+export function annualTerm(
+  sub: Pick<ChangeSubscription, 'starts_at' | 'term_ends_at'>,
+  period: Pick<Period, 'startMs'>,
+  zone: string,
+): AnnualTerm {
   const start = isoDate(sub.starts_at, zone);
   const endMs = sub.term_ends_at ?? startOfDay(holdEnd(sub.starts_at, zone, 12), zone);
   const end = isoDate(endMs, zone);
@@ -60,13 +66,16 @@ export async function loadChangeContext(
 ): Promise<ChangeContext> {
   const db = ctx.env.DB;
   const now = ctx.clock.now();
-  const [account, sub, purchases, settings, counts] = await Promise.all([
+  const [account, sub, purchases, settings, usageCounts, managed] = await Promise.all([
     accountRow(db, orgId),
     activeChangeSubscription(db, orgId),
     standingPurchases(db, orgId),
     getOrgSettings(ctx, orgId),
     orgUsage(db, orgId, now),
+    managedHold(db, orgId),
   ]);
+  // A downgrade counts what the org still needs of managed IDs, not every row ever made.
+  const counts: OrgUsage = { ...usageCounts, 'identity.managed': managed.need };
   if (!account || !sub) throw notFound();
   const row = await getVersionRow(db, sub.catalog_version);
   if (!row) throw new NotFoundError('The catalog is gone.', 'CATALOG_NOT_FOUND');
@@ -96,6 +105,7 @@ export async function loadChangeContext(
     addons: lines,
     at: now,
     ...(sub.interval === 'year' ? { term: annualTerm(sub, period, zone) } : {}),
+    ...(await overlayRateInput(db, orgId, sub)),
   };
   return { orgId, zone, now, period, day, account, sub, held, catalog, planValues, counts, input };
 }

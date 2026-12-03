@@ -28,7 +28,7 @@ import {
   settingsMissing,
   staleScanAuthority,
 } from './act-claim-lifecycle.ts';
-import { FastClaimDenied, GRANT_DENIED } from './act-fast-denial.ts';
+import { FastClaimDenied, finalRefusal, GRANT_DENIED } from './act-fast-denial.ts';
 import { overrideEvidenceStmt, StaleScanAuthority } from './act-override.ts';
 import { passRaced, ScanAttemptRaced, staleActorRefusal } from './act-stale-refusal.ts';
 import { recordTagStop } from './act-tag-stop.ts';
@@ -95,6 +95,8 @@ async function actOnce(
       'PIN_ALONE_NOT_SELF',
     );
   let credentials: CredentialTombstoneSnapshot | null = null;
+  // Once the read or the claim grant held, a later refusal is a real race, not a stale guard cache.
+  let held = false;
   try {
     const [hash, derived] = await Promise.all([
       requestHashOf(request, tag?.ref),
@@ -139,6 +141,7 @@ async function actOnce(
         }
         throw staleScanAuthority();
       }
+      held = true;
       undoWindow = decodePlatformSettings(settings)['scan.undoWindowMinutes'];
       seedEntitlements(
         ctx,
@@ -244,6 +247,7 @@ async function actOnce(
       }
       throw error;
     }
+    held = true;
     const results = done.after;
     const acquired = (done.writes[g.indexOf(claimed)]?.results ?? [])[0] as
       | { id?: unknown; at?: unknown }
@@ -309,7 +313,7 @@ async function actOnce(
     if (error instanceof StaleScanAuthority) {
       const raced = error instanceof ScanAttemptRaced;
       const refusal = await staleActorRefusal(ctx, actor, raced);
-      if (refusal) throw refusal;
+      if (refusal) throw finalRefusal(refusal, held);
       if (!accepts) return notAcceptedOutcome(credentials);
       if (raced) throw passRaced();
       return unknownOutcome(credentials);
@@ -319,6 +323,6 @@ async function actOnce(
     // Another override holds this heads-up (pending or won): `scans_override_once` at the claim.
     if (isOverrideOnceViolation(error))
       throw new ConflictError('Someone else already let them in.', 'SCAN_OVERRIDE_TAKEN');
-    throw await scannerRefusal(ctx, actor, error);
+    throw finalRefusal(await scannerRefusal(ctx, actor, error), held);
   }
 }

@@ -9,10 +9,16 @@ const DERIVED = 'derived from rows the archive holds, rebuilt from them';
  */
 export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   api_key_resources: 'template and style limits of an API key; keys are never exported',
+  api_key_connections: 'links an API key to a Zapier connection; keys are never exported',
   api_key_terminals: 'links an API key to a scanner; keys are never exported',
   api_keys: 'key hashes: mint a new key after a restore',
   authority_grants: BOOKKEEPING,
+  billing_inbound_events: BOOKKEEPING,
+  billing_outbox: BOOKKEEPING,
   billing_overage_alerts: BOOKKEEPING,
+  billing_quotes:
+    'platform sales record: cost and margin are internal; the accepted terms export as catalog_overlays',
+  billing_provider_refs: BOOKKEEPING,
   branding_gc_queue: BOOKKEEPING,
   broadcast_targets: BOOKKEEPING,
   bundle_remac_marks: BOOKKEEPING,
@@ -117,6 +123,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   revisions: BOOKKEEPING,
   sandbox_forward_passes: 'Test mode forwarding queue',
   sandbox_forwards: 'Test mode forwarding queue',
+  scan_badge_challenges: 'one-use badge sign-in challenges that expire in minutes',
   scan_code_rotations: 'old scan code hashes',
   scan_gates: DERIVED,
   template_rollout_failures:
@@ -140,6 +147,9 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   scan_retention_event_transitions: BOOKKEEPING,
   scan_retention_proofs: BOOKKEEPING,
   scan_session_changes: BOOKKEEPING,
+  scan_staff_badges:
+    'makes a pass a staff sign-in badge, like the staff PIN the archive leaves out: link the badge again',
+  scan_staff_badge_tags: 'the tags a staff badge link accepted: link the badge again',
   scanner_setups: BOOKKEEPING,
   scanning_devices: BOOKKEEPING,
   settings: 'org settings, some of them secret: set again in the console',
@@ -151,6 +161,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_live_spans: BOOKKEEPING,
   pass_usage: BOOKKEEPING,
   pass_moves: BOOKKEEPING,
+  pass_event_pass: BOOKKEEPING,
   usage_periods: BOOKKEEPING,
   usage_day_bounds: BOOKKEEPING,
   usage_daily: BOOKKEEPING,

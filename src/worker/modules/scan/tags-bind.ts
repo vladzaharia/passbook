@@ -251,6 +251,7 @@ async function run(ctx: ServiceContext, actor: ScanActor, req: BindRequest): Pro
       holderGeneration: pass.credentialGeneration,
       holderOwner: pass.ownerUserId,
       clearsLost: tag?.lostAt != null,
+      lends: policy?.type?.use === 'visitor',
       cleared: tag?.lostAt != null ? { at: tag.lostAt, by: tag.lostBy ?? 'unknown' } : null,
       idempotency: { key: req.idempotencyKey, hash: await requestHash(req, ref) },
       source: 'scanner',

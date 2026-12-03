@@ -20,10 +20,6 @@ import { connectorIcon } from '../../lib/connector-icons.ts';
 
 type Connector = z.infer<typeof ConnectorInfoSchema>;
 
-/** Groups show above this many tiles; search shows above SEARCH_AT. */
-export const GROUPS_AT = 8;
-export const SEARCH_AT = 10;
-
 /** The tiles' groups: the server's categories, and the one PassBook adds for sending out. */
 export type TileCategory = ConnectorCategory | 'outbound';
 
@@ -51,7 +47,39 @@ export interface ConnectorTile {
   icon: LucideIcon;
   /** Search terms beyond the label and group. */
   keywords: string;
+  /** One badge per declared capability, in the picker's fixed order. */
+  badges: CapabilityBadge[];
 }
+
+export type CapabilityBadge =
+  | 'List'
+  | 'Fetch'
+  | 'Delta'
+  | 'Upload'
+  | 'Webhook'
+  | 'Managed webhook'
+  | 'Two-way'
+  | 'Outbound'
+  | 'OAuth';
+
+/** The declared capabilities as badges: a declaration, never a guess. */
+export function capabilityBadges(caps: Connector['capabilities']): CapabilityBadge[] {
+  const out: CapabilityBadge[] = [];
+  if (caps.read?.list) out.push('List');
+  if (caps.read?.fetch) out.push('Fetch');
+  if (caps.read?.delta) out.push('Delta');
+  if (caps.read?.upload || caps.upload) out.push('Upload');
+  if (caps.inbound?.webhook === 'manual') out.push('Webhook');
+  if (caps.inbound?.webhook === 'managed') out.push('Managed webhook');
+  const writes = Object.values(caps.write?.objects ?? {}).some((ops) => ops.length > 0);
+  if (writes && (caps.read?.list || caps.read?.fetch || caps.read?.delta)) out.push('Two-way');
+  if ((caps.outbound?.events ?? []).length > 0) out.push('Outbound');
+  if (caps.auth === 'oauth2') out.push('OAuth');
+  return out;
+}
+
+export const categoryLabel = (id: TileCategory): string =>
+  GROUPS.find((g) => g.id === id)?.label ?? '';
 
 /** Senders (recipes); the connectors' own glyphs come from `connectorIcon`. */
 const ICON: Record<string, LucideIcon> = {
@@ -93,8 +121,10 @@ export function buildTiles(connectors: readonly Connector[]): ConnectorTile[] {
         order: c.order,
         icon: ICON[c.type] ?? connectorIcon(c.type),
         keywords: KEYWORDS[c.type] ?? '',
+        badges: capabilityBadges(c.capabilities),
       });
     }
+    if (c.type !== 'webhook-push') continue;
     c.recipes.forEach((r, i) => {
       if (r.entitled === false) return;
       out.push({
@@ -107,6 +137,7 @@ export function buildTiles(connectors: readonly Connector[]): ConnectorTile[] {
         order: 100 + i,
         icon: senderIcon(r.id),
         keywords: `webhook ${r.id.replace(/-/g, ' ')}`,
+        badges: ['Webhook'],
       });
     });
   }
@@ -119,6 +150,7 @@ export function buildTiles(connectors: readonly Connector[]): ConnectorTile[] {
     order: 0,
     icon: Send,
     keywords: 'webhook endpoint outbound send events server notify',
+    badges: ['Outbound'],
   });
   const rank = (t: ConnectorTile) => GROUPS.findIndex((g) => g.id === t.category);
   return out.sort((a, b) => rank(a) - rank(b) || a.order - b.order).map(({ order: _, ...t }) => t);
@@ -129,8 +161,8 @@ export function matchTiles(tiles: readonly ConnectorTile[], query: string): Conn
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return [...tiles];
   return tiles.filter((t) => {
-    const group = GROUPS.find((g) => g.id === t.category)?.label ?? '';
-    const hay = `${t.label} ${group} ${t.line} ${t.keywords}`.toLowerCase();
+    const hay =
+      `${t.label} ${categoryLabel(t.category)} ${t.line} ${t.keywords} ${t.badges.join(' ')}`.toLowerCase();
     return words.every((w) => hay.includes(w));
   });
 }

@@ -1,15 +1,9 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { createMiddleware } from 'hono/factory';
-import {
-  isCustomerRole,
-  isKioskRole,
-  isMonitorRole,
-  isStaffDeviceRole,
-} from '../../../shared/scan-roles.ts';
+import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { modeFromRequest } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { csrfGuard } from '../../platform/csrf.ts';
-import { reportDenied } from '../../platform/denied.ts';
 import {
   ForbiddenError,
   NotFoundError,
@@ -39,6 +33,7 @@ import { keyActor } from './guard-api-key.ts';
 import { cacheEvict, servedOf } from './guard-cache.ts';
 import { revalidateHit } from './guard-cache-hit.ts';
 import { type Credential, credentialOf, type GuardOptions } from './guard-credential.ts';
+import { assertDeviceRole, type KioskGate, kioskGate, kioskRole } from './guard-kiosk.ts';
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
 import { registerGuardRedo } from './guard-retry.ts';
 import { assertSessionAdmits } from './guard-session-admits.ts';
@@ -111,7 +106,7 @@ async function establish(
   {
     const context = serviceContext(c);
     const ctx = { ...context, env: snapshotCredentialEnv(context.env) };
-    const original = await credentialOf(c);
+    const original = await credentialOf(c, rerun);
     const key = 'scanner' in original ? original.key : undefined;
     const scannerAuth = 'scanner' in original ? original.scanner : undefined;
     // A re-run never reads the cache again, so a second mismatch cannot recurse.
@@ -121,13 +116,14 @@ async function establish(
       served.hash = cached.hash;
       c.var.timing?.cache(cached.hit ? 'hit' : 'miss');
       if (cached.hit) {
+        freshReads = await revalidateHit(ctx.env.DB, cached.hash, cached.entry, options);
+        // Diverged: the entry is evicted and the guard runs again as a miss, which re-resolves by token.
+        // That is the request's one re-run, so no redo is registered for it.
+        if (!freshReads) return establishActor(c, options, true);
         registerGuardRedo(c, () => {
           cacheEvict(cached.hash);
           return establishActor(c, options, true);
         });
-        freshReads = await revalidateHit(ctx.env.DB, cached.hash, cached.entry, options);
-        // Diverged: the entry is evicted and the guard runs again as a miss, which re-resolves by token.
-        if (!freshReads) return establishActor(c, options, true);
         assertScannerUsable(freshReads.scanner, ctx.clock.now());
         if (scannerAuth && freshReads !== cached.entry.reads) {
           replaceResolved(scannerAuth, freshReads);
@@ -151,6 +147,7 @@ async function establish(
         ? await scannerGuardReads(ctx.env.DB, original.scanner)
         : undefined;
     let pendingStaff: ScanStaffRow | null = null;
+    let gate: KioskGate | null = null;
     let scannerEpochs: { credential: number; config: number } | undefined;
     const rawScope = await rawScopeOf(c);
     if ('scanner' in credential) {
@@ -177,15 +174,7 @@ async function establish(
             ? reads.orgActive
             : undefined,
       );
-      const screensMayPass =
-        !!(options.screens || options.help) &&
-        (isMonitorRole(auth.deviceRole) ||
-          isCustomerRole(auth.deviceRole) ||
-          (!!options.help && isKioskRole(auth.deviceRole)));
-      if (!isStaffDeviceRole(auth.deviceRole) && !screensMayPass) {
-        reportDenied(c, 'FORBIDDEN', auth);
-        throw new ForbiddenError('This device is a screen.', 'SCREEN_ONLY');
-      }
+      assertDeviceRole(c, auth, options);
       const row = resolvedRow ?? (await getScanner(ctx.env.DB, auth.scannerId));
       if (
         !row ||
@@ -197,6 +186,7 @@ async function establish(
         (auth.transport === 'bearer') !== (row.kind === 'terminal')
       )
         throw unauthenticated();
+      if (isKioskRole(auth.deviceRole)) gate = await kioskGate(c, ctx, auth, row, reads?.pausedAt);
       const epochRow = storeRow ?? row;
       scannerEpochs = scannerEpochsOf(epochRow);
       const terminal = auth.transport === 'bearer';
@@ -215,7 +205,6 @@ async function establish(
         ? await scanScannerCsrfProof(ctx.env, scanner.id, csrfSecret)
         : null;
       pendingStaff = scope.staff;
-      if (cached) cached.entry.staffSignIn = actor.settings.staffSignIn;
       if (key) keyActor(actor, key);
       c.set('auth', auth);
       withRole(actor, null);
@@ -282,13 +271,16 @@ async function establish(
     const cover = await loadWatchCover(ctx.env.DB, actor);
     if (cover) actor.watchCover = cover;
     denyInvalidScannerScope(actor);
+    // After the linked workspace's policy applies: the device's own settings may be stale.
+    if (cached && actor.principal === 'scanner')
+      cached.entry.staffSignIn = actor.settings.staffSignIn;
     if (actor.principal === 'scanner') {
       const scanner = actor.scanner;
       if (scanner) {
         const boundBefore = scanner.staffId;
         const previousWorkspace = captureObservedScanningSession(actor);
-        if (!actor.terminal)
-          withRole(actor, await boundStaff(ctx, scanner, pendingStaff, !options.keepIdle));
+        const touch = !options.keepIdle && !gate?.guestOnly;
+        if (!actor.terminal) withRole(actor, await boundStaff(ctx, scanner, pendingStaff, touch));
         if (!actor.settings.staffSignIn && scanner.staffId) await unbindStaff(ctx, scanner);
         if (scanner.staffId !== boundBefore) {
           actor.staff = null;
@@ -306,6 +298,7 @@ async function establish(
         }
       }
       withRole(actor, actor.settings.staffSignIn ? actor.staff : null);
+      if (gate) kioskRole(actor, gate);
       // A person who has not taken the new PIN the server set may only fetch it, sign out or look at the session.
       if (actor.staff?.pinResetRequired && !pinResetExempt(c.req.method, c.req.path))
         throw pinResetRequired();

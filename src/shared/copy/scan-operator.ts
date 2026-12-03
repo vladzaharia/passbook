@@ -18,6 +18,9 @@ export const OPERATOR_COPY = {
     save: 'Save',
     cancel: 'Cancel',
     shortcuts: 'Shortcuts',
+    back: 'Back',
+    results: 'Results',
+    person: 'Person',
   },
   learn: {
     title: 'Five keys',
@@ -111,6 +114,7 @@ export const OPERATOR_COPY = {
   },
   top: {
     open: 'Open until {time}',
+    openShort: 'Open',
     closed: 'Closed',
     admits: 'Admits',
     inNow: 'In now',
@@ -140,6 +144,7 @@ export const OPERATOR_COPY = {
     title: 'Keyboard shortcuts',
     close: 'Close',
     open: 'Shortcuts',
+    back: 'Back to the list',
   },
   record: {
     preview: 'Found by name. Nothing changed yet.',
@@ -261,6 +266,9 @@ export const OPERATOR_COPY = {
     live: 'Live',
     asOf: 'As of {time}',
     full: 'Full',
+    /** A place chip's name: "Pool, 24 of 24, full" or "Pool, 24". */
+    zone: '{name}, {count}',
+    zoneFull: '{name}, {count}, full',
     devices: 'Devices',
     inSession: '{n} in session',
     online: 'Online',

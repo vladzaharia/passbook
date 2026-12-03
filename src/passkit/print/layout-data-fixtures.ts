@@ -57,12 +57,12 @@ export const textsOf = (items: readonly SceneItem[]): string[] =>
 /** The scene, rounded, as the golden snapshots write it. */
 const round = (_: string, v: unknown) => (typeof v === 'number' ? Math.round(v * 1000) / 1000 : v);
 /** Short number arrays on one line, as biome writes them, so the snapshots pass the formatter. */
-const inline = (json: string) =>
+export const inline = (json: string) =>
   json.replace(
     /\[\s*(-?[\d.]+(?:,\s*-?[\d.]+)*)\s*\]/g,
     (_, n: string) => `[${n.replace(/,\s*/g, ', ')}]`,
   );
-export const golden = (name: string, r: Run) =>
+export const golden = (name: string, r: Pick<Run, 'scene'>) =>
   expect(`${inline(JSON.stringify(r.scene, round, 2))}\n`).toMatchFileSnapshot(
     `__golden__/${name}.json`,
   );

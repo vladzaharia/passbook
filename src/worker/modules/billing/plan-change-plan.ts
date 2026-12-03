@@ -15,6 +15,7 @@ import {
   checkKnown,
   downgradeHoldings,
   type KeepLine,
+  keepChoices,
   keepLines,
 } from './plan-change-addons.ts';
 import { type ChangeContext, dayOf, midnightAfter, nextChangeAt } from './plan-change-input.ts';
@@ -42,6 +43,12 @@ export async function planFor(
 ): Promise<Planned> {
   const cur = planOf(c.catalog, c.sub.plan_id as PlanId);
   const target = planOf(c.catalog, want.plan as PlanId);
+  if (cur?.quoted)
+    throw new ValidationError(
+      'This contract changes through the platform team. Contact them to change it.',
+      [],
+      'PLAN_NOT_CHANGEABLE',
+    );
   if (!target?.sellable || target.quoted || !target.billable || target.rank === null)
     throw new ValidationError('That plan is not available.', [], 'PLAN_NOT_AVAILABLE');
   if (!cur?.meters || cur.rank === null)
@@ -121,9 +128,9 @@ export async function planFor(
       `A downgrade waits until ${dayOf(c.sub.hold_until, c.zone)}. Schedule it after that date.`,
       'PLAN_HOLD',
     );
-  const ids = want.keepAddonIds ?? [];
+  const ids = keepChoices(want);
   const keep = keepLines(c, to, ids);
-  checkKnown(keep, ids);
+  checkKnown(c, keep, ids);
   checkKeep(c, to, keep);
   const { counts, limits } = limitFacts(c, to, keep, c.catalog.addons);
   const p = previewChange(

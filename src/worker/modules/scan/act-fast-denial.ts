@@ -19,6 +19,15 @@ export const CACHE_CAUSED: ReadonlySet<string> = new Set(
   [...GRANT_DENIED].filter((code) => code !== 'SCAN_STAFF_CHANGED' && code !== 'ACTOR_CHANGED'),
 );
 
+const FINAL = new WeakSet<object>();
+/** A refusal raised after the read or claim grant held is a race in this request: the guard cache did not cause it. */
+export function finalRefusal<T>(refusal: T, held: boolean): T {
+  if (held && typeof refusal === 'object' && refusal !== null) FINAL.add(refusal);
+  return refusal;
+}
+export const isFinalRefusal = (error: unknown): boolean =>
+  typeof error === 'object' && error !== null && FINAL.has(error);
+
 /** The fast path's claim grant refused: the request runs again on the path that reads first. */
 export class FastClaimDenied extends Error {
   readonly refusal: AppError;

@@ -9,6 +9,7 @@ import { entitledIn } from '../../platform/feature-guard.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireScanActor, scanActorOf } from '../scan/guard.ts';
+import { countKioskLookup } from './device-lock.ts';
 import { pickHosts } from './hosts.ts';
 
 /** /api/v1/scan/kiosk/hosts: the host picker of a Kiosk device. */
@@ -41,6 +42,8 @@ register(
         'scanning.selfCheckIn',
         featureNotIncluded('scanning.selfCheckIn'),
       );
+    // A picker call counts against the device's 60 lookups in 10 minutes, as Find me does.
+    await countKioskLookup(ctx, actor);
     c.header('cache-control', 'no-store');
     return c.json(
       await pickHosts(ctx, {

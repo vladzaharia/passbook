@@ -1033,6 +1033,12 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getScannerApps": {
+    "resource": "me.scannerApps",
+    "method": "list",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
   "me.postMeEmails": {
     "resource": "me.emails",
     "method": "create",
@@ -1516,6 +1522,10 @@
   "passes.getPassesById": {
     "resource": "passes",
     "method": "retrieve"
+  },
+  "passes.getPassesByIdAgreements": {
+    "resource": "passes.agreements",
+    "method": "list"
   },
   "passes.getPassesByIdAssets": {
     "resource": "passes.assets",
@@ -2193,6 +2203,36 @@
     "resource": "scanStaff",
     "method": "create"
   },
+  "scan-staff.getScanStaffByIdBadges": {
+    "resource": "scanStaff.badges",
+    "method": "list"
+  },
+  "scan-staff.getScanStaffByIdBadgesByBadgeId": {
+    "resource": "scanStaff.badges",
+    "method": "retrieve"
+  },
+  "scan-staff.getScanStaffByIdBadgesPreview": {
+    "resource": "scanStaff.badges",
+    "method": "preview"
+  },
+  "scan-staff.postScanStaffByIdBadges": {
+    "resource": "scanStaff.badges",
+    "method": "create",
+    "sdk": false,
+    "reason": "A staff badge is a sign-in credential: an org admin with a recent sign-in links it, never a key."
+  },
+  "scan-staff.deleteScanStaffByIdBadgesByBadgeId": {
+    "resource": "scanStaff.badges",
+    "method": "delete",
+    "sdk": false,
+    "reason": "A staff badge is a sign-in credential: an org admin with a recent sign-in unlinks it, never a key."
+  },
+  "scan-staff.postScanStaffByIdBadgePinReset": {
+    "resource": "scanStaff",
+    "method": "resetBadgePin",
+    "sdk": false,
+    "reason": "A badge PIN is a sign-in credential: an org admin with a recent sign-in resets it, never a key."
+  },
   "scan-staff.postScanStaffByIdResetPin": {
     "resource": "scanStaff",
     "method": "resetPin"
@@ -2454,24 +2494,6 @@
   "scan.postScanHelpByIdResolve": {
     "resource": "terminal.help",
     "method": "resolveHelp",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "scan.postScanKioskConfirm": {
-    "resource": "terminal.kiosk",
-    "method": "confirm",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "scan.postScanKioskLookup": {
-    "resource": "terminal.kiosk",
-    "method": "lookup",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "scan.postScanKioskStaffLookup": {
-    "resource": "terminal.kiosk",
-    "method": "searchStaff",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -2787,6 +2809,10 @@
   },
   "settings.getSettings": {
     "resource": "settings",
+    "method": "retrieve"
+  },
+  "settings.getSettingsBadgePolicy": {
+    "resource": "settings.badgePolicy",
     "method": "retrieve"
   },
   "settings.getSettingsImpact": {
@@ -3495,6 +3521,50 @@
     "resource": "platform.orgs.billing",
     "method": "startEventPass"
   },
+  "billing.getPlatformBillingLinkage": {
+    "resource": "platform.billing.linkage",
+    "method": "list"
+  },
+  "billing.postPlatformBillingLinkageByIdCombine": {
+    "resource": "platform.billing.linkage",
+    "method": "resolveCombine"
+  },
+  "billing.postPlatformBillingLinkageByIdDismiss": {
+    "resource": "platform.billing.linkage",
+    "method": "resolveDismiss"
+  },
+  "billing.getPlatformOrgsByIdBillingOverlay": {
+    "resource": "platform.orgs.billing",
+    "method": "retrieveOverlay"
+  },
+  "billing.postPlatformOrgsByIdBillingOverlay": {
+    "resource": "platform.orgs.billing",
+    "method": "acceptOverlay"
+  },
+  "scan.postScanKioskCode": {
+    "resource": "terminal.kiosk",
+    "method": "submitCode",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskConfirm": {
+    "resource": "terminal.kiosk",
+    "method": "confirm",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskLookup": {
+    "resource": "terminal.kiosk",
+    "method": "lookup",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskStaffLookup": {
+    "resource": "terminal.kiosk",
+    "method": "searchStaff",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "passes.postPassesByIdGuestCode": {
     "resource": "passes",
     "method": "rotateGuestCode"
@@ -3536,5 +3606,63 @@
   "scanners.getKioskPresets": {
     "resource": "scanningSessions",
     "method": "kioskPresets"
+  },
+  "billing.postPlatformBillingQuotesEstimate": {
+    "resource": "platform.billing.quotes",
+    "method": "preview"
+  },
+  "billing.postPlatformBillingQuotes": {
+    "resource": "platform.billing.quotes",
+    "method": "save"
+  },
+  "billing.getPlatformBillingQuotes": {
+    "resource": "platform.billing.quotes",
+    "method": "list"
+  },
+  "billing.getPlatformBillingQuotesById": {
+    "resource": "platform.billing.quotes",
+    "method": "retrieve"
+  },
+  "billing.patchPlatformBillingQuotesById": {
+    "resource": "platform.billing.quotes",
+    "method": "update"
+  },
+  "billing.postPlatformBillingQuotesByIdSend": {
+    "resource": "platform.billing.quotes",
+    "method": "send"
+  },
+  "billing.postPlatformBillingQuotesByIdExpire": {
+    "resource": "platform.billing.quotes",
+    "method": "end"
+  },
+  "billing.postPlatformBillingQuotesByIdAccept": {
+    "resource": "platform.billing.quotes",
+    "method": "accept"
+  },
+  "hooks.postHooksBillingByProvider": {
+    "resource": "hooks",
+    "method": "receiveBillingWebhook",
+    "sdk": false,
+    "reason": "Inbound billing provider webhook, authenticated by the provider's signature, not an API key."
+  },
+  "billing.postPlatformOrgsByIdBillingCredits": {
+    "resource": "platform.orgs.credits",
+    "method": "create"
+  },
+  "billing.getPlatformOrgsByIdBillingCredits": {
+    "resource": "platform.orgs.credits",
+    "method": "list"
+  },
+  "connections.getConnectionsByIdOutbound": {
+    "resource": "connections.outbound",
+    "method": "retrieve"
+  },
+  "connectors.getConnectorsByTypeObjects": {
+    "resource": "connectors.objects",
+    "method": "list"
+  },
+  "connections.postConnectionsByIdZapierKey": {
+    "resource": "connections",
+    "method": "createZapierKey"
   }
 }

@@ -23,12 +23,12 @@ const unauthenticated = () =>
 export type Credential = { scanner: ScannerAuth; key?: KeyTerminal } | { admin: SessionAuth };
 
 /** Terminal bearer or a till's API key, else the device cookie, else a user session. */
-export async function credentialOf(c: Context<AppBindings>): Promise<Credential> {
+export async function credentialOf(c: Context<AppBindings>, fresh = false): Promise<Credential> {
   const { scanners, sessions } = c.var.stores;
   // An upload is not a contact: it never moves the floor the server holds queued reads to (batch.ts). The
   // device socket and `POST /device` are contacts: the reconnect grace (repo-device.ts) covers their order.
   const upload = c.req.method === 'POST' && /\/batch$/.test(c.req.path);
-  const meta = { ipPrefix: ipPrefix(c.req.header('cf-connecting-ip')), contact: !upload };
+  const meta = { ipPrefix: ipPrefix(c.req.header('cf-connecting-ip')), contact: !upload, fresh };
   const header = c.req.header('authorization');
   if (header) {
     const sent = bearerOf(c);
@@ -64,7 +64,7 @@ export interface GuardOptions {
   staffOptional?: boolean;
   /** `GET /scan/session` and `POST /scan/unpair`: a customer or monitor screen may call them. */
   screens?: boolean;
-  /** `/scan/help`: a kiosk, customer or monitor device may raise, cancel and read its own request. */
+  /** `/scan/help`: a customer or monitor device may raise, cancel and read its own request. */
   help?: boolean;
   /** Reads that poll (`GET /scan/help`): the staff binding is checked but its idle timer is not touched. */
   keepIdle?: boolean;

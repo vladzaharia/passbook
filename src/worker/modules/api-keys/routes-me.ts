@@ -1,4 +1,5 @@
 import { ApiKeyMeSchema } from '../../../shared/contracts/index.ts';
+import { meterApiCall } from '../../platform/api-call-meter.ts';
 import { apiKeyMissing, bearerOf, keyCaller } from '../../platform/auth.ts';
 import { noteKeyRefused } from '../../platform/denied.ts';
 import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
@@ -24,6 +25,7 @@ apiKeyMeRoutes.get(
         if (bearer) noteKeyRefused(c, { code: 'INVALID_API_KEY', token: bearer });
         throw new UnauthenticatedError('The API key is invalid or expired.', 'INVALID_API_KEY');
       }
+      meterApiCall(c, auth);
       c.set('auth', auth);
       await next();
     },

@@ -1,11 +1,11 @@
 import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { allConfirmed } from '../../roll-call/roll-call-model.ts';
-import { inNowOf } from '../workspace/session-state.ts';
 import { DevicesCard, InNowCard } from './floor-cards.tsx';
 import { ByZoneCard, OnCallCard, RollCallActions } from './roll-call-cards.tsx';
 import type { RollControls } from './roll-call-dialogs.tsx';
 import type { Floor as FloorData } from './use-floor.ts';
+import { useZones } from './use-zones.ts';
 import './floor.css';
 
 /**
@@ -29,6 +29,7 @@ export function Floor({
 }) {
   const { roll, inside, devices, hub, desk } = floor;
   const call = roll.call;
+  const places = useZones(inside, desk ? null : counts);
   if (call)
     return (
       <aside className="op-floor" aria-label={OPERATOR_COPY.floor.landmark}>
@@ -42,20 +43,6 @@ export function Floor({
         />
       </aside>
     );
-  const own = inNowOf(counts);
-  const places = desk
-    ? inside.state.places
-    : own
-      ? [
-          {
-            place: 'own',
-            name: counts.place?.name ?? OPERATOR_COPY.floor.inNow,
-            inNow: own.count,
-            capacity: own.capacity,
-            rev: 0,
-          },
-        ]
-      : [];
   return (
     <aside className="op-floor" aria-label={OPERATOR_COPY.floor.landmark}>
       {places.length ? (

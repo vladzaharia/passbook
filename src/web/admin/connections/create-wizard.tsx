@@ -1,9 +1,9 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { RecipeId } from '@/shared/contracts/connections.ts';
 import { isApiError } from '../../lib/errors.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { useOrgOptions } from '../../lib/search.ts';
-import { markCreated } from '../../ui/created-callout.tsx';
 import {
   PageHeader,
   UnsavedChangesDialog,
@@ -14,26 +14,32 @@ import { QueryFailed } from '../../ui/query-failed.tsx';
 import { fromRows, type MappingRow } from '../mapping/mapping.ts';
 import { targetsOf } from '../mapping/mapping-editor.tsx';
 import { describeSchema, flatFields } from '../passes/schema-form/index.ts';
-import { useTemplate } from '../templates/api.ts';
 import { useConnector, useConnectors } from './api.ts';
 import { ConnectorStep } from './connector-picker.tsx';
 import { buildTiles, type ConnectorTile, OUTBOUND, tileKey } from './connector-tiles.ts';
-import { PASSBOOK_STEPS, railSteps, type SecretOrigin } from './create-wizard-steps.ts';
+import {
+  nextLabelOf,
+  PASSBOOK_STEPS,
+  railSteps,
+  type SecretOrigin,
+  STEP,
+} from './create-wizard-steps.ts';
 import { useUploadDraft } from './files/use-upload-draft.ts';
 import { takeConnectionPrefill, wizardStart } from './import-handoff.ts';
 import { type Lifecycle, lifecycleError } from './lifecycle-fields.tsx';
+import { useWizardObjects } from './objects-step.tsx';
 import { useRestSample } from './rest/use-mapping-seed.ts';
 import { useRecipeSetup } from './setup-api.ts';
-import { holdSecret } from './setup-handoff.ts';
+import { readOnly } from './sync-rules-step.tsx';
+import { useAfterCreate } from './use-after-create.ts';
 import { useConnectionCreation } from './use-connection-creation.ts';
+import { useSelectedTemplate } from './use-selected-template.ts';
 import { useWizardRecipe } from './use-wizard-recipe.ts';
 import { WizardBody } from './wizard-body.tsx';
 import { useWizardConfig } from './wizard-config.ts';
 import { WizardAside } from './wizard-review.tsx';
 import type { ConfigDraft } from './wizard-steps.tsx';
 import { useTestOutcome } from './wizard-test.tsx';
-
-const REVIEW = PASSBOOK_STEPS.length - 1;
 
 const DEFAULT_LIFE: Lifecycle = {
   mode: 'poll',
@@ -71,6 +77,8 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   });
   const [rows, setRows] = useState<MappingRow[]>(start.rows);
   const [life, setLife] = useState<Lifecycle>(start.life);
+  const [outbound, setOutbound] = useState(false);
+  const [deleteOnVoid, setDeleteOnVoid] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [createdResult, setCreated] = useState<{
     id: string;
@@ -80,17 +88,11 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   }>();
   const created = createdResult?.scope === scopeToken ? createdResult : undefined;
   const connector = useConnector(type === OUTBOUND ? undefined : type, orgId);
-  const templateOrg = membership?.capabilities.includes('templates:read') ? orgId : undefined;
-  const template = useTemplate(
-    templateOrg ? life.defaultTemplateId || undefined : undefined,
-    templateOrg,
+  const { templateOrg, selectedTemplate } = useSelectedTemplate(
+    membership,
+    orgId,
+    life.defaultTemplateId,
   );
-  const selectedTemplate =
-    templateOrg &&
-    template.data &&
-    (template.data.orgId === null || template.data.orgId === templateOrg)
-      ? template.data
-      : undefined;
 
   const [restSample, setRestSample] = useRestSample(selectedTemplate, rows, setRows, setLife);
   const upload = useUploadDraft({ orgId, setDraft, onSample: setRestSample });
@@ -99,6 +101,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   const guard = useUnsavedChangesGuard(dirty);
 
   const info = connector.data;
+  const picks = useWizardObjects(type === OUTBOUND ? undefined : type, orgId, info);
   const isUpload = info?.capabilities.upload === true;
   const { cfgErrors, secErrors, shownSecrets } = useWizardConfig(info, draft);
   // A sender tile fixes a recipe on its connector: the generic webhook or a named one (`shopify`, `stripe`).
@@ -132,11 +135,12 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
 
   const catalog = connectors.data?.items;
   const tiles = useMemo(() => (catalog ? buildTiles(catalog) : []), [catalog]);
-  const recipeNow = draft.config.recipe as string | undefined;
+  const recipeNow = draft.config.recipe as RecipeId | undefined;
   const pickTile = (tile: ConnectorTile) => {
     if (tile.key === tileKey(type, recipeNow)) return;
     const hadSender = tileKey(type, recipeNow) !== type;
     setType(tile.type);
+    picks.reset();
     setRestSample([]);
     setDraft((d) => ({
       ...d,
@@ -160,7 +164,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
     const tile = tiles.find((t) => t.key === (source === 'custom' ? 'webhook-push' : source));
     if (!tile) return;
     pickTile(tile);
-    setStep(1);
+    setStep(STEP.connect);
   }, [tiles]);
 
   // Sending out is not a stored connection: its own steps open at the endpoint, on their own URL.
@@ -175,31 +179,17 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
     shownSecrets,
     mapping: mapped.mapping,
     fileId: isUpload ? upload.file?.id : undefined,
+    outbound: outbound && !readOnly(info),
+    deleteOnVoid,
+    objects: picks.objects,
     onCreated: setCreated,
   });
 
-  // The new connection's page replaces the wizard in history. A webhook goes on to its other side:
-  // PassBook's secret waits in memory for the page that shows it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: navigate once per creation
-  useEffect(() => {
-    if (!created) return;
-    if (created.secret) holdSecret(created.id, created.secret);
-    if (isPush) {
-      void navigate({
-        to: '/admin/connections/$connectionId/setup',
-        params: { connectionId: created.id },
-        replace: true,
-      });
-      return;
-    }
-    markCreated(`connection:${created.id}`);
-    void navigate({
-      to: '/admin/connections/$connectionId',
-      params: { connectionId: created.id },
-      ...(created.secret ? { search: { tab: 'webhook' as const } } : {}),
-      replace: true,
-    });
-  }, [created]);
+  const after = useAfterCreate({
+    created,
+    oauth2: info?.capabilities.auth === 'oauth2',
+    isPush,
+  });
 
   const currentCreate = create.variables?.scope === scopeToken;
   const serverFields = currentCreate && isApiError(create.error) ? create.error.fields : {};
@@ -211,10 +201,10 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
   function next(): boolean {
     const invalid = Object.keys(cfgErrors).length + Object.keys(secErrors).length > 0;
     const blocked =
-      (step === 0 && (!orgId || !type)) ||
-      (step === 1 && (!draft.name.trim() || invalid || (isUpload && !upload.file))) ||
-      (step === 2 && Object.keys(mapped.errors).length > 0) ||
-      (step === 3 && Boolean(lifeError));
+      (step === STEP.source && (!orgId || !type)) ||
+      (step === STEP.connect && (!draft.name.trim() || invalid || (isUpload && !upload.file))) ||
+      (step === STEP.mapping && Object.keys(mapped.errors).length > 0) ||
+      (step === STEP.issuing && Boolean(lifeError));
     if (blocked) {
       setShowErrors(true);
       return false;
@@ -224,7 +214,7 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
       goOutbound();
       return true;
     }
-    if (step === REVIEW) {
+    if (step === STEP.review) {
       if (!blockCreate && orgId) create.mutate({ orgId, scope: scopeToken });
       return true;
     }
@@ -250,8 +240,8 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
         onCancel={() => void navigate({ to: '/admin/connections' })}
         onBack={step > 0 ? () => setStep(step - 1) : undefined}
         onNext={next}
-        nextLabel={step < REVIEW ? 'Next' : noMappings ? 'Create without mappings' : 'Create'}
-        nextDisabled={(step === 0 && !type) || (step === REVIEW && blockCreate)}
+        nextLabel={nextLabelOf(step, currentCreate && create.isError, noMappings)}
+        nextDisabled={(step === 0 && !type) || (step === STEP.review && blockCreate)}
         busy={(currentCreate && create.isPending) || Boolean(created)}
       >
         {step === 0 ? (
@@ -308,6 +298,19 @@ export function CreateConnectionWizard({ source }: { source?: string | undefined
           after={isPush ? provider : undefined}
           upload={upload}
           onSample={setRestSample}
+          recipe={recipeNow}
+          outbound={outbound}
+          objectItems={picks.items}
+          objects={picks.objects ?? []}
+          onObjects={picks.onObjects}
+          onOutbound={setOutbound}
+          deleteOnVoid={deleteOnVoid}
+          onDeleteOnVoid={setDeleteOnVoid}
+          afterCreate={after}
+          createdName={created ? draft.name : undefined}
+          creating={currentCreate && create.isPending}
+          onAnother={() => window.location.assign('/admin/connections/new')}
+          onObject={(id) => tiles.filter((t) => t.key === id).forEach((t) => void pickTile(t))}
         />
       </Wizard>
       <UnsavedChangesDialog blocker={guard} />

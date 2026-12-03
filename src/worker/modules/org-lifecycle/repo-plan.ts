@@ -99,6 +99,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('workflow_runs'),
   inOrg('identity_runs'),
   inOrg('pass_moves'),
+  inOrg('pass_event_pass'),
   inOrg('identity_moves'),
   inOrg('pass_live_spans'),
   inOrg('pass_usage'),
@@ -134,7 +135,14 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('billing_overage'),
   inOrg('billing_overage_alerts'),
   inOrg('billing_purchases'),
+  // Before the overlays: an accepted quote points at its overlay.
+  inOrg('billing_quotes'),
+  inOrg('catalog_overlays'),
   inOrg('billing_subscriptions'),
+  inOrg('billing_inbound_events'),
+  inOrg('billing_outbox'),
+  inOrg('billing_provider_refs'),
+  inOrg('billing_credits'),
   inOrg('billing_accounts'),
   inOrg('data_requests'),
   inOrg('retention_floors'),
@@ -209,6 +217,7 @@ export const PURGE_KEEP: Readonly<Record<string, string>> = {
 /** Tables with no tenant rows. The authority tables (grants live inside one batch and are swept) count as well. */
 export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   apns_keys: 'platform push key',
+  billing_linkage_findings: 'platform billing review across orgs, no org_id',
   catalog_versions: 'platform billing catalog, no org',
   entitlement_value_ranks: 'platform rank table, no org_id',
   catalog_plans: 'platform billing catalog, no org',

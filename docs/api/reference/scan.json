@@ -993,6 +993,7 @@
                 "formats": ["ndef"]
               },
               "haptics": false,
+              "lock": "manual",
               "vas": {
                 "deviceSupported": false,
                 "available": false,
@@ -1122,6 +1123,14 @@
           "sound": false,
           "display": {
             "arrangement": "operator-customer"
+          }
+        },
+        "type": "scanner",
+        "view": {
+          "type": "scanner",
+          "suspended": {
+            "key": "scanning.desk",
+            "includedFrom": "standard"
           }
         }
       },
@@ -1349,6 +1358,7 @@
                 "formats": ["ndef"]
               },
               "haptics": false,
+              "lock": "manual",
               "vas": {
                 "deviceSupported": false,
                 "available": false,
@@ -1478,6 +1488,14 @@
           "sound": false,
           "display": {
             "arrangement": "operator-customer"
+          }
+        },
+        "type": "scanner",
+        "view": {
+          "type": "scanner",
+          "suspended": {
+            "key": "scanning.desk",
+            "includedFrom": "standard"
           }
         }
       },
@@ -1726,6 +1744,7 @@
                 "formats": ["ndef"]
               },
               "haptics": false,
+              "lock": "manual",
               "vas": {
                 "deviceSupported": false,
                 "available": false,
@@ -1855,6 +1874,14 @@
           "sound": false,
           "display": {
             "arrangement": "operator-customer"
+          }
+        },
+        "type": "scanner",
+        "view": {
+          "type": "scanner",
+          "suspended": {
+            "key": "scanning.desk",
+            "includedFrom": "standard"
           }
         }
       },
@@ -2082,6 +2109,7 @@
                 "formats": ["ndef"]
               },
               "haptics": false,
+              "lock": "manual",
               "vas": {
                 "deviceSupported": false,
                 "available": false,
@@ -2211,6 +2239,14 @@
           "sound": false,
           "display": {
             "arrangement": "operator-customer"
+          }
+        },
+        "type": "scanner",
+        "view": {
+          "type": "scanner",
+          "suspended": {
+            "key": "scanning.desk",
+            "includedFrom": "standard"
           }
         }
       },
@@ -2440,6 +2476,7 @@
                   "formats": ["ndef"]
                 },
                 "haptics": false,
+                "lock": "manual",
                 "vas": {
                   "deviceSupported": false,
                   "available": false,
@@ -2569,6 +2606,14 @@
             "sound": false,
             "display": {
               "arrangement": "operator-customer"
+            }
+          },
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
             }
           }
         },
@@ -3583,6 +3628,7 @@
                 "formats": ["ndef"]
               },
               "haptics": false,
+              "lock": "manual",
               "vas": {
                 "deviceSupported": false,
                 "available": false,
@@ -3712,6 +3758,14 @@
           "sound": false,
           "display": {
             "arrangement": "operator-customer"
+          }
+        },
+        "type": "scanner",
+        "view": {
+          "type": "scanner",
+          "suspended": {
+            "key": "scanning.desk",
+            "includedFrom": "standard"
           }
         }
       },
@@ -4388,6 +4442,7 @@
             "formats": ["ndef"]
           },
           "haptics": false,
+          "lock": "manual",
           "vas": {
             "deviceSupported": false,
             "available": false,
@@ -4402,15 +4457,6 @@
             "supported": false,
             "available": false,
             "active": true
-          },
-          "layout": {
-            "posture": "folded",
-            "division": {
-              "x": 38,
-              "y": 19,
-              "width": 320,
-              "height": 100
-            }
           }
         },
         "hardware": [
@@ -4429,6 +4475,13 @@
         "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
         "setupId": "0193a1b2-7c00-7000-8000-6a0c8550bcda",
         "timeZone": "America/Los_Angeles"
+      },
+      "applied": {
+        "type": "scanner",
+        "configEpoch": 3,
+        "ok": true,
+        "fallback": "scanner",
+        "reason": "operator-too-small"
       }
     },
     "response": {
@@ -4558,6 +4611,7 @@
               "formats": ["ndef"]
             },
             "haptics": false,
+            "lock": "manual",
             "vas": {
               "deviceSupported": false,
               "available": false,
@@ -5450,6 +5504,7 @@
                 "formats": ["ndef"]
               },
               "haptics": false,
+              "lock": "manual",
               "vas": {
                 "deviceSupported": false,
                 "available": false,
@@ -5579,6 +5634,14 @@
           "sound": false,
           "display": {
             "arrangement": "operator-customer"
+          }
+        },
+        "type": "scanner",
+        "view": {
+          "type": "scanner",
+          "suspended": {
+            "key": "scanning.desk",
+            "includedFrom": "standard"
           }
         }
       },
@@ -5946,6 +6009,37 @@
     },
     "response": {
       "ids": ["0193a1b2-7c00-7000-8000-6e581695749c"]
+    }
+  },
+  "scan.postScanKioskCode": {
+    "request": {
+      "code": "NW7K2Q"
+    },
+    "response": {
+      "screen": "choose",
+      "greet": "Hi Ada",
+      "hostName": "Sam Rivera",
+      "maskedEmail": "s•••@e•••.com",
+      "card": {
+        "band": "in"
+      },
+      "reward": {
+        "ready": true
+      },
+      "rows": [
+        {
+          "handle": "northwind",
+          "firstName": "Sam",
+          "serialTail": "42"
+        }
+      ],
+      "room": 35,
+      "hostNotified": false,
+      "handoff": {
+        "id": "0193a1b2-7c00-7000-8000-7481548f23d6",
+        "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+        "expiresAt": 1798790399999
+      }
     }
   }
 }

@@ -75,6 +75,7 @@ import { Route as AdminPlatformGroupsIndexRouteImport } from './routes/admin/pla
 import { Route as AdminPlatformGroupsKeyRouteImport } from './routes/admin/platform/groups/$key'
 import { Route as AdminPlatformOrgsIndexRouteImport } from './routes/admin/platform/orgs/index'
 import { Route as AdminPlatformOrgsOrgIdRouteImport } from './routes/admin/platform/orgs/$orgId'
+import { Route as AdminPlatformPolarisIdIndexRouteImport } from './routes/admin/platform/polaris-id/index'
 import { Route as AdminPlatformRetentionIndexRouteImport } from './routes/admin/platform/retention/index'
 import { Route as AdminPlatformSettingsIndexRouteImport } from './routes/admin/platform/settings/index'
 import { Route as AdminPlatformStatusIndexRouteImport } from './routes/admin/platform/status/index'
@@ -146,6 +147,7 @@ import { Route as AdminOOrgIdScanningSessionsSessionIdRouteImport } from './rout
 import { Route as AdminOOrgIdTemplatesTemplateIdDesignRouteImport } from './routes/admin/o/$orgId/templates/$templateId_.design'
 import { Route as AdminOOrgIdTemplatesTemplateIdJoinSignRouteImport } from './routes/admin/o/$orgId/templates/$templateId_.join-sign'
 import { Route as AdminOOrgIdConnectionsWebhooksEndpointIdSetupRouteImport } from './routes/admin/o/$orgId/connections/webhooks.$endpointId_.setup'
+import { Route as AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRouteImport } from './routes/admin/o/$orgId/scanning/sessions.$sessionId_.devices.$deviceId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -492,6 +494,12 @@ const AdminPlatformOrgsOrgIdRoute = AdminPlatformOrgsOrgIdRouteImport.update({
   path: '/orgs/$orgId',
   getParentRoute: () => AdminPlatformRouteRoute,
 } as any)
+const AdminPlatformPolarisIdIndexRoute =
+  AdminPlatformPolarisIdIndexRouteImport.update({
+    id: '/polaris-id/',
+    path: '/polaris-id/',
+    getParentRoute: () => AdminPlatformRouteRoute,
+  } as any)
 const AdminPlatformRetentionIndexRoute =
   AdminPlatformRetentionIndexRouteImport.update({
     id: '/retention/',
@@ -896,6 +904,12 @@ const AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute =
     path: '/connections/webhooks/$endpointId/setup',
     getParentRoute: () => AdminOOrgIdRouteRoute,
   } as any)
+const AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute =
+  AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRouteImport.update({
+    id: '/scanning/sessions/$sessionId_/devices/$deviceId',
+    path: '/scanning/sessions/$sessionId/devices/$deviceId',
+    getParentRoute: () => AdminOOrgIdRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -980,6 +994,7 @@ export interface FileRoutesByFullPath {
   '/admin/platform/catalog/': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups/': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
+  '/admin/platform/polaris-id/': typeof AdminPlatformPolarisIdIndexRoute
   '/admin/platform/retention/': typeof AdminPlatformRetentionIndexRoute
   '/admin/platform/settings/': typeof AdminPlatformSettingsIndexRoute
   '/admin/platform/status/': typeof AdminPlatformStatusIndexRoute
@@ -1035,6 +1050,7 @@ export interface FileRoutesByFullPath {
   '/admin/o/$orgId/passes/change/': typeof AdminOOrgIdPassesChangeIndexRoute
   '/admin/o/$orgId/passes/import/': typeof AdminOOrgIdPassesImportIndexRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId/setup': typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute
+  '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId': typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1113,6 +1129,7 @@ export interface FileRoutesByTo {
   '/admin/platform/catalog': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs': typeof AdminPlatformOrgsIndexRoute
+  '/admin/platform/polaris-id': typeof AdminPlatformPolarisIdIndexRoute
   '/admin/platform/retention': typeof AdminPlatformRetentionIndexRoute
   '/admin/platform/settings': typeof AdminPlatformSettingsIndexRoute
   '/admin/platform/status': typeof AdminPlatformStatusIndexRoute
@@ -1168,6 +1185,7 @@ export interface FileRoutesByTo {
   '/admin/o/$orgId/passes/change': typeof AdminOOrgIdPassesChangeIndexRoute
   '/admin/o/$orgId/passes/import': typeof AdminOOrgIdPassesImportIndexRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId/setup': typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute
+  '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId': typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1253,6 +1271,7 @@ export interface FileRoutesById {
   '/admin/platform/catalog/': typeof AdminPlatformCatalogIndexRoute
   '/admin/platform/groups/': typeof AdminPlatformGroupsIndexRoute
   '/admin/platform/orgs/': typeof AdminPlatformOrgsIndexRoute
+  '/admin/platform/polaris-id/': typeof AdminPlatformPolarisIdIndexRoute
   '/admin/platform/retention/': typeof AdminPlatformRetentionIndexRoute
   '/admin/platform/settings/': typeof AdminPlatformSettingsIndexRoute
   '/admin/platform/status/': typeof AdminPlatformStatusIndexRoute
@@ -1308,6 +1327,7 @@ export interface FileRoutesById {
   '/admin/o/$orgId/passes/change/': typeof AdminOOrgIdPassesChangeIndexRoute
   '/admin/o/$orgId/passes/import/': typeof AdminOOrgIdPassesImportIndexRoute
   '/admin/o/$orgId/connections/webhooks/$endpointId_/setup': typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute
+  '/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId': typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1394,6 +1414,7 @@ export interface FileRouteTypes {
     | '/admin/platform/catalog/'
     | '/admin/platform/groups/'
     | '/admin/platform/orgs/'
+    | '/admin/platform/polaris-id/'
     | '/admin/platform/retention/'
     | '/admin/platform/settings/'
     | '/admin/platform/status/'
@@ -1449,6 +1470,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/change/'
     | '/admin/o/$orgId/passes/import/'
     | '/admin/o/$orgId/connections/webhooks/$endpointId/setup'
+    | '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1527,6 +1549,7 @@ export interface FileRouteTypes {
     | '/admin/platform/catalog'
     | '/admin/platform/groups'
     | '/admin/platform/orgs'
+    | '/admin/platform/polaris-id'
     | '/admin/platform/retention'
     | '/admin/platform/settings'
     | '/admin/platform/status'
@@ -1582,6 +1605,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/change'
     | '/admin/o/$orgId/passes/import'
     | '/admin/o/$orgId/connections/webhooks/$endpointId/setup'
+    | '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId'
   id:
     | '__root__'
     | '/'
@@ -1666,6 +1690,7 @@ export interface FileRouteTypes {
     | '/admin/platform/catalog/'
     | '/admin/platform/groups/'
     | '/admin/platform/orgs/'
+    | '/admin/platform/polaris-id/'
     | '/admin/platform/retention/'
     | '/admin/platform/settings/'
     | '/admin/platform/status/'
@@ -1721,6 +1746,7 @@ export interface FileRouteTypes {
     | '/admin/o/$orgId/passes/change/'
     | '/admin/o/$orgId/passes/import/'
     | '/admin/o/$orgId/connections/webhooks/$endpointId_/setup'
+    | '/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -2195,6 +2221,13 @@ declare module '@tanstack/react-router' {
       path: '/orgs/$orgId'
       fullPath: '/admin/platform/orgs/$orgId'
       preLoaderRoute: typeof AdminPlatformOrgsOrgIdRouteImport
+      parentRoute: typeof AdminPlatformRouteRoute
+    }
+    '/admin/platform/polaris-id/': {
+      id: '/admin/platform/polaris-id/'
+      path: '/polaris-id'
+      fullPath: '/admin/platform/polaris-id/'
+      preLoaderRoute: typeof AdminPlatformPolarisIdIndexRouteImport
       parentRoute: typeof AdminPlatformRouteRoute
     }
     '/admin/platform/retention/': {
@@ -2694,6 +2727,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRouteImport
       parentRoute: typeof AdminOOrgIdRouteRoute
     }
+    '/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId': {
+      id: '/admin/o/$orgId/scanning/sessions/$sessionId_/devices/$deviceId'
+      path: '/scanning/sessions/$sessionId/devices/$deviceId'
+      fullPath: '/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId'
+      preLoaderRoute: typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRouteImport
+      parentRoute: typeof AdminOOrgIdRouteRoute
+    }
   }
 }
 
@@ -2725,6 +2765,7 @@ interface AdminPlatformRouteRouteChildren {
   AdminPlatformCatalogIndexRoute: typeof AdminPlatformCatalogIndexRoute
   AdminPlatformGroupsIndexRoute: typeof AdminPlatformGroupsIndexRoute
   AdminPlatformOrgsIndexRoute: typeof AdminPlatformOrgsIndexRoute
+  AdminPlatformPolarisIdIndexRoute: typeof AdminPlatformPolarisIdIndexRoute
   AdminPlatformRetentionIndexRoute: typeof AdminPlatformRetentionIndexRoute
   AdminPlatformSettingsIndexRoute: typeof AdminPlatformSettingsIndexRoute
   AdminPlatformStatusIndexRoute: typeof AdminPlatformStatusIndexRoute
@@ -2747,6 +2788,7 @@ const AdminPlatformRouteRouteChildren: AdminPlatformRouteRouteChildren = {
   AdminPlatformCatalogIndexRoute: AdminPlatformCatalogIndexRoute,
   AdminPlatformGroupsIndexRoute: AdminPlatformGroupsIndexRoute,
   AdminPlatformOrgsIndexRoute: AdminPlatformOrgsIndexRoute,
+  AdminPlatformPolarisIdIndexRoute: AdminPlatformPolarisIdIndexRoute,
   AdminPlatformRetentionIndexRoute: AdminPlatformRetentionIndexRoute,
   AdminPlatformSettingsIndexRoute: AdminPlatformSettingsIndexRoute,
   AdminPlatformStatusIndexRoute: AdminPlatformStatusIndexRoute,
@@ -2805,6 +2847,7 @@ interface AdminOOrgIdRouteRouteChildren {
   AdminOOrgIdPassesChangeIndexRoute: typeof AdminOOrgIdPassesChangeIndexRoute
   AdminOOrgIdPassesImportIndexRoute: typeof AdminOOrgIdPassesImportIndexRoute
   AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute: typeof AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute
+  AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute: typeof AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute
 }
 
 const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
@@ -2866,6 +2909,8 @@ const AdminOOrgIdRouteRouteChildren: AdminOOrgIdRouteRouteChildren = {
   AdminOOrgIdPassesImportIndexRoute: AdminOOrgIdPassesImportIndexRoute,
   AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute:
     AdminOOrgIdConnectionsWebhooksEndpointIdSetupRoute,
+  AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute:
+    AdminOOrgIdScanningSessionsSessionIdDevicesDeviceIdRoute,
 }
 
 const AdminOOrgIdRouteRouteWithChildren =

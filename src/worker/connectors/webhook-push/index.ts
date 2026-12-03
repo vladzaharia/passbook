@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { RecipeIdSchema } from '../../../shared/contracts/connections.ts';
+import { CONNECTOR_NAME } from '../../../shared/copy/connectors.ts';
 import { parseJsonBody } from '../lib/decode.ts';
 import {
   SIGNATURE_HEADER,
@@ -8,6 +9,7 @@ import {
   webhookSecretsOf,
 } from '../lib/hmac.ts';
 import { isAllowedHeaderName } from '../lib/http.ts';
+import { RECORDS_OBJECT } from '../lib/objects.ts';
 import { getPointer, isPointer } from '../lib/pointer.ts';
 import {
   type ConnectorDefinition,
@@ -53,9 +55,10 @@ const config = z.object({
 const definition: ConnectorDefinition<z.infer<typeof config>, undefined> = {
   type: 'webhook-push',
   version: 2,
-  displayName: 'Webhook push',
+  displayName: CONNECTOR_NAME['webhook-push'],
   description: 'Your system sends signed records.',
   category: 'apis',
+  objects: RECORDS_OBJECT,
   order: 20,
   capabilities: declareCapabilities({ inbound: { webhook: 'manual' }, auth: 'secret' }),
   egress: () => [],

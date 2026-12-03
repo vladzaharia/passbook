@@ -120,14 +120,14 @@ type RateLimitConfig = { name: string; simple: { limit: number; period: number }
  * One run pairs dozens of devices from a single IP, far past production's 30 a minute, and a Workbench
  * spec reloads tool pages back to back on one session: each load mints a token and every token use counts
  * against RL_API_TRY (60 a minute), so the 429 on the mint left Home's reads with no token. e2e raises only
- * RL_SCAN_PAIR, RL_LOGIN and RL_API_TRY; the limiters' refusals are covered by unit tests
+ * RL_SCAN_PAIR, RL_LOGIN, RL_API_TRY and RL_MAGIC_LINK (5 links a minute per IP, which a shard's holder
+ * sign-ins pass, and every retry spends another); the limiters' refusals are covered by unit tests
  * (src/worker/modules/scan/scanners-pairing-limit.test.ts).
  */
+const E2E_RAISED = new Set(['RL_SCAN_PAIR', 'RL_LOGIN', 'RL_API_TRY', 'RL_MAGIC_LINK']);
 function e2eRatelimits(all: RateLimitConfig[] = []): RateLimitConfig[] {
   return all.map((r) =>
-    r.name === 'RL_SCAN_PAIR' || r.name === 'RL_LOGIN' || r.name === 'RL_API_TRY'
-      ? { ...r, simple: { ...r.simple, limit: 100_000 } }
-      : r,
+    E2E_RAISED.has(r.name) ? { ...r, simple: { ...r.simple, limit: 100_000 } } : r,
   );
 }
 
@@ -224,6 +224,9 @@ export default defineConfig(({ command }) => ({
               new URL('./marketing/blueprints.html', import.meta.url),
             ),
             'marketing-build': fileURLToPath(new URL('./marketing/build.html', import.meta.url)),
+            'marketing-pricing': fileURLToPath(
+              new URL('./marketing/pricing.html', import.meta.url),
+            ),
             'marketing-access': fileURLToPath(new URL('./marketing/access.html', import.meta.url)),
           },
         },
@@ -366,6 +369,8 @@ export default defineConfig(({ command }) => ({
                   ADMIN_SYNC_BUCKET_MS: '',
                   // Declared so the e2e vars file can set it (resolver-memo.ts); empty everywhere else.
                   WEBHOOK_TEST_DNS: '',
+                  // Declared so the e2e vars file can set it: the mock siteverify (turnstile.ts honours it only with the test secret).
+                  TURNSTILE_VERIFY_URL: '',
                   // The e2e release and the mock wallets it calls (e2e-release.ts, mock-endpoint.ts).
                   ...(e2eRelease ? { WALLET_E2E_RELEASE: '', WALLET_MOCK_PROVIDERS_URL: '' } : {}),
                 },

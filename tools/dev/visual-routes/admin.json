@@ -166,6 +166,11 @@
   },
   {
     "role": "org",
+    "path": "/admin/o/{orgId}/scanning/sessions/{sessionId}/devices/{scannerId}",
+    "name": "admin-scan-session-device"
+  },
+  {
+    "role": "org",
     "path": "/admin/o/{orgId}/scanning/agreements/{agreementId}",
     "name": "admin-scan-agreement"
   },
@@ -283,6 +288,11 @@
     "role": "platform",
     "path": "/admin/platform/status",
     "name": "admin-status"
+  },
+  {
+    "role": "platform",
+    "path": "/admin/platform/polaris-id",
+    "name": "admin-polaris-id"
   },
   {
     "role": "platform",

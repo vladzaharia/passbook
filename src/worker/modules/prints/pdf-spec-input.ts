@@ -68,7 +68,15 @@ export function layoutContent(c: PaperContent, zone: string): LayoutInput['conte
     type: c.type,
     seat: c.seat?.seat,
   };
-  return { roles, fields, brand: c.brand, times, zone, scope };
+  return {
+    roles,
+    fields,
+    extras: c.extras,
+    brand: c.brand,
+    times,
+    zone,
+    scope,
+  };
 }
 
 /** The org's slot edits as the engine takes them: a literal or an expression binds as a field key. */
@@ -215,7 +223,13 @@ export function specInput(
     ...(sheet.issued?.at
       ? { issued: { n: sheet.issued.generation, at: sheet.issued.at, zone } }
       : {}),
-    ...(credit ? { credit: `${credit.lead} ${credit.name}`.trim() } : {}),
+    ...(credit
+      ? {
+          credit: credit.text,
+          creditMark: credit.mark,
+          ...(credit.label ? { creditName: credit.name } : {}),
+        }
+      : {}),
     // What the door and the links hold: the guard keeps all of it off the paper.
     credentials: {
       scanCode: pass.scanCode,
