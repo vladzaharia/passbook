@@ -32,6 +32,13 @@ describe('key presets', () => {
       }
   });
 
+  it('never hold the billing money scope', () => {
+    for (const p of ALL)
+      expect(p.scopes as readonly string[]).not.toContain('platform:billing.money');
+    for (const mode of MODES)
+      expect(fullAccess(mode).scopes as readonly string[]).not.toContain('platform:billing.money');
+  });
+
   it('are subsets of what each kind and mode may hold, or hidden', () => {
     for (const kind of KINDS)
       for (const mode of MODES) {

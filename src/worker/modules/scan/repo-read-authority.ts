@@ -94,13 +94,7 @@ export function scanReadAuthority(
   const predicate = authorityPredicate(scanPrincipal(actor), {
     scope: 'org_mode',
     now: input.now,
-    checks: [
-      ...capability,
-      ...(input.extraChecks ?? []),
-      ...scanActorChecks(actor, input),
-      // The SQL tenant is the principal's own org: it must be the org the JS actor (and the binds) name.
-      { reason: 'actor', ok: (b) => `a.org_id = ${b.bind(actor.orgId)}` },
-    ],
+    checks: [...capability, ...(input.extraChecks ?? []), ...scanActorChecks(actor, input)],
   });
   const { ctes, params } = predicate;
   assertBudget(ctes, params, PARAM_BUDGET);

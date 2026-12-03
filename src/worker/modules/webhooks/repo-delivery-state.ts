@@ -1,3 +1,4 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
 import { batch, run, stmt } from '../../platform/db.ts';
 import type { DeliveryKey, DisabledEndpoint, LaneKey } from './repo-delivery-read.ts';
 import { DISABLE_AFTER_FAILURES, DISABLE_AFTER_MS } from './schedule.ts';
@@ -179,7 +180,8 @@ export async function disableEndpoint(
   const [disabled] = await batch(db, [
     stmt(
       db,
-      `UPDATE webhook_endpoints SET status = 'disabled', disabled_at = ?, lane_token = NULL, lane_until = NULL
+      `UPDATE webhook_endpoints SET status = 'disabled', disabled_at = ?, disabled_reason = 'failures',
+         lane_token = NULL, lane_until = NULL
        WHERE id = ? AND org_id = ? AND mode = ? AND status = 'active' AND failing_since IS NOT NULL
          AND failing_since <= ? AND consecutive_failures >= ?`,
       [now, ...key, now - DISABLE_AFTER_MS, DISABLE_AFTER_FAILURES],
@@ -249,4 +251,40 @@ export function captureStmt(db: D1Database, lane: LaneKey, c: CaptureRecord): D1
       c.at,
     ],
   );
+}
+
+/**
+ * An HTTP 410 from an endpoint a connection owns: the Zap is gone, so the endpoint goes with it (its
+ * deliveries cascade). One batch: the audit row (host only) is written only while the owned endpoint still exists, then the delete. Nothing else deletes on a status code.
+ */
+export async function deleteGoneEndpoint(
+  db: D1Database,
+  e: { id: string; orgId: string; mode: Mode; url: string },
+  now: number,
+): Promise<boolean> {
+  const host = (() => {
+    try {
+      return new URL(e.url).host;
+    } catch {
+      return 'invalid';
+    }
+  })();
+  const key = [e.id, e.orgId, e.mode];
+  const [, deleted] = await batch(db, [
+    stmt(
+      db,
+      `INSERT INTO audit_log (at, org_id, actor_type, action, target_type, target_id, detail)
+       SELECT ?, ?, 'system', 'webhook.endpoint_gone', 'webhook_endpoint', ?, json_object('endpointId', ?, 'host', ?)
+       WHERE EXISTS (SELECT 1 FROM webhook_endpoints
+                     WHERE id = ? AND org_id = ? AND mode = ? AND owner_connection_id IS NOT NULL)`,
+      [now, e.orgId, e.id, e.id, host, ...key],
+    ),
+    stmt(
+      db,
+      `DELETE FROM webhook_endpoints
+       WHERE id = ? AND org_id = ? AND mode = ? AND owner_connection_id IS NOT NULL`,
+      key,
+    ),
+  ]);
+  return (deleted?.meta.changes ?? 0) > 0;
 }

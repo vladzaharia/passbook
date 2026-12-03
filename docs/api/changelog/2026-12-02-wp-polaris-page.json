@@ -1,0 +1,109 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "GET /api/v1/platform/idp 200.client: field added",
+      "class": "additive",
+      "operationId": "polaris-platform.getPlatformIdp",
+      "op": "GET /api/v1/platform/idp",
+      "change": "200.client: field added",
+      "note": "Polaris ID status: the PassBook app as Polaris ID has it (name, restriction, allowed roles, logo, callbacks); null when not read."
+    },
+    {
+      "key": "GET /api/v1/platform/idp 200.issues: field added",
+      "class": "additive",
+      "operationId": "polaris-platform.getPlatformIdp",
+      "op": "GET /api/v1/platform/idp",
+      "change": "200.issues: field added",
+      "note": "Each finding: a code, optional role, severity (blocks_setup or warning) and who fixes it (setup, owner, deploy). Replaces `problems`."
+    },
+    {
+      "key": "GET /api/v1/platform/idp 200.layout: field added",
+      "class": "additive",
+      "operationId": "polaris-platform.getPlatformIdp",
+      "op": "GET /api/v1/platform/idp",
+      "change": "200.layout: field added",
+      "note": "Polaris ID status: the settings layout the connector found (v2 or admin); null when it did not answer."
+    },
+    {
+      "key": "GET /api/v1/platform/idp 200.origin: field added",
+      "class": "additive",
+      "operationId": "polaris-platform.getPlatformIdp",
+      "op": "GET /api/v1/platform/idp",
+      "change": "200.origin: field added",
+      "note": "Polaris ID status: the public address of Polaris ID; null when the connector is absent."
+    },
+    {
+      "key": "GET /api/v1/platform/idp 200.setupBlock: field added",
+      "class": "additive",
+      "operationId": "polaris-platform.getPlatformIdp",
+      "op": "GET /api/v1/platform/idp",
+      "change": "200.setupBlock: field added",
+      "note": "Polaris ID status: the findings that stop a setup run, by code. Others do not stop it."
+    },
+    {
+      "key": "GET /api/v1/platform/idp 200.signup: field added",
+      "class": "additive",
+      "operationId": "polaris-platform.getPlatformIdp",
+      "op": "GET /api/v1/platform/idp",
+      "change": "200.signup: field added",
+      "note": "Polaris ID status: the sign-up policy now in force (signups, email verification, mail, defaults); null when not read."
+    },
+    {
+      "key": "GET /api/v1/platform/idp 200.state: field added",
+      "class": "additive",
+      "operationId": "polaris-platform.getPlatformIdp",
+      "op": "GET /api/v1/platform/idp",
+      "change": "200.state: field added",
+      "note": "Polaris ID status: absent, unreachable, auth or ok, so a page can say why there is nothing more to show."
+    },
+    {
+      "key": "GET /api/v1/platform/idp 200.transport: field added",
+      "class": "additive",
+      "operationId": "polaris-platform.getPlatformIdp",
+      "op": "GET /api/v1/platform/idp",
+      "change": "200.transport: field added",
+      "note": "Polaris ID status: how the main Worker reaches the connector; always service_binding."
+    },
+    {
+      "key": "GET /api/v1/platform/idp/setup 200.items[].key: enum value \"signup_settings\" added",
+      "class": "notable",
+      "operationId": "polaris-setup.getPlatformIdpSetup",
+      "op": "GET /api/v1/platform/idp/setup",
+      "change": "200.items[].key: enum value \"signup_settings\" added",
+      "note": "Setup has a new item, signup_settings: it sets Polaris ID to allow sign-up by invitation and to require verified email. It waits for polaris_settings."
+    },
+    {
+      "key": "GET /api/v1/platform/idp/setup 200.items[].rows[].from: field added",
+      "class": "additive",
+      "operationId": "polaris-setup.getPlatformIdpSetup",
+      "op": "GET /api/v1/platform/idp/setup",
+      "change": "200.items[].rows[].from: field added",
+      "note": "Setup item rows show the value Polaris ID has now."
+    },
+    {
+      "key": "GET /api/v1/platform/idp/setup 200.items[].rows[].to: field added",
+      "class": "additive",
+      "operationId": "polaris-setup.getPlatformIdpSetup",
+      "op": "GET /api/v1/platform/idp/setup",
+      "change": "200.items[].rows[].to: field added",
+      "note": "Setup item rows show the value Set up will write."
+    },
+    {
+      "key": "POST /api/v1/platform/idp/setup body.acceptUnverified: optional input field added",
+      "class": "additive",
+      "operationId": "polaris-setup.postPlatformIdpSetup",
+      "op": "POST /api/v1/platform/idp/setup",
+      "change": "body.acceptUnverified: optional input field added",
+      "note": "Send the count of unverified accounts the preview showed to allow the sign-up change; Set up refuses with IDP_SETUP_UNVERIFIED when more exist."
+    },
+    {
+      "key": "POST /api/v1/platform/idp/setup body.items[]: enum value \"signup_settings\" added",
+      "class": "additive",
+      "operationId": "polaris-setup.postPlatformIdpSetup",
+      "op": "POST /api/v1/platform/idp/setup",
+      "change": "body.items[]: enum value \"signup_settings\" added",
+      "note": "Start setup: items may include signup_settings."
+    }
+  ]
+}

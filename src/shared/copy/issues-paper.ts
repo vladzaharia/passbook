@@ -26,6 +26,16 @@ export const PAPER_WORDS = {
     ['name'],
     (p) => `Block ${p.name} cannot print. Check its text and size.`,
   ),
+  PAPER_BLOCK_IMAGE: named(
+    'A printed image block names art the template does not have.',
+    ['name'],
+    (p) => `${p.name} is not an image of this template. The block draws nothing.`,
+  ),
+  PAPER_BLOCK_REGION: named(
+    'A printed block is in a region that does not take it.',
+    ['name'],
+    (p) => `Block ${p.name} does not fit this region. It draws nothing.`,
+  ),
   PAPER_SHEET: 'A home sheet applies to card and strip sizes only.',
   PAPER_INPUT: named(
     'A printed field names an input the template does not have.',

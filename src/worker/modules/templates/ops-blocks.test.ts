@@ -95,6 +95,7 @@ describe('block ops through POST /templates/{id}/ops', () => {
       paper('fixture-every'),
       add('Hello.'),
       { op: 'paper-block-remove', id: 'rule' },
+      { op: 'paper-block-remove', id: 'sect' },
     ]);
     expect(res.status).toBe(200);
   });

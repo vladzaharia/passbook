@@ -1,6 +1,8 @@
 /** Every scan timing, in ms. One table (AC 3.4, SA 7.5); stream CC owns the reducer that reads it. */
 export const SCAN_TIMING = {
   OK_HOLD: 1200,
+  /** An ok verdict waits this long for its bundle peek; a new read still replaces it at once. */
+  PEEK_HOLD: 2500,
   /** A different code is accepted from T0 + this (speed C2; SA 7.5 had 350). */
   NEXT_SCAN_AFTER_VERDICT: 150,
   /** A red or amber hold with no timer (desk) is replaced by a different code from here (what it was before C2). */

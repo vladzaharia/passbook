@@ -35,8 +35,7 @@ describe('presence cancel (K-D18)', () => {
     expect(res.status, await res.clone().text()).toBe(200);
     expect(await helpRow(h.id)).toMatchObject({ state: 'cancelled' });
     const again = await redeem(h, handle);
-    expect(again.status, await again.clone().text()).toBe(200);
-    expect(await again.json()).toEqual({ screen: 'see_desk' });
+    await expectProblem(again, 409, 'APPROVAL_GRANT_INVALID');
   });
 
   it('the staff-menu lookup refuses the approved handle', async () => {
@@ -48,8 +47,7 @@ describe('presence cancel (K-D18)', () => {
     expect(res.status, await res.clone().text()).toBe(200);
     expect(await helpRow(h.id)).toMatchObject({ state: 'cancelled' });
     const again = await redeem(h, handle);
-    expect(again.status, await again.clone().text()).toBe(200);
-    expect(await again.json()).toEqual({ screen: 'see_desk' });
+    await expectProblem(again, 409, 'APPROVAL_GRANT_INVALID');
   });
 
   it('a guest lookup cancels the open request', async () => {

@@ -34,7 +34,7 @@ export function routes(layout: Layout) {
     groupClaims: (gid: string) => `${base}/custom-claims/user-group/${id('group id', gid)}`,
     group: (gid: string) => `${base}/user-groups/${id('group id', gid)}`,
     config: admin ? '/api/admin/application-configuration' : '/api/application-configuration/all',
-    apiKeys: '/api/api-keys',
+    apiKeysPage: (page: number) => `/api/api-keys?pagination[limit]=100&pagination[page]=${page}`,
     client: (cid: string) => `${base}/oidc/clients/${assertClientId(cid)}`,
     /** PUT to the client path writes its settings; the allowed groups and the SCIM connection hang off it. */
     clientGroups: (cid: string) =>
@@ -58,6 +58,9 @@ export function routes(layout: Layout) {
   };
 }
 export type Routes = ReturnType<typeof routes>;
+
+/** The one configuration write, v2 layout only: `setup-config.ts` sends it, and `pocketRequest` refuses it from any other caller. */
+export const CONFIG_PUT = '/api/application-configuration';
 
 /**
  * Every request the binding may send, as method and path pattern. `pocketRequest` refuses anything else, so
@@ -91,6 +94,7 @@ export function allowedRoutes(
     rule('PUT', `${base}/custom-claims/user/(?!me$)${id}`),
     rule('PUT', `${base}/custom-claims/user-group/${id}`),
     rule('GET', config),
+    ...(layout === 'admin' ? [] : [rule('PUT', CONFIG_PUT)]),
     rule('GET', '/api/api-keys'),
     ...(clientIdOk(clientId)
       ? [

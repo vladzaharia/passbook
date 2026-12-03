@@ -258,4 +258,34 @@ describe('links', () => {
       ).toBe(200);
     });
   });
+
+  it('filters the list by state and role, and keeps paging inside the filter', async () => {
+    for (const [n, state] of [
+      [1, 'active'],
+      [2, 'tombstoned'],
+      [3, 'active'],
+      [4, 'tombstoned'],
+      [5, 'tombstoned'],
+    ] as const)
+      await run(
+        kit.env.DB,
+        `INSERT INTO connection_links (id, org_id, connection_id, object_type, external_id, local_id, role, state, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, 'secondary', ?, 1, 1)`,
+        [`l-${n}`, kit.org.id, id, `ticket${n}`, `t-${n}`, passId, state],
+      );
+    const list = async (q: string) =>
+      (await (await call('GET', `/connections/${id}/links?${q}`)).json()) as {
+        items: { externalId: string; state: string }[];
+        nextCursor: string | null;
+      };
+    const first = await list('state=tombstoned&limit=2');
+    expect(first.items.map((l) => l.externalId)).toEqual(['t-2', 't-4']);
+    expect(first.nextCursor).toBe('l-4');
+    const second = await list(`state=tombstoned&limit=2&cursor=${first.nextCursor}`);
+    expect(second.items.map((l) => l.externalId)).toEqual(['t-5']);
+    expect(second.nextCursor).toBeNull();
+    expect((await list('state=active')).items.every((l) => l.state === 'active')).toBe(true);
+    expect((await list('role=primary')).items.every((l) => l.externalId !== 't-1')).toBe(true);
+    expect((await call('GET', `/connections/${id}/links?state=nope`)).status).toBe(422);
+  });
 });

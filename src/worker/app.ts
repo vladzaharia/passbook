@@ -6,6 +6,7 @@ import { hooksMounts } from './app-routes-hooks.ts';
 import { platformMounts } from './app-routes-platform.ts';
 import { publicMounts } from './app-routes-public.ts';
 import { tenantMounts } from './app-routes-tenant.ts';
+import { assetFetch } from './asset-fetch.ts';
 import { requestLog } from './modules/developer/request-log.ts';
 import { webhookKick } from './modules/webhooks/kick.ts';
 import { apiVersionGate } from './platform/api-version.ts';
@@ -42,7 +43,7 @@ const WORKER_ONLY = /^\/(?:api|auth|wallet|p|b|j|w|hooks|scim|assets|health|mark
 async function spaPage(c: Context<AppBindings>): Promise<Response | null> {
   if (c.req.method !== 'GET' && c.req.method !== 'HEAD') return null;
   if (WORKER_ONLY.test(c.req.path) || c.req.path.includes('.')) return null;
-  return staticAsset(await c.env.ASSETS.fetch(c.req.raw));
+  return staticAsset(await assetFetch(c));
 }
 
 /** The scanner's document and the files only it loads. */
@@ -61,7 +62,7 @@ const scanGate = createMiddleware<AppBindings>(async (c, next) => {
     return out;
   }
   // A file-like path the SPA fallback would refuse; run_worker_first sends it here for the gate.
-  if (c.req.path === '/scan.webmanifest') return staticAsset(await c.env.ASSETS.fetch(c.req.raw));
+  if (c.req.path === '/scan.webmanifest') return staticAsset(await assetFetch(c));
   return next();
 });
 
@@ -83,7 +84,7 @@ export function createApp(options: AppOptions = {}): OpenAPIHono<AppBindings> {
 
   // A missing chunk must not come back as the SPA fallback page (cached immutable under that URL).
   app.get('/assets/*', async (c) => {
-    const res = await c.env.ASSETS.fetch(c.req.raw);
+    const res = await assetFetch(c);
     const html = (res.headers.get('content-type') ?? '').startsWith('text/html');
     if (res.status === 404 || html) {
       return new Response('Not found', { status: 404, headers: { 'cache-control': 'no-store' } });
