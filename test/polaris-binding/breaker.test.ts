@@ -1,8 +1,12 @@
+import { env } from 'cloudflare:test';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { claim } from '../../workers/polaris-binding/src/breaker.ts';
+import { meta } from '../../workers/polaris-binding/src/ledger.ts';
 import {
   captureLogs,
   ctx,
   ledger,
+  NOW,
   resetLedger,
   rows,
   seedCreated,
@@ -53,6 +57,14 @@ describe('breaker', () => {
       { ref: 'run-a', removals: 1 },
       { ref: 'run-b', removals: 1 },
     ]);
+  });
+
+  it('a call with no ref shares one budget per method and window', async () => {
+    const m = meta('apply');
+    await claim(env.DB, m, { removals: 25 }, NOW);
+    await expect(claim(env.DB, m, { removals: 1 }, NOW)).rejects.toThrow(/^IDP_BREAKER/);
+    await claim(env.DB, m, { removals: 1 }, NOW + 600_000);
+    expect(await rows('idp_breaker')).toHaveLength(2);
   });
 
   it('counts every role of one apply', async () => {

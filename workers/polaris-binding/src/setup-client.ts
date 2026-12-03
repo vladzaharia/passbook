@@ -92,6 +92,9 @@ export function setupClientApi(s: Shared): ClientApi {
             await note();
             return { result: 'restricted' as const, dryRun: true };
           }
+          const fresh = await readClient(s, req);
+          if (!sameFields(echoBody(fresh), body) || !sameSet(fresh.allowed, client.allowed))
+            throw new IdpError('IDP_DRIFT', 'The client changed while restricting it.');
           const res = await req('PUT', r.client(env.PASSBOOK_CLIENT_ID), body);
           if (!ok(res)) throw failure(res);
           const back = await readClient(s, req);
