@@ -8,12 +8,19 @@ import {
   type HandoffKit,
   handoffRow,
   issued,
+  ORIGIN,
   openLink,
   sendScan,
   setHandoff,
   setupHandoffKit,
+  viewLink,
 } from './handoff-test-fixtures.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
+
+vi.mock('../../platform/capability-token.ts', async (orig) => {
+  const m = await orig<typeof import('../../platform/capability-token.ts')>();
+  return { ...m, revealToken: vi.fn(m.revealToken) };
+});
 
 let h: HandoffKit;
 beforeEach(async () => {
@@ -28,6 +35,20 @@ describe('issue', () => {
     expect(JSON.stringify(row)).not.toContain(handoff.token);
     expect(row?.expires_at).toBe(h.kit.clock.now() + HANDOFF_TTL_MS);
     expect(handoff.url.endsWith(`/h/${handoff.token}`)).toBe(true);
+  });
+
+  it("revokes the scanner's other open handoffs, for any pass", async () => {
+    const { kiosk, handoff } = await issued(h);
+    const second = await h.kit.scanPass(h.templateId, {}, { holderEmail: 'bo@example.com' });
+    const next = await issueHandoff(h.kit.ctx, {
+      orgId: h.kit.org.id,
+      mode: 'live',
+      passId: second.id,
+      scannerId: kiosk.id,
+    });
+    expect((await handoffRow(h.kit.env.DB, handoff.id))?.revoked_at).not.toBeNull();
+    expect((await openLink(h, handoff.token)).status).toBe(404);
+    expect((await openLink(h, next.token)).status).toBe(303);
   });
 
   it('keeps one open handoff per pass', async () => {
@@ -74,13 +95,74 @@ describe('revoke', () => {
 });
 
 describe('/h/{token}', () => {
-  it('redirects once to the pass page with no-referrer and no-store', async () => {
+  it('shows a self-posting page on GET and consumes nothing', async () => {
+    const { handoff } = await issued(h);
+    const res = await viewLink(h, handoff.token);
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain(`action="/h/${handoff.token}"`);
+    expect(html).toMatch(/<script nonce="[^"]+">document\.forms\[0\]\.submit\(\)<\/script>/);
+    expect(res.headers.get('referrer-policy')).toBe('strict-origin');
+    expect(res.headers.get('cache-control')).toContain('no-store');
+    expect((await handoffRow(h.kit.env.DB, handoff.id))?.opened_at).toBeNull();
+    expect((await openLink(h, handoff.token)).status).toBe(303);
+  });
+
+  it('refuses HEAD without a lookup, and leaves the link working', async () => {
+    const { handoff } = await issued(h);
+    const res = await viewLink(h, handoff.token, 'HEAD');
+    expect(res.status).toBe(405);
+    expect((await handoffRow(h.kit.env.DB, handoff.id))?.opened_at).toBeNull();
+    expect((await openLink(h, handoff.token)).status).toBe(303);
+  });
+
+  it('refuses a cross-site POST', async () => {
+    const { handoff } = await issued(h);
+    const res = await h.app.request(
+      `${ORIGIN}/h/${handoff.token}`,
+      { method: 'POST', headers: { origin: 'https://evil.example' } },
+      h.kit.env,
+    );
+    expect(res.status).toBe(403);
+    expect((await handoffRow(h.kit.env.DB, handoff.id))?.opened_at).toBeNull();
+  });
+
+  it('does not burn the link when the pass token cannot be revealed', async () => {
+    const { handoff } = await issued(h);
+    vi.mocked(revealToken).mockRejectedValueOnce(new Error('sealed'));
+    expect((await openLink(h, handoff.token)).status).toBe(404);
+    expect((await handoffRow(h.kit.env.DB, handoff.id))?.opened_at).toBeNull();
+    expect((await openLink(h, handoff.token)).status).toBe(303);
+  });
+
+  it('refuses a removed pass and a pass with a pending transfer', async () => {
+    const removed = await issued(h);
+    await run(h.kit.env.DB, 'UPDATE passes SET removed_at = ? WHERE id = ?', [
+      h.kit.clock.now(),
+      removed.pass.id,
+    ]);
+    expect((await openLink(h, removed.handoff.token)).status).toBe(404);
+    const moving = await issued(h);
+    await run(
+      h.kit.env.DB,
+      `INSERT INTO pass_credential_transfers (id, pass_id, org_id, mode, state, source_generation, source_version,
+         source_revision, source_row_version, source_lifecycle_generation, source_link_generation, target_holder_email,
+         requested_by_type, requested_at)
+       SELECT 't1', id, org_id, 'live', 'pending', credential_generation, 1, 0, row_version, lifecycle_generation,
+         link_generation + 1, 'anna@example.com', 'system', 1 FROM passes WHERE id = ?`,
+      [moving.pass.id],
+    );
+    expect((await openLink(h, moving.handoff.token)).status).toBe(404);
+    expect((await handoffRow(h.kit.env.DB, moving.handoff.id))?.opened_at).toBeNull();
+  });
+
+  it('redirects once to the pass page, no-store', async () => {
     const { pass, handoff } = await issued(h);
     const res = await openLink(h, handoff.token);
     expect(res.status).toBe(303);
     const plain = await revealToken(h.kit.env, 'pass', pass.id, pass.orgId, pass.downloadToken);
     expect(res.headers.get('location')).toBe(`/p/${plain}`);
-    expect(res.headers.get('referrer-policy')).toBe('no-referrer');
+    expect(res.headers.get('referrer-policy')).toBe('strict-origin');
     expect(res.headers.get('cache-control')).toContain('no-store');
     const again = await openLink(h, handoff.token);
     expect(again.status).toBe(404);

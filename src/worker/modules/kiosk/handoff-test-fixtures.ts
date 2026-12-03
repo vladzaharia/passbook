@@ -35,8 +35,19 @@ export const sendScan = (
   headers: Record<string, string>,
 ) => Promise.resolve(h.app.request(`${ORIGIN}/api/v1/scan${path}`, { method, headers }, h.kit.env));
 
+/** The phone's own request: the page's self-posting form. */
 export const openLink = (h: HandoffKit, token: string) =>
-  Promise.resolve(h.app.request(`${ORIGIN}/h/${token}`, {}, h.kit.env));
+  Promise.resolve(
+    h.app.request(
+      `${ORIGIN}/h/${token}`,
+      { method: 'POST', headers: { 'sec-fetch-site': 'same-origin' } },
+      h.kit.env,
+    ),
+  );
+
+/** What a link checker or preview does: a GET, or a HEAD. */
+export const viewLink = (h: HandoffKit, token: string, method = 'GET') =>
+  Promise.resolve(h.app.request(`${ORIGIN}/h/${token}`, { method }, h.kit.env));
 
 /** A kiosk, a pass of the same org and mode, and an issued handoff. */
 export async function issued(h: HandoffKit, over: { holderEmail?: string } = {}) {

@@ -12,13 +12,13 @@ export interface NewHandoff {
   expiresAt: number;
 }
 
-/** One open handoff per pass: earlier open ones are revoked in the same batch as the insert. */
+/** One open handoff per pass and per kiosk: earlier open ones are revoked in the same batch as the insert. */
 export async function insertHandoff(db: D1Database, h: NewHandoff): Promise<void> {
   await batch(db, [
     stmt(
       db,
-      'UPDATE scan_kiosk_handoffs SET revoked_at = ? WHERE pass_id = ? AND opened_at IS NULL AND revoked_at IS NULL',
-      [h.createdAt, h.passId],
+      'UPDATE scan_kiosk_handoffs SET revoked_at = ? WHERE (pass_id = ? OR scanner_id = ?) AND opened_at IS NULL AND revoked_at IS NULL',
+      [h.createdAt, h.passId, h.scannerId],
     ),
     stmt(
       db,
@@ -44,32 +44,39 @@ export async function revokeHandoff(
   return changes > 0;
 }
 
-/**
- * The single use: one conditional UPDATE, so two concurrent opens give one winner. A voided or deleted
- * pass and an inactive org never match, so a refused open does not burn the link.
- */
-export const openHandoff = (
-  db: D1Database,
-  tokenHash: string,
-  now: number,
-): Promise<{ id: string; pass_id: string; org_id: string; scanner_id: string } | null> =>
-  first(
+/** A link is live while unopened, unrevoked and unexpired, and its pass can still be shown to the holder. */
+const LIVE = `h.opened_at IS NULL AND h.revoked_at IS NULL AND h.expires_at > ?
+  AND EXISTS (SELECT 1 FROM passes p JOIN orgs o ON o.id = p.org_id
+              WHERE p.id = h.pass_id AND p.org_id = h.org_id AND p.status = 'active'
+                AND p.removed_at IS NULL AND p.deleted_at IS NULL AND p.test_data_quarantined = 0
+                AND o.status = 'active'
+                AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id = p.id AND t.state = 'pending'))`;
+
+/** The live link's pass, read without using the link: the caller reveals its token before `openHandoff`. */
+export const peekHandoff = (db: D1Database, tokenHash: string, now: number) =>
+  first<{
+    id: string;
+    pass_id: string;
+    org_id: string;
+    scanner_id: string;
+    download_token: string;
+  }>(
     db,
-    `UPDATE scan_kiosk_handoffs SET opened_at = ?
-     WHERE token_hash = ? AND opened_at IS NULL AND revoked_at IS NULL AND expires_at > ?
-       AND EXISTS (SELECT 1 FROM passes p JOIN orgs o ON o.id = p.org_id
-                   WHERE p.id = scan_kiosk_handoffs.pass_id AND p.status = 'active'
-                     AND p.deleted_at IS NULL AND p.test_data_quarantined = 0 AND o.status = 'active')
-     RETURNING id, pass_id, org_id, scanner_id`,
-    [now, tokenHash, now],
+    `SELECT h.id, h.pass_id, h.org_id, h.scanner_id, (SELECT p.download_token FROM passes p WHERE p.id = h.pass_id) AS download_token
+     FROM scan_kiosk_handoffs h WHERE h.token_hash = ? AND ${LIVE}`,
+    [tokenHash, now],
   );
 
-export const handoffPass = (db: D1Database, passId: string) =>
-  first<{ id: string; org_id: string; download_token: string }>(
+/**
+ * The single use: one conditional UPDATE, so two concurrent opens give one winner. A voided, removed or
+ * transferring pass and an inactive org never match, so a refused open does not burn the link.
+ */
+export const openHandoff = async (db: D1Database, id: string, now: number): Promise<boolean> =>
+  (await first(
     db,
-    'SELECT id, org_id, download_token FROM passes WHERE id = ?',
-    [passId],
-  );
+    `UPDATE scan_kiosk_handoffs AS h SET opened_at = ? WHERE h.id = ? AND ${LIVE} RETURNING id`,
+    [now, id, now],
+  )) !== null;
 
 /** Handoffs of this kiosk opened after `since`, oldest first. */
 export const openedSince = (db: D1Database, scannerId: string, since: number, limit: number) =>

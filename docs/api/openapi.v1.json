@@ -250697,6 +250697,69 @@
     },
     "/h/{token}": {
       "get": {
+        "summary": "Page that opens a kiosk handoff link",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getHByToken",
+        "x-sdk": {
+          "resource": "public.handoffs",
+          "method": "show",
+          "sdk": false,
+          "reason": "Public page or capability link; the token in the URL is the credential."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "ASSET_SLOT",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "LINK_NOT_FOUND",
+          "NOT_FOUND",
+          "ORG_NOT_FOUND",
+          "PASS_NOT_FOUND",
+          "PASS_VERSION_MISSING",
+          "RATE_LIMITED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TEMPLATE_VERSION_NOT_FOUND",
+          "TOKEN_SEAL_MISMATCH",
+          "VALIDATION",
+          "WALLET_ART_MISMATCH",
+          "WALLET_PROJECTION_UNSUPPORTED"
+        ]
+      },
+      "post": {
         "summary": "Open a kiosk handoff link once",
         "tags": [
           "public"
@@ -250728,35 +250791,23 @@
             }
           }
         },
-        "operationId": "public.getHByToken",
+        "operationId": "public.postHByToken",
         "x-sdk": {
           "resource": "public.handoffs",
-          "method": "open",
+          "method": "consume",
           "sdk": false,
           "reason": "Public page or capability link; the token in the URL is the credential."
         },
         "security": [],
         "x-public": true,
         "x-codes": [
-          "ASSET_SLOT",
-          "IDENTITY_BRAND_MISMATCH",
-          "IDENTITY_EXPIRED",
-          "IDENTITY_NOT_CONFIGURED",
-          "IDENTITY_NOT_FOUND",
-          "IDENTITY_RETIRED",
+          "ASSET_NOT_FOUND",
           "LINK_NOT_FOUND",
           "NOT_FOUND",
-          "ORG_NOT_FOUND",
           "PASS_NOT_FOUND",
           "PASS_VERSION_MISSING",
           "RATE_LIMITED",
-          "TEMPLATE_NOT_FOUND",
-          "TEMPLATE_VERSION_CONTENT_CONFLICT",
-          "TEMPLATE_VERSION_NOT_FOUND",
-          "TOKEN_SEAL_MISMATCH",
-          "VALIDATION",
-          "WALLET_ART_MISMATCH",
-          "WALLET_PROJECTION_UNSUPPORTED"
+          "VALIDATION"
         ]
       }
     },

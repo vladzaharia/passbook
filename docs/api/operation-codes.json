@@ -7946,6 +7946,9 @@
     "WALLET_ART_MISMATCH",
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
+  "public post /{token}": [
+    "TOKEN_SEAL_MISMATCH"
+  ],
   "retention get /orgs/{orgId}/retention/holds": [
     "FORBIDDEN",
     "MISSING_SCOPE",

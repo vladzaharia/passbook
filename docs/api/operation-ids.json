@@ -488,6 +488,7 @@
   "public.getPublicPrintClaimsByGrantGoogle",
   "public.getPublicPrintClaimsByGrantPassPkpass",
   "public.getWIByFile",
+  "public.postHByToken",
   "public.postPublicPrintClaims",
   "retention.getOrgsByOrgIdRetentionHolds",
   "retention.getOrgsByOrgIdRetentionReceipts",

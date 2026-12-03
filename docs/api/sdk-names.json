@@ -3643,7 +3643,13 @@
   },
   "public.getHByToken": {
     "resource": "public.handoffs",
-    "method": "open",
+    "method": "show",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
+  },
+  "public.postHByToken": {
+    "resource": "public.handoffs",
+    "method": "consume",
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
   },

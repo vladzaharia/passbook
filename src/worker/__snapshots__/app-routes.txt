@@ -3009,8 +3009,12 @@ GET /j/:token/card/:name
 ALL /h/*
 ALL /h/:token
 ALL /h/:token
+ALL /h/:token
+ALL /h/:token
 GET /h/:token
 GET /h/:token
+POST /h/:token
+POST /h/:token
 ALL /a/*
 GET /a
 ALL /api/v1/public/print-claims/*
