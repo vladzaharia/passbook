@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { changeDesignConfirm } from '../../../lib/confirms-print.ts';
 import { designSwitchFacts, useDesignSwitch } from './print-design-switch.tsx';
 
+const offer = { slots: ['body'], options: [{ id: 'tone', values: ['light'] }] };
 const base = { id: 'a', kind: 'note', text: 'x' };
 const baseline = { lead: [base] } as never;
 const paper = {
@@ -29,8 +30,8 @@ describe('design switch facts', () => {
       rebuilt: 1,
       removed: 1,
       noPlace: 0,
-      slotEdits: 1,
-      options: 1,
+      slotEdits: 0,
+      options: 0,
     });
   });
 
@@ -54,9 +55,34 @@ describe('design switch facts', () => {
   });
 });
 
+describe('design switch drops', () => {
+  const dropped = (custom: object, to = offer) => {
+    const facts = designSwitchFacts({ custom }, baseline, baseline, to);
+    return {
+      counts: [facts.slotEdits, facts.options],
+      text: changeDesignConfirm(facts).description,
+    };
+  };
+  it('counts a slot edit the new design lacks, not one it keeps', () => {
+    expect(dropped({ slots: { body: { hide: true } } })).toEqual({ counts: [0, 0], text: '' });
+    expect(dropped({ slots: { title: { hide: true } } })).toEqual({
+      counts: [1, 0],
+      text: 'Dropped: 1 content edit.',
+    });
+  });
+  it('counts an option the new design lacks, not one it keeps', () => {
+    expect(dropped({ options: { tone: 'light' } })).toEqual({ counts: [0, 0], text: '' });
+    expect(dropped({ options: { tone: 'dark' } })).toEqual({
+      counts: [0, 1],
+      text: 'Dropped: 1 option.',
+    });
+    expect(dropped({ options: { band: 'thin' } }).counts).toEqual([0, 1]);
+  });
+});
+
 describe('design switch confirm', () => {
   it('says what is kept and rebuilt, with the numbers of the rule', () => {
-    const c = changeDesignConfirm(designSwitchFacts(paper, baseline, baseline));
+    const c = changeDesignConfirm(designSwitchFacts(paper, baseline, baseline, offer));
     expect(c.title).toBe('Change the design?');
     expect(c.confirmLabel).toBe('Change design');
     expect(c.description).toBe(
@@ -86,7 +112,7 @@ function Host({ edited, apply }: { edited: boolean; apply: (id: string, ctx: obj
     paper: edited ? paper : {},
     baseline,
     current: 'one',
-    load: async () => baseline,
+    load: async () => ({ baselines: baseline, offer }),
     apply,
   });
   return (

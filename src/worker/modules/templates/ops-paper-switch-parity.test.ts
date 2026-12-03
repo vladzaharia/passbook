@@ -3,6 +3,7 @@ import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { PrintDesignSchema } from '../../../passkit/print/schema.ts';
 import { applyOpWith } from '../../../shared/designer-ops/apply.ts';
 import { withPaper } from '../../../shared/designer-ops/paper-ops-fixtures.ts';
+import { type DesignOffer, pruneCustom } from '../../../shared/designer-ops/paper-switch.ts';
 import type { Op } from '../../../shared/designer-ops/types.ts';
 import { getDesign } from '../print-designs/catalogue.ts';
 import { applyAll } from './ops-service.ts';
@@ -35,6 +36,24 @@ const designOf = (id: string, baseline: object[] | undefined, drawn: boolean): P
     },
   });
 
+const textSlot = (id: string) => ({
+  id,
+  type: 'text',
+  bind: { role: 'title' },
+  font: 'bold',
+  size: [13, 8],
+  colour: 'fg',
+  box: { l: 4, t: 4, w: 40, h: 8 },
+});
+const optioned = (id: string, slots: string[], options: object[]): PrintDesign =>
+  PrintDesignSchema.parse({
+    id,
+    name: id,
+    fits: { kinds: ['admission', 'membership', 'coupon', 'badge'] },
+    options,
+    formats: { 'card-landscape': { front: { slots: slots.map(textSlot) } } },
+  });
+
 const registry = vi.hoisted(() => [] as PrintDesign[]);
 vi.mock('../../../generated/print-designs.ts', async (original) => ({
   ...(await original<typeof import('../../../generated/print-designs.ts')>()),
@@ -44,6 +63,15 @@ registry.push(
   designOf('par-a', [note('hello', 'Hello A'), note('bye', 'Bye A')], true),
   designOf('par-b', [note('hello', 'Hello B'), note('extra', 'Extra B')], true),
   designOf('par-bare', undefined, false),
+  optioned(
+    'opt-a',
+    ['title', 'sub'],
+    [
+      { id: 'tone', values: ['dark', 'light'], default: 'dark' },
+      { id: 'band', values: ['thin', 'wide'], default: 'thin' },
+    ],
+  ),
+  optioned('opt-b', ['title'], [{ id: 'tone', values: ['dark'], default: 'dark' }]),
 );
 
 const detail = (id: string) => getDesign(id, 'cr80', registry);
@@ -82,5 +110,65 @@ describe('the design switch rebuilds blocks the same on the web and the server',
     expect(blocksOf(web)).toEqual(blocksOf(server));
     expect(blocksOf(server)).toBeDefined();
     if (to === 'par-b') expect(blocksOf(server)).not.toEqual(blocksOf(start));
+  });
+});
+
+describe('the design switch drops content edits the same on the web and the server', () => {
+  const offerOf = (id: string): DesignOffer => ({
+    slots: detail(id).slots.map((x) => x.id),
+    options: detail(id).options,
+  });
+  const run = (custom: object, to: string) => {
+    const start = withPaper({ size: 'cr80', design: 'opt-a', custom });
+    const op: Op = { op: 'paper', patch: { design: to } };
+    const server = applyAll(start, [op]);
+    const web = applyOpWith(start, op, {
+      baselines: detail('opt-a').baseline,
+      switchTo: detail(to).baseline,
+      offer: offerOf(to),
+    });
+    const facts = pruneCustom(custom, offerOf(to));
+    return { server, web, facts };
+  };
+  const customOf = (doc: { manifest: { paper?: unknown } }) =>
+    (doc.manifest.paper as { custom?: unknown }).custom;
+
+  const cases: [string, object, object | undefined, { slotEdits: number; options: number }][] = [
+    [
+      'a slot edit the new design keeps',
+      { slots: { title: { hide: true } } },
+      { slots: { title: { hide: true } } },
+      { slotEdits: 0, options: 0 },
+    ],
+    [
+      'a slot edit the new design lacks',
+      { slots: { sub: { hide: true } } },
+      undefined,
+      { slotEdits: 1, options: 0 },
+    ],
+    [
+      'an option the new design keeps',
+      { options: { tone: 'dark' } },
+      { options: { tone: 'dark' } },
+      { slotEdits: 0, options: 0 },
+    ],
+    [
+      'an option value the new design lacks',
+      { options: { tone: 'light' } },
+      undefined,
+      { slotEdits: 0, options: 1 },
+    ],
+    [
+      'an option the new design lacks',
+      { options: { band: 'thin' } },
+      undefined,
+      { slotEdits: 0, options: 1 },
+    ],
+  ];
+  it.each(cases)('%s', (_name, custom, kept, counts) => {
+    const { server, web, facts } = run(custom, 'opt-b');
+    expect(customOf(server)).toEqual(kept);
+    expect(customOf(web)).toEqual(customOf(server));
+    expect(facts).toMatchObject(counts);
   });
 });

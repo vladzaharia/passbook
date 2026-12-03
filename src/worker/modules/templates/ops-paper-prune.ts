@@ -6,7 +6,7 @@ import { holderClassOf, resolvePaper } from '../../../passkit/template/paper.ts'
 import { designSlots } from '../../../passkit/template/paper-design-slots.ts';
 import type { DesignDoc } from '../../../shared/designer-ops/doc.ts';
 import { styleOf } from '../../../shared/designer-ops/doc.ts';
-import { paperDesignOf } from '../../../shared/designer-ops/paper-switch.ts';
+import { paperDesignOf, pruneCustom } from '../../../shared/designer-ops/paper-switch.ts';
 
 type Dict = Record<string, unknown>;
 
@@ -34,20 +34,12 @@ function pruneRest(after: DesignDoc, designs: readonly PrintDesign[]): DesignDoc
   const id = typeof raw.design === 'string' ? resolveId(raw.design, designs) : undefined;
   const design = id ? designs.find((d) => d.id === id) : undefined;
   const block: Dict = { ...raw };
-  const custom = { ...dictOf(block.custom) };
-  const slots = Object.entries(dictOf(custom.slots));
-  const offered = new Set(designSlots(paper, kind, designs).map((s) => s.id));
-  const keep = slots.filter(([slot]) => offered.has(slot));
-  if (keep.length === slots.length && !design && !('back' in block)) return after;
-  if (keep.length > 0) custom.slots = Object.fromEntries(keep);
-  else delete custom.slots;
-  const options = Object.entries(dictOf(custom.options)).filter(
-    ([key, value]) =>
-      !design || design.options?.some((o) => o.id === key && o.values.includes(String(value))),
-  );
-  if (options.length > 0) custom.options = Object.fromEntries(options);
-  else delete custom.options;
-  if (Object.keys(custom).length > 0) block.custom = custom;
+  const pruned = pruneCustom(block.custom, {
+    slots: designSlots(paper, kind, designs).map((s) => s.id),
+    options: design?.options,
+  });
+  if (pruned.slotEdits === 0 && !design && !('back' in block)) return after;
+  if (pruned.custom) block.custom = pruned.custom;
   else delete block.custom;
   if (design && !frameFor(design, paper.size, 'back')) delete block.back;
   return { ...after, manifest: { ...after.manifest, paper: block } };

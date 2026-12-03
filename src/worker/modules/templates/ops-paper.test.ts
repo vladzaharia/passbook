@@ -121,7 +121,7 @@ describe('paper-slot and paper-back through POST /templates/{id}/ops', () => {
 });
 
 describe('paper op that changes the design', () => {
-  it('drops every slot edit and the back blocks the new design does not offer', async () => {
+  it('drops the slot edits and back blocks the new design does not offer, keeps the rest', async () => {
     const t = await fresh();
     const first = await send(t, [
       paper('wide-card'),
@@ -138,7 +138,7 @@ describe('paper op that changes the design', () => {
       manifest: { paper: { design: string; custom?: { slots?: object }; back?: unknown } };
     };
     expect(detail.manifest.paper.design).toBe('slim-card');
-    expect(detail.manifest.paper.custom?.slots).toBeUndefined();
+    expect(detail.manifest.paper.custom?.slots).toEqual({ s1: { text: 'Kept' } });
     expect(detail.manifest.paper).not.toHaveProperty('back');
   });
 

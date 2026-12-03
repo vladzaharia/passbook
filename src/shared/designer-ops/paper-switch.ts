@@ -97,3 +97,50 @@ export function switchSummary(
   }
   return out;
 }
+
+/** What a design offers the org's content edits: the slots it draws, and the options it has (absent: unknown, none dropped). */
+export interface DesignOffer {
+  slots: readonly string[];
+  options?: readonly { id: string; values: readonly string[] }[] | undefined;
+}
+
+export interface PrunedCustom {
+  /** `custom` without the edits the design does not offer; absent when nothing is left. */
+  custom: Dict | undefined;
+  slotEdits: number;
+  options: number;
+}
+
+/**
+ * The one rule for what a design change drops of `paper.custom`: edits of slots the new design does
+ * not draw and option choices it does not have. The ops endpoint prunes with it, the designer's
+ * reducer applies it, and the confirm counts with it.
+ */
+export function pruneCustom(custom: unknown, offer: DesignOffer): PrunedCustom {
+  const next: Dict = { ...dictOf(custom) };
+  const slots = Object.entries(dictOf(next.slots));
+  const keepSlots = slots.filter(([id]) => offer.slots.includes(id));
+  const options = Object.entries(dictOf(next.options));
+  const keepOptions = options.filter(
+    ([key, value]) =>
+      !offer.options || offer.options.some((o) => o.id === key && o.values.includes(String(value))),
+  );
+  if (keepSlots.length > 0) next.slots = Object.fromEntries(keepSlots);
+  else delete next.slots;
+  if (keepOptions.length > 0) next.options = Object.fromEntries(keepOptions);
+  else delete next.options;
+  return {
+    custom: Object.keys(next).length > 0 ? next : undefined,
+    slotEdits: slots.length - keepSlots.length,
+    options: options.length - keepOptions.length,
+  };
+}
+
+/** `paper` with its content edits pruned to what the design offers. */
+export function pruneEdits(paper: unknown, offer: DesignOffer): Dict {
+  const block: Dict = { ...dictOf(paper) };
+  const { custom } = pruneCustom(block.custom, offer);
+  if (custom) block.custom = custom;
+  else delete block.custom;
+  return block;
+}

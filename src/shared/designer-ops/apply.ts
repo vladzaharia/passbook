@@ -54,7 +54,12 @@ import {
 import { applyWalletsOp } from '@/shared/designer-ops/apply-wallets.ts';
 import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import { setSlotImage } from '@/shared/designer-ops/images.ts';
-import { paperDesignOf, switchPaperBlocks } from '@/shared/designer-ops/paper-switch.ts';
+import {
+  type DesignOffer,
+  paperDesignOf,
+  pruneEdits,
+  switchPaperBlocks,
+} from '@/shared/designer-ops/paper-switch.ts';
 import type { Op } from '@/shared/designer-ops/types.ts';
 
 /** Rewrites every reference left to a renamed input, with the merge engine's own walk. */
@@ -83,6 +88,8 @@ export interface OpContext {
   rules?: RegionRules | undefined;
   /** The baselines of the design a `paper` op switches to; `baselines` is then the design left. */
   switchTo?: Baselines | undefined;
+  /** What the design a `paper` op switches to offers content edits; the edits it lacks are dropped. */
+  offer?: DesignOffer | undefined;
 }
 
 export function applyOp(doc: DesignDoc, o: Op): DesignDoc {
@@ -148,10 +155,21 @@ export function applyOpWith(doc: DesignDoc, o: Op, ctx?: OpContext): DesignDoc {
       return setList(doc, o.key, o.items);
     case 'paper': {
       const next = setPaper(doc, o.patch);
-      return ctx?.switchTo &&
-        paperDesignOf(doc.manifest.paper) !== paperDesignOf(next.manifest.paper)
-        ? switchPaperBlocks(next, ctx.baselines, ctx.switchTo)
-        : next;
+      if (
+        !ctx?.switchTo ||
+        paperDesignOf(doc.manifest.paper) === paperDesignOf(next.manifest.paper)
+      )
+        return next;
+      const switched = switchPaperBlocks(next, ctx.baselines, ctx.switchTo);
+      return ctx.offer
+        ? {
+            ...switched,
+            manifest: {
+              ...switched.manifest,
+              paper: pruneEdits(switched.manifest.paper, ctx.offer),
+            },
+          }
+        : switched;
     }
     case 'paper-slot':
       return setPaperSlot(doc, o.slot, o.edit);

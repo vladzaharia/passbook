@@ -4,24 +4,36 @@ import { baselineForTemplate, paperBindScope } from '@/passkit/print/blocks/bind
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
 import { PRINT_DESIGNER_COPY } from '@/shared/copy/print-designer.ts';
 import type { OpContext } from '@/shared/designer-ops/apply.ts';
-import { switchSummary } from '@/shared/designer-ops/paper-switch.ts';
+import {
+  type DesignOffer,
+  pruneCustom,
+  switchSummary,
+} from '@/shared/designer-ops/paper-switch.ts';
 import { changeDesignConfirm } from '../../../lib/confirms-print.ts';
 import { ConfirmDialog, toast } from '../../../ui/index.ts';
 import { usePrintDesign, usePrintDesignLoader } from './print-design-api.ts';
 
 type Dict = Record<string, unknown>;
 
-const dict = (v: unknown): Dict =>
-  v !== null && typeof v === 'object' && !Array.isArray(v) ? (v as Dict) : {};
-
 /** What a design change does to what the org set (03 3.7): block counts from the shared rule, plus the dropped content edits. */
-export function designSwitchFacts(paper: Dict, from: Baselines | undefined, to?: Baselines) {
-  const custom = dict(paper.custom);
+export function designSwitchFacts(
+  paper: Dict,
+  from: Baselines | undefined,
+  to?: Baselines,
+  offer?: DesignOffer,
+) {
+  const dropped = offer ? pruneCustom(paper.custom, offer) : { slotEdits: 0, options: 0 };
   return {
     ...switchSummary(paper, from as never, to as never),
-    slotEdits: Object.keys(dict(custom.slots)).length,
-    options: Object.keys(dict(custom.options)).length,
+    slotEdits: dropped.slotEdits,
+    options: dropped.options,
   };
+}
+
+/** The new design as the picker loads it: its baselines, and what it offers content edits. */
+export interface LoadedDesign {
+  baselines: Baselines | undefined;
+  offer?: DesignOffer | undefined;
 }
 
 type Pending = { id: string; ctx: OpContext; facts: ReturnType<typeof designSwitchFacts> };
@@ -41,22 +53,23 @@ export function useDesignSwitch({
   paper: Dict;
   baseline: Baselines | undefined;
   current: string | undefined;
-  load: (id: string) => Promise<Baselines | undefined>;
+  load: (id: string) => Promise<LoadedDesign>;
   apply: (design: string, ctx: OpContext) => void;
 }) {
   const [pending, setPending] = useState<Pending | null>(null);
   return {
     pick: async (id: string) => {
       if (id === current) return;
-      let to: Baselines | undefined;
+      let loaded: LoadedDesign;
       try {
-        to = await load(id);
+        loaded = await load(id);
       } catch (error) {
         toast.error(error, PRINT_DESIGNER_COPY.switchLoadFailed);
         return;
       }
-      const ctx: OpContext = { baselines: baseline as never, switchTo: to as never };
-      const facts = designSwitchFacts(paper, baseline, to);
+      const { baselines: to, offer } = loaded;
+      const ctx: OpContext = { baselines: baseline as never, switchTo: to as never, offer };
+      const facts = designSwitchFacts(paper, baseline, to, offer);
       const atStake = facts.kept + facts.noPlace + facts.slotEdits + facts.options > 0;
       if (current && atStake) setPending({ id, ctx, facts });
       else apply(id, ctx);
@@ -105,7 +118,13 @@ export function usePaperDesignSwitch({
     paper,
     baseline,
     current,
-    load: async (id) => scoped((await loadDetail(id)).baseline),
+    load: async (id) => {
+      const detail = await loadDetail(id);
+      return {
+        baselines: scoped(detail.baseline),
+        offer: { slots: detail.slots.map((s) => s.id), options: detail.options },
+      };
+    },
     apply,
   });
 }
