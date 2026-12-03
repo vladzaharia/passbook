@@ -1,5 +1,6 @@
 import { type EntitlementKey, entitlementDef } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
+import { changedOptions } from '@/shared/entitlement-options.ts';
 import { PlanIcon } from '@/web/ui/plan-icon.tsx';
 import { formatCell } from './cell-format.ts';
 import type { MatrixPlan } from './matrix-model.ts';
@@ -35,6 +36,34 @@ const planOf = (path: string): string | undefined => {
   return head === 'plans' || head === 'planValues' ? id : undefined;
 };
 
+interface Line {
+  id: string;
+  label: string;
+  before: string;
+  after: string;
+}
+
+/** A cell as the lines it shows: one per changed option for a split feature, else one with the whole value. */
+export function linesOf(c: Change): Line[] {
+  const key = keyOf(c.path);
+  const options = key ? changedOptions(key, c.before as never, c.after as never) : [];
+  if (options.length > 0)
+    return options.map((o) => ({
+      id: `${c.path}#${o.line.id}`,
+      label: o.line.label,
+      before: o.from,
+      after: o.to,
+    }));
+  return [
+    {
+      id: c.path,
+      label: labelOf(c.path),
+      before: show(c.path, c.before),
+      after: show(c.path, c.after),
+    },
+  ];
+}
+
 /** Changes under their plan; what is not about one plan goes last. */
 export function groupChanges(changes: readonly Change[], plans: readonly MatrixPlan[]) {
   return [
@@ -66,17 +95,17 @@ export function PublishChanges({
             {g.name}
           </h3>
           <ul className="flex flex-col">
-            {g.items.map((c) => (
+            {g.items.flatMap(linesOf).map((l) => (
               <li
-                key={c.path}
+                key={l.id}
                 className="flex min-h-9 flex-wrap items-center gap-x-2 border-b border-border text-sm"
               >
-                <span className="min-w-0 flex-1 truncate text-fg">{labelOf(c.path)}</span>
-                <span className="text-fg-subtle line-through">{show(c.path, c.before)}</span>
+                <span className="min-w-0 flex-1 truncate text-fg">{l.label}</span>
+                <span className="text-fg-subtle line-through">{l.before}</span>
                 <span aria-hidden className="text-fg-subtle">
                   &rarr;
                 </span>
-                <span className="font-medium text-fg-strong">{show(c.path, c.after)}</span>
+                <span className="font-medium text-fg-strong">{l.after}</span>
               </li>
             ))}
           </ul>

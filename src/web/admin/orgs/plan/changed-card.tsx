@@ -1,7 +1,8 @@
 import { CalendarPlus, ChevronDown, ChevronUp, Pencil, Undo2, X } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
-import type { EntitlementKey } from '@/shared/contracts/entitlements.ts';
+import type { EntitlementKey, EntitlementValue } from '@/shared/contracts/entitlements.ts';
 import { CHANNEL_LABEL } from '@/shared/copy/channels.ts';
+import { changedOptions } from '@/shared/entitlement-options.ts';
 import { labelOf, valueText } from '@/web/billing/inclusions/item.ts';
 import { rowIconFor } from '@/web/billing/inclusions/row-icons.ts';
 import { ValueChange } from '@/web/billing/inclusions/value-change.tsx';
@@ -36,6 +37,33 @@ const endsIn = (expiresAt: number, now: number): string => {
   return days <= 0 ? 'Ends today' : `Ends in ${days} day${days === 1 ? '' : 's'}`;
 };
 
+/** The change of one feature: one line per changed option for a split feature, else the whole value. */
+function Diff({
+  name,
+  from,
+  to,
+  dim,
+}: {
+  name: EntitlementKey;
+  from: EntitlementValue;
+  to: EntitlementValue;
+  dim?: boolean;
+}) {
+  const options = changedOptions(name, from, to);
+  if (options.length === 0)
+    return <ValueChange from={valueText(name, from)} to={valueText(name, to)} dim={dim} />;
+  return (
+    <span className="flex flex-col items-end gap-0.5">
+      {options.map((o) => (
+        <span key={o.line.id} className="flex items-center gap-2 text-sm">
+          <span className="text-fg-muted">{o.line.label}</span>
+          <ValueChange from={o.from} to={o.to} dim={dim} />
+        </span>
+      ))}
+    </span>
+  );
+}
+
 type Override = Extract<ChangedRow, { kind: 'override' }>;
 
 function OverrideRow({
@@ -61,8 +89,6 @@ function OverrideRow({
       ? `${row.expired ? 'Expired' : 'Until'} ${formatDateTimeIn(row.expiresAt, timeZone)}`
       : 'No end date',
   ].filter(Boolean);
-  const plan = valueText(row.key, row.planValue);
-  const own = valueText(row.key, row.value);
   return (
     <ListRow
       rowId={row.key}
@@ -84,9 +110,9 @@ function OverrideRow({
       trailing={
         <>
           {row.expired ? (
-            <ValueChange from={own} to={plan} dim />
+            <Diff name={row.key} from={row.value} to={row.planValue} dim />
           ) : (
-            <ValueChange from={plan} to={own} />
+            <Diff name={row.key} from={row.planValue} to={row.value} />
           )}
           <IconButton
             label={`${row.expired ? 'Extend' : 'Edit'} ${label}`}
@@ -131,9 +157,7 @@ function OtherRow({ row, timeZone }: { row: Exclude<ChangedRow, Override>; timeZ
       title={row.key ? labelOf(row.key) : row.label}
       pills={<Badge>{kindLabel(row.kind)}</Badge>}
       meta={row.key ? `${row.label} · ${row.detail}` : row.detail}
-      trailing={
-        has ? <ValueChange from={valueText(key, planValue)} to={valueText(key, value)} /> : null
-      }
+      trailing={has ? <Diff name={key} from={planValue} to={value} /> : null}
     />
   );
 }
