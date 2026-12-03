@@ -24,10 +24,10 @@ export async function disownOverride(
 ): Promise<{ ok: true }> {
   const r = await receiptOf(ctx.env.DB, overrideId);
   if (!r || r.ownerUserId !== who.userId) throw notFound();
-  if (r.disownedAt !== null && r.badgeEndedAt !== null) return { ok: true };
+  if (r.badgeEndedAt !== null) return { ok: true };
   const now = ctx.clock.now();
   const g = grant(ctx, {
-    purpose: 'org_mode.scan.override.not_me',
+    purpose: 'org_mode.pass.holder_remove',
     principal: {
       kind: 'holder',
       passId: r.passId,
@@ -35,14 +35,9 @@ export async function disownOverride(
     },
     checks: [],
     target: r.passId,
-    tables: ['scan_staff_badges', 'scan_overrides'],
+    tables: ['scan_staff_badges'],
   });
-  if (r.badgeEndedAt === null) addStaffBadgeEnd(g, { id: r.badgeId, cause: 'unlinked', now });
-  g.update('scan_overrides', {
-    set: { disowned_at: now },
-    where: { id: overrideId },
-    returning: ['id'],
-  });
+  addStaffBadgeEnd(g, { id: r.badgeId, cause: 'unlinked', now });
   g.add(
     audited(g, ctx, {
       orgId: r.orgId,

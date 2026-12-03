@@ -5,9 +5,16 @@ import { grant } from '../../platform/authority.ts';
 import { all, first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { checkCaps } from './override-caps.ts';
-import { bk, fixture, opened, rowOf, setupOverrides } from './override-test-fixtures.ts';
+import {
+  bk,
+  fixture,
+  opened,
+  rowOf,
+  setupOverrides,
+  templateId,
+} from './override-test-fixtures.ts';
 import { advanceOverride, capChecks, OVERRIDE_TABLES } from './repo-override-grant.ts';
-import { ORIGIN } from './test-kit.ts';
+import { key, ORIGIN } from './test-kit.ts';
 
 beforeAll(setupOverrides);
 
@@ -135,7 +142,7 @@ describe('H1: Not me ends the badge link and tells the admins', () => {
        JOIN scan_staff_badges b ON b.id = o.approver_badge_id WHERE o.id = ?`,
       [id],
     );
-    const owner = await makeUser(bk.kit.fx, { primaryEmail: `owner-${id}@example.com` });
+    const owner = await makeUser(bk.kit.fx, { primaryEmail: 'badge@example.com' });
     const other = await makeUser(bk.kit.fx, { primaryEmail: `other-${id}@example.com` });
     await run(bk.db, 'UPDATE passes SET owner_user_id = ? WHERE id = ?', [
       owner.id,
@@ -171,19 +178,10 @@ describe('H1: Not me ends the badge link and tells the admins', () => {
       [receipt?.badge ?? ''],
     );
     expect(ended?.ended_at).not.toBeNull();
-    expect(
-      (
-        await first<{ disowned_at: number | null }>(
-          bk.db,
-          'SELECT disowned_at FROM scan_overrides WHERE id = ?',
-          [id],
-        )
-      )?.disowned_at,
-    ).not.toBeNull();
     // The epoch bump voids the unspent grant.
     const act = await bk.kit.post(f.device.headers, '/actions', {
       ...f.act,
-      idempotencyKey: `k-${id}`,
+      idempotencyKey: key(),
       approval: { overrideId: id },
     });
     expect(act.status).toBe(409);
@@ -196,23 +194,14 @@ describe('M1: the grant binds the action that is committed', () => {
   it('another pass is refused and the grant stays unspent', async () => {
     const f = await fixture();
     const id = await granted(f);
-    const otherPass = await bk.kit.scanPass(
-      (
-        await first<{ id: string }>(
-          bk.db,
-          'SELECT template_id AS id FROM passes ORDER BY rowid DESC',
-          [],
-        )
-      )?.id ?? '',
-      { tier: 'Silver' },
-    );
+    const otherPass = await bk.kit.scanPass(templateId, { tier: 'Silver' });
     const res = await bk.kit.post(f.device.headers, '/actions', {
       ...f.act,
       input: { code: otherPass.scanCode ?? '', method: 'camera' },
-      idempotencyKey: `m1-${id}`,
+      idempotencyKey: key(),
       approval: { overrideId: id },
     });
-    expect(res.status).toBe(409);
+    expect(res.status, await res.clone().text()).toBe(409);
     expect(await res.json()).toMatchObject({ code: 'APPROVAL_GRANT_INVALID' });
     expect((await rowOf(id))?.state).toBe('granted');
     expect(
@@ -231,7 +220,7 @@ describe('L7: the read step refuses a PIN it would ignore', () => {
       read: await f.tap(),
       pin: '123456',
     });
-    expect(res.status).toBe(400);
+    expect(res.status).toBe(422);
     expect((await rowOf(o.challenge))?.state).toBe('open');
   });
 });

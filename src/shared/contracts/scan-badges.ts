@@ -84,7 +84,7 @@ export const BadgePinRequiredSchema = z.strictObject({
  */
 export const StaffStepUpSchema = z.union([
   z.strictObject({ pin: ScanPinSchema }),
-  z.strictObject({ read: BadgeReadSchema }),
+  z.strictObject({ read: BadgeReadSchema, pin: ScanPinSchema.optional() }),
   BadgePinSchema,
 ]);
 
@@ -123,7 +123,7 @@ export const OverrideChallengeSchema = z.strictObject({
 });
 /** `POST /scan/approvals/override/{challenge}`: the read, then (after a 401) the PIN challenge with the PIN. */
 export const OverrideConfirmSchema = z.union([
-  z.strictObject({ read: BadgeReadSchema, pin: ScanPinSchema.optional() }),
+  z.strictObject({ read: BadgeReadSchema }),
   BadgePinSchema,
 ]);
 export const OverrideGrantSchema = z.strictObject({

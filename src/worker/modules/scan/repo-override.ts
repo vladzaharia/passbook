@@ -33,7 +33,6 @@ export interface OverrideRow {
   grantExpiresAt: number | null;
   usedAt: number | null;
   usedScanId: string | null;
-  disownedAt: number | null;
 }
 
 interface Raw {
@@ -64,7 +63,6 @@ interface Raw {
   grant_expires_at: number | null;
   used_at: number | null;
   used_scan_id: string | null;
-  disowned_at: number | null;
 }
 
 const toRow = (r: Raw): OverrideRow => ({
@@ -95,7 +93,6 @@ const toRow = (r: Raw): OverrideRow => ({
   grantExpiresAt: r.grant_expires_at,
   usedAt: r.used_at,
   usedScanId: r.used_scan_id,
-  disownedAt: r.disowned_at,
 });
 
 export interface NewOverride {
@@ -227,7 +224,6 @@ export interface OverrideReceipt {
   staffId: string;
   receipt: string;
   grantedAt: number | null;
-  disownedAt: number | null;
   badgeEndedAt: number | null;
   ownerUserId: string | null;
   holderEmail: string | null;
@@ -245,14 +241,13 @@ export async function receiptOf(
     staff_id: string;
     receipt: string;
     granted_at: number | null;
-    disowned_at: number | null;
     ended_at: number | null;
     owner_user_id: string | null;
     holder_email: string | null;
   }>(
     db,
     `SELECT o.org_id, o.mode, b.id AS badge_id, b.pass_id, o.approver_staff_id AS staff_id, o.receipt,
-            o.granted_at, o.disowned_at, b.ended_at, p.owner_user_id, p.holder_email
+            o.granted_at, b.ended_at, p.owner_user_id, p.holder_email
      FROM scan_overrides o
      JOIN scan_staff_badges b ON b.id = o.approver_badge_id
      JOIN passes p ON p.id = b.pass_id
@@ -268,7 +263,6 @@ export async function receiptOf(
         staffId: r.staff_id,
         receipt: r.receipt,
         grantedAt: r.granted_at,
-        disownedAt: r.disowned_at,
         badgeEndedAt: r.ended_at,
         ownerUserId: r.owner_user_id,
         holderEmail: r.holder_email,

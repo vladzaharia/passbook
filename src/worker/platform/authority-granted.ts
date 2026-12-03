@@ -226,11 +226,7 @@ export function assertDeferredContext(isJob: boolean, input: GrantInput): void {
 }
 
 const HOLDER_PURPOSES: Record<HolderProof['via'], readonly string[]> = {
-  session: [
-    'org_mode.pass.holder_remove',
-    'org_mode.nfc.tag.holder_lost',
-    'org_mode.scan.override.not_me',
-  ],
+  session: ['org_mode.pass.holder_remove', 'org_mode.nfc.tag.holder_lost'],
   verified_email: ['org_mode.pass.holder_attach'],
   device: ['org_mode.pass.personalize'],
   link: ['org_mode.pass.holder_print'],

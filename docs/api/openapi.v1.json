@@ -126190,6 +126190,104 @@
         ]
       }
     },
+    "/api/v1/me/approvals/{id}/not-me": {
+      "post": {
+        "summary": "Say an approval made with my badge was not me",
+        "tags": [
+          "me"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "note": {
+                    "type": "string",
+                    "maxLength": 500
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "note": "I was not at the door at that time."
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.postMeApprovalsByIdNotMe",
+        "x-sdk": {
+          "resource": "me.approvals",
+          "method": "disown",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "APPROVAL_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/me/pass-removals/{id}": {
       "get": {
         "summary": "Status of my pass removal",
@@ -210945,6 +211043,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -211376,6 +211475,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -211810,6 +211910,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -212165,6 +212266,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -212861,6 +212963,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -213223,6 +213326,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -220245,10 +220349,6 @@
                             "additionalProperties": false
                           }
                         ]
-                      },
-                      "pin": {
-                        "type": "string",
-                        "pattern": "^\\d{6}$"
                       }
                     },
                     "required": [
@@ -220281,8 +220381,7 @@
                 "read": {
                   "code": "NW7K2Q",
                   "method": "camera"
-                },
-                "pin": "991730"
+                }
               }
             }
           }
@@ -221700,6 +221799,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -222014,6 +222114,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -230868,6 +230969,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -231164,6 +231266,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -231460,6 +231563,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -235909,6 +236013,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -236186,6 +236291,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -238845,6 +238951,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",
@@ -239122,6 +239229,7 @@
           "API_KEY_ROUTE",
           "APPROVAL_GRANT_INVALID",
           "APPROVAL_LEVEL",
+          "APPROVAL_NOT_FOUND",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
           "BADGE_CHALLENGE_INVALID",

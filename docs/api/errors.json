@@ -635,6 +635,15 @@
       ]
     },
     {
+      "code": "APPROVAL_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "APPROVE_AS_NOT_ALLOWED",
       "statuses": [
         403

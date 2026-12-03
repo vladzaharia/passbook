@@ -2,6 +2,14 @@
   "date": "2026-12-02",
   "changes": [
     {
+      "key": "POST /api/v1/me/approvals/{id}/not-me new operation",
+      "class": "additive",
+      "operationId": "me.postMeApprovalsByIdNotMe",
+      "op": "POST /api/v1/me/approvals/{id}/not-me",
+      "change": "new operation",
+      "note": "A Manager says an override approved with their badge was not them; the badge link ends and the org's admins are told."
+    },
+    {
       "key": "POST /api/v1/scan/approvals/override new operation",
       "class": "additive",
       "operationId": "scan.postScanApprovalsOverride",

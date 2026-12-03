@@ -256,6 +256,7 @@
   "me.getMePassesPkpasses",
   "me.getMeSessions",
   "me.getScannerApps",
+  "me.postMeApprovalsByIdNotMe",
   "me.postMeEmails",
   "me.postMeEmailsByEmailPrimary",
   "me.postMePassesByIdLostPhone",

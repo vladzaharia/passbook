@@ -3993,6 +3993,10 @@
   "me get /sessions": [
     "UNAUTHENTICATED"
   ],
+  "me post /approvals/{id}/not-me": [
+    "APPROVAL_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
   "me post /emails": [
     "EMAIL_INVALID",
     "UNAUTHENTICATED"

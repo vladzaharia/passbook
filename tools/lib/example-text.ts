@@ -101,6 +101,8 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
   },
   passes: {
     'remove.message': ['Your day pass was replaced by a monthly membership.'],
+    // me/routes-approvals.ts: what a Manager adds to "Not me".
+    'approval.note': ['I was not at the door at that time.'],
     // passes/bulk-service.ts: the reason a ticket was left out of a print run.
     'skipped.reason': ['Paper is off for Quickstart ticket'],
   },

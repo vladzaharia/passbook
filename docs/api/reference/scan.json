@@ -6080,8 +6080,7 @@
       "read": {
         "code": "NW7K2Q",
         "method": "camera"
-      },
-      "pin": "991730"
+      }
     },
     "response": {
       "overrideId": "0193a1b2-7c00-7000-8000-71cf3b5eb920",

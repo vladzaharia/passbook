@@ -284,5 +284,13 @@
         }
       ]
     }
+  },
+  "me.postMeApprovalsByIdNotMe": {
+    "request": {
+      "note": "I was not at the door at that time."
+    },
+    "response": {
+      "ok": true
+    }
   }
 }

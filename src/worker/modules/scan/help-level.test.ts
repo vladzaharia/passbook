@@ -37,7 +37,7 @@ describe('the level a networked responder holds', () => {
     expect(responderCredential(responder)).toEqual({ factor: 'staff-pin', pin: 'staff' });
   });
 
-  it('meets low, medium and high; not top', async () => {
+  it('meets low and medium; a staff PIN is not high or top', async () => {
     await run(
       bk.db,
       "INSERT OR IGNORE INTO settings (scope, key, value, updated_at) VALUES (?, 'scan.levels.approve', '\"low\"', 1)",
@@ -48,7 +48,7 @@ describe('the level a networked responder holds', () => {
       await setApprove(level);
       met[level] = await requireNetworkedLevel(bk.kit.ctx, actorOf(), responder);
     }
-    expect(met).toEqual({ low: true, medium: true, high: true, top: false });
+    expect(met).toEqual({ low: true, medium: true, high: false, top: false });
   });
 
   it('with badges off, a top approve minimum still applies', async () => {

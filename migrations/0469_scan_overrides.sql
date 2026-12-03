@@ -29,7 +29,6 @@ CREATE TABLE scan_overrides (
   grant_expires_at INTEGER,
   used_at INTEGER,
   used_scan_id TEXT,
-  disowned_at INTEGER,
   CHECK (expires_at > created_at),
   CHECK (state = 'open' OR (approver_staff_id IS NOT NULL AND approver_badge_id IS NOT NULL
     AND approver_auth_epoch IS NOT NULL AND factor IS NOT NULL)),
