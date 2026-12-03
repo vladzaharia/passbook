@@ -171,7 +171,7 @@ type Obj = Record<string, Json>;
 const packKey = (keys: string[]) => keys.join('+');
 
 function pack(v: Record<string, Json>, groups: string[][]): Record<string, Json> {
-  const out: Record<string, Json> = {};
+  const out = Object.create(null) as Record<string, Json>;
   const done = new Set<string>();
   for (const [k, val] of Object.entries(v)) {
     const group = groups.find((g) => g.includes(k));
@@ -189,7 +189,7 @@ function pack(v: Record<string, Json>, groups: string[][]): Record<string, Json>
 }
 
 function unpack(v: Record<string, Json>, groups: string[][]): Record<string, Json> {
-  const out: Record<string, Json> = {};
+  const out = Object.create(null) as Record<string, Json>;
   for (const [k, val] of Object.entries(v)) {
     if (groups.some((g) => packKey(g) === k) && isObj(val)) Object.assign(out, val);
     else out[k] = val;
@@ -208,11 +208,14 @@ export function mapOf(
 ): Rule {
   return (cx, path, b, o, t) => {
     if (!(isObj(o) && isObj(t) && (isObj(b) || cx.twoWay))) return leaf(cx, path, b, o, t);
-    const [pb, po, pt] = [b, o, t].map((v) => (isObj(v) ? pack(v, groups) : {})) as [Obj, Obj, Obj];
+    const [pb, po, pt] = [b, o, t].map((v) =>
+      isObj(v) ? pack(v, groups) : Object.create(null),
+    ) as [Obj, Obj, Obj];
     const keys = new Set([...Object.keys(po), ...Object.keys(pt), ...Object.keys(pb)]);
-    const merged: Obj = {};
+    const merged = Object.create(null) as Record<string, Json>;
     for (const k of keys) {
-      const v = (rules[k] ?? fallback)(cx, [...path, k], pb[k], po[k], pt[k]);
+      const rule = Object.hasOwn(rules, k) ? (rules[k] ?? fallback) : fallback;
+      const v = rule(cx, [...path, k], pb[k], po[k], pt[k]);
       if (v !== undefined) merged[k] = v;
     }
     const out = unpack(merged, groups);
