@@ -1616,6 +1616,9 @@ GET /api/v1/connections
 GET /api/v1/connections
 GET /api/v1/connections/summary
 GET /api/v1/connections/summary
+POST /api/v1/connections/:id/zapier-key
+POST /api/v1/connections/:id/zapier-key
+POST /api/v1/connections/:id/zapier-key
 GET /api/v1/connections/:id/setup
 GET /api/v1/connections/:id/setup
 POST /api/v1/connections/:id/backfill
@@ -1669,6 +1672,8 @@ GET /api/v1/connections/:id/ops
 GET /api/v1/connections/:id/ops
 POST /api/v1/connections/:id/ops/:opId/retry
 POST /api/v1/connections/:id/ops/:opId/retry
+GET /api/v1/connections/:id/outbound
+GET /api/v1/connections/:id/outbound
 PUT /api/v1/connections/:id/outbound
 PUT /api/v1/connections/:id/outbound
 PUT /api/v1/connections/:id/outbound
@@ -1732,6 +1737,9 @@ GET /api/v1/connectors
 GET /api/v1/connectors/:type
 GET /api/v1/connectors/:type
 GET /api/v1/connectors/:type
+GET /api/v1/connectors/:type/objects
+GET /api/v1/connectors/:type/objects
+GET /api/v1/connectors/:type/objects
 GET /api/v1/connectors/webhook-push/recipes/:recipe/setup
 GET /api/v1/connectors/webhook-push/recipes/:recipe/setup
 GET /api/v1/connectors/webhook-push/recipes/:recipe/setup

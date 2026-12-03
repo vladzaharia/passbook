@@ -3652,5 +3652,17 @@
   "billing.getPlatformOrgsByIdBillingCredits": {
     "resource": "platform.orgs.credits",
     "method": "list"
+  },
+  "connections.getConnectionsByIdOutbound": {
+    "resource": "connections.outbound",
+    "method": "retrieve"
+  },
+  "connectors.getConnectorsByTypeObjects": {
+    "resource": "connectors.objects",
+    "method": "list"
+  },
+  "connections.postConnectionsByIdZapierKey": {
+    "resource": "connections",
+    "method": "createZapierKey"
   }
 }

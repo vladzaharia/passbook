@@ -13,13 +13,16 @@ import type { Progress } from '../operations/progress-types.ts';
 import { releaseLease } from '../operations/repo.ts';
 import { idpClient } from './client.ts';
 import { adminStill, held } from './ops-runs.ts';
+import { setupStepAudited } from './repo-setup-audit.ts';
 import { blockError } from './setup-items.ts';
 import { readSetup, type SetupView } from './setup-read.ts';
+import { ensureSignup } from './setup-signup.ts';
 import { installToken, starterOf } from './setup-token.ts';
-import type { IdpRpc, SetupCtx } from './types.ts';
+import type { IdpRpc, SetupCtx, SignupResult } from './types.ts';
 
 /** The steps after the read, in the matrix's order. */
 const STEPS = [
+  'signup_settings',
   'groups',
   'client_groups',
   'client_restricted',
@@ -36,23 +39,42 @@ const WAIT_S = 30;
 const GIVE_UP_MS = 10 * 60_000;
 
 /** The target of a setup: `dry` or `live`, then `:` and the chosen items. */
-export const setupTarget = (dryRun: boolean, items?: readonly SetupActionKey[]) => ({
+export const setupTarget = (
+  dryRun: boolean,
+  items?: readonly SetupActionKey[],
+  acceptUnverified?: number,
+) => ({
   type: 'idp_setup',
-  id: `${dryRun ? 'dry' : 'live'}${items?.length ? `:${[...items].sort().join('.')}` : ''}`,
+  id: [
+    dryRun ? 'dry' : 'live',
+    items?.length ? [...items].sort().join('.') : '',
+    acceptUnverified === undefined ? '' : `a${acceptUnverified}`,
+  ]
+    .join(':')
+    .replace(/:+$/, ''),
 });
 
-function parseTarget(op: OperationDto): { dry: boolean; only: ReadonlySet<string> | null } {
-  const [mode, list] = (op.target?.id ?? '').split(':');
+function parseTarget(op: OperationDto): {
+  dry: boolean;
+  only: ReadonlySet<string> | null;
+  acceptUnverified: number | undefined;
+} {
+  const [mode, list, accept] = (op.target?.id ?? '').split(':');
   const items = list ? list.split('.') : null;
   if (
     op.target?.type !== 'idp_setup' ||
     (mode !== 'dry' && mode !== 'live') ||
-    items?.some((i) => !(SETUP_ACTIONS as readonly string[]).includes(i))
+    items?.some((i) => !(SETUP_ACTIONS as readonly string[]).includes(i)) ||
+    (accept !== undefined && !/^a\d{1,7}$/.test(accept))
   )
     throw new AppError('IDP_REFUSED', 403, 'This setup request is not valid.');
   // Minting the token is part of the connection: choosing one chooses both.
   const only = items?.flatMap((i) => (i === 'scim_provider' ? [i, 'scim_token'] : [i]));
-  return { dry: mode === 'dry', only: only ? new Set(only) : null };
+  return {
+    dry: mode === 'dry',
+    only: only ? new Set(only) : null,
+    acceptUnverified: accept ? Number(accept.slice(1)) : undefined,
+  };
 }
 
 const itemOf = (view: SetupView, key: SetupItemKey): SetupItem => {
@@ -96,7 +118,7 @@ export async function setupRun(
 ): Promise<void> {
   const progress = progressOf(ctx, op.id, op.attempt, lease);
   await adminStill(ctx, op);
-  const { dry, only } = parseTarget(op);
+  const { dry, only, acceptUnverified } = parseTarget(op);
   const starter = starterOf(op);
   const actorId = starter.id;
   const rpc: IdpRpc = idpClient(ctx.env, ctx.log);
@@ -114,17 +136,31 @@ export async function setupRun(
     if (item.status === 'blocked') throw blockError(item);
   }
   await progress.step('check').done();
-  const audit = (key: string, result: string) =>
+  const changed: { signup?: SignupResult } = {};
+  const audit = (key: string, result: string, more: Record<string, unknown> = {}) =>
     recordAudit(ctx, {
       actorType: starter.audit,
       actorId,
       action: `idp.setup.${key}`,
       targetType: 'idp',
       targetId: 'setup',
-      detail: { item: key, result, operationId: op.id },
+      detail: { item: key, result, operationId: op.id, ...more },
     });
-  const act = async (key: Step): Promise<void> => {
-    if (key === 'groups') await rpc.placeRoleGroups(setup());
+  /** False when the step is the owner's to do in Polaris ID: it is reported and the run goes on. */
+  const act = async (key: Step): Promise<boolean> => {
+    if (key === 'signup_settings') {
+      // A preview counts the accounts the change would lock out; a live run writes only up to the count the caller saw.
+      const r = await ensureSignup(rpc, {
+        ...setup(),
+        ...(!dry && acceptUnverified !== undefined ? { acceptUnverified } : {}),
+      });
+      if ('owner' in r) {
+        ids[key] = 'owner';
+        return false;
+      }
+      changed.signup = r;
+      if (r.unverifiedUsers > 0) ids.unverifiedUsers = String(r.unverifiedUsers);
+    } else if (key === 'groups') await rpc.placeRoleGroups(setup());
     else if (key === 'client_groups')
       ids.allowed = String((await rpc.allowClientGroups(setup())).added);
     else if (key === 'client_restricted') await rpc.restrictClient(setup());
@@ -132,6 +168,7 @@ export async function setupRun(
     else if (key === 'scim_sync') await rpc.syncScim(setup());
     else if (key === 'scim_token' || key === 'scim_provider')
       await installToken(ctx, rpc, actorId, setup());
+    return true;
   };
   for (const key of STEPS) {
     await progress.checkCancel();
@@ -141,11 +178,34 @@ export async function setupRun(
     const item = itemOf(view, key);
     if (item.status === 'done') {
       ids[key] = 'done';
+      // An earlier attempt wrote this and died before its audit row: record it now, once. The two enums are gone.
+      // A retry resumes at the step that failed: the first one still pending.
+      if (
+        !dry &&
+        op.attempt > 1 &&
+        op.steps.find((x) => x.state === 'pending')?.key === key &&
+        key !== 'scim_sync' &&
+        key !== 'scim_mirror' &&
+        !(await setupStepAudited(ctx.env.DB, `idp.setup.${key}`, op.id))
+      )
+        await audit(key, 'changed', { recovered: true });
       await step.skip();
       continue;
     }
     if (only && !only.has(key)) {
       ids[key] = 'skipped';
+      await step.skip();
+      continue;
+    }
+    // Nothing waits for sign-up: when the owner has to change Polaris ID first, say so and go on.
+    if (key === 'signup_settings' && item.status === 'blocked') {
+      ids[key] = 'owner';
+      await step.skip();
+      continue;
+    }
+    // A Platform key never changes the sign-up policy, whatever the route let through.
+    if (key === 'signup_settings' && !dry && starter.audit === 'api_key') {
+      ids[key] = 'person';
       await step.skip();
       continue;
     }
@@ -157,13 +217,21 @@ export async function setupRun(
       item.reason?.startsWith('after:') ||
       (key === 'scim_token' && itemOf(view, 'scim_provider').status === 'blocked');
     if (behind) {
-      ids[key] = 'after';
+      // A preview shows a step behind one that would run as "after <it>", not as stuck.
+      const dep = item.reason?.startsWith('after:') ? item.reason.slice(6) : '';
+      ids[key] =
+        dry && (ids[dep] === 'would' || ids[dep]?.startsWith('after:')) ? `after:${dep}` : 'after';
       await step.skip();
       continue;
     }
     if (dry) {
       // A preview of the connection mints nothing and calls nothing: the matrix already says what is missing.
-      if (key !== 'scim_token' && key !== 'scim_provider' && key !== 'scim_mirror') await act(key);
+      if (key !== 'scim_token' && key !== 'scim_provider' && key !== 'scim_mirror') {
+        if (!(await act(key))) {
+          await step.skip();
+          continue;
+        }
+      }
       ids[key] = 'would';
       await step.skip();
       continue;
@@ -171,7 +239,10 @@ export async function setupRun(
     const waited = op.steps.find((s) => s.key === key)?.state === 'waiting';
     if (!copying && !waited) {
       try {
-        await act(key);
+        if (!(await act(key))) {
+          await step.skip();
+          continue;
+        }
         // The push may land after this run resumes: the request is what changed, so it is what is recorded.
         if (key === 'scim_sync') await audit(key, 'requested');
       } catch (error) {
@@ -190,7 +261,15 @@ export async function setupRun(
       await pause(ctx, op, progress, lease, key, key === 'scim_sync' ? pushMissing : mirrorEmpty);
       return;
     }
-    if (key !== 'scim_mirror' && key !== 'scim_sync') await audit(key, 'changed');
+    if (key !== 'scim_mirror' && key !== 'scim_sync')
+      await audit(
+        key,
+        'changed',
+        // The two policy keys, before and after: enum words, no other Polaris ID setting.
+        key === 'signup_settings' && changed.signup
+          ? { from: changed.signup.from, to: changed.signup.to }
+          : {},
+      );
     ids[key] = 'changed';
     await step.done();
   }

@@ -1586,6 +1586,9 @@
        "op": "in"
       }
      ],
+     "objects": [
+      "x"
+     ],
      "webhookPrevUntil": 0,
      "mode": "poll",
      "intervalSeconds": 0,
@@ -1656,6 +1659,9 @@
      "from": "x",
      "op": "in"
     }
+   ],
+   "objects": [
+    "x"
    ],
    "webhookPrevUntil": 0,
    "mode": "poll",
@@ -2075,6 +2081,9 @@
      "op": "in"
     }
    ],
+   "objects": [
+    "x"
+   ],
    "webhookPrevUntil": 0,
    "mode": "poll",
    "intervalSeconds": 0,
@@ -2169,6 +2178,9 @@
      "from": "x",
      "op": "in"
     }
+   ],
+   "objects": [
+    "x"
    ],
    "webhookPrevUntil": 0,
    "mode": "poll",
@@ -2781,6 +2793,31 @@
   }
  },
  {
+  "id": "connections.getConnectionsByIdOutbound",
+  "call": "connections.outbound.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/connections/{id}/outbound",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "enabled": false,
+   "deleteOnVoid": false,
+   "pending": 0,
+   "dead": 0
+  }
+ },
+ {
   "id": "connections.putConnectionsByIdOutbound",
   "call": "connections.outbound.set",
   "published": true,
@@ -2803,6 +2840,7 @@
   "cursor": null,
   "result": {
    "enabled": false,
+   "deleteOnVoid": false,
    "pending": 0,
    "dead": 0
   }
@@ -3336,6 +3374,9 @@
      "op": "in"
     }
    ],
+   "objects": [
+    "x"
+   ],
    "webhookPrevUntil": 0,
    "mode": "poll",
    "intervalSeconds": 0,
@@ -3399,6 +3440,9 @@
      "op": "in"
     }
    ],
+   "objects": [
+    "x"
+   ],
    "webhookPrevUntil": 0,
    "mode": "poll",
    "intervalSeconds": 0,
@@ -3421,6 +3465,39 @@
    "webhookUrl": "x",
    "createdAt": 0,
    "updatedAt": 0
+  }
+ },
+ {
+  "id": "connections.postConnectionsByIdZapierKey",
+  "call": "connections.create_zapier_key",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/connections/{id}/zapier-key",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "name": "x",
+   "prefix": "x",
+   "scopes": [
+    "passes:read"
+   ],
+   "createdBy": "x",
+   "createdAt": 0,
+   "lastUsedAt": 0,
+   "expiresAt": 0,
+   "revokedAt": 0
   }
  },
  {
@@ -3571,6 +3648,35 @@
     "timeoutMs": 0
    },
    "entitled": false
+  }
+ },
+ {
+  "id": "connectors.getConnectorsByTypeObjects",
+  "call": "connectors.objects.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/connectors/{type}/objects",
+  "pathParams": [
+   {
+    "name": "type",
+    "py": "type",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "items": [
+    {
+     "key": "x",
+     "label": "x",
+     "required": false,
+     "scope": "x"
+    }
+   ]
   }
  },
  {
@@ -13853,12 +13959,45 @@
   "cursor": null,
   "result": {
    "connected": false,
+   "state": "absent",
+   "transport": "service_binding",
+   "layout": "x",
+   "origin": "x",
    "mode": "dry_run",
    "frozen": false,
    "keyExpiresAt": 0,
    "problems": [
     "x"
    ],
+   "setupBlock": [
+    "x"
+   ],
+   "issues": [
+    {
+     "code": "x",
+     "role": "x",
+     "severity": "blocks_setup",
+     "fix": "setup"
+    }
+   ],
+   "signup": {
+    "allowUserSignups": "disabled",
+    "emailVerification": "disabled",
+    "requireUserEmail": false,
+    "emailsVerified": false,
+    "defaultGroups": 0,
+    "mail": false
+   },
+   "client": {
+    "name": "x",
+    "id": "x",
+    "restricted": false,
+    "allowedRoles": [
+     "x"
+    ],
+    "logo": false,
+    "callbacks": 0
+   },
    "budget": {},
    "lastScimAt": 0,
    "drift": {},

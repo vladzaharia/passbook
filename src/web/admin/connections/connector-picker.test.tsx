@@ -97,14 +97,15 @@ describe('connector tiles', () => {
     expect(buildTiles(noCustom as never[]).map((t) => t.key)).not.toContain('webhook-push');
   });
 
-  it('lists a vendor connector once, through the sender tiles that cover its recipes', () => {
+  it('lists a vendor connector as its own row beside the sender tiles and the webhook tile', () => {
     const shopify = info('shopify', 'Shopify', 'apis', 21, { recipes: SENDERS.slice(0, 2) });
     const keys = buildTiles([...ALL, shopify] as never[]).map((t) => t.key);
-    expect(keys).not.toContain('shopify');
+    expect(keys).toContain('shopify');
+    expect(keys).toContain('webhook-push');
     expect(keys.filter((k) => k === 'shopify-orders')).toHaveLength(1);
   });
 
-  it('keeps a vendor connector while the sender tiles that cover it are not allowed', () => {
+  it('keeps a vendor connector while the generic webhook is not allowed', () => {
     const shopify = info('shopify', 'Shopify', 'apis', 21, { recipes: SENDERS.slice(0, 2) });
     const off = info('webhook-push', 'Webhook push', 'apis', 20, {
       entitled: false,

@@ -84,6 +84,11 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
     org: null,
     edges: [edge('key_id', 'api_keys'), edge('scanner_id', 'scanners')],
   },
+  // The connection a Zapier key is bound to, written once with the key (migration 0450 refuses any later change).
+  api_key_connections: {
+    org: null,
+    edges: [edge('key_id', 'api_keys'), edge('connection_id', 'connections')],
+  },
   // Template and pass-style restrictions, written once with the key (migration 0142 refuses any later change).
   api_key_resources: { org: null, edges: [edge('key_id', 'api_keys')] },
   scans: { org: 'org_id', mode: 'mode', conflict: ['actor_key', 'idempotency_key'] },

@@ -1,6 +1,7 @@
 /** `checkDesign`: every static rule of 01 2.7 over every face of a resolved design, at every size. */
 import { checkDoorCode, checkSecondCode, checkTyped, type DoorCode } from './check-code.ts';
 import { type CheckContext, checkKeys, checkOptionIds, checkRefs } from './check-refs.ts';
+import { checkRegions } from './check-regions.ts';
 import { at, type PlacedFace, type PrintIssue, stockClass } from './check-types.ts';
 import { checkText, checkZones } from './check-zones.ts';
 import { facesOf, pageRect, placeSlots } from './frames.ts';
@@ -35,6 +36,7 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
     return face;
   });
   const doors = new Map<string, DoorCode>();
+  const doorOf = new Map<PlacedFace, DoorCode>();
   const groups = new Map<string, PlacedFace>();
   for (const face of faces) {
     const key = `${face.ref.size}/${face.ref.twoSided}`;
@@ -81,8 +83,11 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
         detail: 'a solo face needs the typed code',
       });
     const [first] = codes;
-    if (first)
-      doors.set(`${face.ref.size}/${face.ref.twoSided}`, checkDoorCode(face, first, issues));
+    if (first) {
+      const door = checkDoorCode(face, first, issues);
+      doors.set(`${face.ref.size}/${face.ref.twoSided}`, door);
+      doorOf.set(face, door);
+    }
   }
   for (const face of faces) {
     const door = doors.get(`${face.ref.size}/${face.ref.twoSided}`);
@@ -95,6 +100,7 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
     checkText(face, issues);
     checkRefs(face, ctx, issues);
   }
+  checkRegions(faces, doorOf, issues);
   const seen = new Set<string>();
   return issues.filter((i) => {
     const key = `${i.code}|${i.at}|${i.detail}`;
