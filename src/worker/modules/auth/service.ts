@@ -39,6 +39,8 @@ export interface SignInContext {
   sessionAmr?: string | null;
   /** Roles of that session. */
   sessionRoles?: Role[];
+  /** Set on a step-up callback: the user who was signed in when it started. Another account is refused. */
+  stepUpUserId?: string;
   /** Hash of a fresh browser-binding cookie, set by the caller if the proof mail is sent. */
   bindingHash?: string | null;
   next?: string | null;

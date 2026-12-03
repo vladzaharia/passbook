@@ -33,6 +33,7 @@ GET /auth/native/return
 POST /auth/native/exchange
 ALL /auth/native/*
 GET /auth/no-access
+GET /auth/step-up/done
 POST /auth/magic/request
 POST /auth/magic/request
 POST /auth/magic/request

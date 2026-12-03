@@ -126690,6 +126690,7 @@
           "SCAN_STAFF_CHANGED",
           "STALE",
           "STAMPS_ABOVE_MAX",
+          "STEP_UP_WRONG_ACCOUNT",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -126973,6 +126974,41 @@
         "x-sdk": {
           "resource": "auth",
           "method": "retrieveNoAccessPage",
+          "sdk": false,
+          "reason": "Browser sign-in flow."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "RATE_LIMITED"
+        ]
+      }
+    },
+    "/auth/step-up/done": {
+      "get": {
+        "summary": "Step-up sign-in window finished (HTML; reports back to the opener)",
+        "tags": [
+          "auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "auth.getAuthStepUpDone",
+        "x-sdk": {
+          "resource": "auth",
+          "method": "retrieveStepUpDonePage",
           "sdk": false,
           "reason": "Browser sign-in flow."
         },

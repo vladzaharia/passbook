@@ -533,6 +533,7 @@
     "SCAN_STAFF_CHANGED",
     "STALE",
     "STAMPS_ABOVE_MAX",
+    "STEP_UP_WRONG_ACCOUNT",
     "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_NOT_FOUND",
     "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -547,7 +548,12 @@
     "NOT_FOUND"
   ],
   "auth get /oidc/start": [],
+<<<<<<< HEAD
   "auth get /sign-in/continue": [],
+||||||| 9b19da170
+=======
+  "auth get /step-up/done": [],
+>>>>>>> origin/wp/step-up-server
   "auth post /breakglass": [
     "BREAKGLASS_DISABLED",
     "EMAIL_CONFLICT",

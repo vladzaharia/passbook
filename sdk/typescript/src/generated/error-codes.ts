@@ -867,6 +867,7 @@ export type ErrorCode =
   | 'STAMPS_QUERY'
   | 'STAMPS_REDRAW'
   | 'STEP_UP_REQUIRED'
+  | 'STEP_UP_WRONG_ACCOUNT'
   | 'STUB_ONE_PER_ADMIN'
   | 'STUB_TOO_MANY_LIVE'
   | 'TAGS_OFF'
