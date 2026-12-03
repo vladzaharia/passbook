@@ -1976,6 +1976,19 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "connections get /{id}/zapier-key": [
+    "CONNECTION_KEY_NOT_FOUND",
+    "CONNECTION_NOT_FOUND",
+    "CONNECTION_NOT_ZAPIER",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "connections patch /uploads/{fileId}": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",

@@ -8,6 +8,7 @@ import type { AuthContext } from '../../platform/auth.ts';
 import type { Actor } from '../../platform/context.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { assertLiveKey } from '../api-keys/service-connection-key.ts';
 import { recordAudit } from '../audit/service.ts';
 import { actorOfAuth } from '../operations/start-org.ts';
 import { isOrgActive } from '../orgs/active.ts';
@@ -46,6 +47,7 @@ export async function test(
     await assertConnectionAuthority(sctx, authority);
     const prep = await prepare(sctx, conn);
     await assertConnectionAuthority(sctx, authority);
+    if (conn.connectorType === 'zapier') await assertLiveKey(sctx, conn);
     const outcome = (await prep.def.test?.(prep.cc)) ?? {
       ok: true as const,
       detail: 'No test available.',

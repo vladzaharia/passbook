@@ -13335,6 +13335,18 @@
             "minLength": 1,
             "maxLength": 64
           },
+          "disabledReason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "revoked",
+              "plan",
+              "failures",
+              null
+            ]
+          },
           "createdAt": {
             "type": "integer",
             "minimum": 0
@@ -13360,6 +13372,7 @@
           "secretCreatedAt",
           "previousSecretExpiresAt",
           "ownerConnectionId",
+          "disabledReason",
           "createdAt"
         ]
       },
@@ -92415,6 +92428,47 @@
           "attention"
         ]
       },
+      "ConnectionsRetrieveZapierKeyResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "prefix": {
+            "type": "string"
+          },
+          "secretPrefix": {
+            "type": "string"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ],
+            "default": "live"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "lastUsedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "prefix",
+          "createdAt",
+          "lastUsedAt"
+        ]
+      },
       "ConnectionsSetupRetrieveResponse": {
         "type": "object",
         "properties": {
@@ -92443,7 +92497,8 @@
               {
                 "type": "string",
                 "enum": [
-                  "outbound"
+                  "outbound",
+                  "zapier"
                 ]
               }
             ]
@@ -99699,7 +99754,8 @@
               {
                 "type": "string",
                 "enum": [
-                  "outbound"
+                  "outbound",
+                  "zapier"
                 ]
               }
             ]
@@ -100195,7 +100251,8 @@
               {
                 "type": "string",
                 "enum": [
-                  "outbound"
+                  "outbound",
+                  "zapier"
                 ]
               }
             ]
@@ -195614,6 +195671,87 @@
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
         ]
+      },
+      "get": {
+        "summary": "A Zapier connection's key in the caller's mode, never its secret",
+        "tags": [
+          "connections"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConnectionsRetrieveZapierKeyResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000051",
+                  "prefix": "k3Qx9Zt2",
+                  "secretPrefix": "pb_test_k3Qx9Zt2",
+                  "mode": "test",
+                  "createdAt": 1794362400000,
+                  "lastUsedAt": 1795570500000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "connections.getConnectionsByIdZapierKey",
+        "x-sdk": {
+          "resource": "connections",
+          "method": "retrieveZapierKey"
+        },
+        "description": "The key bound to a Zapier connection in the caller's mode: its prefix, mode, creation and last use. Never returns the secret. Needs integrations:read; a key needs api-keys:write. 404 NOT_FOUND when the connection has no key in that mode.",
+        "security": [
+          {
+            "apiKey": [
+              "connections:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONNECTION_NOT_FOUND",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
       }
     },
     "/api/v1/connections/{id}/zapier-hooks/{hookId}": {
@@ -195861,7 +195999,7 @@
           "resource": "connections.setup",
           "method": "retrieve"
         },
-        "description": "A webhook connection's setup guide with its URL and header names filled in. Never returns the secret.",
+        "description": "A webhook or Zapier connection's setup guide with its URL and header names filled in. Never returns the secret. A Zapier guide reads in Live and Test.",
         "security": [
           {
             "apiKey": [
@@ -201037,6 +201175,7 @@
                       "secretCreatedAt": 1794362400000,
                       "previousSecretExpiresAt": null,
                       "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                      "disabledReason": "revoked",
                       "createdAt": 1794362400000
                     }
                   ],
@@ -201163,6 +201302,7 @@
                     "secretCreatedAt": 1795572000000,
                     "previousSecretExpiresAt": null,
                     "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                    "disabledReason": "revoked",
                     "createdAt": 1795572000000
                   },
                   "secret": "whsec_demo_northwind_37b294"
@@ -201416,6 +201556,7 @@
                   "secretCreatedAt": 1794362400000,
                   "previousSecretExpiresAt": null,
                   "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                  "disabledReason": "revoked",
                   "createdAt": 1794362400000
                 }
               }
@@ -201535,6 +201676,7 @@
                   "secretCreatedAt": 1794362400000,
                   "previousSecretExpiresAt": null,
                   "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                  "disabledReason": "revoked",
                   "createdAt": 1794362400000
                 }
               }
@@ -201985,6 +202127,7 @@
                     "secretCreatedAt": 1795572000000,
                     "previousSecretExpiresAt": null,
                     "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
+                    "disabledReason": "revoked",
                     "createdAt": 1795572000000
                   },
                   "secret": "whsec_demo_northwind_37b294"

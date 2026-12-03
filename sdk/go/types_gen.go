@@ -3104,6 +3104,17 @@ type ConnectionsRetrieveSummaryResponseAttentionItem struct {
 
 type ConnectionsRetrieveSummaryResult = ConnectionsRetrieveSummaryResponse
 
+type ConnectionsRetrieveZapierKeyResponse struct {
+	ID           string  `json:"id"`
+	Prefix       string  `json:"prefix"`
+	SecretPrefix *string `json:"secretPrefix,omitempty"`
+	Mode         *string `json:"mode,omitempty"`
+	CreatedAt    int64   `json:"createdAt"`
+	LastUsedAt   *int64  `json:"lastUsedAt"`
+}
+
+type ConnectionsRetrieveZapierKeyResult = ConnectionsRetrieveZapierKeyResponse
+
 type ConnectionsRevokeOauthResponse struct {
 	Revoked bool `json:"revoked"`
 }
@@ -25914,6 +25925,7 @@ type WebhookEndpoint struct {
 	SecretCreatedAt         *int64   `json:"secretCreatedAt"`
 	PreviousSecretExpiresAt *int64   `json:"previousSecretExpiresAt"`
 	OwnerConnectionID       *string  `json:"ownerConnectionId"`
+	DisabledReason          *string  `json:"disabledReason"`
 	CreatedAt               int64    `json:"createdAt"`
 }
 

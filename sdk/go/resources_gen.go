@@ -2260,6 +2260,15 @@ func (r *ConnectionsResource) RetrieveSummary(ctx context.Context, opts ...Reque
 	return &out, nil
 }
 
+// RetrieveZapierKey A Zapier connection's key in the caller's mode, never its secret `GET /api/v1/connections/{id}/zapier-key`
+func (r *ConnectionsResource) RetrieveZapierKey(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsRetrieveZapierKeyResult, error) {
+	var out ConnectionsRetrieveZapierKeyResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connections/" + pathEscape(id) + "/zapier-key"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // RevokeOauth Disconnect: revoke at the vendor and delete the connection's tokens `POST /api/v1/connections/{id}/oauth/revoke`
 func (r *ConnectionsResource) RevokeOauth(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsRevokeOauthResult, error) {
 	var out ConnectionsRevokeOauthResult

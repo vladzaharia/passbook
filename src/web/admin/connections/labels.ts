@@ -10,6 +10,7 @@ const ERROR_MESSAGE: Record<string, string> = {
     'The source returned an error. Retries are automatic. Check the source URL in Configuration.',
   TIMEOUT: 'The source did not respond in time. Check the source URL in Configuration.',
   INVALID_PAYLOAD: 'The source returned data that does not match the mapping.',
+  NO_KEY: 'The connection has no live key. Make one on the Zaps tab.',
   CONFIG: 'The connection configuration is invalid. Check Configuration.',
   CONNECTION_VOID_HOLD: 'The run was held: it would have voided too many passes.',
   RECORD_ERRORS: 'Some rows failed. Fix them in the source; the next sync retries them.',

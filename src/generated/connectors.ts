@@ -10,5 +10,6 @@ import stripe from '../worker/connectors/stripe/index.ts';
 import tickettailor from '../worker/connectors/tickettailor/index.ts';
 import webhookPush from '../worker/connectors/webhook-push/index.ts';
 import woocommerce from '../worker/connectors/woocommerce/index.ts';
+import zapier from '../worker/connectors/zapier/index.ts';
 
-export const connectorDefinitions: readonly AnyConnector[] = [calcom, csvUrl, demo, fileUpload, httpJson, shopify, stripe, tickettailor, webhookPush, woocommerce];
+export const connectorDefinitions: readonly AnyConnector[] = [calcom, csvUrl, demo, fileUpload, httpJson, shopify, stripe, tickettailor, webhookPush, woocommerce, zapier];

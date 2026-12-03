@@ -436,6 +436,8 @@ __all__ = [
     "ConnectionsRetrieveSummaryResponse",
     "ConnectionsRetrieveSummaryResponseAttentionItem",
     "ConnectionsRetrieveSummaryResult",
+    "ConnectionsRetrieveZapierKeyResponse",
+    "ConnectionsRetrieveZapierKeyResult",
     "ConnectionsRevokeOauthResponse",
     "ConnectionsRevokeOauthResult",
     "ConnectionsRevokePreviousWebhookSecretResponse",
@@ -6009,6 +6011,14 @@ class ConnectionsRetrieveSummaryResponseAttentionItem(_Model):
     lastErrorCode: str | None
     lastErrorAt: int | None
 
+class ConnectionsRetrieveZapierKeyResponse(_Model):
+    id: str
+    prefix: str
+    secretPrefix: str | None = None
+    mode: _Literal["live", "test"] | str | None = None
+    createdAt: int
+    lastUsedAt: int | None
+
 class ConnectionsRevokeOauthResponse(_Model):
     revoked: _Literal[True]
 
@@ -6170,7 +6180,7 @@ class ConnectionsSetHooksResponse(_Model):
 
 class ConnectionsSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
-    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound"] | str
+    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound", "zapier"] | str
     version: str
     checkedAt: str
     provider: ConnectionsSetupRetrieveResponseProvider
@@ -6798,7 +6808,7 @@ class ConnectorsObjectsListResponseItemsItem(_Model):
 
 class ConnectorsRecipeSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
-    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound"] | str
+    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound", "zapier"] | str
     version: str
     checkedAt: str
     provider: ConnectorsRecipeSetupRetrieveResponseProvider
@@ -24770,6 +24780,7 @@ class WebhookEndpoint(_Model):
     secretCreatedAt: int | None
     previousSecretExpiresAt: int | None
     ownerConnectionId: str | None
+    disabledReason: _Literal["revoked", "plan", "failures", None] | str
     createdAt: int
 
 class WebhookEndpointCreated(_Model):
@@ -24832,7 +24843,7 @@ class WebhookEndpointsSendTestParams(_Model):
 
 class WebhookEndpointsSetupRetrieveResponse(_Model):
     direction: _Literal["inbound", "outbound"] | str
-    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound"] | str
+    recipe: _Literal["custom", "shopify-orders", "shopify-customers", "stripe-subscriptions", "stripe-payments", "calcom-bookings", "woocommerce-orders", "tickettailor-tickets"] | str | _Literal["outbound", "zapier"] | str
     version: str
     checkedAt: str
     provider: WebhookEndpointsSetupRetrieveResponseProvider
@@ -25260,6 +25271,8 @@ ConnectionsResolveVoidHoldResult = ConnectionsResolveVoidHoldResponse
 ConnectionsRetrieveResult = ConnectionsRetrieveResponse
 
 ConnectionsRetrieveSummaryResult = ConnectionsRetrieveSummaryResponse
+
+ConnectionsRetrieveZapierKeyResult = ConnectionsRetrieveZapierKeyResponse
 
 ConnectionsRevokeOauthResult = ConnectionsRevokeOauthResponse
 

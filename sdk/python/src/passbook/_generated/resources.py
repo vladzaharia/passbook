@@ -2055,6 +2055,14 @@ class ConnectionsResource:
         """Connection health summary `GET /api/v1/connections/summary`"""
         return self._core.request("GET", "/api/v1/connections/summary", result=m.ConnectionsRetrieveSummaryResult, **opts)
 
+    def retrieve_zapier_key(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ConnectionsRetrieveZapierKeyResult:
+        """A Zapier connection's key in the caller's mode, never its secret `GET /api/v1/connections/{id}/zapier-key`"""
+        return self._core.request("GET", f"/api/v1/connections/{_p(id)}/zapier-key", result=m.ConnectionsRetrieveZapierKeyResult, **opts)
+
     def revoke_oauth(
         self,
         id: str,

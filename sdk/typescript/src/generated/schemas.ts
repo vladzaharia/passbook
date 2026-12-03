@@ -2550,6 +2550,15 @@ export type ConnectionsRetrieveSummaryResponse = {
   }>;
 };
 
+export type ConnectionsRetrieveZapierKeyResponse = {
+  id: string;
+  prefix: string;
+  secretPrefix?: string;
+  mode?: "live" | "test";
+  createdAt: number;
+  lastUsedAt: number | null;
+};
+
 export type ConnectionsRevokeOauthResponse = {
   revoked: true;
 };
@@ -2695,7 +2704,7 @@ export type ConnectionsSetHooksResponse = {
 
 export type ConnectionsSetupRetrieveResponse = {
   direction: "inbound" | "outbound";
-  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound";
+  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound" | "zapier";
   version: string;
   checkedAt: string;
   provider: {
@@ -3180,7 +3189,7 @@ export type ConnectorsObjectsListResponse = {
 
 export type ConnectorsRecipeSetupRetrieveResponse = {
   direction: "inbound" | "outbound";
-  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound";
+  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound" | "zapier";
   version: string;
   checkedAt: string;
   provider: {
@@ -21925,6 +21934,7 @@ export type WebhookEndpoint = {
   secretCreatedAt: number | null;
   previousSecretExpiresAt: number | null;
   ownerConnectionId: string | null;
+  disabledReason: "revoked" | "plan" | "failures" | null;
   createdAt: number;
 };
 
@@ -21985,7 +21995,7 @@ export type WebhookEndpointsSendTestParams = {
 
 export type WebhookEndpointsSetupRetrieveResponse = {
   direction: "inbound" | "outbound";
-  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound";
+  recipe: "custom" | "shopify-orders" | "shopify-customers" | "stripe-subscriptions" | "stripe-payments" | "calcom-bookings" | "woocommerce-orders" | "tickettailor-tickets" | "outbound" | "zapier";
   version: string;
   checkedAt: string;
   provider: {

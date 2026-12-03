@@ -49,6 +49,8 @@ export interface ConnectorTile {
   keywords: string;
   /** One badge per declared capability, in the picker's fixed order. */
   badges: CapabilityBadge[];
+  /** The plan does not include it: picking it opens `Included from {plan}`. */
+  locked?: boolean;
 }
 
 export type CapabilityBadge =
@@ -111,7 +113,7 @@ export const tileKey = (type: string | undefined, recipe: string | undefined): s
 export function buildTiles(connectors: readonly Connector[]): ConnectorTile[] {
   const out: (ConnectorTile & { order: number })[] = [];
   for (const c of connectors) {
-    if (c.entitled !== false) {
+    if (c.entitled !== false || c.recipes.length === 0) {
       out.push({
         key: c.type,
         type: c.type,
@@ -122,6 +124,7 @@ export function buildTiles(connectors: readonly Connector[]): ConnectorTile[] {
         icon: ICON[c.type] ?? connectorIcon(c.type),
         keywords: KEYWORDS[c.type] ?? '',
         badges: capabilityBadges(c.capabilities),
+        ...(c.entitled === false ? { locked: true } : {}),
       });
     }
     if (c.type !== 'webhook-push') continue;
