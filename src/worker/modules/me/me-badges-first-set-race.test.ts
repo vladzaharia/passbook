@@ -13,7 +13,7 @@ import {
   setupFirstSet,
   staffRow,
   WRONG,
-} from './me-badges-first-set-kit.ts';
+} from './first-set-fixtures.ts';
 
 let h: TestHarness;
 let realDb: D1Database;

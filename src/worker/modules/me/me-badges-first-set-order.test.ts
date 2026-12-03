@@ -18,7 +18,7 @@ import {
   staffRow,
   userCount,
   WRONG,
-} from './me-badges-first-set-kit.ts';
+} from './first-set-fixtures.ts';
 
 let h: TestHarness;
 let mail: ReturnType<typeof captureMail>;
