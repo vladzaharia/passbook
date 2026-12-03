@@ -45,8 +45,12 @@ const system = { actorType: 'system', actorId: null } as const;
  * passes are off.
  */
 export async function sweepDevicePasses(ctx: ServiceContext): Promise<void> {
-  const sealed = await sealLegacyDevicePassPush(ctx);
-  if (sealed > 0) ctx.log.info('device_pass.push_sealed', { count: sealed });
+  try {
+    const sealed = await sealLegacyDevicePassPush(ctx);
+    if (sealed > 0) ctx.log.info('device_pass.push_sealed', { count: sealed });
+  } catch (error) {
+    ctx.log.error('device_pass.push_seal_failed', { code: 'DEVICE_PASS_PUSH_SEAL_FAILED', error });
+  }
   if (!devicePassEnabled(ctx.env)) return;
   const db = ctx.env.DB;
   const now = ctx.clock.now();

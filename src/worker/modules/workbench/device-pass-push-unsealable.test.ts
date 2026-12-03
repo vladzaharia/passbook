@@ -96,4 +96,29 @@ describe('workbench phone push tokens: failure paths', () => {
     expect(row?.push_token).not.toBe(PUSH(3));
     expect(lines.some((l) => l.includes('device_pass.push_sealed'))).toBe(true);
   });
+  it('keeps expiring passes when the legacy seal throws, and logs its code', async () => {
+    const id = await seeded();
+    const db = t.kit.env.DB;
+    const failing = new Proxy(db, {
+      get: (target, prop) =>
+        prop === 'prepare'
+          ? (sql: string) => {
+              if (sql.includes('kek_version IS NULL')) throw new Error('d1 down');
+              return target.prepare(sql);
+            }
+          : Reflect.get(target, prop).bind?.(target),
+    });
+    t.kit.clock.advance(9_999_999_999_999);
+    lines.length = 0;
+    await sweepDevicePasses(
+      createServiceContext({ ...t.kit.env, DB: failing }, { clock: t.kit.clock, log: ctx().log }),
+    );
+    const state = await first<{ state: string }>(
+      db,
+      'SELECT state FROM device_passes WHERE id = ?',
+      [id],
+    );
+    expect(state?.state).toBe('expired');
+    expect(lines.some((l) => l.includes('DEVICE_PASS_PUSH_SEAL_FAILED'))).toBe(true);
+  });
 });

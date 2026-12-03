@@ -1,4 +1,4 @@
--- Workbench device-pass phone push tokens are sealed like holder push tokens (0486): push_token keeps the
+-- Workbench device-pass phone push tokens are sealed like holder push tokens (0481): push_token keeps the
 -- keyed digest, the four envelope columns hold the token APNs needs. A row with a NULL envelope is a legacy
 -- plain token: the device_passes.sweep cron seals it.
 ALTER TABLE device_pass_devices ADD COLUMN kek_version INTEGER;
