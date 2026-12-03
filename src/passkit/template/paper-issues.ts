@@ -114,8 +114,13 @@ export function paperManifestIssues(
     if (reserved) error('PAPER_KEY', 'A reserved key is not allowed.', `paper.${key}`);
     else error(code, message, `paper.${key}`);
   }
-  for (const { id, region, path } of extra.skipped)
-    warn('PAPER_BLOCK', `Block ${id} cannot print.`, path, { name: id, region });
+  for (const { id, region, path, keep } of extra.skipped)
+    if (keep)
+      error('PAPER_BLOCK_KEEP', `Kept block ${id} cannot print. Fix or remove it.`, path, {
+        name: id,
+        region,
+      });
+    else warn('PAPER_BLOCK', `Block ${id} cannot print.`, path, { name: id, region });
   const properties = (manifest.inputs?.properties ?? {}) as Record<string, unknown>;
   const lookups = new Set(Object.keys(manifest.lookups ?? {}));
   const lookupInput = (manifest as { scan?: { lookup?: { input?: unknown } } }).scan?.lookup?.input;

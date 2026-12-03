@@ -93,6 +93,18 @@ describe('save-time fit proof', () => {
     expect(got).toContain('error:PAPER_BLOCK_KEEP:paper.blocks.regions.details.blocks.0');
     expect(text.find((t) => t.includes('badge'))).toMatch(/Kept block badge .* at cr80p\. /);
   });
+  it('errors for a kept logo that cannot fit', () => {
+    const tight = withBoxes('card-portrait', 'back', {
+      'r-details': [{ l: 4, t: 26, w: 46, h: 1 }],
+      'r-info': [{ l: 4, t: 32, w: 46, h: 5 }],
+      'r-foot': [{ l: 4, t: 38, w: 46, h: 5 }],
+    });
+    const got = run([B({ id: 'mark', kind: 'logo', keep: true })], 'details', {
+      design: tight,
+      size: 'cr80p',
+    });
+    expect(got).toContain('error:PAPER_BLOCK_KEEP:paper.blocks.regions.details.blocks.0');
+  });
   it('samples under the template options and faces', () => {
     calls.length = 0;
     run([note('a', 'x')], 'details', {
