@@ -6,29 +6,29 @@
   "templates": {
     "henrys-blue": "4dfe97e3b3012cdf",
     "henrys-copper": "909d21c565517698",
-    "starter-access-card": "a5e8a8346f05b4a2",
-    "starter-boarding-pass": "e3dc5b98b441b08e",
+    "starter-access-card": "e7082db53d1def42",
+    "starter-boarding-pass": "ae75fe2b2a9c404f",
     "starter-booking": "0fd771b3e8d1495b",
     "starter-coupon": "17171d981ad39c0d",
     "starter-credential": "2ecffa68862e71e4",
-    "starter-day-pass": "24c2fdbd3be040fd",
-    "starter-event-ticket": "87a4a5c38dc7e1f4",
+    "starter-day-pass": "9eea6aa54ecfbb51",
+    "starter-event-ticket": "15d58fb11a62c568",
     "starter-generic": "d0da706a9cebfaac",
-    "starter-guest-pass": "d85cdf627ec7e218",
+    "starter-guest-pass": "1cb37fa8ad5780e6",
     "starter-hotel-stay": "24767e1e66f98b54",
-    "starter-id-card": "9bbf26fb0a8e9aab",
-    "starter-monthly-pass": "6088ea6936fd37ed",
-    "starter-multi-day-pass": "b57692c67a1308f7",
+    "starter-id-card": "bd1b89aa50de5750",
+    "starter-monthly-pass": "343d897fe82f82b0",
+    "starter-multi-day-pass": "3da34b28d73e6db0",
     "starter-pack": "57cec2225caf740f",
     "starter-permit": "1999df9ba0fb9697",
     "starter-pickup": "69016951a17b6314",
     "starter-poster-generic": "c077d4216f270414",
-    "starter-staff-badge": "89863cbb8e89cc9c",
+    "starter-staff-badge": "9460210cd9eacf41",
     "starter-stamp-card": "5413bb143d21b7a5",
     "starter-store-card": "d9ecf0831e2b1201",
-    "starter-timed-ticket": "f02e3c28ff4f3c8d",
-    "starter-transit-ticket": "4a89c8b9914f6ee8",
-    "starter-visitor-pass": "a6d63a1d67c965af"
+    "starter-timed-ticket": "efc7bf33bbd49f76",
+    "starter-transit-ticket": "3d3570df7e3a224a",
+    "starter-visitor-pass": "7bfc38ade21c2c87"
   },
   "reports": {
     "henrys-blue": {
@@ -80,8 +80,8 @@
       "samsung": "36687c8d3865f0bbc69b28f0a5fda59af56250b4b4ae209f0600834ecfbb8276"
     },
     "starter-id-card": {
-      "google": "e004ee0a1a4d145dfddf0eb83f6cc3c04e1ff5f47d5be06d2f22edde42e94247",
-      "samsung": "dff57a692661a3ba91e8964e5db584206cc7c15ddec1775f1c1aa8ab0cec77e9"
+      "google": "51372f8d123d4972d5643db45da99f7d25c3880e106dec97219a0f4b35b6e974",
+      "samsung": "36687c8d3865f0bbc69b28f0a5fda59af56250b4b4ae209f0600834ecfbb8276"
     },
     "starter-monthly-pass": {
       "google": "d90ac13acadbb01c09f4ce39da67d05cb20957bdfa1dc6f1024533ac4bd489d4",
