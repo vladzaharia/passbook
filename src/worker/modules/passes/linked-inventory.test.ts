@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-const sources = import.meta.glob(['../**/*.ts', '!../**/*.test.ts', '!../**/*fixtures.ts'], {
-  query: '?raw',
-  import: 'default',
-  eager: true,
-}) as Record<string, string>;
+const sources = import.meta.glob(
+  ['../../**/*.ts', '!../../**/*.test.ts', '!../../**/*fixtures.ts'],
+  {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  },
+) as Record<string, string>;
 
 /**
  * Everything that reveals a pass's link token or hands out its file or a wallet save. A linked staff
@@ -13,21 +16,29 @@ const sources = import.meta.glob(['../**/*.ts', '!../**/*.test.ts', '!../**/*fix
  * stated reason. A new site fails here until it is read and listed.
  */
 const PATTERNS = {
-  'reveal of a pass token': [/revealToken\(\s*(?:ctx\.env|env)\s*,\s*'pass'/g, null],
+  'reveal of a pass token': [/(?:revealToken|unsealToken)\(\s*[\w.]+\s*,\s*'pass'/g, null],
   'current pass bytes': [/(?<![\w.])currentPassBytes\(/g, 'currentPassBytes'],
   'pass file response': [/(?<![\w.])serveCurrentPassFile\(/g, 'serveCurrentPassFile'],
   'wallet offer': [/(?<![\w.])issueWalletOffer\(/g, 'issueWalletOffer'],
   'packaged pass objects': [/(?<![\w.])packagePassObjects\(/g, 'packagePassObjects'],
+  'wallet offer list': [/(?<![\w.])listWalletOffers\(/g, 'listWalletOffers'],
+  'resend audience': [/passLink(?:Token|s)\([^)]*'resend'/g, null],
+  'pass signing': [/(?<![\w.])signPass\(/g, 'signPass'],
 } as const;
 
 type Kind = keyof typeof PATTERNS;
 const ALLOWED: Record<string, Partial<Record<Kind, [count: number, reason: string]>>> = {
   'passes/pass-links.ts': { 'reveal of a pass token': [1, 'the one function'] },
-  'public/routes.ts': { 'pass file response': [1, 'guard: spends the link use (POST)'] },
+  'public/routes.ts': {
+    'pass file response': [1, 'guard: spends the link use (POST)'],
+    'wallet offer list': [1, 'page of the link holder; the save route spends the use'],
+  },
   'public/service.ts': {
     'reveal of a pass token': [1, 'image URLs of the token page a holder already holds'],
   },
   'delivery/email.ts': {
+    'resend audience': [1, 'only when the mail intent is the stepped-up admin resend'],
+    'wallet offer list': [1, 'offers are dropped when the token is withheld'],
     'current pass bytes': [1, 'guard: withhold before the attachment'],
   },
   'passes/package-objects.ts': {
@@ -36,6 +47,7 @@ const ALLOWED: Record<string, Partial<Record<Kind, [count: number, reason: strin
   'me/bundle.ts': { 'current pass bytes': [1, 'eligible() leaves linked passes out'] },
   'sandbox/service.ts': { 'current pass bytes': [1, 'developer org test passes only'] },
   'prints/claims.ts': {
+    'wallet offer list': [1, 'offerable is null for a linked pass'],
     'reveal of a pass token': [1, 'offerable is null for a linked pass'],
     'wallet offer': [1, 'guard: Google save of a claimed print'],
   },
@@ -54,10 +66,29 @@ const ALLOWED: Record<string, Partial<Record<Kind, [count: number, reason: strin
     'packaged pass objects': [1, 'linked members are left out of the archive'],
   },
   'bundles/wallet-links.ts': {
+    'wallet offer list': [1, 'guard: a linked member returns no providers'],
     'reveal of a pass token': [2, 'guard: linked members are left out'],
     'wallet offer': [1, 'guard: linked members are left out'],
   },
   'bundles/deliver.ts': { 'reveal of a pass token': [1, 'first member image only'] },
+  'me/service.ts': {
+    'wallet offer list': [1, 'only offers on the withheld token; none for a linked pass'],
+  },
+  'passes/pass-service-delivery.ts': {
+    'resend audience': [1, 'rotate link: org admin with a fresh step-up'],
+  },
+  'apple/variant.ts': {
+    'pass signing': [1, 'device variant for a registered device; not a link outlet'],
+  },
+  'workbench/device-pass-build.ts': {
+    'pass signing': [1, 'guard: refuses a linked pass (Test mode, step-up)'],
+  },
+  'passes/builder.ts': {
+    'pass signing': [1, 'builds stored bytes; served only by the outlets here'],
+  },
+  'passes/timed-variant.ts': {
+    'pass signing': [1, 'builds stored bytes; served only by the outlets here'],
+  },
 };
 
 describe('every outlet of a pass link or file is listed', () => {
@@ -70,7 +101,10 @@ describe('every outlet of a pass link or file is listed', () => {
       const defined = fn ? (text.match(new RegExp(`function\\s+${fn}\\(`, 'g'))?.length ?? 0) : 0;
       const n = (text.match(pattern)?.length ?? 0) - defined;
       if (n > 0) {
-        const key = path.replace(/^\.\.\//, '').replace(/^\.\//, 'passes/');
+        const key = path
+          .replace(/^\.\.\/\.\.\//, 'worker:')
+          .replace(/^\.\.\//, '')
+          .replace(/^\.\//, 'passes/');
         found[key] = { ...found[key], [kind]: n };
       }
     }
