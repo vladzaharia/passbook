@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type { SetupCodeIssueSchema } from '../../../shared/contracts/scan-badges.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
+import { lt, orNull } from '../../platform/authority-expr.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
@@ -104,6 +105,13 @@ export async function replaceSetupCode(
         'config',
       ),
       exactlyOne('scan_staff', { id: staffId, badge_pin_hash: null }, undefined, 'proof'),
+      // A PIN change that raced the issue would kill the code at birth: the issue fails and the caller retries.
+      exactlyOne(
+        'scan_staff',
+        { id: staffId, badge_pin_changed_at: orNull(lt(prepared.columns.issuedAt)) },
+        undefined,
+        'config',
+      ),
     ],
   );
   addSetupCodeSet(g, { badgeId, ...prepared.columns });

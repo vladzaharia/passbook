@@ -19,6 +19,9 @@ export async function resetBadgePinWithSetup(
   if (badgeId === undefined) return resetBadgePin(ctx, auth, orgId, staffId);
   const { authority } = await authorized(ctx, auth, orgId, staffId, 'org:manage');
   const row = await activeBadgeOf(ctx, authority, staffId, badgeId);
+  // Two commits, on purpose: the reset runs under the org-scoped PIN grant and the issue under the mode-scoped
+  // code grant, and the code must be dated after the `badge_pin_changed_at` the reset commit stamps. If the
+  // second commit fails, the person has no PIN and no code (fails closed) and the admin issues a new one.
   const reset = await resetBadgePin(ctx, auth, orgId, staffId);
   const setup = await replaceSetupCode(ctx, authority, staffId, row.id, false);
   return { ...reset, setup };

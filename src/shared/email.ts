@@ -31,7 +31,7 @@ export const isUnverifiedEmail = (email: string): boolean =>
 export const knownEmail = (email: string | null | undefined): string | null =>
   email && !isUnverifiedEmail(email) ? email : null;
 
-/** `anna@gmail.com` as `a•••@g•••.com`: enough to tell people apart, not enough to contact them. */
+/** `anna@mail.gmail.co.uk` as `a•••@m•••.uk`: enough to tell people apart, not enough to contact them. Only the top-level label shows. */
 export function maskEmail(raw: string): string {
   const email = normalizeEmail(raw);
   const at = email.lastIndexOf('@');
@@ -52,20 +52,16 @@ function first(text: string): string {
 const ASCII_LABEL = /^[A-Za-z0-9-]+$/;
 const MASKED_TAIL_MAX = 40;
 
-/** The later labels as ASCII (an IDN label as punycode), kept whole; one that cannot be ASCII is dropped. */
+/** The top-level label alone, as ASCII (an IDN label as punycode); one that cannot be ASCII is dropped. */
 function maskTail(labels: string): string {
-  let tail = '';
-  for (const label of labels.split('.')) {
-    let ascii = label;
-    if (!ASCII_LABEL.test(label)) {
-      try {
-        ascii = new URL(`http://${label}`).hostname;
-      } catch {
-        ascii = '';
-      }
+  const label = labels.split('.').filter(Boolean).pop() ?? '';
+  let ascii = label;
+  if (!ASCII_LABEL.test(label)) {
+    try {
+      ascii = new URL(`http://${label}`).hostname;
+    } catch {
+      ascii = '';
     }
-    if (!ASCII_LABEL.test(ascii) || tail.length + ascii.length + 1 > MASKED_TAIL_MAX) continue;
-    tail += `.${ascii}`;
   }
-  return tail;
+  return ASCII_LABEL.test(ascii) && ascii.length < MASKED_TAIL_MAX ? `.${ascii}` : '';
 }

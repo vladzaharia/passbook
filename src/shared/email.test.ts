@@ -34,13 +34,13 @@ describe('strictEmail', () => {
 describe('maskEmail', () => {
   it('keeps the first letter of the name and the host and the ending', () => {
     expect(maskEmail('anna@gmail.com')).toBe('a•••@g•••.com');
-    expect(maskEmail(' Anna@Mail.Example.CO.uk ')).toBe('a•••@m•••.example.co.uk');
+    expect(maskEmail(' Anna@Mail.Example.CO.uk ')).toBe('a•••@m•••.uk');
   });
   it('keeps a one-character name whole and drops an astral first character', () => {
     expect(maskEmail('a@b.co')).toBe('a•••@b•••.co');
     expect(maskEmail('\u{1F600}x@\u{1F601}y.com')).toBe('•••@•••.com');
   });
-  it('masks an IDN name on its Unicode label and shows later labels as ASCII', () => {
+  it('masks an IDN name on its Unicode label and shows top-level label as ASCII', () => {
     expect(maskEmail('jörg@münchen.example')).toBe('j•••@m•••.example');
     expect(maskEmail('jo@host.münchen')).toBe('j•••@h•••.xn--mnchen-3ya');
   });
