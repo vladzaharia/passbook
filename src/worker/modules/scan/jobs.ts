@@ -234,6 +234,8 @@ export async function dailyScans(ctx: ServiceContext): Promise<void> {
   const offline = await sweepClass(ctx, 'scans', undefined, 'scan_offline', byEpoch);
   const notes = await sweepClass(ctx, 'scans', undefined, 'pass_notes', byEpoch);
   const help = await sweepClass(ctx, 'scans', undefined, 'scan_help', byEpoch);
+  const gates = await sweepClass(ctx, 'scans', undefined, 'scan_gates', byEpoch);
+  const presence = await sweepClass(ctx, 'scans', undefined, 'scan_presence', byEpoch);
   const test = await deleteScansBefore(
     ctx.env.DB,
     'test',
@@ -249,7 +251,17 @@ export async function dailyScans(ctx: ServiceContext): Promise<void> {
     'test',
     now - settings['sandbox.purgeDays'] * DAY,
   );
-  ctx.log.info('scan.retention', { live, test, offline, notes, testNotes, help, testHelp });
+  ctx.log.info('scan.retention', {
+    live,
+    test,
+    offline,
+    notes,
+    testNotes,
+    help,
+    testHelp,
+    gates,
+    presence,
+  });
   await sweepEnrollments(ctx);
   await dailyPinDigest(ctx);
 }

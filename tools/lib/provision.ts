@@ -52,6 +52,10 @@ export interface Step {
 const hasWord = (output: string, name: string) =>
   new RegExp(`(^|[^A-Za-z0-9_-])${name}($|[^A-Za-z0-9_-])`, 'm').test(output);
 
+/** True when `wrangler r2 bucket lock list` output carries the receipt rule. */
+export const hasReceiptLock = (listOutput: string): boolean =>
+  hasWord(listOutput, RECEIPT_LOCK_RULE);
+
 export function buildSteps(n: WranglerNames): Step[] {
   return [
     {

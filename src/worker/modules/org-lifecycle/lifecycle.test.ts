@@ -350,9 +350,17 @@ describe('export', () => {
       await platform(),
     );
     const query = new URL(url).searchParams;
-    const open = (exp: number, sig: string, id = row.id) => openExport(kit.ctx, id, exp, sig);
+    const open = (exp: number, sig: string, id = row.id) =>
+      openExport(kit.ctx, id, exp, sig, '203.0.113');
     const file = await open(expiresAt, query.get('sig') ?? '');
     expect(file.name).toMatch(/-export-\d{4}-\d{2}-\d{2}\.zip$/);
+    expect(
+      await all(
+        kit.env.DB,
+        "SELECT target_id, ip_prefix FROM audit_log WHERE action = 'org.export_download' AND org_id = ?",
+        [org.orgId],
+      ),
+    ).toEqual([{ target_id: row.id, ip_prefix: '203.0.113' }]);
     await expect(open(expiresAt, '0'.repeat(64))).rejects.toMatchObject({
       code: 'EXPORT_NOT_FOUND',
     });

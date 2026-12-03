@@ -270,6 +270,7 @@ export async function openExport(
   exportId: string,
   exp: number,
   sig: string,
+  ipPrefix: string | null = null,
 ): Promise<{ body: ReadableStream; name: string; size: number }> {
   const gone = new NotFoundError('Export not found.', 'EXPORT_NOT_FOUND');
   const orgId = await exportOrgId(ctx.env.DB, exportId);
@@ -279,6 +280,15 @@ export async function openExport(
   const org = await lifecycleRow(ctx.env.DB, orgId);
   if (export_?.state !== 'ready' || !org || org.purge_started_at !== null) throw gone;
   if (!(await consumeExportLink(ctx.env.DB, exportId, exp, ctx.clock.now()))) throw gone;
+  await recordAudit(ctx, {
+    actorType: 'system',
+    actorId: null,
+    orgId,
+    action: 'org.export_download',
+    targetType: 'org',
+    targetId: exportId,
+    ipPrefix,
+  });
   const object = await ctx.env.BUCKET.get(exportKey(orgId, exportId));
   if (!object) throw gone;
   return {

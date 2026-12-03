@@ -48,6 +48,7 @@ import { e2eReleaseProblems } from './lib/e2e-release.ts';
 import { entitlementsRefusal, orgsWithoutEntitlements } from './lib/entitlements-gate.ts';
 import { readJsonc } from './lib/jsonc.ts';
 import { parseBookmark, predeployProblems } from './lib/predeploy.ts';
+import { hasReceiptLock } from './lib/provision.ts';
 import { unmigratedWalletAccounts, walletMigrationRefusal } from './lib/wallet-migrate-gate.ts';
 import { anyWalletReleased, walletReleaseRefusal } from './lib/wallet-release-deploy.ts';
 
@@ -66,6 +67,7 @@ const config = readJsonc(resolve(root, 'wrangler.jsonc')) as Parameters<
   typeof predeployProblems
 >[0] & {
   secrets?: { required?: string[] };
+  r2_buckets?: { bucket_name: string }[];
 };
 const problems = predeployProblems(config, {
   allowNoPush: args.has('--allow-no-push'),
@@ -90,6 +92,13 @@ const checkSecrets = () => {
   const missing = missingSecrets(required, listed);
   if (missing.length > 0) {
     console.error(`Not migrating. Set with wrangler secret put: ${missing.join(', ')}`);
+    process.exit(1);
+  }
+  const bucket = config.r2_buckets?.[0]?.bucket_name;
+  if (bucket && !hasReceiptLock(wrangler('r2', 'bucket', 'lock', 'list', bucket))) {
+    console.error(
+      `Not migrating. R2 bucket ${bucket} has no receipt lock (docs/operations.md, Receipt lock).`,
+    );
     process.exit(1);
   }
   const versions = (prefix: string) =>

@@ -50,6 +50,7 @@ import { purgeClaimGrants } from '../modules/prints/claims.ts';
 import { sweepPrintPdfs } from '../modules/prints/pdf-sweep.ts';
 import { dailyGuestPasses } from '../modules/retention/guest-passes.ts';
 import { dailyPhotos, dailyReceipts } from '../modules/retention/jobs.ts';
+import { dailyReceiptLockProbe } from '../modules/retention/receipt-lock-probe.ts';
 import { dailySandbox, sweepSandboxForwards } from '../modules/sandbox/jobs.ts';
 import { sweepHelp } from '../modules/scan/help-expire.ts';
 import { backfillScanLookups, dailyScans, reconcileScans } from '../modules/scan/jobs.ts';
@@ -184,6 +185,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'templates.fork_orphans', run: sweepForkOrphans },
     { name: 'message_rules.retention', run: dailyMessageRules },
     { name: 'photos.retention', run: dailyPhotos },
+    { name: 'retention.receipt_lock', run: dailyReceiptLockProbe },
     { name: 'org_lifecycle.sweep', run: dailyOrgLifecycle },
     { name: 'developer.idle_close', run: dailyDeveloperSandbox },
     { name: 'idp.reconcile', run: reconcileIdp },
