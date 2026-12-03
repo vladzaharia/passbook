@@ -13735,6 +13735,531 @@
   }
  },
  {
+  "id": "billing.postPlatformBillingStatementsBySidMarkFailed",
+  "call": "platform.billing.statements.mark_failed",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/mark-failed",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0,
+   "reason": "declined",
+   "failedOn": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingStatementsBySidMarkInvoiced",
+  "call": "platform.billing.statements.mark_invoiced",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/mark-invoiced",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0,
+   "number": "x",
+   "dueDate": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingStatementsBySidMarkPaid",
+  "call": "platform.billing.statements.mark_paid",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/mark-paid",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0,
+   "amountMinor": 0,
+   "paidOn": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingStatementsBySidRefund",
+  "call": "platform.billing.statements.refund",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/refund",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "paymentId": "x",
+   "amountMinor": 0,
+   "refundedOn": "x",
+   "reason": "customer_request"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
+  }
+ },
+ {
   "id": "billing.postPlatformBillingStatementsBySidRerate",
   "call": "platform.billing.statements.rerate",
   "published": false,
@@ -13862,6 +14387,136 @@
     "approve"
    ],
    "changed": false
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingStatementsBySidWriteOff",
+  "call": "platform.billing.statements.write_off",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/write-off",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0,
+   "reason": "customer_gone"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
   }
  },
  {

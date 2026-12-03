@@ -4249,6 +4249,24 @@
       ]
     },
     {
+      "code": "INVOICE_NOT_READY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "INVOICE_NUMBER_TAKEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "JOIN_LINK_CHANGED",
       "statuses": [
         409
@@ -5638,6 +5656,15 @@
       ]
     },
     {
+      "code": "PAYMENT_AMOUNT_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PERSONALIZATION_INCOMPLETE",
       "statuses": [
         400
@@ -6209,6 +6236,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "REFUND_EXCEEDS_PAYMENT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -7885,6 +7921,15 @@
     },
     {
       "code": "STATEMENT_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "STATEMENT_DATE_RANGE",
       "statuses": [
         409
       ],

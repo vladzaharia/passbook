@@ -792,6 +792,42 @@ func (r *PlatformBillingStatementsResource) List(ctx context.Context, query *Pla
 	return newPager[PlatformBillingStatementsListItem](r.c, call{method: "GET", path: "/api/v1/platform/billing/statements", query: queryValues(query)}, "cursor", opts)
 }
 
+// MarkFailed Record a failed collection attempt (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/mark-failed`
+func (r *PlatformBillingStatementsResource) MarkFailed(ctx context.Context, sid string, body *PlatformBillingStatementsMarkFailedBody, opts ...RequestOption) (*PlatformBillingStatementsMarkFailedResult, error) {
+	var out PlatformBillingStatementsMarkFailedResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/mark-failed", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// MarkInvoiced Record that the invoice was issued, with its number and due date (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/mark-invoiced`
+func (r *PlatformBillingStatementsResource) MarkInvoiced(ctx context.Context, sid string, body *PlatformBillingStatementsMarkInvoicedBody, opts ...RequestOption) (*PlatformBillingStatementsMarkInvoicedResult, error) {
+	var out PlatformBillingStatementsMarkInvoicedResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/mark-invoiced", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// MarkPaid Record the payment of an issued statement (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/mark-paid`
+func (r *PlatformBillingStatementsResource) MarkPaid(ctx context.Context, sid string, body *PlatformBillingStatementsMarkPaidBody, opts ...RequestOption) (*PlatformBillingStatementsMarkPaidResult, error) {
+	var out PlatformBillingStatementsMarkPaidResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/mark-paid", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Refund Refund all or part of a payment (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/refund`
+func (r *PlatformBillingStatementsResource) Refund(ctx context.Context, sid string, body *PlatformBillingStatementsRefundBody, opts ...RequestOption) (*PlatformBillingStatementsRefundResult, error) {
+	var out PlatformBillingStatementsRefundResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/refund", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Rerate Re-rate a rated period statement on current data (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/rerate`
 func (r *PlatformBillingStatementsResource) Rerate(ctx context.Context, sid string, body *PlatformBillingStatementsRerateBody, opts ...RequestOption) (*PlatformBillingStatementsRerateResult, error) {
 	var out PlatformBillingStatementsRerateResult
@@ -805,6 +841,15 @@ func (r *PlatformBillingStatementsResource) Rerate(ctx context.Context, sid stri
 func (r *PlatformBillingStatementsResource) Retrieve(ctx context.Context, sid string, opts ...RequestOption) (*PlatformBillingStatementsRetrieveResult, error) {
 	var out PlatformBillingStatementsRetrieveResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/billing/statements/" + pathEscape(sid)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// WriteOff Write off an issued statement as uncollectible (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/write-off`
+func (r *PlatformBillingStatementsResource) WriteOff(ctx context.Context, sid string, body *PlatformBillingStatementsWriteOffBody, opts ...RequestOption) (*PlatformBillingStatementsWriteOffResult, error) {
+	var out PlatformBillingStatementsWriteOffResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/write-off", body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
