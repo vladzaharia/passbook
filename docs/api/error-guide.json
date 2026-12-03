@@ -4361,6 +4361,12 @@
     "fix": "Stay in Test, or do it in admin or from your server with a key.",
     "retryable": false
   },
+  "SIGNATURE_NOT_FOUND": {
+    "title": "Signature not found",
+    "when": "The acceptance has no stored signature: none was captured, or it was deleted by retention.",
+    "fix": "List the pass's acceptances with GET /api/v1/passes/{id}/agreements and check the id.",
+    "retryable": false
+  },
   "SIMULATE_DEVICE_NOT_FOUND": {
     "title": "Simulated device not found",
     "when": "The deviceId is not a simulated device of this pass.",

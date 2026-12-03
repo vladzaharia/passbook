@@ -163060,6 +163060,97 @@
         ]
       }
     },
+    "/api/v1/passes/{id}/agreements/{aid}/signature": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:admin"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": {
+          "key": "scanning.kioskWalkIn",
+          "testWaived": true
+        },
+        "summary": "The signature image of one accepted agreement",
+        "tags": [
+          "passes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "aid",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "image/png": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "passes.getPassesByIdAgreementsByAidSignature",
+        "x-sdk": {
+          "resource": "passes.agreements",
+          "method": "downloadSignature"
+        },
+        "description": "The signature of one accepted agreement as a PNG, never cached. Needs `scanning:admin`. The read is audited. 404 once retention deleted it.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SIGNATURE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/passes/{id}/stamps": {
       "post": {
         "summary": "Add stamps or redeem the reward on a stamp card",
