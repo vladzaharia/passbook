@@ -10,8 +10,9 @@ import { findings, keepIds, longText, worstCase, worstContent } from '../blocks/
 import { facesOf } from '../frames.ts';
 import { layoutScene } from '../layout.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
-import { PT } from '../layout-types.ts';
+import { ASCENT, PT } from '../layout-types.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
+import type { SceneLine } from '../scene.ts';
 import type { PrintDesign } from '../schema.ts';
 
 const seen = new Set<FaceFit>();
@@ -248,7 +249,28 @@ describe('ledger faces on the sample: summaries, holder, smallest text', () => {
         for (const page of scene.pages) {
           const text = texts(page.items).filter((t) => t.type === 'text');
           const where = `${size} ${faces} ${ink} ${page.face}`;
-          for (const t of text) expect(drawn(t), where).not.toMatch(/\+\d+ more/i);
+          for (const t of text) expect(drawn(t), where).not.toMatch(/\+\d+ more|…|\.\.\./i);
+          const tbox = (t: (typeof text)[number]) => ({
+            top: t.baseline - ASCENT * t.size,
+            bottom: t.baseline - ASCENT * t.size + t.size,
+          });
+          const struck = page.items.filter(
+            (l): l is SceneLine =>
+              l.type === 'line' &&
+              text.some((t) => {
+                const b = tbox(t);
+                return l.y1 === l.y2
+                  ? l.y1 + l.width / 2 > b.top &&
+                      l.y1 - l.width / 2 < b.bottom &&
+                      l.x2 > t.x &&
+                      l.x1 < t.x + t.width
+                  : l.x1 + l.width / 2 > t.x &&
+                      l.x1 - l.width / 2 < t.x + t.width &&
+                      l.y2 > b.top &&
+                      l.y1 < b.bottom;
+              }),
+          );
+          expect(struck, `${where}: rule through text`).toEqual([]);
           const hero = text.filter((t) => /Alex Morgan/.test(drawn(t)));
           if (hero.length) {
             for (const t of text.filter((q) => q !== hero[0]))
