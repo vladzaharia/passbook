@@ -45420,6 +45420,7 @@
                   "enum": [
                     "binding",
                     "polaris_settings",
+                    "signup_settings",
                     "client",
                     "groups",
                     "client_groups",
@@ -45467,6 +45468,12 @@
                           "allowed",
                           "needed"
                         ]
+                      },
+                      "from": {
+                        "type": "string"
+                      },
+                      "to": {
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -45503,6 +45510,7 @@
             "items": {
               "type": "string",
               "enum": [
+                "signup_settings",
                 "groups",
                 "client_groups",
                 "client_restricted",
@@ -45511,7 +45519,12 @@
                 "scim_sync"
               ]
             },
-            "maxItems": 6
+            "maxItems": 7
+          },
+          "acceptUnverified": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
           }
         },
         "additionalProperties": false
@@ -46162,6 +46175,33 @@
           "connected": {
             "type": "boolean"
           },
+          "state": {
+            "type": "string",
+            "enum": [
+              "absent",
+              "unreachable",
+              "auth",
+              "ok"
+            ]
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "service_binding"
+            ]
+          },
+          "layout": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "origin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "mode": {
             "type": [
               "string",
@@ -46191,6 +46231,131 @@
             "items": {
               "type": "string"
             }
+          },
+          "setupBlock": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "severity": {
+                  "type": "string",
+                  "enum": [
+                    "blocks_setup",
+                    "warning"
+                  ]
+                },
+                "fix": {
+                  "type": "string",
+                  "enum": [
+                    "setup",
+                    "owner",
+                    "deploy"
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "role",
+                "severity",
+                "fix"
+              ]
+            }
+          },
+          "signup": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "allowUserSignups": {
+                "type": "string",
+                "enum": [
+                  "disabled",
+                  "withToken",
+                  "open"
+                ]
+              },
+              "emailVerification": {
+                "type": "string",
+                "enum": [
+                  "disabled",
+                  "optional",
+                  "required"
+                ]
+              },
+              "requireUserEmail": {
+                "type": "boolean"
+              },
+              "emailsVerified": {
+                "type": "boolean"
+              },
+              "defaultGroups": {
+                "type": "integer"
+              },
+              "mail": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "allowUserSignups",
+              "emailVerification",
+              "requireUserEmail",
+              "emailsVerified",
+              "defaultGroups",
+              "mail"
+            ]
+          },
+          "client": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              },
+              "restricted": {
+                "type": "boolean"
+              },
+              "allowedRoles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "logo": {
+                "type": "boolean"
+              },
+              "callbacks": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "name",
+              "id",
+              "restricted",
+              "allowedRoles",
+              "logo",
+              "callbacks"
+            ]
           },
           "budget": {
             "type": "object",
@@ -46229,10 +46394,18 @@
         },
         "required": [
           "connected",
+          "state",
+          "transport",
+          "layout",
+          "origin",
           "mode",
           "frozen",
           "keyExpiresAt",
           "problems",
+          "setupBlock",
+          "issues",
+          "signup",
+          "client",
           "budget",
           "lastScimAt",
           "drift",
@@ -143588,8 +143761,9 @@
             "session": []
           }
         ],
+        "x-human-only": "apply",
         "x-platform-scope": "platform:settings",
-        "summary": "Set up Polaris ID: groups, the PassBook app and the SCIM connection. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`).",
+        "summary": "Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`).",
         "operationId": "polaris-setup.postPlatformIdpSetup",
         "tags": [
           "polaris-setup"
@@ -143698,6 +143872,16 @@
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDP_BUDGET",
+          "IDP_CLIENT",
+          "IDP_CONFLICT",
+          "IDP_IN_USE",
+          "IDP_NOT_MANAGED",
+          "IDP_REFUSED",
+          "IDP_SCIM_FOREIGN",
+          "IDP_SCIM_MISSING",
+          "IDP_SETUP_SIGNUP",
+          "IDP_SETUP_UNVERIFIED",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
@@ -143872,12 +144056,45 @@
                 },
                 "example": {
                   "connected": false,
+                  "state": "ok",
+                  "transport": "service_binding",
+                  "layout": "v2",
+                  "origin": "https://id.northwind.example",
                   "mode": "live",
                   "frozen": false,
                   "keyExpiresAt": 1795570500000,
                   "problems": [
                     "problem"
                   ],
+                  "setupBlock": [
+                    "client_missing"
+                  ],
+                  "issues": [
+                    {
+                      "code": "role_unplaced",
+                      "role": "support",
+                      "severity": "blocks_setup",
+                      "fix": "setup"
+                    }
+                  ],
+                  "signup": {
+                    "allowUserSignups": "disabled",
+                    "emailVerification": "disabled",
+                    "requireUserEmail": false,
+                    "emailsVerified": false,
+                    "defaultGroups": 16,
+                    "mail": false
+                  },
+                  "client": {
+                    "name": "PassBook",
+                    "id": "0193a1b2-7c00-7000-8000-d95f9265c21b",
+                    "restricted": false,
+                    "allowedRoles": [
+                      "support"
+                    ],
+                    "logo": false,
+                    "callbacks": 19
+                  },
                   "budget": {
                     "tier": {
                       "day": 22,

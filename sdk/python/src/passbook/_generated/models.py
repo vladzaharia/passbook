@@ -1746,6 +1746,7 @@ __all__ = [
     "PlatformIdpPauseResponse",
     "PlatformIdpRetrieveResponse",
     "PlatformIdpRetrieveResponseBudgetValue",
+    "PlatformIdpRetrieveResponseIssuesItem",
     "PlatformIdpRetrieveResult",
     "PlatformIdpScimBreakerClearResponse",
     "PlatformIdpScimBreakerClearResponseOperation",
@@ -13465,10 +13466,18 @@ class PlatformIdpPauseResponse(_Model):
 
 class PlatformIdpRetrieveResponse(_Model):
     connected: bool
+    state: _Literal["absent", "unreachable", "auth", "ok"] | str
+    transport: _Literal["service_binding"] | str
+    layout: str | None
+    origin: str | None
     mode: _Literal["dry_run", "live", None] | str
     frozen: bool | None
     keyExpiresAt: int | None
     problems: _List[str]
+    setupBlock: _List[str]
+    issues: _List[PlatformIdpRetrieveResponseIssuesItem]
+    signup: _Dict[str, _Any] | None
+    client: _Dict[str, _Any] | None
     budget: _Dict[str, PlatformIdpRetrieveResponseBudgetValue]
     lastScimAt: int | None
     drift: _Dict[str, int]
@@ -13477,6 +13486,12 @@ class PlatformIdpRetrieveResponse(_Model):
 class PlatformIdpRetrieveResponseBudgetValue(_Model):
     day: float
     limit: float
+
+class PlatformIdpRetrieveResponseIssuesItem(_Model):
+    code: str
+    role: str | None
+    severity: _Literal["blocks_setup", "warning"] | str
+    fix: _Literal["setup", "owner", "deploy"] | str
 
 class PlatformIdpScimBreakerClearResponse(_Model):
     operation: PlatformIdpScimBreakerClearResponseOperation
@@ -13574,7 +13589,7 @@ class PlatformIdpSetupRetrieveResponse(_Model):
     items: _List[PlatformIdpSetupRetrieveResponseItemsItem]
 
 class PlatformIdpSetupRetrieveResponseItemsItem(_Model):
-    key: _Literal["binding", "polaris_settings", "client", "groups", "client_groups", "client_restricted", "client_logo", "scim_token", "scim_provider", "scim_sync", "scim_mirror", "write_mode"] | str
+    key: _Literal["binding", "polaris_settings", "signup_settings", "client", "groups", "client_groups", "client_restricted", "client_logo", "scim_token", "scim_provider", "scim_sync", "scim_mirror", "write_mode"] | str
     status: _Literal["done", "needed", "blocked"] | str
     reason: str | None = None
     owner: bool | None = None
@@ -13585,10 +13600,13 @@ class PlatformIdpSetupRetrieveResponseItemsItem(_Model):
 class PlatformIdpSetupRetrieveResponseItemsItemRowsItem(_Model):
     key: str
     state: _Literal["placed", "allowed", "needed"] | str
+    from_: str | None = _Field(default=None, alias="from")
+    to: str | None = None
 
 class PlatformIdpSetupStartParams(_Model):
     dryRun: bool | None = None
-    items: _List[_Literal["groups", "client_groups", "client_restricted", "client_logo", "scim_provider", "scim_sync"] | str] | None = None
+    items: _List[_Literal["signup_settings", "groups", "client_groups", "client_restricted", "client_logo", "scim_provider", "scim_sync"] | str] | None = None
+    acceptUnverified: int | None = None
 
 class PlatformIdpSetupStartResponse(_Model):
     operation: PlatformIdpSetupStartResponseOperation
