@@ -57,8 +57,18 @@ const focusTarget = (key: string) =>
     ),
   );
 
+/** What a block ended as: a block left out says only that, and a chain of moves says its last. */
+function settled(events: readonly FitEvent[]): FitEvent[] {
+  const out = new Set(events.filter((e) => e.event === 'dropped').map((e) => e.block));
+  const last = new Map<string, FitEvent>();
+  for (const e of events) if (e.event === 'moved') last.set(e.block, e);
+  return events.filter((e) =>
+    out.has(e.block) ? e.event === 'dropped' : e.event !== 'moved' || last.get(e.block) === e,
+  );
+}
+
 export function fitNotes(events: readonly FitEvent[]): FitNote[] {
-  return events.map((e) => ({
+  return settled(events).map((e) => ({
     block: e.block,
     text: COPY.fit[e.event],
     badge: COPY.fitBadge[e.event],

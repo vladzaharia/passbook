@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { FitEvent } from '@/passkit/print/blocks/types.ts';
+import { fitNotes } from './print-outline.tsx';
 import { BlockBoxes } from './print-scene-boxes.tsx';
 import { PrintLeftOut } from './print-stage-left-out.tsx';
 
@@ -86,5 +87,43 @@ describe('left out list', () => {
       <PrintLeftOut events={[ev('b', 'shrunk')]} names={names} selected={null} onPick={() => {}} />,
     );
     expect(container.firstChild).toBeNull();
+  });
+});
+
+describe('fit badges and the left-out list agree', () => {
+  const at = (block: string, event: FitEvent['event'], slot: string): FitEvent =>
+    ({ slot, block, event, face: 'back', size: 'cr80' }) as FitEvent;
+  it('a moved-on, then dropped block says Left out and is listed; a moved block says Moved', () => {
+    const events = [
+      at('a', 'moved', 'r-details'),
+      at('a', 'moved', 'r-info'),
+      at('a', 'dropped', 'r-foot'),
+      at('b', 'moved', 'r-details'),
+      at('b', 'moved', 'r-info'),
+      at('c', 'shrunk', 'r-details'),
+    ];
+    const badges = new Map<string, string | undefined>();
+    for (const n of fitNotes(events)) if (!badges.has(n.block)) badges.set(n.block, n.badge);
+    expect(badges.get('a')).toBe('Left out');
+    expect(badges.get('b')).toBe('Moved');
+    expect(badges.get('c')).toBe('Smaller');
+    render(
+      <PrintLeftOut
+        events={events}
+        names={
+          new Map([
+            ['a', 'A'],
+            ['b', 'B'],
+            ['c', 'C'],
+          ])
+        }
+        selected={null}
+        onPick={() => {}}
+      />,
+    );
+    const listed = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
+    expect(listed).toEqual(['Show A']);
+    for (const [id, badge] of badges)
+      expect(badge === 'Left out').toBe(listed.includes(`Show ${id.toUpperCase()}`));
   });
 });
