@@ -1,6 +1,14 @@
 import { mkdirSync, readFileSync, renameSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
-import { type APIRequestContext, type Browser, chromium, expect, request } from '@playwright/test';
+import {
+  type APIRequestContext,
+  type Browser,
+  type BrowserContext,
+  chromium,
+  expect,
+  type Page,
+  request,
+} from '@playwright/test';
 import { e2eOrigin } from '../../tools/lib/e2e-ports.ts';
 import { type Role, startOidcAs, stateFile } from './auth.ts';
 
@@ -57,7 +65,12 @@ export async function recentAdminState(): Promise<string> {
   }
   const browser = await chromium.launch();
   try {
-    const context = await browser.newContext({ baseURL: BASE });
+    // Playwright Test gives every context the running test's `use` options, so a spec on the shared admin
+    // storageState would present that cookie here and the sign-in would revoke it: start empty.
+    const context = await browser.newContext({
+      baseURL: BASE,
+      storageState: { cookies: [], origins: [] },
+    });
     const page = await context.newPage();
     await startOidcAs(page, 'admin', '/admin', 'prompt=login&max_age=0&');
     await page.waitForURL(/\/admin/);
@@ -242,6 +255,21 @@ export async function createPass(
  */
 export async function freshAdminApi(browser: Browser): Promise<Api> {
   const context = await browser.newContext({ storageState: await recentAdminState() });
-  const api = await apiFrom(context.request);
-  return { ...api, dispose: () => context.close() };
+  try {
+    const api = await apiFrom(context.request);
+    return { ...api, dispose: () => context.close() };
+  } catch (error) {
+    await context.close();
+    throw error;
+  }
+}
+
+/** Gives the page's context the recent admin session, for UI actions that need a recent sign-in. The shared admin session is not touched. */
+export async function stepUpAdmin(page: Page) {
+  const { cookies } = JSON.parse(readFileSync(await recentAdminState(), 'utf8')) as {
+    cookies: Parameters<BrowserContext['addCookies']>[0];
+  };
+  const context = page.context();
+  await context.clearCookies();
+  await context.addCookies(cookies);
 }
