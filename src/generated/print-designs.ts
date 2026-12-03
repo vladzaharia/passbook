@@ -415,7 +415,7 @@ const REGISTRY: {
               {
                 "id": "logo",
                 "box": {
-                  "l": 4,
+                  "l": 42,
                   "t": 4,
                   "w": 8,
                   "h": 8
@@ -426,9 +426,9 @@ const REGISTRY: {
               {
                 "id": "kicker",
                 "box": {
-                  "l": 4,
+                  "l": 8.9,
                   "t": 13.2,
-                  "w": 46,
+                  "w": 41.1,
                   "h": 3.2
                 },
                 "type": "text",
@@ -448,9 +448,9 @@ const REGISTRY: {
               {
                 "id": "hero",
                 "box": {
-                  "l": 4,
+                  "l": 8.9,
                   "t": 16.4,
-                  "w": 46,
+                  "w": 41.1,
                   "h": 9
                 },
                 "type": "text",
@@ -473,15 +473,15 @@ const REGISTRY: {
                 "region": "lead",
                 "boxes": [
                   {
-                    "l": 4,
+                    "l": 8.9,
                     "t": 29.4,
-                    "w": 23,
+                    "w": 21.5,
                     "h": 5
                   },
                   {
-                    "l": 27,
+                    "l": 31.4,
                     "t": 29.4,
-                    "w": 23,
+                    "w": 18.6,
                     "h": 5
                   }
                 ],
@@ -521,7 +521,7 @@ const REGISTRY: {
               {
                 "id": "code",
                 "box": {
-                  "l": 4,
+                  "l": 3,
                   "t": 36.4,
                   "w": 28,
                   "h": 28
@@ -536,9 +536,9 @@ const REGISTRY: {
                 "region": "foot",
                 "boxes": [
                   {
-                    "l": 4,
+                    "l": 8.9,
                     "t": 77,
-                    "w": 46,
+                    "w": 41.1,
                     "h": 5
                   }
                 ],
@@ -552,7 +552,7 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 4,
+                  "l": 8.9,
                   "t": 66.2,
                   "w": 36,
                   "h": 9.5
@@ -1032,14 +1032,14 @@ const REGISTRY: {
               {
                 "id": "code",
                 "box": {
-                  "l": 53.6,
+                  "l": 51.4,
                   "t": 13,
-                  "w": 28,
-                  "h": 28
+                  "w": 31,
+                  "h": 31
                 },
                 "type": "code",
                 "symbology": "qr",
-                "dots": 10
+                "dots": 11
               },
               {
                 "id": "typed",
@@ -1084,10 +1084,10 @@ const REGISTRY: {
                 "region": "foot",
                 "boxes": [
                   {
-                    "l": 53.6,
-                    "t": 42.5,
-                    "w": 28,
-                    "h": 8.2
+                    "l": 44,
+                    "t": 45.5,
+                    "w": 38.6,
+                    "h": 5.5
                   }
                 ],
                 "base": 6,
@@ -1441,9 +1441,9 @@ const REGISTRY: {
                 "id": "typed",
                 "box": {
                   "l": 4,
-                  "t": 67.8,
+                  "t": 67.4,
                   "w": 40,
-                  "h": 9.5
+                  "h": 9.4
                 },
                 "type": "typed",
                 "lines": 2,
@@ -1456,7 +1456,7 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 77.4,
+                    "t": 77.6,
                     "w": 40,
                     "h": 5
                   }
@@ -1674,14 +1674,14 @@ const REGISTRY: {
               {
                 "id": "code",
                 "box": {
-                  "l": 44.6,
+                  "l": 44.2,
                   "t": 13,
-                  "w": 28,
-                  "h": 28
+                  "w": 31,
+                  "h": 31
                 },
                 "type": "code",
                 "symbology": "qr",
-                "dots": 10
+                "dots": 11
               },
               {
                 "id": "typed",
@@ -1746,10 +1746,10 @@ const REGISTRY: {
                 "region": "foot",
                 "boxes": [
                   {
-                    "l": 44.6,
-                    "t": 42.5,
-                    "w": 28,
-                    "h": 8.2
+                    "l": 42,
+                    "t": 45.5,
+                    "w": 34,
+                    "h": 5.5
                   }
                 ],
                 "base": 6,
@@ -3022,14 +3022,14 @@ const REGISTRY: {
               {
                 "id": "code",
                 "box": {
-                  "l": 53.6,
+                  "l": 51.4,
                   "t": 13,
-                  "w": 28,
-                  "h": 28
+                  "w": 31,
+                  "h": 31
                 },
                 "type": "code",
                 "symbology": "qr",
-                "dots": 10
+                "dots": 11
               },
               {
                 "id": "typed",
@@ -3074,10 +3074,10 @@ const REGISTRY: {
                 "region": "foot",
                 "boxes": [
                   {
-                    "l": 53.6,
-                    "t": 42.5,
-                    "w": 28,
-                    "h": 8.2
+                    "l": 44,
+                    "t": 45.5,
+                    "w": 38.6,
+                    "h": 5.5
                   }
                 ],
                 "base": 6,
@@ -4649,7 +4649,7 @@ const REGISTRY: {
               {
                 "id": "logo",
                 "box": {
-                  "l": 4,
+                  "l": 42,
                   "t": 3,
                   "w": 8,
                   "h": 8
@@ -4660,9 +4660,9 @@ const REGISTRY: {
               {
                 "id": "kicker",
                 "box": {
-                  "l": 4,
+                  "l": 8.9,
                   "t": 13,
-                  "w": 46,
+                  "w": 41.1,
                   "h": 2.8
                 },
                 "type": "text",
@@ -4682,9 +4682,9 @@ const REGISTRY: {
               {
                 "id": "band",
                 "box": {
-                  "l": 4,
+                  "l": 8.9,
                   "t": 15.8,
-                  "w": 46,
+                  "w": 41.1,
                   "h": 4.9
                 },
                 "type": "text",
@@ -4704,9 +4704,9 @@ const REGISTRY: {
               {
                 "id": "hero",
                 "box": {
-                  "l": 4,
+                  "l": 8.9,
                   "t": 22.2,
-                  "w": 46,
+                  "w": 41.1,
                   "h": 8.4
                 },
                 "type": "text",
@@ -4752,7 +4752,7 @@ const REGISTRY: {
               {
                 "id": "code",
                 "box": {
-                  "l": 4,
+                  "l": 3,
                   "t": 34,
                   "w": 28,
                   "h": 28
@@ -4767,9 +4767,9 @@ const REGISTRY: {
                 "region": "foot",
                 "boxes": [
                   {
-                    "l": 4,
+                    "l": 8.9,
                     "t": 76.5,
-                    "w": 46,
+                    "w": 41.1,
                     "h": 5.5
                   }
                 ],
@@ -4783,7 +4783,7 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 4,
+                  "l": 8.9,
                   "t": 64.5,
                   "w": 36,
                   "h": 9.3
@@ -5228,7 +5228,7 @@ const REGISTRY: {
                 "box": {
                   "l": 0,
                   "t": 0,
-                  "w": 51.6,
+                  "w": 50.9,
                   "h": 21.2
                 },
                 "type": "fill",
@@ -5240,7 +5240,7 @@ const REGISTRY: {
                 "box": {
                   "l": 0,
                   "t": 20.7,
-                  "w": 51.6,
+                  "w": 50.9,
                   "h": 0.5
                 },
                 "type": "rule",
@@ -5328,14 +5328,14 @@ const REGISTRY: {
               {
                 "id": "code",
                 "box": {
-                  "l": 53.6,
+                  "l": 51.4,
                   "t": 13,
-                  "w": 28,
-                  "h": 28
+                  "w": 31,
+                  "h": 31
                 },
                 "type": "code",
                 "symbology": "qr",
-                "dots": 10
+                "dots": 11
               },
               {
                 "id": "typed",
@@ -5355,10 +5355,10 @@ const REGISTRY: {
                 "region": "foot",
                 "boxes": [
                   {
-                    "l": 53.6,
-                    "t": 42.5,
-                    "w": 28,
-                    "h": 8.2
+                    "l": 44,
+                    "t": 45.5,
+                    "w": 38.6,
+                    "h": 5.5
                   }
                 ],
                 "base": 6,
@@ -6430,14 +6430,14 @@ const REGISTRY: {
               {
                 "id": "code",
                 "box": {
-                  "l": 53.6,
+                  "l": 51.4,
                   "t": 13,
-                  "w": 28,
-                  "h": 28
+                  "w": 31,
+                  "h": 31
                 },
                 "type": "code",
                 "symbology": "qr",
-                "dots": 10
+                "dots": 11
               },
               {
                 "id": "typed",
@@ -6482,10 +6482,10 @@ const REGISTRY: {
                 "region": "foot",
                 "boxes": [
                   {
-                    "l": 59.5,
-                    "t": 42.5,
-                    "w": 22.1,
-                    "h": 8.2
+                    "l": 44,
+                    "t": 45.5,
+                    "w": 38.6,
+                    "h": 5.5
                   }
                 ],
                 "base": 6,
