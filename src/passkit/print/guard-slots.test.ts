@@ -203,13 +203,20 @@ describe.each(SECRETS)('a %s in a block', (_, secret) => {
     expect(normalise(JSON.stringify(scene))).not.toContain(normalise(secret));
     expect(JSON.stringify(scene)).toContain('Seat 12');
   });
-  it.each(['divider', 'spacer', 'logo', 'image', 'code'])('%s carries no text to leak', (kind) => {
-    const extra =
-      kind === 'image' ? { slot: 'print-image-1' } : kind === 'code' ? { link: 'org-site' } : {};
-    const input = inputFor(REGIONS, 'letter', {
-      content: { ...base.content, fields: { about: leak } },
-      blocks: { details: [{ id: 'b', kind, ...extra }] as Block[] },
-    });
-    expect(normalise(JSON.stringify(layoutScene(input)))).not.toContain(normalise(secret));
+  it('the check sees a secret that does get through', () => {
+    expect(normalise(JSON.stringify({ runs: [leak] }))).toContain(normalise(secret));
   });
+  // These kinds read no field today, so the secret planted in a field cannot reach them; a field link on `code` and the alt text of `image` need a case when they ship.
+  it.each(['divider', 'spacer', 'logo', 'image', 'code'])(
+    '%s reads no field, so none leaks',
+    (kind) => {
+      const extra =
+        kind === 'image' ? { slot: 'print-image-1' } : kind === 'code' ? { link: 'org-site' } : {};
+      const input = inputFor(REGIONS, 'letter', {
+        content: { ...base.content, fields: { about: leak } },
+        blocks: { details: [{ id: 'b', kind, ...extra }] as Block[] },
+      });
+      expect(normalise(JSON.stringify(layoutScene(input)))).not.toContain(normalise(secret));
+    },
+  );
 });

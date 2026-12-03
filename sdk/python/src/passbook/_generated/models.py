@@ -2294,6 +2294,7 @@ __all__ = [
     "PrintJobsCreateResult",
     "PrintJobsRetrieveResponse",
     "PrintJobsRetrieveResponsePartsItem",
+    "PrintJobsRetrieveResponsePartsItemFit",
     "PrintJobsRetrieveResult",
     "Problem",
     "ProblemIssuesItem",
@@ -16665,6 +16666,14 @@ class PrintJobsRetrieveResponsePartsItem(_Model):
     face: _Literal["front", "back", "all"] | str
     count: int
     pages: int
+    fit: PrintJobsRetrieveResponsePartsItemFit | None = None
+
+class PrintJobsRetrieveResponsePartsItemFit(_Model):
+    dropped: int
+    ellipsized: int
+    overflow: int
+    moved: int
+    passes: _List[str]
 
 class Problem(_Model):
     type: str

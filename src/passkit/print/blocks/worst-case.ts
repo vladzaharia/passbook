@@ -1,9 +1,11 @@
 /**
  * The save-time proof of fitting (03 3.5, 3.10): a design and an org's block lists laid out once at one
- * size with the longest data the limits allow, and what fitting did to each block. A block that
- * survives this sample survives any pass whose data is shorter. Deterministic: no clock, no
- * randomness, one `layoutFaces` per call. Cost: one layout of the size's faces, the fitter's stress
- * input (about 150 ms on the heaviest list); a caller runs it once per size per save.
+ * size with the longest data the sample bounds below (roles 80, scope 60, a bound field 120, terms 500
+ * characters). Longer values are not capped at print time; a `keep` block is never left undrawn for
+ * any length, so the proof for `keep` is "dropped or not drawn", and an ellipsis is only a warning.
+ * Deterministic: no clock, no randomness, one `layoutFaces` per call. Cost: one layout of the size's
+ * faces, the fitter's stress input (about 150 ms on the heaviest list); a caller runs it once per
+ * size per save.
  */
 import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 import type { PaperSize } from '../../template/paper-sizes.ts';
@@ -60,6 +62,12 @@ export interface WorstCase {
   events: FitEvent[];
 }
 
+/** The template's own print inputs, so the sample lays out what a real print of it does. */
+export interface SampleOptions {
+  options?: Readonly<Record<string, string>>;
+  faces?: 'both' | 'front';
+}
+
 /** Fits the lists at one size on the worst-case data. `parts` are the registry's, for designs that use them. */
 export function worstCase(
   design: PrintDesign,
@@ -67,6 +75,7 @@ export function worstCase(
   lists: BlockLists,
   parts: ReadonlyMap<string, PrintPart>,
   fieldKeys: Iterable<string> = [],
+  using: SampleOptions = {},
 ): WorstCase {
   const art: Record<string, string> = {};
   for (const list of Object.values(lists))
@@ -75,6 +84,8 @@ export function worstCase(
     design,
     size,
     mode: 'live',
+    ...(using.faces ? { faces: using.faces } : {}),
+    ...(using.options ? { options: using.options } : {}),
     content: worstContent(fieldKeys),
     colours: { pass: { bg: '#1d3557', fg: '#ffffff', label: '#e63946' } },
     images: { logo: 'logo', photo: 'photo', art },
@@ -90,10 +101,17 @@ export function worstCase(
   return { size, events: fit };
 }
 
-/** Events that cost a `keep` block its place or its words. */
-const LOSSES = new Set<FitEvent['event']>(['dropped', 'ellipsized', 'overflow']);
-/** Events that cost any block something; `shrunk` and `unmapped` are not losses (`PAPER_BLOCK_REGION` names the latter). */
-const EVENTS = new Set<FitEvent['event']>(['cut', 'moved', 'dropped', 'ellipsized', 'overflow']);
+/** What each fit event means for the proof: a keep block lost, a warning for any block, or nothing. */
+const WEIGHT: Record<FitEvent['event'], 'loss' | 'warn' | 'none'> = {
+  dropped: 'loss',
+  overflow: 'loss',
+  ellipsized: 'warn',
+  cut: 'warn',
+  moved: 'warn',
+  shrunk: 'none',
+  unmapped: 'none',
+  demoted: 'none',
+};
 
 export interface Finding {
   code: 'PAPER_BLOCK_KEEP' | 'PAPER_BLOCK_FIT';
@@ -102,13 +120,22 @@ export interface Finding {
   size: string;
 }
 
-/** The save-time findings of one sample: a lost `keep` block is an error, any other event a warning. */
-export function findings(sample: WorstCase, keeps: ReadonlySet<string>): Finding[] {
+/**
+ * The save-time findings of one sample: a `keep` block dropped or not drawn is an error; an ellipsis
+ * on it, or any cut, move or drop of another block, a warning. `only` limits it to the blocks an
+ * org stored; the design's own baseline is checked when the design is built.
+ */
+export function findings(
+  sample: WorstCase,
+  keeps: ReadonlySet<string>,
+  only?: ReadonlySet<string>,
+): Finding[] {
   const seen = new Set<string>();
   const out: Finding[] = [];
   for (const e of sample.events) {
-    if (!EVENTS.has(e.event)) continue;
-    const code = keeps.has(e.block) && LOSSES.has(e.event) ? 'PAPER_BLOCK_KEEP' : 'PAPER_BLOCK_FIT';
+    const weight = WEIGHT[e.event];
+    if (weight === 'none' || (only && !only.has(e.block))) continue;
+    const code = keeps.has(e.block) && weight === 'loss' ? 'PAPER_BLOCK_KEEP' : 'PAPER_BLOCK_FIT';
     const key = `${code}|${e.block}|${e.event}`;
     if (seen.has(key)) continue;
     seen.add(key);

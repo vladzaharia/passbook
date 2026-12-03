@@ -16603,12 +16603,21 @@ type PrintJobsRetrieveResponse struct {
 }
 
 type PrintJobsRetrieveResponsePartsItem struct {
-	Part  int64  `json:"part"`
-	Label string `json:"label"`
-	Size  string `json:"size"`
-	Face  string `json:"face"`
-	Count int64  `json:"count"`
-	Pages int64  `json:"pages"`
+	Part  int64                                  `json:"part"`
+	Label string                                 `json:"label"`
+	Size  string                                 `json:"size"`
+	Face  string                                 `json:"face"`
+	Count int64                                  `json:"count"`
+	Pages int64                                  `json:"pages"`
+	Fit   *PrintJobsRetrieveResponsePartsItemFit `json:"fit,omitempty"`
+}
+
+type PrintJobsRetrieveResponsePartsItemFit struct {
+	Dropped    int64    `json:"dropped"`
+	Ellipsized int64    `json:"ellipsized"`
+	Overflow   int64    `json:"overflow"`
+	Moved      int64    `json:"moved"`
+	Passes     []string `json:"passes"`
 }
 
 type PrintJobsRetrieveResult = PrintJobsRetrieveResponse

@@ -1,24 +1,50 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
+import { B, withBoxes } from '../print/blocks/fit-fixtures.ts';
 import { Block } from '../print/blocks/schema.ts';
+import type { worstCase } from '../print/blocks/worst-case.ts';
 import { REGIONS } from '../print/layout-fixtures.ts';
 import { blockIssues } from './paper-block-issues.ts';
 import type { PaperExtras } from './paper-extras.ts';
 
-function run(blocks: unknown[], region = 'details') {
+const calls: Parameters<typeof worstCase>[] = [];
+vi.mock('../print/blocks/worst-case.ts', async (original) => {
+  const m = await original<typeof import('../print/blocks/worst-case.ts')>();
+  return {
+    ...m,
+    worstCase: (...a: Parameters<typeof m.worstCase>) => {
+      calls.push(a);
+      return m.worstCase(...a);
+    },
+  };
+});
+
+function run(
+  blocks: unknown[],
+  region = 'details',
+  over: {
+    design?: typeof REGIONS;
+    size?: 'letter' | 'cr80p';
+    extras?: object;
+    text?: string[];
+  } = {},
+) {
   const got: string[] = [];
-  const report = (kind: string) => (code: string, _m: string, path: string) =>
+  const report = (kind: string) => (code: string, m: string, path: string) => {
     got.push(`${kind}:${code}:${path}`);
+    over.text?.push(m);
+  };
   blockIssues(
     {
-      size: 'letter',
+      size: over.size ?? 'letter',
       extras: {
+        ...over.extras,
         blocks: { regions: { [region]: { blocks: blocks.map((b) => Block.parse(b)) } } },
       } as unknown as PaperExtras,
       error: report('error'),
       warn: report('warn'),
       fieldCarries: () => undefined,
     },
-    REGIONS,
+    over.design ?? REGIONS,
   );
   return got;
 }
@@ -47,5 +73,34 @@ describe('save-time fit proof', () => {
   it('does not lay out a list another check refused', () => {
     const got = run([note('a', 'x'), { id: 'q', kind: 'code', link: { field: 'ticket' } }]);
     expect(got.some((g) => g.includes('PAPER_BLOCK_FIT'))).toBe(false);
+  });
+  it('errors, naming the block and the size, for a kept block that is not drawn', () => {
+    const tight = withBoxes('card-portrait', 'back', {
+      'r-details': [{ l: 4, t: 26, w: 46, h: 1 }],
+      'r-info': [{ l: 4, t: 32, w: 46, h: 5 }],
+      'r-foot': [{ l: 4, t: 38, w: 46, h: 5 }],
+    });
+    const text: string[] = [];
+    const got = run(
+      [B({ id: 'badge', kind: 'image', slot: 'print-image-1', keep: true })],
+      'details',
+      {
+        design: tight,
+        size: 'cr80p',
+        text,
+      },
+    );
+    expect(got).toContain('error:PAPER_BLOCK_KEEP:paper.blocks.regions.details.blocks.0');
+    expect(text.find((t) => t.includes('badge'))).toMatch(/Kept block badge .* at cr80p\. /);
+  });
+  it('samples under the template options and faces', () => {
+    calls.length = 0;
+    run([note('a', 'x')], 'details', {
+      extras: {
+        faces: 'front',
+        custom: { slots: new Map(), options: new Map([['layout', 'wide']]) },
+      },
+    });
+    expect(calls[0]?.[5]).toEqual({ options: { layout: 'wide' }, faces: 'front' });
   });
 });

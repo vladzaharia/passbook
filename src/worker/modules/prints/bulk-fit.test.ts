@@ -14,7 +14,16 @@ describe('fitSummary', () => {
         { passId: 'b', fit: [{ event: 'moved' }] },
         { passId: 'c', fit: [{ event: 'ellipsized' }, { event: 'ellipsized' }] },
       ]),
-    ).toEqual({ dropped: 1, ellipsized: 2, moved: 2, passes: ['a', 'c'] });
+    ).toEqual({ dropped: 1, ellipsized: 2, overflow: 0, moved: 2, passes: ['a', 'c'] });
+  });
+  it('reports a block left undrawn', () => {
+    expect(fitSummary([{ passId: 'a', fit: [{ event: 'overflow' }] }])).toEqual({
+      dropped: 0,
+      ellipsized: 0,
+      overflow: 1,
+      moved: 0,
+      passes: ['a'],
+    });
   });
   it('names at most 20 passes', () => {
     const many = Array.from({ length: 30 }, (_, i) => ({

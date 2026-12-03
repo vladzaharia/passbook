@@ -13540,6 +13540,13 @@ export type PrintJobsRetrieveResponse = {
     face: "front" | "back" | "all";
     count: number;
     pages: number;
+    fit?: {
+      dropped: number;
+      ellipsized: number;
+      overflow: number;
+      moved: number;
+      passes: Array<string>;
+    };
   }>;
 };
 

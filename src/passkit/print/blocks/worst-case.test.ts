@@ -24,17 +24,27 @@ vi.mock('./fit-face.ts', async (original) => {
 
 const SIZES = [...new Set(facesOf(REGIONS).map((f) => f.size))] as PaperSize[];
 
-/** Eight blocks of the heaviest kinds at their limits; the keep heading is short on purpose. */
+/** Eight blocks of the heaviest kinds at their limits; three keeps in all (the face limit): a heading, a list and a terms block. */
 const maximal = (region: string): Block[] => [
-  B({ id: `${region}-k`, kind: 'heading', text: 'Door 3', keep: true }),
-  list(`${region}-l1`, 12),
+  B({
+    id: `${region}-k`,
+    kind: 'heading',
+    text: 'Door 3',
+    ...(region === 'details' ? { keep: true } : {}),
+  }),
+  list(`${region}-l1`, 12, region === 'info' ? { keep: true } : {}),
   list(`${region}-l2`, 12),
   B({
     id: `${region}-c`,
     kind: 'columns',
     pairs: Array.from({ length: 8 }, (_, i) => ({ label: `Label ${i}`, text: longText(60) })),
   }),
-  B({ id: `${region}-t`, kind: 'terms', text: longText(500) }),
+  B({
+    id: `${region}-t`,
+    kind: 'terms',
+    text: longText(500),
+    ...(region === 'foot' ? { keep: true } : {}),
+  }),
   note(`${region}-n`, longText(500)),
   B({ id: `${region}-h`, kind: 'chips', items: Array.from({ length: 8 }, (_, i) => `Chip ${i}`) }),
   note(`${region}-n2`, longText(300)),
@@ -75,7 +85,9 @@ describe('one maximal list at every size of the fixture', () => {
       expect(inside, `${size} ${slot} ${put.block.id} outside its box`).toBe(true);
     }
     const kept = keepIds(...Object.values(LISTS));
-    const lost = (scene.fit ?? []).filter((e) => kept.has(e.block) && e.event === 'dropped');
+    const lost = (scene.fit ?? []).filter(
+      (e) => kept.has(e.block) && (e.event === 'dropped' || e.event === 'overflow'),
+    );
     expect(lost).toEqual([]);
   });
 });
@@ -110,21 +122,40 @@ describe('worstCase', () => {
     for (const f of out) expect(f.size).toBe('cr80p');
   });
 
-  it('errors for a keep block that the sample ellipsizes', () => {
-    const tight = withBoxes('card-portrait', 'back', {
-      'r-details': [{ l: 4, t: 26, w: 46, h: 5 }],
+  const tight = (h: number) =>
+    withBoxes('card-portrait', 'back', {
+      'r-details': [{ l: 4, t: 26, w: 46, h }],
       'r-info': [{ l: 4, t: 32, w: 46, h: 5 }],
       'r-foot': [{ l: 4, t: 38, w: 46, h: 5 }],
     });
+
+  it('warns, not errors, for a keep block the sample ellipsizes', () => {
     const lists: BlockLists = {
       details: [note('k', '{{fields.about}} '.repeat(6), { keep: true })],
     };
     const out = findings(
-      worstCase(tight, 'cr80p', lists, PARTS, ['about']),
+      worstCase(tight(5), 'cr80p', lists, PARTS, ['about']),
       keepIds(lists.details),
     );
-    expect(out.map((f) => f.code)).toContain('PAPER_BLOCK_KEEP');
-    expect(out.filter((f) => f.code === 'PAPER_BLOCK_KEEP').map((f) => f.block)).toEqual(['k']);
+    expect(out.filter((f) => f.block === 'k').map((f) => `${f.code}:${f.event}`)).toEqual([
+      'PAPER_BLOCK_FIT:ellipsized',
+    ]);
+  });
+
+  it('errors for a keep block that is dropped or not drawn', () => {
+    const lists: BlockLists = {
+      details: [B({ id: 'k', kind: 'image', slot: 'print-image-1', keep: true })],
+    };
+    const out = findings(worstCase(tight(1), 'cr80p', lists, PARTS), keepIds(lists.details));
+    expect(out.filter((f) => f.block === 'k').map((f) => `${f.code}:${f.event}`)).toEqual([
+      'PAPER_BLOCK_KEEP:overflow',
+    ]);
+  });
+
+  it('leaves blocks the org did not store to the design', () => {
+    const lists: BlockLists = { details: [note('x', longText(300))] };
+    const sample = worstCase(tight(2), 'cr80p', lists, PARTS);
+    expect(findings(sample, new Set(), new Set())).toEqual([]);
   });
 
   it('reads a bound field at its longest', () => {

@@ -33,8 +33,8 @@ export const PAPER_WORDS = {
   ),
   PAPER_BLOCK_FIT: named(
     'A printed block loses room on the longest data.',
-    ['name', 'size', 'what'],
-    (p) => `Block ${p.name} is ${p.what} at ${p.size} on long text. Shorten it or move it.`,
+    ['name', 'size', 'what', 'fix'],
+    (p) => `Block ${p.name} is ${p.what} at ${p.size} on long text. ${p.fix}`,
   ),
   PAPER_BLOCK_REGION: named(
     'A printed block is in a region that does not take it.',

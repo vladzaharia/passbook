@@ -83,6 +83,8 @@ export type BulkPrintStarted = z.infer<typeof BulkPrintStartedSchema>;
 export const BulkPrintFitSchema = z.object({
   dropped: z.number().int(),
   ellipsized: z.number().int(),
+  /** A block left undrawn for want of room. */
+  overflow: z.number().int(),
   moved: z.number().int(),
   passes: z.array(z.string()).max(20),
 });
@@ -97,7 +99,7 @@ export const BulkPrintPartSchema = z.object({
   face: z.enum(PRINT_FACES),
   count: z.number().int(),
   pages: z.number().int(),
-  /** Present only when fitting dropped, ellipsized or moved a block on some ticket. */
+  /** Present only when fitting dropped, ellipsized, left undrawn or moved a block on some ticket. */
   fit: BulkPrintFitSchema.optional(),
 });
 export type BulkPrintPart = z.infer<typeof BulkPrintPartSchema>;

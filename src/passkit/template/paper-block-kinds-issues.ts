@@ -95,7 +95,7 @@ export function kindIssues(c: KindCheck, design: PrintDesign | undefined, lists:
         if (b.kind === 'image' && ++n.image > MAX_IMAGES_PER_FACE)
           over('PAPER_BLOCK', 'A face takes two images.');
         if (b.keep && ++n.keep > MAX_KEEP)
-          over('PAPER_BLOCK_KEEP', 'Too many blocks are kept.', { name: String(MAX_KEEP) });
+          over('PAPER_BLOCK', `A face keeps ${MAX_KEEP} blocks at most.`);
       }
   }
 }
