@@ -64,6 +64,8 @@ describe('platform settings by key', () => {
       { 'oidc.trustEmail': true },
       { 'retention.auditDays': 400 },
       { 'sandbox.purgeDays': 1 },
+      { 'billing.quoteGuide': { floorMarginPct: 10 } },
+      { 'billing.costModel': {} },
       { 'auth.magicLinkEnabled': false },
       { 'scan.undoWindowMinutes': 17, 'auth.magicLinkEnabled': false },
       'oidc.trustEmail',
@@ -174,6 +176,8 @@ describe('relocated routes refuse the wrong session', () => {
       routes[0],
       routes[5],
       ['PUT', '/platform/settings', { values: { 'auth.magicLinkEnabled': false } }],
+      ['PUT', '/platform/settings', { values: { 'billing.quoteGuide': {} } }],
+      ['PUT', '/platform/settings', { values: { 'billing.costModel': {} } }],
     ] as [string, string, unknown][]) {
       const res = await call(path, old, method, body);
       expect([res.status, await code(res)], `${method} ${path}`).toEqual([403, 'STEP_UP_REQUIRED']);
@@ -183,6 +187,16 @@ describe('relocated routes refuse the wrong session', () => {
       const [method, path, body] = routes[i] as [string, string, unknown];
       expect((await call(path, old, method, body)).status, path).not.toBe(403);
     }
+  });
+
+  it('ask the legacy settings route for a step-up on the quote guide, and pass a fresh session', async () => {
+    const old = await session({ roles: ['admin', 'user'], stale: true });
+    const fresh = await session({ roles: ['admin', 'user'] });
+    const values = { 'billing.quoteGuide': { floorMarginPct: 70 } };
+    const stale = await call('/settings', old, 'PUT', { scope: 'platform', values });
+    expect([stale.status, await code(stale)]).toEqual([403, 'STEP_UP_REQUIRED']);
+    const ok = await call('/settings', fresh, 'PUT', { scope: 'platform', values });
+    expect(ok.status).not.toBe(403);
   });
 
   it('refuse break-glass on revoke-certificate: Polaris ID only', async () => {

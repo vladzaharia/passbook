@@ -40,7 +40,7 @@ export function setupStatusApi(s: Shared): Pick<SetupRpc, 'setupStatus'> {
           roles,
           scim: { exists: false, endpointOk: false, token: null, lastSyncedAt: null },
         };
-        const res = await req('GET', r.client(env.PASSBOOK_CLIENT_ID));
+        const res = await req('GET', r.client(env.PASSBOOK_CLIENT_ID), undefined, undefined, [404]);
         if (res.status === 404) return status;
         if (!ok(res)) throw failure(res);
         const c = parseClient(res.body);

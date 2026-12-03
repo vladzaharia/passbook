@@ -29,6 +29,9 @@ const errors = {
   IDP_SETUP_GROUP_MISSING: 'A required Polaris ID group is missing. Ask the PassBook owner.',
   IDP_SETUP_SCIM_PUSH: 'Polaris ID has not pushed users yet. Check the connection, then retry.',
   IDP_SETUP_MIRROR_EMPTY: 'Polaris ID pushed no users or groups. Check the connection, then retry.',
+  IDP_SETUP_SIGNUP: 'Polaris ID will not take the sign-up settings. Ask the PassBook owner.',
+  IDP_SETUP_UNVERIFIED:
+    'Some accounts have not verified their email. Confirm, then run setup again.',
   IDP_SETUP_TOKEN: 'Polaris ID did not take the new SCIM token. Retry.',
 } as const;
 
@@ -115,6 +118,7 @@ export const idpSetup = defineOperationKind({
   failTitle: 'Could not set up Polaris ID',
   steps: [
     { key: 'check', label: 'Check Polaris ID', active: 'Reading the Polaris ID setup' },
+    { key: 'signup_settings', label: 'Sign-up', active: 'Setting the sign-up policy' },
     { key: 'groups', label: 'Groups', active: 'Placing the role groups' },
     { key: 'client_groups', label: 'Allowed groups', active: 'Allowing the groups on the app' },
     { key: 'client_restricted', label: 'Only these groups', active: 'Restricting the app' },

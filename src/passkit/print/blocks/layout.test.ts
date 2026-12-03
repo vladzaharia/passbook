@@ -109,9 +109,9 @@ describe('region slot', () => {
     expect(text).toContain('word');
   });
   it('reports a saved region no slot maps', () => {
-    const scene = layoutScene(inputFor(EXTRAS, 'cr80', { blocks: { lead: [note('x', 'Hi')] } }));
+    const scene = layoutScene(inputFor(EXTRAS, 'cr80', { blocks: { cutout: [note('x', 'Hi')] } }));
     expect(scene.fit).toContainEqual(
-      expect.objectContaining({ event: 'unmapped', region: 'lead', size: 'cr80' }),
+      expect.objectContaining({ event: 'unmapped', region: 'cutout', size: 'cr80' }),
     );
   });
   it('is deterministic', () => {

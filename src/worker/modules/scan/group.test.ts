@@ -231,6 +231,37 @@ describe('bundle check-in', () => {
     }
   });
 
+  it('a replayed group request publishes nothing more (a guard retry runs the group again)', async () => {
+    const door = await kit.scanner({ templateIds: [tpl] });
+    await kit.scanner({ deviceRole: 'monitor' });
+    const passes = [await kit.scanPass(tpl), await kit.scanPass(tpl)] as [KitPass, KitPass];
+    await bundleOf(passes);
+    const delivered: { kind?: string }[] = [];
+    const original = kit.env.SCAN_HUB;
+    Object.assign(kit.env, {
+      SCAN_HUB: {
+        getByName: () => ({
+          publish: async (event: { kind?: string }) => {
+            delivered.push(event);
+            return true;
+          },
+        }),
+      },
+    });
+    try {
+      const idem = key();
+      await out(await group(door.headers, passes[0], idem));
+      await vi.waitFor(() => expect(delivered.length).toBeGreaterThanOrEqual(2), { timeout: 5000 });
+      await new Promise((r) => setTimeout(r, 100));
+      const before = delivered.length;
+      await out(await group(door.headers, passes[0], idem));
+      await new Promise((r) => setTimeout(r, 100));
+      expect(delivered.length).toBe(before);
+    } finally {
+      Object.assign(kit.env, { SCAN_HUB: original });
+    }
+  });
+
   const deskCheckIn = (name: string) =>
     kit.scanTemplate(name, {
       actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in', minRole: 'desk' }],

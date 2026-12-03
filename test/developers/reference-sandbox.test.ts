@@ -93,6 +93,8 @@ const KNOWN_R13: Record<string, string> = {
     'scanner devices are not in the sandbox plan (FEATURE_NOT_INCLUDED)',
   'wallet-identities.postPlatformAppleIdentityMoves':
     'a platform route, and a sandbox key is never a platform key (PLATFORM_KEY_REQUIRED, 403)',
+  'billing.postPlatformBillingQuotes':
+    'a platform route, and a sandbox key is never a platform key (PLATFORM_KEY_REQUIRED, 403)',
   'wallet-providers.postWalletProvidersReissue':
     'Google and Samsung ship dark: it answers WALLET_PROVIDER_DISABLED',
   'zapier.postZapierHooks': 'a sandbox key never holds the zapier scope (MISSING_SCOPE, 403)',
@@ -175,6 +177,7 @@ const call = (method: string, path: string, body: string) =>
 /** The examples this test selects: a new one must be added here (and made to work, or listed in KNOWN_R13). */
 const PINNED = [
   'billing.postOrgsByIdBillingEventPasses',
+  'billing.postPlatformBillingQuotes',
   'broadcasts.patchBroadcastsById',
   'broadcasts.postBroadcasts',
   'broadcasts.postBroadcastsPreview',

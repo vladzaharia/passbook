@@ -12,7 +12,7 @@ export const PlanChangeParamsSchema = z.strictObject({ id: IdSchema });
 export const PlanChangeQuerySchema = z.strictObject({
   plan: Plan,
   interval: Interval,
-  /** Add-ons to keep on a downgrade, comma separated. */
+  /** Add-ons to keep on a downgrade, comma separated; `id:2` keeps two. */
   keep: z.string().max(1000).optional(),
 });
 
@@ -21,6 +21,16 @@ export const PlanChangeBodySchema = z.strictObject({
   interval: Interval,
   /** Downgrade only: the add-ons to keep from the change on. */
   keepAddonIds: z.array(z.string().min(1).max(64)).max(64).optional(),
+  /** Downgrade only: add-ons to keep with a quantity (managed IDs). An id in `keepAddonIds` alone keeps one. */
+  keepAddons: z
+    .array(
+      z.strictObject({
+        addonId: z.string().min(1).max(64),
+        quantity: z.number().int().min(1).max(100),
+      }),
+    )
+    .max(64)
+    .optional(),
 });
 export type PlanChangeInput = z.output<typeof PlanChangeBodySchema>;
 
@@ -69,6 +79,8 @@ export const PlanChangePreviewSchema = z.object({
     z.object({
       addonId: z.string(),
       inUse: z.number().int(),
+      /** What it keeps when ticked, and what the org needs when not. */
+      quantity: z.number().int(),
       priceMinor: z.number().int(),
       requires: z.array(z.string()),
       ticked: z.boolean(),

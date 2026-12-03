@@ -1,7 +1,8 @@
 /** Checks of `paper.blocks` (print designs 03 3.4, 3.8): a region the design has, text paper may print, no credential. */
 import { type BlockRegion, MAX_KEEP } from '../print/blocks/schema.ts';
 import { fieldKeysOf, textProblem } from '../print/blocks/scope.ts';
-import { facesOf } from '../print/frames.ts';
+import { facesOf, pageRect, placeSlots } from '../print/frames.ts';
+import { drawnRegions } from '../print/region-decl.ts';
 import { printContext } from '../print/registry.ts';
 import type { PrintDesign } from '../print/schema.ts';
 import type { PaperExtras } from './paper-extras.ts';
@@ -19,17 +20,13 @@ interface BlockCheck {
   fieldCarries: (key: string) => 'scan' | 'lookup' | 'barcode' | undefined;
 }
 
-/** The regions a design draws, parts expanded. */
+/** The regions a design draws, parts expanded, aliases followed, `none` left out. */
 function regionsOf(design: PrintDesign): Set<BlockRegion> {
   const { parts } = printContext();
   const out = new Set<BlockRegion>();
-  for (const { frame } of facesOf(design)) {
-    const slots = [
-      ...(frame.slots ?? []),
-      ...(frame.parts ?? []).flatMap((u) => parts.get(u.part)?.slots ?? []),
-    ];
-    for (const s of slots) if (s.type === 'region') out.add(s.region);
-  }
+  for (const { frame, size } of facesOf(design))
+    for (const r of drawnRegions(placeSlots(frame, pageRect(size), parts).placed, frame))
+      out.add(r);
   return out;
 }
 

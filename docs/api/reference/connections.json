@@ -148,6 +148,7 @@
           "autoEmail": true,
           "onMissing": "keep",
           "voidWhen": [],
+          "objects": ["records"],
           "webhookPrevUntil": null,
           "mode": "poll",
           "intervalSeconds": 900,
@@ -234,6 +235,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "poll",
       "intervalSeconds": 900,
@@ -299,6 +301,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "poll",
       "intervalSeconds": 900,
@@ -389,6 +392,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "poll",
       "intervalSeconds": 1800,
@@ -874,6 +878,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": 1795658400000,
       "mode": "hybrid",
       "intervalSeconds": 900,
@@ -929,6 +934,7 @@
       "autoEmail": true,
       "onMissing": "keep",
       "voidWhen": [],
+      "objects": ["records"],
       "webhookPrevUntil": null,
       "mode": "hybrid",
       "intervalSeconds": 900,
@@ -1414,10 +1420,12 @@
   "connections.putConnectionsByIdOutbound": {
     "description": "Turns outbound sync on or off. Turning it on starts at the newest event; nothing earlier is sent. Returns the backlog: pending and dead operations. Needs connections:write.",
     "request": {
-      "enabled": true
+      "enabled": true,
+      "deleteOnVoid": false
     },
     "response": {
       "enabled": true,
+      "deleteOnVoid": false,
       "pending": 7,
       "dead": 13
     }
@@ -1575,7 +1583,13 @@
       "rotatedFrom": null
     }
   },
-  "connections.deleteConnectionsByIdZapierHooksByHookId": {
-    "description": "Removes one hook of a Zapier connection. Its Zap stops getting events."
+  "connections.getConnectionsByIdOutbound": {
+    "description": "Reads whether outbound sync is on, whether a voided pass deletes the vendor record, and the backlog: pending and dead operations. Needs connections:read.",
+    "response": {
+      "enabled": true,
+      "deleteOnVoid": false,
+      "pending": 2,
+      "dead": 0
+    }
   }
 }

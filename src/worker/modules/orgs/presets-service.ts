@@ -85,6 +85,8 @@ async function moveOrg(
     presetRevision: number;
     before: EntitlementValues;
     after: EntitlementValues;
+    /** No edit is recorded behind the revision (a seeded preset, or an org put back by a migration). */
+    unrecorded: boolean;
   },
   org: { org_id: string; revision: number; preset_revision: number },
 ): Promise<boolean> {
@@ -98,7 +100,7 @@ async function moveOrg(
   );
   // `previous_values` is one edit back. An org further behind (an org save raced two edits) has no recorded
   // before: journal it as a full re-evaluation from everything on, so every channel the plan blocks now is stopped.
-  const gap = org.preset_revision < p.presetRevision - 1;
+  const gap = p.unrecorded || org.preset_revision < p.presetRevision - 1;
   if (gap)
     ctx.log.warn('entitlement.preset_gap', {
       orgId: org.org_id,
@@ -187,11 +189,6 @@ export async function setPreset(
     ([key, value]) => !same(current[key as keyof EntitlementValues], value),
   );
   const waiting = await pendingCount(db, input.preset, meta.revision);
-  if (waiting > 0 && meta.previous_values === null)
-    throw new ConflictError(
-      'This preset has no record of its last change. Ask an engineer to move its organizations.',
-      'PRESET_MOVING',
-    );
   let revision = meta.revision;
   let before = parseValuesJson(ctx, meta.previous_values);
   let after = current;
@@ -243,7 +240,9 @@ export async function setPreset(
   } else if (waiting === 0) return { preset: await presetOf(ctx, input.preset), moved: 0 };
 
   let moved = 0;
-  const move = { preset: input.preset, presetRevision: revision, before, after };
+  // Without a recorded edit the orgs still waiting are re-evaluated in full, as an org further behind is.
+  const unrecorded = edits.length === 0 && meta.previous_values === null;
+  const move = { preset: input.preset, presetRevision: revision, before, after, unrecorded };
   for (const org of await pendingOrgs(db, input.preset, revision, limit)) {
     try {
       if (await moveOrg(ctx, admin, by, actor, move, org)) moved++;

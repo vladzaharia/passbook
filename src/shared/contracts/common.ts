@@ -39,6 +39,8 @@ export const ProblemSchema = z.object({
   /** FEATURE_LIMIT_REACHED: the cap and the count the organization holds. */
   limit: z.number().int().optional(),
   used: z.number().int().optional(),
+  /** OVER_NEW_LIMIT: what the new plan has to hold. */
+  need: z.number().int().optional(),
   /** IDP_SIGN_IN_REQUIRED: where to sign in with Polaris ID. */
   signInUrl: z.string().optional(),
   /** OPERATION_RUNNING: the operation already doing this. */
