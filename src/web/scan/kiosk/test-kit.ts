@@ -54,7 +54,7 @@ const full = (path: string) => `/scan${path}`;
 
 /**
  * A server that answers only the kiosk allowlist: a path outside it throws, a body the endpoint's
- * schema refuses throws, and every answer is parsed by the endpoint's response schema.
+ * schema refuses throws, and every answer is parsed by the endpoint's response schema, and a client that passes any other schema throws.
  */
 export function fakeKioskServer(handlers: Record<string, Handler>) {
   const calls: Call[] = [];
@@ -76,7 +76,10 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
     const handler = (handlers as Record<string, Handler>)[`${method} ${ep.path}`];
     if (!handler) throw new Error(`No fake for ${method} ${ep.path}`);
     const data = await handler(body);
-    return schema ? schema.parse(data) : undefined;
+    // The client must parse with the endpoint's own schema, and the answer is parsed by that one.
+    if ((schema ?? null) !== ep.response)
+      throw new Error(`Client schema is not the endpoint's: ${method} ${url}`);
+    return ep.response ? ep.response.parse(data) : undefined;
   }) as ScanRequest;
   const staff = {
     staffSignIn: vi.fn(
@@ -95,6 +98,7 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
   const api = createKioskApi({ request, staffNewPin: vi.fn() } as never);
   return {
     api,
+    request,
     calls,
     staff,
     called: (m: string, p: string) => calls.filter((c) => c.method === m && c.path === p),
