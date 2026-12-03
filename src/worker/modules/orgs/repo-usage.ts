@@ -35,8 +35,10 @@ export async function orgUsage(db: D1Database, orgId: string, now: number): Prom
          + (SELECT COUNT(*) FROM org_invitations i WHERE i.org_id = o.id AND i.revoked_at IS NULL
              AND i.accepted_at IS NULL AND i.expires_at > ?) AS members,
        (SELECT COUNT(*) FROM api_keys k WHERE k.org_id = o.id AND k.revoked_at IS NULL
-         AND (k.expires_at IS NULL OR k.expires_at > ?)) AS keys,
-       (SELECT COUNT(*) FROM webhook_endpoints we WHERE we.org_id = o.id) AS endpoints,
+         AND (k.expires_at IS NULL OR k.expires_at > ?)
+         AND NOT EXISTS (SELECT 1 FROM api_key_connections b WHERE b.key_id = k.id)) AS keys,
+       (SELECT COUNT(*) FROM webhook_endpoints we WHERE we.org_id = o.id
+         AND we.owner_connection_id IS NULL) AS endpoints,
        (SELECT COUNT(*) FROM connections cn WHERE cn.org_id = o.id) AS connections,
        (SELECT COUNT(*) FROM scan_staff st WHERE st.org_id = o.id AND st.disabled_at IS NULL) AS staff,
        (SELECT COUNT(*) FROM scan_zones z WHERE z.org_id = o.id AND z.archived_at IS NULL) AS zones,

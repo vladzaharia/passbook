@@ -176,6 +176,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
       twoSided,
       page,
       options,
+      ...(frame.baseline ? { baseline: frame.baseline } : {}),
       slots: new Map(shown.map((p) => [p.slot.id, p])),
       blank: (id) => blanked.add(id),
       undraw: (what) => undrawn.add(what),

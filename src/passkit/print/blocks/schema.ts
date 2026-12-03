@@ -69,6 +69,9 @@ export const Block = z.discriminatedUnion('kind', [
 ]);
 export type Block = z.infer<typeof Block>;
 export type BlockKind = Block['kind'];
+/** The one list of kinds, read off the union: a kind added to `Block` is a kind regions can allow (R1b adds more). */
+export const BLOCK_KINDS = Block.options.map((o) => o.shape.kind.value) as readonly BlockKind[];
+export const BlockKindName = z.enum(BLOCK_KINDS as [BlockKind, ...BlockKind[]]);
 
 const uniqueIds = (blocks: readonly Block[]) =>
   new Set(blocks.map((b) => b.id)).size === blocks.length;
