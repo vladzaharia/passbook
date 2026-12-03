@@ -12,8 +12,8 @@
   --duo-operator-height: 100%;
   --duo-operator-bottom: 0px;
   --scan-dock-h: 174px;
-  --scan-card-top: 117px;
-  --scan-card-bottom: calc(var(--scan-dock-h) + 116px);
+  --scan-card-top: calc(var(--duo-scan-top) + env(safe-area-inset-top, 0px) + 72px);
+  --scan-card-bottom: calc(var(--scan-dock-h) + 100px);
   --scan-card-w: min(560px, calc(var(--duo-scan-width) - 32px));
 }
 .scan-shell[data-surface="duo"] > .scan-card-layer {
@@ -85,13 +85,22 @@
   margin: 0;
 }
 
+/* The phone's seat and art scale, centred in the scan pane. */
 .scan-shell[data-surface="duo"] .scan-buddy-seat {
-  left: var(--duo-scan-left);
+  left: calc(var(--duo-scan-left) + (var(--duo-scan-width) - 106px) / 2);
   right: auto;
-  bottom: calc(var(--duo-scan-bottom) + var(--scan-dock-h) - 12px);
-  width: min(192px, var(--duo-scan-width));
-  /* The duo keeps its raised seat: its dock sits on the other pane. */
-  height: 144px;
+  margin: 0;
+  bottom: calc(
+    var(--duo-scan-bottom) +
+    var(--scan-dock-h) -
+    4px +
+    env(safe-area-inset-bottom, 0px)
+  );
+  width: 106px;
+}
+.scan-shell[data-surface="duo"] .scan-buddy-seat > * {
+  transform: scale(0.55);
+  transform-origin: 50% 100%;
 }
 
 .scan-shell[data-surface="duo"] .scan-operator {

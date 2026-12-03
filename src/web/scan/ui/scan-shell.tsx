@@ -12,8 +12,8 @@ import './scan-duo.css';
 import './scan-phone.css';
 import './scan-landscape.css';
 import './scan-sun.css';
-import { type Tint, VerdictRing, VerdictWash } from '../result/verdict-ring.tsx';
 import { duoDivision, panesOf } from '../platform/duo-division.ts';
+import { type Tint, VerdictRing, VerdictWash } from '../result/verdict-ring.tsx';
 import { type Announcement, LiveAnnouncer } from './live-announcer.tsx';
 
 type DuoStyle = CSSProperties & Record<`--duo-${string}`, string>;
