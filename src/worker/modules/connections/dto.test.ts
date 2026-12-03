@@ -129,6 +129,7 @@ describe('connectorInfo', () => {
         import: false,
         upload: false,
         objects: ['records'],
+        window: false,
       },
       write: { objects: {} },
       inbound: { webhook: 'manual' },
