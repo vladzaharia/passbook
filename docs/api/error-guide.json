@@ -1325,6 +1325,12 @@
     "fix": "Upload the file again with POST /api/v1/pass-imports.",
     "retryable": false
   },
+  "IMPORT_FILE_TOO_LARGE": {
+    "title": "Import file too large",
+    "when": "The file is larger than 2 MB.",
+    "fix": "Split it into smaller files and upload each one.",
+    "retryable": false
+  },
   "IMPORT_FILE_GONE": {
     "title": "Import file gone",
     "when": "The file is gone.",

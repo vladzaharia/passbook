@@ -5,7 +5,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { requireOrgCapability } from '../orgs/access.ts';
 import { tenantAuthorityOf } from './http.ts';
 import type { Pass } from './repo-map.ts';
-import { getPass } from './repo-read-pass.ts';
+import { getPass, memberOfInactiveOrg } from './repo-read-pass.ts';
 import { assertWritableMode, type PassScope, type ScopeArg } from './scope.ts';
 
 /** Reads a pass for a change: missing, out of org, or (for API keys and sessions) the other mode fails. */
@@ -28,7 +28,19 @@ export async function requireTenantPassRead(
   if (auth.kind === 'session') {
     // A Workbench token reads its own org only; a sandbox has no Live to read.
     assertWorkbenchOrg(auth, orgId);
-    const membership = await requireOrgCapability(ctx, auth.userId, orgId, 'passes:read');
+    const membership = await requireOrgCapability(ctx, auth.userId, orgId, 'passes:read').catch(
+      async (error: unknown) => {
+        if (
+          error instanceof ForbiddenError &&
+          (await memberOfInactiveOrg(ctx.env.DB, auth.userId, orgId))
+        )
+          throw new ForbiddenError(
+            'Organization access changed. Reload and retry.',
+            'ORG_ACCESS_CHANGED',
+          );
+        throw error;
+      },
+    );
     if (auth.mode === 'live' && membership.testOnly) throw orgTestOnly();
   } else if (auth.kind === 'api_key') {
     assertOrgAccess(auth, orgId);

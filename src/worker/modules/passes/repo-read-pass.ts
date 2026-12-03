@@ -136,3 +136,18 @@ export async function retentionBlock(
   );
   return row?.held ? 'held' : row?.moving ? 'transfer' : null;
 }
+
+/** A member of a suspended org is still a member: they hear what changed, not "not found". */
+export async function memberOfInactiveOrg(
+  db: D1Database,
+  userId: string,
+  orgId: string,
+): Promise<boolean> {
+  const row = await first<{ id: string }>(
+    db,
+    `SELECT m.id FROM org_memberships m JOIN orgs o ON o.id = m.org_id
+     WHERE m.user_id = ? AND m.org_id = ? AND m.revoked_at IS NULL AND o.status != 'active'`,
+    [userId, orgId],
+  );
+  return row !== null;
+}

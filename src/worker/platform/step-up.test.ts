@@ -380,6 +380,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/passes/:id/rotate-link",
         "POST /api/v1/passes/bulk",
         "POST /api/v1/passes/bulk-runs",
+        "POST /api/v1/platform/alerts/test",
         "POST /api/v1/platform/apple/identities",
         "POST /api/v1/platform/apple/identities/:id/default",
         "POST /api/v1/platform/apple/identity-moves",
