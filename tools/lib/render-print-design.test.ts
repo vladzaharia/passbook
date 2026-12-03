@@ -63,6 +63,16 @@ describe('combos', () => {
     ]);
     expect(() => combos({ ...base, size: 'a4' }, AVAILABLE)).toThrow(/no size/);
   });
+  it('parses --holder and --type and suffixes the file names with them', () => {
+    const args = parseArgs(['--design', 'a', '--out', 'o', '--holder', 'Li Wu', '--type', 'VIP']);
+    expect(args.holder).toBe('Li Wu');
+    expect(args.type).toBe('VIP');
+    const list = combos(
+      { ...args, size: 'cr80', faces: 'front', ink: 'colour', content: 'sample' },
+      AVAILABLE,
+    );
+    expect(list.map((c) => c.name)).toEqual(['cr80-front-sample-colour-li-wu-vip']);
+  });
 });
 
 describe('report', () => {

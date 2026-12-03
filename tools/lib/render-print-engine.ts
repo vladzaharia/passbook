@@ -38,13 +38,27 @@ export const designFaces = (design: PrintDesign): { size: string; face: PageFace
 
 type Drawn = NonNullable<ReturnType<typeof drawPaperCode>>;
 
-export function sceneFor(design: PrintDesign, c: Combo, accent: string | undefined): Scene<Drawn> {
+export function sceneFor(
+  design: PrintDesign,
+  c: Combo,
+  accent: string | undefined,
+  override: { holder?: string | undefined; type?: string | undefined } = {},
+): Scene<Drawn> {
   const worst = c.content === 'worst';
+  const base = worst ? worstContent(SAMPLE_FIELD_KEYS) : sampleContent();
+  const content = {
+    ...base,
+    roles: {
+      ...base.roles,
+      ...(override.holder ? { holder: override.holder } : {}),
+      ...(override.type ? { type: override.type } : {}),
+    },
+  };
   return layoutScene<Drawn>({
     design,
     size: c.size as never,
     faces: c.run,
-    content: worst ? worstContent(SAMPLE_FIELD_KEYS) : sampleContent(),
+    content,
     colours: { pass: { bg: '#1d3557', fg: '#ffffff', label: accent ?? '#e63946' } },
     mode: 'live',
     ink: c.ink,

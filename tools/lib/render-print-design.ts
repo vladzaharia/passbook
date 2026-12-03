@@ -12,11 +12,14 @@ export interface RenderArgs {
   ink: (typeof INK_ARGS)[number];
   content: (typeof CONTENT_ARGS)[number];
   accent?: string;
+  /** Replaces the holder name (`--holder`) or the pass type (`--type`) of the sample or worst-case content. */
+  holder?: string;
+  type?: string;
   out: string;
 }
 
 export const USAGE =
-  'usage: npx tsx tools/render-print-design.ts --design <id> [--size <size>|all] [--faces both|front|solo|all] [--ink colour|mono|both] [--content sample|worst|both] [--accent <hex>] --out <dir>';
+  'usage: npx tsx tools/render-print-design.ts --design <id> [--size <size>|all] [--faces both|front|solo|all] [--ink colour|mono|both] [--content sample|worst|both] [--accent <hex>] [--holder <name>] [--type <word>] --out <dir>';
 
 const oneOf = <T extends string>(flag: string, value: string, allowed: readonly T[]): T => {
   if (!(allowed as readonly string[]).includes(value))
@@ -33,7 +36,7 @@ export function parseArgs(argv: readonly string[]): RenderArgs {
       throw new Error(`bad argument "${flag}"\n${USAGE}`);
     given.set(flag.slice(2), value);
   }
-  const known = ['design', 'size', 'faces', 'ink', 'content', 'accent', 'out'];
+  const known = ['design', 'size', 'faces', 'ink', 'content', 'accent', 'holder', 'type', 'out'];
   for (const k of given.keys())
     if (!known.includes(k)) throw new Error(`unknown flag --${k}\n${USAGE}`);
   const design = given.get('design');
@@ -49,9 +52,19 @@ export function parseArgs(argv: readonly string[]): RenderArgs {
     ink: oneOf('ink', given.get('ink') ?? 'both', INK_ARGS),
     content: oneOf('content', given.get('content') ?? 'both', CONTENT_ARGS),
     ...(accent ? { accent: accent.toLowerCase() } : {}),
+    ...(given.get('holder') ? { holder: given.get('holder') } : {}),
+    ...(given.get('type') ? { type: given.get('type') } : {}),
     out,
   };
 }
+
+/** A file-name part from free text. */
+const slug = (text: string): string =>
+  text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 24);
 
 export type PageFace = 'front' | 'back' | 'solo';
 
@@ -75,7 +88,7 @@ const FACE_SETS: Record<RenderArgs['faces'], readonly PageFace[]> = {
 
 /** Every size x face x content x ink the arguments ask for, limited to the faces the design has. */
 export function combos(
-  args: Pick<RenderArgs, 'size' | 'faces' | 'ink' | 'content' | 'accent'>,
+  args: Pick<RenderArgs, 'size' | 'faces' | 'ink' | 'content' | 'accent' | 'holder' | 'type'>,
   available: readonly { size: string; face: PageFace }[],
 ): Combo[] {
   const sizes = [...new Set(available.map((a) => a.size))].sort();
@@ -96,7 +109,7 @@ export function combos(
             content,
             ink,
             run: face === 'solo' ? 'front' : 'both',
-            name: `${size}-${face}-${content}-${ink}${args.accent ? `-${args.accent.slice(1)}` : ''}`,
+            name: `${size}-${face}-${content}-${ink}${args.accent ? `-${args.accent.slice(1)}` : ''}${args.holder ? `-${slug(args.holder)}` : ''}${args.type ? `-${slug(args.type)}` : ''}`,
           });
     }
   }
