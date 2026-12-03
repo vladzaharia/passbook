@@ -22,6 +22,10 @@ export const JobSchema = z.discriminatedUnion('kind', [
     /** The last org of the previous slice. */
     after: z.string().optional(),
   }),
+  /** Sends the org's due provider calls in order, a few per message. */
+  z.object({ kind: z.literal('billing.outbox'), orgId: z.string().min(1) }),
+  /** Applies one stored provider event to the refs. */
+  z.object({ kind: z.literal('billing.inbound'), eventId: z.string().min(1) }),
   z.object({ kind: z.literal('push.deliver'), outboxId: z.string() }),
   z.object({ kind: z.literal('email.send'), outboxId: z.string() }),
   z.object({ kind: z.literal('join.resend'), passId: z.string(), linkId: z.string() }),

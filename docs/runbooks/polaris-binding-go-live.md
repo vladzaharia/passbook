@@ -7,7 +7,7 @@ profile: passbook-polaris-binding
 
 Owner only. Agents never deploy or use `--remote` (AGENTS.md).
 
-Settings, Polaris ID shows the dry-run ledger and Go live state. First turn-on: [[Polaris Binding Turn On]].
+Platform › Polaris ID shows the dry-run ledger and Go live state. First turn-on: [[Polaris Binding Turn On]].
 
 Use after the binding has run in dry run for about a week ([[Polaris Binding Turn On]]). Switches `WRITE_MODE` to `live`, after which the binding really writes to Polaris ID. Dry-run rows (`idp_calls` with `dry_run`) show what it would have done; read them first.
 
@@ -29,12 +29,10 @@ Look for unexpected targets, errors and `binding.*` codes in Workers Logs.
 
 Edit `workers/polaris-binding/wrangler.jsonc`: `WRITE_MODE` to `live`. Commit it.
 
-## 3. Redeploy the binding
+## 3. Merge to main
 
-```sh name=deploy-binding confirm="Redeploy polaris-binding with WRITE_MODE live (it will write to Polaris ID)?"
-npx wrangler deploy --config workers/polaris-binding/wrangler.jsonc
-```
+CI deploys the binding when the commit lands on `main` (its summary lists the new version). Check `health()` and `idp_calls` afterwards.
 
 ## Stop it
 
-[[Polaris Binding Compromise]] covers revoking the key. To stop writes without a deploy, a freeze row blocks every write (`IDP_FROZEN`); thaw with [[Polaris Binding Thaw]]. Set `WRITE_MODE` back to `dry_run` and redeploy to return to dry run.
+[[Polaris Binding Compromise]] covers revoking the key. To stop writes without a deploy, a freeze row blocks every write (`IDP_FROZEN`); thaw with [[Polaris Binding Thaw]]. Set `WRITE_MODE` back to `dry_run` and merge to `main` to return to dry run.

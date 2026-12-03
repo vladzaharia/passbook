@@ -59,6 +59,29 @@ export interface IdpHealth {
   mode: 'dry_run' | 'live';
   frozen: boolean;
   budget: Record<string, { day: number; limit: number }>;
+  /** What stops a setup run as a whole (`binding_*`, `env_*`, `group_name_mismatch:*`): the binding's own gate. */
+  setupBlock: string[];
+  /** The four non-sensitive sign-up policy facts, a default-group count and whether a mail server is set; null when unread. */
+  signup: SignupFacts | null;
+  /** PassBook's sign-in app as the binding last read it; null when unread. */
+  client: ClientFacts | null;
+}
+
+export interface SignupFacts {
+  allowUserSignups: 'disabled' | 'withToken' | 'open';
+  emailVerification: 'disabled' | 'optional' | 'required';
+  requireUserEmail: boolean;
+  emailsVerified: boolean;
+  defaultGroups: number;
+  mail: boolean;
+}
+export interface ClientFacts {
+  name: string;
+  id: string;
+  restricted: boolean;
+  allowedRoles: string[];
+  logo: boolean;
+  callbacks: number;
 }
 
 export interface IdpDryRun {
@@ -155,6 +178,18 @@ export interface IdpCall {
 /** A setup write says whether it is a dry run: the binding refuses a call without the flag. */
 export type SetupCtx = WriteCtx & { dryRun: boolean };
 
+/** The two policy keys `ensureSignupSettings` may change, and nothing else. */
+export type SignupPolicy = Pick<SignupFacts, 'allowUserSignups' | 'emailVerification'>;
+/** `acceptUnverified` is the count of unverified accounts the caller saw: a write refuses when more exist now. */
+export type SignupCtx = SetupCtx & { acceptUnverified?: number; accept?: 'unverified_users'[] };
+export interface SignupResult {
+  changed: boolean;
+  from: SignupPolicy;
+  to: SignupPolicy;
+  unverifiedUsers: number;
+  dryRun: boolean;
+}
+
 /** What `placeRoleGroups` did, or would do, per configured role. */
 export type RolePlacement = 'already' | 'recorded' | 'created' | 'adopted' | 'missing' | 'in_use';
 export interface PlaceResult {
@@ -249,4 +284,6 @@ export interface IdpRpc {
     ctx: SetupCtx,
   ): Promise<{ result: 'already' | 'created' | 'rotated'; dryRun: boolean }>;
   syncScim(ctx: SetupCtx): Promise<{ result: 'synced'; dryRun: boolean }>;
+  /** Sets sign-ups to invitation only and email verification to required, nothing else. Reasons: `signup_needs_mail`, `signup_needs_email_policy`, `unverified_users:<n>`, `config_layout`, `config_ui_disabled`. */
+  ensureSignupSettings(ctx: SignupCtx): Promise<SignupResult>;
 }

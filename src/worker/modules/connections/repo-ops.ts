@@ -8,6 +8,7 @@ export interface OutboundRow {
   connection_id: string;
   org_id: string;
   enabled: number;
+  delete_on_void: number;
   cursor: number;
   known_next: number | null;
   updated_at: number;
@@ -64,31 +65,42 @@ export const getOutbound = (db: D1Database, orgId: string, connectionId: string)
     [connectionId, orgId],
   );
 
-/** Turning it on starts at the newest event of the org: nothing before it is replayed. */
+/** The org's newest live event: a connection turned on starts here, so nothing before it is replayed. */
+export async function newestSeq(db: D1Database, orgId: string): Promise<number> {
+  const newest = await first<{ seq: number }>(
+    db,
+    "SELECT COALESCE(MAX(seq), 0) AS seq FROM event_feed WHERE org_id = ? AND mode = 'live'",
+    [orgId],
+  );
+  return newest?.seq ?? 0;
+}
+
+/**
+ * Turning it on starts at the newest event of the org: nothing before it is replayed. `deleteOnVoid`
+ * left out keeps the stored rule (off on a first write).
+ */
 export async function setOutbound(
   db: D1Database,
   orgId: string,
   connectionId: string,
   enabled: boolean,
   now: number,
+  deleteOnVoid?: boolean,
 ): Promise<void> {
-  const newest = await first<{ seq: number }>(
-    db,
-    "SELECT COALESCE(MAX(seq), 0) AS seq FROM event_feed WHERE org_id = ? AND mode = 'live'",
-    [orgId],
-  );
+  const seq = await newestSeq(db, orgId);
   await run(
     db,
-    `INSERT INTO connection_outbound (connection_id, org_id, enabled, cursor, known_next, updated_at)
-     SELECT ?1, ?2, ?3, ?5, NULL, ?4
+    `INSERT INTO connection_outbound (connection_id, org_id, enabled, cursor, known_next, updated_at, delete_on_void)
+     SELECT ?1, ?2, ?3, ?5, NULL, ?4, ?6
      WHERE EXISTS (SELECT 1 FROM connections WHERE id = ?1 AND org_id = ?2)
      ON CONFLICT (connection_id) DO UPDATE SET
+       ${deleteOnVoid === undefined ? '' : 'delete_on_void = excluded.delete_on_void,'}
        cursor = CASE WHEN excluded.enabled = 1 AND connection_outbound.enabled = 0
          THEN excluded.cursor ELSE connection_outbound.cursor END,
        known_next = CASE WHEN excluded.enabled = 1 AND connection_outbound.enabled = 0
          THEN NULL ELSE connection_outbound.known_next END,
        enabled = excluded.enabled, updated_at = excluded.updated_at`,
-    [connectionId, orgId, enabled ? 1 : 0, now, enabled ? (newest?.seq ?? 0) : 0],
+    [connectionId, orgId, enabled ? 1 : 0, now, enabled ? seq : 0, deleteOnVoid ? 1 : 0],
   );
 }
 

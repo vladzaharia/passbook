@@ -92,6 +92,9 @@ export class PolarisBinding extends WorkerEntrypoint<BindingEnv> implements IdpR
   syncScim(...a: Parameters<SetupRpc['syncScim']>) {
     return api(this.env).syncScim(...a);
   }
+  ensureSignupSettings(...a: Parameters<SetupRpc['ensureSignupSettings']>) {
+    return api(this.env).ensureSignupSettings(...a);
+  }
   calls(...a: Parameters<IdpRpc['calls']>) {
     return api(this.env).calls(...a);
   }
