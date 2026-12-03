@@ -45,7 +45,7 @@ One command. It creates the D1 `polaris-binding` only if it does not exist, writ
 npm run binding:first-deploy
 ```
 
-Commit the D1 id it wrote, then ask an agent to merge it. The same PR adds the main Worker's `IDP` service entry, so Settings, Polaris ID appears only after CI deploys that commit. After this first deploy (it creates the D1 and sets the secret), CI deploys the Worker on every green `main` commit that changes it.
+Commit the D1 id it wrote, then ask an agent to merge it. The same PR adds the main Worker's `IDP` service entry, so Platform, Polaris ID appears only after CI deploys that commit. After this first deploy (it creates the D1 and sets the secret), CI deploys the Worker on every green `main` commit that changes it.
 
 ```sh name=show-config-change confirm=no
 git diff --stat -- workers/polaris-binding/wrangler.jsonc

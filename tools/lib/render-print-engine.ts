@@ -19,7 +19,7 @@ import { toSvg } from '../../src/shared/pass-view/barcode-svg.ts';
 import { drawPaperCode } from '../../src/web/paper/drawing.ts';
 import { PRINT_FONT_CSS } from '../../src/web/paper/scene-fonts.ts';
 import { SceneSvg } from '../../src/web/paper/scene-svg.tsx';
-import type { Combo, PageFace, PageReport } from './render-print-design.ts';
+import { type Combo, type PageFace, type PageReport, pastEdge } from './render-print-design.ts';
 
 export { PRINT_FONT_CSS, SAMPLE_CODE };
 
@@ -125,19 +125,7 @@ export function measure(scene: Scene<Drawn>, page: number, name: string): PageRe
     if (tile?.type === 'rect') quiet = (code.x - tile.x) / code.module;
   }
   const events = (scene.fit ?? []).filter((e) => e.face === p?.face);
-  const clipped: string[] = [];
-  const eps = 0.05;
-  for (const i of items) {
-    if (!p) break;
-    const [x0, x1, y1] =
-      i.type === 'text'
-        ? [i.x, i.x + i.width, i.baseline]
-        : i.type === 'code'
-          ? [i.x, i.x + i.w, i.y + i.h]
-          : [0, 0, 0];
-    if (x0 < -eps || x1 > p.wMm + eps || y1 > p.hMm + eps)
-      clipped.push(i.type === 'text' ? `"${i.runs[0]?.text.slice(0, 16)}"` : i.type);
-  }
+  const clipped = p ? pastEdge(p.items, p.wMm, p.hMm) : [];
   for (const e of events) if (e.event === 'overflow') clipped.push(`overflow ${e.block}`);
   return {
     name,

@@ -6,6 +6,7 @@ import { usePrintFonts } from '../../../paper/use-print-fonts.ts';
 import { Badge, Button, OptionTile, Skeleton } from '../../../ui/index.ts';
 import { StateView } from '../../../ui/state-view.tsx';
 import { usePrintDesigns } from './print-design-api.ts';
+import { isDrawable, NoPreview } from './print-drawable.tsx';
 import type { PrintLook } from './print-look.ts';
 import { PrintScene } from './print-scene.tsx';
 
@@ -17,7 +18,7 @@ export function PrintThumb({
   size,
   look,
 }: {
-  design: PrintDesignSummary;
+  design: Pick<PrintDesignSummary, 'id' | 'name'>;
   size: PaperSize;
   look: PrintLook;
 }) {
@@ -27,7 +28,11 @@ export function PrintThumb({
       className="block w-full overflow-hidden rounded-md border border-border bg-white [&_svg]:block [&_svg]:h-auto [&_svg]:w-full"
       style={{ aspectRatio: `${widthMm} / ${heightMm}` }}
     >
-      <PrintScene designId={design.id} size={size} look={look} label={design.name} />
+      {isDrawable(design.id) ? (
+        <PrintScene designId={design.id} size={size} look={look} label={design.name} />
+      ) : (
+        <NoPreview />
+      )}
     </span>
   );
 }
@@ -71,7 +76,7 @@ export function PrintDesignPicker({
     <div className="flex w-full flex-col gap-2" data-testid="print-designs">
       <ul className="grid list-none grid-cols-2 gap-2 p-0 sm:grid-cols-3" aria-label={COPY.design}>
         {shown.map((d) => (
-          <li key={d.id} className="min-w-0">
+          <li key={d.id} className="flex min-w-0">
             <OptionTile
               name="print-design"
               value={d.id}
@@ -84,7 +89,7 @@ export function PrintDesignPicker({
               media={<PrintThumb design={d} size={size} look={look} />}
               checked={chosen === d.id}
               onSelect={onPick}
-              className="h-full flex-col items-stretch gap-2 p-2"
+              className="h-full w-full flex-col items-stretch gap-2 p-2"
             />
           </li>
         ))}

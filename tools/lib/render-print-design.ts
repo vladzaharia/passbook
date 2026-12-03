@@ -171,3 +171,64 @@ export function photoRef(file: string, bytes: Uint8Array): string {
   if (!type) throw new Error(`--photo takes a png, jpg or svg file, not "${file}"`);
   return `data:${type};base64,${Buffer.from(bytes).toString('base64')}`;
 }
+
+/** The slice of a scene item the edge check reads. */
+export interface EdgeItem {
+  type: string;
+  x?: number;
+  y?: number;
+  w?: number;
+  h?: number;
+  width?: number;
+  baseline?: number;
+  size?: number;
+  rotate?: number;
+  runs?: { text: string }[];
+  items?: EdgeItem[];
+}
+
+/** Labels of text and codes whose box, after the rotation of every enclosing group, leaves the page. */
+export function pastEdge(items: readonly EdgeItem[], wMm: number, hMm: number): string[] {
+  const eps = 0.05;
+  const out: string[] = [];
+  const walk = (list: readonly EdgeItem[], tx: number, ty: number, deg: number): void => {
+    const rad = (deg * Math.PI) / 180;
+    const [cos, sin] = [Math.cos(rad), Math.sin(rad)];
+    for (const i of list) {
+      if (i.type === 'group') {
+        // Translate, then rotate about the translated origin: a child's offset turns with the group.
+        const gx = tx + (i.x ?? 0) * cos - (i.y ?? 0) * sin;
+        const gy = ty + (i.x ?? 0) * sin + (i.y ?? 0) * cos;
+        walk(i.items ?? [], gx, gy, deg + (i.rotate ?? 0));
+        continue;
+      }
+      if (i.type === 'clip') walk(i.items ?? [], tx, ty, deg);
+      let box: [number, number, number, number] | null = null;
+      if (i.type === 'text')
+        box = [i.x ?? 0, (i.baseline ?? 0) - (i.size ?? 0), i.width ?? 0, i.size ?? 0];
+      else if (i.type === 'code') box = [i.x ?? 0, i.y ?? 0, i.w ?? 0, i.h ?? 0];
+      if (!box) continue;
+      const [bx, by, bw, bh] = box;
+      const xs: number[] = [];
+      const ys: number[] = [];
+      for (const [cx, cy] of [
+        [bx, by],
+        [bx + bw, by],
+        [bx, by + bh],
+        [bx + bw, by + bh],
+      ] as const) {
+        xs.push(tx + cx * cos - cy * sin);
+        ys.push(ty + cx * sin + cy * cos);
+      }
+      if (
+        Math.min(...xs) < -eps ||
+        Math.max(...xs) > wMm + eps ||
+        Math.min(...ys) < -eps ||
+        Math.max(...ys) > hMm + eps
+      )
+        out.push(i.type === 'text' ? `"${i.runs?.[0]?.text.slice(0, 16)}"` : i.type);
+    }
+  };
+  walk(items, 0, 0, 0);
+  return out;
+}

@@ -1,6 +1,7 @@
 /** Static checks for the `paper` block (see paper.ts). */
 import type { z } from 'zod';
 import { PRINT_DESIGNS } from '../../generated/print-designs.ts';
+import { keepNoFit } from '../../shared/copy/issues-paper.ts';
 import { passFieldKeys } from '../print/blocks/bind.ts';
 import type { PrintNeed } from '../print/roles.ts';
 import type { PrintDesign } from '../print/schema.ts';
@@ -118,7 +119,7 @@ export function paperManifestIssues(
   }
   for (const { id, region, path, keep } of extra.skipped)
     if (keep)
-      error('PAPER_BLOCK_KEEP', `Kept block ${id} cannot print. Fix or remove it.`, path, {
+      error('PAPER_BLOCK_KEEP', keepNoFit(id), path, {
         name: id,
         region,
       });

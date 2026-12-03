@@ -11,6 +11,7 @@ import {
   formatTable,
   type PageReport,
   parseArgs,
+  pastEdge,
   photoRef,
   reportRows,
 } from './render-print-design.ts';
@@ -121,5 +122,36 @@ describe('sampleContent', () => {
     expect(t.validUntil).toBeGreaterThan(SAMPLE_NOW);
     expect(t.validFrom).toBeLessThanOrEqual(SAMPLE_NOW);
     expect(t.start).toBeGreaterThan(SAMPLE_NOW);
+  });
+});
+
+describe('pastEdge', () => {
+  const text = (x: number, baseline: number, width: number) => ({
+    type: 'text',
+    x,
+    baseline,
+    width,
+    size: 3,
+    runs: [{ text: 'ORG NAME' }],
+  });
+  const turned = (x: number, y: number, items: ReturnType<typeof text>[]) => ({
+    type: 'group',
+    x,
+    y,
+    rotate: 90,
+    items,
+  });
+
+  it('keeps unrotated behaviour: a line wider than the page is clipped', () => {
+    expect(pastEdge([text(2, 10, 40)], 54, 86)).toEqual([]);
+    expect(pastEdge([text(2, 10, 60)], 54, 86)).toEqual(['"ORG NAME"']);
+  });
+  it('does not clip rotated text that fits', () => {
+    // 60 mm long, turned 90 degrees down a 54 x 86 page: it runs along y, not x.
+    expect(pastEdge([turned(8, 10, [text(0, 0, 60)])], 54, 86)).toEqual([]);
+  });
+  it('clips rotated text that overruns the face', () => {
+    expect(pastEdge([turned(8, 10, [text(0, 0, 80)])], 54, 86)).toEqual(['"ORG NAME"']);
+    expect(pastEdge([turned(-1, 10, [text(0, 0, 20)])], 54, 86)).toEqual(['"ORG NAME"']);
   });
 });

@@ -119,6 +119,8 @@ export interface Drawn<D = unknown> {
   h: number;
   /** Items that must draw above everything else on the face (the code tile and symbol). */
   top?: SceneItem<D>[];
+  /** A region slot: where each drawn block sits, in page mm. Extra output; nothing draws from it. */
+  blocks?: { id: string; rect: Rect }[];
 }
 
 /** Slot drawers work on unknown drawings; only `code` places one, taken from the input. */

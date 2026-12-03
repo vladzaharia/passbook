@@ -206,6 +206,30 @@ describe('kiosk controls', () => {
     expect(await audit('scan.device.resume', k.id)).toHaveLength(1);
   });
 
+  it('a same-org scanning:write key pauses and resumes; a read key and another org do not', async () => {
+    await plan(fx.kit.org.id, 'business');
+    const s = await sessionIn(live());
+    const k = await made(s.id);
+    const url = (v: string) => `/scanning-sessions/${s.id}/devices/${k.id}/${v}`;
+    fx.fake.bindApiKeys(fx.kit.env, fx.kit.clock);
+    const write = fx.fake.apiKey({ orgId: fx.kit.org.id, scopes: ['scanning:write'] });
+    const paused = await fx.call('POST', url('pause'), {}, write);
+    expect(paused.status, await paused.clone().text()).toBe(200);
+    fx.kit.clock.advance(1000);
+    const back = await fx.call('POST', url('resume'), {}, write);
+    expect(back.status, await back.clone().text()).toBe(200);
+    expect(await back.json()).toMatchObject({ paused: false });
+    const read = fx.fake.apiKey({ orgId: fx.kit.org.id, scopes: ['scan-setup:read'] });
+    expect([401, 403]).toContain((await fx.call('POST', url('pause'), {}, read)).status);
+    const other = await makeOrg(fx.kit.fx);
+    const foreign = fx.fake.apiKey({ orgId: other.id, scopes: ['scanning:write'] });
+    await expectProblem(
+      await fx.call('POST', url('pause'), {}, foreign),
+      404,
+      'SCANNING_SESSION_NOT_FOUND',
+    );
+  });
+
   it('reload moves the config epoch and audits', async () => {
     const s = await sessionIn(live());
     const k = await made(s.id);
@@ -261,6 +285,8 @@ describe('kiosk-status', () => {
       battery: null,
       camera: null,
       nfcReader: null,
+      pinLocked: false,
+      pinLockScope: null,
       today: { pass: 0, findMe: 0, code: 0, walkIn: 0, group: 0, leaving: 0 },
       help: { opened: 0, medianAnswerS: null },
       misses: { today: 0, locked: false },

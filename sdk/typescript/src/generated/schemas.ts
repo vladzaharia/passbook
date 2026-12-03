@@ -14966,6 +14966,10 @@ export type PrintDesignsRetrieveResponse = {
     type: string;
     face: "front" | "back" | "solo";
     bind: Record<string, unknown> | null;
+    label: string;
+    order: number;
+    locked: boolean;
+    hideable: boolean;
     editable: boolean;
   }>;
   baseline: {
@@ -17641,6 +17645,14 @@ export type ScanSession = {
   counts: ScanCounts;
 };
 
+export type ScanSessionOrKiosk = ScanSession | {
+  staff: {
+    name: string;
+    role: "door" | "desk" | "manager";
+  } | null;
+  expiresAt: number | null;
+};
+
 export type ScanSetupAnswer = {
   replayed: boolean;
   mode: "live" | "test";
@@ -18454,6 +18466,14 @@ export type ScanWorkspace = {
     signIn: "paired" | "admin";
     adminName: string | null;
   };
+} | null;
+
+export type ScanWorkspaceOrKiosk = ScanWorkspace | {
+  staff: {
+    name: string;
+    role: "door" | "desk" | "manager";
+  } | null;
+  expiresAt: number | null;
 } | null;
 
 export type ScanZonesArchiveResponse = {
@@ -19298,6 +19318,12 @@ export type ScanningSessionsCreateParams = {
   } | null;
 };
 
+export type ScanningSessionsDevicesClearPinLockResponse = {
+  scannerId: string;
+  pinLocked: boolean;
+  pinLockScope: "device" | "org" | null;
+};
+
 export type ScanningSessionsDevicesCreateParams = {
   name?: string;
   deviceRole?: "scan" | "customer" | "monitor" | "kiosk";
@@ -19401,6 +19427,8 @@ export type ScanningSessionsDevicesKioskStatusResponse = {
     today: number;
     locked: boolean;
   };
+  pinLocked: boolean;
+  pinLockScope: "device" | "org" | null;
 };
 
 export type ScanningSessionsDevicesPauseResponse = {
@@ -21851,6 +21879,7 @@ export type WebhookEndpoint = {
   lastStatus: number | null;
   secretCreatedAt: number | null;
   previousSecretExpiresAt: number | null;
+  ownerConnectionId: string | null;
   createdAt: number;
 };
 
@@ -22041,3 +22070,24 @@ export type WebhookTestResult = {
   errorCode: string | null;
   captureId: string | null;
 };
+
+export type ZapierHooksCreateParams = {
+  hookUrl: string;
+  event: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed";
+  templateIds?: Array<string>;
+};
+
+export type ZapierHooksCreateResponse = {
+  id: string;
+  event: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed";
+  createdAt: number;
+};
+
+export type ZapierRetrieveCurrentResponse = {
+  orgId: string;
+  orgName: string;
+  connectionId: string;
+  mode: "live" | "test";
+};
+
+export type ZapierSamplesRetrieveResponse = Array<WebhookEvent>;
