@@ -27,9 +27,14 @@ export function useLoopFlags(
   const wide = useMediaQuery(CONSOLE_WIDE);
   const operator = consoleSurface(session, wide);
   const operatorPane = operator || duoLayout;
-  // Phones keep the handheld layout and its operator panel.
-  const handheld = phone && !operatorPane;
+  // Everything that is not an operator pane is the handheld: 640-899 px and short landscape windows too.
+  const handheld = !operatorPane;
   const auto = operator && !duoLayout;
+  // The camera follows a resize that flips the surface; a turn with no change does nothing.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: operatorPane is the trigger, not an input
+  useEffect(() => {
+    runtime.turnCamera();
+  }, [runtime, operatorPane]);
   const workspace = useOperatorAutostart(runtime, auto, s.started) && !phone;
   const nativeBarcode =
     session.workspace?.device.capabilities?.nativeBarcode ??
