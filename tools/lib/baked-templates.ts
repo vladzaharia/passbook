@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -29,7 +30,10 @@ function walk(dir: string, base = dir): string[] {
     .sort()
     .flatMap((name) => {
       const path = join(dir, name);
-      return statSync(path).isDirectory() ? walk(path, base) : [relative(base, path)];
+      const info = lstatSync(path);
+      if (info.isSymbolicLink())
+        throw new Error(`Baked templates may not contain symlinks: ${path}`);
+      return info.isDirectory() ? walk(path, base) : [relative(base, path)];
     })
     .map((p) => p.split(sep).join('/'))
     .filter((p) => !p.endsWith('.DS_Store'));

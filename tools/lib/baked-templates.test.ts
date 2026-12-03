@@ -6,6 +6,7 @@ import {
   readFileSync,
   rmSync,
   statSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -123,6 +124,14 @@ describe('collectBaked', () => {
     await expect(
       collectBaked({ templatesDir: templatesDir(), publicDir: publicDir() }),
     ).rejects.toThrow(/PASS_JSON_MISSING/);
+  });
+
+  it('refuses a symlink inside a package', async () => {
+    writePackage('linked', basicPackage());
+    symlinkSync('/etc/hosts', join(templatesDir(), 'linked', 'link.txt'));
+    await expect(
+      collectBaked({ templatesDir: templatesDir(), publicDir: publicDir() }),
+    ).rejects.toThrow(/symlinks/);
   });
 
   it('handles an empty or missing templates directory', async () => {

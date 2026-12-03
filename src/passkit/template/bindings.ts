@@ -56,7 +56,7 @@ function applyField(
     return;
   }
   if (binding.value === undefined) return;
-  const value = evaluate(binding.value, ctx.scope);
+  const value = evaluate(binding.value, ctx.scope, { escapeHtml: prop === 'attributedValue' });
   const targets = allFields(ctx.pass).filter((f) => keys.includes(f.key));
   if (binding.omitIfEmpty && isEmpty(value)) {
     if (prop === 'value') removeFields(ctx.pass, keys);
