@@ -102,8 +102,14 @@ async function walkIn(
 ): Promise<Settled> {
   const scannerId = actor.scanner?.id ?? '';
   const reserved = await reserveWalkIn(ctx, actor.orgId, scannerId);
-  if (!reserved)
-    throw new AppError('KIOSK_WALK_IN_CAPPED', 429, 'Too many walk-ins. See the desk.');
+  if (!reserved) {
+    ctx.log.warn('kiosk.walk_in.capped', {
+      orgId: actor.orgId,
+      scannerId,
+      code: 'KIOSK_WALK_IN_CAPPED',
+    });
+    return SEE_DESK;
+  }
   const keys: string[] = [];
   const emails = settings.handoff !== 'qr';
   // Assigned before createPassIdempotent runs, the only call a committed pass can throw from.

@@ -134,8 +134,8 @@ describe('walk-in', () => {
     for (let i = 0; i < WALK_INS_PER_10_MIN; i++)
       expect((await walkIn({ ...body(), acceptances: [] }, open)).status).toBe(200);
     const over = await walkIn({ ...body(), acceptances: [] }, open);
-    expect(over.status).toBe(429);
-    expect(await codeOf(over)).toBe('KIOSK_WALK_IN_CAPPED');
+    expect(over.status).toBe(200);
+    expect(await over.json()).toEqual({ screen: 'see_desk' });
     kit.clock.advance(11 * 60_000);
     expect((await walkIn({ ...body(), acceptances: [] }, open)).status).toBe(200);
   });

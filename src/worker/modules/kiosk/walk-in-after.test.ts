@@ -132,9 +132,13 @@ describe('the caps', () => {
     const { WALK_IN_ATTEMPTS_PER_10_MIN } = await import('./walk-in-caps.ts');
     const bad = () => post({ ...fx.body(), acceptances: [] });
     for (let i = 0; i < WALK_IN_ATTEMPTS_PER_10_MIN; i++) expect((await bad()).status).toBe(422);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const over = await post(fx.body());
-    expect(over.status).toBe(429);
-    expect(await fx.codeOf(over)).toBe('KIOSK_WALK_IN_CAPPED');
+    expect(over.status).toBe(200);
+    expect(await over.json()).toEqual({ screen: 'see_desk' });
+    const text = JSON.stringify(warn.mock.calls);
+    expect(text).toContain('kiosk.walk_in.capped');
+    expect(text).toContain('KIOSK_WALK_IN_CAPPED');
   });
 });
 
