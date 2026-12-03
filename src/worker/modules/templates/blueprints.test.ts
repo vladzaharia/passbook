@@ -21,6 +21,8 @@ interface Item {
   icon: string | null;
   group: string | null;
   aliases: string[];
+  family?: { id: string; label: string };
+  variant?: string;
   fromBlueprint: { id: string; name: string } | null;
 }
 interface Detail extends Item {
@@ -130,9 +132,7 @@ describe('gallery metadata', () => {
       validateManifest(
         { ...base, display: { title: 'x', ...display } } as unknown as TemplateManifest,
         pass,
-        {
-          uploaded: true,
-        },
+        { uploaded: true },
       )
         .filter((i) => i.severity === 'error')
         .map((i) => i.code);
@@ -140,6 +140,54 @@ describe('gallery metadata', () => {
     expect(codes({ group: 'fun' })).toContain('MANIFEST_GROUP');
     expect(codes({ aliases: 'gift' })).toContain('MANIFEST_ALIASES');
     expect(codes({ aliases: [''] })).toContain('MANIFEST_ALIASES');
+  });
+
+  it('checks display.family and display.variant', () => {
+    const base = {
+      schema: 1,
+      name: 'X',
+      inputs: { type: 'object' },
+      sample: {},
+      bindings: [],
+    };
+    const pass = { generic: { primaryFields: [] } } as never;
+    const codes = (display: Record<string, unknown>, uploaded = false) =>
+      validateManifest(
+        { ...base, display: { title: 'x', ...display } } as unknown as TemplateManifest,
+        pass,
+        { uploaded },
+      )
+        .filter((i) => i.severity === 'error')
+        .map((i) => i.code);
+    const family = { id: 'access', label: 'Access' };
+    expect(codes({ family, variant: 'Member' })).toEqual([]);
+    expect(codes({ family })).toEqual([]);
+    expect(codes({ family: { id: 'Access', label: 'Access' } })).toContain('MANIFEST_FAMILY');
+    expect(codes({ family: { id: 'access', label: '' } })).toContain('MANIFEST_FAMILY');
+    expect(codes({ family: { id: 'access', label: 'x'.repeat(25) } })).toContain('MANIFEST_FAMILY');
+    expect(codes({ family: 'access' })).toContain('MANIFEST_FAMILY');
+    expect(codes({ variant: 'Member' })).toContain('MANIFEST_VARIANT');
+    expect(codes({ family, variant: '' })).toContain('MANIFEST_VARIANT');
+    // An uploaded template cannot set them at all: they belong to built-in blueprints.
+    expect(codes({ family, variant: 'Member' }, true)).toEqual(['MANIFEST_FAMILY']);
+    expect(codes({ variant: 'Member' }, true)).toEqual(['MANIFEST_FAMILY']);
+    expect(codes({}, true)).toEqual([]);
+  });
+
+  it('lists the family and variant of the access, events and travel blueprints', async () => {
+    const listed = await items('?blueprint=true&limit=200');
+    const of = (slug: string) => listed.find((i) => i.id === `baked:starter-${slug}`);
+    expect(of('staff-badge')).toMatchObject({
+      family: { id: 'access', label: 'Access' },
+      variant: 'Staff',
+    });
+    expect(of('timed-ticket')).toMatchObject({ family: { id: 'events' }, variant: 'Timed' });
+    expect(of('transit-ticket')).toMatchObject({ family: { id: 'travel' }, variant: 'Transit' });
+    expect(of('store-card')?.family).toBeUndefined();
+    expect(await (await kit.call('/baked:starter-day-pass')).json()).toMatchObject({
+      family: { id: 'access' },
+      variant: 'Day',
+    });
   });
 });
 
@@ -166,6 +214,21 @@ describe('use a blueprint', () => {
       [body.id],
     );
     expect(JSON.parse(audit?.detail ?? '{}')).toMatchObject({ sourceId: STORE });
+  });
+
+  it('drops the family and variant of a blueprint from the template made of it', async () => {
+    const res = await kit.post('/baked:starter-staff-badge/use', {
+      orgId: kit.org.id,
+      name: 'Badge Copy',
+    });
+    expect(res.status).toBe(201);
+    const body = (await res.json()) as Detail;
+    expect(body.family).toBeUndefined();
+    expect(body.variant).toBeUndefined();
+    const display = body.manifest.display as Record<string, unknown>;
+    expect(display).not.toHaveProperty('family');
+    expect(display).not.toHaveProperty('variant');
+    expect(display).toMatchObject({ group: 'get-in' });
   });
 
   it('lists the new template for its org only, never as a blueprint', async () => {

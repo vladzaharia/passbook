@@ -136,6 +136,11 @@
   "display": {
     "icon": "ticket",
     "group": "get-in",
+    "family": {
+      "id": "access",
+      "label": "Access"
+    },
+    "variant": "Day",
     "aliases": [
       "day pass",
       "day",

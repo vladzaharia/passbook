@@ -22442,6 +22442,8 @@ type TemplateDetail struct {
 	Shared                *bool                        `json:"shared,omitempty"`
 	Icon                  *string                      `json:"icon,omitempty"`
 	Group                 *string                      `json:"group,omitempty"`
+	Family                *TemplateDetailFamily        `json:"family,omitempty"`
+	Variant               *string                      `json:"variant,omitempty"`
 	Aliases               []string                     `json:"aliases,omitempty"`
 	BrandID               *string                      `json:"brandId,omitempty"`
 	FromBlueprint         map[string]any               `json:"fromBlueprint,omitempty"`
@@ -22458,6 +22460,11 @@ type TemplateDetail struct {
 	PassesBlocked         *int64                       `json:"passesBlocked,omitempty"`
 	Restorable            *bool                        `json:"restorable,omitempty"`
 	Release               *TemplateDetailRelease       `json:"release,omitempty"`
+}
+
+type TemplateDetailFamily struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
 }
 
 type TemplateDetailRelease struct {
@@ -22676,27 +22683,34 @@ type TemplateRolloutUpdatingItem struct {
 }
 
 type TemplateSummary struct {
-	ID            string         `json:"id"`
-	OrgID         *string        `json:"orgId"`
-	OrgName       *string        `json:"orgName"`
-	Slug          string         `json:"slug"`
-	Name          string         `json:"name"`
-	Description   *string        `json:"description"`
-	Origin        string         `json:"origin"`
-	Status        string         `json:"status"`
-	ActiveVersion *string        `json:"activeVersion"`
-	Styles        []string       `json:"styles"`
-	Blueprint     *bool          `json:"blueprint,omitempty"`
-	Shared        *bool          `json:"shared,omitempty"`
-	Icon          *string        `json:"icon,omitempty"`
-	Group         *string        `json:"group,omitempty"`
-	Aliases       []string       `json:"aliases,omitempty"`
-	BrandID       *string        `json:"brandId,omitempty"`
-	FromBlueprint map[string]any `json:"fromBlueprint,omitempty"`
-	OpenReview    *bool          `json:"openReview,omitempty"`
-	PassCount     int64          `json:"passCount"`
-	CreatedAt     int64          `json:"createdAt"`
-	UpdatedAt     int64          `json:"updatedAt"`
+	ID            string                 `json:"id"`
+	OrgID         *string                `json:"orgId"`
+	OrgName       *string                `json:"orgName"`
+	Slug          string                 `json:"slug"`
+	Name          string                 `json:"name"`
+	Description   *string                `json:"description"`
+	Origin        string                 `json:"origin"`
+	Status        string                 `json:"status"`
+	ActiveVersion *string                `json:"activeVersion"`
+	Styles        []string               `json:"styles"`
+	Blueprint     *bool                  `json:"blueprint,omitempty"`
+	Shared        *bool                  `json:"shared,omitempty"`
+	Icon          *string                `json:"icon,omitempty"`
+	Group         *string                `json:"group,omitempty"`
+	Family        *TemplateSummaryFamily `json:"family,omitempty"`
+	Variant       *string                `json:"variant,omitempty"`
+	Aliases       []string               `json:"aliases,omitempty"`
+	BrandID       *string                `json:"brandId,omitempty"`
+	FromBlueprint map[string]any         `json:"fromBlueprint,omitempty"`
+	OpenReview    *bool                  `json:"openReview,omitempty"`
+	PassCount     int64                  `json:"passCount"`
+	CreatedAt     int64                  `json:"createdAt"`
+	UpdatedAt     int64                  `json:"updatedAt"`
+}
+
+type TemplateSummaryFamily struct {
+	ID    string `json:"id"`
+	Label string `json:"label"`
 }
 
 type TemplatesApplyOpsParams struct {

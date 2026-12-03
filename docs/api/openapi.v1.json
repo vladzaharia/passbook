@@ -8034,6 +8034,24 @@
             ],
             "default": null
           },
+          "family": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ]
+          },
+          "variant": {
+            "type": "string"
+          },
           "aliases": {
             "type": "array",
             "items": {
@@ -8193,6 +8211,24 @@
               "null"
             ],
             "default": null
+          },
+          "family": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label"
+            ]
+          },
+          "variant": {
+            "type": "string"
           },
           "aliases": {
             "type": "array",

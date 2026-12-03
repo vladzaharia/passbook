@@ -373,6 +373,11 @@
       "bookingRef"
     ],
     "group": "get-in",
+    "family": {
+      "id": "travel",
+      "label": "Travel"
+    },
+    "variant": "Transit",
     "aliases": [
       "bus",
       "ferry",

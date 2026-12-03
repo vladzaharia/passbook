@@ -217,6 +217,11 @@
   "display": {
     "icon": "id-card",
     "group": "get-in",
+    "family": {
+      "id": "access",
+      "label": "Access"
+    },
+    "variant": "Staff",
     "aliases": [
       "staff",
       "employee",

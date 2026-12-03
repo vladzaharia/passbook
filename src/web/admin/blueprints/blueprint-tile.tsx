@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { type CSSProperties, useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn.ts';
-import { Button, SegmentedControl, Skeleton } from '../../ui/index.ts';
+import { Button, SegmentedControl, Select, Skeleton } from '../../ui/index.ts';
 import { PassPreview } from '../passes/pass-preview.tsx';
 import { GALLERY_CARD } from '../templates/gallery.tsx';
 import { useBlueprintPreview } from './api.ts';
@@ -13,22 +13,39 @@ import { BlueprintGlyph } from './identity.tsx';
 /**
  * A blueprint: its pass on a drafting grid with a glow in its own colour, the glyph, the name, a
  * two-line description and Use. The whole tile is the link; Use sits above it. The pass lifts once
- * as the tile arrives and again on a click. An Access tile also holds its Member / Staff
- * choice, which swaps the blueprint the tile stands for.
+ * as the tile arrives and again on a click. A family tile (Access, Events, Travel) reads like any
+ * other: the chosen member's glyph and name. Its variants swap the blueprint the tile stands for,
+ * named by the family: segments for two, a select for three or more. A search that finds a member
+ * selects it until the person picks another; clearing the search leaves the last pick.
  */
 export function BlueprintTile({
   entry,
   index,
   rise,
+  match,
   onUse,
 }: {
   entry: Entry;
   index: number;
   /** First load: the stills deal in and the footer rises after them. */
   rise: boolean;
+  /** The variant the current search found, if it found one. */
+  match?: number;
   onUse: (blueprint: Entry['variants'][number]['blueprint']) => void;
 }) {
-  const [pick, setPick] = useState(0);
+  const [manual, setManual] = useState(0);
+  // A new search match shows its member until the person picks one themselves.
+  const [seen, setSeen] = useState(match);
+  const [chosen, setChosen] = useState(false);
+  if (seen !== match) {
+    setSeen(match);
+    setChosen(false);
+  }
+  const pick = !chosen && match !== undefined ? match : manual;
+  const choose = (v: string) => {
+    setManual(Number(v));
+    setChosen(true);
+  };
   const b = (entry.variants[pick] ?? entry.variants[0])?.blueprint;
   const stage = useRef<HTMLDivElement>(null);
   const preview = useBlueprintPreview(b?.id ?? '');
@@ -81,13 +98,23 @@ export function BlueprintTile({
         </div>
         {choices ? (
           <div className="pointer-events-auto absolute inset-x-2 bottom-2 z-10 flex justify-center">
-            <SegmentedControl
-              block
-              label={`${entry.variants[0]?.blueprint.name} for`}
-              value={String(pick)}
-              onValueChange={(v) => setPick(Number(v))}
-              options={entry.variants.map((v, i) => ({ value: String(i), label: v.label }))}
-            />
+            {entry.variants.length > 2 ? (
+              <Select
+                className="w-full max-sm:h-11 [@media(pointer:coarse)]:h-11"
+                aria-label={entry.title}
+                value={String(pick)}
+                onValueChange={choose}
+                options={entry.variants.map((v, i) => ({ value: String(i), label: v.label }))}
+              />
+            ) : (
+              <SegmentedControl
+                block
+                label={entry.title}
+                value={String(pick)}
+                onValueChange={choose}
+                options={entry.variants.map((v, i) => ({ value: String(i), label: v.label }))}
+              />
+            )}
           </div>
         ) : null}
       </div>

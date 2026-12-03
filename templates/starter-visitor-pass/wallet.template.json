@@ -224,6 +224,11 @@
   "display": {
     "icon": "door-open",
     "group": "get-in",
+    "family": {
+      "id": "access",
+      "label": "Access"
+    },
+    "variant": "Visitor",
     "aliases": [
       "visitor",
       "guest",
