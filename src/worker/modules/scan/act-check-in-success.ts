@@ -70,7 +70,6 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
   const { scanId, claimAt, effect } = claim;
   const { actor: authorityActor, approvedBy, event } = claim.authority;
   const now = ctx.clock.now();
-
   const access = found.access && gate.actionId === ACCESS_GATE ? found.access : null;
   const overrideOf = req.overrideOf ?? null;
   const occupancy = found.occupancy ?? null;
