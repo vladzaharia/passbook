@@ -1,6 +1,7 @@
 import { type Grant, grant, jobGrant } from '../../platform/authority.ts';
 import { type Check, exactlyOne, releaseHead } from '../../platform/authority-checks.ts';
 import { condCheck, notExists } from '../../platform/authority-cond.ts';
+import { entitled } from '../../platform/authority-entitled.ts';
 import { AppError, type DenyReason } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { connectionIs } from '../connections/repo-grants.ts';
@@ -147,7 +148,11 @@ export function createGrant(
       // Live, unexpired, this credential epoch, active org: the scanner principal's own proof.
       principal: { kind: 'scanner', scannerId: ex.scannerId, credentialEpoch: ex.credentialEpoch },
       target: row.id,
-      checks: [kioskDeviceCheck(ex.scannerId), ...checks],
+      checks: [
+        kioskDeviceCheck(ex.scannerId),
+        entitled('scanning.kioskWalkIn', undefined, { testWaived: true }),
+        ...checks,
+      ],
       codes: CREATE_CODES,
       tables: CREATE_TABLES,
     });

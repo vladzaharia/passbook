@@ -77,6 +77,8 @@ export async function assertTenantCreateAuthority(
       p.externalId ||
       p.serial !== undefined ||
       p.identityId !== undefined ||
+      p.brandId !== undefined ||
+      p.externalRef ||
       p.reservedPassId !== undefined ||
       p.joinKeys !== undefined ||
       p.retainedClaim !== undefined ||

@@ -1,5 +1,10 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { assertNoLeakedGrants, makeOrg, makeUser } from '../../../../test/helpers/index.ts';
+import {
+  assertNoLeakedGrants,
+  makeOrg,
+  makeUser,
+  setLimit,
+} from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
@@ -13,6 +18,7 @@ let templateId: string;
 
 beforeAll(async () => {
   kit = await setupScanKit();
+  await setLimit(kit.env.DB, kit.org.id, 'scanning.kioskWalkIn', 1);
   templateId = await kit.scanTemplate('Walk-in', {
     actions: [{ id: 'enter', label: 'Check in', kind: 'check_in' }],
   });
@@ -150,6 +156,8 @@ describe('kiosk issuance kind', () => {
     await refused({ ...base, execution: { kind: 'system' } });
     await refused({ ...base, externalId: 'x' });
     await refused({ ...base, replacement: true });
+    await refused({ ...base, brandId: 'b' });
+    await refused({ ...base, externalRef: 'r' });
   });
 
   it('keeps the other kinds as they were', async () => {
@@ -254,5 +262,25 @@ describe('kiosk idempotency keys', () => {
     expect((await keyRows(key)).map((r) => r.key).sort()).toEqual(
       [key, `kiosk:${k.id}:${key}`].sort(),
     );
+  });
+});
+
+describe('kiosk walk-in entitlement', () => {
+  it('needs scanning.kioskWalkIn in Live', async () => {
+    const k = await pairKiosk(kit, templateId);
+    await setLimit(kit.env.DB, kit.org.id, 'scanning.kioskWalkIn', 0);
+    await refused(await params(k));
+    await setLimit(kit.env.DB, kit.org.id, 'scanning.kioskWalkIn', 1);
+    await createPassIdempotent(kit.ctx, await params(k), undefined);
+  });
+
+  it('is waived in Test mode', async () => {
+    const k = await pairKiosk(kit, templateId, {}, { mode: 'test' });
+    await setLimit(kit.env.DB, kit.org.id, 'scanning.kioskWalkIn', 0);
+    try {
+      await createPassIdempotent(kit.ctx, await params(k, { mode: 'test' }), undefined);
+    } finally {
+      await setLimit(kit.env.DB, kit.org.id, 'scanning.kioskWalkIn', 1);
+    }
   });
 });
