@@ -4,6 +4,7 @@ import type { SceneCode } from '@/passkit/print/scene.ts';
 import { toSvg } from '@/shared/pass-view/barcode-svg.ts';
 import { SAMPLE_CODE } from '../../../../worker/modules/print-designs/preview-sample.ts';
 import { drawPaperCode } from '../../../paper/drawing.ts';
+import type { SceneCodeDrawing } from '../../../paper/scene-svg.tsx';
 import { layoutPrint } from './print-layout.ts';
 import type { PrintLook } from './print-look.ts';
 
@@ -36,7 +37,7 @@ describe('layoutPrint', () => {
     if (!drawn) throw new Error('not drawable');
     const codes = out.faces
       .flatMap((f) => f.page.items)
-      .filter((i): i is SceneCode<{ viewBox: string }> => i.type === 'code');
+      .filter((i): i is SceneCode<SceneCodeDrawing> => i.type === 'code');
     expect(codes.length).toBeGreaterThan(0);
     for (const c of codes) {
       const w = Number(c.drawing.viewBox.split(' ')[2]);
