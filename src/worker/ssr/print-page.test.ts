@@ -187,6 +187,12 @@ describe('print page for a holder', () => {
     expect(staff).toContain('data-act="print" data-drawn="staff"');
   });
 
+  it('shows the server message in the error callout, falling back to the generic copy', () => {
+    const html = page(ready(design()));
+    expect(html).toContain("typeof b.detail==='string'");
+    expect(html).toContain('data-error');
+  });
+
   it('says when the print predates the pass, and when the earlier print ended', () => {
     expect(page(ready(design()))).not.toContain('data-stale');
     const stale = page({

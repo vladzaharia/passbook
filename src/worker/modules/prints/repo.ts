@@ -12,13 +12,19 @@ interface Row {
   voided_at: number | null;
   void_cause: string | null;
   claimed_at: number | null;
+  created_by: string;
 }
 
 const COLUMNS =
-  'id, pass_id, generation, status, pass_version, paper_hash, created_at, voided_at, void_cause, claimed_at';
+  'id, pass_id, generation, status, pass_version, paper_hash, created_at, voided_at, void_cause, claimed_at, created_by';
+
+/** A print as stored; `createdBy` is the user or key id, or `holder`. Never sent out: see `publicPrint`. */
+export type StoredPrint = PassPrint & { createdBy: string };
+
+export const publicPrint = ({ createdBy: _createdBy, ...print }: StoredPrint): PassPrint => print;
 
 /** Stale: active, made from a known drawing, and the pass now draws something else. `hash` is the current drawing's. */
-const toPrint = (r: Row, hash: string | null): PassPrint => ({
+const toPrint = (r: Row, hash: string | null): StoredPrint => ({
   id: r.id,
   passId: r.pass_id,
   generation: r.generation,
@@ -29,6 +35,7 @@ const toPrint = (r: Row, hash: string | null): PassPrint => ({
   voidedAt: r.voided_at,
   voidCause: r.void_cause,
   claimedAt: r.claimed_at,
+  createdBy: r.created_by,
 });
 
 /** A pass's prints, newest first. Never carries a code or its hash. */
@@ -42,7 +49,7 @@ export async function listPrints(
     `SELECT ${COLUMNS} FROM pass_prints WHERE pass_id = ? ORDER BY generation DESC LIMIT 200`,
     [passId],
   );
-  return rows.map((r) => toPrint(r, hash));
+  return rows.map((r) => publicPrint(toPrint(r, hash)));
 }
 
 /**
@@ -66,7 +73,7 @@ export async function activePrint(
   db: D1Database,
   passId: string,
   hash: string | null = null,
-): Promise<PassPrint | null> {
+): Promise<StoredPrint | null> {
   const r = await first<Row>(
     db,
     `SELECT ${COLUMNS} FROM pass_prints WHERE pass_id = ? AND status = 'active'`,
@@ -75,26 +82,12 @@ export async function activePrint(
   return r ? toPrint(r, hash) : null;
 }
 
-/** Who made the print: the user or key id, or `holder`. */
-export async function printCreator(
-  db: D1Database,
-  passId: string,
-  id: string,
-): Promise<string | null> {
-  const r = await first<{ created_by: string }>(
-    db,
-    'SELECT created_by FROM pass_prints WHERE pass_id = ? AND id = ?',
-    [passId, id],
-  );
-  return r?.created_by ?? null;
-}
-
 export async function printById(
   db: D1Database,
   passId: string,
   id: string,
   hash: string | null = null,
-): Promise<PassPrint | null> {
+): Promise<StoredPrint | null> {
   const r = await first<Row>(
     db,
     `SELECT ${COLUMNS} FROM pass_prints WHERE pass_id = ? AND id = ?`,

@@ -93,9 +93,7 @@ export async function printPageModel(
           generation: print.generation,
           printId: print.id,
           stale: print.stale,
-          holderMayChange:
-            audience === 'holder' &&
-            (await repo.printCreator(ctx.env.DB, pass.id, print.id)) === 'holder',
+          holderMayChange: audience === 'holder' && print.createdBy === 'holder',
           paperHash: hash,
           mark: brand.mark,
           code: await printCodeOf(ctx.env, {
