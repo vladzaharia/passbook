@@ -269,9 +269,14 @@ async function expectEverythingOpens(r: Rotated) {
   const org = kit.org.id;
   const ring = await loadKekRing(kit.env);
   expect([...ring.keys.keys()]).toEqual([2]);
-  const sig = await first<{ kek_version: number; wrapped_dek: ArrayBuffer; iv: ArrayBuffer }>(
+  const sig = await first<{
+    kek_version: number;
+    wrapped_dek: ArrayBuffer;
+    iv: ArrayBuffer;
+    signature_object: string;
+  }>(
     db,
-    'SELECT kek_version, wrapped_dek, iv FROM scan_agreement_acceptances WHERE id = ?',
+    'SELECT kek_version, wrapped_dek, iv, signature_object FROM scan_agreement_acceptances WHERE id = ?',
     [seeded.signatureId],
   );
   expect(sig?.kek_version).toBe(2);
@@ -279,7 +284,7 @@ async function expectEverythingOpens(r: Rotated) {
     await getSignature(r.jobCtx(), {
       orgId: org,
       acceptanceId: seeded.signatureId as string,
-      gen: 1,
+      object: sig?.signature_object as string,
       kekVersion: 2,
       wrappedDek: new Uint8Array(sig?.wrapped_dek ?? []),
       iv: new Uint8Array(sig?.iv ?? []),

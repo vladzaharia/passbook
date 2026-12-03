@@ -19,15 +19,35 @@ let passId: string;
 
 const ctxOf = (env = kit.env) => createJobContext(env, 'sig-reseal', { clock: kit.clock });
 const goTo = (ms: number) => kit.clock.advance(ms - kit.clock.now());
-const has = async (gen: number) =>
-  (await kit.env.BUCKET.head(signatureKey(kit.org.id, id, gen))) !== null;
+const prefix = () => `orgs/${kit.org.id}/agreements/${id}.`;
+const objects = async () =>
+  (await kit.env.BUCKET.list({ prefix: prefix() })).objects.map((o) => o.key);
 const row = () =>
-  first<{ gen: number; deleted: number | null; kek: number; dek: unknown; iv: unknown }>(
+  first<{ object: string; deleted: number | null; kek: number; dek: unknown; iv: unknown }>(
     kit.env.DB,
-    `SELECT signature_gen AS gen, signature_deleted_at AS deleted, kek_version AS kek,
+    `SELECT signature_object AS object, signature_deleted_at AS deleted, kek_version AS kek,
             wrapped_dek AS dek, iv FROM scan_agreement_acceptances WHERE id = ?`,
     [id],
   );
+const envAfterPut = (hook: () => Promise<void>) => {
+  let done = false;
+  return {
+    ...kit.env,
+    BUCKET: new Proxy(kit.env.BUCKET, {
+      get: (t, p) => {
+        if (p !== 'put') return Reflect.get(t, p, t).bind?.(t) ?? Reflect.get(t, p, t);
+        return async (...args: Parameters<typeof t.put>) => {
+          const r = await t.put(...args);
+          if (!done) {
+            done = true;
+            await hook();
+          }
+          return r;
+        };
+      },
+    }),
+  } as typeof kit.env;
+};
 const bytes = (v: unknown) =>
   v instanceof Uint8Array
     ? v
@@ -78,18 +98,18 @@ beforeEach(async () => {
 });
 
 describe('signature reseal', () => {
-  it('moves to the next generation under a fresh data key; the old object is gone', async () => {
+  it('moves to a new object under a fresh data key; the old object is gone', async () => {
     const before = await row();
     const writes = await reseal();
     expect([...(await resealSignatures(ctxOf(), writes))]).toEqual([id]);
     const after = await row();
-    expect(after?.gen).toBe(2);
+    expect(after?.object).not.toBe(before?.object);
     expect(bytes(after?.dek)).not.toEqual(bytes(before?.dek));
-    expect(await has(1)).toBe(false);
+    expect(await objects()).toEqual([signatureKey(kit.org.id, id, after?.object as string)]);
     const png = await getSignature(ctxOf(), {
       orgId: kit.org.id,
       acceptanceId: id,
-      gen: 2,
+      object: after?.object as string,
       kekVersion: after?.kek ?? 0,
       wrappedDek: bytes(after?.dek),
       iv: bytes(after?.iv),
@@ -106,9 +126,30 @@ describe('signature reseal', () => {
       [id],
     );
     expect((await resealSignatures(ctxOf(), writes)).size).toBe(0);
-    expect(await has(2)).toBe(false);
-    expect(await has(1)).toBe(true);
-    expect((await row())?.gen).toBe(before?.gen);
+    expect(await objects()).toEqual([signatureKey(kit.org.id, id, before?.object as string)]);
+    expect((await row())?.object).toBe(before?.object);
+  });
+
+  it.each([
+    ['the first plan finishes inside the second', [0, 1]],
+    ['the second plan finishes inside the first', [1, 0]],
+  ])('two overlapping reseals leave one readable object, %s', async (_name, [outer, inner]) => {
+    const plans = [await reseal(), await reseal()];
+    const racing = envAfterPut(async () => {
+      expect([...(await resealSignatures(ctxOf(), plans[inner as number] ?? []))]).toEqual([id]);
+    });
+    expect((await resealSignatures(ctxOf(racing), plans[outer as number] ?? [])).size).toBe(0);
+    const after = await row();
+    expect(await objects()).toEqual([signatureKey(kit.org.id, id, after?.object as string)]);
+    const png = await getSignature(ctxOf(), {
+      orgId: kit.org.id,
+      acceptanceId: id,
+      object: after?.object as string,
+      kekVersion: after?.kek ?? 0,
+      wrappedDek: bytes(after?.dek),
+      iv: bytes(after?.iv),
+    });
+    expect(Array.from(png ?? [])).toEqual(Array.from(PNG));
   });
 
   it('a reseal racing a retention delete leaves no object and no live row', async () => {
@@ -132,11 +173,10 @@ describe('signature reseal', () => {
     await sweepSignatures(ctxOf(racing as typeof kit.env));
     expect(raced).toBe(true);
     expect((await row())?.deleted).toBeNull();
-    expect(await has(2)).toBe(true);
+    expect(await objects()).toHaveLength(1);
     await sweepSignatures(ctxOf());
     expect((await row())?.deleted).not.toBeNull();
-    expect(await has(1)).toBe(false);
-    expect(await has(2)).toBe(false);
+    expect(await objects()).toEqual([]);
   });
 
   it('refuses a second signature for an acceptance that already has key data', async () => {
@@ -145,8 +185,9 @@ describe('signature reseal', () => {
     ).rejects.toThrow('already holds a signature');
   });
 
-  it('the orphan sweep removes a generation no row names, once a day old', async () => {
-    const stale = signatureKey(kit.org.id, id, 3);
+  it('the orphan sweep removes a crashed put leftover, once a day old, never the live object', async () => {
+    const live = signatureKey(kit.org.id, id, (await row())?.object as string);
+    const stale = signatureKey(kit.org.id, id, 'crashed');
     await run(kit.env.DB, 'UPDATE scan_agreement_acceptances SET accepted_at = ? WHERE id = ?', [
       Date.now(),
       id,
@@ -155,10 +196,38 @@ describe('signature reseal', () => {
     goTo(Date.now() + 2 * 24 * 3_600_000);
     await sweepSignatures(ctxOf());
     expect(await kit.env.BUCKET.head(stale)).toBeNull();
-    expect(await has(1)).toBe(true);
+    expect(await objects()).toEqual([live]);
   });
 
-  it('re-checks holds and generation right before each delete', async () => {
+  it('putSignature racing itself for one acceptance leaves one object and one winner', async () => {
+    const other = kit.fx.ids.id();
+    await run(
+      kit.env.DB,
+      `INSERT INTO scan_agreement_acceptances (id, org_id, mode, pass_id, version_id, accepted_at, signer_role, typed_name)
+       SELECT ?, org_id, mode, pass_id, version_id, accepted_at, signer_role, typed_name
+         FROM scan_agreement_acceptances WHERE id = ?`,
+      [other, id],
+    );
+    const input = { orgId: kit.org.id, acceptanceId: other, png: PNG };
+    const results = await Promise.allSettled([
+      putSignature(ctxOf(), input),
+      putSignature(ctxOf(), input),
+    ]);
+    expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
+    const winner = results.find((r) => r.status === 'fulfilled') as PromiseFulfilledResult<
+      Awaited<ReturnType<typeof putSignature>>
+    >;
+    const listed = await kit.env.BUCKET.list({ prefix: `orgs/${kit.org.id}/agreements/${other}.` });
+    expect(listed.objects.map((o) => o.key)).toEqual([winner.value.signatureKey]);
+    const held = await first<{ o: string }>(
+      kit.env.DB,
+      'SELECT signature_object AS o FROM scan_agreement_acceptances WHERE id = ?',
+      [other],
+    );
+    expect(held?.o).toBe(winner.value.object);
+  });
+
+  it('re-checks holds and object right before each delete', async () => {
     goTo(zonedInstant('2026-06-30', '12:00', LA));
     const db = kit.env.DB;
     const q = {

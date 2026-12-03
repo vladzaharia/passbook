@@ -1,6 +1,8 @@
+import { DATA_CLASSES } from '../../../shared/privacy/data-classes.ts';
 import { addDays, localDate, startOfDay } from '../../../shared/zoned.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgRetention } from '../retention/plan.ts';
+import { readPlatformRaw } from '../retention/repo.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { readSystemValue, writeSystemValue } from '../settings/repo.ts';
 import {
@@ -37,7 +39,8 @@ export async function sweepSignatures(ctx: ServiceContext): Promise<void> {
   const now = ctx.clock.now();
   const stored = await readSystemValue(db, CURSOR);
   let after = typeof stored === 'string' ? stored : '';
-  let orgs = await orgsWithOldSignatures(db, { after, now, limit: MAX_ORGS });
+  const platformDays = await platformVisitorDays(db);
+  let orgs = await orgsWithOldSignatures(db, { after, now, limit: MAX_ORGS, platformDays });
   if (orgs.length < MAX_ORGS && after !== '') {
     orgs = [
       ...orgs,
@@ -45,6 +48,7 @@ export async function sweepSignatures(ctx: ServiceContext): Promise<void> {
         after: '',
         now,
         limit: MAX_ORGS - orgs.length,
+        platformDays,
       })),
     ];
   }
@@ -56,6 +60,12 @@ export async function sweepSignatures(ctx: ServiceContext): Promise<void> {
   }
   await writeSystemValue(db, CURSOR, after, ctx.clock.now());
   await sweepOrphans(ctx);
+}
+
+/** The platform's visitors retention in days, or null when it is unset or not a whole number of days. */
+async function platformVisitorDays(db: D1Database): Promise<number | null> {
+  const raw = (await readPlatformRaw(db)).get(DATA_CLASSES.visitors.key);
+  return Number.isInteger(raw) && (raw as number) > 0 ? (raw as number) : null;
 }
 
 async function sweepOrg(ctx: ServiceContext, orgId: string, room: number): Promise<number> {
@@ -91,7 +101,7 @@ async function sweepOrg(ctx: ServiceContext, orgId: string, room: number): Promi
         const due = await stillDeletable(ctx.env.DB, orgId, rows);
         await deleteSignatures(
           ctx,
-          due.map((r) => r.key),
+          due.flatMap((r) => (r.key ? [r.key] : [])),
         );
         await markSignaturesDeleted(ctx.env.DB, due, ctx.clock.now());
         ctx.log.info('kiosk.signature_retention', { orgId, deleted: due.length });

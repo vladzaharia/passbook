@@ -1,21 +1,22 @@
 import { credentialAad, decryptSecret, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { holdsSignature } from './repo-signature-held.ts';
+import { claimSignatureRow, signatureRowState } from './repo-signature-held.ts';
 
 /**
- * The R2 key of one acceptance's signature at one generation, always built here, never read from a row. A
- * reseal (keys/reseal.ts) writes the next generation and deletes the one it read; the row names the live one.
+ * The R2 key of one signature object, always built here, never read from a row. Every write (the first put, each
+ * reseal) mints its own `object` name and the row's `signature_object` names the live one, so a writer only ever
+ * deletes the object it wrote itself or the one it replaced.
  */
-export const signatureKey = (orgId: string, acceptanceId: string, gen = 1): string =>
-  `orgs/${orgId}/agreements/${acceptanceId}.${gen}.sig`;
+export const signatureKey = (orgId: string, acceptanceId: string, object: string): string =>
+  `orgs/${orgId}/agreements/${acceptanceId}.${object}.sig`;
 
-/** The acceptance id and generation an object key under the prefix names, or null for anything else. */
+/** The acceptance id and object name an object key under the prefix names, or null for anything else. */
 export function parseSignatureKey(
   orgId: string,
   key: string,
-): { acceptanceId: string; gen: number } | null {
-  const m = /^(.+)\.(\d+)\.sig$/.exec(key.slice(signaturePrefix(orgId).length));
-  return m ? { acceptanceId: m[1] as string, gen: Number(m[2]) } : null;
+): { acceptanceId: string; object: string } | null {
+  const m = /^(.+)\.([A-Za-z0-9_-]+)\.sig$/.exec(key.slice(signaturePrefix(orgId).length));
+  return m ? { acceptanceId: m[1] as string, object: m[2] as string } : null;
 }
 
 /** The prefix a sweep lists to find objects no row owns. */
@@ -32,7 +33,7 @@ const hasPngMagic = (b: Uint8Array): boolean => PNG_MAGIC.every((v, i) => b[i] =
 /** What the acceptance row stores next to the object: its key and the envelope that opens it. */
 export interface SignatureColumns {
   signatureKey: string;
-  gen: 1;
+  object: string;
   kekVersion: number;
   wrappedDek: Uint8Array;
   iv: Uint8Array;
@@ -40,16 +41,19 @@ export interface SignatureColumns {
 
 /** The envelope columns of a stored row, as the repo reads them. */
 export interface SignatureEnvelope {
-  gen: number;
+  object: string;
   kekVersion: number;
   wrappedDek: Uint8Array;
   iv: Uint8Array;
 }
 
 /**
- * Encrypts the PNG under its acceptance's AAD, stores the ciphertext, and returns the columns the caller
- * stores on the acceptance row. A non-PNG or a PNG over 64 KiB throws before anything is written, and so does an
- * acceptance that already holds key data (a second write would orphan the first object); a failed put throws.
+ * Encrypts the PNG under its acceptance's AAD, stores the ciphertext under a fresh object name, and returns the
+ * columns the acceptance row holds. A non-PNG or a PNG over 64 KiB throws before anything is written. An
+ * acceptance that already holds a signature throws. When the row exists without one, the row is claimed by
+ * compare-and-set on `signature_object IS NULL`: a loser deletes its own object and throws, so racing calls leave
+ * one object and one winner. With no row yet the caller inserts these columns in the same request (a lost insert
+ * means deleting `signatureKey`); K6b mints the acceptance id itself on every attempt.
  */
 export async function putSignature(
   ctx: ServiceContext,
@@ -58,22 +62,37 @@ export async function putSignature(
   const { orgId, acceptanceId, png } = input;
   if (png.length > MAX_SIGNATURE_BYTES || !hasPngMagic(png))
     throw new RangeError('The signature is not a PNG within 64 KiB.');
-  if (await holdsSignature(ctx.env.DB, acceptanceId))
-    throw new Error('The acceptance already holds a signature.');
+  const state = await signatureRowState(ctx.env.DB, acceptanceId);
+  if (state === 'held') throw new Error('The acceptance already holds a signature.');
   const sealed = await encryptSecret(
     await loadKekRing(ctx.env),
     png,
     signatureAad(acceptanceId, orgId),
   );
-  const key = signatureKey(orgId, acceptanceId);
+  const object = ctx.ids.token();
+  const key = signatureKey(orgId, acceptanceId, object);
   await ctx.env.BUCKET.put(key, sealed.ciphertext);
-  return {
+  const columns = {
     signatureKey: key,
-    gen: 1,
+    object,
     kekVersion: sealed.kekVersion,
     wrappedDek: sealed.wrappedDek,
     iv: sealed.iv,
   };
+  if (state === 'open') {
+    let won = false;
+    try {
+      won = await claimSignatureRow(ctx.env.DB, acceptanceId, columns);
+    } catch (error) {
+      await ctx.env.BUCKET.delete(key);
+      throw error;
+    }
+    if (!won) {
+      await ctx.env.BUCKET.delete(key);
+      throw new Error('The acceptance already holds a signature.');
+    }
+  }
+  return columns;
 }
 
 /** The decrypted PNG, or null when the object is gone. Opens only under the acceptance's own AAD, from the key built here. */
@@ -81,7 +100,9 @@ export async function getSignature(
   ctx: ServiceContext,
   input: { orgId: string; acceptanceId: string } & SignatureEnvelope,
 ): Promise<Uint8Array | null> {
-  const object = await ctx.env.BUCKET.get(signatureKey(input.orgId, input.acceptanceId, input.gen));
+  const object = await ctx.env.BUCKET.get(
+    signatureKey(input.orgId, input.acceptanceId, input.object),
+  );
   if (!object) return null;
   const png = await decryptSecret(
     await loadKekRing(ctx.env),

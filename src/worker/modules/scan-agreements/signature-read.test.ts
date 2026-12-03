@@ -2,9 +2,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeApiKey, makeOrg, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
-import { all, run } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
+import { createJobContext } from '../../platform/service-context.ts';
 import { createAuthStores } from '../../stores.ts';
-import { signatureKey } from '../kiosk/signature-store.ts';
 import { insertSignedAcceptance } from '../kiosk/signature-test-fixtures.ts';
 import { scanningSessionsFixture } from '../scan/scanning-sessions-test-fixtures.ts';
 import { grantScanMembership, type ScanKit } from '../scan/test-kit.ts';
@@ -14,6 +14,14 @@ let kit: ScanKit;
 let templateId: string;
 let orgId: string;
 const db = () => kit.env.DB;
+const keyOf = async (id: string) =>
+  (
+    await first<{ signature_key: string }>(
+      kit.env.DB,
+      'SELECT signature_key FROM scan_agreement_acceptances WHERE id = ?',
+      [id],
+    )
+  )?.signature_key as string;
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
 
 async function agreement(org: string, mode: 'live' | 'test' = 'live') {
@@ -35,7 +43,7 @@ async function agreement(org: string, mode: 'live' | 'test' = 'live') {
 /** An acceptance with a signature object stored as the walk-in will store it. */
 async function signed(passId: string, org = orgId, mode: 'live' | 'test' = 'live') {
   const id = crypto.randomUUID();
-  await insertSignedAcceptance({ env: kit.env } as never, {
+  await insertSignedAcceptance(createJobContext(kit.env, 'sig-read'), {
     id,
     orgId: org,
     mode,
@@ -81,7 +89,7 @@ describe('signature read', () => {
   it('stores ciphertext under the acceptance key', async () => {
     const pass = await kit.scanPass(templateId);
     const aid = await signed(pass.id);
-    const object = await kit.env.BUCKET.get(signatureKey(orgId, aid));
+    const object = await kit.env.BUCKET.get(await keyOf(aid));
     const raw = new Uint8Array(await (object as R2ObjectBody).arrayBuffer());
     expect(raw.length).toBeGreaterThan(PNG.length);
     expect(Array.from(raw.subarray(0, 8))).not.toEqual(Array.from(PNG.subarray(0, 8)));
@@ -101,7 +109,7 @@ describe('signature read', () => {
   it('is 404 when the object is missing', async () => {
     const pass = await kit.scanPass(templateId);
     const aid = await signed(pass.id);
-    await kit.env.BUCKET.delete(signatureKey(orgId, aid));
+    await kit.env.BUCKET.delete(await keyOf(aid));
     await expectProblem(await read(pass.id, aid), 404, 'SIGNATURE_NOT_FOUND');
   });
 

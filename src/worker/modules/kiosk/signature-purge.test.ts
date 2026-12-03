@@ -7,7 +7,6 @@ import { deletePass } from '../passes/service.ts';
 import { dailyGuestPasses } from '../retention/guest-passes.ts';
 import { accessTemplate } from '../scan/access-test-fixtures.ts';
 import { HOUR, kit, setupActionFixture } from '../scan/act-test-fixtures.ts';
-import { signatureKey } from './signature-store.ts';
 import { insertSignedAcceptance } from './signature-test-fixtures.ts';
 
 const DAY = 24 * HOUR;
@@ -42,8 +41,14 @@ async function signed(passId: string) {
   });
   return id;
 }
-const object = async (id: string) =>
-  (await kit.env.BUCKET.head(signatureKey(kit.org.id, id))) !== null;
+const object = async (id: string) => {
+  const row = await first<{ signature_key: string | null }>(
+    kit.env.DB,
+    'SELECT signature_key FROM scan_agreement_acceptances WHERE id = ?',
+    [id],
+  );
+  return row?.signature_key ? (await kit.env.BUCKET.head(row.signature_key)) !== null : false;
+};
 const acceptance = (id: string) =>
   first(kit.env.DB, 'SELECT 1 FROM scan_agreement_acceptances WHERE id = ?', [id]);
 

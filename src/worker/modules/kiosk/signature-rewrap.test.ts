@@ -84,15 +84,19 @@ describe('signature key rotation', () => {
     expect(done.remaining['1'] ?? 0).toBe(0);
     // KEK_V1 is gone: only the moved wrapped key can open the object.
     const only2 = { ...t.base, KEK_V1: undefined, KEK_V2: kek(2) } as unknown as AppEnv;
-    const stored = await first<{ wrapped_dek: ArrayBuffer; iv: ArrayBuffer }>(
+    const stored = await first<{
+      wrapped_dek: ArrayBuffer;
+      iv: ArrayBuffer;
+      signature_object: string;
+    }>(
       t.base.DB,
-      'SELECT wrapped_dek, iv FROM scan_agreement_acceptances WHERE id = ?',
+      'SELECT wrapped_dek, iv, signature_object FROM scan_agreement_acceptances WHERE id = ?',
       [t.id],
     );
     const png = await getSignature(t.ctxOf(only2), {
       orgId: t.org.id,
       acceptanceId: t.id,
-      gen: 1,
+      object: stored?.signature_object as string,
       kekVersion: 2,
       wrappedDek: new Uint8Array(stored?.wrapped_dek ?? []),
       iv: new Uint8Array(stored?.iv ?? []),

@@ -87,21 +87,21 @@ export async function liveSignatureEnvelope(
   acceptanceId: string,
 ): Promise<SignatureEnvelope | null> {
   const row = await first<{
-    signature_gen: number;
+    signature_object: string | null;
     kek_version: number;
     wrapped_dek: unknown;
     iv: unknown;
   }>(
     db,
-    `SELECT signature_gen, kek_version, wrapped_dek, iv FROM scan_agreement_acceptances
+    `SELECT signature_object, kek_version, wrapped_dek, iv FROM scan_agreement_acceptances
       WHERE id = ? AND pass_id = ? AND org_id = ? AND mode = ?
         AND signature_key IS NOT NULL AND signature_deleted_at IS NULL
-        AND kek_version IS NOT NULL AND wrapped_dek IS NOT NULL AND iv IS NOT NULL`,
+        AND signature_object IS NOT NULL AND kek_version IS NOT NULL AND wrapped_dek IS NOT NULL AND iv IS NOT NULL`,
     [acceptanceId, passId, orgId, mode],
   );
   return row
     ? {
-        gen: row.signature_gen,
+        object: row.signature_object as string,
         kekVersion: row.kek_version,
         wrappedDek: bytes(row.wrapped_dek),
         iv: bytes(row.iv),

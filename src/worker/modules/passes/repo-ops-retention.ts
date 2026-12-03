@@ -65,7 +65,7 @@ export async function deletePassRows(
     // The acceptances cascade with the pass (K-D10); their live signature objects go with it.
     stmt(
       db,
-      `SELECT id, signature_gen FROM scan_agreement_acceptances
+      `SELECT id, signature_object FROM scan_agreement_acceptances
         WHERE pass_id = ? AND signature_key IS NOT NULL AND signature_deleted_at IS NULL`,
       [pass.id],
     ),
@@ -82,8 +82,11 @@ export async function deletePassRows(
     keys.add(voidedKey(pass.id, v.version));
   }
   for (const a of assets) keys.add(a.r2Key);
-  for (const r of (signatureRows?.results ?? []) as { id: string; signature_gen: number }[])
-    keys.add(signatureKey(pass.orgId, r.id, r.signature_gen));
+  for (const r of (signatureRows?.results ?? []) as {
+    id: string;
+    signature_object: string | null;
+  }[])
+    if (r.signature_object) keys.add(signatureKey(pass.orgId, r.id, r.signature_object));
   const results = await batch(db, [
     stageScanRetentionDeleteStmt(db, pass.id, retention),
     stmt(

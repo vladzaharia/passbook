@@ -137,9 +137,9 @@ const CAS: Record<PlaceTable, string> = {
     WHERE tag_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING tag_id AS pk`,
   nfc_tag_programs: `UPDATE nfc_tag_programs SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
-  // The ciphertext is in R2: the row moves to the next object generation with its new key data (reseal-signatures.ts).
-  scan_agreement_acceptances: `UPDATE scan_agreement_acceptances SET kek_version = ?, iv = ?, wrapped_dek = ?, signature_gen = ?
-    WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND signature_gen = ?
+  // The ciphertext is in R2: the row moves to a new object with its new key data (reseal-signatures.ts).
+  scan_agreement_acceptances: `UPDATE scan_agreement_acceptances SET kek_version = ?, iv = ?, wrapped_dek = ?, signature_object = ?, signature_key = ?
+    WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND signature_object IS ?
       AND signature_key IS NOT NULL AND signature_deleted_at IS NULL RETURNING id AS pk`,
   nfc_tag_admin_keys: `UPDATE nfc_tag_admin_keys SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE tag_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING tag_id AS pk`,
@@ -148,26 +148,31 @@ const CAS: Record<PlaceTable, string> = {
 /** Whether a place has a reseal statement: the drift test checks every registered place. */
 export const hasResealStatement = (table: string): boolean => Object.hasOwn(CAS, table);
 
-/** A signature moving to its next object generation: the row's key data as read and the replacement. */
+/** A signature moving to a new object: the row's key data as read and the replacement. */
 export interface SignatureMove {
   pk: string;
-  gen: number;
+  fromObject: string;
   from: { kek: number; iv: Uint8Array; wrapped: Uint8Array };
   to: { kek: number; iv: Uint8Array; wrapped: Uint8Array };
 }
 
-/** Moves one acceptance row to `gen + 1` when it is still exactly as read; resolves to whether it won. */
-export async function resealSignatureRow(db: D1Database, m: SignatureMove): Promise<boolean> {
+/** Moves one acceptance row to its new object when it is still exactly as read; resolves to whether it won. */
+export async function resealSignatureRow(
+  db: D1Database,
+  m: SignatureMove,
+  next: { object: string; key: string },
+): Promise<boolean> {
   const rows = await all<{ pk: string }>(db, CAS.scan_agreement_acceptances, [
     m.to.kek,
     m.to.iv,
     m.to.wrapped,
-    m.gen + 1,
+    next.object,
+    next.key,
     m.pk,
     m.from.kek,
     m.from.iv,
     m.from.wrapped,
-    m.gen,
+    m.fromObject,
   ]);
   return rows.length > 0;
 }
@@ -222,7 +227,7 @@ export async function claimResealCursor(
 export interface SignatureRaw {
   pk: string;
   org_id: string;
-  signature_gen: number;
+  signature_object: string;
   kek_version: number;
   wrapped_dek: unknown;
   iv: unknown;
@@ -236,8 +241,8 @@ export function selectSignatures(
 ): Promise<SignatureRaw[]> {
   return all<SignatureRaw>(
     db,
-    `SELECT id AS pk, org_id, signature_gen, kek_version, wrapped_dek, iv FROM scan_agreement_acceptances
-      WHERE id > ? AND kek_version IS NOT NULL AND signature_key IS NOT NULL AND signature_deleted_at IS NULL
+    `SELECT id AS pk, org_id, signature_object, kek_version, wrapped_dek, iv FROM scan_agreement_acceptances
+      WHERE id > ? AND kek_version IS NOT NULL AND signature_object IS NOT NULL AND signature_key IS NOT NULL AND signature_deleted_at IS NULL
       ORDER BY id LIMIT ?`,
     [after ?? '', limit],
   );

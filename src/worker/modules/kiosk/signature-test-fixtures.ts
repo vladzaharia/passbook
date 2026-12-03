@@ -28,8 +28,8 @@ export async function insertSignedAcceptance(
     ctx.env.DB,
     `INSERT INTO scan_agreement_acceptances
        (id, org_id, mode, pass_id, version_id, accepted_at, scanner_id, signer_role, typed_name,
-        signature_key, kek_version, wrapped_dek, iv, signature_retention_days)
-     VALUES (?, ?, ?, ?, ?, ?, ?, 'self', 'Pat', ?, ?, ?, ?, ?)`,
+        signature_key, signature_object, kek_version, wrapped_dek, iv, signature_retention_days)
+     VALUES (?, ?, ?, ?, ?, ?, ?, 'self', 'Pat', ?, ?, ?, ?, ?, ?)`,
     [
       row.id,
       row.orgId,
@@ -39,6 +39,7 @@ export async function insertSignedAcceptance(
       row.acceptedAt,
       row.scannerId ?? null,
       cols.signatureKey,
+      cols.object,
       cols.kekVersion,
       cols.wrappedDek,
       cols.iv,

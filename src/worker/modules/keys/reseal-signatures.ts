@@ -6,9 +6,9 @@ import { resealSignatureRow, type SignatureMove, type SignatureRaw } from './rep
 import { type Step, unreadable } from './reseal-plan.ts';
 
 // Reseal of the signatures (docs/runbooks/kek-compromise.md): the ciphertext is an R2 object, the key data is
-// in the acceptance row. Each is opened, sealed again under a fresh data key into the next generation's object,
+// in the acceptance row. Each is opened, sealed again under a fresh data key into a new object of its own,
 // the row is moved to it by compare-and-set, and the object that was read is deleted. A lost compare-and-set
-// deletes the new object instead, so the original stays intact and readable.
+// deletes the new object instead, so the original stays intact and readable. Overlapping runs cannot touch each other's objects.
 
 const bytes = (v: unknown): Uint8Array =>
   v instanceof Uint8Array
@@ -31,7 +31,7 @@ export async function planSignatureReseal(
 ): Promise<Step<SignatureReseal>[]> {
   const steps: Step<SignatureReseal>[] = [];
   for (const row of rows) {
-    const object = await ctx.env.BUCKET.get(signatureKey(row.org_id, row.pk, row.signature_gen));
+    const object = await ctx.env.BUCKET.get(signatureKey(row.org_id, row.pk, row.signature_object));
     if (!object) {
       steps.push({ pk: row.pk, write: null });
       continue;
@@ -62,7 +62,7 @@ export async function planSignatureReseal(
       write: {
         pk: row.pk,
         orgId: row.org_id,
-        gen: row.signature_gen,
+        fromObject: row.signature_object,
         from: { kek: row.kek_version, iv, wrapped },
         to: { kek: sealed.kekVersion, iv: sealed.iv, wrapped: sealed.wrappedDek },
         ciphertext: sealed.ciphertext,
@@ -79,11 +79,13 @@ export async function resealSignatures(
 ): Promise<Set<string>> {
   const won = new Set<string>();
   for (const w of writes) {
-    const next = signatureKey(w.orgId, w.pk, w.gen + 1);
+    // Each attempt writes its own object, so it can only ever delete what it wrote or what it replaced.
+    const toObject = ctx.ids.token();
+    const next = signatureKey(w.orgId, w.pk, toObject);
     await ctx.env.BUCKET.put(next, w.ciphertext);
     let moved = false;
     try {
-      moved = await resealSignatureRow(ctx.env.DB, w);
+      moved = await resealSignatureRow(ctx.env.DB, w, { object: toObject, key: next });
     } catch (error) {
       await ctx.env.BUCKET.delete(next);
       throw error;
@@ -94,7 +96,7 @@ export async function resealSignatures(
     }
     won.add(w.pk);
     try {
-      await ctx.env.BUCKET.delete(signatureKey(w.orgId, w.pk, w.gen));
+      await ctx.env.BUCKET.delete(signatureKey(w.orgId, w.pk, w.fromObject));
     } catch {
       // The row names the new object; the old one has no row and the orphan sweep removes it.
       ctx.log.warn('keys.reseal', { code: 'KEK_RESEAL_SIGNATURE_LEFT', orgId: w.orgId });

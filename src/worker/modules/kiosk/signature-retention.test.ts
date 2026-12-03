@@ -71,14 +71,16 @@ async function signed(
   return { id, passId: pass.id };
 }
 const state = async (id: string) => {
-  const row = await first<{ d: number | null }>(
+  const row = await first<{ d: number | null; o: string | null }>(
     kit.env.DB,
-    'SELECT signature_deleted_at AS d FROM scan_agreement_acceptances WHERE id = ?',
+    'SELECT signature_deleted_at AS d, signature_object AS o FROM scan_agreement_acceptances WHERE id = ?',
     [id],
   );
   return {
     deleted: row?.d != null,
-    object: (await kit.env.BUCKET.head(signatureKey(kit.org.id, id))) !== null,
+    object: row?.o
+      ? (await kit.env.BUCKET.head(signatureKey(kit.org.id, id, row.o))) !== null
+      : false,
   };
 };
 
@@ -144,7 +146,12 @@ describe('signature retention', () => {
     const k = await pairKiosk(kit, templateId, { signatureRetentionDays: 7 });
     const at = zonedInstant('2026-06-10', '12:00', LA);
     const [a, gone] = [await signed(at, k.id), await signed(at, k.id)];
-    await kit.env.BUCKET.delete(signatureKey(kit.org.id, gone.id));
+    const goneRow = await first<{ k: string }>(
+      kit.env.DB,
+      'SELECT signature_key AS k FROM scan_agreement_acceptances WHERE id = ?',
+      [gone.id],
+    );
+    await kit.env.BUCKET.delete(goneRow?.k as string);
     goTo(zonedInstant('2026-06-30', '12:00', LA));
     const failing = {
       ...kit.env,
@@ -177,15 +184,23 @@ describe('signature retention', () => {
     const at = zonedInstant('2026-06-10', '12:00', LA);
     await signed(at, null);
     const now = zonedInstant('2026-06-11', '12:00', LA);
-    expect(await orgsWithOldSignatures(db, { after: '', now, limit: 10 })).toEqual([kit.org.id]);
-    expect(await orgsWithOldSignatures(db, { after: kit.org.id, now, limit: 10 })).toEqual([]);
-    expect(await orgsWithOldSignatures(db, { after: '', now: at, limit: 10 })).toEqual([]);
+    expect(
+      await orgsWithOldSignatures(db, { after: '', now, limit: 10, platformDays: null }),
+    ).toEqual([kit.org.id]);
+    expect(
+      await orgsWithOldSignatures(db, { after: kit.org.id, now, limit: 10, platformDays: null }),
+    ).toEqual([]);
+    expect(
+      await orgsWithOldSignatures(db, { after: '', now: at, limit: 10, platformDays: null }),
+    ).toEqual([]);
     await run(
       db,
       "INSERT INTO retention_holds (id, org_id, pass_id, placed_by_kind, placed_by, reason, created_at) VALUES (?, ?, NULL, 'platform', 'p', 'r', 1)",
       [kit.fx.ids.id(), kit.org.id],
     );
-    expect(await orgsWithOldSignatures(db, { after: '', now, limit: 10 })).toEqual([]);
+    expect(
+      await orgsWithOldSignatures(db, { after: '', now, limit: 10, platformDays: null }),
+    ).toEqual([]);
   });
 
   it('skips an org whose signatures are not yet past their stored days', async () => {
@@ -193,11 +208,32 @@ describe('signature retention', () => {
     await signed(at, null, undefined, 30);
     const db = kit.env.DB;
     const soon = zonedInstant('2026-06-20', '12:00', LA);
-    expect(await orgsWithOldSignatures(db, { after: '', now: soon, limit: 10 })).toEqual([]);
+    expect(
+      await orgsWithOldSignatures(db, { after: '', now: soon, limit: 10, platformDays: null }),
+    ).toEqual([]);
     const later = zonedInstant('2026-07-11', '12:00', LA);
-    expect(await orgsWithOldSignatures(db, { after: '', now: later, limit: 10 })).toEqual([
-      kit.org.id,
-    ]);
+    expect(
+      await orgsWithOldSignatures(db, { after: '', now: later, limit: 10, platformDays: null }),
+    ).toEqual([kit.org.id]);
+  });
+
+  it('lowering the pass retention makes an org due before its stored days', async () => {
+    const db = kit.env.DB;
+    const at = zonedInstant('2026-06-10', '12:00', LA);
+    await signed(at, null, undefined, 365);
+    const now = zonedInstant('2026-07-20', '12:00', LA);
+    expect(
+      await orgsWithOldSignatures(db, { after: '', now, limit: 10, platformDays: null }),
+    ).toEqual([]);
+    await setting('retention.visitorsDays', '30');
+    expect(
+      await orgsWithOldSignatures(db, { after: '', now, limit: 10, platformDays: null }),
+    ).toEqual([kit.org.id]);
+    await run(kit.env.DB, "DELETE FROM settings WHERE key = 'retention.visitorsDays'");
+    clearSettingsCache(kit.env.DB);
+    expect(
+      await orgsWithOldSignatures(db, { after: '', now, limit: 10, platformDays: 30 }),
+    ).toEqual([kit.org.id]);
   });
 
   it('stores a cursor and logs a backlog the org cap leaves', async () => {
@@ -243,14 +279,14 @@ describe('signature retention', () => {
 
   it('removes objects no live acceptance owns, once a day old, and keeps owned ones', async () => {
     const a = await signed(Date.now(), null);
-    const orphan = signatureKey(kit.org.id, 'no-row');
+    const orphan = signatureKey(kit.org.id, 'no-row', 'orph');
     await kit.env.BUCKET.put(orphan, new Uint8Array([1]));
     // The listing's upload times are real; the sweep reads the clock, so it must be a day past them.
     goTo(Date.now() + 2 * 24 * 3_600_000);
     await sweepSignatures(ctxOf());
     expect(await kit.env.BUCKET.head(orphan)).toBeNull();
     expect((await state(a.id)).object).toBe(true);
-    const fresh = signatureKey(kit.org.id, 'fresh');
+    const fresh = signatureKey(kit.org.id, 'fresh', 'new');
     await kit.env.BUCKET.put(fresh, new Uint8Array([1]));
     goTo(Date.now());
     await sweepSignatures(ctxOf());

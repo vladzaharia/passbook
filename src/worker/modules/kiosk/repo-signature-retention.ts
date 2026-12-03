@@ -1,10 +1,12 @@
+import { DATA_CLASSES } from '../../../shared/privacy/data-classes.ts';
 import { all, batch, stmt } from '../../platform/db.ts';
 import { signatureKey } from './signature-store.ts';
 
 export interface ExpiredSignature {
   id: string;
-  gen: number;
-  key: string;
+  object: string | null;
+  /** The object's key; null for a row that has none to delete. */
+  key: string | null;
 }
 
 /**
@@ -25,22 +27,27 @@ const DAY = 86_400_000;
 
 /**
  * Orgs after `after` (by id) that hold a live signature past its own days and no org-wide hold. The days are the
- * ones stored on the row, else one day, the floor no retention period undercuts (two hours of slack cover a
- * zone's day boundary), so an org with nothing due never takes a slot.
+ * lower of the ones stored on the row (else one day, the floor no retention period undercuts) and the org's current
+ * pass retention for visitors (its own value, else the platform's), so lowering retention takes effect at once. Two
+ * hours of slack cover a zone's day boundary, so an org with nothing due never takes a slot.
  */
 export async function orgsWithOldSignatures(
   db: D1Database,
-  q: { after: string; now: number; limit: number },
+  q: { after: string; now: number; limit: number; platformDays: number | null },
 ): Promise<string[]> {
   const rows = await all<{ org_id: string }>(
     db,
     `SELECT DISTINCT c.org_id FROM scan_agreement_acceptances c
       WHERE c.signature_key IS NOT NULL AND c.signature_deleted_at IS NULL
-        AND c.accepted_at < ? - COALESCE(c.signature_retention_days, 1) * ${DAY} AND c.org_id > ?
+        AND c.accepted_at < ? - MIN(COALESCE(c.signature_retention_days, 1), COALESCE(
+          (SELECT CASE WHEN json_valid(o.value) AND typeof(json_extract(o.value, '$')) = 'integer'
+                       THEN json_extract(o.value, '$') END
+             FROM settings o WHERE o.scope = 'org:' || c.org_id AND o.key = ?), ?, 36500)) * ${DAY}
+        AND c.org_id > ?
         AND NOT EXISTS (SELECT 1 FROM retention_holds h
           WHERE h.released_at IS NULL AND h.org_id = c.org_id AND h.pass_id IS NULL)
       ORDER BY c.org_id LIMIT ?`,
-    [q.now + 2 * 3_600_000, q.after, q.limit],
+    [q.now + 2 * 3_600_000, DATA_CLASSES.visitors.key, q.platformDays, q.after, q.limit],
   );
   return rows.map((r) => r.org_id);
 }
@@ -73,9 +80,9 @@ export async function expiredSignatures(
     limit: number;
   },
 ): Promise<ExpiredSignature[]> {
-  const rows = await all<{ id: string; signature_gen: number }>(
+  const rows = await all<{ id: string; signature_object: string | null }>(
     db,
-    `SELECT c.id, c.signature_gen
+    `SELECT c.id, c.signature_object
        FROM scan_agreement_acceptances c LEFT JOIN scanners s ON s.id = c.scanner_id
       WHERE c.org_id = ? AND ${LIVE} AND c.accepted_at < ? AND c.id > ? AND ${EFFECTIVE_DAYS} = ?
       ORDER BY c.id LIMIT ?`,
@@ -83,13 +90,13 @@ export async function expiredSignatures(
   );
   return rows.map((r) => ({
     id: r.id,
-    gen: r.signature_gen,
-    key: signatureKey(q.orgId, r.id, r.signature_gen),
+    object: r.signature_object,
+    key: r.signature_object ? signatureKey(q.orgId, r.id, r.signature_object) : null,
   }));
 }
 
 /**
- * Of these rows, the ones still live, unheld and at the generation read: a hold placed since the read, or a reseal
+ * Of these rows, the ones still live, unheld and at the object read: a hold placed since the read, or a reseal
  * that moved the object, takes a row out of the batch before anything is deleted.
  */
 export async function stillDeletable(
@@ -98,20 +105,20 @@ export async function stillDeletable(
   rows: ExpiredSignature[],
 ): Promise<ExpiredSignature[]> {
   if (rows.length === 0) return [];
-  const found = await all<{ id: string; signature_gen: number }>(
+  const found = await all<{ id: string; signature_object: string | null }>(
     db,
-    `SELECT c.id, c.signature_gen FROM scan_agreement_acceptances c
+    `SELECT c.id, c.signature_object FROM scan_agreement_acceptances c
       WHERE c.org_id = ? AND ${LIVE} AND c.id IN (${rows.map(() => '?').join(',')})`,
     [orgId, ...rows.map((r) => r.id)],
   );
-  const gens = new Map(found.map((r) => [r.id, r.signature_gen]));
-  return rows.filter((r) => gens.get(r.id) === r.gen);
+  const live = new Map(found.map((r) => [r.id, r.signature_object]));
+  return rows.filter((r) => live.get(r.id) === r.object);
 }
 
-/** Marks the signatures deleted; only rows still live and at the generation whose object was deleted change. */
+/** Marks the signatures deleted; only rows still live and at the object whose object was deleted change. */
 export async function markSignaturesDeleted(
   db: D1Database,
-  rows: { id: string; gen: number }[],
+  rows: { id: string; object: string | null }[],
   now: number,
 ): Promise<void> {
   if (rows.length === 0) return;
@@ -121,28 +128,28 @@ export async function markSignaturesDeleted(
       stmt(
         db,
         `UPDATE scan_agreement_acceptances SET signature_deleted_at = ?
-          WHERE id = ? AND signature_gen = ? AND signature_deleted_at IS NULL`,
-        [now, r.id, r.gen],
+          WHERE id = ? AND signature_object IS ? AND signature_deleted_at IS NULL`,
+        [now, r.id, r.object],
       ),
     ),
   );
 }
 
-/** The generation each of these acceptance ids holds as a live signature. */
-export async function liveSignatureGens(
+/** The object each of these acceptance ids holds as a live signature (null when it holds none). */
+export async function liveSignatureObjects(
   db: D1Database,
   orgId: string,
   ids: string[],
-): Promise<Map<string, number>> {
+): Promise<Map<string, string | null>> {
   if (ids.length === 0) return new Map();
-  const rows = await all<{ id: string; signature_gen: number }>(
+  const rows = await all<{ id: string; signature_object: string | null }>(
     db,
-    `SELECT id, signature_gen FROM scan_agreement_acceptances
+    `SELECT id, signature_object FROM scan_agreement_acceptances
       WHERE org_id = ? AND signature_key IS NOT NULL AND signature_deleted_at IS NULL
         AND id IN (${ids.map(() => '?').join(',')})`,
     [orgId, ...ids],
   );
-  return new Map(rows.map((r) => [r.id, r.signature_gen]));
+  return new Map(rows.map((r) => [r.id, r.signature_object]));
 }
 
 /** Org ids after `after`, for the orphan sweep's round robin. */
