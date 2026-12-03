@@ -131,6 +131,8 @@ function dataOf(row: FeedRow, type: WebhookEventType): Out {
           override: 'boolean',
           offline: 'boolean',
           amount: 'number',
+          via: 'string',
+          hostId: 'string',
         },
         { action: 'actionKind' },
       );
