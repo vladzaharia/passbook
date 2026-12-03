@@ -1,6 +1,8 @@
 import { all, first, run, stmt } from '../../platform/db.ts';
 
 export type PlatformRole = 'developer' | 'support' | 'personal';
+/** Roles the table holds: `platform_admin` is the sign-in allowlist, not a Polaris ID role, so the lists below leave it out. */
+export type GrantRole = PlatformRole | 'platform_admin';
 
 export interface PlatformGrantRow {
   id: string;
@@ -18,16 +20,27 @@ const COLUMNS = 'id, user_id, role, granted_by, created_at, revoked_at, revoked_
 export const activePlatformGrants = (db: D1Database, userId: string) =>
   all<PlatformGrantRow>(
     db,
-    `SELECT ${COLUMNS} FROM platform_role_grants WHERE user_id = ? AND revoked_at IS NULL ORDER BY role`,
+    `SELECT ${COLUMNS} FROM platform_role_grants WHERE user_id = ? AND revoked_at IS NULL AND role != 'platform_admin' ORDER BY role`,
     [userId],
   );
 
-export const liveGrantOf = (db: D1Database, userId: string, role: PlatformRole) =>
+export const liveGrantOf = (db: D1Database, userId: string, role: GrantRole) =>
   first<PlatformGrantRow>(
     db,
     `SELECT ${COLUMNS} FROM platform_role_grants WHERE user_id = ? AND role = ? AND revoked_at IS NULL`,
     [userId, role],
   );
+
+/** True when any user holds a live grant of the role. */
+export async function anyLiveGrant(db: D1Database, role: GrantRole): Promise<boolean> {
+  return (
+    (await first<{ n: number }>(
+      db,
+      'SELECT 1 AS n FROM platform_role_grants WHERE role = ? AND revoked_at IS NULL LIMIT 1',
+      [role],
+    )) !== null
+  );
+}
 
 /** Every grant of a user, newest first: history for the Access card. */
 export const grantHistory = (db: D1Database, userId: string) =>
@@ -40,7 +53,7 @@ export const grantHistory = (db: D1Database, userId: string) =>
 export interface NewPlatformGrant {
   id: string;
   userId: string;
-  role: PlatformRole;
+  role: GrantRole;
   grantedBy: string;
   now: number;
 }
@@ -55,7 +68,7 @@ export const insertGrantStmt = (db: D1Database, g: NewPlatformGrant) =>
 
 export const revokeGrantStmt = (
   db: D1Database,
-  g: { userId: string; role: PlatformRole; by: string; now: number },
+  g: { userId: string; role: GrantRole; by: string; now: number },
 ) =>
   stmt(
     db,
@@ -71,7 +84,7 @@ export async function insertGrant(db: D1Database, g: NewPlatformGrant): Promise<
 /** True when a live grant ended. */
 export async function revokeGrant(
   db: D1Database,
-  g: { userId: string; role: PlatformRole; by: string; now: number },
+  g: { userId: string; role: GrantRole; by: string; now: number },
 ): Promise<boolean> {
   return (await revokeGrantStmt(db, g).run()).meta.changes > 0;
 }
