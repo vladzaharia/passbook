@@ -202,7 +202,7 @@ describe('scan-first on the product sample', () => {
 
   it.each(SIZES)('%s: the hero steps down for a long name', (size) => {
     const sizeOf = (holder: string) => {
-      const base = input(size, 'both');
+      const base = input(size, 'front');
       const scene = layoutScene({
         ...base,
         content: { ...base.content, roles: { ...base.content.roles, holder } },
@@ -214,6 +214,7 @@ describe('scan-first on the product sample', () => {
       expect(sizes.length, `${holder} not drawn`).toBeGreaterThan(0);
       return Math.max(...sizes);
     };
+    expect(sizeOf('Alex Morgan') / 0.352778).toBeGreaterThanOrEqual(14);
     expect(sizeOf('Li Wu')).toBeGreaterThanOrEqual(sizeOf('Alex Morgan'));
     expect(sizeOf('Alex Morgan')).toBeGreaterThan(sizeOf('Alexandrina Montgomery-Whitfield'));
   });
