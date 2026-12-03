@@ -7,11 +7,12 @@ import { MAX_KEEP } from '../blocks/limits.ts';
 import { REGION_TOL_MM } from '../blocks/regions.ts';
 import type { Block, BlockLists } from '../blocks/schema.ts';
 import { findings, keepIds, longText, worstCase, worstContent } from '../blocks/worst-case.ts';
+import type { Rect } from '../box.ts';
 import { facesOf } from '../frames.ts';
 import { layoutFaces, layoutScene } from '../layout.ts';
-import { padded, textBoxes } from '../layout-clear.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
+import type { SceneItem } from '../scene.ts';
 import type { PrintDesign } from '../schema.ts';
 
 const seen = new Set<FaceFit>();
@@ -248,46 +249,76 @@ describe('data-page ruling in mono', () => {
 });
 
 describe('data-page ruling clears text in mono', () => {
-  const EPS = 1e-6;
-  const segments = (size: (typeof SIZES)[number], worst: boolean) => {
+  /** Text glyph boxes read straight off the scene, with their own proportions (not the engine's padded boxes). */
+  const glyphs = (items: SceneItem[], dx = 0, dy = 0, out: Rect[] = []): Rect[] => {
+    for (const it of items) {
+      if (it.type === 'text')
+        out.push({
+          x: it.x + dx,
+          y: it.baseline + dy - 0.72 * it.size,
+          w: it.width,
+          h: 0.92 * it.size,
+        });
+      else if (it.type === 'clip') glyphs(it.items, dx, dy, out);
+      else if (it.type === 'group' && !it.repeat) {
+        if (it.rotate) throw new Error('a turned group of text: the oracle does not measure it');
+        glyphs(it.items, dx + it.x, dy + it.y, out);
+      }
+    }
+    return out;
+  };
+  const faces = (size: (typeof SIZES)[number], worst: boolean) => {
     const base = inputFor(DATA_PAGE, size, {
       faces: 'both',
       ink: 'mono',
       blocks: worst ? LISTS : {},
     });
-    const content = worst ? worstContent(SAMPLE_FIELD_KEYS) : sampleContent();
     const out = layoutFaces({
       ...base,
-      content,
+      content: worst ? worstContent(SAMPLE_FIELD_KEYS) : sampleContent(),
       motifs: new Map(PRINT_MOTIFS.map((m) => [m.id, m])),
     });
     return out.faces.map((f) => ({
       face: f.face,
-      texts: textBoxes(f.page.items).map(padded),
-      lines: f.slots
+      texts: glyphs(f.page.items),
+      fields: f.slots
         .filter((s) => s.placed.slot.id.startsWith('mono-rule-'))
-        .flatMap((s) => s.drawn.items.flatMap((g) => (g.type === 'group' ? g.items : []))),
+        .map((s) => ({
+          id: s.placed.slot.id,
+          lines: s.drawn.items.flatMap((g) => (g.type === 'group' ? g.items : [])),
+        })),
     }));
   };
 
-  it.each(SIZES)('%s: no ruled segment meets a text item, sample or worst case', (size) => {
+  it.each(SIZES)('%s: every mono field slot on every face draws at least one line', (size) => {
+    for (const f of faces(size, false)) {
+      expect(f.fields.length, `${size} ${f.face}: no mono field`).toBeGreaterThan(0);
+      for (const field of f.fields)
+        expect(
+          field.lines.filter((l) => l.type === 'line').length,
+          `${size} ${f.face} ${field.id}: draws nothing`,
+        ).toBeGreaterThan(0);
+    }
+  });
+
+  it.each(SIZES)('%s: no ruled segment meets a text glyph, sample or worst case', (size) => {
     for (const worst of [false, true])
-      for (const f of segments(size, worst)) {
-        expect(f.lines.length, `${size} ${f.face}: no ruling`).toBeGreaterThan(0);
+      for (const f of faces(size, worst)) {
         expect(f.texts.length).toBeGreaterThan(0);
-        for (const l of f.lines) {
-          if (l.type !== 'line') continue;
-          for (const t of f.texts) {
-            const hit =
-              Math.max(l.x1, l.x2) > t.x + EPS &&
-              Math.min(l.x1, l.x2) < t.x + t.w - EPS &&
-              Math.max(l.y1, l.y2) > t.y + EPS &&
-              Math.min(l.y1, l.y2) < t.y + t.h - EPS;
-            expect(hit, `${size} ${f.face} ${worst ? 'worst' : 'sample'}: a rule meets text`).toBe(
-              false,
-            );
+        for (const field of f.fields)
+          for (const l of field.lines) {
+            if (l.type !== 'line') continue;
+            for (const t of f.texts) {
+              const hit =
+                Math.max(l.x1, l.x2) > t.x &&
+                Math.min(l.x1, l.x2) < t.x + t.w &&
+                Math.max(l.y1, l.y2) > t.y &&
+                Math.min(l.y1, l.y2) < t.y + t.h;
+              expect(hit, `${size} ${f.face} ${field.id} ${worst ? 'worst' : 'sample'}`).toBe(
+                false,
+              );
+            }
           }
-        }
       }
   });
 });

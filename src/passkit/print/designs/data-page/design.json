@@ -215,25 +215,6 @@
             "ink": "colour"
           },
           {
-            "id": "mono-rule-left",
-            "type": "motif",
-            "motif": "ruled-dot",
-            "box": {
-              "l": 0,
-              "t": 11.85,
-              "w": 2.854,
-              "h": 42.13
-            },
-            "bleed": true,
-            "repeat": {
-              "gap": 2.8,
-              "angle": 0,
-              "opacity": 1
-            },
-            "clear": "text",
-            "ink": "mono"
-          },
-          {
             "id": "rule-right",
             "type": "motif",
             "motif": "ruled-paper",
@@ -546,25 +527,6 @@
             },
             "mono": "stroke",
             "ink": "colour"
-          },
-          {
-            "id": "mono-rule-right",
-            "type": "motif",
-            "motif": "ruled-dot",
-            "box": {
-              "l": 82.75,
-              "t": 11.79,
-              "w": 2.85,
-              "h": 42.19
-            },
-            "bleed": true,
-            "repeat": {
-              "gap": 2.8,
-              "angle": 0,
-              "opacity": 1
-            },
-            "clear": "text",
-            "ink": "mono"
           },
           {
             "id": "rule-tile",

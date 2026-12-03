@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { layoutScene } from './layout.ts';
 import { CLEAR_MIN_SEG, padded, ruledSegments, textBoxes } from './layout-clear.ts';
-import { cardWith, drawnInput } from './layout-drawn-fixtures.ts';
+import { cardWith, drawnInput, MOTIFS } from './layout-drawn-fixtures.ts';
 import type { Scene, SceneItem, SceneLine } from './scene.ts';
+import type { PrintMotif } from './schema.ts';
 
 const text = (id: string, role: string, box: object) => ({
   id,
@@ -79,7 +80,10 @@ describe('motif clear: text', () => {
       text('c', 'bring', { l: 40, t: 20, r: 20, h: 4 }),
       text('d', 'terms', { l: 62, t: 30, r: 2, h: 4 }),
     ]);
-    for (const l of lines(s))
+    const ls = lines(s);
+    expect(ls.length).toBeGreaterThan(0);
+    // Every cut piece is long enough; only a line no text met may be shorter (none is on this face).
+    for (const l of ls)
       expect(Math.hypot(l.x2 - l.x1, l.y2 - l.y1) + 1e-9).toBeGreaterThanOrEqual(CLEAR_MIN_SEG);
   });
 
@@ -102,6 +106,46 @@ describe('motif clear: text', () => {
     ]);
   });
 
+  it('draws a line no text met at any length, a cut piece only from the minimum', () => {
+    const ruling = {
+      box: { x: 0, y: 0, w: 2.85, h: 3 },
+      pitch: 3,
+      angle: 0,
+      lines: [{ at: 0.5, width: 0.1, color: '#000000' }],
+      tile: 0.7,
+      maxRows: 60,
+    };
+    // A strip narrower than the minimum, with no hole: its line draws whole.
+    const whole = ruledSegments({ ...ruling, holes: [] });
+    expect(whole).toHaveLength(1);
+    expect(whole[0]?.x1).toBeCloseTo(0);
+    expect(whole[0]?.x2).toBeCloseTo(2.85);
+    // The same strip cut by a hole at its right end leaves a 1 mm piece: dropped.
+    const cut = ruledSegments({ ...ruling, holes: [{ x: 1, y: -5, w: 10, h: 20 }] });
+    expect(cut).toEqual([]);
+  });
+
+  it('leaves a motif that is not a full-width ruling whole', () => {
+    const dash: PrintMotif = {
+      id: 'dash',
+      aliases: [],
+      paths: [{ d: 'M10 50 H60', role: 'ink', fill: false, stroke: 4 }],
+    };
+    const dashed = (clear?: 'text') =>
+      layoutScene({
+        ...drawnInput(
+          {
+            ...cardWith([{ ...field(clear), motif: 'dash' }, ...slots().slice(1)]),
+            mono: 'native' as const,
+          },
+          { ink: 'mono', faces: 'both' },
+        ),
+        motifs: new Map<string, PrintMotif>([...MOTIFS, ['dash', dash]]),
+      });
+    expect(lines(dashed('text'))).toEqual([]);
+    expect(dashed('text')).toEqual(dashed());
+  });
+
   it('moves the cut-outs with the content the fitter drew', () => {
     const short = drawnInput(native('text'), { ink: 'mono', faces: 'both' });
     const long = {
@@ -115,6 +159,8 @@ describe('motif clear: text', () => {
     const before = scene();
     expect(lines(before)).toEqual([]);
     expect(JSON.stringify(before)).toContain('"repeat"');
-    expect(scene(undefined)).toEqual(before);
+    // The same design with `clear` is a different scene: the line items replace the repeated rows.
+    expect(scene('text')).not.toEqual(before);
+    expect(lines(scene('text')).length).toBeGreaterThan(0);
   });
 });

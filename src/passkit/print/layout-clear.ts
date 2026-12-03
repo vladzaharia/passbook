@@ -88,7 +88,7 @@ export interface Ruling {
   maxRows: number;
 }
 
-/** The ruling as `line` items, each cut into segments around the holes; segments under the minimum are dropped. */
+/** The ruling as `line` items, each cut into segments around the holes; pieces a cut left under the minimum are dropped. */
 export function ruledSegments(g: Ruling): SceneLine[] {
   const { box, pitch, angle } = g;
   const half = Math.hypot(box.w, box.h) / 2;
@@ -113,7 +113,9 @@ export function ruledSegments(g: Ruling): SceneLine[] {
         .sort((a, b) => a[0] - b[0]);
       let from = inside[0];
       const emit = (a: number, b: number) => {
-        if (b - a < CLEAR_MIN_SEG) return;
+        // The minimum drops the pieces a cut left; a line no text met draws at any length.
+        const cut = a > inside[0] || b < inside[1];
+        if (b - a <= 0 || (cut && b - a < CLEAR_MIN_SEG)) return;
         out.push({
           type: 'line',
           x1: o[0] + a * d[0],

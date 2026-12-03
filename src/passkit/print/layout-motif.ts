@@ -9,6 +9,7 @@ import { derivedMono } from './layout-media.ts';
 import { boundValue } from './layout-text.ts';
 import type { Draw, FaceCtx } from './layout-types.ts';
 import { scalePath } from './motif-path.ts';
+import { isFullRuling } from './motif-ruling.ts';
 import { cardFill, INK, mix } from './palette.ts';
 import type { SceneItem, ScenePath } from './scene.ts';
 import type { PrintMotif } from './schema.ts';
@@ -157,7 +158,7 @@ export const drawMotif: Draw = (ctx, p: Placed) => {
     const t = pitch * TILE;
     const keep = look.keep * s.repeat.opacity;
     const tiles = paths(ctx, motif, { x: 0, y: 0, w: t, h: t }, { ...look, keep });
-    if (s.clear) {
+    if (s.clear && isFullRuling(motif)) {
       const ruled = ruling(tiles, r, pitch, s.repeat.angle);
       if (ruled) {
         const group: SceneItem = { type: 'group', x: 0, y: 0, items: [] };

@@ -107,16 +107,16 @@ describe('checkDesign and slot ink', () => {
       aliases: [],
       paths: [{ d: 'M0 50 H100', role: 'paper', fill: false, stroke: 2 }],
     };
-    const field = (ink: 'colour' | 'mono') => ({
+    const field = (ink: 'colour' | 'mono', opacity = 0.12) => ({
       id: 'field',
       type: 'motif',
       motif: 'faint',
       ink,
-      repeat: { gap: 3, angle: 0, opacity: 0.12 },
+      repeat: { gap: 3, angle: 0, opacity },
       box: all,
     });
-    const run = (ink: 'colour' | 'mono') =>
-      checkDesign(design([field(ink)]), {
+    const run = (ink: 'colour' | 'mono', opacity?: number) =>
+      checkDesign(design([field(ink, opacity)]), {
         motifs: new Set(['faint']),
         parts: new Map(),
         motifData: new Map([['faint', lines]]),
@@ -124,5 +124,9 @@ describe('checkDesign and slot ink', () => {
       }).filter((i) => i.code === 'PRINT_CODE_GROUND' && i.detail.startsWith('field'));
     expect(run('colour').map((i) => i.detail)).toEqual([expect.stringContaining('darker')]);
     expect(run('mono')).toEqual([]);
+    // Control: the mono pass does judge it, so a heavy mono-only motif is refused.
+    expect(run('mono', 0.5).map((i) => i.detail)).toEqual(
+      expect.arrayContaining([expect.stringContaining('50 % ink')]),
+    );
   });
 });

@@ -3,12 +3,12 @@ import { checkDoorCode, checkSecondCode, checkTyped, type DoorCode } from './che
 import { checkGround } from './check-ground.ts';
 import { type CheckContext, checkKeys, checkOptionIds, checkRefs } from './check-refs.ts';
 import { checkRegions } from './check-regions.ts';
+import { checkSlotOptions, hasInkSlots } from './check-slots.ts';
 import { at, type PlacedFace, type PrintIssue, stockClass } from './check-types.ts';
 import { checkText, checkZones } from './check-zones.ts';
 import { facesOf, pageRect, placeSlots } from './frames.ts';
 import { INK, PAPER, type Palette } from './palette.ts';
 import type { PrintDesign, PrintMotif, PrintPart } from './schema.ts';
-import { INK_SLOTS } from './slot-rules.ts';
 
 export type { PrintIssue } from './check-types.ts';
 
@@ -31,43 +31,32 @@ function isDoorFace(design: PrintDesign, face: PlacedFace): boolean {
   return face.ref.face === (design.formats[face.ref.format]?.codeFace ?? 'front');
 }
 
-/** Whether any slot of any face draws in one ink only. */
-const hasInkSlots = (design: PrintDesign): boolean =>
-  facesOf(design).some(({ frame }) => (frame.slots ?? []).some((s) => s.ink !== undefined));
-
 /**
  * Every rule, once per ink when a slot draws in one only (so each face is judged as it prints:
  * a mono-only slot with the mono palette, a colour-only one with the colour palette); once over
- * every slot otherwise, which keeps a design without `ink` exactly as before.
+ * every slot otherwise, which keeps a design without `ink` exactly as before. An issue both inks
+ * raise is reported once; one only an ink raises names it.
  */
 export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): PrintIssue[] {
-  const issues = hasInkSlots(design)
+  const each = hasInkSlots(design, ctx);
+  const passes: [PrintIssue[], string?][] = each
     ? [
-        ...checkInk(design),
-        ...checkPass(design, ctx, 'colour'),
-        ...checkPass(design, { ...ctx, palette: MONO_PALETTE }, 'mono'),
+        [checkPass(design, ctx, 'colour'), 'colour'],
+        [checkPass(design, { ...ctx, palette: MONO_PALETTE }, 'mono'), 'mono'],
       ]
-    : checkPass(design, ctx);
-  const seen = new Set<string>();
-  return issues.filter((i) => {
-    const key = `${i.code}|${i.at}|${i.detail}`;
-    if (seen.has(key)) return false;
-    seen.add(key);
-    return true;
-  });
-}
-
-/** `ink` is for decor only: a code, a typed code or a text slot is the same in both inks. */
-function checkInk(design: PrintDesign): PrintIssue[] {
-  return facesOf(design).flatMap((ref) =>
-    (ref.frame.slots ?? [])
-      .filter((s) => s.ink !== undefined && !INK_SLOTS.has(s.type))
-      .map((s) => ({
-        code: 'PRINT_SLOT_INK',
-        at: `${design.id}/${ref.format}/${ref.size}/${ref.face}/${s.id}`,
-        detail: `a ${s.type} slot cannot draw in one ink only`,
-      })),
+    : [[checkPass(design, ctx)]];
+  const found = new Map<string, { issue: PrintIssue; inks: Set<string> }>();
+  for (const [list, ink] of passes)
+    for (const i of list) {
+      const key = `${i.code}|${i.at}|${i.detail}`;
+      const prev = found.get(key) ?? { issue: i, inks: new Set<string>() };
+      if (ink) prev.inks.add(ink);
+      found.set(key, prev);
+    }
+  const tagged = [...found.values()].map(({ issue, inks }) =>
+    inks.size === 1 ? { ...issue, detail: `${issue.detail} (${[...inks][0]})` } : issue,
   );
+  return [...checkSlotOptions(design, ctx), ...tagged];
 }
 
 function checkPass(design: PrintDesign, ctx: DesignContext, ink?: 'colour' | 'mono'): PrintIssue[] {
@@ -134,17 +123,8 @@ function checkPass(design: PrintDesign, ctx: DesignContext, ink?: 'colour' | 'mo
     const [first] = codes;
     if (first) {
       const door = checkDoorCode(face, first, issues);
-      // The mono pass judges the fills and the slots that draw in mono alone; other patterns are judged in colour.
-      const judged =
-        ink === 'mono'
-          ? {
-              ...face,
-              placed: face.placed.filter(
-                (p) => p === first || p.slot.type === 'fill' || p.slot.ink === 'mono',
-              ),
-            }
-          : face;
-      checkGround(judged, first, door, ctx.motifData, issues, ctx.registered, ctx.palette);
+      // Per ink the placed set is already the slots that draw in it: the draw-time set.
+      checkGround(face, first, door, ctx.motifData, issues, ctx.registered, ctx.palette);
       doors.set(`${face.ref.size}/${face.ref.twoSided}`, door);
       doorOf.set(face, door);
     }
