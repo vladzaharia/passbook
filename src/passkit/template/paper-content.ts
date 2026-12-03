@@ -126,10 +126,8 @@ const text = (v: RoleValue | undefined): string | undefined => {
   return undefined;
 };
 
-const plain = (v: unknown): string | undefined => {
-  if (typeof v === 'string' || typeof v === 'number') return String(v).trim() || undefined;
-  return undefined;
-};
+const plain = (v: unknown): string | undefined =>
+  typeof v === 'string' || typeof v === 'number' ? String(v).trim() || undefined : undefined;
 
 const MAX_HELP = 3;
 const MAX_BRING = 4;

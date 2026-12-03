@@ -50,8 +50,7 @@ export interface Call {
   opts?: { signal?: AbortSignal; retry?: false };
 }
 
-const full = (path: string) =>
-  path === '' ? '/scan' : path.startsWith('/staff') ? path : `/scan${path}`;
+const full = (path: string) => (path === '' ? '/scan' : `/scan${path}`);
 
 /**
  * A server that answers only the kiosk allowlist: a path outside it throws, a body the endpoint's
@@ -82,7 +81,6 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
   const staff = {
     staffSignIn: vi.fn(),
     staffSignOut: vi.fn(async () => undefined),
-    staffNewPin: vi.fn(),
   };
   const listed = (method: string, path: string) => {
     if (!KIOSK_ALLOWED_ENDPOINTS.some((e) => e.method === method && e.path === path))
@@ -92,14 +90,13 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
   const api = createKioskApi({
     request,
     staffSignIn: (body: unknown) => {
-      listed('POST', '/staff');
+      listed('POST', '/scan/staff');
       return staff.staffSignIn(body);
     },
     staffSignOut: () => {
-      listed('DELETE', '/staff');
+      listed('DELETE', '/scan/staff');
       return staff.staffSignOut();
     },
-    staffNewPin: staff.staffNewPin,
   } as never);
   return {
     api,

@@ -14,7 +14,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { withRole } from '../scan/actor.ts';
+import { kioskPrincipal as principalOf } from '../scan/actor.ts';
 import { requireScanActor, type ScanActor, scanActorOf } from '../scan/guard.ts';
 import { kioskCode } from './code-entry.ts';
 import { kioskConfirm } from './confirm.ts';
@@ -31,7 +31,7 @@ function kioskActor(c: Parameters<typeof scanActorOf>[0]): ScanActor {
 
 /** Find me and its confirm answer as the device, whoever is signed in on it (K-D4): no staff role applies. */
 const kioskPrincipal = (c: Parameters<typeof scanActorOf>[0]): ScanActor =>
-  withRole(kioskActor(c), null);
+  principalOf(kioskActor(c));
 
 /** Find me, guest code and their confirm, and the staff menu's "Check someone in" lookup. */
 export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {

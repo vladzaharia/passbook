@@ -9,9 +9,9 @@ env:
 
 Owner only. Agents never deploy or use `--remote` (AGENTS.md).
 
-Set up does this: Settings, Polaris ID, Set up creates the SCIM push on the PassBook client and keeps its token in D1. Run [[Polaris Binding Turn On]] first. What the receiver does and its limits: [docs/operations.md](../operations.md#scim-receiver).
+Set up does this: Platform, Polaris ID, Set up creates the SCIM push on the PassBook client and keeps its token in D1. Run [[Polaris Binding Turn On]] first. What the receiver does and its limits: [docs/operations.md](../operations.md#scim-receiver).
 
-Rotate the token: Settings, Polaris ID, Rotate SCIM token. Between the new token and Polaris ID's next push, a push may fail with 401 and retries.
+Rotate the token: Platform, Polaris ID, Sync, Rotate token. Between the new token and Polaris ID's next push, a push may fail with 401 and retries.
 
 ## Prerequisites
 
