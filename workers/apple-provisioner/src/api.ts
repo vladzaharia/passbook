@@ -88,11 +88,12 @@ export function createApi(env: ProvisionerEnv, deps: Deps): AppleRpc {
     target: string | null,
     runId: string | undefined,
     fn: (req: Req) => Promise<T>,
+    expired = false,
   ): Promise<T> {
     const callId = crypto.randomUUID();
     const caller = runId ?? null;
     const started = deps.now();
-    await reserve(db, callId, method, target, caller, started);
+    await reserve(db, callId, method, target, caller, started, expired);
     let last: { status: string | null; requestId: string | null } = {
       status: null,
       requestId: null,

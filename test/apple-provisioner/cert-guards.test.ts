@@ -245,7 +245,7 @@ describe('revoke freeze and daily cap', () => {
         reason: 'revokes_7d',
       });
       clock.now += 30 * DAY;
-      await expect(api.revokeCertificate('A', 'compromised')).rejects.toThrow(/frozen/);
+      await expect(api.revokeCertificate('A', 'compromised')).rejects.toThrow(/^ASC_FROZEN: /);
       expect(seen.filter((s) => s.method === 'DELETE')).toHaveLength(2);
       await env.DB.prepare('DELETE FROM asc_freeze').run();
       await api.revokeCertificate('C', 'compromised');
@@ -270,5 +270,66 @@ describe('revoke freeze and daily cap', () => {
     await env.DB.batch([2, 4, 6].map((h) => insert.bind(NOW - h * HOUR - 61_000)));
     await expect(api.revokeCertificate('A', 'compromised')).rejects.toThrow(/^ASC_BUDGET/);
     expect(seen.some((s) => s.method === 'DELETE')).toBe(false);
+  });
+
+  describe('expired certificates', () => {
+    /** Expired superseded certificates (by the injected clock) and live ones on one pass type. */
+    async function expiredCerts() {
+      await seedPassType(MANAGED, 'PT1');
+      await seedPassType('pass.mobile.passbook.beta', 'PT2');
+      const certs = [
+        cert('X1', '2026-01-01T00:00:00Z', 'PT1'),
+        cert('X2', '2026-01-01T00:00:00Z', 'PT2'),
+        cert('L1', '2027-01-01T00:00:00Z', 'PT1'),
+        cert('N1', '2027-12-01T00:00:00Z', 'PT1'),
+        cert('N2', '2027-12-01T00:00:00Z', 'PT2'),
+      ];
+      await seedCertificate('N1', 'PT1', 30 * DAY, true);
+      return stubApple((s) => {
+        if (s.method === 'DELETE') return { status: 204 };
+        const one = certs.find((c) => s.path.startsWith(`/v1/certificates/${c.id}`));
+        if (one) return { body: { data: one } };
+        const owner = s.path.includes('PT2') ? 'PT2' : 'PT1';
+        return {
+          body: { data: certs.filter((c) => c.relationships.passTypeId.data.id === owner) },
+        };
+      });
+    }
+
+    it('does not freeze after two expired revokes, and records them as expired', async () => {
+      const { api, clock } = await expiredCerts();
+      await api.revokeCertificate('X1', 'compromised');
+      clock.now += HOUR * 2;
+      await api.revokeCertificate('X2', 'compromised');
+      expect(await env.DB.prepare('SELECT 1 FROM asc_freeze').first()).toBeNull();
+      const rows = await env.DB.prepare('SELECT expired FROM asc_revocations').all();
+      expect(rows.results.map((r) => r.expired)).toEqual([1, 1]);
+    });
+
+    it('does not count expired revokes toward the daily cap', async () => {
+      const { api, seen } = await expiredCerts();
+      const insert = env.DB.prepare(
+        "INSERT INTO asc_calls (call_id, phase, method, at, expired) VALUES ('x', 'start', 'revokeCertificate', ?, 1)",
+      );
+      await env.DB.batch([2, 4, 6].map((h) => insert.bind(NOW - h * HOUR - 61_000)));
+      await api.revokeCertificate('X1', 'compromised');
+      expect(seen.some((s) => s.method === 'DELETE')).toBe(true);
+    });
+
+    it('still freezes on a live revoke plus a live revoke after expired ones', async () => {
+      const { api, clock } = await expiredCerts();
+      await api.revokeCertificate('X1', 'compromised');
+      clock.now += 8 * DAY;
+      await api.revokeCertificate('L1', 'compromised');
+      expect(await env.DB.prepare('SELECT 1 FROM asc_freeze').first()).toBeNull();
+    });
+
+    it('still refuses an expired revoke while frozen, with ASC_FROZEN', async () => {
+      const { api } = await expiredCerts();
+      await env.DB.prepare(
+        "INSERT INTO asc_freeze (id, at, reason) VALUES (1, 1, 'revokes_7d')",
+      ).run();
+      await expect(api.revokeCertificate('X1', 'compromised')).rejects.toThrow(/^ASC_FROZEN: /);
+    });
   });
 });
