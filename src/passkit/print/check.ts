@@ -1,16 +1,19 @@
 /** `checkDesign`: every static rule of 01 2.7 over every face of a resolved design, at every size. */
 import { checkDoorCode, checkSecondCode, checkTyped, type DoorCode } from './check-code.ts';
+import { checkGround } from './check-ground.ts';
 import { type CheckContext, checkKeys, checkOptionIds, checkRefs } from './check-refs.ts';
 import { checkRegions } from './check-regions.ts';
 import { at, type PlacedFace, type PrintIssue, stockClass } from './check-types.ts';
 import { checkText, checkZones } from './check-zones.ts';
 import { facesOf, pageRect, placeSlots } from './frames.ts';
-import type { PrintDesign, PrintPart } from './schema.ts';
+import type { PrintDesign, PrintMotif, PrintPart } from './schema.ts';
 
 export type { PrintIssue } from './check-types.ts';
 
 export interface DesignContext extends CheckContext {
   parts: ReadonlyMap<string, PrintPart>;
+  /** The motifs' drawings, to measure a pattern under a code (`ground` `none`, `well`). */
+  motifData?: ReadonlyMap<string, PrintMotif>;
 }
 
 const EMPTY: DesignContext = { motifs: new Set(), parts: new Map() };
@@ -85,6 +88,7 @@ export function checkDesign(design: PrintDesign, ctx: DesignContext = EMPTY): Pr
     const [first] = codes;
     if (first) {
       const door = checkDoorCode(face, first, issues);
+      checkGround(face, first, door, ctx.motifData, issues);
       doors.set(`${face.ref.size}/${face.ref.twoSided}`, door);
       doorOf.set(face, door);
     }

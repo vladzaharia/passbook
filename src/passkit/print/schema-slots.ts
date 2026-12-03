@@ -180,6 +180,11 @@ const Code = z.strictObject({
   symbology: z.enum(['qr', 'code128']),
   /** Dots per module at 300 dpi; absent takes the stock's floor (02 1.4). */
   dots: z.number().int().min(3).max(40).optional(),
+  /**
+   * What lies under the light modules (02 1.4): `plate` a white tile (default), `well` the design's
+   * own light fill, `none` the face itself. Only `plate` draws a tile; the others are QR only.
+   */
+  ground: z.enum(['plate', 'well', 'none']).optional(),
 });
 
 const Typed = z.strictObject({

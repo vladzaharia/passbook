@@ -89,6 +89,8 @@ export interface SceneCode<D = unknown> extends SceneBox {
   module: number;
   /** The door code or the second code. */
   role: 'door' | 'second';
+  /** The light modules are the ground under the code: the pens draw no white box behind the symbol. */
+  clear?: true;
 }
 
 export interface SceneLine {

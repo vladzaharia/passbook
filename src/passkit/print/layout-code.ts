@@ -1,8 +1,10 @@
 /** The door code and the typed print code (01 2.7, 02 1.4). */
+
 import { PRINT_LABELS, printCodeRows } from '../../shared/copy/print.ts';
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import { PRINT_CODE_GAP, pickCodePerRow } from '../../shared/print-code-layout.ts';
-import { centred, type Rect } from './box.ts';
+import { lightness } from '../template/paper-ink.ts';
+import { centred, overlaps, type Rect } from './box.ts';
 import {
   C128_DOTS,
   C128_QUIET,
@@ -59,7 +61,33 @@ export function codeGeometry(ctx: FaceCtx, p: Placed, modules: number): CodeGeom
   };
 }
 
-/** The door code: a plain paper tile with the symbol on it, drawn above everything on the face. */
+/** Fill under a `well` or `none` code must be at least this light (L*, 02 1.4: 80 %). */
+export const GROUND_MIN_L = 80;
+
+/**
+ * The tile of the door code when its ground is the design's own (`well`, `none`), else undefined.
+ * Falls back to the plate when a fill under it is too dark to be a light ground (02 1.4).
+ */
+export function groundTile(ctx: FaceCtx): Rect | undefined {
+  for (const p of ctx.slots.values()) {
+    const s = p.slot;
+    if (s.type !== 'code' || !s.ground || s.ground === 'plate') continue;
+    if (guard(ctx.input.code.value, ctx.input.credentials, 'code') === undefined) return undefined;
+    const tile = codeGeometry(ctx, p, ctx.input.code.draw(s.symbology).modules).tile;
+    for (const q of ctx.slots.values()) {
+      if (q.slot.type !== 'fill' || !overlaps(q.rect, tile)) continue;
+      const roles = [q.slot.role, ...(q.slot.gradient ? [q.slot.gradient.to] : [])];
+      if (roles.some((r) => lightness(ctx.palette[r]) < GROUND_MIN_L)) return undefined;
+    }
+    return tile;
+  }
+  return undefined;
+}
+
+/**
+ * The door code: a plain paper tile with the symbol on it, drawn above everything on the face. With
+ * `ground` `well` or `none` there is no tile: only the dark modules draw, on the design's ground.
+ */
 export const drawCode: Draw = (ctx, p) => {
   const s = p.slot as SlotOf<'code'>;
   if (guard(ctx.input.code.value, ctx.input.credentials, 'code') === undefined) {
@@ -68,6 +96,12 @@ export const drawCode: Draw = (ctx, p) => {
   }
   const { drawing, modules } = ctx.input.code.draw(s.symbology);
   const g = codeGeometry(ctx, p, modules);
+  if (groundTile(ctx))
+    return {
+      items: [],
+      h: p.rect.h,
+      top: [{ type: 'code', ...g.symbol, drawing, module: g.module, role: 'door', clear: true }],
+    };
   return {
     items: [],
     h: p.rect.h,
