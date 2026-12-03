@@ -11,7 +11,7 @@ One-time turn-on of `workers/polaris-binding`, the separate Worker that holds th
 
 Your part is five steps. Set up (step 4) creates the groups, restricts the client, sets the logo and the SCIM push; none of that is manual any more.
 
-On Polaris ID v2.19.3 an API key carries no scopes: it is a full admin key of the user that made it. Treat it as identity provider access, and never give CI a Cloudflare token that can deploy `polaris-binding`.
+On Polaris ID v2.19.3 an API key carries no scopes: it is a full admin key of the user that made it. Treat it as identity provider access, and protect the CI token: CI deploys `polaris-binding` after this first deploy.
 
 ## Prerequisites
 
@@ -47,7 +47,7 @@ One command. It creates the D1 `polaris-binding` only if it does not exist, writ
 npm run binding:first-deploy
 ```
 
-Commit the D1 id it wrote, then ask an agent to merge it. The same PR adds the main Worker's `IDP` service entry, so Settings, Polaris ID appears only after CI deploys that commit. CI never deploys this Worker.
+Commit the D1 id it wrote, then ask an agent to merge it. The same PR adds the main Worker's `IDP` service entry, so Settings, Polaris ID appears only after CI deploys that commit. After this first deploy (it creates the D1 and sets the secret), CI deploys the Worker on every green `main` commit that changes it.
 
 ```sh name=show-config-change confirm=no
 git diff --stat -- workers/polaris-binding/wrangler.jsonc

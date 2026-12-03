@@ -33,4 +33,4 @@ Since the last good `idp_calls` row, review changes to users, groups, signup tok
 
 ## 4. Create a new key and set it
 
-Follow [[Polaris Binding Key Rotation]] from step 1. Never give CI a Cloudflare token that can deploy `polaris-binding`: anyone who can redeploy it can read the key.
+Follow [[Polaris Binding Key Rotation]] from step 1. CI deploys `polaris-binding` from `main`: anyone who can redeploy it can read the key, so protect the CI token.
