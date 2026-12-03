@@ -52,6 +52,20 @@ curl -sS -o /dev/null -w '%{http_code}\n' https://passbook.mobile/health
 200
 ```
 
+## Roll back an auxiliary Worker
+
+Applies to `apple-provisioner` and `polaris-binding`. The deploy job summary lists each deployed one with its previous and new version id and the rollback line. Auxiliary Workers deploy before the main Worker, so a failed deploy can leave a new auxiliary Worker serving. Their D1 migrations are not undone.
+
+Set `AUX_WORKER` to the folder name and `PREVIOUS_VERSION` to its previous version id.
+
+```sh name=aux-list-deployments confirm=no
+: "${AUX_WORKER:?set AUX_WORKER first}" && npx wrangler deployments list --config "workers/$AUX_WORKER/wrangler.jsonc"
+```
+
+```sh name=aux-rollback confirm="Roll the auxiliary Worker AUX_WORKER back to PREVIOUS_VERSION?"
+: "${AUX_WORKER:?set AUX_WORKER first}" && : "${PREVIOUS_VERSION:?set PREVIOUS_VERSION first}" && npx wrangler rollback "$PREVIOUS_VERSION" --config "workers/$AUX_WORKER/wrangler.jsonc" --message "$ROLLBACK_MESSAGE"
+```
+
 ## After the rollback
 
 Fix `main`; the next green commit deploys again. To redeploy an older commit through CI, move the deploy tag back first: [[Rollback Move Deploy Tag]]. D1 restore is a last resort: [[D1 Time Travel Restore]].

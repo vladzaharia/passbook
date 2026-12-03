@@ -150,7 +150,9 @@ export interface ZoneInsert {
 export const zoneSlot = (adding = 1): Check =>
   withinLimit(
     'scanning.zones',
-    `SELECT COUNT(*) + ${Math.max(0, Math.trunc(adding) - 1)} FROM scan_zones z WHERE z.org_id = {org} AND z.archived_at IS NULL`,
+    `SELECT COUNT(*) FROM scan_zones z WHERE z.org_id = {org} AND z.archived_at IS NULL`,
+    [],
+    adding,
   );
 
 /** org_id comes from the grant row. */

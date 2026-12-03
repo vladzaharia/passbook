@@ -306,6 +306,30 @@ func (r *PlatformMetricsResource) RetrieveOverview(ctx context.Context, query *P
 	return &out, nil
 }
 
+type PlatformOrgsCreditsResource struct {
+	c *core
+}
+
+func newPlatformOrgsCreditsResource(c *core) *PlatformOrgsCreditsResource {
+	return &PlatformOrgsCreditsResource{
+		c: c,
+	}
+}
+
+// Create Record a USD credit on an organization (Idempotency-Key) `POST /api/v1/platform/orgs/{id}/billing/credits`
+func (r *PlatformOrgsCreditsResource) Create(ctx context.Context, id string, body *PlatformOrgsCreditsCreateBody, opts ...RequestOption) (*PlatformOrgsCreditsCreateResult, error) {
+	var out PlatformOrgsCreditsCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/credits", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List an organization's credits, newest first `GET /api/v1/platform/orgs/{id}/billing/credits`
+func (r *PlatformOrgsCreditsResource) List(ctx context.Context, id string, query *PlatformOrgsCreditsListQuery, opts ...RequestOption) *Pager[PlatformOrgsCreditsListItem] {
+	return newPager[PlatformOrgsCreditsListItem](r.c, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/credits", query: queryValues(query)}, "cursor", opts)
+}
+
 type PlatformOrgsBillingResource struct {
 	c *core
 }
@@ -492,6 +516,7 @@ func (r *PlatformOrgsPersonalLabelsResource) List(ctx context.Context, query *Pl
 
 type PlatformOrgsResource struct {
 	c                 *core
+	Credits           *PlatformOrgsCreditsResource
 	Billing           *PlatformOrgsBillingResource
 	Entitlements      *PlatformOrgsEntitlementsResource
 	Plan              *PlatformOrgsPlanResource
@@ -504,6 +529,7 @@ type PlatformOrgsResource struct {
 func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
 	return &PlatformOrgsResource{
 		c:                 c,
+		Credits:           newPlatformOrgsCreditsResource(c),
 		Billing:           newPlatformOrgsBillingResource(c),
 		Entitlements:      newPlatformOrgsEntitlementsResource(c),
 		Plan:              newPlatformOrgsPlanResource(c),
@@ -646,15 +672,95 @@ func (r *PlatformBillingLinkageResource) ResolveDismiss(ctx context.Context, id 
 	return &out, nil
 }
 
+type PlatformBillingQuotesResource struct {
+	c *core
+}
+
+func newPlatformBillingQuotesResource(c *core) *PlatformBillingQuotesResource {
+	return &PlatformBillingQuotesResource{
+		c: c,
+	}
+}
+
+// Accept Accept a saved quote for an organization: its terms become the org's Enterprise overlay `POST /api/v1/platform/billing/quotes/{id}/accept`
+func (r *PlatformBillingQuotesResource) Accept(ctx context.Context, id string, body *PlatformBillingQuotesAcceptBody, opts ...RequestOption) (*PlatformBillingQuotesAcceptResult, error) {
+	var out PlatformBillingQuotesAcceptResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/" + pathEscape(id) + "/accept", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// End End a draft or sent quote now `POST /api/v1/platform/billing/quotes/{id}/expire`
+func (r *PlatformBillingQuotesResource) End(ctx context.Context, id string, body *PlatformBillingQuotesEndBody, opts ...RequestOption) (*PlatformBillingQuotesEndResult, error) {
+	var out PlatformBillingQuotesEndResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/" + pathEscape(id) + "/expire", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List saved Enterprise quotes, newest first `GET /api/v1/platform/billing/quotes`
+func (r *PlatformBillingQuotesResource) List(ctx context.Context, query *PlatformBillingQuotesListQuery, opts ...RequestOption) *Pager[PlatformBillingQuotesListItem] {
+	return newPager[PlatformBillingQuotesListItem](r.c, call{method: "GET", path: "/api/v1/platform/billing/quotes", query: queryValues(query)}, "cursor", opts)
+}
+
+// Preview Work out the floor, suggested and list-equivalent prices for Enterprise terms; saves nothing `POST /api/v1/platform/billing/quotes/estimate`
+func (r *PlatformBillingQuotesResource) Preview(ctx context.Context, body *PlatformBillingQuotesPreviewBody, opts ...RequestOption) (*PlatformBillingQuotesPreviewResult, error) {
+	var out PlatformBillingQuotesPreviewResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/estimate", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Read a saved Enterprise quote `GET /api/v1/platform/billing/quotes/{id}`
+func (r *PlatformBillingQuotesResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*PlatformBillingQuotesRetrieveResult, error) {
+	var out PlatformBillingQuotesRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/billing/quotes/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Save Save an Enterprise quote as a draft; the server works out the figures `POST /api/v1/platform/billing/quotes`
+func (r *PlatformBillingQuotesResource) Save(ctx context.Context, body *PlatformBillingQuotesSaveBody, opts ...RequestOption) (*PlatformBillingQuotesSaveResult, error) {
+	var out PlatformBillingQuotesSaveResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Send Send a draft quote: its terms are fixed from then on `POST /api/v1/platform/billing/quotes/{id}/send`
+func (r *PlatformBillingQuotesResource) Send(ctx context.Context, id string, body *PlatformBillingQuotesSendBody, opts ...RequestOption) (*PlatformBillingQuotesSendResult, error) {
+	var out PlatformBillingQuotesSendResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/" + pathEscape(id) + "/send", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update Change a draft quote; the figures are worked out again `PATCH /api/v1/platform/billing/quotes/{id}`
+func (r *PlatformBillingQuotesResource) Update(ctx context.Context, id string, body *PlatformBillingQuotesUpdateBody, opts ...RequestOption) (*PlatformBillingQuotesUpdateResult, error) {
+	var out PlatformBillingQuotesUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/platform/billing/quotes/" + pathEscape(id), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PlatformBillingResource struct {
 	c       *core
 	Linkage *PlatformBillingLinkageResource
+	Quotes  *PlatformBillingQuotesResource
 }
 
 func newPlatformBillingResource(c *core) *PlatformBillingResource {
 	return &PlatformBillingResource{
 		c:       c,
 		Linkage: newPlatformBillingLinkageResource(c),
+		Quotes:  newPlatformBillingQuotesResource(c),
 	}
 }
 
@@ -845,7 +951,7 @@ func (r *PlatformIdpSetupResource) Retrieve(ctx context.Context, opts ...Request
 	return &out, nil
 }
 
-// Start Set up Polaris ID: groups, the PassBook app and the SCIM connection. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`
+// Start Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`
 func (r *PlatformIdpSetupResource) Start(ctx context.Context, body *PlatformIdpSetupStartBody, opts ...RequestOption) (*PlatformIdpSetupStartResult, error) {
 	var out PlatformIdpSetupStartResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/idp/setup", body: body}, &out, opts); err != nil {
@@ -1103,7 +1209,7 @@ func (r *PlatformSettingsResource) Retrieve(ctx context.Context, opts ...Request
 	return &out, nil
 }
 
-// Update Update the platform settings: a platform admin session (a sign-in setting, auth.* or oidc.*, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.* or oidc.* `PUT /api/v1/platform/settings`
+// Update Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide or billing.costModel `PUT /api/v1/platform/settings`
 func (r *PlatformSettingsResource) Update(ctx context.Context, body *PlatformSettingsUpdateBody, opts ...RequestOption) (*PlatformSettingsUpdateResult, error) {
 	var out PlatformSettingsUpdateResult
 	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/platform/settings", body: body}, &out, opts); err != nil {
@@ -2055,6 +2161,15 @@ func (r *ConnectionsResource) Backfill(ctx context.Context, id string, body *Con
 func (r *ConnectionsResource) Create(ctx context.Context, body *ConnectionsCreateBody, opts ...RequestOption) (*ConnectionsCreateResult, error) {
 	var out ConnectionsCreateResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateZapierKey Make a Zapier connection's key (secret shown once); a new key replaces the old one `POST /api/v1/connections/{id}/zapier-key`
+func (r *ConnectionsResource) CreateZapierKey(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsCreateZapierKeyResult, error) {
+	var out ConnectionsCreateZapierKeyResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/zapier-key"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -3831,6 +3946,25 @@ func (r *PassImportsResource) Undo(ctx context.Context, id string, body *PassImp
 	return &out, nil
 }
 
+type PassesAgreementsResource struct {
+	c *core
+}
+
+func newPassesAgreementsResource(c *core) *PassesAgreementsResource {
+	return &PassesAgreementsResource{
+		c: c,
+	}
+}
+
+// List The agreements a pass has accepted, newest first `GET /api/v1/passes/{id}/agreements`
+func (r *PassesAgreementsResource) List(ctx context.Context, id string, opts ...RequestOption) (*PassesAgreementsListResult, error) {
+	var out PassesAgreementsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/agreements"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PassesAssetsResource struct {
 	c *core
 }
@@ -4139,6 +4273,7 @@ func (r *PassesStampsResource) Apply(ctx context.Context, id string, body *Passe
 
 type PassesResource struct {
 	c            *core
+	Agreements   *PassesAgreementsResource
 	Assets       *PassesAssetsResource
 	Channels     *PassesChannelsResource
 	CheckInRules *PassesCheckInRulesResource
@@ -4154,6 +4289,7 @@ type PassesResource struct {
 func newPassesResource(c *core) *PassesResource {
 	return &PassesResource{
 		c:            c,
+		Agreements:   newPassesAgreementsResource(c),
 		Assets:       newPassesAssetsResource(c),
 		Channels:     newPassesChannelsResource(c),
 		CheckInRules: newPassesCheckInRulesResource(c),

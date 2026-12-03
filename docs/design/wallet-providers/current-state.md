@@ -12,4 +12,15 @@ Status as of 2026-12-01. Google and Samsung are released in Test and Live (owner
 - **E2E:** typed per-type, lifecycle (void, unvoid, delete, expiry), transfer, bundles for Google and Samsung; reissue, Live isolation and designer 390 px in `test/cross-wallet-e2e` (`e2e/94-wallets-reissue-live.spec.ts`).
 - **Owner-gated:** journey 20 (real Pixel and Galaxy runs, Test then Live); Google issuer and class review; Samsung partner account and the Q13 and Q14 answers; recorded fixtures; enrolments turned On after the flip (the runbook's enable-ready).
 
+## Default enrolment
+
+A minute cron job (`wallet.enrolment_default`) enrols each entitled org in a released provider. No person acts.
+
+- **Creates:** an org-level Test and Live enrolment per released provider and mode, on the platform source, each with its own callback key. Needs an active platform credential with a check passed in the last 24 h. Personal orgs are included. Developer, suspended, deleted and channel-blocked orgs are skipped.
+- **Test:** On at once.
+- **Live:** created Off. Turns On within about a minute of the org's first Test save for that provider. A shared save does not count.
+- **Samsung:** enrolled once its platform credential is added and checked.
+- **Never overrides:** any existing enrolment row (legacy, org-sourced, revoked, held, or switched Off). A row the org touches leaves the job's scope for good.
+- **Runs:** every minute. At most 50 candidates and 10 commits per provider and mode. Steady state writes nothing.
+
 Design: architecture.md. Product and journeys: product.md. Capabilities: capabilities.md.

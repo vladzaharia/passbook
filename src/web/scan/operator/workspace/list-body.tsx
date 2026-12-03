@@ -99,6 +99,7 @@ function Body({
       selectedPassId={selectedPassId}
       timeZone={timeZone}
       onOpen={(row, key) => op.open(row.passId, 'inside', { opener: key })}
+      counts={!wide}
       footer={
         <footer className="op-rc-foot">
           <Button

@@ -167,19 +167,6 @@ export const OffboardStartedSchema = z.object({
   operation: OperationSchema.nullable(),
 });
 
-export const IdpStatusSchema = z.object({
-  connected: z.boolean(),
-  mode: z.enum(['dry_run', 'live']).nullable(),
-  frozen: z.boolean().nullable(),
-  keyExpiresAt: TimestampSchema.nullable(),
-  /** Warnings and unsafe settings the binding found, by code. */
-  problems: z.array(z.string()),
-  budget: z.record(z.string(), z.object({ day: z.number(), limit: z.number() })),
-  lastScimAt: TimestampSchema.nullable(),
-  drift: z.record(z.string(), z.number().int()),
-  breakerOpen: z.boolean(),
-});
-
 export const DriftItemSchema = z.object({
   id: IdSchema,
   userId: IdSchema.nullable(),
@@ -307,3 +294,5 @@ export const GroupRuleParamSchema = z.object({
   key: z.string().regex(/^[a-z0-9_]{1,64}$/),
   id: IdSchema,
 });
+
+export * from './idp-status.ts';

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { ChannelSchema } from '../../shared/contracts/channels.ts';
-import { ModeSchema } from '../../shared/contracts/common.ts';
+import { IdSchema, ModeSchema } from '../../shared/contracts/common.ts';
 import { ConnectionModeSchema } from '../../shared/contracts/connections.ts';
 import { RETENTION_CLASSES } from '../../shared/privacy/data-classes.ts';
 
@@ -22,13 +22,25 @@ export const JobSchema = z.discriminatedUnion('kind', [
     /** The last org of the previous slice. */
     after: z.string().optional(),
   }),
+  /** Sends the org's due provider calls in order, a few per message. */
+  z.object({ kind: z.literal('billing.outbox'), orgId: z.string().min(1) }),
+  /** Applies one stored provider event to the refs. */
+  z.object({ kind: z.literal('billing.inbound'), eventId: z.string().min(1) }),
   z.object({ kind: z.literal('push.deliver'), outboxId: z.string() }),
   z.object({ kind: z.literal('email.send'), outboxId: z.string() }),
   z.object({ kind: z.literal('join.resend'), passId: z.string(), linkId: z.string() }),
   /** A guest pass's window inputs changed: its lent tags end with the new window. */
   z.object({ kind: z.literal('tags.lent_window'), passId: z.string(), orgId: z.string() }),
   /** Re-keys one page of an org's passes for kiosk Find me, then queues the next page after `after`. */
-  z.object({ kind: z.literal('kiosk.lookup_backfill'), orgId: z.string(), after: z.string() }),
+  z.object({
+    kind: z.literal('kiosk.lookup_backfill'),
+    orgId: z.string(),
+    after: z.string(),
+    /** Re-keys this one pass only (a failed index write), with no next page. */
+    passId: IdSchema.optional(),
+    /** Re-queues of a one-pass job after its guarded write was skipped; stops at 3. */
+    attempt: z.number().int().min(0).max(3).optional(),
+  }),
   z.object({
     kind: z.literal('webhook.deliver'),
     endpointId: z.string(),

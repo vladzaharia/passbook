@@ -126,5 +126,9 @@ export const EventPassSchema = z.object({
   acceptedTotalMinor: Minor,
   startsAt: TimestampSchema.nullable(),
   endsAt: TimestampSchema,
+  /** Passes issued to attendees so far, from the usage meter. */
+  attendees: z.number().int().nonnegative(),
+  /** Emails sent for those passes so far, outside the plan's email meter. */
+  emails: z.number().int().nonnegative(),
 });
 export type EventPassDto = z.infer<typeof EventPassSchema>;

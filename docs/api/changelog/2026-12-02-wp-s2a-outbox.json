@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-02",
+  "changes": [
+    {
+      "key": "POST /hooks/billing/{provider} new operation",
+      "class": "additive",
+      "operationId": "hooks.postHooksBillingByProvider",
+      "op": "POST /hooks/billing/{provider}",
+      "change": "new operation",
+      "note": "Inbound billing provider webhook: POST /hooks/billing/{provider}, signed by the provider."
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import type { SetupItemKey } from '../contracts/idp-setup.ts';
 export const SETUP_LABEL: Record<SetupItemKey, string> = {
   binding: 'Polaris ID reachable',
   polaris_settings: 'Polaris ID settings',
+  signup_settings: 'Sign-up settings',
   client: 'PassBook app in Polaris ID',
   groups: 'Groups',
   client_groups: 'Allowed groups',
@@ -31,7 +32,29 @@ export const SETUP_REASON: Record<string, string> = {
   admin_group_missing: 'The platform admin group is missing.',
   scim_endpoint_foreign: 'The connection points elsewhere.',
   scim_mirror_empty: 'No users or groups have arrived.',
+  client_lockout: 'Restricting now would lock out every admin. Add an admin to the group first.',
+  signup_needs_mail: 'Set the mail server and sender in Polaris ID, then run again.',
+  signup_needs_email_policy:
+    'In Polaris ID, require emails and turn off "Emails verified", then run again.',
+  signup_default_groups:
+    'In Polaris ID, clear the default groups for new accounts, then run again.',
+  users_unreadable: 'Polaris ID would not list its accounts. Try again.',
+  unverified_users: 'Some accounts must verify their email first.',
+  config_layout: 'Polaris ID settings have an unexpected shape. Update the connector.',
+  config_readback: 'Polaris ID did not keep the change. Changes are paused.',
+  no_scim_provider: 'No sync provider exists yet. Run Set up.',
+  config_ui_disabled: 'Polaris ID settings are locked by its environment. Change them there.',
 };
+
+/** The reason with its count, such as `unverified_users:3`. */
+export function setupReasonText(reason: string): string {
+  const [word = '', arg] = reason.split(':');
+  if (word === 'unverified_users' && arg) {
+    const n = Number(arg);
+    return `${n} ${n === 1 ? 'account' : 'accounts'} must verify their email first.`;
+  }
+  return SETUP_REASON[word] ?? `${word.replace(/_/g, ' ')}.`;
+}
 
 export const SETUP_ROW_STATE: Record<string, string> = {
   placed: 'Placed',

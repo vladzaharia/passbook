@@ -46,10 +46,11 @@ export interface Call {
   method: string;
   path: string;
   body: unknown;
+  /** The call options the client passed: the abort signal and `retry`. */
+  opts?: { signal?: AbortSignal; retry?: false };
 }
 
-const full = (path: string) =>
-  path === '' ? '/scan' : path.startsWith('/staff') ? path : `/scan${path}`;
+const full = (path: string) => (path === '' ? '/scan' : `/scan${path}`);
 
 /**
  * A server that answers only the kiosk allowlist: a path outside it throws, a body the endpoint's
@@ -62,6 +63,7 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
     path: string,
     schema: z.ZodType | null,
     body?: unknown,
+    opts?: Call['opts'],
   ) => {
     const url = full(path.split('?')[0] ?? path);
     const ep = KIOSK_ALLOWED_ENDPOINTS.find(
@@ -70,16 +72,15 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
     if (!ep) throw new Error(`Not on the kiosk allowlist: ${method} ${url}`);
     if (ep.request && !ep.request.safeParse(body).success)
       throw new Error(`Body refused by the endpoint schema: ${method} ${url}`);
-    calls.push({ method, path: url, body });
+    calls.push({ method, path: url, body, opts });
     const handler = handlers[`${method} ${ep.path}`];
     if (!handler) throw new Error(`No fake for ${method} ${ep.path}`);
-    const data = handler(body);
+    const data = await handler(body);
     return schema ? schema.parse(data) : undefined;
   }) as ScanRequest;
   const staff = {
     staffSignIn: vi.fn(),
     staffSignOut: vi.fn(async () => undefined),
-    staffNewPin: vi.fn(),
   };
   const listed = (method: string, path: string) => {
     if (!KIOSK_ALLOWED_ENDPOINTS.some((e) => e.method === method && e.path === path))
@@ -89,14 +90,13 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
   const api = createKioskApi({
     request,
     staffSignIn: (body: unknown) => {
-      listed('POST', '/staff');
+      listed('POST', '/scan/staff');
       return staff.staffSignIn(body);
     },
     staffSignOut: () => {
-      listed('DELETE', '/staff');
+      listed('DELETE', '/scan/staff');
       return staff.staffSignOut();
     },
-    staffNewPin: staff.staffNewPin,
   } as never);
   return {
     api,

@@ -31,7 +31,8 @@ const seg = encodeURIComponent;
 
 /**
  * The kiosk's device endpoints (`KIOSK_ALLOWED_ENDPOINTS`) over the scan client's own request
- * function: same credential, CSRF, retries and typed answers. Paths are relative to `/api/v1/scan`.
+ * function: same credential, CSRF, retries and typed answers. Lookup, code and confirm never auto-retry:
+ * each send can spend a guess from the device's budget or a single-use handle. Paths are relative to `/api/v1/scan`.
  */
 export function createKioskApi(
   api: Pick<ScanApi, 'request' | 'staffSignIn' | 'staffSignOut' | 'staffNewPin'>,
@@ -44,11 +45,11 @@ export function createKioskApi(
     scan: (body: Body<typeof KioskScanSchema>, call?: Call) =>
       request('POST', '', KioskViewSchema, body, call),
     lookup: (body: Body<typeof KioskLookupSchema>, call?: Call) =>
-      request('POST', '/kiosk/lookup', KioskViewSchema, body, call),
+      request('POST', '/kiosk/lookup', KioskViewSchema, body, { ...call, retry: false }),
     code: (body: Body<typeof KioskCodeSchema>, call?: Call) =>
-      request('POST', '/kiosk/code', KioskViewSchema, body, call),
+      request('POST', '/kiosk/code', KioskViewSchema, body, { ...call, retry: false }),
     confirm: (body: Body<typeof KioskConfirmSchema>, call?: Call) =>
-      request('POST', '/kiosk/confirm', KioskViewSchema, body, call),
+      request('POST', '/kiosk/confirm', KioskViewSchema, body, { ...call, retry: false }),
     hosts: (call?: Call) => request('GET', '/kiosk/hosts', KioskHostResultSchema, undefined, call),
     walkIn: (body: Body<typeof KioskWalkInSchema>, call?: Call) =>
       request('POST', '/kiosk/walk-in', KioskViewSchema, body, call),
@@ -78,9 +79,8 @@ export function createKioskApi(
       request('POST', `/help/${seg(id)}/cancel`, KioskHelpViewSchema, {}, call),
     help: (id: string, call?: Call) =>
       request('GET', `/help/${seg(id)}`, KioskHelpViewSchema, undefined, call),
-    /** The shared staff PIN session: sign in, the new-PIN step, and the 20 s menu lock. */
+    /** The shared staff PIN session: sign in and the 20 s menu lock. */
     staffSignIn: api.staffSignIn,
-    staffNewPin: api.staffNewPin,
     staffSignOut: api.staffSignOut,
     staffLookup: (body: Body<typeof KioskStaffLookupSchema>, call?: Call) =>
       request('POST', '/kiosk/staff/lookup', KioskStaffLookupResultSchema, body, call),

@@ -544,7 +544,7 @@ describe('failures and gaps in a move', () => {
     expect(done).toMatchObject({ moved: 1, preset: { pendingOrgs: 0 } });
   });
 
-  it('refuses to move orgs whose preset has no record of its last change', async () => {
+  it('moves orgs whose preset has no record of its last change as a full re-evaluation', async () => {
     const t = await applyKit(1);
     await orgOn(t, 'trial');
     await orgOn(t, 'trial');
@@ -563,30 +563,28 @@ describe('failures and gaps in a move', () => {
       },
       1,
     );
-    const kept = await first<{ previous_values: string }>(
-      t.kit.env.DB,
-      "SELECT previous_values FROM entitlement_preset_meta WHERE preset = 'trial'",
-    );
     await run(
       t.kit.env.DB,
       "UPDATE entitlement_preset_meta SET previous_values = NULL WHERE preset = 'trial'",
     );
     const resume = { preset: 'trial', expectedRevision: before.revision + 1, values: {} };
-    try {
-      await expect(setPreset(ctx, actor, admin, resume, 1)).rejects.toMatchObject({
-        code: 'PRESET_MOVING',
-        status: 409,
-      });
-      expect((await trialOf(t)).pendingOrgs).toBeGreaterThan(0);
-    } finally {
-      await run(
-        t.kit.env.DB,
-        "UPDATE entitlement_preset_meta SET previous_values = ? WHERE preset = 'trial'",
-        [kept?.previous_values ?? null],
-      );
-    }
+    const waiting = (await trialOf(t)).pendingOrgs;
+    expect(waiting).toBeGreaterThan(0);
     for (let i = 0; i < before.orgCount; i++) await setPreset(ctx, actor, admin, resume, 1);
     expect((await trialOf(t)).pendingOrgs).toBe(0);
+    const gaps = await first<{ n: number }>(
+      t.kit.env.DB,
+      "SELECT count(*) AS n FROM audit_log WHERE action = 'org.entitlements_update' AND json_extract(detail, '$.gap') = 1",
+    );
+    expect(gaps?.n).toBe(waiting);
+    const stale = await first<{ n: number }>(
+      t.kit.env.DB,
+      `SELECT count(*) AS n FROM org_entitlements e
+       JOIN org_entitlement_values v ON v.org_id = e.org_id AND v.key = 'wallet.google'
+       WHERE e.preset = 'trial' AND v.value <> ?`,
+      [JSON.stringify(before.flipped)],
+    );
+    expect(stale?.n).toBe(0);
   });
 
   it('journals an org two revisions behind as a full re-evaluation and says so', async () => {

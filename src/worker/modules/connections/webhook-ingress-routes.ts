@@ -1,4 +1,5 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
+import type { Context } from 'hono';
 import { IdParamSchema, WebhookAckSchema } from '../../../shared/contracts/index.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { guard, register } from '../../platform/openapi.ts';
@@ -6,11 +7,15 @@ import { clientIp, rateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { receiveWebhook } from './webhooks.ts';
 
+/** The connection id of the path, folded so a trailing slash or letter case shares one bucket. */
+const connectionOf = (c: Context<AppBindings>): string =>
+  (new URL(c.req.url).pathname.replace(/\/+$/, '').split('/').pop() ?? '').toLowerCase();
+
 /** Signed inbound webhooks have no session. */
 export function registerConnectionWebhookRoutes(router: OpenAPIHono<AppBindings>): void {
   guard(
     router,
-    rateLimit('RL_WEBHOOK', (c) => `${c.req.path}:${clientIp(c)}`),
+    rateLimit('RL_WEBHOOK', (c) => `connections:${connectionOf(c)}:${clientIp(c)}`),
   );
   register(
     router,

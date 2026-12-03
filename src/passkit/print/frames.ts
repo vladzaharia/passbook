@@ -61,6 +61,8 @@ export interface Placed {
   z: number;
   order: number;
   part?: string;
+  /** A `region` slot only: every box in page mm, in fill order; `rect` is the first. */
+  boxes?: Rect[];
 }
 
 /** The frame's slots in page mm. Parts missing from `parts` are returned by id. */
@@ -71,8 +73,13 @@ export function placeSlots(
 ): { placed: Placed[]; missing: string[] } {
   const placed: Placed[] = [];
   const missing: string[] = [];
+  const rectsOf = (slot: Slot, within: Rect): Pick<Placed, 'rect' | 'boxes'> => {
+    if (slot.type !== 'region') return { rect: boxRect(slot.box, within) };
+    const boxes = slot.boxes.map((b) => boxRect(b, within));
+    return { rect: boxes[0] as Rect, boxes };
+  };
   for (const slot of frame.slots ?? [])
-    placed.push({ slot, rect: boxRect(slot.box, page), z: slot.z ?? 0, order: placed.length });
+    placed.push({ slot, ...rectsOf(slot, page), z: slot.z ?? 0, order: placed.length });
   for (const use of frame.parts ?? []) {
     const part = parts.get(use.part);
     if (!part) {
@@ -83,7 +90,7 @@ export function placeSlots(
     for (const slot of part.slots)
       placed.push({
         slot,
-        rect: boxRect(slot.box, area),
+        ...rectsOf(slot, area),
         z: slot.z ?? use.z ?? 0,
         order: placed.length,
         part: part.id,

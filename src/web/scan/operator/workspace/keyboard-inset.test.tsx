@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { insetOf, useKeyboardInset } from './keyboard-inset.ts';
+import { insetOf, nativeImeOf, useKeyboardInset } from './keyboard-inset.ts';
 
 function Host({
   onInset,
@@ -35,6 +35,44 @@ afterEach(() => {
   Reflect.deleteProperty(navigator, 'virtualKeyboard');
   Reflect.deleteProperty(window, 'visualViewport');
   frames.length = 0;
+  document.documentElement.style.removeProperty('--native-ime');
+});
+
+describe('the shell keyboard height', () => {
+  it('reads --native-ime from the root, and nothing when it is absent or zero', () => {
+    const root = document.createElement('div');
+    expect(nativeImeOf(root)).toBe(0);
+    root.style.setProperty('--native-ime', '0px');
+    expect(nativeImeOf(root)).toBe(0);
+    root.style.setProperty('--native-ime', '336px');
+    expect(nativeImeOf(root)).toBe(336);
+  });
+
+  it('feeds --kb when the shell publishes it, and clears when the shell does', async () => {
+    stubFrames();
+    const seen: number[] = [];
+    const { el } = setup((px) => seen.push(px));
+    document.documentElement.style.setProperty('--native-ime', '336px');
+    await vi.waitFor(() => expect(frames.length).toBe(1));
+    flush();
+    expect(el().style.getPropertyValue('--kb')).toBe('336px');
+    document.documentElement.style.removeProperty('--native-ime');
+    await vi.waitFor(() => expect(frames.length).toBe(1));
+    flush();
+    expect(el().style.getPropertyValue('--kb')).toBe('0px');
+    expect(seen).toEqual([0, 336, 0]);
+  });
+
+  it('takes the larger of the shell and the browser, never the sum', () => {
+    const vk = Object.assign(new EventTarget(), { boundingRect: { height: 300 } });
+    Object.defineProperty(navigator, 'virtualKeyboard', { value: vk, configurable: true });
+    document.documentElement.style.setProperty('--native-ime', '336px');
+    const { el } = setup();
+    expect(el().style.getPropertyValue('--kb')).toBe('336px');
+    vk.boundingRect.height = 400;
+    vk.dispatchEvent(new Event('geometrychange'));
+    expect(el().style.getPropertyValue('--kb')).toBe('400px');
+  });
 });
 
 describe('insetOf', () => {
