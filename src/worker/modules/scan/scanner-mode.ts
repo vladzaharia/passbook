@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import { type ScannerModeSchema, ScannerSettingsSchema } from '../../../shared/contracts/index.ts';
-import { SCAN_GO_LIVE_CUSTOM_SCREEN, scanLine } from '../../../shared/copy/scan.ts';
+import { scanLine } from '../../../shared/copy/scan.ts';
+import { SCAN_GO_LIVE_CUSTOM_SCREEN } from '../../../shared/copy/scan-setup.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { ConflictError, FeatureNotIncludedError, ValidationError } from '../../platform/errors.ts';

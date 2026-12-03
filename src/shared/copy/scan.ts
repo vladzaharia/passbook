@@ -110,10 +110,6 @@ export function scanLine(text: string, values: Record<string, string | number> =
   );
 }
 
-/** Go live refused: a template's custom scan screen is not in the Live plan. */
-export const SCAN_GO_LIVE_CUSTOM_SCREEN =
-  "Your plan doesn't include custom scan screens: remove the screen from {name}, or change plan.";
-
 /** The display's system captions (DM 3.5). */
 export const SCAN_DISPLAY_COPY = {
   moreFor: '{n} more for {reward}',
