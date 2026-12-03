@@ -85,7 +85,10 @@ describe('paper-slot and paper-back through POST /templates/{id}/ops', () => {
   it('refuses an edit of the code and of the typed copy', async () => {
     for (const id of ['code', 'typed']) {
       const t = await fresh();
-      await refused(await send(t, [paper('wide-card'), slot(id, { hide: true })]), 'PAPER_SLOT');
+      await refused(
+        await send(t, [paper('wide-card'), slot(id, { hide: true })]),
+        'PAPER_SLOT_LOCKED',
+      );
     }
   });
 

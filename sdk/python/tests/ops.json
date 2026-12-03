@@ -8841,6 +8841,10 @@
      "type": "x",
      "face": "front",
      "bind": {},
+     "label": "x",
+     "order": 0,
+     "locked": false,
+     "hideable": false,
      "editable": false
     }
    ],

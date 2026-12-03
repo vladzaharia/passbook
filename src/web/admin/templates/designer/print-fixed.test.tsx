@@ -3,13 +3,23 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { PrintFixed } from './print-fixed.tsx';
 
+const slot = (
+  id: string,
+  type: string,
+  face: 'front' | 'back',
+  bind: Record<string, unknown> | null,
+  order: number,
+) => {
+  const locked = ['code', 'typed', 'credit', 'meta'].includes(type);
+  return { id, type, face, bind, label: id, order, locked, hideable: !locked, editable: !locked };
+};
 const slots = [
-  { id: 'title', type: 'text', face: 'front' as const, bind: { role: 'name' }, editable: true },
-  { id: 'serial', type: 'typed', face: 'front' as const, bind: null, editable: true },
-  { id: 'code', type: 'code', face: 'front' as const, bind: null, editable: true },
-  { id: 'footer', type: 'credit', face: 'front' as const, bind: null, editable: true },
-  { id: 'fixed', type: 'region', face: 'front' as const, bind: null, editable: true },
-  { id: 'note', type: 'text', face: 'back' as const, bind: null, editable: true },
+  slot('title', 'text', 'front', { role: 'name' }, 0),
+  slot('serial', 'typed', 'front', null, 1),
+  slot('code', 'code', 'front', null, 2),
+  slot('footer', 'credit', 'front', null, 3),
+  slot('fixed', 'region', 'front', null, 4),
+  slot('note', 'text', 'back', null, 0),
 ];
 
 describe('fixed group', () => {
