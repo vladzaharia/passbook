@@ -207,7 +207,11 @@ describe('lift under trust off', () => {
       [member.id],
     );
     expect(row?.actor_type).toBe('system');
-    expect(JSON.parse(row?.detail ?? '{}')).toEqual({ provider: 'pocketid', subject: user.sub });
+    const detail = JSON.parse(row?.detail ?? '{}');
+    expect(detail.provider).toBe('pocketid');
+    expect(detail.subject).toBeUndefined();
+    expect(detail.subjectDigest).toMatch(/^[0-9a-f]{32}$/);
+    expect(row?.detail).not.toContain(user.sub);
     expect(h.mail.some((m) => m.to === other && m.text.includes('Polaris ID was linked'))).toBe(
       true,
     );
