@@ -135,7 +135,9 @@ describe('connections are Live-only: a Test-mode principal cannot write', () => 
       }),
     );
     const norm = (s: string) => s.replace(/\{(fileId|linkId|opId|cid|retentionId)\}/g, '\u0000');
-    const missing = [...documented].map(norm).filter((d) => !tested.has(d));
+    // Mode-aware, not Live-only: the key is minted in the principal's own mode and never changes the connection (N1 D8).
+    const modeAware = new Set(['POST /api/v1/connections/{id}/zapier-key']);
+    const missing = [...documented].map(norm).filter((d) => !tested.has(d) && !modeAware.has(d));
     // The OAuth callback is the vendor's redirect with a session check, not a write from a principal's key.
     expect(missing.filter((d) => !d.includes('/oauth/{type}/callback'))).toEqual([]);
   });
