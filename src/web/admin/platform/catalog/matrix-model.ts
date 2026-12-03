@@ -6,6 +6,14 @@ import {
   parseEntitlementValue,
 } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
+import {
+  type OptionLine,
+  type OptionRead,
+  optionLines,
+  optionText,
+  readOption,
+  sameRead,
+} from '@/shared/entitlement-options.ts';
 import { FEATURE_GROUPS, isOff } from '@/web/admin/orgs/features/values.ts';
 import { formatCell } from './cell-format.ts';
 import type { CatalogDraft } from './queries.ts';
@@ -30,6 +38,14 @@ export interface MatrixPlan {
   iconId: string;
 }
 
+/** What an option line's cell shows: its own state, read from the feature's value. */
+export interface OptionCell {
+  read: OptionRead;
+  text: string;
+  baseText: string;
+  storedText: string;
+}
+
 export interface MatrixCell {
   plan: string;
   /** The value shown: an unsaved edit, else the draft's. Undefined when the plan has none. */
@@ -42,15 +58,25 @@ export interface MatrixCell {
   edited: boolean;
   /** Changed locally and not saved yet. */
   pending: boolean;
+  /** The feature's value as text. An option line's own text is in `option`. */
   text: string;
   baseText: string;
   storedText: string;
   off: boolean;
+  /** Set on an option line's cell; `edited`, `pending` and `off` are then the option's own. */
+  option?: OptionCell;
 }
 
 export interface MatrixRow {
+  /** Unique among rows: the key, or the option line's id. */
+  id: string;
+  /** The feature's key; an option line shares its feature's. */
   key: EntitlementKey;
   label: string;
+  /** The feature's own label. */
+  parentLabel: string;
+  /** Set when the row is one option of a feature. */
+  option?: OptionLine;
   kind: ReturnType<typeof entitlementDef>['kind'];
   cells: MatrixCell[];
   /** The plans do not all have the same value. */
@@ -114,6 +140,43 @@ function areaOfRows(title: string, rows: MatrixRow[], plans: readonly MatrixPlan
   };
 }
 
+/** One option line of a feature: each cell reads its own state from the feature's value. */
+function optionRow(
+  line: OptionLine,
+  parentLabel: string,
+  parent: MatrixCell[],
+  hasBase: boolean,
+): MatrixRow {
+  const cells = parent.map((c): MatrixCell => {
+    const read = readOption(line, c.value);
+    const stored = readOption(line, c.stored);
+    const base = readOption(line, c.base);
+    return {
+      ...c,
+      edited: hasBase && !sameRead(read, base),
+      pending: !sameRead(read, stored),
+      off: read.state === 'off',
+      option: {
+        read,
+        text: optionText(read),
+        baseText: optionText(base),
+        storedText: optionText(stored),
+      },
+    };
+  });
+  const first = cells[0]?.option?.read;
+  return {
+    id: line.id,
+    key: line.key,
+    label: line.label,
+    parentLabel,
+    option: line,
+    kind: entitlementDef(line.key).kind,
+    cells,
+    differsByPlan: cells.some((c) => first && c.option && !sameRead(c.option.read, first)),
+  };
+}
+
 /**
  * Areas, rows and one cell per plan column. `base` is the published version the draft started from
  * (none: nothing counts as edited); `edits` overlays unsaved changes.
@@ -144,15 +207,23 @@ export function buildMatrix(input: {
         off: isOff(key, value),
       };
     });
-    const row: MatrixRow = {
-      key,
-      label: ENTITLEMENT_LABEL[key],
-      kind: entitlementDef(key).kind,
-      cells,
-      differsByPlan: cells.some((c) => !same(c.value, cells[0]?.value)),
-    };
+    const parentLabel = ENTITLEMENT_LABEL[key];
+    const lines = optionLines(key);
+    const rows: MatrixRow[] = lines
+      ? lines.map((line) => optionRow(line, parentLabel, cells, !!input.base))
+      : [
+          {
+            id: key,
+            key,
+            label: parentLabel,
+            parentLabel,
+            kind: entitlementDef(key).kind,
+            cells,
+            differsByPlan: cells.some((c) => !same(c.value, cells[0]?.value)),
+          },
+        ];
     const title = areaOf(key);
-    byArea.set(title, [...(byArea.get(title) ?? []), row]);
+    byArea.set(title, [...(byArea.get(title) ?? []), ...rows]);
   }
   const order = [...FEATURE_GROUPS.map((g) => g.title), OTHER];
   return {
@@ -173,7 +244,10 @@ export function filterMatrix(m: Matrix, opts: { filter?: MatrixFilter; query?: s
   const pass = (r: MatrixRow) =>
     (opts.filter !== 'differ' || r.differsByPlan) &&
     (opts.filter !== 'edited' || r.cells.some((c) => c.edited)) &&
-    (q === '' || r.label.toLowerCase().includes(q) || r.key.toLowerCase().includes(q));
+    (q === '' ||
+      r.label.toLowerCase().includes(q) ||
+      r.parentLabel.toLowerCase().includes(q) ||
+      r.key.toLowerCase().includes(q));
   return {
     plans: m.plans,
     areas: m.areas.flatMap((a) => {

@@ -117,24 +117,26 @@ export interface ReviewItem {
   changed?: string;
 }
 
-/** The unsaved changes for the review step: plan, feature, from to. */
+/** The unsaved changes for the review step: plan, feature, from to. One item per feature, not per option line. */
 export function reviewItems(matrix: Matrix): ReviewItem[] {
+  const seen = new Set<string>();
   return matrix.areas.flatMap((a) =>
     a.rows.flatMap((r) =>
-      r.cells.flatMap((c, i) =>
-        c.pending
-          ? [
-              {
-                plan: c.plan,
-                planName: matrix.plans[i]?.name ?? c.plan,
-                key: r.key,
-                label: r.label,
-                from: c.storedText,
-                to: c.text,
-              },
-            ]
-          : [],
-      ),
+      r.cells.flatMap((c, i) => {
+        const id = cellId(c.plan, r.key);
+        if (!(r.option ? !same(c.value, c.stored) : c.pending) || seen.has(id)) return [];
+        seen.add(id);
+        return [
+          {
+            plan: c.plan,
+            planName: matrix.plans[i]?.name ?? c.plan,
+            key: r.key,
+            label: r.parentLabel,
+            from: c.storedText,
+            to: c.text,
+          },
+        ];
+      }),
     ),
   );
 }
