@@ -9,8 +9,7 @@ interface Snapshot {
   orgs: { id: string; slug: string; stub: number }[] | null;
 }
 
-/** Northwind's owner, a Stub org, a paid org, a deleted one and a personal-named one. */
-/** D1 lasts the whole file, so each test seeds under its own tag. */
+/** Northwind's owner, a Stub org, a paid org, a deleted one and a personal-named one, under the test's own tag. */
 async function seed(tag: string, adminOfStub: boolean) {
   const env = await makeEnv();
   const f = fixtures(env);
