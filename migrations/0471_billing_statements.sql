@@ -58,6 +58,7 @@ CREATE TABLE billing_statements (
 );
 CREATE INDEX billing_statements_org ON billing_statements(org_id, status, period_start_ms);
 CREATE INDEX billing_statements_status ON billing_statements(status, created_at);
+CREATE INDEX billing_statements_replaces ON billing_statements(replaces_id, org_id);
 
 CREATE TABLE billing_statement_lines (
   id TEXT PRIMARY KEY,
@@ -85,6 +86,7 @@ CREATE TABLE billing_statement_lines (
 );
 CREATE INDEX billing_statement_lines_source ON billing_statement_lines(source_kind, source_id);
 CREATE INDEX billing_statement_lines_org ON billing_statement_lines(org_id, statement_id);
+CREATE INDEX billing_statement_lines_statement ON billing_statement_lines(statement_id, org_id);
 
 -- Immutability. A statement is rated until it is approved: only then may its figures change, and each change bumps
 -- `revision` (a re-rate replaces the lines of the old revision). From `approved` on the figures, the hash and the
