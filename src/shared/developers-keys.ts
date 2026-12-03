@@ -99,6 +99,8 @@ const ORG_ONLY: readonly string[] = [
   'logs:read',
   'billing:read',
   'billing:write',
+  'data-requests:read',
+  'data-requests:write',
   'nfc:read',
   'nfc:write',
   ...TEMPLATE_ACT_AS_SCOPES,
@@ -141,6 +143,8 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'members:write': 'members:manage',
   'billing:read': 'billing:read',
   'billing:write': 'billing:manage',
+  'data-requests:read': 'org:read',
+  'data-requests:write': 'org:manage',
   'assistant:run': 'templates:author',
 };
 

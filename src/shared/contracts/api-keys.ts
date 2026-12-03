@@ -89,6 +89,8 @@ export const MINTABLE_SCOPES = [
   'members:write',
   'billing:read',
   'billing:write',
+  'data-requests:read',
+  'data-requests:write',
   'assistant:run',
   ...MINTABLE_PLATFORM_SCOPES,
 ] as const satisfies readonly z.infer<typeof ApiScopeSchema>[];

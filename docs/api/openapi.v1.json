@@ -12922,6 +12922,8 @@
                 "logs:read",
                 "billing:read",
                 "billing:write",
+                "data-requests:read",
+                "data-requests:write",
                 "assistant:run",
                 "platform:read",
                 "platform:orgs",
@@ -14121,6 +14123,8 @@
                 "logs:read",
                 "billing:read",
                 "billing:write",
+                "data-requests:read",
+                "data-requests:write",
                 "assistant:run",
                 "platform:read",
                 "platform:orgs",
@@ -14280,6 +14284,8 @@
                         "logs:read",
                         "billing:read",
                         "billing:write",
+                        "data-requests:read",
+                        "data-requests:write",
                         "assistant:run",
                         "platform:read",
                         "platform:orgs",
@@ -14535,6 +14541,8 @@
                         "logs:read",
                         "billing:read",
                         "billing:write",
+                        "data-requests:read",
+                        "data-requests:write",
                         "assistant:run",
                         "platform:read",
                         "platform:orgs",
@@ -14788,6 +14796,8 @@
                     "logs:read",
                     "billing:read",
                     "billing:write",
+                    "data-requests:read",
+                    "data-requests:write",
                     "assistant:run",
                     "platform:read",
                     "platform:orgs",
@@ -15045,6 +15055,8 @@
                 "logs:read",
                 "billing:read",
                 "billing:write",
+                "data-requests:read",
+                "data-requests:write",
                 "assistant:run",
                 "platform:read",
                 "platform:orgs",
@@ -103677,6 +103689,8 @@
                       "logs:read",
                       "billing:read",
                       "billing:write",
+                      "data-requests:read",
+                      "data-requests:write",
                       "assistant:run",
                       "platform:read",
                       "platform:orgs",
@@ -103944,6 +103958,8 @@
                 "members:write",
                 "billing:read",
                 "billing:write",
+                "data-requests:read",
+                "data-requests:write",
                 "assistant:run",
                 "platform:read",
                 "platform:users",
@@ -131498,6 +131514,8 @@
                           "logs:read",
                           "billing:read",
                           "billing:write",
+                          "data-requests:read",
+                          "data-requests:write",
                           "assistant:run",
                           "platform:read",
                           "platform:orgs",
@@ -135460,6 +135478,8 @@
                                 "logs:read",
                                 "billing:read",
                                 "billing:write",
+                                "data-requests:read",
+                                "data-requests:write",
                                 "assistant:run",
                                 "platform:read",
                                 "platform:orgs",
@@ -170883,6 +170903,11 @@
           },
           {
             "apiKey": [
+              "data-requests:read"
+            ]
+          },
+          {
+            "apiKey": [
               "brand:manage"
             ]
           },
@@ -171077,6 +171102,11 @@
           {
             "apiKey": [
               "billing:read"
+            ]
+          },
+          {
+            "apiKey": [
+              "data-requests:read"
             ]
           },
           {
@@ -171363,6 +171393,11 @@
           },
           {
             "apiKey": [
+              "data-requests:write"
+            ]
+          },
+          {
+            "apiKey": [
               "brand:manage"
             ]
           },
@@ -171584,6 +171619,11 @@
           {
             "apiKey": [
               "billing:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "data-requests:write"
             ]
           },
           {

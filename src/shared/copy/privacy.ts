@@ -28,6 +28,9 @@ export const PRIVACY_COPY = {
   requestExportConfirm: (org: string) => `Ask ${org} for a copy of your data?`,
   requestOnHold: 'On hold',
   waitingProviders: 'Waiting for Wallet providers to remove the pass.',
+  requestOverdue: 'Overdue',
+  requestDuplicate: 'A request for this person is already open.',
+  requestErased: (n: number) => `${n} ${n === 1 ? 'pass' : 'passes'} deleted`,
   connectionWarning: (name: string) =>
     `From ${name}. Remove them there too, or the next sync issues a new pass.`,
 } as const;
@@ -39,4 +42,11 @@ export const DATA_REQUEST_STATE_TEXT = {
   done: 'Done',
   declined: 'Declined',
   withdrawn: 'Withdrawn',
+} as const;
+
+export const VERIFIED_BY_TEXT = {
+  in_person: 'In person',
+  email_link: 'Email link',
+  contract: 'Contract',
+  other: 'Other',
 } as const;
