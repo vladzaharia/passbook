@@ -6091,6 +6091,33 @@
       ]
     },
     {
+      "code": "ROLLING_INVALID",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "ROLLING_NEEDS_SCAN_CODE",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "ROLLING_NOT_CONFIGURED",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "ROLL_CALL_ENDED",
       "statuses": [
         409

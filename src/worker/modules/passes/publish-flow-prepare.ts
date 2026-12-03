@@ -1,5 +1,6 @@
 import { stampInput } from '../../../passkit/behaviors/term/index.ts';
 import type { PassJson } from '../../../passkit/types.ts';
+import { loadKekRing } from '../../platform/crypto.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -20,6 +21,7 @@ import {
 import type { Pass } from './repo-map.ts';
 import type { PublishReads } from './repo-read-publish-bundle.ts';
 import type { PublishRemovalSnapshot } from './repo-write-publish-snapshot.ts';
+import { prepareRollingSeed } from './rolling-keys.ts';
 import { newScanCode, primaryBarcodeMessage } from './scan-code.ts';
 import { sameAsRender } from './timed-variant.ts';
 
@@ -118,6 +120,13 @@ export async function preparePublishAttempt(
             current.orgId,
             current.mode,
             await sha256Hex(current.scanCode),
+          ),
+          // A rolling pass gets a new seed with its new scan code, in the same batch.
+          rolling: await prepareRollingSeed(
+            ctx,
+            await loadKekRing(ctx.env),
+            current.orgId,
+            current.id,
           ),
         }
       : undefined;

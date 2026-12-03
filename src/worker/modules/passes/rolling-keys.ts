@@ -1,0 +1,112 @@
+import { rollingIssues } from '../../../passkit/template/scan-rolling.ts';
+import type { TemplateManifest } from '../../../passkit/types.ts';
+import {
+  deriveHandle,
+  deriveTotpKey,
+  handleRef,
+  type RollingChannel,
+} from '../../../shared/rolling-code.ts';
+import {
+  credentialAad,
+  decryptSecretText,
+  derivedHmacKey,
+  type Envelope,
+  encryptSecret,
+  type KekRing,
+} from '../../platform/crypto.ts';
+import { BadRequestError } from '../../platform/errors.ts';
+import { EVIDENCE_ROOT } from '../../platform/mac-key-config.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+
+/**
+ * Key hierarchy (badge-login D9):
+ *   KEK_V<n> or MAC_ROOT_V<n> --HKDF('pass-rolling-master.v1')--> master (32 bytes, derived on demand)
+ *   master --HMAC(label)--> handle key, TOTP key (per channel), handle_ref key (src/shared/rolling-code.ts)
+ * The seed is random per pass, sealed with the KEK ring (AAD = pass|org|kind) and stored as an envelope.
+ * A seed is in memory only inside `prepareRollingSeed` (to derive the handle) and `rollingKeyMaterial`
+ * (server-side emit); it is never returned, logged, audited or put in an error.
+ */
+const MASTER_LABEL = 'pass-rolling-master.v1';
+const SEED_KIND = 'pass-rolling-seed.v1';
+const SEED_BYTES = 32;
+
+/** The master key bytes under root `version`. Rolling keys stay on the evidence root unless a migration moves them. */
+export async function rollingMaster(
+  env: object,
+  version: number = EVIDENCE_ROOT,
+): Promise<Uint8Array> {
+  const key = await derivedHmacKey(env, MASTER_LABEL, version);
+  const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(MASTER_LABEL));
+  return new Uint8Array(mac);
+}
+
+/** What a new or rotated seed leaves behind: the sealed seed and its lookup reference. No seed, handle or key. */
+export interface RollingSeedPlan {
+  passId: string;
+  orgId: string;
+  envelope: Envelope;
+  keyVersion: number;
+  handleRef: string;
+}
+
+/** A fresh seed, sealed. Called for a first enable and for every scan code rotation. */
+export async function prepareRollingSeed(
+  ctx: ServiceContext,
+  ring: KekRing,
+  orgId: string,
+  passId: string,
+): Promise<RollingSeedPlan> {
+  const seed = ctx.ids.token(SEED_BYTES);
+  const master = await rollingMaster(ctx.env, EVIDENCE_ROOT);
+  const handle = await deriveHandle(master, passId, seed);
+  return {
+    passId,
+    orgId,
+    envelope: await encryptSecret(ring, seed, credentialAad(passId, orgId, SEED_KIND)),
+    keyVersion: EVIDENCE_ROOT,
+    handleRef: await handleRef(master, handle),
+  };
+}
+
+export interface RollingSealed {
+  passId: string;
+  orgId: string;
+  envelope: Envelope;
+  keyVersion: number;
+}
+
+/** Server-side only: the handle and the channel's TOTP key, for an emitter (BL14, BL15) or a verifier (BL12). */
+export async function rollingKeyMaterial(
+  env: object,
+  ring: KekRing,
+  row: RollingSealed,
+  channel: RollingChannel,
+): Promise<{ handle: string; key: Uint8Array }> {
+  const seed = await decryptSecretText(
+    ring,
+    row.envelope,
+    credentialAad(row.passId, row.orgId, SEED_KIND),
+  );
+  const master = await rollingMaster(env, row.keyVersion);
+  return {
+    handle: await deriveHandle(master, row.passId, seed),
+    key: await deriveTotpKey(master, row.passId, seed, channel),
+  };
+}
+
+/** A template may roll only if it declares `scan.rolling` and its barcode is the scan code (BL13's checks). */
+export function assertTemplateRolls(manifest: TemplateManifest): void {
+  const rolling: unknown = manifest.scan?.rolling;
+  if (rolling === undefined)
+    throw new BadRequestError('This template does not roll its code.', 'ROLLING_NOT_CONFIGURED');
+  const problems: string[] = [];
+  rollingIssues(manifest, rolling, (code) => problems.push(code));
+  if (problems.length === 0) return;
+  const barcode = problems.includes('SCAN_ROLLING_BARCODE');
+  throw new BadRequestError(
+    barcode
+      ? 'A rolling code needs the scan code as the barcode.'
+      : 'The template rolling setting is not valid.',
+    barcode ? 'ROLLING_NEEDS_SCAN_CODE' : 'ROLLING_INVALID',
+  );
+}
