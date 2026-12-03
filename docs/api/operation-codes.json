@@ -547,6 +547,7 @@
     "NOT_FOUND"
   ],
   "auth get /oidc/start": [],
+  "auth get /sign-in/continue": [],
   "auth post /breakglass": [
     "BREAKGLASS_DISABLED",
     "EMAIL_CONFLICT",
@@ -611,6 +612,9 @@
   "auth post /magic/resend": [],
   "auth post /native/exchange": [
     "NATIVE_CODE_INVALID"
+  ],
+  "auth post /sign-in": [
+    "TURNSTILE_FAILED"
   ],
   "billing delete /{id}/billing/purchases/{pid}": [
     "ADDON_REQUIRED",

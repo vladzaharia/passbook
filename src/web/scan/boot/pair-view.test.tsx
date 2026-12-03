@@ -38,7 +38,7 @@ describe('PairView', () => {
     expect(screen.getByRole('button', { name: 'Scan QR' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Manager sign-in' })).toHaveAttribute(
       'href',
-      '/auth/oidc/start?next=/scan',
+      '/login?next=/scan',
     );
   });
 

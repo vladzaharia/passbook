@@ -9,10 +9,12 @@ export const Route = createFileRoute('/login')({
     /** ?reason= (LOGIN_REASONS): one line above the form. */
     reason: z.enum(LOGIN_REASON_KEYS).optional().catch(undefined),
     /** /login?focus=email (from /auth/no-access); the email field is focused first anyway. */
+    /** /login?use=email: skip discovery, go straight to the magic-link request. */
+    use: z.enum(['email']).optional().catch(undefined),
     focus: z.enum(['email']).optional().catch(undefined),
   }),
   component: function LoginRoute() {
-    const { next, reason } = Route.useSearch();
-    return <LoginPage next={next} reason={reason} />;
+    const { next, reason, use } = Route.useSearch();
+    return <LoginPage next={next} reason={reason} use={use} />;
   },
 });

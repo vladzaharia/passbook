@@ -127083,6 +127083,247 @@
         ]
       }
     },
+    "/auth/sign-in/continue": {
+      "get": {
+        "summary": "Continue at the signed-in session's own sign-in provider",
+        "tags": [
+          "auth"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "required": false,
+            "name": "next",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "auth.getAuthSignInContinue",
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "ACCOUNT_DISABLED",
+          "BREAKGLASS_DISABLED",
+          "EMAIL_CONFLICT",
+          "EMAIL_PROOF_SENT",
+          "EMAIL_TAKEN",
+          "LINK_INVALID",
+          "MAGIC_LINK_DISABLED",
+          "NATIVE_CODE_INVALID",
+          "NATIVE_LINK_FIRST",
+          "NATIVE_REQUEST_INVALID",
+          "NO_ACCESS",
+          "NO_EMAIL",
+          "OIDC_UNCONFIGURED",
+          "OIDC_UNREACHABLE",
+          "RATE_LIMITED",
+          "SESSION_REQUIRED",
+          "TURNSTILE_FAILED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/auth/sign-in": {
+      "post": {
+        "summary": "Email-first sign-in: email, redirect to an SSO provider, or choose",
+        "tags": [
+          "auth"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254
+                  },
+                  "turnstileToken": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2048
+                  },
+                  "next": {
+                    "type": "string",
+                    "maxLength": 2048
+                  },
+                  "prefer": {
+                    "type": "string",
+                    "enum": [
+                      "link",
+                      "code"
+                    ]
+                  }
+                },
+                "required": [
+                  "email",
+                  "turnstileToken"
+                ]
+              },
+              "example": {
+                "email": "ada@example.com",
+                "turnstileToken": "0.demo-turnstile-response-northwind",
+                "next": "/account",
+                "prefer": "link"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "method": {
+                          "type": "string",
+                          "enum": [
+                            "email"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "method"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "method": {
+                          "type": "string",
+                          "enum": [
+                            "redirect"
+                          ]
+                        },
+                        "provider": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "label": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "label"
+                          ]
+                        },
+                        "url": {
+                          "type": "string",
+                          "maxLength": 1024,
+                          "pattern": "^\\/auth\\/(oidc|org-sso\\/[a-z0-9-]+)\\/start(\\?next=[A-Za-z0-9%._~!*'()-]*)?$"
+                        }
+                      },
+                      "required": [
+                        "method",
+                        "provider",
+                        "url"
+                      ]
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "method": {
+                          "type": "string",
+                          "enum": [
+                            "choose"
+                          ]
+                        },
+                        "providers": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              },
+                              "url": {
+                                "type": "string",
+                                "maxLength": 1024,
+                                "pattern": "^\\/auth\\/(oidc|org-sso\\/[a-z0-9-]+)\\/start(\\?next=[A-Za-z0-9%._~!*'()-]*)?$"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "label",
+                              "url"
+                            ]
+                          },
+                          "minItems": 1
+                        },
+                        "email": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "method",
+                        "providers",
+                        "email"
+                      ]
+                    }
+                  ]
+                },
+                "example": {
+                  "method": "email"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "auth.postAuthSignIn",
+        "x-sdk": {
+          "resource": "auth",
+          "method": "signIn",
+          "sdk": false,
+          "reason": "Browser sign-in flow."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "RATE_LIMITED",
+          "TURNSTILE_FAILED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/auth/magic": {
       "get": {
         "summary": "Confirm page for a magic link (HTML)",
@@ -127486,6 +127727,9 @@
                         "oidcEnabled": {
                           "type": "boolean"
                         },
+                        "ssoEnabled": {
+                          "type": "boolean"
+                        },
                         "magicLinkEnabled": {
                           "type": "boolean"
                         }
@@ -127494,6 +127738,7 @@
                         "authenticated",
                         "turnstileSiteKey",
                         "oidcEnabled",
+                        "ssoEnabled",
                         "magicLinkEnabled"
                       ]
                     }

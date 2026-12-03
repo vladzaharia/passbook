@@ -171,6 +171,12 @@
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
+  "auth.getAuthSignInContinue": {
+    "resource": "auth",
+    "method": "resumeSignIn",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
   "auth.postAuthBreakglass": {
     "resource": "auth.breakglass",
     "method": "signIn",
@@ -204,6 +210,12 @@
   "auth.postAuthNativeExchange": {
     "resource": "auth.native",
     "method": "create",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.postAuthSignIn": {
+    "resource": "auth",
+    "method": "signIn",
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
