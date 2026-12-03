@@ -10,6 +10,7 @@ import { EXTRA_STATUS_SITES } from './error-status-sites.ts';
 const COMMON: Record<string, number> = {
   ADDON_NOT_FOUND: 404,
   ADDON_REQUIRED: 409,
+  BADGE_NOT_ACCEPTED: 403,
   DEVICE_REQUIRED: 403,
   EMAIL_TAKEN: 403,
   IDEMPOTENCY_KEY_REUSED: 422,
@@ -31,6 +32,7 @@ const COMMON: Record<string, number> = {
 const TIES: Record<string, number[]> = {
   ADDON_NOT_FOUND: [404, 422],
   ADDON_REQUIRED: [409, 422],
+  BADGE_NOT_ACCEPTED: [403, 409],
   EMAIL_TAKEN: [403, 409],
   OPERATION_NOT_RETRYABLE: [404, 409],
   SCANNER_REVOKED: [401, 409],
