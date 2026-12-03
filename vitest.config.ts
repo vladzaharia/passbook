@@ -18,7 +18,11 @@ const isolatedFiles: Record<string, string> = {
   'src/worker/modules/scan/undo-approval-reservation.test.ts':
     'FK failure when run after other files',
   'src/worker/modules/prints/pdf-scene.test.ts': 'NotoSans font asset 404 (fails isolated too)',
+  'src/worker/modules/wallet-providers/lifecycle-parity-messages.test.ts': 'fails after other files (shared module state)',
+  'src/worker/modules/wallet-providers/brand-new-instance.test.ts': 'fails after other files (shared module state)',
 };
+// ScanHub Durable Object state leaks between files: the live-* and scan-hub* suites fail after other files.
+for (const f of globSync('src/worker/modules/scan/{live-*,scan-hub*}.test.ts')) isolatedFiles[f] = 'ScanHub DO state leaks between files';
 // vi.mock replaces a module only for files that import it afterwards; with isolate off an earlier file has already
 // loaded the real module and its importers, so the mock is not applied. vi.resetModules has the same reach.
 const usesModuleMocks = (file: string) =>
