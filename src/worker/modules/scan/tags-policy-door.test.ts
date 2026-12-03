@@ -1,6 +1,8 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
+import { doorConfirm } from '../nfc/policy.ts';
+import { projectForKiosk } from './audience.ts';
 import { addType, clearTypes, doorCalls, json } from './tags-policy-test-fixtures.ts';
 import { type TagScanFixture, tagScanFixture } from './tags-scan-test-fixtures.ts';
 import { DAY, key } from './test-kit.ts';
@@ -125,6 +127,16 @@ describe('a second factor', () => {
     expect(await door.post(d, '/resolve', tag)).toMatchObject(headsUp('check_required'));
     const open = await f.door({ tags: { confirmBasic: 'none' } });
     expect(await door.post(open, '/resolve', tag)).toMatchObject(ready);
+  });
+
+  // A kiosk takes no HTTP tag reads yet (its gate admits only its own endpoints), so this pins the two
+  // steps a kiosk read goes through: the unattended hold, and the guest screen that hides it.
+  it('a Basic tag at an unstaffed kiosk is held for a staff check and shown as see_desk, unless the session says none', () => {
+    const kiosk = { role: 'kiosk' };
+    expect(doorConfirm(null, 'uid', undefined, kiosk.role === 'kiosk')).toBe('staff');
+    expect(projectForKiosk({ kind: 'heads_up', card: null })).toEqual({ screen: 'see_desk' });
+    expect(doorConfirm(null, 'uid', 'none', true)).toBe('none');
+    expect(projectForKiosk({ kind: 'ready', card: null })).toEqual({ screen: 'welcome' });
   });
 
   it('a type that asks for a manager needs a PIN, or a signed-in Manager', async () => {

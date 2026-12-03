@@ -215,7 +215,14 @@ export function registerStaffAdmin(router: Router): void {
       method: 'patch',
       path: '/{id}',
       summary: 'Update or disable a staff member',
-      auth: ADMIN,
+      // Making someone a Manager hands them the Manager role's reach: a recent sign-in.
+      auth: {
+        ...ADMIN,
+        stepUp: {
+          maxAgeSec: STEP_UP_SECONDS,
+          when: async (c) => (await c.req.json().catch(() => null))?.role === 'manager',
+        },
+      },
       params: IdParamSchema,
       query: KeyOrgQuery,
       body: UpdateScanStaffSchema.strict(),

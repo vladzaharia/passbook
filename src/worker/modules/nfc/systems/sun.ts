@@ -81,7 +81,7 @@ function tagKeyLookup(ctx: ServiceContext, keyset: KeysetRow) {
 /**
  * The slug names the keyset, which must be this org's, in this mode and not disabled; then the read is
  * decrypted and checked with its active key, then its retiring one. The tag's identity comes from the
- * decrypted UID only, never from a UID the reader reports. Reads, writes nothing, consumes no counter.
+ * decrypted UID only; the UID a reader reports is compared with it, never used as the identity. Reads, writes nothing, consumes no counter.
  */
 export async function verifySunTap(
   ctx: ServiceContext,
@@ -107,13 +107,13 @@ export async function verifySunTap(
       return refuse('TAG_SUN_MODE', mode === 'live' ? 'test_pass' : 'live_pass');
     // A relayed URL is a bearer credential: the tag the reader touched must be the one that signed it.
     // A random-ID tag reports a fresh UID per read, so `uidRandom` is exempt; a typed UID has no URL.
+    // Residual: a phone emulating the tag reports a random or absent UID and skips this check (register D08-02).
     if (
       read.uid !== undefined &&
       read.uidRandom !== true &&
       read.source !== 'keyboard' &&
       read.uid.toLowerCase() !== verified.read.uid.toLowerCase()
     ) {
-      ctx.log.warn('scan.tag_sun_uid_mismatch', { orgId, code: 'TAG_SUN_UID_MISMATCH' });
       return refuse('TAG_SUN_UID_MISMATCH');
     }
     const { ref, hint } = await tagRef(ctx.env, orgId, mode, verified.read.uid);

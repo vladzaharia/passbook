@@ -1,5 +1,11 @@
-import { readFileSync } from 'node:fs';
-import { type APIRequestContext, type Browser, expect, request } from '@playwright/test';
+import { readFileSync, statSync } from 'node:fs';
+import {
+  type APIRequestContext,
+  type Browser,
+  chromium,
+  expect,
+  request,
+} from '@playwright/test';
 import { e2eOrigin } from '../../tools/lib/e2e-ports.ts';
 import { type Role, stateFile, stepUpAdmin } from './auth.ts';
 
@@ -22,7 +28,22 @@ export interface Api {
 
 /** Real API client acting as a signed-in role (same cookie + CSRF rules as the browser). */
 export async function apiAs(role: Role): Promise<Api> {
+  if (role === 'admin') await refreshStaleAdmin();
   return apiFrom(await request.newContext({ baseURL: BASE, storageState: stateFile(role) }));
+}
+
+/** A stored admin session older than this is signed in again: credential routes need a sign-in from the last ten minutes. */
+const ADMIN_FRESH_MS = 5 * 60_000;
+
+async function refreshStaleAdmin() {
+  if (Date.now() - statSync(stateFile('admin')).mtimeMs < ADMIN_FRESH_MS) return;
+  const browser = await chromium.launch();
+  try {
+    const context = await browser.newContext({ baseURL: BASE, storageState: stateFile('admin') });
+    await stepUpAdmin(await context.newPage());
+  } finally {
+    await browser.close();
+  }
 }
 
 /** An Api over an existing request context, such as a page's after a fresh sign-in. */

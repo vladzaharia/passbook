@@ -72,7 +72,15 @@ export function registerScannerCredentials(router: Router): void {
       method: 'post',
       path: '/',
       summary: 'Create a scanner (a device comes with a pairing code)',
-      auth: { ...ADMIN, scope: ['scanning:admin', 'scanning:write'] },
+      auth: {
+        ...ADMIN,
+        scope: ['scanning:admin', 'scanning:write'],
+        stepUp: {
+          maxAgeSec: STEP_UP_SECONDS,
+          // Only a device comes with a pairing code.
+          when: async (c) => (await c.req.json().catch(() => null))?.kind === 'device',
+        },
+      },
       body: CreateScannerSchema,
       status: 201,
       response: CreatedScannerSchema,
