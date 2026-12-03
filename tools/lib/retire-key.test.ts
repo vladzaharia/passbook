@@ -17,6 +17,8 @@ interface World {
   /** Rows per table still on the KEK, and staff PINs on the root. */
   counts: Record<string, number>;
   staff: number;
+  /** `pass_rolling` rows on the version. */
+  rolling: number;
   vars: RetireDeps['vars'];
 }
 
@@ -26,6 +28,7 @@ const world = (patch: Partial<World> = {}): World => ({
   roots: { '1': 'match', at: NOW - 60_000 },
   counts: {},
   staff: 0,
+  rolling: 0,
   vars: {},
   ...patch,
 });
@@ -59,6 +62,7 @@ function deps(w: World): RetireDeps & { sql: string[] } {
             ring && { key: 'keys.ring', value: JSON.stringify(ring) },
           ].filter(Boolean),
         );
+      if (text.includes('FROM pass_rolling WHERE key_version')) return out([{ n: w.rolling }]);
       if (text.includes('FROM scan_staff'))
         return w.staffRaw === undefined ? out([{ n: w.staff }]) : (w.staffRaw as string);
       return w.countsRaw === undefined
@@ -86,6 +90,12 @@ describe('keys:retire checks', () => {
     expect(check(1, { counts: { pass_token_seals: 3, captured_emails: 1 } })).toEqual([
       '3 rows in pass_token_seals still use KEK_V1.',
       '1 rows in captured_emails still use KEK_V1.',
+    ]);
+  });
+
+  it('refuses while rolling pass seeds still derive from the version', () => {
+    expect(check(1, { rolling: 4 })).toEqual([
+      '4 rolling pass seeds derive from root 1: run the reseed (ROLLING_RESEED=1) first.',
     ]);
   });
 
