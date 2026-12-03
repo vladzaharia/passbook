@@ -70,6 +70,8 @@ describe('report', () => {
     name: 'a',
     decoded: 'X',
     hasCode: true,
+    ground: 'well',
+    declared: 'well',
     dots: 13,
     quiet: 4,
     dropped: 1,
@@ -82,8 +84,8 @@ describe('report', () => {
       { ...ok, name: 'b', decoded: null },
       { ...ok, name: 'c', hasCode: false },
     ]);
-    expect(rows[1]).toEqual(['a', 'X', '13', '4', '1', '2', '-', '-']);
-    expect(reportRows([{ ...ok, changes: ['-zone', '>host'] }])[1]?.[7]).toBe('-zone >host');
+    expect(rows[1]).toEqual(['a', 'X', 'well', '13', '4', '1', '2', '-', '-']);
+    expect(reportRows([{ ...ok, changes: ['-zone', '>host'] }])[1]?.[8]).toBe('-zone >host');
     expect(rows[2]?.[1]).toBe('FAIL');
     expect(rows[3]?.[1]).toBe('-');
     expect(formatTable(rows).split('\n')).toHaveLength(4);
@@ -92,7 +94,13 @@ describe('report', () => {
     expect(exitCode([ok])).toBe(0);
     expect(exitCode([{ ...ok, decoded: null }])).toBe(1);
     expect(exitCode([{ ...ok, clipped: ['"x"'] }])).toBe(1);
-    expect(exitCode([{ ...ok, hasCode: false, decoded: null }])).toBe(0);
+    expect(exitCode([{ ...ok, hasCode: false, decoded: null, ground: null }])).toBe(0);
+  });
+  it('exits 1 when the drawn ground differs from the declared one', () => {
+    expect(exitCode([{ ...ok, ground: 'plate' }])).toBe(1);
+    expect(exitCode([{ ...ok, declared: 'plate', ground: 'well' }])).toBe(1);
+    expect(exitCode([{ ...ok, declared: 'plate', ground: 'plate' }])).toBe(0);
+    expect(exitCode([{ ...ok, declared: undefined, ground: 'plate' }])).toBe(0);
   });
 });
 
