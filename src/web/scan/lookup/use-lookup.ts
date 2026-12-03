@@ -7,6 +7,7 @@ import { strictEmail } from '../../../shared/email.ts';
 import { errorMessage } from '../../lib/errors.ts';
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
+import { isSetupUrl } from '../input/setup-url.ts';
 import { typedCode } from '../input/typed-print-code.ts';
 import { scanId } from '../platform/id.ts';
 import { shownCode } from './typed-code.ts';
@@ -95,7 +96,15 @@ export function useLookup(
     }
   }, [open]);
   useEffect(() => {
-    if (open && !picked && allowPeople && searchable(q.trim()) && !typedCode(q) && !retryAt)
+    if (
+      open &&
+      !picked &&
+      allowPeople &&
+      searchable(q.trim()) &&
+      !isSetupUrl(q) &&
+      !typedCode(q) &&
+      !retryAt
+    )
       timer.current = setTimeout(() => {
         void run(async (signal) => {
           const rows = await api.lookup({ q: q.trim() }, { signal });

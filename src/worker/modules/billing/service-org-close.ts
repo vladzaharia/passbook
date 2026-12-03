@@ -86,6 +86,7 @@ export async function closeOrgBilling(
       throw new ConflictError('The plan changed. Reload and retry.', 'BILLING_CHANGED');
     throw error;
   }
+  ctx.waitUntil(ctx.env.JOBS.send({ kind: 'billing.outbox', orgId }));
   ctx.log.info('billing.close', { orgId, totalMinor: statement.totalMinor });
   return { closedAt: c.now, finalStatement: statement };
 }
