@@ -1,6 +1,12 @@
 import './lib/setup-code-capture.ts';
 import { RouterProvider } from '@tanstack/react-router';
+<<<<<<< HEAD
 import { createElement, lazy, StrictMode, Suspense } from 'react';
+||||||| 00bb1bf35
+import { StrictMode } from 'react';
+=======
+import { lazy, StrictMode, Suspense } from 'react';
+>>>>>>> origin/wp/R6a-print-mode
 import { createRoot } from 'react-dom/client';
 import { z } from 'zod';
 import type { SessionResponse } from '@/shared/contracts/session.ts';
@@ -28,6 +34,7 @@ setStepUpSession({
 });
 const router = createAppRouter({ queryClient });
 
+<<<<<<< HEAD
 // Dev and e2e builds only: the branch and the dynamic import are removed from a production build.
 const visualGallery =
   (import.meta.env.DEV || import.meta.env.VITE_E2E === '1') &&
@@ -35,6 +42,17 @@ const visualGallery =
     ? lazy(() =>
         import('./admin/blueprints/visual-gallery.tsx').then((m) => ({
           default: m.BlueprintGalleryVisual,
+||||||| 00bb1bf35
+=======
+// Dev and e2e builds only: `import.meta.env.DEV` is false in a production build, so the branch and
+// the dynamic import are removed and the page is in no chunk.
+const visualPrint =
+  (import.meta.env.DEV || import.meta.env.VITE_E2E === '1') &&
+  new URLSearchParams(location.search).get('visual') === 'print-designer'
+    ? lazy(() =>
+        import('./admin/templates/designer/visual-print.tsx').then((m) => ({
+          default: m.PrintDesignerVisual,
+>>>>>>> origin/wp/R6a-print-mode
         })),
       )
     : null;
@@ -43,6 +61,7 @@ const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root');
 createRoot(root).render(
   <StrictMode>
+<<<<<<< HEAD
     {visualGallery ? (
       <Suspense fallback={null}>{createElement(visualGallery)}</Suspense>
     ) : (
@@ -50,5 +69,23 @@ createRoot(root).render(
         <RouterProvider router={router} />
       </AppProviders>
     )}
+||||||| 00bb1bf35
+    <AppProviders queryClient={queryClient}>
+      <RouterProvider router={router} />
+    </AppProviders>
+=======
+    <AppProviders queryClient={queryClient}>
+      {visualPrint ? (
+        <Suspense fallback={null}>
+          {(() => {
+            const Visual = visualPrint;
+            return <Visual />;
+          })()}
+        </Suspense>
+      ) : (
+        <RouterProvider router={router} />
+      )}
+    </AppProviders>
+>>>>>>> origin/wp/R6a-print-mode
   </StrictMode>,
 );

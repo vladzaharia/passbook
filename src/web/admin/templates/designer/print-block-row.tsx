@@ -1,105 +1,125 @@
+import { Layers, Pin } from 'lucide-react';
 import type { Block } from '@/passkit/print/blocks/schema.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
-import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
-import { FormField, Input, SwitchRow } from '../../../ui/index.ts';
-import { useCommit } from './print-commit.ts';
+import { Badge, Callout } from '../../../ui/index.ts';
+import type { SetPatch } from './print-block-editor.tsx';
+import { BlockInspector } from './print-block-inspector.tsx';
+import { BlockMenu, type BlockMenuProps } from './print-block-menu.tsx';
+import { KIND_ICON } from './print-kind-icons.ts';
+import { summaryOf } from './print-outline-model.ts';
 import type { Manifest, Option } from './scan/scan-fields.tsx';
-import { Keys } from './shared/outline/outline-ui.tsx';
-import { StringField } from './shared/template-string-field.tsx';
+import { Keys, nudgeKey } from './shared/outline/outline-ui.tsx';
 
-/** Applies one op; false when it was refused. */
-export type RunOp = (op: PaperBlockOp, merge?: string) => boolean;
-
-function Committed({
-  label,
-  value,
-  commit,
-}: {
-  label: string;
-  value: string;
-  commit: (v: string) => boolean;
-}) {
-  const { props, nonce } = useCommit((v) => (v === value ? undefined : commit(v.trim())));
-  return (
-    <FormField label={label}>
-      {(c) => (
-        <Input {...c} {...props} key={`${value}:${nonce}`} defaultValue={value} maxLength={40} />
-      )}
-    </FormField>
-  );
+export interface BlockNote {
+  tone: 'warning' | 'danger';
+  text: string;
+  /** The chip a warning shows while its row is closed. */
+  badge?: string | undefined;
 }
 
-/** One block of a region: its kind, move and remove, the text with field chips, and Keep. */
-export function PrintBlockRow({
-  block,
-  index,
-  length,
-  options,
-  manifest,
-  keepFull,
-  run,
-  onRemove,
-}: {
+export interface PrintBlockRowProps extends Omit<BlockMenuProps, 'onRemove'> {
   block: Block;
   index: number;
   length: number;
+  open: boolean;
   options: Option[];
   manifest: Manifest;
   keepFull: boolean;
-  run: RunOp;
+  notes: readonly BlockNote[];
+  badge: string | undefined;
+  onToggle: () => void;
+  set: SetPatch;
+  onNudge: (delta: -1 | 1) => void;
   onRemove: () => void;
-}) {
-  const name = `${COPY.addKind[block.kind]} ${index + 1}`;
-  const set = (patch: Extract<PaperBlockOp, { op: 'paper-block-set' }>['patch'], merge?: string) =>
-    run({ op: 'paper-block-set', id: block.id, patch }, merge);
+}
+
+/** One block of a region: the scan outline's row with its icon, summary, chips, keys and menu. */
+export function PrintBlockRow(p: PrintBlockRowProps) {
+  const { block } = p;
+  const Icon = KIND_ICON[block.kind];
+  const summary = summaryOf(block);
+  // A fit warning is a chip while the row is closed and a sentence once open; an error always shows.
+  const shown = p.notes.filter((n) => n.tone === 'danger' || p.open || !n.badge);
+  const error = p.notes.some((n) => n.tone === 'danger');
+  const chips = block.from || block.keep || p.badge || error;
   return (
-    <li
-      className="grid gap-3 rounded-lg border border-border-strong bg-surface-raised p-3"
-      data-testid={`block-${block.id}`}
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="min-w-0 truncate text-sm font-medium text-fg-strong">{name}</span>
-        <Keys
-          name={name}
-          index={index}
-          length={length}
-          onMove={(delta) => run({ op: 'paper-block-nudge', id: block.id, delta })}
-          onRemove={onRemove}
-        />
+    <li className="dz-row" data-open={p.open || undefined} data-testid={`block-${block.id}`}>
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          className="dz-pick cursor-pointer"
+          data-target={`print:${block.id}`}
+          aria-expanded={p.open}
+          aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+          onClick={p.onToggle}
+          onKeyDown={(e) => nudgeKey(e, p.onNudge)}
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <Icon aria-hidden className="size-4 shrink-0 text-fg-muted" />
+            <span className="min-w-0 flex-1">
+              <span className="flex items-center gap-1.5">
+                <span className="min-w-0 truncate text-sm font-medium text-fg-strong">
+                  {COPY.addKind[block.kind]}
+                </span>
+                {chips ? (
+                  <span className="flex shrink-0 items-center gap-1">
+                    {block.from ? (
+                      <Badge tone="neutral" className="border-transparent bg-transparent px-1">
+                        <Layers aria-hidden />
+                        <span className="max-sm:sr-only">{COPY.designTag}</span>
+                      </Badge>
+                    ) : null}
+                    {block.keep ? (
+                      <Badge tone={error ? 'danger' : 'neutral'}>
+                        <Pin aria-hidden className="size-3" />
+                        {COPY.kept}
+                      </Badge>
+                    ) : null}
+                    {p.badge ? <Badge tone="warning">{p.badge}</Badge> : null}
+                  </span>
+                ) : null}
+              </span>
+              {summary ? (
+                <span className="block truncate text-xs text-fg-muted">{summary}</span>
+              ) : null}
+            </span>
+          </span>
+        </button>
+        <div className="flex shrink-0 items-center max-sm:[&_button]:size-10">
+          <Keys
+            name={p.name}
+            index={p.index}
+            length={p.length}
+            onMove={p.onNudge}
+            menu={
+              <BlockMenu
+                name={p.name}
+                targets={p.targets}
+                moveReason={p.moveReason}
+                duplicateReason={p.duplicateReason}
+                reset={p.reset}
+                onMove={p.onMove}
+                onDuplicate={p.onDuplicate}
+                onRemove={p.onRemove}
+              />
+            }
+          />
+        </div>
       </div>
-      {block.kind === 'note' ? (
-        <Committed
-          label={COPY.blockTitle}
-          value={block.title ?? ''}
-          commit={(v) => set({ title: v === '' ? null : v })}
+      {shown.map((n) => (
+        <div key={n.text} role={n.tone === 'danger' ? 'alert' : undefined}>
+          <Callout tone={n.tone}>{n.text}</Callout>
+        </div>
+      ))}
+      {p.open ? (
+        <BlockInspector
+          block={block}
+          options={p.options}
+          manifest={p.manifest}
+          set={p.set}
+          keepFull={p.keepFull}
         />
       ) : null}
-      {block.kind === 'field' ? (
-        <Committed
-          label={COPY.blockLabel}
-          value={block.label}
-          commit={(v) => v !== '' && set({ label: v })}
-        />
-      ) : null}
-      {block.kind === 'heading' || block.kind === 'note' || block.kind === 'field' ? (
-        <StringField
-          label={block.kind === 'field' ? COPY.bind : COPY.blockText}
-          value={block.text}
-          options={options}
-          manifest={manifest}
-          allowFormats={false}
-          mergeKey={`block:${block.id}:text`}
-          onChange={(text, merge) => {
-            set({ text }, merge);
-          }}
-        />
-      ) : null}
-      <SwitchRow
-        label={COPY.keep}
-        checked={block.keep === true}
-        disabled={!block.keep && keepFull}
-        onCheckedChange={(on) => set({ keep: on ? true : null })}
-      />
     </li>
   );
 }

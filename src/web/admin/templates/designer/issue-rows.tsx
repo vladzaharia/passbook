@@ -49,7 +49,9 @@ export function IssueRows({ rows }: { rows: readonly IssueRow[] }) {
               target ? (
                 <span className="text-fg-muted">
                   {sectionLabel(target.section)}
-                  {target.key && target.section !== 'access' ? `: ${target.key}` : ''}
+                  {target.key && target.section !== 'access' && target.section !== 'print-blocks'
+                    ? `: ${target.key}`
+                    : ''}
                 </span>
               ) : row.managed ? (
                 <span className="text-fg-muted">Set by PassBook</span>
