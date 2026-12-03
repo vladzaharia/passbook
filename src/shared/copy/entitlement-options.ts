@@ -1,3 +1,5 @@
+import type { PassStyle } from '@/passkit/types.ts';
+
 /** Level options by feature key and level name. */
 export const LEVEL_OPTION_LABEL: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   nfc: { basic: 'Basic NFC tags', secure: 'Secure NFC tags' },
@@ -6,13 +8,14 @@ export const LEVEL_OPTION_LABEL: Readonly<Record<string, Readonly<Record<string,
 };
 
 /** Pass styles a plan can block, by style id. */
-export const PASS_STYLE_LABEL = {
+export const PASS_STYLE_LABEL: Readonly<Record<PassStyle, string>> = {
   boardingPass: 'Boarding passes',
   coupon: 'Coupons',
   eventTicket: 'Event tickets',
   generic: 'Generic passes',
+  posterGeneric: 'Poster passes',
   storeCard: 'Store cards',
-} as const satisfies Readonly<Record<string, string>>;
+};
 
 export const ALL_CONNECTORS_LABEL = 'All connectors';
 

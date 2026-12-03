@@ -1,3 +1,4 @@
+import { PASS_STYLES } from '@/passkit/types.ts';
 import {
   type EntitlementKey,
   type EntitlementValue,
@@ -50,7 +51,7 @@ export interface OptionChoice {
   recipes?: readonly string[];
 }
 
-const STYLES = Object.keys(PASS_STYLE_LABEL);
+const STYLES: readonly string[] = PASS_STYLES;
 const TYPES = Object.keys(CONNECTOR_NAME);
 
 export const isOptionKey = (key: string): key is (typeof OPTION_KEYS)[number] =>
@@ -64,7 +65,7 @@ export function optionLines(key: string): OptionLine[] | undefined {
       id: `${key}#${style}`,
       key,
       style,
-      label: PASS_STYLE_LABEL[style as keyof typeof PASS_STYLE_LABEL],
+      label: PASS_STYLE_LABEL[style as keyof typeof PASS_STYLE_LABEL] ?? style,
     }));
   if (key === 'connectors')
     return [
@@ -100,6 +101,10 @@ const typeOf = (entry: string): string => entry.split('/')[0] ?? entry;
 const levelAt = (key: EntitlementKey, value: EntitlementValue | undefined): number =>
   typeof value === 'string' ? levelsOf(key).indexOf(value) : -1;
 
+/** Whether a block-list entry blocks the style: `*`, the style, `style/*` or any `style/...`. */
+const blocks = (entry: string, style: string): boolean =>
+  entry === '*' || entry === style || entry.startsWith(`${style}/`);
+
 /** An option's state in a feature's value. */
 export function readOption(line: OptionLine, value: EntitlementValue | undefined): OptionRead {
   if (line.level !== undefined) {
@@ -109,8 +114,9 @@ export function readOption(line: OptionLine, value: EntitlementValue | undefined
   }
   const entries = list(value);
   const all = entries.includes('*');
-  if (line.style !== undefined)
-    return { state: all || entries.includes(line.style) ? 'off' : 'on', recipes: [] };
+  const style = line.style;
+  if (style !== undefined)
+    return { state: entries.some((e) => blocks(e, style)) ? 'off' : 'on', recipes: [] };
   if (line.connector === '*') return { state: all ? 'on' : 'off', recipes: [] };
   const type = line.connector ?? '';
   if (all) return { state: 'on', recipes: [], locked: 'all' };
@@ -121,8 +127,19 @@ export function readOption(line: OptionLine, value: EntitlementValue | undefined
   return recipes.length ? { state: 'limited', recipes } : { state: 'off', recipes: [] };
 }
 
+const sorted = (xs: readonly string[]): string => [...new Set(xs)].sort().join('\u0000');
+
 export const sameRead = (a: OptionRead, b: OptionRead): boolean =>
-  a.state === b.state && a.recipes.join(',') === b.recipes.join(',');
+  a.state === b.state && sorted(a.recipes) === sorted(b.recipes);
+
+/** Deep equality of two feature values; the order of a list does not count. */
+export function sameValue(
+  a: EntitlementValue | undefined,
+  b: EntitlementValue | undefined,
+): boolean {
+  if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && sorted(a) === sorted(b);
+  return JSON.stringify(a) === JSON.stringify(b);
+}
 
 /** How an option reads in "Was" and in a cell's label. */
 export const optionText = (r: OptionRead): string =>
@@ -130,39 +147,54 @@ export const optionText = (r: OptionRead): string =>
 
 export const lockText = (reason: OptionLock): string => OPTION_LOCK_TEXT[reason];
 
+/** The recipes of a Limited choice: trimmed, no empty, no duplicates. */
+const cleanRecipes = (recipes: readonly string[] | undefined): string[] => [
+  ...new Set((recipes ?? []).map((r) => r.trim()).filter(Boolean)),
+];
+
 /**
- * The feature's new value after an option is set. Levels: on is at least that level, off is the level
- * just below it, so a higher option implies the lower ones. Entries this build does not know are kept.
+ * The feature's new value after an option is set; the same value when the option already reads as
+ * chosen or is locked. Levels: on is at least that level, off is the level just below it, so a higher
+ * option implies the lower ones. Lists keep their entries in order, replace a type's entries in place and
+ * append new ones. Entries this build does not know are kept.
  */
 export function writeOption(
   line: OptionLine,
   value: EntitlementValue | undefined,
   to: OptionChoice,
 ): EntitlementValue {
+  const recipes = to.state === 'limited' ? cleanRecipes(to.recipes) : [];
+  const choice: OptionState = to.state === 'limited' && recipes.length === 0 ? 'off' : to.state;
+  const current = readOption(line, value);
+  const same = current.locked !== undefined || sameRead(current, { state: choice, recipes });
   if (line.level !== undefined) {
     const levels = levelsOf(line.key);
+    if (same && value !== undefined) return value;
     const at = levelAt(line.key, value);
     const own = levels.indexOf(line.level);
-    const next = to.state === 'on' ? Math.max(at, own) : Math.min(at, own - 1);
+    const next = choice === 'on' ? Math.max(at, own) : Math.min(at, own - 1);
     return levels[Math.max(next, 0)] ?? levels[0] ?? '';
   }
   const entries = list(value);
+  if (same) return value ?? entries;
   if (line.style !== undefined) {
     const style = line.style;
-    if (to.state === 'off')
-      return entries.includes('*') || entries.includes(style) ? entries : [...entries, style];
-    if (!entries.includes('*')) return entries.filter((e) => e !== style);
-    return [
-      ...entries.filter((e) => e !== '*'),
-      ...STYLES.filter((s) => s !== style && !entries.includes(s)),
-    ];
+    if (choice === 'off') return [...entries, style];
+    const others = STYLES.filter(
+      (s) => s !== style && !entries.some((e) => e !== '*' && blocks(e, s)),
+    );
+    return entries.flatMap((e) => (e === '*' ? others : blocks(e, style) ? [] : [e]));
   }
   const unknown = entries.filter((e) => e !== '*' && !TYPES.includes(typeOf(e)));
-  if (line.connector === '*') return to.state === 'on' ? ['*', ...unknown] : [...unknown, ...TYPES];
+  if (line.connector === '*') return choice === 'on' ? ['*', ...unknown] : [...unknown, ...TYPES];
   const type = line.connector ?? '';
-  if (entries.includes('*')) return entries;
-  const rest = entries.filter((e) => typeOf(e) !== type);
-  if (to.state === 'off') return rest;
-  if (to.state === 'limited') return [...rest, ...(to.recipes ?? []).map((r) => `${type}/${r}`)];
-  return entries.includes(type) || entries.includes(`${type}/*`) ? entries : [...rest, type];
+  const fresh =
+    choice === 'on' ? [type] : choice === 'limited' ? recipes.map((r) => `${type}/${r}`) : [];
+  const at = entries.findIndex((e) => typeOf(e) === type);
+  if (at < 0) return [...entries, ...fresh];
+  return [
+    ...entries.slice(0, at),
+    ...fresh,
+    ...entries.slice(at).filter((e) => typeOf(e) !== type),
+  ];
 }

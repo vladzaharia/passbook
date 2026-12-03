@@ -23,7 +23,7 @@ describe('which features split', () => {
       'Hard limits',
     ]);
     expect(optionLines('api')?.map((l) => l.label)).toEqual(['API read', 'API write']);
-    expect(optionLines('templates.stylesBlocked')).toHaveLength(5);
+    expect(optionLines('templates.stylesBlocked')).toHaveLength(6);
     expect(optionLines('connectors')?.[0]?.label).toBe('All connectors');
     expect(optionLines('connectors')?.[1]?.label).toBe('Cal.com');
     for (const k of ['brand.mark', 'api.rateTier', 'api.orgRate', 'templates', 'print'])
@@ -91,10 +91,11 @@ describe('block-list options', () => {
 
   it('turning one on from * writes the others', () => {
     expect(writeOption(style('coupon'), ['*'], on)).toEqual([
-      'boardingPass',
-      'eventTicket',
       'generic',
+      'posterGeneric',
       'storeCard',
+      'eventTicket',
+      'boardingPass',
     ]);
   });
 });
@@ -123,12 +124,12 @@ describe('allow-list options', () => {
 
   it('sets a type on, off and limited, keeping the rest', () => {
     expect(writeOption(shopify, ['demo'], on)).toEqual(['demo', 'shopify']);
-    expect(writeOption(shopify, ['shopify/webhook', 'demo'], on)).toEqual(['demo', 'shopify']);
+    expect(writeOption(shopify, ['shopify/webhook', 'demo'], on)).toEqual(['shopify', 'demo']);
     expect(writeOption(stripe, ['stripe/*', 'demo'], on)).toEqual(['stripe/*', 'demo']);
     expect(writeOption(stripe, ['stripe/*', 'demo'], off)).toEqual(['demo']);
     expect(
       writeOption(shopify, ['shopify', 'demo'], { state: 'limited', recipes: ['webhook'] }),
-    ).toEqual(['demo', 'shopify/webhook']);
+    ).toEqual(['shopify/webhook', 'demo']);
   });
 
   it('leaves a locked type alone', () => {
