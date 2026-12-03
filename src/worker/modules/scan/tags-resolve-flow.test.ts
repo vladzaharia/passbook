@@ -70,18 +70,21 @@ describe('a user-bound tag at an In door', () => {
 });
 
 describe('tag round trips (design §4.3)', () => {
+  const TAG_TRIPS = 4;
   const trips = async (work: () => Promise<unknown>) =>
     (await tripsFrom(kit.env, /FROM scans|nfc_tags/, work)).trips;
 
-  it('a pass-bound tag takes no more trips than its code; each further pass at most two', async () => {
+  it('a pass-bound tag takes four trips; each further pass at most two', async () => {
     const scanner = await kit.scanner({ templateIds: [tpl] });
     const byCode = await kit.scanPass(tpl);
     const byTag = await kit.scanPass(tpl);
     const uid = nextUid();
     await bindTag(uid, byTag);
-    const code = await trips(() => act(scanner.headers, codeOf(byCode)));
+    await trips(() => act(scanner.headers, codeOf(byCode)));
     const tag = await trips(() => act(scanner.headers, tagInput(uid)));
-    expect(tag).toBeLessThanOrEqual(code);
+    // A code rides A1's fast path (its pass read folds into the claim batch); a tag's pass comes from its rows
+    // first, so it keeps the 4 trips it took on main (scan-speed 02-plan R10 into R11).
+    expect(tag).toBeLessThanOrEqual(TAG_TRIPS);
 
     const user = await holder();
     const refused = await ownedPass(tpl, user);
@@ -95,7 +98,7 @@ describe('tag round trips (design §4.3)', () => {
       scanId = (await actTag(scanner.headers, userUid)).scanId;
     });
     expect(await passOf(scanId)).toBe(second.id);
-    expect(both).toBeLessThanOrEqual(code + 2 * 2);
+    expect(both).toBeLessThanOrEqual(TAG_TRIPS + 2 * 2);
   });
 });
 

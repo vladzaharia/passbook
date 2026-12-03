@@ -26,9 +26,9 @@ import {
   commitEndpoint,
   makeEndpoint,
   requireEndpoint,
-  toDto,
   webhookGrant,
 } from './service.ts';
+import { toDto } from './service-dto.ts';
 
 type ListQuery = z.infer<typeof WebhookCaptureListQuerySchema>;
 

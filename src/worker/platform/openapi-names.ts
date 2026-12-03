@@ -51,6 +51,10 @@ import {
   ScanTemplateRefSchema,
 } from '../../shared/contracts/scan.ts';
 import {
+  ScanSessionOrKioskSchema,
+  ScanWorkspaceOrKioskSchema,
+} from '../../shared/contracts/scan-kiosk-views.ts';
+import {
   ScanBatchResultSchema,
   ScanBrandingSchema,
   ScanLookupRowSchema,
@@ -126,6 +130,8 @@ const names = {
   ScanPrevious: ScanPreviousSchema,
   ScanTemplateRef: ScanTemplateRefSchema,
   ScanSession: ScanSessionSchema,
+  ScanSessionOrKiosk: ScanSessionOrKioskSchema,
+  ScanWorkspaceOrKiosk: ScanWorkspaceOrKioskSchema,
   ScanBranding: ScanBrandingSchema,
   ScanSummary: ScanSummarySchema,
   ScanRoster: ScanRosterSchema,

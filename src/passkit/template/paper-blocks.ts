@@ -3,6 +3,8 @@
  * the design's own list; `paper.back`, the older back-of-card blocks, becomes the `details` list
  * until a list is saved there.
  */
+
+import { blockTexts } from '../print/blocks/kinds.ts';
 import {
   type Block,
   type BlockLists,
@@ -46,6 +48,17 @@ export function fieldKeysIn(lists: Iterable<readonly Block[] | undefined>): stri
   const keys = new Set<string>();
   for (const list of lists)
     for (const b of list ?? [])
-      if (b.kind !== 'divider') for (const k of fieldKeysOf(b.text)) keys.add(k);
+      for (const { text } of blockTexts(b)) for (const k of fieldKeysOf(text)) keys.add(k);
   return [...keys];
+}
+
+/** Every content role the lists read: a `list`'s role and the pass's `terms`. */
+export function rolesIn(lists: Iterable<readonly Block[] | undefined>): string[] {
+  const roles = new Set<string>();
+  for (const list of lists)
+    for (const b of list ?? []) {
+      if (b.kind === 'list' && b.role) roles.add(b.role);
+      if (b.kind === 'terms') roles.add('terms');
+    }
+  return [...roles];
 }

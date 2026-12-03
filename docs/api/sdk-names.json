@@ -441,6 +441,10 @@
     "resource": "connections",
     "method": "revokePreviousWebhookSecret"
   },
+  "connections.deleteConnectionsByIdZapierHooksByHookId": {
+    "resource": "connections.zapierHooks",
+    "method": "delete"
+  },
   "connections.deleteConnectionsUploadsByFileId": {
     "resource": "connections.uploads",
     "method": "delete"
@@ -3611,6 +3615,80 @@
     "resource": "scanningSessions",
     "method": "kioskPresets"
   },
+  "billing.postPlatformBillingQuotesEstimate": {
+    "resource": "platform.billing.quotes",
+    "method": "preview"
+  },
+  "billing.postPlatformBillingQuotes": {
+    "resource": "platform.billing.quotes",
+    "method": "save"
+  },
+  "billing.getPlatformBillingQuotes": {
+    "resource": "platform.billing.quotes",
+    "method": "list"
+  },
+  "billing.getPlatformBillingQuotesById": {
+    "resource": "platform.billing.quotes",
+    "method": "retrieve"
+  },
+  "billing.patchPlatformBillingQuotesById": {
+    "resource": "platform.billing.quotes",
+    "method": "update"
+  },
+  "billing.postPlatformBillingQuotesByIdSend": {
+    "resource": "platform.billing.quotes",
+    "method": "send"
+  },
+  "billing.postPlatformBillingQuotesByIdExpire": {
+    "resource": "platform.billing.quotes",
+    "method": "end"
+  },
+  "billing.postPlatformBillingQuotesByIdAccept": {
+    "resource": "platform.billing.quotes",
+    "method": "accept"
+  },
+  "hooks.postHooksBillingByProvider": {
+    "resource": "hooks",
+    "method": "receiveBillingWebhook",
+    "sdk": false,
+    "reason": "Inbound billing provider webhook, authenticated by the provider's signature, not an API key."
+  },
+  "billing.postPlatformOrgsByIdBillingCredits": {
+    "resource": "platform.orgs.credits",
+    "method": "create"
+  },
+  "billing.getPlatformOrgsByIdBillingCredits": {
+    "resource": "platform.orgs.credits",
+    "method": "list"
+  },
+  "connections.getConnectionsByIdOutbound": {
+    "resource": "connections.outbound",
+    "method": "retrieve"
+  },
+  "connectors.getConnectorsByTypeObjects": {
+    "resource": "connectors.objects",
+    "method": "list"
+  },
+  "connections.postConnectionsByIdZapierKey": {
+    "resource": "connections",
+    "method": "createZapierKey"
+  },
+  "zapier.deleteZapierHooksById": {
+    "resource": "zapier.hooks",
+    "method": "delete"
+  },
+  "zapier.getZapierMe": {
+    "resource": "zapier",
+    "method": "retrieveCurrent"
+  },
+  "zapier.getZapierSamplesByEvent": {
+    "resource": "zapier.samples",
+    "method": "retrieve"
+  },
+  "zapier.postZapierHooks": {
+    "resource": "zapier.hooks",
+    "method": "create"
+  },
   "scan.getScanKioskConfig": {
     "resource": "terminal.kiosk",
     "method": "retrieveConfig",
@@ -3632,5 +3710,29 @@
   "scanners.postScanningSessionsByIdDevicesByDeviceIdClearPinLock": {
     "resource": "scanningSessions.devices",
     "method": "clearPinLock"
+  },
+  "scan.postScanKioskStaffAdmit": {
+    "resource": "terminal.kiosk",
+    "method": "approveEntry",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffPause": {
+    "resource": "terminal.kiosk",
+    "method": "pauseDevice",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffResume": {
+    "resource": "terminal.kiosk",
+    "method": "resumeDevice",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffExit": {
+    "resource": "terminal.kiosk",
+    "method": "unpairDevice",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
   }
 }

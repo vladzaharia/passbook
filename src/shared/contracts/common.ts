@@ -75,6 +75,8 @@ export const ApiScopeSchema = z.enum([
   'connections:write',
   /** Manages the org's outbound webhook endpoints (`integrations:manage` for a session). */
   'webhooks:manage',
+  /** The Zapier connection's key: only `/api/v1/zapier` accepts it, bound to one connection (`api_key_connections`). */
+  'zapier:hooks',
   // Reserved up front so per-area packages never edit this list. No route accepts them until its
   // area declares them (`RouteSpec.auth`); `worker/platform/api-scopes.ts` maps each to a capability.
   'templates:write',

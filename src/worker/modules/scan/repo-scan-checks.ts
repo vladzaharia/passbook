@@ -38,6 +38,7 @@ export const apiKeyActsCheck = (keyId: string, scannerId: string, now: number): 
 };
 
 /** No staff was derived: the device must still have no valid binding (none, expired or disabled). */
+// The kiosk CASE arms read the stored row, not the actor: they stay for a row switched to kiosk after the actor was built.
 export const noStaffBindingCheck = (scannerId: string, now: number): Check =>
   rawCheck(
     'staff',

@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
+import { fakeRateLimiter } from '../../../../test/helpers/fakes.ts';
 import { signWebhook } from '../../connectors/lib/hmac.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { ARRIVAL_RETENTION_MS, dailyConnections } from './jobs.ts';
@@ -293,6 +294,9 @@ describe('arrival ledger: abuse bounds', () => {
 
   it('a flood of unsigned requests writes at most the ledger budget, and every answer stays 401', async () => {
     const { id } = await wooConn();
+    // The real binding counts 30 a minute of wall time: a slow run crossed a window and wrote 50.
+    const ledger = fakeRateLimiter({ limit: 30 });
+    Object.assign(kit.sctx.env, { RL_WEBHOOK_LEDGER: ledger });
     for (let i = 0; i < 100; i++) {
       kit.clock.advance(6000);
       await expect(send(id, await wooReq('{}', { sig: false }))).rejects.toMatchObject({
@@ -304,6 +308,7 @@ describe('arrival ledger: abuse bounds', () => {
       'SELECT COALESCE(SUM(count), 0) AS n FROM connection_webhook_arrivals WHERE connection_id = ?',
       [id],
     );
+    expect(ledger.counts.get(id)).toBeGreaterThan(30);
     expect(total?.n).toBeGreaterThan(0);
     expect(total?.n).toBeLessThanOrEqual(30);
   });

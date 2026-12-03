@@ -22,6 +22,10 @@ export const JobSchema = z.discriminatedUnion('kind', [
     /** The last org of the previous slice. */
     after: z.string().optional(),
   }),
+  /** Sends the org's due provider calls in order, a few per message. */
+  z.object({ kind: z.literal('billing.outbox'), orgId: z.string().min(1) }),
+  /** Applies one stored provider event to the refs. */
+  z.object({ kind: z.literal('billing.inbound'), eventId: z.string().min(1) }),
   z.object({ kind: z.literal('push.deliver'), outboxId: z.string() }),
   z.object({ kind: z.literal('email.send'), outboxId: z.string() }),
   z.object({ kind: z.literal('join.resend'), passId: z.string(), linkId: z.string() }),
@@ -209,6 +213,12 @@ export const JobSchema = z.discriminatedUnion('kind', [
     /** A full reconcile (an org left behind by a preset edit): stop what the plan blocks, resume what it allows. */
     full: z.boolean().optional(),
     requestedBy: z.string().min(1),
+  }),
+  /** An org's plan changed: its Live Zapier hooks stop or resume as the plan now says. */
+  z.object({
+    kind: z.literal('zapier.plan'),
+    orgId: z.string().min(1),
+    revision: z.number().int().min(0),
   }),
   /** A bulk "turn off and replace codes": the pass gets a new scan code once its windows are closed. */
   z.object({

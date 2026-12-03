@@ -346,9 +346,9 @@ describe('RL_WEBHOOK', () => {
     expect((await hit('/hooks/connections/a', '2.2.2.2')).status).not.toBe(429);
     expect((await hit('/hooks/connections/b', '1.1.1.1')).status).not.toBe(429);
     expect([...limiter.calls.keys()].sort()).toEqual([
-      'RL_WEBHOOK:/hooks/connections/a:1.1.1.1',
-      'RL_WEBHOOK:/hooks/connections/a:2.2.2.2',
-      'RL_WEBHOOK:/hooks/connections/b:1.1.1.1',
+      'RL_WEBHOOK:connections:a:1.1.1.1',
+      'RL_WEBHOOK:connections:a:2.2.2.2',
+      'RL_WEBHOOK:connections:b:1.1.1.1',
     ]);
   });
 });
