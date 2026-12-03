@@ -39,8 +39,10 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
     '/staff/extend',
     requireScanActor({ capability: 'scanning:manage', staffOptional: true }),
   );
+  // The action's claim grant re-checks the scanner and org in SQL, so a cached guard reads nothing first.
+  const actionActor = requireScanActor({ capability: 'passes:operate', grant: true });
   router.use('/actions', (c, next) =>
-    (c.req.method === 'POST' ? operateActor : manageActor)(c, next),
+    (c.req.method === 'POST' ? actionActor : manageActor)(c, next),
   );
   // A draft is the desk's own, like the actions it previews.
   const draftActor = requireScanActor({ capability: 'passes:operate', rateNamespace: 'draft' });

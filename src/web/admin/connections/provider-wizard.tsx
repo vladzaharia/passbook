@@ -19,7 +19,7 @@ import {
 import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
 import { useTemplate } from '../templates/api.ts';
 import { useConnectionActions } from './api.ts';
-import { providerGroup, providerOrder, railSteps } from './create-wizard-steps.ts';
+import { PASSBOOK_STEPS, providerGroup, providerOrder, railSteps } from './create-wizard-steps.ts';
 import { exampleBody } from './payload-example.ts';
 import { ProviderLive, ProviderPanel, ProviderStrip } from './provider-panel.tsx';
 import { signingSecretError } from './recipe-copy.ts';
@@ -52,7 +52,7 @@ function finishFacts(
 
 type Detail = z.infer<typeof ConnectionDetailSchema>;
 type Overlap = 0 | 3600 | 86_400 | 604_800;
-const FIRST_PHASE = 5;
+const FIRST_PHASE = PASSBOOK_STEPS.length;
 
 /**
  * The provider's side of a webhook: the first phase is done and locked (it is edited on the
