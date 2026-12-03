@@ -7,7 +7,8 @@ import type { Rect } from '../box.ts';
 import { sceneSafe } from '../guard-scene.ts';
 import type { FaceCtx } from '../layout-types.ts';
 import type { SceneItem } from '../scene.ts';
-import { type Laid, layoutBlock, MAX_SHRINK } from './layout.ts';
+import { layoutBlock } from './layout.ts';
+import { type Laid, MAX_SHRINK } from './layout-size.ts';
 import { type Block, MAX_KEEP } from './schema.ts';
 import type { FitEvent } from './types.ts';
 
@@ -37,6 +38,15 @@ const eventOf = (
   ...(pt === undefined ? {} : { pt }),
 });
 
+/** One event per block and kind: a block that cannot be placed is reported once, however often it is tried. */
+const once = (events: FitEvent[]): FitEvent[] => {
+  const seen = new Set<string>();
+  return events.filter((e) => {
+    const k = `${e.block}:${e.event}`;
+    return !seen.has(k) && seen.add(k);
+  });
+};
+
 function flow(
   ctx: FaceCtx,
   slot: string,
@@ -53,17 +63,21 @@ function flow(
   for (const b of list) {
     const l: Laid | undefined = layoutBlock(ctx, b, rect.x, y, rect.w, level, oneLine);
     if (!l) continue;
+    if (l.dropped) {
+      events.push(eventOf(ctx, slot, b.id, 'dropped'));
+      continue;
+    }
     if (!sceneSafe({ items: l.items, h: l.h }, 'text', ctx.input.credentials)) {
       ctx.blank(slot);
       continue;
     }
     if (l.pt < l.base) events.push(eventOf(ctx, slot, b.id, 'shrunk', l.pt));
     if (l.ellipsized) events.push(eventOf(ctx, slot, b.id, 'ellipsized'));
-    parts.push({ items: l.items, h: l.h, divider: b.kind === 'divider' });
+    parts.push({ items: l.items, h: l.h, divider: b.kind === 'divider' || l.quiet === true });
     lossy ||= l.lossy;
     y += l.h + gap;
   }
-  // A rule with nothing under it draws nothing.
+  // A rule or space with nothing under it draws nothing.
   while (parts.at(-1)?.divider) {
     const last = parts.pop();
     y -= (last?.h ?? 0) + gap;
@@ -89,17 +103,16 @@ export function fitRegion(
   const dropped: FitEvent[] = [];
   for (;;) {
     const r = flow(ctx, slot, list, rect, MAX_SHRINK, false);
-    if (r.fits) return { ...r, events: [...r.events, ...dropped] };
-    let last = -1;
-    list.forEach((b, i) => {
-      if (!kept.has(b)) last = i;
-    });
+    if (r.fits) return { ...r, events: once([...r.events, ...dropped]) };
+    // Terms go first (03 3.5 step 6), then the rest from the end.
+    const free = list.flatMap((b, i) => (kept.has(b) ? [] : [i]));
+    const last = free.findLast((i) => list[i]?.kind === 'terms') ?? free.at(-1) ?? -1;
     if (last < 0) break;
     const [gone] = list.splice(last, 1);
     if (gone) dropped.push(eventOf(ctx, slot, gone.id, 'dropped'));
   }
   const r = flow(ctx, slot, list, rect, MAX_SHRINK, true);
-  const events = [...r.events, ...dropped];
+  const events = once([...r.events, ...dropped]);
   if (!r.fits) for (const b of list) events.push(eventOf(ctx, slot, b.id, 'overflow'));
   return { ...r, events };
 }
