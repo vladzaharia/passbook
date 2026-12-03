@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LAST_REFUSAL_FRESH_MS } from '../../../../shared/kiosk-refusal.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { ScanApiError } from '../../api/scan-api.ts';
 import { fresh } from '../fixtures.test-support.ts';
@@ -55,6 +56,15 @@ describe('staff menu', () => {
     const { staff } = show({ lastRefusal: now - 30_000 });
     await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-admit')));
     expect(staff.admit).toHaveBeenCalledWith({ lastRefusal: true });
+  });
+
+  it('uses the server window: offered just inside it, gone at its end', () => {
+    const now = fresh().now;
+    show({ lastRefusal: now - LAST_REFUSAL_FRESH_MS + 1 });
+    expect(screen.queryByTestId('kiosk-staff-admit')).not.toBeNull();
+    cleanup();
+    show({ lastRefusal: now - LAST_REFUSAL_FRESH_MS });
+    expect(screen.queryByTestId('kiosk-staff-admit')).toBeNull();
   });
 
   it('drops Admit anyway once the refusal is two minutes old, and while paused', () => {

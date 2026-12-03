@@ -1,6 +1,7 @@
 import { ChevronRight, LogOut, Pause, Play, ShieldCheck } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { LAST_REFUSAL_FRESH_MS } from '../../../../shared/kiosk-refusal.ts';
 import { formatTime } from '../../../lib/format.ts';
 import type { KioskController } from '../controller.ts';
 import { staffErrorOf, staffErrorText } from '../staff-errors.ts';
@@ -12,8 +13,6 @@ import './kiosk-staff.css';
 
 const S = KIOSK_COPY.staff;
 type Staff = Extract<KioskScreen, { s: 'staff' }>;
-/** A refusal is only admitted while it is fresh; the server checks this too. */
-const REFUSAL_FRESH_MS = 120_000;
 const LOCKED_CODES = ['KIOSK_PIN_LOCKED', 'KIOSK_STAFF_SIGN_IN_OFF', 'KIOSK_PIN_RESET'];
 
 function Row({
@@ -70,7 +69,7 @@ function Menu({
   const paused = state.halt === 'paused';
   const tz = state.config?.timeZone ?? 'America/Los_Angeles';
   const at = state.lastRefusal;
-  const fresh = !paused && at !== null && state.now - at < REFUSAL_FRESH_MS;
+  const fresh = !paused && at !== null && state.now - at < LAST_REFUSAL_FRESH_MS;
   const run = async (call: () => Promise<unknown>, onFail?: () => void) => {
     setBusy(true);
     setError(null);

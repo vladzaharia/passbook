@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
+import { LAST_REFUSAL_FRESH_MS } from '../../../shared/kiosk-refusal.ts';
 import type {
   KioskStaffAdmitSchema,
   KioskViewSchema,
@@ -24,8 +25,6 @@ import { lastRefusalOf } from './repo-staff-menu.ts';
 type View = z.infer<typeof KioskViewSchema>;
 type Body = z.infer<typeof KioskStaffAdmitSchema>;
 
-/** A refusal older than this is not "the last one": the guest has gone. */
-export const LAST_REFUSAL_FRESH_MS = 120_000;
 /** Admit anyway is for soft refusals only; anything else stays refused. */
 const SOFT_REASONS = new Set(['capacity_full', 'already_done', 'still_inside', 'outside_hours']);
 const SEE_DESK: View = { screen: 'see_desk' };
