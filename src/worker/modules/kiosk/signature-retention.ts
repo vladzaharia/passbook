@@ -9,6 +9,7 @@ import {
   markSignaturesDeleted,
   orgIdsAfter,
   orgsWithOldSignatures,
+  stillDeletable,
 } from './repo-signature-retention.ts';
 import { sweepOrphanSignatures } from './signature-orphans.ts';
 import { deleteSignatures } from './signature-store.ts';
@@ -20,7 +21,6 @@ const MAX_ORGS = 100;
 const ORG_BATCHES = 5;
 /** Batches one run may spend; the rest waits for tomorrow. Daily hooks share a query budget. */
 const MAX_BATCHES = 25;
-const HOUR = 3_600_000;
 const CURSOR = 'kiosk.signatureRetentionCursor';
 const ORPHAN_ORGS = 25;
 const ORPHAN_CURSOR = 'kiosk.signatureOrphanOrgCursor';
@@ -34,17 +34,16 @@ const ORPHAN_CURSOR = 'kiosk.signatureOrphanOrgCursor';
  */
 export async function sweepSignatures(ctx: ServiceContext): Promise<void> {
   const db = ctx.env.DB;
-  // Retention is at least one day, so nothing newer than this can have expired in any zone.
-  const before = ctx.clock.now() - 22 * HOUR;
+  const now = ctx.clock.now();
   const stored = await readSystemValue(db, CURSOR);
   let after = typeof stored === 'string' ? stored : '';
-  let orgs = await orgsWithOldSignatures(db, { after, before, limit: MAX_ORGS });
+  let orgs = await orgsWithOldSignatures(db, { after, now, limit: MAX_ORGS });
   if (orgs.length < MAX_ORGS && after !== '') {
     orgs = [
       ...orgs,
       ...(await orgsWithOldSignatures(db, {
         after: '',
-        before,
+        now,
         limit: MAX_ORGS - orgs.length,
       })),
     ];
@@ -88,16 +87,14 @@ async function sweepOrg(ctx: ServiceContext, orgId: string, room: number): Promi
       batches++;
       afterId = rows[rows.length - 1]?.id ?? afterId;
       try {
+        // A hold or a reseal since the read takes a row out; the next run reads it again.
+        const due = await stillDeletable(ctx.env.DB, orgId, rows);
         await deleteSignatures(
           ctx,
-          rows.map((r) => r.key),
+          due.map((r) => r.key),
         );
-        await markSignaturesDeleted(
-          ctx.env.DB,
-          rows.map((r) => r.id),
-          ctx.clock.now(),
-        );
-        ctx.log.info('kiosk.signature_retention', { orgId, deleted: rows.length });
+        await markSignaturesDeleted(ctx.env.DB, due, ctx.clock.now());
+        ctx.log.info('kiosk.signature_retention', { orgId, deleted: due.length });
       } catch (error) {
         ctx.log.error('kiosk.signature_retention_failed', {
           orgId,

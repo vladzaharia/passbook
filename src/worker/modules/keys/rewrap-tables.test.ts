@@ -122,6 +122,10 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
     tables: ['connection_webhook_retention'],
   },
   // keys.reseal seals every place again (D19b-03).
+  'modules/keys/reseal-signatures.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['scan_agreement_acceptances'],
+  },
   'modules/keys/reseal-plan.ts': { calls: { encryptSecret: 1 }, tables: [...ENVELOPE_TABLES] },
   'modules/join/links.ts': { calls: { issueToken: 2 }, tables: ['join_link_seals'] },
   'modules/join/repo-links.ts': { calls: { sealPart: 2 }, tables: ['join_link_seals'] },

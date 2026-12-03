@@ -279,6 +279,7 @@ async function expectEverythingOpens(r: Rotated) {
     await getSignature(r.jobCtx(), {
       orgId: org,
       acceptanceId: seeded.signatureId as string,
+      gen: 1,
       kekVersion: 2,
       wrappedDek: new Uint8Array(sig?.wrapped_dek ?? []),
       iv: new Uint8Array(sig?.iv ?? []),

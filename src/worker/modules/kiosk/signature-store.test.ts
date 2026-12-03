@@ -17,8 +17,9 @@ describe('signature store', () => {
     expect(bytes.slice(0, 8)).not.toEqual(PNG.slice(0, 8));
     const png = await getSignature(ctx(), { ...base, ...cols });
     expect(Array.from(png ?? [])).toEqual(Array.from(PNG));
-    // The wrong org or acceptance cannot open it.
-    await expect(getSignature(ctx(), { ...base, orgId: 'org-b', ...cols })).resolves.toBeNull();
+    // The same bytes under another org's key path do not open: the AAD names the org, not just the path.
+    await env.BUCKET.put(signatureKey('org-b', 'acc-1'), bytes);
+    await expect(getSignature(ctx(), { ...base, orgId: 'org-b', ...cols })).rejects.toThrow();
   });
 
   it('refuses a non-PNG and a PNG over 64 KiB before writing', async () => {
@@ -49,6 +50,7 @@ describe('signature store', () => {
       getSignature(ctx(), {
         orgId: 'org-a',
         acceptanceId: 'acc-x',
+        gen: 1,
         kekVersion: sealed.kekVersion,
         wrappedDek: sealed.wrappedDek,
         iv: sealed.iv,

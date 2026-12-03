@@ -176,16 +176,28 @@ describe('signature retention', () => {
     const db = kit.env.DB;
     const at = zonedInstant('2026-06-10', '12:00', LA);
     await signed(at, null);
-    const before = zonedInstant('2026-06-11', '12:00', LA);
-    expect(await orgsWithOldSignatures(db, { after: '', before, limit: 10 })).toEqual([kit.org.id]);
-    expect(await orgsWithOldSignatures(db, { after: kit.org.id, before, limit: 10 })).toEqual([]);
-    expect(await orgsWithOldSignatures(db, { after: '', before: at, limit: 10 })).toEqual([]);
+    const now = zonedInstant('2026-06-11', '12:00', LA);
+    expect(await orgsWithOldSignatures(db, { after: '', now, limit: 10 })).toEqual([kit.org.id]);
+    expect(await orgsWithOldSignatures(db, { after: kit.org.id, now, limit: 10 })).toEqual([]);
+    expect(await orgsWithOldSignatures(db, { after: '', now: at, limit: 10 })).toEqual([]);
     await run(
       db,
       "INSERT INTO retention_holds (id, org_id, pass_id, placed_by_kind, placed_by, reason, created_at) VALUES (?, ?, NULL, 'platform', 'p', 'r', 1)",
       [kit.fx.ids.id(), kit.org.id],
     );
-    expect(await orgsWithOldSignatures(db, { after: '', before, limit: 10 })).toEqual([]);
+    expect(await orgsWithOldSignatures(db, { after: '', now, limit: 10 })).toEqual([]);
+  });
+
+  it('skips an org whose signatures are not yet past their stored days', async () => {
+    const at = zonedInstant('2026-06-10', '12:00', LA);
+    await signed(at, null, undefined, 30);
+    const db = kit.env.DB;
+    const soon = zonedInstant('2026-06-20', '12:00', LA);
+    expect(await orgsWithOldSignatures(db, { after: '', now: soon, limit: 10 })).toEqual([]);
+    const later = zonedInstant('2026-07-11', '12:00', LA);
+    expect(await orgsWithOldSignatures(db, { after: '', now: later, limit: 10 })).toEqual([
+      kit.org.id,
+    ]);
   });
 
   it('stores a cursor and logs a backlog the org cap leaves', async () => {

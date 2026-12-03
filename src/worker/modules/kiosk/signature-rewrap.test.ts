@@ -92,6 +92,7 @@ describe('signature key rotation', () => {
     const png = await getSignature(t.ctxOf(only2), {
       orgId: t.org.id,
       acceptanceId: t.id,
+      gen: 1,
       kekVersion: 2,
       wrappedDek: new Uint8Array(stored?.wrapped_dek ?? []),
       iv: new Uint8Array(stored?.iv ?? []),

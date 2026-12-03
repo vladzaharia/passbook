@@ -48,6 +48,12 @@ import {
   type ResealDone,
   resealRequest,
 } from './reseal-request.ts';
+import {
+  planSignatureReseal,
+  resealSignatures,
+  type SignatureReseal,
+  selectSignatures,
+} from './reseal-signatures.ts';
 import { ENVELOPE_TABLES, PLACES, type PlaceTable, R2_BACKED } from './rewrap-tables.ts';
 
 /** Per run: reads and write batches (the minute hooks share one invocation's queries). */
@@ -151,15 +157,16 @@ export async function resealEnvelopes(ctx: ServiceContext): Promise<void> {
         break;
       }
       const place = PLACES[cursor.table];
-      if (place && R2_BACKED.includes(place.table)) {
-        Object.assign(cursor, { table: cursor.table + 1, after: null, retry: null });
-        continue;
-      }
       const limit = place ? PAGE : CAPTURE_PAGE;
       let rows: { pk: string }[];
-      let steps: Step<Reseal | CaptureReseal>[];
-      let write: (b: (Reseal | CaptureReseal)[]) => Promise<Set<string>>;
-      if (place === undefined) {
+      let steps: Step<Reseal | CaptureReseal | SignatureReseal>[];
+      let write: (b: (Reseal | CaptureReseal | SignatureReseal)[]) => Promise<Set<string>>;
+      if (place && R2_BACKED.includes(place.table)) {
+        const read = await selectSignatures(db, cursor.after, limit);
+        rows = read;
+        steps = await planSignatureReseal(ctx, ring, read);
+        write = (b) => resealSignatures(ctx, b as SignatureReseal[]);
+      } else if (place === undefined) {
         const read = await selectResealCaptures(db, cursor.after, limit);
         rows = read;
         steps = await planResealCaptures(ring, read);

@@ -3,4 +3,5 @@ ALTER TABLE scan_agreement_acceptances ADD COLUMN kek_version INTEGER CHECK (kek
 ALTER TABLE scan_agreement_acceptances ADD COLUMN wrapped_dek BLOB;
 ALTER TABLE scan_agreement_acceptances ADD COLUMN iv BLOB;
 ALTER TABLE scan_agreement_acceptances ADD COLUMN signature_retention_days INTEGER CHECK (signature_retention_days IS NULL OR signature_retention_days > 0);
+ALTER TABLE scan_agreement_acceptances ADD COLUMN signature_gen INTEGER NOT NULL DEFAULT 1 CHECK (signature_gen > 0);
 CREATE INDEX scan_agreement_acceptances_kek ON scan_agreement_acceptances (kek_version) WHERE kek_version IS NOT NULL;
