@@ -60,14 +60,16 @@ register(
     method: 'get',
     path: '/',
     summary: 'List webhook endpoints',
-    query: OrgQuerySchema.extend(CursorQuerySchema.shape),
+    query: OrgQuerySchema.extend(CursorQuerySchema.shape).extend({
+      owner: z.union([z.literal('none'), IdSchema]).default('none'),
+    }),
     response: WebhookEndpointListSchema,
   },
   async (c) => {
     const ctx = serviceContext(c);
     const org = webhookOrg(c.var.auth, c.req.valid('query').orgId);
     const access = await authorizeWebhooks(ctx, c.var.auth, org, 'integrations:read');
-    return c.json(await service.list(ctx, access));
+    return c.json(await service.list(ctx, access, c.req.valid('query').owner));
   },
 );
 // Before `/{id}`, which would otherwise take `setup` as an id.

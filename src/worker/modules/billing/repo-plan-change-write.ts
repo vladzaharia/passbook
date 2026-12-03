@@ -11,6 +11,7 @@ import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
+import { enqueueCustomerClose } from './repo-outbox.ts';
 
 /** Who writes: the org's own billing manager, or a platform admin through the org close. */
 export type BillingBy =
@@ -46,7 +47,7 @@ export function billingGrant(
       principal: { kind: 'platform', userId: by.userId, sessionIdHash: by.sessionId },
       target: orgId,
       codes: { lineage: 'BILLING_CHANGED' },
-      tables: ['billing_accounts', 'billing_subscriptions', 'billing_purchases'],
+      tables: ['billing_accounts', 'billing_subscriptions', 'billing_purchases', 'billing_outbox'],
     });
   }
   return grant(ctx, {
@@ -298,6 +299,7 @@ export async function writeClose(ctx: ServiceContext, w: CloseWrite): Promise<vo
     where: { ...ow(w), revision: w.accountRevision },
     require: 'one',
   });
+  enqueueCustomerClose(g, ctx, w, w.by.kind === 'platform');
   grantedAudit(g, ctx, w.audit);
   await g.commit();
 }

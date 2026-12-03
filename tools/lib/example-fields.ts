@@ -28,6 +28,8 @@ const RULES: Rule[] = [
   [/^print-designs\./, /(^|\.)slots\[\d+\]\.bind$/, { role: 'title' }],
   [/^print-designs\./, /(^|\.)(designs\[\d+\]\.)?id$/, 'daypass-bold'],
   [/^print-designs\./, /(^|\.)design$/, 'daypass-bold'],
+  // A block's `fromHash` is the 16-hex digest of its baseline copy (passkit/print/blocks/baseline.ts).
+  [/^print-designs\./, /(^|\.)fromHash$/, '0123456789abcdef'],
   [/^print-designs\./, /(^|\.)options\.\w+$/, 'thin'],
   [/^print-designs\./, /(^|\.)blueprints\[\d+\]$/, 'starter-day-pass'],
   // A bulk print part names its paper size by id (contracts/prints.ts).
@@ -52,6 +54,13 @@ const RULES: Rule[] = [
   // The binding's ledger: who made a call, and the open difference it found.
   [/^polaris-platform\./, /\.items\[\d+\]\.actor$/, 'idp_sync'],
   [/^polaris-platform\./, /\.items\[\d+\]\.kind$/, 'unknown_member'],
+  // The status answer: the binding's layout, the issue codes it names and the role they point at.
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)layout$/, 'v2'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)origin$/, 'https://id.northwind.example'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)setupBlock\[\d+\]$/, 'client_missing'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)issues\[\d+\]\.code$/, 'role_unplaced'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)issues\[\d+\]\.role$/, 'support'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)allowedRoles\[\d+\]$/, 'support'],
   [/^developer\./, /(^|\.)operation\.result\.href$/, '/developers/quickstart'],
   [/^developer\./, /(^|\.)operation\.result\.ids\.\w+$/, 'northwind'],
   // Scan answers. A tag's passes and a group's members carry a scan reason only when refused (scan/tag-choose.ts,

@@ -1,8 +1,8 @@
 import type { Call } from './call.ts';
-import { keyKind } from './claims.ts';
 import { assertNotFrozen, isFrozen } from './freeze.ts';
 import { aliasIds } from './group-find.ts';
 import { composeRegistry, withoutBlocked } from './group-state.ts';
+import { clientFacts, defaultClaimsManaged, setupBlockers, signupFacts } from './health-gate.ts';
 import { readTargets, recordAdoptedNames, settlePending } from './health-groups.ts';
 import { alert, budgetUse, logRefusal, type Meta, meta } from './ledger.ts';
 import { type Deps, failure, ok, type Req } from './pocket-http.ts';
@@ -10,7 +10,7 @@ import { configReasons, envReasons, HEALTH_TTL, UNSAFE_TTL } from './policy.ts';
 import type { Registry, Settings } from './registry.ts';
 import type { Routes } from './routes.ts';
 import { type HealthCore, readHealth, writeHealth } from './store.ts';
-import { type BindingEnv, type Health, IdpError } from './types.ts';
+import { type BindingEnv, type ClientFacts, type Health, IdpError } from './types.ts';
 
 const str = (v: unknown): string | null => (typeof v === 'string' ? v : null);
 const list = (body: unknown): unknown[] => {
@@ -34,23 +34,45 @@ function settings_(body: unknown): Record<string, string> {
   return out;
 }
 
+const KEY_PAGES = 5;
+
+/** Expiry of every API key of the binding's user, over at most five pages. */
+async function keyExpiries(req: Req, r: Routes): Promise<number[]> {
+  const out: number[] = [];
+  for (let page = 1; page <= KEY_PAGES; page++) {
+    const keys = await req('GET', r.apiKeysPage(page));
+    if (!ok(keys)) throw failure(keys);
+    for (const k of list(keys.body)) {
+      const t = Date.parse(str((k as { expiresAt?: unknown } | null)?.expiresAt) ?? '');
+      if (!Number.isNaN(t)) out.push(t);
+    }
+    const pages = (keys.body as { pagination?: { totalPages?: unknown } } | null)?.pagination
+      ?.totalPages;
+    if (typeof pages !== 'number' || page >= pages) break;
+  }
+  return out;
+}
+
 type Probe = Omit<HealthCore, 'checkedAt'>;
 
 /** Does the PassBook client allow exactly the registry groups? Anything else is `client_open`, a warning. */
-async function clientWarnings(env: BindingEnv, r: Routes, registry: Registry, req: Req) {
+async function clientRead(
+  env: BindingEnv,
+  r: Routes,
+  registry: Registry,
+  req: Req,
+): Promise<{ warnings: string[]; client: ClientFacts | null }> {
   const aliases = await aliasIds(r, req, registry.aliases);
   const res = await req('GET', r.client(env.PASSBOOK_CLIENT_ID));
-  if (res.status === 404) return ['client_not_found'];
+  if (res.status === 404) return { warnings: ['client_not_found'], client: null };
   if (!ok(res)) throw failure(res);
-  const c = res.body as {
+  const c = (res.body ?? {}) as {
     isGroupRestricted?: unknown;
     allowedUserGroups?: { id?: unknown }[];
-  } | null;
-  const allowed = (Array.isArray(c?.allowedUserGroups) ? c.allowedUserGroups : []).map(
-    (g) => g?.id,
-  );
+  };
+  const allowed = (Array.isArray(c.allowedUserGroups) ? c.allowedUserGroups : []).map((g) => g?.id);
   const exact =
-    c?.isGroupRestricted === true &&
+    c.isGroupRestricted === true &&
     registry.ids.every((id) => allowed.includes(id)) &&
     allowed.every(
       (id) =>
@@ -65,7 +87,10 @@ async function clientWarnings(env: BindingEnv, r: Routes, registry: Registry, re
   const out = exact ? [] : ['client_open'];
   // A custom group on the PassBook client would let its members sign in.
   if (registry.custom.some((c) => allowed.includes(c.id))) out.push('custom_group_on_client');
-  return out;
+  return {
+    warnings: out,
+    client: clientFacts(c, registry, env.PASSBOOK_CLIENT_ID, allowed),
+  };
 }
 
 type Compose = () => Promise<Registry>;
@@ -103,20 +128,18 @@ async function probe(
       layoutSuspect: true,
       keyExpiresAt: null,
       keySubject: null,
+      signup: null,
+      client: null,
     };
 
   const config = await req('GET', r.config);
   if (!ok(config)) throw failure(config);
-  const keys = await req('GET', r.apiKeys);
-  if (!ok(keys)) throw failure(keys);
   const me = await req('GET', r.me);
   if (!ok(me)) throw failure(me);
-  const expiries = list(keys.body)
-    .map((k) => Date.parse(str((k as { expiresAt?: unknown } | null)?.expiresAt) ?? ''))
-    .filter((t) => !Number.isNaN(t));
+  const expiries = await keyExpiries(req, r);
   const keySubject = str((me.body as { id?: unknown } | null)?.id);
   const cfg = settings_(config.body);
-  const warnings = await clientWarnings(env, r, registry, req);
+  const { warnings, client } = await clientRead(env, r, registry, req);
   for (const u of registry.unplaced) warnings.push(`role_unplaced:${u.role}`);
   // A protected role is unplaced while none of its names has an id. Admin unplaced stops every write.
   const placedRoles = new Set(registry.entries.map((e) => e.role));
@@ -138,28 +161,12 @@ async function probe(
     groups,
     blocked,
     layoutSuspect: false,
+    signup: signupFacts(cfg),
+    client,
     // Every key of the binding's own user: the nearest expiry is the one to renew.
     keyExpiresAt: expiries.length ? Math.min(...expiries) : null,
     keySubject,
   };
-}
-
-/** Signup default claims land on every new account: one holding a managed key is a warning. */
-function defaultClaimsManaged(raw: string | undefined, claimKeys: string[]): boolean {
-  if (!raw) return false;
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    return (
-      Array.isArray(parsed) &&
-      parsed.some(
-        (c) =>
-          typeof (c as { key?: unknown })?.key === 'string' &&
-          keyKind((c as { key: string }).key, claimKeys),
-      )
-    );
-  } catch {
-    return false;
-  }
 }
 
 export interface Writable {
@@ -192,6 +199,8 @@ export function createGate(env: BindingEnv, deps: Deps, call: Call, r: Routes) {
         keyExpiresAt: null,
         keySubject: null,
         layoutSuspect: false,
+        signup: null,
+        client: null,
       };
     const cached = await readHealth(db);
     const ttl = cached?.unsafe.length ? UNSAFE_TTL : HEALTH_TTL;
@@ -250,9 +259,7 @@ export function createGate(env: BindingEnv, deps: Deps, call: Call, r: Routes) {
     // client would be allowed, or locked to, a stranger's group. Other reasons do not block setup. With no
     // group recorded yet there is nothing to compare, so the probe is not spent.
     const stale = registry.entries.length
-      ? (await currentHealth(fresh)).unsafe.filter((x) =>
-          /^group_(name_mismatch|not_found):/.test(x),
-        )
+      ? setupBlockers((await currentHealth(fresh)).unsafe, registry, [])
       : [];
     if (stale.length) {
       await logRefusal(db, m, deps.now(), 'IDP_UNSAFE_CONFIG');
@@ -282,6 +289,11 @@ export function createGate(env: BindingEnv, deps: Deps, call: Call, r: Routes) {
     const h = await currentHealth();
     const frozen = await isFrozen(db);
     const { keySubject: _k, ...core } = h;
+    const setupBlock = setupBlockers(
+      h.unsafe,
+      base && settings ? await compose() : null,
+      own.reasons,
+    );
     // The newest snapshot ended in a failure: a removal made in Polaris ID may not have reached PassBook.
     const snap = await db
       .prepare(
@@ -291,6 +303,7 @@ export function createGate(env: BindingEnv, deps: Deps, call: Call, r: Routes) {
     const failedSnapshot = snap?.status != null && !/^\d+$/.test(snap.status);
     return {
       ...core,
+      setupBlock,
       warnings: failedSnapshot ? [...core.warnings, 'snapshot_failed'] : core.warnings,
       ok: h.unsafe.length === 0 && !frozen,
       layout: env.POCKET_ID_API,
