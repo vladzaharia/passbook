@@ -49,8 +49,8 @@ const REGISTRY: {
                 "box": {
                   "l": 4,
                   "t": 4,
-                  "w": 9,
-                  "h": 9
+                  "w": 8,
+                  "h": 8
                 },
                 "type": "logo"
               },
@@ -58,7 +58,7 @@ const REGISTRY: {
                 "id": "rule",
                 "box": {
                   "l": 4,
-                  "t": 15.2,
+                  "t": 15,
                   "w": 46,
                   "h": 0.8
                 },
@@ -69,9 +69,9 @@ const REGISTRY: {
                 "id": "tab",
                 "box": {
                   "l": 4,
-                  "t": 15.2,
+                  "t": 14.4,
                   "w": 14,
-                  "h": 0.8
+                  "h": 1.4
                 },
                 "type": "fill",
                 "role": "accent"
@@ -80,7 +80,7 @@ const REGISTRY: {
                 "id": "kicker",
                 "box": {
                   "l": 4,
-                  "t": 17.4,
+                  "t": 19.4,
                   "w": 46,
                   "h": 3.2
                 },
@@ -102,7 +102,7 @@ const REGISTRY: {
                 "id": "title",
                 "box": {
                   "l": 4,
-                  "t": 21.4,
+                  "t": 23.4,
                   "w": 46,
                   "h": 3.2
                 },
@@ -124,9 +124,9 @@ const REGISTRY: {
                 "id": "hero",
                 "box": {
                   "l": 4,
-                  "t": 26,
+                  "t": 27.8,
                   "w": 46,
-                  "h": 17
+                  "h": 26
                 },
                 "type": "text",
                 "bind": {
@@ -134,7 +134,7 @@ const REGISTRY: {
                 },
                 "font": "bold",
                 "size": [
-                  22,
+                  30,
                   13
                 ],
                 "lines": 3,
@@ -148,15 +148,15 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 46,
+                    "t": 56.4,
                     "w": 46,
-                    "h": 14
+                    "h": 13.4
                   },
                   {
                     "l": 4,
-                    "t": 62,
+                    "t": 70.2,
                     "w": 46,
-                    "h": 20.6
+                    "h": 11.8
                   }
                 ],
                 "base": 8,
@@ -216,8 +216,8 @@ const REGISTRY: {
                 "box": {
                   "l": 4,
                   "t": 4,
-                  "w": 9,
-                  "h": 9
+                  "w": 8,
+                  "h": 8
                 },
                 "type": "logo"
               },
@@ -225,7 +225,7 @@ const REGISTRY: {
                 "id": "rule",
                 "box": {
                   "l": 4,
-                  "t": 14,
+                  "t": 15,
                   "w": 46,
                   "h": 0.8
                 },
@@ -236,9 +236,9 @@ const REGISTRY: {
                 "id": "tab",
                 "box": {
                   "l": 4,
-                  "t": 14,
+                  "t": 14.4,
                   "w": 14,
-                  "h": 0.8
+                  "h": 1.4
                 },
                 "type": "fill",
                 "role": "accent"
@@ -247,9 +247,9 @@ const REGISTRY: {
                 "id": "kicker",
                 "box": {
                   "l": 4,
-                  "t": 15.9,
+                  "t": 16.9,
                   "w": 46,
-                  "h": 3
+                  "h": 2.6
                 },
                 "type": "text",
                 "bind": {
@@ -269,7 +269,7 @@ const REGISTRY: {
                 "id": "code",
                 "box": {
                   "l": 10,
-                  "t": 18.8,
+                  "t": 20.7,
                   "w": 34,
                   "h": 34
                 },
@@ -279,9 +279,9 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 4,
-                  "t": 53.8,
-                  "w": 46,
+                  "l": 9,
+                  "t": 55.2,
+                  "w": 36,
                   "h": 9.5
                 },
                 "type": "typed",
@@ -295,28 +295,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 64.5,
+                    "t": 71.4,
                     "w": 46,
-                    "h": 6
-                  }
-                ],
-                "base": 8,
-                "max": 10,
-                "align": [
-                  "left"
-                ],
-                "gap": 2
-              },
-              {
-                "id": "r-info",
-                "type": "region",
-                "region": "info",
-                "boxes": [
-                  {
-                    "l": 4,
-                    "t": 71.3,
-                    "w": 46,
-                    "h": 5.5
+                    "h": 5
                   }
                 ],
                 "base": 8,
@@ -333,13 +314,32 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 77.6,
+                    "t": 65.5,
                     "w": 46,
                     "h": 5
                   }
                 ],
                 "base": 6,
                 "max": 6,
+                "align": [
+                  "left"
+                ],
+                "gap": 2
+              },
+              {
+                "id": "r-info",
+                "type": "region",
+                "region": "info",
+                "boxes": [
+                  {
+                    "l": 4,
+                    "t": 77.3,
+                    "w": 46,
+                    "h": 5
+                  }
+                ],
+                "base": 8,
+                "max": 10,
                 "align": [
                   "left"
                 ],
@@ -407,8 +407,8 @@ const REGISTRY: {
                 "box": {
                   "l": 4,
                   "t": 4,
-                  "w": 9,
-                  "h": 9
+                  "w": 8,
+                  "h": 8
                 },
                 "type": "logo"
               },
@@ -416,7 +416,7 @@ const REGISTRY: {
                 "id": "rule",
                 "box": {
                   "l": 4,
-                  "t": 14,
+                  "t": 15,
                   "w": 46,
                   "h": 0.8
                 },
@@ -427,9 +427,9 @@ const REGISTRY: {
                 "id": "tab",
                 "box": {
                   "l": 4,
-                  "t": 14,
+                  "t": 14.4,
                   "w": 14,
-                  "h": 0.8
+                  "h": 1.4
                 },
                 "type": "fill",
                 "role": "accent"
@@ -438,7 +438,7 @@ const REGISTRY: {
                 "id": "hero",
                 "box": {
                   "l": 4,
-                  "t": 16.4,
+                  "t": 17.4,
                   "w": 46,
                   "h": 10
                 },
@@ -462,9 +462,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 27.5,
+                    "t": 28.5,
                     "w": 22,
-                    "h": 7.5
+                    "h": 7
                   }
                 ],
                 "base": 8,
@@ -481,9 +481,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 28,
-                    "t": 27.5,
+                    "t": 28.5,
                     "w": 22,
-                    "h": 7.5
+                    "h": 7
                   }
                 ],
                 "base": 6,
@@ -496,7 +496,7 @@ const REGISTRY: {
               {
                 "id": "code",
                 "box": {
-                  "l": 13,
+                  "l": 4,
                   "t": 37.2,
                   "w": 28,
                   "h": 28
@@ -509,7 +509,7 @@ const REGISTRY: {
                 "box": {
                   "l": 4,
                   "t": 65.6,
-                  "w": 46,
+                  "w": 36,
                   "h": 9.5
                 },
                 "type": "typed",
@@ -601,8 +601,8 @@ const REGISTRY: {
                 "box": {
                   "l": 4,
                   "t": 4,
-                  "w": 9,
-                  "h": 9
+                  "w": 8,
+                  "h": 8
                 },
                 "type": "logo"
               },
@@ -610,7 +610,7 @@ const REGISTRY: {
                 "id": "rule",
                 "box": {
                   "l": 4,
-                  "t": 15.2,
+                  "t": 15,
                   "w": 77.6,
                   "h": 0.8
                 },
@@ -621,9 +621,9 @@ const REGISTRY: {
                 "id": "tab",
                 "box": {
                   "l": 4,
-                  "t": 15.2,
+                  "t": 14.4,
                   "w": 14,
-                  "h": 0.8
+                  "h": 1.4
                 },
                 "type": "fill",
                 "role": "accent"
@@ -634,7 +634,7 @@ const REGISTRY: {
                   "l": 56,
                   "t": 4,
                   "w": 25.6,
-                  "h": 9
+                  "h": 8
                 },
                 "type": "text",
                 "bind": {
@@ -656,7 +656,7 @@ const REGISTRY: {
                 "id": "title",
                 "box": {
                   "l": 4,
-                  "t": 17.4,
+                  "t": 19.4,
                   "w": 77.6,
                   "h": 3.2
                 },
@@ -678,7 +678,7 @@ const REGISTRY: {
                 "id": "hero",
                 "box": {
                   "l": 4,
-                  "t": 21,
+                  "t": 23.6,
                   "w": 77.6,
                   "h": 13
                 },
@@ -702,15 +702,15 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 36,
-                    "w": 36,
-                    "h": 15
+                    "t": 37,
+                    "w": 34,
+                    "h": 13
                   },
                   {
-                    "l": 44,
-                    "t": 36,
-                    "w": 37.6,
-                    "h": 15
+                    "l": 42,
+                    "t": 37,
+                    "w": 39.6,
+                    "h": 13
                   }
                 ],
                 "base": 8,
@@ -770,18 +770,18 @@ const REGISTRY: {
                 "box": {
                   "l": 4,
                   "t": 4,
-                  "w": 9,
-                  "h": 9
+                  "w": 8,
+                  "h": 8
                 },
                 "type": "logo"
               },
               {
                 "id": "kicker",
                 "box": {
-                  "l": 15,
+                  "l": 56,
                   "t": 4,
-                  "w": 15,
-                  "h": 9
+                  "w": 25.6,
+                  "h": 8
                 },
                 "type": "text",
                 "bind": {
@@ -795,6 +795,7 @@ const REGISTRY: {
                 "lines": 2,
                 "case": "upper",
                 "ls": 0.06,
+                "align": "right",
                 "valign": "top",
                 "colour": "ink"
               },
@@ -802,7 +803,7 @@ const REGISTRY: {
                 "id": "rule",
                 "box": {
                   "l": 4,
-                  "t": 14,
+                  "t": 15,
                   "w": 77.6,
                   "h": 0.8
                 },
@@ -813,29 +814,18 @@ const REGISTRY: {
                 "id": "tab",
                 "box": {
                   "l": 4,
-                  "t": 14,
+                  "t": 14.4,
                   "w": 14,
-                  "h": 0.8
+                  "h": 1.4
                 },
                 "type": "fill",
                 "role": "accent"
               },
               {
-                "id": "divider",
-                "box": {
-                  "l": 40,
-                  "t": 16.2,
-                  "w": 0.8,
-                  "h": 34
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
                 "id": "code",
                 "box": {
                   "l": 4,
-                  "t": 16.2,
+                  "t": 17,
                   "w": 34,
                   "h": 34
                 },
@@ -845,9 +835,9 @@ const REGISTRY: {
               {
                 "id": "typed",
                 "box": {
-                  "l": 43.5,
-                  "t": 16.2,
-                  "w": 38.1,
+                  "l": 42,
+                  "t": 17,
+                  "w": 36,
                   "h": 9.5
                 },
                 "type": "typed",
@@ -855,15 +845,26 @@ const REGISTRY: {
                 "size": 8
               },
               {
+                "id": "sep",
+                "box": {
+                  "l": 42,
+                  "t": 28.4,
+                  "w": 8,
+                  "h": 0.4
+                },
+                "type": "fill",
+                "role": "ink"
+              },
+              {
                 "id": "r-details",
                 "type": "region",
                 "region": "details",
                 "boxes": [
                   {
-                    "l": 43.5,
-                    "t": 27.2,
-                    "w": 38.1,
-                    "h": 10
+                    "l": 42,
+                    "t": 39,
+                    "w": 39.6,
+                    "h": 5.4
                   }
                 ],
                 "base": 8,
@@ -879,10 +880,10 @@ const REGISTRY: {
                 "region": "info",
                 "boxes": [
                   {
-                    "l": 43.5,
-                    "t": 38,
-                    "w": 38.1,
-                    "h": 6
+                    "l": 42,
+                    "t": 45.2,
+                    "w": 39.6,
+                    "h": 5.4
                   }
                 ],
                 "base": 8,
@@ -898,10 +899,10 @@ const REGISTRY: {
                 "region": "foot",
                 "boxes": [
                   {
-                    "l": 43.5,
-                    "t": 44.5,
-                    "w": 38.1,
-                    "h": 6.5
+                    "l": 42,
+                    "t": 30.4,
+                    "w": 39.6,
+                    "h": 7
                   }
                 ],
                 "base": 7,
@@ -973,8 +974,8 @@ const REGISTRY: {
                 "box": {
                   "l": 4,
                   "t": 4,
-                  "w": 9,
-                  "h": 9
+                  "w": 8,
+                  "h": 8
                 },
                 "type": "logo"
               },
@@ -982,7 +983,7 @@ const REGISTRY: {
                 "id": "rule",
                 "box": {
                   "l": 4,
-                  "t": 15.2,
+                  "t": 15,
                   "w": 46,
                   "h": 0.8
                 },
@@ -993,9 +994,9 @@ const REGISTRY: {
                 "id": "tab",
                 "box": {
                   "l": 4,
-                  "t": 15.2,
+                  "t": 14.4,
                   "w": 14,
-                  "h": 0.8
+                  "h": 1.4
                 },
                 "type": "fill",
                 "role": "accent"
@@ -1003,10 +1004,10 @@ const REGISTRY: {
               {
                 "id": "kicker",
                 "box": {
-                  "l": 15,
+                  "l": 56,
                   "t": 4,
-                  "w": 14.5,
-                  "h": 9
+                  "w": 25.6,
+                  "h": 8
                 },
                 "type": "text",
                 "bind": {
@@ -1014,12 +1015,13 @@ const REGISTRY: {
                 },
                 "font": "bold",
                 "size": [
-                  7,
+                  8,
                   6
                 ],
                 "lines": 2,
                 "case": "upper",
                 "ls": 0.06,
+                "align": "right",
                 "valign": "top",
                 "colour": "ink"
               },
@@ -1027,7 +1029,7 @@ const REGISTRY: {
                 "id": "title",
                 "box": {
                   "l": 4,
-                  "t": 17.4,
+                  "t": 19.4,
                   "w": 46,
                   "h": 3.2
                 },
@@ -1049,9 +1051,9 @@ const REGISTRY: {
                 "id": "hero",
                 "box": {
                   "l": 4,
-                  "t": 21,
+                  "t": 22.6,
                   "w": 46,
-                  "h": 11
+                  "h": 10
                 },
                 "type": "text",
                 "bind": {
@@ -1070,7 +1072,7 @@ const REGISTRY: {
                 "id": "code",
                 "box": {
                   "l": 53.6,
-                  "t": 13.5,
+                  "t": 13,
                   "w": 28,
                   "h": 28
                 },
@@ -1081,8 +1083,8 @@ const REGISTRY: {
                 "id": "typed",
                 "box": {
                   "l": 4,
-                  "t": 41.5,
-                  "w": 46,
+                  "t": 41.2,
+                  "w": 36,
                   "h": 9.5
                 },
                 "type": "typed",
@@ -1096,9 +1098,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 32.5,
+                    "t": 33,
                     "w": 22,
-                    "h": 8.5
+                    "h": 7.2
                   }
                 ],
                 "base": 8,
@@ -1115,9 +1117,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 28,
-                    "t": 32.5,
+                    "t": 33,
                     "w": 22,
-                    "h": 8.5
+                    "h": 7.2
                   }
                 ],
                 "base": 6,
@@ -1134,9 +1136,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 53.6,
-                    "t": 43,
+                    "t": 42.5,
                     "w": 28,
-                    "h": 8
+                    "h": 8.2
                   }
                 ],
                 "base": 6,
@@ -1744,4 +1746,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"swiss":{"aliases":[],"slots":["bg","code","divider","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","title","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","sep","tab","title","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};
