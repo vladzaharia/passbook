@@ -52,6 +52,17 @@ final class LayoutModel {
         return new Layout(posture, new Division(css(x, density), css(y, density), css(width, density), css(height, density)));
     }
 
+    /**
+     * Whether only the cover display is in use, decided by the display, not the window. A closed foldable reports
+     * no fold and its whole display is under 600 dp. In multi-window the signal is unclear: the previous value
+     * stands. The default is not folded.
+     */
+    static boolean coverOnly(boolean hingedPhone, boolean foldPresent, boolean multiWindow, double displaySmallestDp, boolean previous) {
+        if (!hingedPhone || foldPresent) return false;
+        if (multiWindow) return previous;
+        return displaySmallestDp < 600;
+    }
+
     /** Pixels to CSS px at the device density, to two decimals; never negative. */
     static double css(double px, float density) {
         if (px <= 0 || density <= 0) return 0;

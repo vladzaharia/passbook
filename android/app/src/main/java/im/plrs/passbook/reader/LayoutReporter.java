@@ -3,6 +3,7 @@ package im.plrs.passbook.reader;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Rect;
+import androidx.core.content.ContextCompat;
 import androidx.core.util.Consumer;
 import androidx.window.java.layout.WindowInfoTrackerCallbackAdapter;
 import androidx.window.layout.DisplayFeature;
@@ -29,12 +30,13 @@ final class LayoutReporter implements BridgeHandler {
     private final Consumer<WindowLayoutInfo> listener = this::onInfo;
     private LayoutModel.Fold fold;
     private boolean known;
+    private boolean cover;
     private LayoutModel.Layout layout = LayoutModel.UNKNOWN;
     private String lastDisplays;
 
     LayoutReporter(ReaderContext ctx) {
         this.ctx = ctx;
-        ctx.layout = () -> layout.json();
+        ctx.layout = () -> (known ? update() : layout).json();
     }
 
     @Override public List<String> features() { return List.of("displays"); }
@@ -53,7 +55,7 @@ final class LayoutReporter implements BridgeHandler {
     @Override public void onStart() {
         if (tracker != null) return;
         tracker = new WindowInfoTrackerCallbackAdapter(WindowInfoTracker.Companion.getOrCreate(ctx.activity));
-        tracker.addWindowLayoutInfoListener(ctx.activity, Runnable::run, listener);
+        tracker.addWindowLayoutInfoListener(ctx.activity, ContextCompat.getMainExecutor(ctx.activity), listener);
     }
 
     @Override public void onStop() {
@@ -90,24 +92,27 @@ final class LayoutReporter implements BridgeHandler {
         return packages.hasSystemFeature(HINGE_SENSOR) && !packages.hasSystemFeature(DUAL_SCREEN);
     }
 
-    /** A hinged phone whose window reports no fold is closed: only the cover display is in use. */
-    private boolean coverOnly() {
-        return known && fold == null && hingedPhone() && smallestWidthDp() < 600;
-    }
-
     private double smallestWidthDp() {
         return ctx.activity.getResources().getConfiguration().smallestScreenWidthDp;
     }
 
-    /** Recomputes the layout; a change goes out in {@code capabilities}, and the main region in {@code displays}. */
-    private void refresh() {
+    /** Recomputes from the latest tracker state, so a snapshot built before the next refresh is never stale. */
+    private LayoutModel.Layout update() {
         float density = ctx.activity.getResources().getDisplayMetrics().density;
-        boolean cover = coverOnly();
-        LayoutModel.Layout next = known ? LayoutModel.compute(fold, cover, density) : LayoutModel.UNKNOWN;
-        if (!next.equals(layout)) {
-            layout = next;
-            ctx.report.run();
-        }
+        Rect max = WindowMetricsCalculator.Companion.getOrCreate().computeMaximumWindowMetrics(ctx.activity).getBounds();
+        double displayDp = Math.min(max.width(), max.height()) / density;
+        cover = LayoutModel.coverOnly(hingedPhone(), fold != null, ctx.activity.isInMultiWindowMode(), displayDp, cover);
+        layout = LayoutModel.compute(fold, cover, density);
+        return layout;
+    }
+
+    /** A change goes out in {@code capabilities}, and the main region in {@code displays}. */
+    private void refresh() {
+        if (!known) return;
+        LayoutModel.Layout before = layout;
+        update();
+        if (!layout.equals(before)) ctx.report.run();
+        float density = ctx.activity.getResources().getDisplayMetrics().density;
         if (!known || !ctx.feature("displays") || !ctx.isReady()) return;
         Rect bounds = WindowMetricsCalculator.Companion.getOrCreate().computeCurrentWindowMetrics(ctx.activity).getBounds();
         String kind = LayoutModel.deviceKind(fold != null || hingedPhone(), smallestWidthDp());

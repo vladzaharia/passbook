@@ -1,6 +1,7 @@
 package im.plrs.passbook.reader;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -46,6 +47,26 @@ public class LayoutModelTest {
         LayoutModel.Layout layout = LayoutModel.compute(null, true, D);
         assertEquals("folded", layout.posture());
         assertNull(layout.division());
+    }
+
+    @Test public void coverDisplayIsFolded() {
+        assertTrue(LayoutModel.coverOnly(true, false, false, 411, false));
+    }
+
+    @Test public void unfoldedFoldInNarrowSplitScreenIsNotFolded() {
+        // The window is narrow but the display is the 2208 px inner screen (about 841 dp).
+        assertFalse(LayoutModel.coverOnly(true, false, true, 841, false));
+        assertFalse(LayoutModel.coverOnly(true, false, false, 841, false));
+    }
+
+    @Test public void phoneWithoutHingeSensorIsNeverFolded() {
+        assertFalse(LayoutModel.coverOnly(false, false, false, 411, false));
+    }
+
+    @Test public void transientEmptyFeatureListHoldsThePreviousValue() {
+        assertFalse(LayoutModel.coverOnly(true, false, true, 411, false));
+        assertTrue(LayoutModel.coverOnly(true, false, true, 411, true));
+        assertFalse(LayoutModel.coverOnly(true, true, false, 411, true));
     }
 
     @Test public void jsonCarriesCssRect() throws Exception {
