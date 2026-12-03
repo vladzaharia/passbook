@@ -1,0 +1,85 @@
+{
+  "id": "baseline-identity",
+  "regions": {
+    "lead": [
+      {
+        "id": "holder",
+        "kind": "field",
+        "label": "Name",
+        "text": "{{holder.name}}",
+        "keep": true
+      },
+      {
+        "id": "role",
+        "kind": "field",
+        "label": "Role",
+        "text": "{{pass.type}}"
+      },
+      {
+        "id": "valid",
+        "kind": "field",
+        "label": "Valid until",
+        "text": "{{pass.validUntil|date}}",
+        "keep": true
+      }
+    ],
+    "details": [
+      {
+        "id": "company",
+        "kind": "field",
+        "label": "Company",
+        "text": "{{fields.company}}"
+      },
+      {
+        "id": "zone",
+        "kind": "field",
+        "label": "Zone",
+        "text": "{{fields.zone}}",
+        "keep": true
+      },
+      {
+        "id": "host",
+        "kind": "field",
+        "label": "Host",
+        "text": "{{fields.host}}"
+      },
+      {
+        "id": "fields",
+        "kind": "columns",
+        "source": "fields"
+      }
+    ],
+    "info": [
+      {
+        "id": "contact",
+        "kind": "note",
+        "title": "If found",
+        "text": "{{fields.contact}}"
+      }
+    ],
+    "foot": [
+      {
+        "id": "terms",
+        "kind": "terms"
+      }
+    ],
+    "cutout": [
+      {
+        "id": "cut-logo",
+        "kind": "logo"
+      },
+      {
+        "id": "cut-holder",
+        "kind": "field",
+        "label": "Name",
+        "text": "{{holder.name}}"
+      },
+      {
+        "id": "cut-valid",
+        "kind": "field",
+        "label": "Valid until",
+        "text": "{{pass.validUntil|date}}"
+      }
+    ]
+  }
+}

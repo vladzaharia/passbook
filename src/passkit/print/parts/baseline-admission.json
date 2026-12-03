@@ -1,0 +1,122 @@
+{
+  "id": "baseline-admission",
+  "regions": {
+    "lead": [
+      {
+        "id": "date",
+        "kind": "field",
+        "label": "Date",
+        "text": "{{event.start|date}}"
+      },
+      {
+        "id": "time",
+        "kind": "field",
+        "label": "Show",
+        "text": "{{event.start|time}}",
+        "keep": true
+      },
+      {
+        "id": "venue",
+        "kind": "field",
+        "label": "Venue",
+        "text": "{{event.venue}}"
+      }
+    ],
+    "details": [
+      {
+        "id": "doors",
+        "kind": "field",
+        "label": "Doors",
+        "text": "{{event.doors|time}}"
+      },
+      {
+        "id": "seat",
+        "kind": "field",
+        "label": "Seat",
+        "text": "{{pass.seat}}",
+        "keep": true
+      },
+      {
+        "id": "room",
+        "kind": "field",
+        "label": "Room",
+        "text": "{{event.room}}"
+      },
+      {
+        "id": "holder",
+        "kind": "field",
+        "label": "Name",
+        "text": "{{holder.name}}"
+      },
+      {
+        "id": "sessions",
+        "kind": "list",
+        "title": "Sessions",
+        "role": "sessions"
+      },
+      {
+        "id": "fields",
+        "kind": "columns",
+        "source": "fields"
+      }
+    ],
+    "stub": [
+      {
+        "id": "stub-seat",
+        "kind": "field",
+        "label": "Seat",
+        "text": "{{pass.seat}}"
+      },
+      {
+        "id": "stub-date",
+        "kind": "field",
+        "label": "Date",
+        "text": "{{event.start|date}}"
+      }
+    ],
+    "info": [
+      {
+        "id": "address",
+        "kind": "note",
+        "title": "Getting there",
+        "text": "{{event.address}}"
+      },
+      {
+        "id": "bring",
+        "kind": "list",
+        "title": "Bring",
+        "role": "bring"
+      },
+      {
+        "id": "help",
+        "kind": "list",
+        "title": "Help",
+        "role": "help"
+      }
+    ],
+    "foot": [
+      {
+        "id": "terms",
+        "kind": "terms"
+      }
+    ],
+    "cutout": [
+      {
+        "id": "cut-logo",
+        "kind": "logo"
+      },
+      {
+        "id": "cut-holder",
+        "kind": "field",
+        "label": "Name",
+        "text": "{{holder.name}}"
+      },
+      {
+        "id": "cut-date",
+        "kind": "field",
+        "label": "Date",
+        "text": "{{event.start|date}}"
+      }
+    ]
+  }
+}
