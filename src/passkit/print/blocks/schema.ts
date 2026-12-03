@@ -4,36 +4,22 @@
  */
 import { z } from 'zod';
 import { Id } from '../schema-base.ts';
+import { chips, code, columns, image, list, logo, spacer, terms } from './kinds.ts';
+import {
+  Align,
+  type BlockRegion,
+  BlockRegionName,
+  common,
+  Emphasis,
+  Label,
+  MAX_BLOCKS_PER_PRINT,
+  MAX_BLOCKS_PER_REGION,
+  MAX_TOMBSTONES,
+  Size,
+  Text,
+} from './limits.ts';
 
-export const BLOCK_REGIONS = ['lead', 'details', 'stub', 'info', 'cutout', 'foot'] as const;
-export type BlockRegion = (typeof BLOCK_REGIONS)[number];
-export const BlockRegionName = z.enum(BLOCK_REGIONS);
-
-export const MAX_BLOCKS_PER_REGION = 8;
-export const MAX_BLOCKS_PER_PRINT = 24;
-/** Fitting honours this many `keep` blocks per print; a document may carry more, and the extras can be dropped. */
-export const MAX_KEEP = 3;
-export const MAX_BLOCK_TEXT = 500;
-export const MAX_BLOCK_TITLE = 40;
-export const MAX_TOMBSTONES = 16;
-
-export const BLOCK_SIZES = ['xs', 's', 'm', 'l', 'xl'] as const;
-export type BlockSize = (typeof BLOCK_SIZES)[number];
-const Size = z.enum(BLOCK_SIZES);
-const Align = z.enum(['left', 'center', 'right']);
-export const EMPHASIS = ['plain', 'strong', 'accent', 'band'] as const;
-const Emphasis = z.enum(EMPHASIS);
-const Text = z.string().trim().min(1).max(MAX_BLOCK_TEXT);
-const Label = z.string().trim().min(1).max(MAX_BLOCK_TITLE);
-
-const common = {
-  /** Addresses the block for ops and fit events; unique per print. */
-  id: Id,
-  /** The baseline block this was stored from (03 3.7). */
-  from: Id.optional(),
-  /** Fitting never drops a `keep` block. */
-  keep: z.literal(true).optional(),
-};
+export * from './limits.ts';
 
 export const Block = z.discriminatedUnion('kind', [
   z.strictObject({
@@ -66,6 +52,14 @@ export const Block = z.discriminatedUnion('kind', [
     kind: z.literal('divider'),
     weight: z.union([z.literal(1), z.literal(2)]).optional(),
   }),
+  spacer,
+  list,
+  chips,
+  columns,
+  terms,
+  logo,
+  image,
+  code,
 ]);
 export type Block = z.infer<typeof Block>;
 export type BlockKind = Block['kind'];
