@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { FitEvent } from '@/passkit/print/blocks/types.ts';
 import { SIGNATURE } from '@/passkit/print/layout-fixtures.ts';
 import { printLook } from './print-look.ts';
-import { fitNotes } from './print-outline.tsx';
+import { fitNotes } from './print-outline-fit.ts';
 import { BlockBoxes } from './print-scene-boxes.tsx';
 import { PrintStage } from './print-stage.tsx';
 import { PrintLeftOut } from './print-stage-left-out.tsx';

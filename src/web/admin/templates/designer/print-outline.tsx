@@ -3,17 +3,16 @@ import {
   BLOCK_REGIONS,
   type Block,
   type BlockKind,
-  type BlockLists,
   type BlockRegion,
   MAX_BLOCKS_PER_REGION,
 } from '@/passkit/print/blocks/schema.ts';
-import type { FitEvent } from '@/passkit/print/blocks/types.ts';
 import { type PaperSize, stockOf } from '@/passkit/template/paper-sizes.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { regionView } from '@/shared/designer-ops/apply-paper-blocks.ts';
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
 import { resetRegionConfirm } from '../../../lib/confirms-print.ts';
 import { ConfirmDialog, SegmentedControl } from '../../../ui/index.ts';
+import type { FitNote } from './print-outline-fit.ts';
 import {
   addReason,
   discardedBy,
@@ -44,48 +43,12 @@ export interface OutlineActions {
   remove: (id: string) => void;
 }
 
-export interface FitNote {
-  block: string;
-  text: string;
-  badge?: string;
-  tone: 'warning' | 'danger';
-}
-
 const focusTarget = (key: string) =>
   requestAnimationFrame(() =>
     requestAnimationFrame(() =>
       document.querySelector<HTMLElement>(`[data-target="${CSS.escape(key)}"]`)?.focus(),
     ),
   );
-
-/** What a block ended as: a block left out says only that, and a chain of moves says its last. */
-function settled(events: readonly FitEvent[]): FitEvent[] {
-  const out = new Set(events.filter((e) => e.event === 'dropped').map((e) => e.block));
-  const last = new Map<string, FitEvent>();
-  for (const e of events) if (e.event === 'moved') last.set(e.block, e);
-  return events.filter((e) =>
-    out.has(e.block) ? e.event === 'dropped' : e.event !== 'moved' || last.get(e.block) === e,
-  );
-}
-
-/** `blocks` lets a region the design does not map reach each of its blocks, as the left-out list does. */
-export function fitNotes(events: readonly FitEvent[], blocks?: BlockLists): FitNote[] {
-  const each = events.flatMap((e): FitEvent[] =>
-    e.event === 'unmapped' && e.region
-      ? (blocks?.[e.region as keyof BlockLists] ?? []).map((b) => ({
-          ...e,
-          event: 'dropped' as const,
-          block: b.id,
-        }))
-      : [e],
-  );
-  return settled(each).map((e) => ({
-    block: e.block,
-    text: COPY.fit[e.event],
-    badge: COPY.fitBadge[e.event],
-    tone: 'warning',
-  }));
-}
 
 /** The regions of one face, each with its blocks, add palette, move and reset. */
 export function PrintOutline({
