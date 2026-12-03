@@ -105,7 +105,9 @@ describe('SCIM receiver: D1 tokens', () => {
     const actor = { actorType: 'user', actorId: 'admin-1' } as Parameters<
       typeof retireActiveScimToken
     >[1];
-    const before = (await await all(env.DB, "SELECT 1 FROM audit_log WHERE action = 'idp.scim_token_revoked'")).length;
+    const before = (
+      await await all(env.DB, "SELECT 1 FROM audit_log WHERE action = 'idp.scim_token_revoked'")
+    ).length;
     expect(await retireActiveScimToken(s.r.ctx, actor)).toBe(true);
     expect(await activateScimToken(s.r.ctx, b.id)).toBe(false);
     s.r.f.clock.advance(6_000);
