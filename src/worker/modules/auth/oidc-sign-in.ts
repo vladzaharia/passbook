@@ -2,6 +2,7 @@ import { strictEmail } from '../../../shared/email.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { attachWaitingPassesForEmail } from '../holders/service-attach.ts';
+import { liveGrantOf } from '../idp/repo-role-grants.ts';
 import { ensurePersonalOrg } from '../orgs/personal.ts';
 import { getPlatformSettings } from '../settings/service.ts';
 import type { PrimaryCheck } from './account-claims.ts';
@@ -77,7 +78,11 @@ export async function signInOidc(
   sign: SignInContext,
 ): Promise<SignInResult> {
   const db = ctx.env.DB;
-  const roles = rolesFromGroups(ctx.env, claims.groups, ctx.log, claims.sub);
+  const identity = await repo.findIdentity(db, OIDC_PROVIDER, claims.sub);
+  const granted = identity
+    ? (await liveGrantOf(db, identity.user_id, 'platform_admin')) !== null
+    : false;
+  const roles = rolesFromGroups(ctx.env, claims.groups, ctx.log, claims.sub, granted);
   if (roles.length === 0) {
     // Group names, not people: what arrived is what an operator needs to fix the mapping.
     ctx.log.warn('auth.oidc_no_access', { code: 'NO_ACCESS', groups: claims.groups.slice(0, 20) });
@@ -89,7 +94,6 @@ export async function signInOidc(
   // The setting is not enough: the provider must also assert that it verified the address.
   const trust = setting && claims.emailVerified === true;
 
-  const identity = await repo.findIdentity(db, OIDC_PROVIDER, claims.sub);
   let user = identity ? await repo.getUser(db, identity.user_id) : null;
   let linkVia: 'trusted_email' | 'new_user' = 'new_user';
   if (!user) {

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { TEST_NOW } from '../../../../test/helpers/factories.ts';
 import {
   fixtures,
   makeOrg,
@@ -9,6 +10,7 @@ import {
 } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
+import { revokeGrant } from '../idp/repo-role-grants.ts';
 import { resetOidcClientCaches } from './oidc-client.ts';
 import { signInOidc } from './oidc-sign-in.ts';
 import { setOidcTrust } from './oidc-trust-test-fixtures.ts';
@@ -16,6 +18,7 @@ import { linkIdentityByMail, type OidcClaims } from './service.ts';
 import { oidcSignIn } from './test-oidc.ts';
 import {
   fakeLimiter,
+  grantPlatformAdmin,
   harness,
   ISSUER,
   type Jar,
@@ -55,6 +58,8 @@ describe('oidc sign-in', () => {
     await setTrust(true);
     const jar: Jar = new Map();
     const user = person(['wallet_admins']);
+    // A brand-new account has no grant yet: only the pin lets it in.
+    (h.env as unknown as Record<string, string>).OIDC_PLATFORM_ADMIN_SUBJECTS = user.sub;
     const { res, start } = await oidcSignIn(h, jar, user);
     expect(start.status).toBe(302);
     expect(start.headers.get('location')).toContain('code_challenge_method=S256');
@@ -167,6 +172,7 @@ describe('oidc sign-in', () => {
     const first1 = new Map() as Jar;
     await oidcSignIn(h, first1, user);
     const id1 = ((await session(first1)) as { user: { id: string } }).user.id;
+    await grantPlatformAdmin(h.env.DB, id1);
     const jar: Jar = new Map();
     await oidcSignIn(h, jar, {
       ...user,
@@ -644,6 +650,27 @@ describe('oidc sign-in', () => {
       });
       await expectProblem(res, 403, 'CSRF_ORIGIN');
     });
+  });
+
+  it('a new account in the admin group is not admin without the pin; a granted one is, until revoked', async () => {
+    const user = person(['wallet_admins', 'wallet_users']);
+    const first1 = new Map() as Jar;
+    await oidcSignIn(h, first1, user);
+    const body1 = (await session(first1)) as { user: { id: string }; roles: string[] };
+    expect(body1.roles).toEqual(['user']);
+    await grantPlatformAdmin(h.env.DB, body1.user.id);
+    const granted = new Map() as Jar;
+    await oidcSignIn(h, granted, user);
+    expect(((await session(granted)) as { roles: string[] }).roles).toContain('admin');
+    await revokeGrant(h.env.DB, {
+      userId: body1.user.id,
+      role: 'platform_admin',
+      by: body1.user.id,
+      now: TEST_NOW + 1,
+    });
+    const after = new Map() as Jar;
+    await oidcSignIn(h, after, user);
+    expect(((await session(after)) as { roles: string[] }).roles).toEqual(['user']);
   });
 
   it('passes the subject to the platform admin pin: listed is admin, unlisted is not', async () => {
