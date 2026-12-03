@@ -142,7 +142,8 @@ export const PassDetailSchema = PassSummarySchema.extend({
   fieldSources: z.record(z.string(), FieldSourceSchema),
   /** Signed pass.json of the current version, for rendering. */
   passJson: z.record(z.string(), z.unknown()),
-  assetBaseUrl: z.string(),
+  /** Null for a linked staff badge pass: the image base embeds its link token. */
+  assetBaseUrl: z.string().nullable(),
   /** Image files the pass can load: template files plus per-pass overrides. */
   assetNames: z.array(z.string()),
   /** A stamp card's count against its own template version; null for any other pass. */

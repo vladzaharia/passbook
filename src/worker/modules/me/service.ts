@@ -2,7 +2,6 @@ import type { z } from 'zod';
 import type { Personalization } from '../../../passkit/types.ts';
 import type { OrgBrand } from '../../../shared/contracts/brand.ts';
 import type { MyPassSchema, MyTag } from '../../../shared/contracts/index.ts';
-import { revealToken } from '../../platform/capability-token.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -11,6 +10,7 @@ import { voidedAt } from '../events/repo-voided.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { assetNamesOf } from '../passes/detail.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
+import { passLinkToken } from '../passes/pass-links.ts';
 import { canPresent } from '../public/presentation.ts';
 import { supportContacts } from '../public/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
@@ -77,12 +77,11 @@ async function toPass(
     orgBrandOf(ctx, orgId, brandId),
 ): Promise<MyPassDto> {
   // A stored link that cannot be shown (logged by the reveal) lists without links: rotate it.
-  const plainToken = await revealToken(
-    ctx.env,
-    'pass',
-    row.id,
-    row.org_id,
-    row.download_token,
+  // Null for a linked badge pass too: the page and image links embed the link token.
+  const plainToken = await passLinkToken(
+    ctx,
+    { id: row.id, orgId: row.org_id, downloadToken: row.download_token },
+    'view',
   ).catch((error: unknown) => {
     if (error instanceof AppError && error.code.startsWith('TOKEN_SEAL_')) return null;
     throw error;

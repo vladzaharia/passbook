@@ -3,7 +3,7 @@ import { makeOrg, makeTemplate } from '../../../../test/helpers/index.ts';
 import { TEST_PREVIEW_PATH } from '../../../shared/copy/developer.ts';
 import { createApp } from '../../app.ts';
 import { revealToken } from '../../platform/capability-token.ts';
-import { linksOf } from '../passes/detail.ts';
+import { linksOf } from '../passes/pass-links-fixtures.ts';
 import { type Kit, setupKit, TINY_PNG } from '../passes/pass-test-fixtures.ts';
 
 const ORIGIN = 'https://passbook.mobile';

@@ -1,15 +1,21 @@
 import { issueToken } from '../../platform/capability-token.ts';
-import { appSessionScope, ConflictError, ValidationError } from '../../platform/errors.ts';
+import {
+  appSessionScope,
+  ConflictError,
+  ForbiddenError,
+  ValidationError,
+} from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { DeliveryActor } from '../delivery/delivery-actor.ts';
 import { enqueuePassEmail } from '../delivery/issuance-intent.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { recordPassEvent } from '../events/record.ts';
-import { assertPassDetailReadable, linksOf } from './detail.ts';
+import { assertPassDetailReadable } from './detail.ts';
 import type { TenantPassWrite } from './http.ts';
 import { assertLinkedDeliveryAdmin } from './linked-delivery.ts';
 import { getPassForWrite } from './pass-access.ts';
+import { passLinks } from './pass-links.ts';
 import { setDownloadToken } from './repo.ts';
 import { setDownloadTokenGranted } from './repo-pass-grants.ts';
 import type { ScopeArg } from './scope.ts';
@@ -48,7 +54,9 @@ export async function rotateLink(
     actor,
   });
   const rotated = { ...pass, downloadToken: token.mac, linkGeneration: pass.linkGeneration + 1 };
-  const { publicUrl, downloadUrl } = await linksOf(ctx, rotated, token.token);
+  const links = await passLinks(ctx, rotated, 'resend', token.token);
+  if (!links) throw new ForbiddenError();
+  const { publicUrl, downloadUrl } = links;
   await assertPassDetailReadable(ctx, rotated, authority);
   return { publicUrl, downloadUrl };
 }
@@ -104,6 +112,7 @@ export async function resendEmail(
     // A badge pass is mailed as a link only: a file in the mailbox would outlive the single use.
     attach: (input.attach ?? false) && !linked && !(await isPreviewOnlyOrg(ctx.env.DB, pass.orgId)),
     expected: pass,
+    ...(linked ? { linkedResend: true } : {}),
     auditEntry: {
       orgId: pass.orgId,
       actorType: actor.type,

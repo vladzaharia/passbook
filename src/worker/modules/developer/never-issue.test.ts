@@ -11,7 +11,7 @@ import { handleEmailSend, handlePushDeliver } from '../delivery/jobs.ts';
 import { syncReplyTo } from '../delivery/reply-to.ts';
 import { enqueuePush } from '../delivery/service.ts';
 import { depsOf, overrideDeps } from '../passes/deps.ts';
-import { linksOf } from '../passes/detail.ts';
+import { linksOf } from '../passes/pass-links-fixtures.ts';
 import { servePassFile } from '../passes/file.ts';
 import { packagePassObjects } from '../passes/package-objects.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';

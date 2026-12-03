@@ -7,7 +7,7 @@ import { identityRetired as rowRetired } from '../identities/db-resolver.ts';
 import { getIdentityRow } from '../identities/repo.ts';
 import { googleCopyHasUsers } from '../wallet-providers/google-copy-users.ts';
 import { depsOf } from './deps.ts';
-import { linksOf } from './detail.ts';
+import { passLinks } from './pass-links.ts';
 import type { MoveRow } from './repo-identity-move.ts';
 import { claimWalletReminder, unclaimWalletReminder } from './repo-identity-move-timers.ts';
 import { unconfirmedGoogle } from './repo-identity-move-wallet.ts';
@@ -66,7 +66,9 @@ export async function remindWalletCopy(
       .map((p) => WALLET_NAMES[p] ?? p)
       .join(' and ');
     const org = await getOrg(db, row.org_id);
-    const url = (await linksOf(ctx, made)).publicUrl;
+    const url = (await passLinks(ctx, made, 'view'))?.publicUrl;
+    // A linked badge pass's link goes out only in the admin's resend.
+    if (!url) return 'skipped';
     const mail = notice(
       baseUrl(ctx.env),
       COPY.reminderSubject,

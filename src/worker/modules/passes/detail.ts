@@ -1,20 +1,18 @@
 import { stampedView } from '../../../passkit/build-assets.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import type { PassSource } from '../../../shared/contracts/passes.ts';
-import { revealToken } from '../../platform/capability-token.ts';
-import { baseUrl } from '../../platform/env.ts';
 import { AppError, ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { holderChannels } from '../channels/gate.ts';
 import { listOutboxForPass } from '../delivery/repo.ts';
-import { isPreviewOnlyOrg, testPreviewUrl } from '../developer/fence.ts';
+import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { seesAccountEmails } from './account-email.ts';
 import { replacedBy } from './assets.ts';
 import { resolveTemplate } from './builder.ts';
 import { pushBudgetOf } from './change-messages.ts';
 import { warningsFor } from './detail-warnings.ts';
 import type { TenantPassWrite } from './http.ts';
-import { guardLinkedOutlet } from './linked-delivery.ts';
+import { passLinks } from './pass-links.ts';
 import { getVersion, lastVoidEvent, listPassDevices, listVersions, type Pass } from './repo.ts';
 import { passDetailReadState } from './repo-detail-read.ts';
 import { listAssets } from './repo-history-assets.ts';
@@ -90,22 +88,6 @@ export async function assetNamesOf(
   }
   for (const a of overrides) names.add(a.name);
   return [...names];
-}
-
-/** The pass's links; `token` is the plain token when the caller just made it. */
-export async function linksOf(ctx: ServiceContext, pass: Pass, token?: string) {
-  const base = baseUrl(ctx.env);
-  const plain =
-    token ?? (await revealToken(ctx.env, 'pass', pass.id, pass.orgId, pass.downloadToken));
-  // A developer org's pass has no file to add: its download link is the TEST preview page.
-  const previewOnly = await isPreviewOnlyOrg(ctx.env.DB, pass.orgId);
-  return {
-    publicUrl: `${base}/p/${plain}`,
-    downloadUrl: previewOnly
-      ? await testPreviewUrl(ctx.env, base, pass, ctx.clock.now())
-      : `${base}/p/${plain}/pass.pkpass`,
-    assetBaseUrl: `${base}/p/${plain}/assets/`,
-  };
 }
 
 /** The stored pass.json carries the device auth token; it never leaves the server. */
@@ -194,7 +176,8 @@ export async function detailOf(
     pass.status === 'voided' ? lastVoidEvent(db, pass.id, withEmail) : null,
   ]);
   const passJson = parseJson(json);
-  const linked = (await guardLinkedOutlet(ctx, pass, 'withhold')).linked;
+  // A linked badge pass shows no live link or image base: an admin gets a link only by rotating it.
+  const links = await passLinks(ctx, pass, 'view');
   const warnings = await warningsFor(ctx, pass, passJson);
   const detail = {
     ...toSummary(pass),
@@ -204,9 +187,9 @@ export async function detailOf(
     personalization: pass.personalization,
     fieldSources: pass.fieldSources,
     passJson,
-    // A linked badge pass shows no live link; only a stepped-up admin's rotate or resend makes one.
-    ...(await linksOf(ctx, pass)),
-    ...(linked ? { downloadUrl: null, publicUrl: null } : {}),
+    publicUrl: links?.publicUrl ?? null,
+    downloadUrl: links?.downloadUrl ?? null,
+    assetBaseUrl: links?.assetBaseUrl ?? null,
     testPreview: pass.mode === 'test' && (await isPreviewOnlyOrg(db, pass.orgId)),
     channels: (await holderChannels(ctx, pass)).effective,
     assetNames: await assetNamesOf(ctx, pass),

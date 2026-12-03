@@ -147,6 +147,8 @@ export async function linkBadge(
   } catch (error) {
     linkRefused(error);
   }
+  // A link used between the first spend and the grant saw an unlinked pass: spend again, now linked.
+  await spendOutstandingLinks(ctx, passId);
   const row = await findStaffBadge(ctx.env.DB, orgId, id);
   // Ended by a concurrent unlink, transfer or identity move between the commit and this read.
   if (!row)
