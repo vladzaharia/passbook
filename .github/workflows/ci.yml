@@ -105,7 +105,8 @@ jobs:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     # Three shards: with two, shard 2 reached 27.5 of 30 minutes on 2026-11-27.
-    timeout-minutes: 30
+    # 45 until the four balanced shards land: shard 3 ran 29.1 of 30 minutes on 2026-12-03 and was killed with no failed test.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
@@ -211,8 +212,15 @@ jobs:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      # Pushes (main, release) probe every migration; PRs probe only what differs from the base (test/setup/migration-prefix-from.ts).
+      CI_FULL: ${{ github.event_name == 'push' && '1' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # The base tree only: the prefix probe diffs migrations/ against it, which needs no history.
+      - run: git fetch --no-tags --depth=1 origin "+refs/heads/$BASE:refs/remotes/origin/$BASE"
+        env:
+          BASE: ${{ github.base_ref || 'main' }}
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version

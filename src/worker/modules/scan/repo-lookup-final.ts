@@ -32,6 +32,37 @@ export function lookupPassesStmt(
   entries: readonly LookupEntry[],
   refs: readonly string[],
 ): D1PreparedStatement | null {
+  const parts = lookupPassesParts(auth, actor, entries, refs);
+  return parts
+    ? scanRead(db, auth, `${RACE_PASS_OK} ${parts.sql}`, parts.params, parts.extra)
+    : null;
+}
+
+/**
+ * True, as a condition for a statement in the same batch, only while the actor's authority holds and
+ * every entry is still visible: a lookup is audited only when it answers in full.
+ */
+export function lookupPassesAllVisible(
+  auth: ScanReadAuthority,
+  actor: ScanActor,
+  entries: readonly LookupEntry[],
+  refs: readonly string[],
+): { sql: string; params: SqlValue[] } | null {
+  const parts = lookupPassesParts(auth, actor, entries, refs);
+  if (!parts) return null;
+  return {
+    sql: `(WITH ${auth.ctes},\n${parts.extra.ctes} SELECT COUNT(*) FROM (${parts.sql}) WHERE pass_ok >= 1
+      AND EXISTS (SELECT 1 FROM ${auth.anchor} WHERE ${auth.present})) = ${entries.length}`,
+    params: [...auth.params, ...parts.extra.params, ...parts.params],
+  };
+}
+
+function lookupPassesParts(
+  auth: ScanReadAuthority,
+  actor: ScanActor,
+  entries: readonly LookupEntry[],
+  refs: readonly string[],
+) {
   const scope = actorPassScopeSql(actor, 'p');
   const cleared = refsClear(refs, { org: 'p.org_id', mode: 'p.mode' });
   if (!scope || !cleared) return null;
@@ -51,10 +82,8 @@ export function lookupPassesStmt(
     }),
   );
   const params: SqlValue[] = [...scope.params, ...cleared.params];
-  return scanRead(
-    db,
-    auth,
-    `${RACE_PASS_OK} SELECT ring.i AS i,
+  return {
+    sql: `SELECT ring.i AS i,
       CASE WHEN p.id IS NULL THEN 0 WHEN p.image_generation = ring.img THEN 2 ELSE 1 END AS pass_ok,
       hp.id IS NOT NULL AS present,
       CASE WHEN hp.id IS NULL THEN NULL ELSE ${effectiveReleaseIdSql('hp')} END AS head
@@ -65,14 +94,14 @@ export function lookupPassesStmt(
       LEFT JOIN passes hp ON hp.id = ring.pass_id AND ${auth.tenantOnce('hp', 'passes')}
     WHERE ${PRESENT} = 1`,
     params,
-    {
+    extra: {
       ctes: `ring AS MATERIALIZED (SELECT json_extract(value,'$[0]') AS i,
         json_extract(value,'$[1]') AS pass_id, json_extract(value,'$[2]') AS cred,
         json_extract(value,'$[3]') AS life, json_extract(value,'$[4]') AS img,
         json_extract(value,'$[5]') AS rel FROM json_each(?))`,
-      params: [ring],
+      params: [ring] as SqlValue[],
     },
-  );
+  };
 }
 
 /** The gate of a lookup's first search: the actor's authority holds, and the keyset stored is the one in the database. */

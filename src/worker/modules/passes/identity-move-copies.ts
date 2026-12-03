@@ -7,7 +7,7 @@ import { identityRetired as rowRetired } from '../identities/db-resolver.ts';
 import { getIdentityRow } from '../identities/repo.ts';
 import { googleCopyHasUsers } from '../wallet-providers/google-copy-users.ts';
 import { depsOf } from './deps.ts';
-import { linksOf } from './detail.ts';
+import { passLinks } from './pass-links.ts';
 import type { MoveRow } from './repo-identity-move.ts';
 import { claimWalletReminder, unclaimWalletReminder } from './repo-identity-move-timers.ts';
 import { unconfirmedGoogle } from './repo-identity-move-wallet.ts';
@@ -66,13 +66,15 @@ export async function remindWalletCopy(
       .map((p) => WALLET_NAMES[p] ?? p)
       .join(' and ');
     const org = await getOrg(db, row.org_id);
-    const url = (await linksOf(ctx, made)).publicUrl;
+    const url = (await passLinks(ctx, made, 'view'))?.publicUrl;
+    // A linked badge pass's link goes out only in the admin's resend.
+    if (!url) return 'skipped';
     const mail = notice(
       baseUrl(ctx.env),
       COPY.reminderSubject,
       COPY.reminderWalletBody(org?.name ?? null, url, wallets),
     );
-    await depsOf(ctx.env).mailer.send({ to: made.holderEmail, ...mail });
+    await depsOf(ctx.env).mailer.send({ to: made.holderEmail, orgId: row.org_id, ...mail });
     return 'sent';
   } catch {
     // Provider errors can carry message content: the code and the row are enough.

@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/connections/{id}/setup 200.recipe|1: enum value \"zapier\" added",
+      "class": "notable",
+      "operationId": "connections.getConnectionsByIdSetup",
+      "op": "GET /api/v1/connections/{id}/setup",
+      "change": "200.recipe|1: enum value \"zapier\" added",
+      "note": "A Zapier connection has a setup guide: its recipe is zapier."
+    },
+    {
+      "key": "GET /api/v1/connections/{id}/zapier-key new operation",
+      "class": "additive",
+      "operationId": "connections.getConnectionsByIdZapierKey",
+      "op": "GET /api/v1/connections/{id}/zapier-key",
+      "change": "new operation",
+      "note": "Reads a Zapier connection's Live key, never its secret; 404 CONNECTION_KEY_NOT_FOUND when it has none."
+    },
+    {
+      "key": "GET /api/v1/connectors/webhook-push/recipes/{recipe}/setup 200.recipe|1: enum value \"zapier\" added",
+      "class": "notable",
+      "operationId": "connectors.getConnectorsWebhookPushRecipesByRecipeSetup",
+      "op": "GET /api/v1/connectors/webhook-push/recipes/{recipe}/setup",
+      "change": "200.recipe|1: enum value \"zapier\" added",
+      "note": "A Zapier connection has a setup guide: its recipe is zapier."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints 200.items[].disabledReason: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpoints",
+      "op": "GET /api/v1/webhook-endpoints",
+      "change": "200.items[].disabledReason: field added",
+      "note": "A disabled endpoint says why: revoked, plan or failures."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id} 200.disabledReason: field added",
+      "class": "additive",
+      "operationId": "webhooks.getWebhookEndpointsById",
+      "op": "GET /api/v1/webhook-endpoints/{id}",
+      "change": "200.disabledReason: field added",
+      "note": "A disabled endpoint says why: revoked, plan or failures."
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/setup 200.recipe|1: enum value \"zapier\" added",
+      "class": "notable",
+      "operationId": "webhooks.getWebhookEndpointsSetup",
+      "op": "GET /api/v1/webhook-endpoints/setup",
+      "change": "200.recipe|1: enum value \"zapier\" added",
+      "note": "A Zapier connection has a setup guide: its recipe is zapier."
+    },
+    {
+      "key": "PATCH /api/v1/webhook-endpoints/{id} 200.disabledReason: field added",
+      "class": "additive",
+      "operationId": "webhooks.patchWebhookEndpointsById",
+      "op": "PATCH /api/v1/webhook-endpoints/{id}",
+      "change": "200.disabledReason: field added",
+      "note": "A disabled endpoint says why: revoked, plan or failures."
+    },
+    {
+      "key": "POST /api/v1/webhook-endpoints 201.endpoint.disabledReason: field added",
+      "class": "additive",
+      "operationId": "webhooks.postWebhookEndpoints",
+      "op": "POST /api/v1/webhook-endpoints",
+      "change": "201.endpoint.disabledReason: field added",
+      "note": "A disabled endpoint says why: revoked, plan or failures."
+    },
+    {
+      "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.disabledReason: field added",
+      "class": "additive",
+      "operationId": "webhooks.postWebhookEndpointsCapture",
+      "op": "POST /api/v1/webhook-endpoints/capture",
+      "change": "201.endpoint.disabledReason: field added",
+      "note": "A disabled endpoint says why: revoked, plan or failures."
+    }
+  ]
+}

@@ -125,11 +125,11 @@ const IDENTITY: Record<string, { bg: Rgb; fg: Rgb; label: Rgb; text: number; lab
     labels: 5.3,
   },
   'starter-id-card': {
-    bg: [244, 244, 240],
-    fg: [20, 20, 22],
-    label: [196, 30, 58],
-    text: 16.7,
-    labels: 5.3,
+    bg: [20, 20, 22],
+    fg: [255, 255, 255],
+    label: [242, 103, 127],
+    text: 18.4,
+    labels: 6.2,
   },
 };
 

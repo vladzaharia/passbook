@@ -597,6 +597,11 @@
   "display": {
     "icon": "plane",
     "group": "get-in",
+    "family": {
+      "id": "travel",
+      "label": "Travel"
+    },
+    "variant": "Flight",
     "aliases": [
       "flight",
       "ferry",

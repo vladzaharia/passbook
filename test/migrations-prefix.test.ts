@@ -7,6 +7,12 @@ const migrations = (env as unknown as { TEST_MIGRATIONS: Migration[] }).TEST_MIG
 const number = (m: Migration) => Number.parseInt(m.name.slice(0, 4), 10);
 const databases = env as unknown as Record<string, D1Database | undefined>;
 
+// Migrations below this number are applied but not probed (see test/setup/migration-prefix-from.ts).
+const from = Number.parseInt(
+  (env as unknown as { MIGRATION_PREFIX_FROM?: string }).MIGRATION_PREFIX_FROM ?? '0',
+  10,
+);
+
 const quote = (name: string) => `"${name.replaceAll('"', '""')}"`;
 
 type Statement = 'INSERT' | 'UPDATE' | 'DELETE';
@@ -122,7 +128,10 @@ describe('migration prefixes', () => {
   // One database walks the chain; each chunk probes its own slice with its own time budget.
   // A chunk run alone first applies the migrations before it, unprobed.
   const CHUNK = 30;
-  const chunks = Array.from({ length: Math.ceil(migrations.length / CHUNK) }, (_, i) => i);
+  const index = migrations.findIndex((m) => number(m) >= from);
+  const first = index < 0 ? migrations.length : index;
+  const probable = migrations.length - first;
+  const chunks = Array.from({ length: Math.ceil(probable / CHUNK) }, (_, i) => i);
   const bad: string[] = [];
   const hit = new Set<Known>();
   let applied = 0;
@@ -133,7 +142,7 @@ describe('migration prefixes', () => {
     async (part) => {
       const db = databases.KEYSET_TEST_DB_0;
       if (!db) throw new Error('No isolated D1 binding');
-      const start = part * CHUNK;
+      const start = first + part * CHUNK;
       if (applied < start) await applyD1Migrations(db, migrations.slice(applied, start));
       applied = Math.max(applied, start);
       const before = bad.length;
@@ -156,8 +165,8 @@ describe('migration prefixes', () => {
   );
 
   it('every listed failure was hit by some migration', () => {
-    // Only meaningful once every chunk has run in this file.
-    if (probed < migrations.length) return;
+    // Only meaningful when every migration is probed and every chunk has run in this file.
+    if (from !== 0 || probed < migrations.length) return;
     expect(KNOWN.filter((k) => !hit.has(k)).map((k) => `${k.statement} ${k.table}`)).toEqual([]);
   });
 

@@ -17,7 +17,7 @@
     "CUSTOM_GROUP_LIMIT": "50",
     "ADOPT_GROUPS": "{}",
     "CLAIM_KEYS": "[]",
-    "GROUPS": "{\"console\":{\"id\":\"g-console\",\"name\":\"passbook_console\"},\"developer\":{\"id\":\"g-dev\",\"name\":\"passbook_developers\"},\"platform_admin\":{\"id\":\"g-admins\",\"name\":\"passbook_platform_admins\",\"protected\":true},\"users\":{\"id\":\"g-users\",\"name\":\"passbook_users\",\"protected\":true}}",
+    "GROUPS": "{\"console\":{\"id\":\"g-console\",\"name\":\"passbook_console\"},\"developer\":{\"id\":\"g-dev\",\"name\":\"passbook_developers\"},\"personal\":{\"id\":\"g-personal\",\"name\":\"passbook_personal\"},\"platform_admin\":{\"id\":\"g-admins\",\"name\":\"passbook_platform_admins\",\"protected\":true},\"users\":{\"id\":\"g-users\",\"name\":\"passbook_users\",\"protected\":true}}",
     "POCKET_ID_API_KEY": "e2e-polaris-key",
     // Where the mock listens; tools/e2e-server.ts sets it for the run.
     "MOCK_POLARIS_URL": "http://localhost:5174"

@@ -11,23 +11,9 @@ import type { PaperContent } from '../../../passkit/template/paper-content.ts';
 import type { BrandMark } from '../../../shared/contracts/orgs.ts';
 import { passbookCredit } from '../../../shared/copy/passbook-credit.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
-import { drawPaperCode, type SlotCodeDrawing } from '../../../web/paper/drawing.ts';
+import { drawPaperCode, symbolOnly } from '../../../web/paper/drawing.ts';
 import type { ImageSource } from './pdf-images-types.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
-
-/** The symbol alone: the engine places the quiet zone itself. */
-function symbolOnly(d: SlotCodeDrawing): {
-  drawing: SceneDrawing;
-  modules: number;
-} {
-  const [vx = 0, vy = 0, , vh = 0] = d.viewBox.split(' ').map(Number);
-  const pad = (d.whole - d.symbol) / 2;
-  const viewBox =
-    d.kind === 'qr'
-      ? `${vx + pad} ${vy + pad} ${d.symbol} ${d.symbol}`
-      : `${vx + pad} ${vy} ${d.symbol} ${vh}`;
-  return { drawing: { viewBox, paths: d.paths }, modules: d.modules };
-}
 
 const plain = (v: unknown): string | readonly string[] | undefined =>
   typeof v === 'string' ||
@@ -59,15 +45,6 @@ export function layoutContent(c: PaperContent, zone: string): LayoutInput['conte
     const at = Date.parse(c[role] ?? '');
     if (Number.isFinite(at)) times[role] = at;
   }
-  const scope = {
-    holder: c.holder,
-    title: c.title,
-    venue: c.venue,
-    address: c.address,
-    room: c.room,
-    type: c.type,
-    seat: c.seat?.seat,
-  };
   return {
     roles,
     fields,
@@ -75,7 +52,6 @@ export function layoutContent(c: PaperContent, zone: string): LayoutInput['conte
     brand: c.brand,
     times,
     zone,
-    scope,
   };
 }
 

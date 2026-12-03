@@ -1,5 +1,6 @@
 /** Inputs and the per-face context of the layout engine (01 2.5). */
 import type { PaperSize } from '../template/paper-sizes.ts';
+import type { BindScope } from './blocks/bind.ts';
 import type { BlockLists } from './blocks/schema.ts';
 import type { FitEvent } from './blocks/types.ts';
 import type { Rect } from './box.ts';
@@ -23,8 +24,6 @@ export interface LayoutContent {
   brand: string;
   /** Time roles as epoch ms, for gauges (the display strings in `roles` cannot be subtracted). */
   times?: Readonly<Record<string, number>>;
-  /** Display values for block text (`holder`, `title`, `venue`, `address`, `room`, `type`, `seat`), whether or not a slot binds them. */
-  scope?: Readonly<Record<string, string | undefined>>;
   /** The org's time zone: the wall clock and the calendar a gauge reads `times` in. */
   zone?: string;
 }
@@ -82,6 +81,8 @@ export interface LayoutInput<D = unknown> {
   labels?: Readonly<Record<string, string>>;
   /** The org's saved block lists by region; a region without one draws the design's own (03 3.7). */
   blocks?: BlockLists;
+  /** What the template can bind, when the caller knows it; else the content's own fields. */
+  bind?: BindScope;
 }
 
 export interface FaceCtx<D = unknown> {
@@ -118,6 +119,8 @@ export interface Drawn<D = unknown> {
   h: number;
   /** Items that must draw above everything else on the face (the code tile and symbol). */
   top?: SceneItem<D>[];
+  /** A region slot: where each drawn block sits, in page mm. Extra output; nothing draws from it. */
+  blocks?: { id: string; rect: Rect }[];
 }
 
 /** Slot drawers work on unknown drawings; only `code` places one, taken from the input. */

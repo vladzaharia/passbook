@@ -1,6 +1,7 @@
 import { type Browser, type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { type Api, freshAdminApi, uid } from './helpers/api.ts';
 import { stateFile } from './helpers/auth.ts';
+import { continueWithEmail } from './helpers/holder.ts';
 import { snapshotMail } from './helpers/mail.ts';
 import {
   apiSignedInAs,
@@ -12,6 +13,7 @@ import {
   polarisGroups,
   signInLinkAs,
   snapshotWindow,
+  thawBinding,
 } from './helpers/polaris.ts';
 import { readSeed } from './helpers/seed.ts';
 import { stubTurnstile } from './helpers/turnstile.ts';
@@ -19,8 +21,8 @@ import { stubTurnstile } from './helpers/turnstile.ts';
 /**
  * Polaris access, end to end (pocketid-binding-design.md section 9, PB-E): the real Polaris ID binding Worker runs beside the app
  * over a mock Polaris ID (test/mock-oidc/admin-api.ts), writes are live, and the minute cron drains. Journeys run in order on one
- * person, then on groups, claims, platform invitations, the operations and the SCIM breaker. Freeze is last: the binding has
- * no thaw, so a rerun needs a fresh server (tools/e2e-server.ts starts one).
+ * person, then on groups, claims, platform invitations, the operations and the SCIM breaker. Freeze is last, and thawed after: later
+ * specs (98) send invitations, which a frozen binding refuses.
  */
 test.describe.configure({ mode: 'serial' });
 
@@ -141,6 +143,19 @@ test.describe('a member joins, is paused, restored and offboarded', () => {
       async () => (await polarisGroups(sub)).includes('passbook_console'),
       'console',
     );
+  });
+
+  test('a Polaris-linked address typed at /login goes to Polaris ID', async ({ browser }) => {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await stubTurnstile(page);
+    await signInLinkAs(page, sub);
+    await page.goto('/login');
+    await expect(page.getByRole('link', { name: 'Sign in with Polaris ID' })).toHaveCount(0);
+    await continueWithEmail(page, address);
+    await page.waitForURL((u) => u.pathname !== '/login');
+    await expect(page.getByRole('heading', { name: 'Check your email' })).toHaveCount(0);
+    await context.close();
   });
 
   test('the owner takes the role: the badge shows and Restore puts it back', async ({
@@ -423,6 +438,8 @@ test.describe('the SCIM breaker', () => {
 });
 
 test.describe('freeze', () => {
+  test.afterAll(thawBinding);
+
   test('Pause changes stops writes and disables Check now', async ({ browser }) => {
     const { page, context } = await adminPage(browser);
     await page.goto('/admin/platform/polaris-id');

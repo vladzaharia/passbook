@@ -2,6 +2,7 @@ import { RecipeIdSchema } from '../../../shared/contracts/connections.ts';
 import { isNamedConnector } from '../../../shared/contracts/connections-mapping.ts';
 import type { ConnectionSetup } from '../../../shared/contracts/index.ts';
 import { SETUP_GUIDES } from '../../connectors/webhook-push/recipes/index.ts';
+import { zapierSetup } from '../../connectors/zapier/setup-guide.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { webhookUrl } from './dto.ts';
@@ -22,6 +23,12 @@ export async function connectionSetup(
 ): Promise<ConnectionSetup> {
   const conn = await requireConnection(sctx, id);
   await authorize(conn.orgId);
+  if (conn.connectorType === 'zapier') {
+    return {
+      ...zapierSetup,
+      values: { endpointUrl: null, signatureHeader: null, timestampHeader: null, hasSecret: false },
+    };
+  }
   if (conn.connectorType !== WEBHOOK_PUSH && !isNamedConnector(conn.connectorType)) {
     throw new NotFoundError('This connection has no setup guide.', 'CONNECTOR_NOT_FOUND');
   }

@@ -148,12 +148,15 @@ describe('scan-staff: reset PIN', () => {
         [id],
       )
     )?.pin_hash;
+  // A counter, not Math.random(): one name in 300 came out longer than the limit and the create answered 422.
+  let seq = 0;
   async function staff() {
     const res = await auth.callJson('POST', '/api/v1/scan-staff', await fresh(), {
       orgId: kit.org.id,
-      name: `Reset ${kit.clock.now()}-${Math.random()}`,
+      name: `Reset ${++seq}`,
       role: 'door',
     });
+    expect(res.status).toBe(201);
     return ((await res.json()) as { staff: { id: string } }).staff.id;
   }
 

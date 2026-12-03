@@ -511,15 +511,17 @@ describe('issue and send in a sandbox', () => {
     });
     expect(created.status, await created.clone().text()).toBe(201);
     const pass = PassDetailSchema.parse(await created.json());
-    const token = pass.publicUrl.split('/p/')[1] ?? '';
+    const publicUrl = pass.publicUrl ?? '';
+    const downloadUrl = pass.downloadUrl ?? '';
+    const token = publicUrl.split('/p/')[1] ?? '';
     expect(token).not.toBe('');
     // Same shape as any org's pass; the download link is the preview page, never a package.
-    const origin = new URL(pass.publicUrl).origin;
-    expect(pass.downloadUrl.startsWith(`${origin}/preview/`)).toBe(true);
+    const origin = new URL(publicUrl).origin;
+    expect(downloadUrl.startsWith(`${origin}/preview/`)).toBe(true);
     expect(
       await checkPreviewLink(
         kit.env,
-        pass.downloadUrl.slice(`${origin}/preview/`.length),
+        downloadUrl.slice(`${origin}/preview/`.length),
         kit.clock.now(),
       ),
     ).toMatchObject({ state: 'ok', passId: pass.id });

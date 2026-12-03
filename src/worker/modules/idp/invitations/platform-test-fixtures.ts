@@ -40,7 +40,13 @@ export interface Seeded {
 export async function platformInvite(
   r: Rig,
   email: string,
-  options: { groups?: string[]; developer?: boolean; personal?: boolean; expiresIn?: number } = {},
+  options: {
+    groups?: string[];
+    developer?: boolean;
+    personal?: boolean;
+    newOrg?: object;
+    expiresIn?: number;
+  } = {},
 ): Promise<Seeded> {
   const creator = await admin();
   const secret = `${INVITE_PREFIX.platform}${f().ids.token(32)}`;
@@ -49,8 +55,8 @@ export async function platformInvite(
   const expires = now + (options.expiresIn ?? 7 * DAY);
   await run(
     r.h.env.DB,
-    `INSERT INTO platform_invitations (id, email, token_hash, groups, developer, personal, created_by_user, created_at, expires_at, claim_until)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO platform_invitations (id, email, token_hash, groups, developer, personal, new_org, created_by_user, created_at, expires_at, claim_until)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       r.addr(email),
@@ -58,6 +64,7 @@ export async function platformInvite(
       JSON.stringify(options.groups ?? []),
       options.developer ? 1 : 0,
       options.personal ? 1 : 0,
+      options.newOrg ? JSON.stringify(options.newOrg) : null,
       creator.id,
       now,
       expires,

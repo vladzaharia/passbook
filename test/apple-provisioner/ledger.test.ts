@@ -133,7 +133,7 @@ describe('apple-provisioner revoke', () => {
 
   it('revokes with reason compromised, for an allowlisted pass type, once an hour', async () => {
     await seedPassType('pass.mobile.passbook.henrys', 'PT1');
-    await seedCertificate('C2', 'PT1', 25 * 3_600_000, true);
+    await seedCertificate('C2', 'PT1', 8 * 86_400_000, true);
     const { api, seen, clock } = stubApple(apple('PT1'));
     await api.revokeCertificate('C1', 'compromised');
     expect(seen.map((s) => `${s.method} ${s.path}`)).toEqual([
@@ -159,7 +159,7 @@ describe('apple-provisioner revoke', () => {
 
   it('keeps the hourly slot after a refused lookup', async () => {
     await seedPassType('pass.mobile.passbook.henrys', 'PT1');
-    await seedCertificate('C2', 'PT1', 25 * 3_600_000, true);
+    await seedCertificate('C2', 'PT1', 8 * 86_400_000, true);
     let ownerId = 'OTHER';
     const { api } = stubApple((seen) => apple(ownerId)(seen));
     await expect(api.revokeCertificate('C1', 'compromised')).rejects.toThrow(/^ASC_REFUSED/);

@@ -45,6 +45,7 @@ export async function messageKit(restore: (() => void)[]) {
   const f = await setupWalletOfferKit({
     google: 'configured',
     samsung: 'absent',
+    approvedReleases: false,
     db: (await messagesEnv()).DB,
   });
   clockNow = () => f.kit.clock.now();

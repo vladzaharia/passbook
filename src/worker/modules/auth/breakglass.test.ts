@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
@@ -196,7 +197,7 @@ describe('break-glass audit and status', () => {
     return status.components.find((c) => c.id === 'breakglass');
   };
   const clean = async () => {
-    await run(h.env.DB, "DELETE FROM audit_log WHERE action LIKE 'auth.breakglass%'");
+    await editAuditLog(h.env.DB, "DELETE FROM audit_log WHERE action LIKE 'auth.breakglass%'");
     await run(h.env.DB, "DELETE FROM counters WHERE key LIKE '%breakglass%'");
   };
 
@@ -354,7 +355,7 @@ describe('use of a dead session', () => {
 
   it('writes session.refused with a reason, capped per session an hour', async () => {
     h = await enabled();
-    await run(h.env.DB, "DELETE FROM audit_log WHERE action = 'session.refused'");
+    await editAuditLog(h.env.DB, "DELETE FROM audit_log WHERE action = 'session.refused'");
     const jar: Jar = new Map();
     await submit(TOKEN, jar);
     expect(await rows()).toHaveLength(0);
@@ -367,7 +368,7 @@ describe('use of a dead session', () => {
 
   it('names a break-glass session that outlived break-glass', async () => {
     h = await enabled();
-    await run(h.env.DB, "DELETE FROM audit_log WHERE action = 'session.refused'");
+    await editAuditLog(h.env.DB, "DELETE FROM audit_log WHERE action = 'session.refused'");
     const jar: Jar = new Map();
     await submit(TOKEN, jar);
     (h.env as { BREAKGLASS_TOKEN_SHA256?: string }).BREAKGLASS_TOKEN_SHA256 = 'off';

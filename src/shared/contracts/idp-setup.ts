@@ -39,6 +39,10 @@ export const SetupRowSchema = z.object({
   /** `signup_settings` rows: the policy value now and the one Set up writes. Policy enums only, never other settings. */
   from: z.string().optional(),
   to: z.string().optional(),
+  /** `groups` rows: the real group name, what Set up does with it, and for a blocked rename the stable reason word. `from` is the old name of a rename. */
+  name: z.string().optional(),
+  action: z.enum(['done', 'create', 'use', 'rename', 'keep', 'blocked']).optional(),
+  reason: z.string().optional(),
 });
 
 export const SetupItemSchema = z.object({

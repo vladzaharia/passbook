@@ -50,6 +50,7 @@ import { registerScanHelpRoutes } from './routes-help.ts';
 import { registerScanHistoryRoutes } from './routes-history.ts';
 import { registerScanOccupancyRoutes } from './routes-occupancy.ts';
 import { registerScanOfflineRoutes } from './routes-offline.ts';
+import { registerScanOverrideRoutes } from './routes-override.ts';
 import { limitScanBodies, registerScanPhotoRoute } from './routes-photo.ts';
 import { registerScanPushRoutes } from './routes-push.ts';
 import { registerScanRoleRoutes } from './routes-role.ts';
@@ -63,6 +64,7 @@ import { buildSession } from './session.ts';
 import { sessionActivityFor } from './session-activity.ts';
 import { sessionDevicesFor } from './session-devices.ts';
 import { statsFor } from './stats.ts';
+import { personAct } from './step-gestures.ts';
 
 /** A tag read is never a presented credential: customer screens skip it and hub rows carry no tag. */
 const liveMethod = (input: ScanInput) => ('tag' in input ? 'manual' : input.method);
@@ -71,7 +73,6 @@ export const scanRoutes = createRouter({ bodyLimit: false });
 limitScanBodies(scanRoutes);
 // Admin scope rides the query on a GET (`?orgId&eventId&templateIds&timeZone`); the guard reads it.
 const DayStart = z.object({ dayStart: z.coerce.number().int().nonnegative().optional() });
-
 mountScanGuards(scanRoutes);
 ownUse(scanRoutes, async (c, next) => {
   await next();
@@ -113,11 +114,11 @@ registerScanBrandingRoute(scanRoutes);
 registerScanPhotoRoute(scanRoutes);
 registerScanHistoryRoutes(scanRoutes);
 registerScanHelpRoutes(scanRoutes);
+registerScanOverrideRoutes(scanRoutes);
 registerKioskLookupRoutes(scanRoutes);
 registerScanDeviceRoutes(scanRoutes);
 registerScanApproverRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
-
 register(
   scanRoutes,
   'scan',
@@ -219,11 +220,10 @@ register(
         req = deepFreeze({ ...body, ...approvalOf(body.approval, { approveAs: true }) });
       const input = req.input;
       assertPickAllowed(actor, input);
-      const evaluation =
+      const { outcome, evaluatedSnapshot, credentialContext } =
         'tag' in input
           ? await actTag(ctx, actor, { ...req, input })
           : await actGroup(ctx, actor, { ...req, input });
-      const { outcome, evaluatedSnapshot, credentialContext } = evaluation;
       if (!outcome.replay)
         publishScan(
           ctx,
@@ -237,7 +237,7 @@ register(
         );
       // The door asks which bundle only for a pass that is in one (read with the pass, no extra trip).
       const shown = evaluatedSnapshot?.inBundle ? { ...outcome, inBundle: true } : outcome;
-      return c.json(await withParentHint(ctx.env.DB, actor.orgId, shown));
+      return c.json(await withParentHint(ctx.env.DB, actor.orgId, personAct(c, req, shown)));
     }),
 );
 

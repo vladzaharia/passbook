@@ -41,7 +41,7 @@ describe('magic link', () => {
     const user = userEvent.setup();
     const requests: unknown[] = [];
     const consumed: unknown[] = [];
-    const { container } = await renderApp('/login?next=%2Fpasses%2Fp1', {
+    const { container } = await renderApp('/login?use=email&next=%2Fpasses%2Fp1', {
       session: 'anon',
       handlers: {
         '/auth/magic/request': async (_u, init) => {
@@ -64,7 +64,6 @@ describe('magic link', () => {
       `sam@example.com${SIGN_IN_SENT}`,
     );
     expect(container.querySelector('[data-side="email"]')).toHaveAttribute('inert');
-    expect(screen.queryByRole('link', { name: 'Sign in with Polaris ID' })).toBeNull();
     const code = screen.getByLabelText('Or enter the 6-digit code');
     expect(code).toHaveAttribute('autocomplete', 'one-time-code');
     await waitFor(() => expect(document.activeElement).toBe(code));
@@ -85,7 +84,7 @@ describe('magic link', () => {
 
   it('shows the first letter of a valid address on the top card, in place under reduced motion', async () => {
     const user = userEvent.setup();
-    const { container } = await renderApp('/login', { session: 'anon' });
+    const { container } = await renderApp('/login?use=email', { session: 'anon' });
     await user.type(await screen.findByLabelText('Email'), 'ada@example');
     expect(container.querySelector('.wl-login-initial')).toBeNull();
     await user.type(screen.getByLabelText('Email'), '.com');
@@ -104,7 +103,7 @@ describe('magic link', () => {
       matches: false,
     }));
     const user = userEvent.setup();
-    const { container } = await renderApp('/login', { session: 'anon' });
+    const { container } = await renderApp('/login?use=email', { session: 'anon' });
     await user.type(await screen.findByLabelText('Email'), 'bo@example.com');
     expect(container.querySelector('[data-part="w"]')).toHaveAttribute('data-lift');
     expect(container.querySelector('.wl-login-initial')).toHaveTextContent('B');
@@ -112,7 +111,7 @@ describe('magic link', () => {
 
   it('turns the eyes toward typing, then lets go on blur', async () => {
     const user = userEvent.setup();
-    const { container } = await renderApp('/login', { session: 'anon' });
+    const { container } = await renderApp('/login?use=email', { session: 'anon' });
     const email = await screen.findByLabelText('Email');
     const scene = container.querySelector('.wl-login-scene') as HTMLElement;
     // At 1440 the field spans x 553–887 and the wallet's box 779–907, at the card's right.
@@ -132,7 +131,7 @@ describe('magic link', () => {
   });
 
   it('pauses the scene while the tab is hidden', async () => {
-    const { container } = await renderApp('/login', { session: 'anon' });
+    const { container } = await renderApp('/login?use=email', { session: 'anon' });
     await screen.findByLabelText('Email');
     const scene = container.querySelector('.wl-login-scene');
     const state = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden');
@@ -146,7 +145,7 @@ describe('magic link', () => {
   it('checks the address, then waits for the challenge instead of failing', async () => {
     const user = userEvent.setup();
     const fetchMock = (
-      await renderApp('/login', {
+      await renderApp('/login?use=email', {
         session: 'anon',
         handlers: { '/auth/magic/request': sent },
       })
@@ -168,7 +167,7 @@ describe('magic link', () => {
 
   it('shows a rate limit in a callout, stands the hourglass by the sad wallet, gets a fresh challenge', async () => {
     const user = userEvent.setup();
-    const { container } = await renderApp('/login', {
+    const { container } = await renderApp('/login?use=email', {
       session: 'anon',
       handlers: {
         '/auth/magic/request': () => problem(429, 'RATE_LIMITED', 'Too many requests. Try later.'),
@@ -194,7 +193,7 @@ describe('magic link', () => {
 
   it('goes sad without a shake when the network fails, and perks up on typing', async () => {
     const user = userEvent.setup();
-    const { container } = await renderApp('/login', {
+    const { container } = await renderApp('/login?use=email', {
       session: 'anon',
       handlers: { '/auth/magic/request': () => Promise.reject(new TypeError('Failed to fetch')) },
     });
@@ -214,7 +213,7 @@ describe('magic link', () => {
 
   it('says a wrong code is wrong or expired, without mentioning links', async () => {
     const user = userEvent.setup();
-    const { container } = await renderApp('/login', {
+    const { container } = await renderApp('/login?use=email', {
       session: 'anon',
       handlers: {
         '/auth/magic/request': sent,
@@ -246,7 +245,7 @@ describe('magic link', () => {
   it('greys and droops the gold pass when the code has run out', async () => {
     const user = userEvent.setup();
     const now = Date.now();
-    const { container } = await renderApp('/login', {
+    const { container } = await renderApp('/login?use=email', {
       session: 'anon',
       handlers: {
         '/auth/magic/request': sent,
@@ -269,7 +268,7 @@ describe('magic link', () => {
 
   it('locks the code field and says when to retry after a 429', async () => {
     const user = userEvent.setup();
-    await renderApp('/login', {
+    await renderApp('/login?use=email', {
       session: 'anon',
       handlers: {
         '/auth/magic/request': sent,
@@ -293,7 +292,10 @@ describe('magic link', () => {
 
   it('rejects a short code locally and goes back to the email face', async () => {
     const user = userEvent.setup();
-    await renderApp('/login', { session: 'anon', handlers: { '/auth/magic/request': sent } });
+    await renderApp('/login?use=email', {
+      session: 'anon',
+      handlers: { '/auth/magic/request': sent },
+    });
     await requestLink(user);
     await user.type(screen.getByLabelText('Or enter the 6-digit code'), '12ab34');
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
@@ -301,7 +303,7 @@ describe('magic link', () => {
     await user.click(screen.getByRole('button', { name: 'Use a different email' }));
     const email = await screen.findByLabelText('Email');
     await waitFor(() => expect(document.activeElement).toBe(email));
-    expect(screen.getByRole('link', { name: 'Sign in with Polaris ID' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Email me a sign-in link' })).toBeVisible();
     // The posted card comes back to the pocket.
     expect(document.querySelector('.wl-login-scene')).toHaveAttribute('data-beat', 'back');
   });
@@ -311,7 +313,7 @@ describe('magic link', () => {
     const requests: unknown[] = [];
     const now = Date.now();
     const spy = vi.spyOn(Date, 'now').mockReturnValue(now);
-    await renderApp('/login', {
+    await renderApp('/login?use=email', {
       session: 'anon',
       handlers: {
         '/auth/magic/request': async (_u, init) => {
@@ -342,7 +344,7 @@ describe('magic link', () => {
       remove: vi.fn(),
     };
     const user = userEvent.setup();
-    await renderApp('/login', { session: 'anon' });
+    await renderApp('/login?use=email', { session: 'anon' });
     await screen.findByLabelText('Email');
     expect(screen.queryByRole('alert')).toBeNull();
     await user.type(screen.getByLabelText('Email'), 'sam@example.com');

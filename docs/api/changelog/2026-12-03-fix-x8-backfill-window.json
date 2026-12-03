@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/connectors 200.items[].capabilities.read.window: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectors",
+      "op": "GET /api/v1/connectors",
+      "change": "200.items[].capabilities.read.window: field added",
+      "note": "A connector declares read.window when it can limit a listing to a time range, which backfill needs."
+    },
+    {
+      "key": "GET /api/v1/connectors/{type} 200.capabilities.read.window: field added",
+      "class": "additive",
+      "operationId": "connectors.getConnectorsByType",
+      "op": "GET /api/v1/connectors/{type}",
+      "change": "200.capabilities.read.window: field added",
+      "note": "A connector declares read.window when it can limit a listing to a time range, which backfill needs."
+    }
+  ]
+}

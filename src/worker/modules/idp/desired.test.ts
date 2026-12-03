@@ -317,6 +317,8 @@ describe('desired state: open setups and claims', () => {
 
   it('a platform claim wants its groups, and developer when chosen; a deleted group is dropped', async () => {
     const admin = await person(f);
+    // A claim stands only while its creator is still an active platform admin.
+    await run(db(), `UPDATE users SET last_roles = '["admin","user"]' WHERE id = ?`, [admin.id]);
     const guest = await person(f);
     await group(f, 'g_one');
     await group(f, 'g_two');
@@ -332,6 +334,8 @@ describe('desired state: open setups and claims', () => {
 
   it('a platform claim for a person with no PassBook user still resolves', async () => {
     const admin = await person(f);
+    // A claim stands only while its creator is still an active platform admin.
+    await run(db(), `UPDATE users SET last_roles = '["admin","user"]' WHERE id = ?`, [admin.id]);
     await group(f, 'g_solo');
     const inv = await platformInvitation(f, admin.id, { groups: ['g_solo'] });
     await claim(f, { platform: inv }, 'sub-no-user');

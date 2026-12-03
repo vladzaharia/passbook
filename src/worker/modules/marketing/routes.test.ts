@@ -5,9 +5,15 @@ import { fakeRateLimiter } from '../../../../test/helpers/fakes.ts';
 import { ACCESS_COPY } from '../../../shared/copy/access.ts';
 import { createApp } from '../../app.ts';
 import type { AppEnv } from '../../platform/env.ts';
+import { resetKickMemo } from '../webhooks/kick.ts';
 
 const ORIGIN = 'https://passbook.mobile';
 const app = createApp({ stores: fakeAuth(ORIGIN).stores });
+// A write request kicks webhook delivery at most once a second and otherwise sleeps out the window for real.
+const request = (...args: Parameters<typeof app.request>) => {
+  resetKickMemo();
+  return app.request(...args);
+};
 
 const VALID = {
   name: 'Maya Lin',
@@ -36,8 +42,8 @@ async function setup(over: Partial<AppEnv> = {}) {
   const post = (
     body: unknown,
     options: { json?: boolean; headers?: Record<string, string> } = {},
-  ) =>
-    app.request(
+  ) => {
+    return request(
       `${ORIGIN}/access`,
       {
         method: 'POST',
@@ -52,6 +58,7 @@ async function setup(over: Partial<AppEnv> = {}) {
       },
       env,
     );
+  };
   return { sent, post, env };
 }
 
@@ -204,7 +211,7 @@ describe('POST /access', () => {
     const { post, env } = await setup();
     expect((await post({ ...VALID, message: 'x'.repeat(5000) }, { json: true })).status).toBe(413);
     expect((await post(form({ message: 'x'.repeat(13000) }))).status).toBe(413);
-    const res = await app.request(
+    const res = await request(
       `${ORIGIN}/access`,
       { method: 'POST', headers: { 'content-type': 'text/plain', origin: ORIGIN }, body: 'x' },
       env,
@@ -272,7 +279,7 @@ describe('POST /access', () => {
   });
 
   const rawPost = (env: AppEnv, headers: Record<string, string>, body = form()) =>
-    app.request(
+    request(
       `${ORIGIN}/access`,
       {
         method: 'POST',
@@ -327,7 +334,7 @@ describe('POST /access', () => {
       '{',
       '{"__proto__":{"purpose":"Spam"},',
     );
-    const res = await app.request(
+    const res = await request(
       `${ORIGIN}/access`,
       {
         method: 'POST',
@@ -352,7 +359,7 @@ describe('POST /access', () => {
     const { post, env } = await setup({ RL_ACCESS_ALL: all });
     await post({ ...VALID, email: 'bad' }, { json: true });
     await post({ ...VALID, website: 'x' }, { json: true });
-    await app.request(
+    await request(
       `${ORIGIN}/access`,
       { method: 'POST', headers: { 'content-type': 'text/plain', origin: ORIGIN }, body: 'x' },
       env,
