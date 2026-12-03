@@ -263,4 +263,50 @@ describe('the credit ledger', () => {
     await holds(s.orgId, 'voided');
     expect((await credit(s.orgId))?.remaining_minor).toBe(5000);
   });
+
+  const heldOf = async (sid: string) =>
+    (
+      await first<{ n: number }>(
+        db(),
+        "SELECT COALESCE(SUM(amount_minor), 0) AS n FROM billing_credit_applications WHERE statement_id = ? AND state = 'applied'",
+        [sid],
+      )
+    )?.n ?? 0;
+
+  it('a reissue that spends less returns the difference and one that spends more takes it', async () => {
+    const s = await fresh(10_000_000);
+    const setEmails = (n: number) =>
+      run(db(), "UPDATE usage_daily SET quantity = ? WHERE org_id = ? AND meter = 'emails'", [
+        n,
+        s.orgId,
+      ]);
+    const full = await heldOf(s.sid);
+    await setEmails(5000);
+    const lessBody = (await (await reissue(s.sid, 0)).json()) as PlatformStatementDetailDto;
+    const less = await heldOf(lessBody.id);
+    expect(less).toBeLessThan(full);
+    expect((await credit(s.orgId))?.remaining_minor).toBe(10_000_000 - less);
+    expect(await heldOf(s.sid)).toBe(0);
+    await setEmails(20_000);
+    const moreBody = (await (await reissue(lessBody.id, 0)).json()) as PlatformStatementDetailDto;
+    const more = await heldOf(moreBody.id);
+    expect(more).toBe(full);
+    expect((await credit(s.orgId))?.remaining_minor).toBe(10_000_000 - more);
+    expect(await heldOf(lessBody.id)).toBe(0);
+    await holds(s.orgId, 'netted');
+  });
+
+  it('gives nothing back to a revoked credit on reissue', async () => {
+    const s = await fresh(10_000_000);
+    await run(db(), 'UPDATE billing_credits SET remaining_minor = 0 WHERE id = ?', [
+      `cr-${s.orgId}`,
+    ]);
+    await run(db(), "UPDATE billing_credits SET revoked_at = 1, revoked_by = 'u' WHERE id = ?", [
+      `cr-${s.orgId}`,
+    ]);
+    const res = await reissue(s.sid, 0);
+    expect(res.status).toBe(200);
+    expect(await credit(s.orgId)).toMatchObject({ remaining_minor: 0 });
+    expect(await applied(s.sid)).toEqual([{ state: 'reversed', reversed_by: 'void' }]);
+  });
 });

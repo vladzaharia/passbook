@@ -2545,6 +2545,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"platform.billing.statements.reissue", "POST", "/api/v1/platform/billing/statements/id1/reissue", false,
+		`{"revision":0}`, `{"id":"x","orgId":"x","kind":"period","periodKey":"x","reissue":0,"replacesId":"x","status":"rated","revision":0,"periodStartMs":0,"periodEndMs":0,"timeZone":"x","zoneFallback":false,"catalogVersion":0,"currency":"usd","subtotalMinor":0,"creditsMinor":0,"totalMinor":0,"ratingInputHash":"x","raterVersion":0,"evidence":{},"note":"x","ratedAt":0,"approvedAt":0,"issuedAt":0,"settledAt":0,"createdAt":0,"lines":[{"id":"x","position":0,"kind":"plan","timing":"advance","planId":"x","toPlanId":"x","addonId":"x","meter":"x","sizeId":"x","quantity":0,"unitMinor":0,"amountMinor":0,"coversStartMs":0,"coversEndMs":0,"source":{"kind":"credit","id":"x","revision":0}}],"invoice":{"number":"x","dueOn":"x","dueAt":0},"payments":[{"id":"x","kind":"payment","amountMinor":0,"refundsPaymentId":"x","occurredOn":"x","occurredAt":0,"reason":"x","reference":"x"}],"creditApplications":[{"creditId":"x","amountMinor":0,"state":"applied"}],"actions":[{"id":"x","action":"approve","fromStatus":"x","toStatus":"x","fromRevision":0,"toRevision":0,"totalMinor":0,"amountMinor":0,"reason":"x","note":"x","source":"admin","actor":{"kind":"user","id":"x"},"createdAt":0}],"invoiceRef":{"remoteStatus":"x","rank":0},"provider":{"id":"x","capabilities":{}},"previousTotalMinor":0,"allowedActions":["approve"]}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformBillingStatementsReissueBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Billing.Statements.Reissue(ctx, "id1", &b)
+		},
+	},
+	{
 		"platform.billing.statements.rerate", "POST", "/api/v1/platform/billing/statements/id1/rerate", false,
 		`{"revision":0}`, `{"id":"x","orgId":"x","kind":"period","periodKey":"x","reissue":0,"replacesId":"x","status":"rated","revision":0,"periodStartMs":0,"periodEndMs":0,"timeZone":"x","zoneFallback":false,"catalogVersion":0,"currency":"usd","subtotalMinor":0,"creditsMinor":0,"totalMinor":0,"ratingInputHash":"x","raterVersion":0,"evidence":{},"note":"x","ratedAt":0,"approvedAt":0,"issuedAt":0,"settledAt":0,"createdAt":0,"lines":[{"id":"x","position":0,"kind":"plan","timing":"advance","planId":"x","toPlanId":"x","addonId":"x","meter":"x","sizeId":"x","quantity":0,"unitMinor":0,"amountMinor":0,"coversStartMs":0,"coversEndMs":0,"source":{"kind":"credit","id":"x","revision":0}}],"invoice":{"number":"x","dueOn":"x","dueAt":0},"payments":[{"id":"x","kind":"payment","amountMinor":0,"refundsPaymentId":"x","occurredOn":"x","occurredAt":0,"reason":"x","reference":"x"}],"creditApplications":[{"creditId":"x","amountMinor":0,"state":"applied"}],"actions":[{"id":"x","action":"approve","fromStatus":"x","toStatus":"x","fromRevision":0,"toRevision":0,"totalMinor":0,"amountMinor":0,"reason":"x","note":"x","source":"admin","actor":{"kind":"user","id":"x"},"createdAt":0}],"invoiceRef":{"remoteStatus":"x","rank":0},"provider":{"id":"x","capabilities":{}},"previousTotalMinor":0,"allowedActions":["approve"],"changed":false}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -2553,6 +2564,17 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.Platform.Billing.Statements.Rerate(ctx, "id1", &b)
+		},
+	},
+	{
+		"platform.billing.statements.void", "POST", "/api/v1/platform/billing/statements/id1/void", false,
+		`{"revision":0,"reason":"duplicate"}`, `{"id":"x","orgId":"x","kind":"period","periodKey":"x","reissue":0,"replacesId":"x","status":"rated","revision":0,"periodStartMs":0,"periodEndMs":0,"timeZone":"x","zoneFallback":false,"catalogVersion":0,"currency":"usd","subtotalMinor":0,"creditsMinor":0,"totalMinor":0,"ratingInputHash":"x","raterVersion":0,"evidence":{},"note":"x","ratedAt":0,"approvedAt":0,"issuedAt":0,"settledAt":0,"createdAt":0,"lines":[{"id":"x","position":0,"kind":"plan","timing":"advance","planId":"x","toPlanId":"x","addonId":"x","meter":"x","sizeId":"x","quantity":0,"unitMinor":0,"amountMinor":0,"coversStartMs":0,"coversEndMs":0,"source":{"kind":"credit","id":"x","revision":0}}],"invoice":{"number":"x","dueOn":"x","dueAt":0},"payments":[{"id":"x","kind":"payment","amountMinor":0,"refundsPaymentId":"x","occurredOn":"x","occurredAt":0,"reason":"x","reference":"x"}],"creditApplications":[{"creditId":"x","amountMinor":0,"state":"applied"}],"actions":[{"id":"x","action":"approve","fromStatus":"x","toStatus":"x","fromRevision":0,"toRevision":0,"totalMinor":0,"amountMinor":0,"reason":"x","note":"x","source":"admin","actor":{"kind":"user","id":"x"},"createdAt":0}],"invoiceRef":{"remoteStatus":"x","rank":0},"provider":{"id":"x","capabilities":{}},"previousTotalMinor":0,"allowedActions":["approve"]}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PlatformBillingStatementsVoidBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Platform.Billing.Statements.Void(ctx, "id1", &b)
 		},
 	},
 	{

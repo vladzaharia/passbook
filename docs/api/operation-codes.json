@@ -895,6 +895,20 @@
     "STATEMENT_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
+  "billing post /billing/statements/{sid}/reissue": [
+    "CATALOG_NOT_FOUND",
+    "CONFLICT",
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "IDEMPOTENCY_KEY_REUSED",
+    "MISSING_SCOPE",
+    "STATEMENT_CONFLICT",
+    "STATEMENT_NOT_FOUND",
+    "SUBSCRIPTION_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
   "billing post /billing/statements/{sid}/rerate": [
     "CATALOG_NOT_FOUND",
     "CONFLICT",
@@ -907,6 +921,18 @@
     "STATEMENT_CONFLICT",
     "STATEMENT_NOT_FOUND",
     "SUBSCRIPTION_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
+  "billing post /billing/statements/{sid}/void": [
+    "CONFLICT",
+    "FORBIDDEN",
+    "IDEMPOTENCY_IN_PROGRESS",
+    "IDEMPOTENCY_KEY_INVALID",
+    "IDEMPOTENCY_KEY_REQUIRED",
+    "IDEMPOTENCY_KEY_REUSED",
+    "MISSING_SCOPE",
+    "STATEMENT_CONFLICT",
+    "STATEMENT_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
   "billing post /orgs/{id}/billing/credits": [

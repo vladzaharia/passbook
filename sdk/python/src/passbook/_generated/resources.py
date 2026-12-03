@@ -764,6 +764,15 @@ class PlatformBillingStatementsResource:
         """List statements across organizations, newest first `GET /api/v1/platform/billing/statements`"""
         return self._core.paginate("GET", "/api/v1/platform/billing/statements", query={"cursor": cursor, "limit": limit, "status": status, "kind": kind}, result=m.PlatformBillingStatementsListResult, cursor_param="cursor", **opts)
 
+    def reissue(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsReissueBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsReissueResult:
+        """Replace a statement that is not paid with a new rated one (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/reissue`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/reissue", body=body, result=m.PlatformBillingStatementsReissueResult, **opts)
+
     def rerate(
         self,
         sid: str,
@@ -780,6 +789,15 @@ class PlatformBillingStatementsResource:
     ) -> m.PlatformBillingStatementsRetrieveResult:
         """Retrieve a statement with its lines, invoice, payments and allowed actions `GET /api/v1/platform/billing/statements/{sid}`"""
         return self._core.request("GET", f"/api/v1/platform/billing/statements/{_p(sid)}", result=m.PlatformBillingStatementsRetrieveResult, **opts)
+
+    def void(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsVoidBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsVoidResult:
+        """Void a statement that is not paid (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/void`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/void", body=body, result=m.PlatformBillingStatementsVoidResult, **opts)
 
 
 class PlatformBillingResource:

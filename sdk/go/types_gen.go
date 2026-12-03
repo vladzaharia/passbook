@@ -13654,6 +13654,109 @@ type PlatformBillingStatementsListResponseItemsItem struct {
 	CreatedAt       int64          `json:"createdAt"`
 }
 
+type PlatformBillingStatementsReissueBody = PlatformBillingStatementsReissueParams
+
+type PlatformBillingStatementsReissueParams struct {
+	Revision int64   `json:"revision"`
+	Note     *string `json:"note,omitempty"`
+}
+
+type PlatformBillingStatementsReissueResponse struct {
+	ID                 string                                                           `json:"id"`
+	OrgID              string                                                           `json:"orgId"`
+	Kind               string                                                           `json:"kind"`
+	PeriodKey          string                                                           `json:"periodKey"`
+	Reissue            int64                                                            `json:"reissue"`
+	ReplacesID         *string                                                          `json:"replacesId"`
+	Status             string                                                           `json:"status"`
+	Revision           int64                                                            `json:"revision"`
+	PeriodStartMs      int64                                                            `json:"periodStartMs"`
+	PeriodEndMs        int64                                                            `json:"periodEndMs"`
+	TimeZone           string                                                           `json:"timeZone"`
+	ZoneFallback       bool                                                             `json:"zoneFallback"`
+	CatalogVersion     int64                                                            `json:"catalogVersion"`
+	Currency           string                                                           `json:"currency"`
+	SubtotalMinor      int64                                                            `json:"subtotalMinor"`
+	CreditsMinor       int64                                                            `json:"creditsMinor"`
+	TotalMinor         int64                                                            `json:"totalMinor"`
+	RatingInputHash    string                                                           `json:"ratingInputHash"`
+	RaterVersion       int64                                                            `json:"raterVersion"`
+	Evidence           map[string]any                                                   `json:"evidence"`
+	Note               *string                                                          `json:"note"`
+	RatedAt            int64                                                            `json:"ratedAt"`
+	ApprovedAt         *int64                                                           `json:"approvedAt"`
+	IssuedAt           *int64                                                           `json:"issuedAt"`
+	SettledAt          *int64                                                           `json:"settledAt"`
+	CreatedAt          int64                                                            `json:"createdAt"`
+	Lines              []PlatformBillingStatementsReissueResponseLinesItem              `json:"lines"`
+	Invoice            map[string]any                                                   `json:"invoice"`
+	Payments           []PlatformBillingStatementsReissueResponsePaymentsItem           `json:"payments"`
+	CreditApplications []PlatformBillingStatementsReissueResponseCreditApplicationsItem `json:"creditApplications"`
+	Actions            []PlatformBillingStatementsReissueResponseActionsItem            `json:"actions"`
+	InvoiceRef         map[string]any                                                   `json:"invoiceRef"`
+	Provider           PlatformBillingStatementsReissueResponseProvider                 `json:"provider"`
+	PreviousTotalMinor *int64                                                           `json:"previousTotalMinor"`
+	AllowedActions     []string                                                         `json:"allowedActions"`
+}
+
+type PlatformBillingStatementsReissueResponseActionsItem struct {
+	ID           string         `json:"id"`
+	Action       string         `json:"action"`
+	FromStatus   string         `json:"fromStatus"`
+	ToStatus     string         `json:"toStatus"`
+	FromRevision int64          `json:"fromRevision"`
+	ToRevision   int64          `json:"toRevision"`
+	TotalMinor   int64          `json:"totalMinor"`
+	AmountMinor  *int64         `json:"amountMinor"`
+	Reason       *string        `json:"reason"`
+	Note         *string        `json:"note"`
+	Source       string         `json:"source"`
+	Actor        map[string]any `json:"actor"`
+	CreatedAt    int64          `json:"createdAt"`
+}
+
+type PlatformBillingStatementsReissueResponseCreditApplicationsItem struct {
+	CreditID    string `json:"creditId"`
+	AmountMinor int64  `json:"amountMinor"`
+	State       string `json:"state"`
+}
+
+type PlatformBillingStatementsReissueResponseLinesItem struct {
+	ID            string         `json:"id"`
+	Position      int64          `json:"position"`
+	Kind          string         `json:"kind"`
+	Timing        string         `json:"timing"`
+	PlanID        *string        `json:"planId"`
+	ToPlanID      *string        `json:"toPlanId"`
+	AddonID       *string        `json:"addonId"`
+	Meter         *string        `json:"meter"`
+	SizeID        *string        `json:"sizeId"`
+	Quantity      *int64         `json:"quantity"`
+	UnitMinor     *int64         `json:"unitMinor"`
+	AmountMinor   int64          `json:"amountMinor"`
+	CoversStartMs int64          `json:"coversStartMs"`
+	CoversEndMs   int64          `json:"coversEndMs"`
+	Source        map[string]any `json:"source"`
+}
+
+type PlatformBillingStatementsReissueResponsePaymentsItem struct {
+	ID               string  `json:"id"`
+	Kind             string  `json:"kind"`
+	AmountMinor      int64   `json:"amountMinor"`
+	RefundsPaymentID *string `json:"refundsPaymentId"`
+	OccurredOn       string  `json:"occurredOn"`
+	OccurredAt       int64   `json:"occurredAt"`
+	Reason           *string `json:"reason"`
+	Reference        *string `json:"reference"`
+}
+
+type PlatformBillingStatementsReissueResponseProvider struct {
+	ID           string          `json:"id"`
+	Capabilities map[string]bool `json:"capabilities"`
+}
+
+type PlatformBillingStatementsReissueResult = PlatformBillingStatementsReissueResponse
+
 type PlatformBillingStatementsRerateBody = PlatformBillingStatementsRerateParams
 
 type PlatformBillingStatementsRerateParams struct {
@@ -13852,6 +13955,110 @@ type PlatformBillingStatementsRetrieveResponseProvider struct {
 }
 
 type PlatformBillingStatementsRetrieveResult = PlatformBillingStatementsRetrieveResponse
+
+type PlatformBillingStatementsVoidBody = PlatformBillingStatementsVoidParams
+
+type PlatformBillingStatementsVoidParams struct {
+	Revision int64   `json:"revision"`
+	Reason   string  `json:"reason"`
+	Note     *string `json:"note,omitempty"`
+}
+
+type PlatformBillingStatementsVoidResponse struct {
+	ID                 string                                                        `json:"id"`
+	OrgID              string                                                        `json:"orgId"`
+	Kind               string                                                        `json:"kind"`
+	PeriodKey          string                                                        `json:"periodKey"`
+	Reissue            int64                                                         `json:"reissue"`
+	ReplacesID         *string                                                       `json:"replacesId"`
+	Status             string                                                        `json:"status"`
+	Revision           int64                                                         `json:"revision"`
+	PeriodStartMs      int64                                                         `json:"periodStartMs"`
+	PeriodEndMs        int64                                                         `json:"periodEndMs"`
+	TimeZone           string                                                        `json:"timeZone"`
+	ZoneFallback       bool                                                          `json:"zoneFallback"`
+	CatalogVersion     int64                                                         `json:"catalogVersion"`
+	Currency           string                                                        `json:"currency"`
+	SubtotalMinor      int64                                                         `json:"subtotalMinor"`
+	CreditsMinor       int64                                                         `json:"creditsMinor"`
+	TotalMinor         int64                                                         `json:"totalMinor"`
+	RatingInputHash    string                                                        `json:"ratingInputHash"`
+	RaterVersion       int64                                                         `json:"raterVersion"`
+	Evidence           map[string]any                                                `json:"evidence"`
+	Note               *string                                                       `json:"note"`
+	RatedAt            int64                                                         `json:"ratedAt"`
+	ApprovedAt         *int64                                                        `json:"approvedAt"`
+	IssuedAt           *int64                                                        `json:"issuedAt"`
+	SettledAt          *int64                                                        `json:"settledAt"`
+	CreatedAt          int64                                                         `json:"createdAt"`
+	Lines              []PlatformBillingStatementsVoidResponseLinesItem              `json:"lines"`
+	Invoice            map[string]any                                                `json:"invoice"`
+	Payments           []PlatformBillingStatementsVoidResponsePaymentsItem           `json:"payments"`
+	CreditApplications []PlatformBillingStatementsVoidResponseCreditApplicationsItem `json:"creditApplications"`
+	Actions            []PlatformBillingStatementsVoidResponseActionsItem            `json:"actions"`
+	InvoiceRef         map[string]any                                                `json:"invoiceRef"`
+	Provider           PlatformBillingStatementsVoidResponseProvider                 `json:"provider"`
+	PreviousTotalMinor *int64                                                        `json:"previousTotalMinor"`
+	AllowedActions     []string                                                      `json:"allowedActions"`
+}
+
+type PlatformBillingStatementsVoidResponseActionsItem struct {
+	ID           string         `json:"id"`
+	Action       string         `json:"action"`
+	FromStatus   string         `json:"fromStatus"`
+	ToStatus     string         `json:"toStatus"`
+	FromRevision int64          `json:"fromRevision"`
+	ToRevision   int64          `json:"toRevision"`
+	TotalMinor   int64          `json:"totalMinor"`
+	AmountMinor  *int64         `json:"amountMinor"`
+	Reason       *string        `json:"reason"`
+	Note         *string        `json:"note"`
+	Source       string         `json:"source"`
+	Actor        map[string]any `json:"actor"`
+	CreatedAt    int64          `json:"createdAt"`
+}
+
+type PlatformBillingStatementsVoidResponseCreditApplicationsItem struct {
+	CreditID    string `json:"creditId"`
+	AmountMinor int64  `json:"amountMinor"`
+	State       string `json:"state"`
+}
+
+type PlatformBillingStatementsVoidResponseLinesItem struct {
+	ID            string         `json:"id"`
+	Position      int64          `json:"position"`
+	Kind          string         `json:"kind"`
+	Timing        string         `json:"timing"`
+	PlanID        *string        `json:"planId"`
+	ToPlanID      *string        `json:"toPlanId"`
+	AddonID       *string        `json:"addonId"`
+	Meter         *string        `json:"meter"`
+	SizeID        *string        `json:"sizeId"`
+	Quantity      *int64         `json:"quantity"`
+	UnitMinor     *int64         `json:"unitMinor"`
+	AmountMinor   int64          `json:"amountMinor"`
+	CoversStartMs int64          `json:"coversStartMs"`
+	CoversEndMs   int64          `json:"coversEndMs"`
+	Source        map[string]any `json:"source"`
+}
+
+type PlatformBillingStatementsVoidResponsePaymentsItem struct {
+	ID               string  `json:"id"`
+	Kind             string  `json:"kind"`
+	AmountMinor      int64   `json:"amountMinor"`
+	RefundsPaymentID *string `json:"refundsPaymentId"`
+	OccurredOn       string  `json:"occurredOn"`
+	OccurredAt       int64   `json:"occurredAt"`
+	Reason           *string `json:"reason"`
+	Reference        *string `json:"reference"`
+}
+
+type PlatformBillingStatementsVoidResponseProvider struct {
+	ID           string          `json:"id"`
+	Capabilities map[string]bool `json:"capabilities"`
+}
+
+type PlatformBillingStatementsVoidResult = PlatformBillingStatementsVoidResponse
 
 type PlatformCatalogCheckVersionResponse struct {
 	Version    int64                                               `json:"version"`

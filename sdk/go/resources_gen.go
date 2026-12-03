@@ -792,6 +792,15 @@ func (r *PlatformBillingStatementsResource) List(ctx context.Context, query *Pla
 	return newPager[PlatformBillingStatementsListItem](r.c, call{method: "GET", path: "/api/v1/platform/billing/statements", query: queryValues(query)}, "cursor", opts)
 }
 
+// Reissue Replace a statement that is not paid with a new rated one (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/reissue`
+func (r *PlatformBillingStatementsResource) Reissue(ctx context.Context, sid string, body *PlatformBillingStatementsReissueBody, opts ...RequestOption) (*PlatformBillingStatementsReissueResult, error) {
+	var out PlatformBillingStatementsReissueResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/reissue", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Rerate Re-rate a rated period statement on current data (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/rerate`
 func (r *PlatformBillingStatementsResource) Rerate(ctx context.Context, sid string, body *PlatformBillingStatementsRerateBody, opts ...RequestOption) (*PlatformBillingStatementsRerateResult, error) {
 	var out PlatformBillingStatementsRerateResult
@@ -805,6 +814,15 @@ func (r *PlatformBillingStatementsResource) Rerate(ctx context.Context, sid stri
 func (r *PlatformBillingStatementsResource) Retrieve(ctx context.Context, sid string, opts ...RequestOption) (*PlatformBillingStatementsRetrieveResult, error) {
 	var out PlatformBillingStatementsRetrieveResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/billing/statements/" + pathEscape(sid)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Void Void a statement that is not paid (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/void`
+func (r *PlatformBillingStatementsResource) Void(ctx context.Context, sid string, body *PlatformBillingStatementsVoidBody, opts ...RequestOption) (*PlatformBillingStatementsVoidResult, error) {
+	var out PlatformBillingStatementsVoidResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/void", body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
