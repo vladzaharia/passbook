@@ -19,10 +19,13 @@ enum ScannerDataStore {
 
     /// Once: older builds kept web data (and the session cookie, which lives outside Library/WebKit) in the default store.
     @MainActor
-    static func purgeLegacyOnce(defaults: UserDefaults = .standard) {
+    static func purgeLegacyOnce(defaults: UserDefaults = .standard, remove: @MainActor (@escaping () -> Void) -> Void = removeLegacyData) {
         guard !defaults.bool(forKey: legacyPurgedKey) else { return }
-        defaults.set(true, forKey: legacyPurgedKey)
+        remove { defaults.set(true, forKey: legacyPurgedKey) }
+    }
+
+    @MainActor private static func removeLegacyData(_ done: @escaping () -> Void) {
         WKWebsiteDataStore.default().removeData(ofTypes: WKWebsiteDataStore.allWebsiteDataTypes(),
-                                                modifiedSince: .distantPast) {}
+                                                modifiedSince: .distantPast, completionHandler: done)
     }
 }

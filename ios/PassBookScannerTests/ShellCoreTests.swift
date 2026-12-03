@@ -84,8 +84,14 @@ final class ShellNavigationTests: XCTestCase {
     @MainActor func testLegacyPurgeRunsOnce() {
         let suite = UserDefaults(suiteName: "ShellCoreTests.purge")!
         suite.removePersistentDomain(forName: "ShellCoreTests.purge")
-        ScannerDataStore.purgeLegacyOnce(defaults: suite)
+        var calls = 0
+        var pending: (() -> Void)?
+        ScannerDataStore.purgeLegacyOnce(defaults: suite) { done in calls += 1; pending = done }
+        XCTAssertFalse(suite.bool(forKey: ScannerDataStore.legacyPurgedKey), "flag waits for the purge to finish")
+        pending?()
         XCTAssertTrue(suite.bool(forKey: ScannerDataStore.legacyPurgedKey))
+        ScannerDataStore.purgeLegacyOnce(defaults: suite) { _ in calls += 1 }
+        XCTAssertEqual(calls, 1)
         suite.removePersistentDomain(forName: "ShellCoreTests.purge")
     }
 

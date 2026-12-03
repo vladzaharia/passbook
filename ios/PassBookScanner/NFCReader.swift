@@ -51,7 +51,7 @@ final class NFCReader: NSObject, NFCNDEFReaderSessionDelegate {
         }
     }
 
-    private nonisolated static func decode(_ record: NFCNDEFPayload) -> TagRecordParser.Record? {
+    nonisolated static func decode(_ record: NFCNDEFPayload) -> TagRecordParser.Record? {
         TagRecordParser.record(wellKnown: record.typeNameFormat == .nfcWellKnown, type: record.type, payload: record.payload, maxBytes: TagRecordParser.maxTagNDEFBytes)
     }
 }
