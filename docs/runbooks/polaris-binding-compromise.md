@@ -61,10 +61,18 @@ npx wrangler d1 execute polaris-binding --config workers/polaris-binding/wrangle
 
 Since the last good `idp_calls` row, review changes to users, groups, signup tokens and OIDC clients. Remove any group membership or admin you did not add. Delete unknown signup tokens.
 
-Group names too. The binding renames `wallet_admins`, `wallet_users` and `wallet_org_admins` to their `passbook_*` names (a name-only PUT), and the ledger records those renames. A rename of any role group that is not in the ledger came from outside: rename it back, because sign-in roles go by name (the three `OIDC_*_GROUP` vars). **Owner-run** (`--remote`), read-only: the ledger's group PUTs.
+Group names too. The binding renames `wallet_admins`, `wallet_users` and `wallet_org_admins` to their `passbook_*` names (a name-only PUT). It records the name it gave each group in `idp_groups`, and each Set up groups run in the ledger. A role group in Polaris ID whose name differs from its row in `idp_groups` was renamed from outside (health also reports `group_name_mismatch`): rename it back, because sign-in roles go by name (the three `OIDC_*_GROUP` vars). Both commands are **owner-run** (`--remote`) and read-only.
 
-```sh name=ledger-group-renames confirm=no
-npx wrangler d1 execute polaris-binding --config workers/polaris-binding/wrangler.jsonc --remote --command "SELECT at, phase, target, role, delta, status, actor FROM idp_calls WHERE method = 'PUT' AND target LIKE '%user-groups/%' ORDER BY rowid DESC LIMIT 100"
+The names PassBook holds for each role group:
+
+```sh name=role-group-names confirm=no
+npx wrangler d1 execute polaris-binding --config workers/polaris-binding/wrangler.jsonc --remote --command "SELECT key, group_id, name, ref, created_at FROM idp_groups WHERE kind = 'role' AND state = 'live' ORDER BY created_at"
+```
+
+When Set up placed or renamed groups and who ran it; match `caller` to `idp_groups.ref`:
+
+```sh name=place-role-groups-calls confirm=no
+npx wrangler d1 execute polaris-binding --config workers/polaris-binding/wrangler.jsonc --remote --command "SELECT at, phase, method, target, delta, status, actor, caller FROM idp_calls WHERE method = 'placeRoleGroups' ORDER BY id DESC LIMIT 100"
 ```
 
 ## 5. List platform-admin sign-ins in the window
