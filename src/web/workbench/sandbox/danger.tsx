@@ -52,6 +52,8 @@ function Danger({
           label: copy.title,
           retry: { label: copy.confirmLabel, run },
         });
+        // The step-up dialog has taken over: no second error from this one.
+        return;
       }
       throw e;
     }
