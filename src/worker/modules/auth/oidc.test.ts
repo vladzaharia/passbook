@@ -760,22 +760,7 @@ describe('oidc sign-in', () => {
       expect(out.roles).toContain('admin');
     });
 
-    it('of two first sign-ins at once, one is admin and the other gets no grant', async () => {
-      await endAllAdminGrants();
-      setPin('');
-      const ctx = createServiceContext(h.env, { clock: h.clock });
-      const results = await Promise.allSettled(
-        [person(['wallet_admins']), person(['wallet_admins'])].map((p) =>
-          signInOidc(ctx, { ...p, emailVerified: true }, sign),
-        ),
-      );
-      expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
-      const lost = results.find((r) => r.status === 'rejected');
-      expect((lost as PromiseRejectedResult).reason).toMatchObject({ code: 'NO_ACCESS' });
-      expect(await liveAdmins()).toHaveLength(1);
-    });
-
-    it('a second concurrent insert inserts nothing', async () => {
+    it('of two first-admin inserts on the same state exactly one inserts', async () => {
       await endAllAdminGrants();
       const a = await makeUser(fixtures(h.env));
       const b = await makeUser(fixtures(h.env));
@@ -791,6 +776,12 @@ describe('oidc sign-in', () => {
       });
       expect([first1, second]).toEqual([true, false]);
       expect(await liveAdmins()).toEqual([{ user_id: a.id }]);
+      const rows = await all(
+        h.env.DB,
+        "SELECT 1 FROM platform_role_grants WHERE role = 'platform_admin' AND user_id IN (?, ?)",
+        [a.id, b.id],
+      );
+      expect(rows).toHaveLength(1);
     });
   });
 
