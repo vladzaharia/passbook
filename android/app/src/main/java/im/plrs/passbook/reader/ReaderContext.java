@@ -47,6 +47,8 @@ final class ReaderContext implements BridgeEmitter {
     WebSurface web;
     /** Sends a {@code capabilities} event; set by the hardware handler. */
     Runnable report = () -> { };
+    /** The current {@code capabilities.layout}; set by the layout reporter. */
+    Supplier<JSONObject> layout = () -> null;
     /** Keeps the screen on while true; set by the activity. */
     Consumer<Boolean> keepAwake = on -> { };
     /** Feature names the router advertises; set once the router exists. */

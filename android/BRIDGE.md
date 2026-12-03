@@ -211,13 +211,14 @@ A read used to hold the native gate until its verdict, so a second read during r
 
 ## Shell features (additive, still v2)
 
-Features are `nativeSignIn`, `shell`, `insets`, `crashReports` and `lockTask`. Each side sends a feature's messages only when both listed it. Shapes are in `src/shared/contracts/native-shell.ts`. The shell appends `PassBookStaff/<version> (<ios|android>)` to the WebView user agent. New state travels in events, never in the capability snapshot.
+Features are `nativeSignIn`, `shell`, `insets`, `crashReports`, `lockTask` and `displays`. Each side sends a feature's messages only when both listed it. Shapes are in `src/shared/contracts/native-shell.ts`. The shell appends `PassBookStaff/<version> (<ios|android>)` to the WebView user agent. New state travels in events, never in the capability snapshot.
 
 | Feature | Message |
 |---------|---------|
 | `nativeSignIn` | Web to app `{op:'signIn', id, next, stepUp?:true, prompt?:'login'}`; app to web `{event:'signInEnded', id, outcome:'cancelled'|'failed'|'unavailable', code?:'NO_BROWSER'|'STATE_MISMATCH'|'LINK_UNVERIFIED'}`. Success navigates instead of sending an event. `next` is an in-app path outside `/auth`. The app lists `nativeSignIn` in `ready` and `capabilities`; a page that did not list it gets no sign-in. |
 | `shell` | Web to app `{op:'openSettings', id, target:'app'|'shell'|'camera'|'bluetooth'|'nfc'}` (`shell` is the native reader settings) and `{op:'openWindow', id, kind:'admin'|'customer', path}`; app to web `{event:'shellResult', id, ok, code?}`. |
 | `insets` | App to web `{event:'insets', top, right, bottom, left, ime}` in CSS px, after `ready` and on change. Android only. The shell pads itself for the system bars and the keyboard only when the page does not list `insets`; when it does, the page owns the padding. |
+| `displays` | App to web `{event:'displays', deviceKind:'phone'|'foldable'|'tablet', regions:[{id:'main', kind:'inner'|'cover', width, height, available}]}` in CSS px, after `ready` and on change. Android reports `main` only until the secondary display package lands. Web to app `{op:'assignDisplays', id, assign}` answers `{event:'displaysResult', id, ok:false, code:'UNSUPPORTED'}` until then. Posture and hinge travel in `capabilities.layout` `{posture:'unknown'|'folded'|'unfolded'|'half-folded', division:{x,y,width,height}|null}` in CSS px, resent whenever they change. `division` is present only when the fold separates; width or height is 0 for a non-occluding fold; `folded` means only the cover display is in use. |
 | `crashReports` | App to web `{event:'crashReports', reports:[{id, kind:'crash'|'hang'|'webContent'|'anr'|'oom'|'native', at, appVersion, os, detail}]}` after `ready`, at most 20, `detail` at most 200 characters, codes only. Web to app `{op:'crashReportsAck', ids}` once `POST /scan/device/diagnostics` succeeded; the app drops acknowledged reports. |
 | `lockTask` | Web to app `{op:'lockTask', id, on}`; app to web `{event:'lockTask', id, on, ok, code?:'NOT_PERMITTED'|'UNSUPPORTED'}`. |
 
