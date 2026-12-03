@@ -104,7 +104,11 @@ export function StepUpDialog() {
               <Button variant="outline" onClick={dismissStepUp}>
                 {phase === 'confirmed' ? STEP_UP_COPY.close : STEP_UP_COPY.cancel}
               </Button>
-              <Button ref={primary} onClick={onPrimary}>
+              <Button
+                ref={primary}
+                onClick={onPrimary}
+                className="focus-visible:shadow-elevation-1"
+              >
                 {primaryLabel}
               </Button>
             </div>

@@ -121,6 +121,33 @@ describe('step-up states', () => {
     ).not.toBeNull();
   });
 
+  it('puts the title in the band beside the buddy, not in the body', async () => {
+    await open();
+    const title = screen.getByRole('heading', { name: "Confirm it's you" });
+    expect(title.closest('.band')).not.toBeNull();
+    expect(title.closest('.body')).toBeNull();
+  });
+
+  it('keeps the buddy still under reduced motion', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({
+      matches: q.includes('reduce'),
+      media: q,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+    try {
+      const store = await open();
+      for (const phase of ['asked', 'waiting', 'confirmed', 'failed'] as const) {
+        act(() => store.setStepUpPhase(phase));
+        const buddy = document.querySelector('.scene .wl-buddy');
+        expect(buddy).not.toBeNull();
+        expect(buddy).not.toHaveAttribute('data-run');
+      }
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   it('uses the generic line without a label and Continue for break-glass', async () => {
     await open('/auth/breakglass?next=%2Fadmin');
     expect(screen.getByText('This needs a recent sign-in.')).toBeInTheDocument();
