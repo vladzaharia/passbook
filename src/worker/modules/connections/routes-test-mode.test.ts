@@ -113,6 +113,7 @@ const mutating = (): [string, string, unknown?][] => [
   ['DELETE', `${P}/${id}/files/${sub}`],
   ['POST', `${P}/${id}/webhook-failures/${sub}/replay`],
   ['POST', `${P}/${id}/webhook-failures/${sub}/resolve`, {}],
+  ['DELETE', `${P}/${id}/zapier-hooks/hook1`],
 ];
 
 describe('connections are Live-only: a Test-mode principal cannot write', () => {
@@ -130,17 +131,14 @@ describe('connections are Live-only: a Test-mode principal cannot write', () => 
         const generic = p
           .replace(id, '{id}')
           .replaceAll(sub, '\u0000')
+          .replace(/\/zapier-hooks\/hook1$/, '/zapier-hooks/{hookId}')
           .replace(/\/hooks\/(register|unregister)$/, '/hooks/{action}');
         return `${m} ${generic}`;
       }),
     );
     const norm = (s: string) => s.replace(/\{(fileId|linkId|opId|cid|retentionId)\}/g, '\u0000');
     // Mode-aware, not Live-only: the key is minted in the principal's own mode and never changes the connection (N1 D8).
-    // The hook delete is fenced to the principal's own mode the same way (`removeOwnedHook`).
-    const modeAware = new Set([
-      'POST /api/v1/connections/{id}/zapier-key',
-      'DELETE /api/v1/connections/{id}/zapier-hooks/{hookId}',
-    ]);
+    const modeAware = new Set(['POST /api/v1/connections/{id}/zapier-key']);
     const missing = [...documented].map(norm).filter((d) => !tested.has(d) && !modeAware.has(d));
     // The OAuth callback is the vendor's redirect with a session check, not a write from a principal's key.
     expect(missing.filter((d) => !d.includes('/oauth/{type}/callback'))).toEqual([]);
