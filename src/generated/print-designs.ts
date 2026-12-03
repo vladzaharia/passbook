@@ -1288,7 +1288,7 @@ const REGISTRY: {
                 "font": "bold",
                 "size": [
                   88,
-                  22
+                  30
                 ],
                 "lines": 1,
                 "ls": -0.01,
@@ -1337,8 +1337,8 @@ const REGISTRY: {
                     "h": 66
                   }
                 ],
-                "base": 30,
-                "max": 42,
+                "base": 17,
+                "max": 22,
                 "align": [
                   "left"
                 ],
@@ -1356,8 +1356,8 @@ const REGISTRY: {
                     "h": 66
                   }
                 ],
-                "base": 30,
-                "max": 42,
+                "base": 17,
+                "max": 22,
                 "align": [
                   "left"
                 ],
@@ -1575,16 +1575,6 @@ const REGISTRY: {
                   "kind": "divider"
                 },
                 {
-                  "id": "seat",
-                  "kind": "field",
-                  "label": "Seat",
-                  "text": "{{pass.seat}}"
-                },
-                {
-                  "id": "d-4",
-                  "kind": "divider"
-                },
-                {
                   "id": "room",
                   "kind": "field",
                   "label": "Room",
@@ -1726,7 +1716,7 @@ const REGISTRY: {
                   "font": "bold",
                   "size": [
                     88,
-                    22
+                    30
                   ],
                   "lines": 1,
                   "ls": -0.01,
@@ -1775,8 +1765,8 @@ const REGISTRY: {
                       "h": 66
                     }
                   ],
-                  "base": 30,
-                  "max": 42,
+                  "base": 17,
+                  "max": 22,
                   "align": [
                     "left"
                   ],
@@ -1794,8 +1784,8 @@ const REGISTRY: {
                       "h": 66
                     }
                   ],
-                  "base": 30,
-                  "max": 42,
+                  "base": 17,
+                  "max": 22,
                   "align": [
                     "left"
                   ],
@@ -2013,16 +2003,6 @@ const REGISTRY: {
                     "kind": "divider"
                   },
                   {
-                    "id": "seat",
-                    "kind": "field",
-                    "label": "Seat",
-                    "text": "{{pass.seat}}"
-                  },
-                  {
-                    "id": "d-4",
-                    "kind": "divider"
-                  },
-                  {
                     "id": "room",
                     "kind": "field",
                     "label": "Room",
@@ -2163,7 +2143,7 @@ const REGISTRY: {
                   "font": "bold",
                   "size": [
                     88,
-                    22
+                    42
                   ],
                   "lines": 1,
                   "ls": -0.01,
@@ -2212,8 +2192,8 @@ const REGISTRY: {
                       "h": 100
                     }
                   ],
-                  "base": 42,
-                  "max": 60,
+                  "base": 30,
+                  "max": 30,
                   "align": [
                     "left"
                   ],
@@ -2231,8 +2211,8 @@ const REGISTRY: {
                       "h": 100
                     }
                   ],
-                  "base": 42,
-                  "max": 60,
+                  "base": 30,
+                  "max": 30,
                   "align": [
                     "left"
                   ],
@@ -2447,16 +2427,6 @@ const REGISTRY: {
                   },
                   {
                     "id": "d-3",
-                    "kind": "divider"
-                  },
-                  {
-                    "id": "seat",
-                    "kind": "field",
-                    "label": "Seat",
-                    "text": "{{pass.seat}}"
-                  },
-                  {
-                    "id": "d-4",
                     "kind": "divider"
                   },
                   {
@@ -2600,7 +2570,7 @@ const REGISTRY: {
                   "font": "bold",
                   "size": [
                     88,
-                    22
+                    42
                   ],
                   "lines": 1,
                   "ls": -0.01,
@@ -2649,8 +2619,8 @@ const REGISTRY: {
                       "h": 80
                     }
                   ],
-                  "base": 30,
-                  "max": 42,
+                  "base": 17,
+                  "max": 22,
                   "align": [
                     "left"
                   ],
@@ -2668,8 +2638,8 @@ const REGISTRY: {
                       "h": 80
                     }
                   ],
-                  "base": 30,
-                  "max": 42,
+                  "base": 17,
+                  "max": 22,
                   "align": [
                     "left"
                   ],
@@ -2761,8 +2731,8 @@ const REGISTRY: {
                       "h": 96
                     }
                   ],
-                  "base": 17,
-                  "max": 22,
+                  "base": 13,
+                  "max": 17,
                   "align": [
                     "left"
                   ],
@@ -2782,7 +2752,7 @@ const REGISTRY: {
                     "role": "extras"
                   },
                   "columns": 1,
-                  "size": 17,
+                  "size": 22,
                   "rules": "rows",
                   "frame": true,
                   "pad": 2.2,
@@ -2884,16 +2854,6 @@ const REGISTRY: {
                   },
                   {
                     "id": "d-3",
-                    "kind": "divider"
-                  },
-                  {
-                    "id": "seat",
-                    "kind": "field",
-                    "label": "Seat",
-                    "text": "{{pass.seat}}"
-                  },
-                  {
-                    "id": "d-4",
                     "kind": "divider"
                   },
                   {
@@ -3037,7 +2997,7 @@ const REGISTRY: {
                   "font": "bold",
                   "size": [
                     88,
-                    22
+                    42
                   ],
                   "lines": 1,
                   "ls": -0.01,
@@ -3086,8 +3046,8 @@ const REGISTRY: {
                       "h": 100
                     }
                   ],
-                  "base": 42,
-                  "max": 60,
+                  "base": 30,
+                  "max": 30,
                   "align": [
                     "left"
                   ],
@@ -3105,8 +3065,8 @@ const REGISTRY: {
                       "h": 100
                     }
                   ],
-                  "base": 42,
-                  "max": 60,
+                  "base": 30,
+                  "max": 30,
                   "align": [
                     "left"
                   ],
@@ -3321,16 +3281,6 @@ const REGISTRY: {
                   },
                   {
                     "id": "d-3",
-                    "kind": "divider"
-                  },
-                  {
-                    "id": "seat",
-                    "kind": "field",
-                    "label": "Seat",
-                    "text": "{{pass.seat}}"
-                  },
-                  {
-                    "id": "d-4",
                     "kind": "divider"
                   },
                   {
@@ -3477,7 +3427,7 @@ const REGISTRY: {
                 "font": "bold",
                 "size": [
                   42,
-                  17
+                  22
                 ],
                 "lines": 1,
                 "ls": -0.01,
@@ -3746,12 +3696,6 @@ const REGISTRY: {
                   "text": "{{event.doors|time}}"
                 },
                 {
-                  "id": "seat",
-                  "kind": "field",
-                  "label": "Seat",
-                  "text": "{{pass.seat}}"
-                },
-                {
                   "id": "room",
                   "kind": "field",
                   "label": "Room",
@@ -3893,7 +3837,7 @@ const REGISTRY: {
                   "font": "bold",
                   "size": [
                     42,
-                    17
+                    22
                   ],
                   "lines": 1,
                   "ls": -0.01,
@@ -4162,12 +4106,6 @@ const REGISTRY: {
                     "text": "{{event.doors|time}}"
                   },
                   {
-                    "id": "seat",
-                    "kind": "field",
-                    "label": "Seat",
-                    "text": "{{pass.seat}}"
-                  },
-                  {
                     "id": "room",
                     "kind": "field",
                     "label": "Room",
@@ -4311,7 +4249,7 @@ const REGISTRY: {
                 "font": "bold",
                 "size": [
                   30,
-                  13
+                  17
                 ],
                 "lines": 1,
                 "ls": -0.01,
@@ -4375,8 +4313,8 @@ const REGISTRY: {
                     "h": 14.44
                   }
                 ],
-                "base": 7,
-                "max": 8,
+                "base": 8,
+                "max": 10,
                 "align": [
                   "left"
                 ],
@@ -4491,10 +4429,10 @@ const REGISTRY: {
               ],
               "details": [
                 {
-                  "id": "seat",
+                  "id": "doors",
                   "kind": "field",
-                  "label": "Seat",
-                  "text": "{{pass.seat}}"
+                  "label": "Doors",
+                  "text": "{{event.doors|time}}"
                 }
               ],
               "foot": [
@@ -4695,8 +4633,8 @@ const REGISTRY: {
                       "h": 35.09
                     }
                   ],
-                  "base": 7,
-                  "max": 8,
+                  "base": 8,
+                  "max": 10,
                   "align": [
                     "left"
                   ],
@@ -4711,7 +4649,7 @@ const REGISTRY: {
                       "l": 6.4,
                       "t": 50.5,
                       "w": 40.24,
-                      "h": 21
+                      "h": 28.5
                     }
                   ],
                   "base": 8,
@@ -4730,7 +4668,7 @@ const REGISTRY: {
                       "l": 50.64,
                       "t": 50.5,
                       "w": 40.24,
-                      "h": 21
+                      "h": 28.5
                     }
                   ],
                   "base": 8,
@@ -4746,7 +4684,7 @@ const REGISTRY: {
                     "l": 48.54,
                     "t": 50.5,
                     "w": 0.25,
-                    "h": 21
+                    "h": 28.5
                   },
                   "type": "fill",
                   "role": "ink"
@@ -4755,7 +4693,7 @@ const REGISTRY: {
                   "id": "row-1",
                   "box": {
                     "l": 6.4,
-                    "t": 72.7,
+                    "t": 80.2,
                     "w": 84.49,
                     "h": 0.25
                   },
@@ -4766,16 +4704,16 @@ const REGISTRY: {
                   "id": "extras",
                   "box": {
                     "l": 6.4,
-                    "t": 75.1,
+                    "t": 82.6,
                     "w": 84.49,
-                    "h": 15
+                    "h": 7.5
                   },
                   "type": "facts",
                   "bind": {
                     "role": "extras"
                   },
-                  "columns": 2,
-                  "size": 8,
+                  "columns": 3,
+                  "size": 7,
                   "rules": "cells",
                   "frame": true,
                   "pad": 1.5,
@@ -4811,10 +4749,10 @@ const REGISTRY: {
                 ],
                 "details": [
                   {
-                    "id": "seat",
+                    "id": "doors",
                     "kind": "field",
-                    "label": "Seat",
-                    "text": "{{pass.seat}}"
+                    "label": "Doors",
+                    "text": "{{event.doors|time}}"
                   }
                 ],
                 "foot": [
@@ -5014,8 +4952,8 @@ const REGISTRY: {
                       "h": 29.09
                     }
                   ],
-                  "base": 7,
-                  "max": 8,
+                  "base": 8,
+                  "max": 10,
                   "align": [
                     "left"
                   ],
@@ -5130,10 +5068,10 @@ const REGISTRY: {
                 ],
                 "details": [
                   {
-                    "id": "seat",
+                    "id": "doors",
                     "kind": "field",
-                    "label": "Seat",
-                    "text": "{{pass.seat}}"
+                    "label": "Doors",
+                    "text": "{{event.doors|time}}"
                   }
                 ],
                 "foot": [
@@ -5333,8 +5271,8 @@ const REGISTRY: {
                       "h": 31.69
                     }
                   ],
-                  "base": 7,
-                  "max": 8,
+                  "base": 8,
+                  "max": 10,
                   "align": [
                     "left"
                   ],
@@ -5349,7 +5287,7 @@ const REGISTRY: {
                       "l": 6.4,
                       "t": 50.5,
                       "w": 42.44,
-                      "h": 21
+                      "h": 28.5
                     }
                   ],
                   "base": 8,
@@ -5368,7 +5306,7 @@ const REGISTRY: {
                       "l": 52.84,
                       "t": 50.5,
                       "w": 42.44,
-                      "h": 21
+                      "h": 28.5
                     }
                   ],
                   "base": 8,
@@ -5384,7 +5322,7 @@ const REGISTRY: {
                     "l": 50.74,
                     "t": 50.5,
                     "w": 0.25,
-                    "h": 21
+                    "h": 28.5
                   },
                   "type": "fill",
                   "role": "ink"
@@ -5393,7 +5331,7 @@ const REGISTRY: {
                   "id": "row-1",
                   "box": {
                     "l": 6.4,
-                    "t": 72.7,
+                    "t": 80.2,
                     "w": 88.89,
                     "h": 0.25
                   },
@@ -5404,15 +5342,15 @@ const REGISTRY: {
                   "id": "extras",
                   "box": {
                     "l": 6.4,
-                    "t": 75.1,
+                    "t": 82.6,
                     "w": 88.89,
-                    "h": 15
+                    "h": 7.5
                   },
                   "type": "facts",
                   "bind": {
                     "role": "extras"
                   },
-                  "columns": 2,
+                  "columns": 3,
                   "size": 8,
                   "rules": "cells",
                   "frame": true,
@@ -5449,10 +5387,10 @@ const REGISTRY: {
                 ],
                 "details": [
                   {
-                    "id": "seat",
+                    "id": "doors",
                     "kind": "field",
-                    "label": "Seat",
-                    "text": "{{pass.seat}}"
+                    "label": "Doors",
+                    "text": "{{event.doors|time}}"
                   }
                 ],
                 "foot": [
@@ -5621,8 +5559,8 @@ const REGISTRY: {
                       "h": 9.5
                     }
                   ],
-                  "base": 8,
-                  "max": 10,
+                  "base": 7,
+                  "max": 8,
                   "align": [
                     "left"
                   ],
@@ -5640,8 +5578,8 @@ const REGISTRY: {
                       "h": 19.2
                     }
                   ],
-                  "base": 8,
-                  "max": 10,
+                  "base": 7,
+                  "max": 8,
                   "align": [
                     "left"
                   ],
@@ -5720,10 +5658,10 @@ const REGISTRY: {
                 ],
                 "details": [
                   {
-                    "id": "seat",
+                    "id": "doors",
                     "kind": "field",
-                    "label": "Seat",
-                    "text": "{{pass.seat}}"
+                    "label": "Doors",
+                    "text": "{{event.doors|time}}"
                   }
                 ],
                 "foot": [
@@ -5840,7 +5778,7 @@ const REGISTRY: {
                   "font": "bold",
                   "size": [
                     30,
-                    13
+                    17
                   ],
                   "lines": 1,
                   "ls": -0.01,
@@ -5923,8 +5861,8 @@ const REGISTRY: {
                       "h": 23.19
                     }
                   ],
-                  "base": 7,
-                  "max": 8,
+                  "base": 8,
+                  "max": 10,
                   "align": [
                     "left"
                   ],
@@ -6039,10 +5977,10 @@ const REGISTRY: {
                 ],
                 "details": [
                   {
-                    "id": "seat",
+                    "id": "doors",
                     "kind": "field",
-                    "label": "Seat",
-                    "text": "{{pass.seat}}"
+                    "label": "Doors",
+                    "text": "{{event.doors|time}}"
                   }
                 ],
                 "foot": [
@@ -6169,28 +6107,6 @@ const REGISTRY: {
                 "role": "ink"
               },
               {
-                "id": "r1",
-                "box": {
-                  "l": 4,
-                  "t": 56.2,
-                  "w": 46,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "r2",
-                "box": {
-                  "l": 4,
-                  "t": 65.4,
-                  "w": 46,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
                 "id": "r3",
                 "box": {
                   "l": 4,
@@ -6208,21 +6124,21 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4.6,
-                    "t": 47.8,
+                    "t": 48.5,
                     "w": 44.8,
-                    "h": 8
+                    "h": 7.3
                   },
                   {
                     "l": 4.6,
-                    "t": 57,
+                    "t": 57.7,
                     "w": 44.8,
-                    "h": 8
+                    "h": 7.3
                   },
                   {
                     "l": 4.6,
-                    "t": 66.2,
+                    "t": 66.9,
                     "w": 44.8,
-                    "h": 15.4
+                    "h": 14.5
                   }
                 ],
                 "base": 8,
@@ -6325,9 +6241,9 @@ const REGISTRY: {
                 "id": "kicker",
                 "box": {
                   "l": 4,
-                  "t": 16.2,
+                  "t": 16.9,
                   "w": 46,
-                  "h": 3.2
+                  "h": 2.9
                 },
                 "type": "text",
                 "bind": {
@@ -6344,54 +6260,10 @@ const REGISTRY: {
                 "colour": "ink"
               },
               {
-                "id": "r0",
-                "box": {
-                  "l": 4,
-                  "t": 19.4,
-                  "w": 46,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "r2",
-                "box": {
-                  "l": 4,
-                  "t": 70.95,
-                  "w": 46,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "r3",
-                "box": {
-                  "l": 4,
-                  "t": 77.3,
-                  "w": 46,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "r1",
-                "box": {
-                  "l": 4,
-                  "t": 65.85,
-                  "w": 46,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
                 "id": "code",
                 "box": {
                   "l": 8.83,
-                  "t": 19.6,
+                  "t": 20,
                   "w": 36.33,
                   "h": 36.33
                 },
@@ -6403,7 +6275,7 @@ const REGISTRY: {
                 "id": "typed",
                 "box": {
                   "l": 9,
-                  "t": 56.2,
+                  "t": 56.5,
                   "w": 36,
                   "h": 9.5
                 },
@@ -6437,7 +6309,7 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4.6,
-                    "t": 71.4,
+                    "t": 71.6,
                     "w": 44.8,
                     "h": 5.2
                   }
@@ -6457,13 +6329,13 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4.6,
-                    "t": 66,
+                    "t": 66.4,
                     "w": 22,
                     "h": 5
                   },
                   {
                     "l": 27.4,
-                    "t": 66,
+                    "t": 66.4,
                     "w": 22,
                     "h": 5
                   }
@@ -6585,7 +6457,7 @@ const REGISTRY: {
                   "l": 4,
                   "t": 20.2,
                   "w": 46,
-                  "h": 6
+                  "h": 7.2
                 },
                 "type": "text",
                 "bind": {
@@ -6604,18 +6476,7 @@ const REGISTRY: {
                 "id": "r0",
                 "box": {
                   "l": 4,
-                  "t": 26.2,
-                  "w": 46,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "r1",
-                "box": {
-                  "l": 4,
-                  "t": 31.55,
+                  "t": 27.4,
                   "w": 46,
                   "h": 0.2
                 },
@@ -6626,19 +6487,19 @@ const REGISTRY: {
                 "id": "code",
                 "box": {
                   "l": 3,
-                  "t": 38.4,
-                  "w": 27.94,
-                  "h": 28
+                  "t": 35.7,
+                  "w": 31,
+                  "h": 31
                 },
                 "type": "code",
                 "symbology": "qr",
-                "dots": 10
+                "dots": 11
               },
               {
                 "id": "typed",
                 "box": {
-                  "l": 8.9,
-                  "t": 66.5,
+                  "l": 6.9,
+                  "t": 66.8,
                   "w": 36,
                   "h": 9.5
                 },
@@ -6653,15 +6514,15 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4.6,
-                    "t": 26.5,
+                    "t": 28.8,
                     "w": 22,
-                    "h": 5
+                    "h": 5.4
                   },
                   {
                     "l": 27.6,
-                    "t": 26.5,
+                    "t": 28.8,
                     "w": 22,
-                    "h": 5
+                    "h": 5.4
                   }
                 ],
                 "base": 8,
@@ -6677,16 +6538,10 @@ const REGISTRY: {
                 "region": "details",
                 "boxes": [
                   {
-                    "l": 4.6,
-                    "t": 31.7,
-                    "w": 22,
-                    "h": 5
-                  },
-                  {
-                    "l": 27.6,
-                    "t": 31.7,
-                    "w": 22,
-                    "h": 5
+                    "l": 35.4,
+                    "t": 35.7,
+                    "w": 14.6,
+                    "h": 30
                   }
                 ],
                 "base": 6,
@@ -6703,9 +6558,9 @@ const REGISTRY: {
                 "region": "foot",
                 "boxes": [
                   {
-                    "l": 8.9,
-                    "t": 77.6,
-                    "w": 42.1,
+                    "l": 6.9,
+                    "t": 77,
+                    "w": 43,
                     "h": 5
                   }
                 ],
@@ -6864,60 +6719,27 @@ const REGISTRY: {
                 "role": "ink"
               },
               {
-                "id": "r1",
-                "box": {
-                  "l": 4,
-                  "t": 36.7,
-                  "w": 77.6,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "r2",
-                "box": {
-                  "l": 4,
-                  "t": 50.9,
-                  "w": 77.6,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "c1",
-                "box": {
-                  "l": 42.6,
-                  "t": 29,
-                  "w": 0.2,
-                  "h": 7.7
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
                 "id": "r-lead",
                 "type": "region",
                 "region": "lead",
                 "boxes": [
                   {
                     "l": 4.6,
-                    "t": 29.5,
+                    "t": 30.4,
                     "w": 37.4,
-                    "h": 7.1
+                    "h": 8.4
                   },
                   {
                     "l": 43.4,
-                    "t": 29.5,
+                    "t": 30.4,
                     "w": 37.6,
-                    "h": 7.1
+                    "h": 8.4
                   },
                   {
                     "l": 4.6,
-                    "t": 37.2,
+                    "t": 39.4,
                     "w": 76.4,
-                    "h": 13.5
+                    "h": 11.6
                   }
                 ],
                 "base": 8,
@@ -7087,37 +6909,15 @@ const REGISTRY: {
                 "size": 8
               },
               {
-                "id": "r0",
-                "box": {
-                  "l": 41.2,
-                  "t": 28.4,
-                  "w": 40.4,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "r1",
-                "box": {
-                  "l": 41.2,
-                  "t": 37.2,
-                  "w": 40.4,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
                 "id": "r-info",
                 "type": "region",
                 "region": "info",
                 "boxes": [
                   {
                     "l": 43,
-                    "t": 29.2,
+                    "t": 28.8,
                     "w": 38.6,
-                    "h": 7.4
+                    "h": 8.2
                   }
                 ],
                 "base": 10,
@@ -7135,7 +6935,7 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 43,
-                    "t": 38,
+                    "t": 37.8,
                     "w": 38.6,
                     "h": 7.6
                   }
@@ -7311,28 +7111,6 @@ const REGISTRY: {
                 "role": "ink"
               },
               {
-                "id": "r1",
-                "box": {
-                  "l": 4,
-                  "t": 31.4,
-                  "w": 46,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "r2",
-                "box": {
-                  "l": 4,
-                  "t": 37.2,
-                  "w": 46,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
                 "id": "cv",
                 "box": {
                   "l": 51.6,
@@ -7370,7 +7148,7 @@ const REGISTRY: {
                 "id": "typed",
                 "box": {
                   "l": 4,
-                  "t": 38.4,
+                  "t": 39.6,
                   "w": 36,
                   "h": 9.5
                 },
@@ -7385,15 +7163,15 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4.6,
-                    "t": 25.6,
+                    "t": 26.4,
                     "w": 22,
-                    "h": 5.6
+                    "h": 6.4
                   },
                   {
                     "l": 27.6,
-                    "t": 25.6,
+                    "t": 26.4,
                     "w": 22,
-                    "h": 5.6
+                    "h": 6.4
                   }
                 ],
                 "base": 8,
@@ -7410,13 +7188,13 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4.6,
-                    "t": 31.8,
+                    "t": 33.4,
                     "w": 22,
                     "h": 5
                   },
                   {
                     "l": 27.6,
-                    "t": 31.8,
+                    "t": 33.4,
                     "w": 22,
                     "h": 5
                   }
@@ -13305,4 +13083,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","title","typed"]},"ledger":{"aliases":[],"slots":["bg","bot-rule","brand","c1","cb","chip","code","code-rule","col-1","col-2","credit","cv","extras","fold","foot-rule","hair","head-hair","head-rule","hero","info-rule","kicker","kind","logo","meta","r-details","r-foot","r-info","r-lead","r0","r1","r2","r3","row-1","rule","table","top-rule","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","title","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","title","typed"]},"ledger":{"aliases":[],"slots":["bg","bot-rule","brand","cb","chip","code","code-rule","col-1","col-2","credit","cv","extras","fold","foot-rule","hair","head-hair","head-rule","hero","info-rule","kicker","kind","logo","meta","r-details","r-foot","r-info","r-lead","r0","r3","row-1","rule","table","top-rule","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","title","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};

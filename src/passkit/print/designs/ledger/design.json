@@ -111,7 +111,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [88, 22],
+            "size": [88, 30],
             "colour": "ink",
             "box": {
               "l": 12,
@@ -165,8 +165,8 @@
                 "h": 66
               }
             ],
-            "base": 30,
-            "max": 42,
+            "base": 17,
+            "max": 22,
             "gap": 1.5
           },
           {
@@ -181,8 +181,8 @@
                 "h": 66
               }
             ],
-            "base": 30,
-            "max": 42,
+            "base": 17,
+            "max": 22,
             "gap": 1.5
           },
           {
@@ -407,16 +407,6 @@
               "kind": "divider"
             },
             {
-              "id": "seat",
-              "kind": "field",
-              "label": "Seat",
-              "text": "{{pass.seat}}"
-            },
-            {
-              "id": "d-4",
-              "kind": "divider"
-            },
-            {
               "id": "room",
               "kind": "field",
               "label": "Room",
@@ -518,7 +508,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [88, 22],
+              "size": [88, 42],
               "colour": "ink",
               "box": {
                 "l": 12,
@@ -572,8 +562,8 @@
                   "h": 80
                 }
               ],
-              "base": 30,
-              "max": 42,
+              "base": 17,
+              "max": 22,
               "gap": 1.5
             },
             {
@@ -588,8 +578,8 @@
                   "h": 80
                 }
               ],
-              "base": 30,
-              "max": 42,
+              "base": 17,
+              "max": 22,
               "gap": 1.5
             },
             {
@@ -678,8 +668,8 @@
                   "h": 96
                 }
               ],
-              "base": 17,
-              "max": 22,
+              "base": 13,
+              "max": 17,
               "gap": 1.5,
               "overflow": "foot"
             },
@@ -697,7 +687,7 @@
               },
               "rules": "rows",
               "columns": 1,
-              "size": 17,
+              "size": 22,
               "pad": 2.2,
               "ruleWeight": 0.25,
               "frame": true
@@ -814,16 +804,6 @@
                 "kind": "divider"
               },
               {
-                "id": "seat",
-                "kind": "field",
-                "label": "Seat",
-                "text": "{{pass.seat}}"
-              },
-              {
-                "id": "d-4",
-                "kind": "divider"
-              },
-              {
                 "id": "room",
                 "kind": "field",
                 "label": "Room",
@@ -924,7 +904,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [88, 22],
+              "size": [88, 42],
               "colour": "ink",
               "box": {
                 "l": 12,
@@ -978,8 +958,8 @@
                   "h": 100
                 }
               ],
-              "base": 42,
-              "max": 60,
+              "base": 30,
+              "max": 30,
               "gap": 1.5
             },
             {
@@ -994,8 +974,8 @@
                   "h": 100
                 }
               ],
-              "base": 42,
-              "max": 60,
+              "base": 30,
+              "max": 30,
               "gap": 1.5
             },
             {
@@ -1220,16 +1200,6 @@
                 "kind": "divider"
               },
               {
-                "id": "seat",
-                "kind": "field",
-                "label": "Seat",
-                "text": "{{pass.seat}}"
-              },
-              {
-                "id": "d-4",
-                "kind": "divider"
-              },
-              {
                 "id": "room",
                 "kind": "field",
                 "label": "Room",
@@ -1330,7 +1300,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [88, 22],
+              "size": [88, 30],
               "colour": "ink",
               "box": {
                 "l": 12,
@@ -1384,8 +1354,8 @@
                   "h": 66
                 }
               ],
-              "base": 30,
-              "max": 42,
+              "base": 17,
+              "max": 22,
               "gap": 1.5
             },
             {
@@ -1400,8 +1370,8 @@
                   "h": 66
                 }
               ],
-              "base": 30,
-              "max": 42,
+              "base": 17,
+              "max": 22,
               "gap": 1.5
             },
             {
@@ -1626,16 +1596,6 @@
                 "kind": "divider"
               },
               {
-                "id": "seat",
-                "kind": "field",
-                "label": "Seat",
-                "text": "{{pass.seat}}"
-              },
-              {
-                "id": "d-4",
-                "kind": "divider"
-              },
-              {
                 "id": "room",
                 "kind": "field",
                 "label": "Room",
@@ -1736,7 +1696,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [88, 22],
+              "size": [88, 42],
               "colour": "ink",
               "box": {
                 "l": 12,
@@ -1790,8 +1750,8 @@
                   "h": 100
                 }
               ],
-              "base": 42,
-              "max": 60,
+              "base": 30,
+              "max": 30,
               "gap": 1.5
             },
             {
@@ -1806,8 +1766,8 @@
                   "h": 100
                 }
               ],
-              "base": 42,
-              "max": 60,
+              "base": 30,
+              "max": 30,
               "gap": 1.5
             },
             {
@@ -2032,16 +1992,6 @@
                 "kind": "divider"
               },
               {
-                "id": "seat",
-                "kind": "field",
-                "label": "Seat",
-                "text": "{{pass.seat}}"
-              },
-              {
-                "id": "d-4",
-                "kind": "divider"
-              },
-              {
                 "id": "room",
                 "kind": "field",
                 "label": "Room",
@@ -2145,7 +2095,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [42, 17],
+            "size": [42, 22],
             "colour": "ink",
             "box": {
               "l": 8,
@@ -2379,7 +2329,7 @@
         },
         "baselineFrom": {
           "part": "baseline-admission",
-          "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date"]
+          "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date", "seat"]
         }
       },
       "sizes": {
@@ -2475,7 +2425,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [42, 17],
+              "size": [42, 22],
               "colour": "ink",
               "box": {
                 "l": 8,
@@ -2709,7 +2659,7 @@
           },
           "baselineFrom": {
             "part": "baseline-admission",
-            "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date"]
+            "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date", "seat"]
           }
         }
       }
@@ -2807,7 +2757,7 @@
               "role": "holder"
             },
             "font": "bold",
-            "size": [30, 13],
+            "size": [30, 17],
             "colour": "ink",
             "box": {
               "l": 5.5,
@@ -2876,8 +2826,8 @@
                 "h": 14.44
               }
             ],
-            "base": 7,
-            "max": 8,
+            "base": 8,
+            "max": 10,
             "gap": 1.5
           },
           {
@@ -2961,7 +2911,7 @@
         },
         "baselineFrom": {
           "part": "baseline-admission",
-          "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date", "doors", "room"]
+          "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date", "seat", "room"]
         }
       },
       "sizes": {
@@ -3057,7 +3007,7 @@
                 "role": "holder"
               },
               "font": "bold",
-              "size": [30, 13],
+              "size": [30, 17],
               "colour": "ink",
               "box": {
                 "l": 6.4,
@@ -3145,8 +3095,8 @@
                   "h": 23.19
                 }
               ],
-              "base": 7,
-              "max": 8,
+              "base": 8,
+              "max": 10,
               "gap": 1.5
             },
             {
@@ -3230,7 +3180,7 @@
           },
           "baselineFrom": {
             "part": "baseline-admission",
-            "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date", "doors", "room"]
+            "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date", "seat", "room"]
           }
         },
         "postcard": {
@@ -3413,8 +3363,8 @@
                   "h": 31.69
                 }
               ],
-              "base": 7,
-              "max": 8,
+              "base": 8,
+              "max": 10,
               "gap": 1.5
             },
             {
@@ -3426,7 +3376,7 @@
                   "l": 6.4,
                   "t": 50.5,
                   "w": 42.44,
-                  "h": 21
+                  "h": 28.5
                 }
               ],
               "base": 8,
@@ -3442,7 +3392,7 @@
                   "l": 52.84,
                   "t": 50.5,
                   "w": 42.44,
-                  "h": 21
+                  "h": 28.5
                 }
               ],
               "base": 8,
@@ -3457,7 +3407,7 @@
                 "l": 50.74,
                 "t": 50.5,
                 "w": 0.25,
-                "h": 21
+                "h": 28.5
               }
             },
             {
@@ -3466,7 +3416,7 @@
               "role": "ink",
               "box": {
                 "l": 6.4,
-                "t": 72.7,
+                "t": 80.2,
                 "w": 88.89,
                 "h": 0.25
               }
@@ -3479,13 +3429,13 @@
               },
               "box": {
                 "l": 6.4,
-                "t": 75.1,
+                "t": 82.6,
                 "w": 88.89,
-                "h": 15
+                "h": 7.5
               },
               "rules": "cells",
               "frame": true,
-              "columns": 2,
+              "columns": 3,
               "size": 8,
               "pad": 1.5,
               "ruleWeight": 0.25
@@ -3498,7 +3448,7 @@
           },
           "baselineFrom": {
             "part": "baseline-admission",
-            "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date", "doors", "room"]
+            "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date", "seat", "room"]
           }
         },
         "a6": {
@@ -3681,8 +3631,8 @@
                   "h": 35.09
                 }
               ],
-              "base": 7,
-              "max": 8,
+              "base": 8,
+              "max": 10,
               "gap": 1.5
             },
             {
@@ -3694,7 +3644,7 @@
                   "l": 6.4,
                   "t": 50.5,
                   "w": 40.24,
-                  "h": 21
+                  "h": 28.5
                 }
               ],
               "base": 8,
@@ -3710,7 +3660,7 @@
                   "l": 50.64,
                   "t": 50.5,
                   "w": 40.24,
-                  "h": 21
+                  "h": 28.5
                 }
               ],
               "base": 8,
@@ -3725,7 +3675,7 @@
                 "l": 48.54,
                 "t": 50.5,
                 "w": 0.25,
-                "h": 21
+                "h": 28.5
               }
             },
             {
@@ -3734,7 +3684,7 @@
               "role": "ink",
               "box": {
                 "l": 6.4,
-                "t": 72.7,
+                "t": 80.2,
                 "w": 84.49,
                 "h": 0.25
               }
@@ -3747,14 +3697,14 @@
               },
               "box": {
                 "l": 6.4,
-                "t": 75.1,
+                "t": 82.6,
                 "w": 84.49,
-                "h": 15
+                "h": 7.5
               },
               "rules": "cells",
               "frame": true,
-              "columns": 2,
-              "size": 8,
+              "columns": 3,
+              "size": 7,
               "pad": 1.5,
               "ruleWeight": 0.25
             }
@@ -3766,7 +3716,7 @@
           },
           "baselineFrom": {
             "part": "baseline-admission",
-            "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date", "doors", "room"]
+            "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date", "seat", "room"]
           }
         },
         "dl": {
@@ -3949,8 +3899,8 @@
                   "h": 29.09
                 }
               ],
-              "base": 7,
-              "max": 8,
+              "base": 8,
+              "max": 10,
               "gap": 1.5
             },
             {
@@ -4034,7 +3984,7 @@
           },
           "baselineFrom": {
             "part": "baseline-admission",
-            "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date", "doors", "room"]
+            "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date", "seat", "room"]
           }
         },
         "stub": {
@@ -4186,8 +4136,8 @@
                   "h": 9.5
                 }
               ],
-              "base": 8,
-              "max": 10,
+              "base": 7,
+              "max": 8,
               "gap": 1.5
             },
             {
@@ -4202,8 +4152,8 @@
                   "h": 19.2
                 }
               ],
-              "base": 8,
-              "max": 10,
+              "base": 7,
+              "max": 8,
               "gap": 1.5
             },
             {
@@ -4254,7 +4204,7 @@
           },
           "baselineFrom": {
             "part": "baseline-admission",
-            "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date", "doors", "room"]
+            "drop": ["holder", "sessions", "fields", "stub-seat", "stub-date", "seat", "room"]
           }
         }
       }
@@ -4370,60 +4320,27 @@
             }
           },
           {
-            "id": "r1",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 4,
-              "t": 36.7,
-              "w": 77.6,
-              "h": 0.2
-            }
-          },
-          {
-            "id": "r2",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 4,
-              "t": 50.9,
-              "w": 77.6,
-              "h": 0.2
-            }
-          },
-          {
-            "id": "c1",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 42.6,
-              "t": 29,
-              "w": 0.2,
-              "h": 7.7
-            }
-          },
-          {
             "id": "r-lead",
             "type": "region",
             "region": "lead",
             "boxes": [
               {
                 "l": 4.6,
-                "t": 29.5,
+                "t": 30.4,
                 "w": 37.4,
-                "h": 7.1
+                "h": 8.4
               },
               {
                 "l": 43.4,
-                "t": 29.5,
+                "t": 30.4,
                 "w": 37.6,
-                "h": 7.1
+                "h": 8.4
               },
               {
                 "l": 4.6,
-                "t": 37.2,
+                "t": 39.4,
                 "w": 76.4,
-                "h": 13.5
+                "h": 11.6
               }
             ],
             "base": 8,
@@ -4578,37 +4495,15 @@
             }
           },
           {
-            "id": "r0",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 41.2,
-              "t": 28.4,
-              "w": 40.4,
-              "h": 0.2
-            }
-          },
-          {
-            "id": "r1",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 41.2,
-              "t": 37.2,
-              "w": 40.4,
-              "h": 0.2
-            }
-          },
-          {
             "id": "r-info",
             "type": "region",
             "region": "info",
             "boxes": [
               {
                 "l": 43,
-                "t": 29.2,
+                "t": 28.8,
                 "w": 38.6,
-                "h": 7.4
+                "h": 8.2
               }
             ],
             "base": 10,
@@ -4623,7 +4518,7 @@
             "boxes": [
               {
                 "l": 43,
-                "t": 38,
+                "t": 37.8,
                 "w": 38.6,
                 "h": 7.6
               }
@@ -4775,28 +4670,6 @@
             }
           },
           {
-            "id": "r1",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 4,
-              "t": 31.4,
-              "w": 46,
-              "h": 0.2
-            }
-          },
-          {
-            "id": "r2",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 4,
-              "t": 37.2,
-              "w": 46,
-              "h": 0.2
-            }
-          },
-          {
             "id": "cv",
             "type": "fill",
             "role": "ink",
@@ -4837,7 +4710,7 @@
             "size": 8,
             "box": {
               "l": 4,
-              "t": 38.4,
+              "t": 39.6,
               "w": 36,
               "h": 9.5
             }
@@ -4849,15 +4722,15 @@
             "boxes": [
               {
                 "l": 4.6,
-                "t": 25.6,
+                "t": 26.4,
                 "w": 22,
-                "h": 5.6
+                "h": 6.4
               },
               {
                 "l": 27.6,
-                "t": 25.6,
+                "t": 26.4,
                 "w": 22,
-                "h": 5.6
+                "h": 6.4
               }
             ],
             "base": 8,
@@ -4871,13 +4744,13 @@
             "boxes": [
               {
                 "l": 4.6,
-                "t": 31.8,
+                "t": 33.4,
                 "w": 22,
                 "h": 5
               },
               {
                 "l": 27.6,
-                "t": 31.8,
+                "t": 33.4,
                 "w": 22,
                 "h": 5
               }
@@ -5024,28 +4897,6 @@
             }
           },
           {
-            "id": "r1",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 4,
-              "t": 56.2,
-              "w": 46,
-              "h": 0.2
-            }
-          },
-          {
-            "id": "r2",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 4,
-              "t": 65.4,
-              "w": 46,
-              "h": 0.2
-            }
-          },
-          {
             "id": "r3",
             "type": "fill",
             "role": "ink",
@@ -5063,21 +4914,21 @@
             "boxes": [
               {
                 "l": 4.6,
-                "t": 47.8,
+                "t": 48.5,
                 "w": 44.8,
-                "h": 8
+                "h": 7.3
               },
               {
                 "l": 4.6,
-                "t": 57,
+                "t": 57.7,
                 "w": 44.8,
-                "h": 8
+                "h": 7.3
               },
               {
                 "l": 4.6,
-                "t": 66.2,
+                "t": 66.9,
                 "w": 44.8,
-                "h": 15.4
+                "h": 14.5
               }
             ],
             "base": 8,
@@ -5175,57 +5026,13 @@
             "colour": "ink",
             "box": {
               "l": 4,
-              "t": 16.2,
+              "t": 16.9,
               "w": 46,
-              "h": 3.2
+              "h": 2.9
             },
             "case": "upper",
             "ls": 0.06,
             "lines": 1
-          },
-          {
-            "id": "r0",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 4,
-              "t": 19.4,
-              "w": 46,
-              "h": 0.2
-            }
-          },
-          {
-            "id": "r2",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 4,
-              "t": 70.95,
-              "w": 46,
-              "h": 0.2
-            }
-          },
-          {
-            "id": "r3",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 4,
-              "t": 77.3,
-              "w": 46,
-              "h": 0.2
-            }
-          },
-          {
-            "id": "r1",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 4,
-              "t": 65.85,
-              "w": 46,
-              "h": 0.2
-            }
           },
           {
             "id": "code",
@@ -5233,7 +5040,7 @@
             "symbology": "qr",
             "box": {
               "l": 8.83,
-              "t": 19.6,
+              "t": 20,
               "w": 36.33,
               "h": 36.33
             },
@@ -5246,7 +5053,7 @@
             "size": 8,
             "box": {
               "l": 9,
-              "t": 56.2,
+              "t": 56.5,
               "w": 36,
               "h": 9.5
             }
@@ -5274,7 +5081,7 @@
             "boxes": [
               {
                 "l": 4.6,
-                "t": 71.4,
+                "t": 71.6,
                 "w": 44.8,
                 "h": 5.2
               }
@@ -5291,13 +5098,13 @@
             "boxes": [
               {
                 "l": 4.6,
-                "t": 66,
+                "t": 66.4,
                 "w": 22,
                 "h": 5
               },
               {
                 "l": 27.4,
-                "t": 66,
+                "t": 66.4,
                 "w": 22,
                 "h": 5
               }
@@ -5408,7 +5215,7 @@
               "l": 4,
               "t": 20.2,
               "w": 46,
-              "h": 6
+              "h": 7.2
             },
             "lines": 1,
             "ls": -0.01
@@ -5419,18 +5226,7 @@
             "role": "ink",
             "box": {
               "l": 4,
-              "t": 26.2,
-              "w": 46,
-              "h": 0.2
-            }
-          },
-          {
-            "id": "r1",
-            "type": "fill",
-            "role": "ink",
-            "box": {
-              "l": 4,
-              "t": 31.55,
+              "t": 27.4,
               "w": 46,
               "h": 0.2
             }
@@ -5441,11 +5237,11 @@
             "symbology": "qr",
             "box": {
               "l": 3,
-              "t": 38.4,
-              "w": 27.94,
-              "h": 28
+              "t": 35.7,
+              "w": 31,
+              "h": 31
             },
-            "dots": 10
+            "dots": 11
           },
           {
             "id": "typed",
@@ -5453,8 +5249,8 @@
             "lines": 2,
             "size": 8,
             "box": {
-              "l": 8.9,
-              "t": 66.5,
+              "l": 6.9,
+              "t": 66.8,
               "w": 36,
               "h": 9.5
             }
@@ -5466,15 +5262,15 @@
             "boxes": [
               {
                 "l": 4.6,
-                "t": 26.5,
+                "t": 28.8,
                 "w": 22,
-                "h": 5
+                "h": 5.4
               },
               {
                 "l": 27.6,
-                "t": 26.5,
+                "t": 28.8,
                 "w": 22,
-                "h": 5
+                "h": 5.4
               }
             ],
             "base": 8,
@@ -5487,16 +5283,10 @@
             "region": "details",
             "boxes": [
               {
-                "l": 4.6,
-                "t": 31.7,
-                "w": 22,
-                "h": 5
-              },
-              {
-                "l": 27.6,
-                "t": 31.7,
-                "w": 22,
-                "h": 5
+                "l": 35.4,
+                "t": 35.7,
+                "w": 14.6,
+                "h": 30
               }
             ],
             "base": 6,
@@ -5510,9 +5300,9 @@
             "region": "foot",
             "boxes": [
               {
-                "l": 8.9,
-                "t": 77.6,
-                "w": 42.1,
+                "l": 6.9,
+                "t": 77,
+                "w": 43,
                 "h": 5
               }
             ],
