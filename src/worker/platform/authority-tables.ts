@@ -103,7 +103,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   scan_events: { org: 'org_id', mode: 'mode' },
   scan_event_templates: { org: null, edges: [edge('event_id', 'scan_events')] },
   scanners: { org: 'org_id', mode: 'mode' },
-  // Its insert trigger ends the device's help, push and kiosk handles and writes the feed row (0475): one insert, in the switch grant.
+  // Its insert trigger ends the device's help, push and kiosk handles and writes the feed row (0487): one insert, in the switch grant.
   scanner_type_changes: { org: 'org_id', mode: 'mode' },
   // Its triggers move scanners.config_epoch: written only through a scanner of the grant's tenant.
   scanner_templates: { org: null, edges: [edge('scanner_id', 'scanners')] },
@@ -299,12 +299,11 @@ export function epochColumns(table: string): Set<string> {
 export const APPEND_ONLY_TABLES = ['audit_log'] as const;
 
 /**
- * Unguarded tables whose triggers write a guarded table. An `include` part on one would reach the guarded
- * table through the trigger, so parts refuse them. `request_log`: its insert trigger stamps the guarded
- * `developer_sandboxes` progress columns (0176). `cli_sessions`: ending a CLI token revokes its `api_keys` row
- * (0245). `connection_ops`: a dead op writes its `connection.op_failed` row to the guarded `event_feed` (0267).
- * `scan_help_requests`: its opened, escalated, resolved and expired triggers write help rows to the guarded
- * `event_feed` (0350). `scan_kiosk_status`: its offline, online, locked and refused triggers write kiosk status rows to `event_feed` (0474). A test derives the list from the migrated schema.
+ * Unguarded tables whose triggers write a guarded table. An `include` part on one would reach the guarded table through the trigger, so parts refuse them.
+ * `request_log`: its insert trigger stamps the guarded `developer_sandboxes` progress columns (0176). `cli_sessions`: ending a CLI token revokes its `api_keys` row
+ * (0245). `connection_ops`: a dead op writes its `connection.op_failed` row to the guarded `event_feed` (0267). `scan_help_requests`: its opened, escalated, resolved
+ * and expired triggers write help rows to the guarded `event_feed` (0350). `scan_kiosk_status`: its offline, online, locked and refused triggers write kiosk status
+ * rows to `event_feed` (0486). A test derives the list from the migrated schema.
  */
 export const TRIGGER_WRITES_GUARDED: readonly string[] = [
   'cli_sessions',
