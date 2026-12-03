@@ -226,7 +226,52 @@ export function gateProblems(needs: Record<string, { result: string }>, reuse: b
     .map(([name, n]) => `${name}: ${n.result}`);
 }
 
+export interface BaseInput {
+  eventName: string;
+  /** GITHUB_REF, e.g. refs/heads/land/sweep-17. */
+  ref: string;
+  prBaseSha?: string;
+  /** github.event.before: the branch's previous tip; all zeros on a first push. */
+  before?: string;
+}
+
+const isZeros = (sha: string | undefined) => !sha || /^0+$/.test(sha);
+
+/**
+ * The ref the base-relative checks (migrations, OpenAPI, print ids, changelog) compare with.
+ * A PR: its base. A land/** push: where it left main, since its PR run is skipped and nothing else compares it with main.
+ * Any other push: the previous tip, or HEAD^ when there is none.
+ */
+export function resolveBase(
+  input: BaseInput,
+  git: { mergeBaseWithMain: () => string; parent: () => string },
+): string {
+  if (input.eventName === 'pull_request' && !isZeros(input.prBaseSha))
+    return input.prBaseSha as string;
+  if (input.eventName === 'push' && input.ref.startsWith('refs/heads/land/'))
+    return git.mergeBaseWithMain();
+  return isZeros(input.before) ? git.parent() : (input.before as string);
+}
+
 function main() {
+  if (process.argv[2] === 'base') {
+    const out = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim();
+    console.log(
+      resolveBase(
+        {
+          eventName: process.env.EVENT_NAME ?? '',
+          ref: process.env.GITHUB_REF ?? '',
+          prBaseSha: process.env.PR_BASE_SHA,
+          before: process.env.BEFORE,
+        },
+        {
+          mergeBaseWithMain: () => out(['merge-base', 'HEAD', 'origin/main']),
+          parent: () => out(['rev-parse', 'HEAD^']),
+        },
+      ),
+    );
+    return;
+  }
   if (process.argv[2] === 'gate') {
     const problems = gateProblems(
       JSON.parse(process.env.NEEDS ?? '{}'),

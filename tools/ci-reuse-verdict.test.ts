@@ -6,6 +6,7 @@ import {
   deployRunProblem,
   FULL_JOBS,
   gateProblems,
+  resolveBase,
   resolveVerdict,
   type VerdictInput,
   type VerdictJob,
@@ -295,5 +296,41 @@ describe('gateProblems', () => {
     expect(gateProblems(needs({ lane: 'skipped' }), true)).toEqual(['lane: skipped']);
     expect(gateProblems(needs({ secrets: 'skipped' }), true)).toEqual(['secrets: skipped']);
     expect(gateProblems(needs({ lane: 'failure' }), true)).toEqual(['lane: failure']);
+  });
+});
+
+describe('resolveBase', () => {
+  const git = { mergeBaseWithMain: () => 'mergebase', parent: () => 'parent' };
+  const ZEROS = '0'.repeat(40);
+  it('uses the base of a pull request', () => {
+    expect(
+      resolveBase(
+        { eventName: 'pull_request', ref: 'refs/pull/1/merge', prBaseSha: 'b', before: 'x' },
+        git,
+      ),
+    ).toBe('b');
+  });
+  it('uses the merge base with main on a land push, whatever before says', () => {
+    for (const before of ['prevtip', ZEROS, undefined]) {
+      expect(resolveBase({ eventName: 'push', ref: 'refs/heads/land/sweep-17', before }, git)).toBe(
+        'mergebase',
+      );
+    }
+  });
+  it('uses the previous tip on main and release pushes', () => {
+    expect(resolveBase({ eventName: 'push', ref: 'refs/heads/main', before: 'prevtip' }, git)).toBe(
+      'prevtip',
+    );
+    expect(
+      resolveBase({ eventName: 'push', ref: 'refs/heads/release', before: 'prevtip' }, git),
+    ).toBe('prevtip');
+  });
+  it('falls back to HEAD^ when before is all zeros or empty', () => {
+    expect(resolveBase({ eventName: 'push', ref: 'refs/heads/main', before: ZEROS }, git)).toBe(
+      'parent',
+    );
+    expect(resolveBase({ eventName: 'push', ref: 'refs/heads/main', before: '' }, git)).toBe(
+      'parent',
+    );
   });
 });

@@ -30,10 +30,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 2 # HEAD and its parents, to compare trees
+          fetch-depth: 0 # HEAD and its parents for their trees, and the previous main tip for the base-ref checks
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
+          cache: npm
       - id: reuse
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         env:
@@ -52,6 +53,23 @@ jobs:
       - name: Audit production dependencies
         if: ${{ steps.reuse.outputs.reuse == 'true' }}
         run: npm audit --omit=dev --audit-level=high
+      # Nothing else compares a sweep with main (its PR run is skipped, its push run saw only its own tip), so on a reuse
+      # run the base-ref checks of `check:rules` here, against the previous main tip.
+      - name: Base-ref checks against the previous main tip
+        if: ${{ steps.reuse.outputs.reuse == 'true' }}
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          timeout 180 npm ci || timeout 420 npm ci
+          OPENAPI_BASE=$(node tools/ci-reuse-verdict.ts base)
+          export OPENAPI_BASE
+          echo "Base: $OPENAPI_BASE"
+          node tools/check-migrations.ts
+          node tools/check-destructive-migrations.ts
+          node tools/check-openapi.ts
+          node tools/check-print-ids.ts
+          node tools/check-developers.ts
 
   secrets:
     # A secret anywhere in the tree fails the build. Config and the demo-shape allowlist: .gitleaks.toml.
@@ -80,9 +98,6 @@ jobs:
     if: ${{ !github.event.pull_request.draft && needs.lane.outputs.reuse != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    env:
-      # The base-ref checks (migrations, openapi, print ids) need history; a PR compares with its base, a push with the previous tip.
-      OPENAPI_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -91,6 +106,16 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
+      # The base-ref checks (migrations, openapi, print ids, changelog) need history. A PR compares with its base, a main or
+      # release push with the previous tip, a land/** push with where it left main (its PR run is skipped).
+      - name: Base for the base-ref checks
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          git fetch --no-tags origin '+refs/heads/main:refs/remotes/origin/main'
+          echo "OPENAPI_BASE=$(node tools/ci-reuse-verdict.ts base)" >> "$GITHUB_ENV"
       # Every install is bounded and tried twice: a stalled registry fetch (10 min, 2026-12-03) cost a main run a shard.
       - run: timeout 180 npm ci || timeout 420 npm ci
       - name: Audit production dependencies
