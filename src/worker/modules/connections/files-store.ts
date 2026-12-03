@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type { ConnectionFileColumnSchema } from '../../../shared/contracts/connection-files.ts';
+import { decryptSecret, type Envelope, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { digestOf, type Entry, PAGE_SIZE } from './files-parse.ts';
 
@@ -25,13 +26,84 @@ const rowsOf = (orgId: string, fileId: string, bindId: string) =>
 const pageKey = (orgId: string, fileId: string, bindId: string, n: number) =>
   `${rowsOf(orgId, fileId, bindId)}${n}.json`;
 
+const MAGIC = new Uint8Array([0x50, 0x42, 0x45, 0x31]); // PBE1
+const HEAD = MAGIC.length + 4 + 12 + 2;
+const aadOf = (orgId: string, fileId: string, part: string) =>
+  `connection-file:${orgId}:${fileId}:${part}`;
+
+function pack(e: Envelope): Uint8Array {
+  const out = new Uint8Array(HEAD + e.wrappedDek.length + e.ciphertext.length);
+  const view = new DataView(out.buffer);
+  out.set(MAGIC);
+  view.setUint32(MAGIC.length, e.kekVersion);
+  out.set(e.iv, MAGIC.length + 4);
+  view.setUint16(MAGIC.length + 16, e.wrappedDek.length);
+  out.set(e.wrappedDek, HEAD);
+  out.set(e.ciphertext, HEAD + e.wrappedDek.length);
+  return out;
+}
+
+function unpack(bytes: Uint8Array): Envelope {
+  if (bytes.length < HEAD || MAGIC.some((b, i) => bytes[i] !== b))
+    throw new Error('connection file object is not sealed');
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const wrapLen = view.getUint16(MAGIC.length + 16);
+  return {
+    kekVersion: view.getUint32(MAGIC.length),
+    iv: bytes.slice(MAGIC.length + 4, MAGIC.length + 16),
+    wrappedDek: bytes.slice(HEAD, HEAD + wrapLen),
+    ciphertext: bytes.slice(HEAD + wrapLen),
+  };
+}
+
+/** Parts are sealed with the envelope scheme, bound to org, file and part so objects cannot be swapped. */
+async function put(
+  ctx: ServiceContext,
+  key: string,
+  orgId: string,
+  fileId: string,
+  part: string,
+  data: Uint8Array | string,
+): Promise<void> {
+  const ring = await loadKekRing(ctx.env);
+  await ctx.env.BUCKET.put(key, pack(await encryptSecret(ring, data, aadOf(orgId, fileId, part))));
+}
+
+async function open(
+  ctx: ServiceContext,
+  key: string,
+  orgId: string,
+  fileId: string,
+  part: string,
+): Promise<Uint8Array | null> {
+  const object = await ctx.env.BUCKET.get(key);
+  if (!object) return null;
+  const ring = await loadKekRing(ctx.env);
+  return decryptSecret(
+    ring,
+    unpack(new Uint8Array(await object.arrayBuffer())),
+    aadOf(orgId, fileId, part),
+  );
+}
+
+async function openJson<T>(
+  ctx: ServiceContext,
+  key: string,
+  orgId: string,
+  fileId: string,
+  part: string,
+): Promise<T | null> {
+  const bytes = await open(ctx, key, orgId, fileId, part);
+  return bytes ? (JSON.parse(new TextDecoder().decode(bytes)) as T) : null;
+}
+
 export async function putSource(
   ctx: ServiceContext,
   orgId: string,
   fileId: string,
   bytes: Uint8Array,
 ): Promise<void> {
-  await ctx.env.BUCKET.put(`${prefixOf(orgId, fileId)}source`, bytes);
+  await put(ctx, `${prefixOf(orgId, fileId)}source`, orgId, fileId, 'source', bytes);
 }
 
 export async function putSummary(
@@ -40,7 +112,14 @@ export async function putSummary(
   fileId: string,
   summary: FileSummary,
 ): Promise<void> {
-  await ctx.env.BUCKET.put(`${prefixOf(orgId, fileId)}summary.json`, JSON.stringify(summary));
+  await put(
+    ctx,
+    `${prefixOf(orgId, fileId)}summary.json`,
+    orgId,
+    fileId,
+    'summary',
+    JSON.stringify(summary),
+  );
 }
 
 export async function readSource(
@@ -48,8 +127,7 @@ export async function readSource(
   orgId: string,
   fileId: string,
 ): Promise<Uint8Array | null> {
-  const object = await ctx.env.BUCKET.get(`${prefixOf(orgId, fileId)}source`);
-  return object ? new Uint8Array(await object.arrayBuffer()) : null;
+  return open(ctx, `${prefixOf(orgId, fileId)}source`, orgId, fileId, 'source');
 }
 
 export async function readSummary(
@@ -57,8 +135,13 @@ export async function readSummary(
   orgId: string,
   fileId: string,
 ): Promise<FileSummary | null> {
-  const object = await ctx.env.BUCKET.get(`${prefixOf(orgId, fileId)}summary.json`);
-  return object ? ((await object.json()) as FileSummary) : null;
+  return openJson<FileSummary>(
+    ctx,
+    `${prefixOf(orgId, fileId)}summary.json`,
+    orgId,
+    fileId,
+    'summary',
+  );
 }
 
 /** Writes the row pages and the sorted ref list; returns both so the caller can diff without reading back. */
@@ -73,12 +156,26 @@ export async function writeRows(
   let pages = 0;
   for (let at = 0; at < entries.length; at += PAGE_SIZE) {
     const chunk = entries.slice(at, at + PAGE_SIZE);
-    await ctx.env.BUCKET.put(pageKey(orgId, fileId, bindId, pages), JSON.stringify(chunk));
+    await put(
+      ctx,
+      pageKey(orgId, fileId, bindId, pages),
+      orgId,
+      fileId,
+      `page:${bindId}:${pages}`,
+      JSON.stringify(chunk),
+    );
     for (const e of chunk) refs.push({ ref: e.ref, digest: await digestOf(e.record), page: pages });
     pages++;
   }
   refs.sort((a, b) => (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
-  await ctx.env.BUCKET.put(`${rowsOf(orgId, fileId, bindId)}refs.json`, JSON.stringify(refs));
+  await put(
+    ctx,
+    `${rowsOf(orgId, fileId, bindId)}refs.json`,
+    orgId,
+    fileId,
+    `refs:${bindId}`,
+    JSON.stringify(refs),
+  );
   return { pages, refs };
 }
 
@@ -89,8 +186,13 @@ export async function readPage(
   bindId: string,
   n: number,
 ): Promise<Entry[] | null> {
-  const object = await ctx.env.BUCKET.get(pageKey(orgId, fileId, bindId, n));
-  return object ? ((await object.json()) as Entry[]) : null;
+  return openJson<Entry[]>(
+    ctx,
+    pageKey(orgId, fileId, bindId, n),
+    orgId,
+    fileId,
+    `page:${bindId}:${n}`,
+  );
 }
 
 export async function readRefs(
@@ -99,8 +201,13 @@ export async function readRefs(
   fileId: string,
   bindId: string,
 ): Promise<StoredRef[] | null> {
-  const object = await ctx.env.BUCKET.get(`${rowsOf(orgId, fileId, bindId)}refs.json`);
-  return object ? ((await object.json()) as StoredRef[]) : null;
+  return openJson<StoredRef[]>(
+    ctx,
+    `${rowsOf(orgId, fileId, bindId)}refs.json`,
+    orgId,
+    fileId,
+    `refs:${bindId}`,
+  );
 }
 
 async function deleteUnder(ctx: ServiceContext, prefix: string): Promise<number> {
