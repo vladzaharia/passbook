@@ -37,6 +37,9 @@ export async function setMyBadgePin(
   input: z.infer<typeof SetBadgePinSchema>,
 ): Promise<{ ok: true }> {
   const { env } = ctx;
+  // The setup-code first set lands in BO8; until then that arm is refused.
+  if ('setupCode' in input)
+    throw new BadRequestError('Setup codes are not available yet.', 'SETUP_CODE_INVALID');
   const now = ctx.clock.now();
   const badge = await ownedBadge(env.DB, session.userId, staffId, session.sessionId);
   if (!badge) throw new NotFoundError('Badge not found.', 'BADGE_NOT_FOUND');

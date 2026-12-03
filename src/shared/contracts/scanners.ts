@@ -18,6 +18,7 @@ import {
   ScanRoleSchema,
   TimeZoneSchema,
 } from './scan.ts';
+import { BadgeStateSchema } from './scan-badge-onboarding.ts';
 import { ScanRecordSchema } from './scanners-records.ts';
 
 export const ScannerKindSchema = z.enum(['device', 'terminal', 'display']);
@@ -237,6 +238,7 @@ export const ScanStaffSchema = z.object({
   lastScan: z.object({ at: TimestampSchema, scannerName: z.string() }).nullable(),
   badges: z.number().int().optional(),
   badgePinSet: z.boolean().optional(),
+  badgeState: BadgeStateSchema.optional(),
 });
 export const CreateScanStaffSchema = z.object({
   orgId: IdSchema,
