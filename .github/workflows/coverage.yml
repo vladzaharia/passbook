@@ -26,14 +26,18 @@ jobs:
         id: node
         with:
           node-version-file: .node-version
-          cache: npm
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: nm
         with:
           path: node_modules
-          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.npmrc') }}
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
+      - if: github.event_name == 'push' && steps.nm.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: ${{ steps.nm.outputs.cache-primary-key }}
       - name: Unit and web coverage shard (thresholds apply after the merge)
         run: npm run coverage:node -- --shard=${{ matrix.shard }}/4 --reporter=blob --reporter=default
         env:
@@ -56,14 +60,18 @@ jobs:
         id: node
         with:
           node-version-file: .node-version
-          cache: npm
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: nm
         with:
           path: node_modules
-          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.npmrc') }}
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
+      - if: github.event_name == 'push' && steps.nm.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: ${{ steps.nm.outputs.cache-primary-key }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: node-coverage-*
@@ -87,14 +95,18 @@ jobs:
         id: node
         with:
           node-version-file: .node-version
-          cache: npm
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: nm
         with:
           path: node_modules
-          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.npmrc') }}
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
+      - if: github.event_name == 'push' && steps.nm.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: ${{ steps.nm.outputs.cache-primary-key }}
       # The baked sync only settles when the generated stamp strips are in public/.
       - run: node tools/build-templates.ts
       # The ticket PDF's Noto Sans TTFs are copied into public/fonts by gen; worker tests read them from ASSETS.
@@ -121,14 +133,18 @@ jobs:
         id: node
         with:
           node-version-file: .node-version
-          cache: npm
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: nm
         with:
           path: node_modules
-          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json') }}
+          key: nm-${{ runner.os }}-node${{ steps.node.outputs.node-version }}-${{ hashFiles('package-lock.json', 'package.json', '.npmrc') }}
       - if: steps.nm.outputs.cache-hit != 'true'
         run: timeout 180 npm ci || timeout 420 npm ci
+      - if: github.event_name == 'push' && steps.nm.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: node_modules
+          key: ${{ steps.nm.outputs.cache-primary-key }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: worker-coverage-*
@@ -136,8 +152,6 @@ jobs:
           merge-multiple: true
       - name: Coverage thresholds (worker)
         run: npm run coverage:worker -- --merge-reports --silent
-
-  # The one verdict deploy.yml reads. On a reuse the heavy jobs are skipped and lane vouches for them; otherwise every job must have succeeded.
 
   report:
     # A failed threshold (or any failed coverage job) lands in the open `coverage` issue, or a new one.

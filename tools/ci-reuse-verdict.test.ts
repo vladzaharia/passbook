@@ -129,6 +129,33 @@ describe('ci reuse verdict', () => {
     expect(sizes).toEqual(FULL_JOBS);
   });
 
+  it('keeps gate needs equal to every full job but gate', () => {
+    const text = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+    const needs = text.match(/^ {2}gate:\n[\s\S]*?^ {4}needs: \[([^\]]*)\]/m)?.[1] ?? '';
+    const expected = Object.keys(FULL_JOBS).filter((name) => name !== 'gate');
+    expect(
+      needs
+        .split(',')
+        .map((n) => n.trim())
+        .sort(),
+    ).toEqual(expected.sort());
+  });
+
+  it('keys the playwright node_modules caches to the container image digest', () => {
+    const text = readFileSync(new URL('../.github/workflows/ci.yml', import.meta.url), 'utf8');
+    const digests = new Set(
+      [...text.matchAll(/image: mcr\.microsoft\.com\/playwright@sha256:([0-9a-f]{64})/g)].map(
+        (m) => m[1],
+      ),
+    );
+    const keys = [...text.matchAll(/key: nm-\$\{\{ runner\.os \}\}-playwright-([0-9a-f]+)-/g)].map(
+      (m) => m[1],
+    );
+    expect(digests.size).toBe(1);
+    expect(keys.length).toBeGreaterThan(0);
+    for (const key of keys) expect([...digests][0]?.startsWith(key ?? '')).toBe(true);
+  });
+
   it('never accepts a run with the affected lane worker legs', () => {
     const jobs = fullJobs().filter((j) => !/^worker \((5|6|7|8|9|1\d)\)$/.test(j.name));
     expect(jobs.filter((j) => j.name.startsWith('worker (')).length).toBe(4);
