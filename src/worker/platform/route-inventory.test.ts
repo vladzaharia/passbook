@@ -186,7 +186,6 @@ const SCANNER = [
   'POST /api/v1/scan/roll-call',
   'POST /api/v1/scan/roll-call/:id/end',
   'POST /api/v1/scan/roll-call/:id/marks',
-  'POST /api/v1/scan/role',
   'POST /api/v1/scan/scans/:scanId/undo',
   'POST /api/v1/scan/session/open-now',
   'POST /api/v1/scan/sign-out',

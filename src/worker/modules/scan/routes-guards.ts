@@ -28,7 +28,6 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
     '/device',
     requireScanActor({ capability: 'scanning:manage', staffOptional: true, screens: true }),
   );
-  router.use('/role', manageSessionActor);
   router.use('/session/open-now', operateActor);
   router.use('/staff', requireScanActor({ capability: 'scanning:manage', staffOptional: true }));
   router.use(

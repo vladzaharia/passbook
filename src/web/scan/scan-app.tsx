@@ -3,7 +3,7 @@ import type { z } from 'zod';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import type { ScanAdminScopeSchema } from '../../shared/contracts/scan.ts';
 import { SCAN_COPY } from '../../shared/copy/scan.ts';
-import { isCustomerRole, isStaffDeviceRole } from '../../shared/scan-roles.ts';
+import { isStaffDeviceRole } from '../../shared/scan-roles.ts';
 import { errorMessage } from '../lib/errors.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
 import { createLazyScanApi } from './api/lazy-api.ts';
@@ -26,9 +26,6 @@ const PairConfirm = lazy(() =>
 const Paired = lazy(() => import('./paired.tsx').then((m) => ({ default: m.Paired })));
 const AdminStart = lazy(() =>
   import('./boot/admin-start.tsx').then((m) => ({ default: m.AdminStart })),
-);
-const RoleUnlock = lazy(() =>
-  import('./role/unlock-sheet.tsx').then((m) => ({ default: m.RoleUnlock })),
 );
 const KioskBoot = lazy(() =>
   import('./boot/kiosk-boot.tsx').then((m) => ({ default: m.KioskBoot })),
@@ -165,17 +162,7 @@ function ScanBoot() {
         </Suspense>
       );
     if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
-      return (
-        <>
-          <LiveScreen session={session.session} refetch={session.refetch} />
-          {session.session.scanner?.kind === 'device' &&
-          isCustomerRole(session.session.scanner.deviceRole) ? (
-            <Suspense fallback={null}>
-              <RoleUnlock api={api} refetch={session.refetch} />
-            </Suspense>
-          ) : null}
-        </>
-      );
+      return <LiveScreen session={session.session} refetch={session.refetch} />;
     if (session.session.state === 'staff_required')
       return (
         <ScanShell

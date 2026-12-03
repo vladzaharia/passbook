@@ -282,12 +282,6 @@ export const SCAN_COPY = {
   },
   sessionPaused: { line: 'Paused by a manager. Ask them to resume.', check: 'Try again' },
   sessionEnded: { title: 'Session ended', line: 'Ask a manager to open a new session.' },
-  changeMode: {
-    menu: 'Change mode',
-    title: 'Change mode',
-    customerSub: 'Scanning stops until staff switch back.',
-    adminNote: 'Desk and Operator are set by an admin in Scanning.',
-  },
   /** Why a desk let someone in. */
   overrideNotes: {
     forgot_out: 'Forgot to tap out',
