@@ -12,7 +12,7 @@ import { layoutScene } from '../layout.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { ASCENT, PT } from '../layout-types.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
-import type { SceneLine } from '../scene.ts';
+import type { SceneLine, SceneText } from '../scene.ts';
 import type { PrintDesign } from '../schema.ts';
 
 const seen = new Set<FaceFit>();
@@ -250,10 +250,13 @@ describe('ledger faces on the sample: summaries, holder, smallest text', () => {
           const text = texts(page.items).filter((t) => t.type === 'text');
           const where = `${size} ${faces} ${ink} ${page.face}`;
           for (const t of text) expect(drawn(t), where).not.toMatch(/\+\d+ more|…|\.\.\./i);
-          const tbox = (t: (typeof text)[number]) => ({
-            top: t.baseline - ASCENT * t.size,
-            bottom: t.baseline - ASCENT * t.size + t.size,
-          });
+          const tbox = (t: (typeof text)[number]) => {
+            const q = t as unknown as SceneText;
+            return {
+              top: q.baseline - ASCENT * q.size,
+              bottom: q.baseline - ASCENT * q.size + q.size,
+            };
+          };
           const struck = page.items.filter(
             (l): l is SceneLine =>
               l.type === 'line' &&
@@ -262,10 +265,11 @@ describe('ledger faces on the sample: summaries, holder, smallest text', () => {
                 return l.y1 === l.y2
                   ? l.y1 + l.width / 2 > b.top &&
                       l.y1 - l.width / 2 < b.bottom &&
-                      l.x2 > t.x &&
-                      l.x1 < t.x + t.width
-                  : l.x1 + l.width / 2 > t.x &&
-                      l.x1 - l.width / 2 < t.x + t.width &&
+                      l.x2 > (t as unknown as SceneText).x &&
+                      l.x1 < (t as unknown as SceneText).x + (t as unknown as SceneText).width
+                  : l.x1 + l.width / 2 > (t as unknown as SceneText).x &&
+                      l.x1 - l.width / 2 <
+                        (t as unknown as SceneText).x + (t as unknown as SceneText).width &&
                       l.y2 > b.top &&
                       l.y1 < b.bottom;
               }),
