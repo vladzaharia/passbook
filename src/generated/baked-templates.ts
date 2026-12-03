@@ -2,7 +2,7 @@
 import type { BakedTemplate } from '../worker/modules/templates/baked-types.ts';
 
 /** Hash of every template id@version; syncBakedTemplates() runs once per isolate per value. */
-export const BAKED_BUILD_HASH = "be835a877df2d12359ede1c7f6fa9272dcc66189";
+export const BAKED_BUILD_HASH = "da78424ed532c0bcbe4a92c207ec9388503d27c6";
 
 export const bakedTemplates: readonly BakedTemplate[] = [
   {
@@ -4710,7 +4710,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-credential",
     "slug": "starter-credential",
-    "version": "ff0a73d6818f51e7",
+    "version": "a86440e653655d66",
     "name": "Credential",
     "description": "A certificate or licence anyone can verify.",
     "org": null,
@@ -5100,8 +5100,8 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         ],
         "primaryFields": [
           {
-            "key": "holder-poster",
-            "value": "Ana Rivera"
+            "key": "credential-poster",
+            "value": "CPR / AED Provider"
           }
         ],
         "footerFields": [
@@ -5116,9 +5116,9 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         ],
         "additionalInfoFields": [
           {
-            "key": "credential-poster",
-            "value": "CPR / AED Provider",
-            "label": "Credential"
+            "key": "holder-poster",
+            "label": "Holder",
+            "value": "Ana Rivera"
           },
           {
             "key": "number-poster",
@@ -5251,7 +5251,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 896,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-credential/ff0a73d6818f51e7/artwork@2x.png"
+          "path": "/templates/starter-credential/a86440e653655d66/artwork@2x.png"
         }
       },
       {
@@ -5265,7 +5265,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1344,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-credential/ff0a73d6818f51e7/artwork@3x.png"
+          "path": "/templates/starter-credential/a86440e653655d66/artwork@3x.png"
         }
       },
       {
@@ -5278,7 +5278,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 1859969389,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-credential/ff0a73d6818f51e7/en.lproj/pass.strings"
+          "path": "/templates/starter-credential/a86440e653655d66/en.lproj/pass.strings"
         }
       },
       {
@@ -5292,7 +5292,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-credential/ff0a73d6818f51e7/icon@2x.png"
+          "path": "/templates/starter-credential/a86440e653655d66/icon@2x.png"
         }
       },
       {
@@ -5306,7 +5306,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-credential/ff0a73d6818f51e7/icon@3x.png"
+          "path": "/templates/starter-credential/a86440e653655d66/icon@3x.png"
         }
       },
       {
@@ -5320,7 +5320,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-credential/ff0a73d6818f51e7/logo@2x.png"
+          "path": "/templates/starter-credential/a86440e653655d66/logo@2x.png"
         }
       },
       {
@@ -5334,7 +5334,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-credential/ff0a73d6818f51e7/logo@3x.png"
+          "path": "/templates/starter-credential/a86440e653655d66/logo@3x.png"
         }
       },
       {
@@ -5348,7 +5348,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 60,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-credential/ff0a73d6818f51e7/primaryLogo@2x.png"
+          "path": "/templates/starter-credential/a86440e653655d66/primaryLogo@2x.png"
         }
       },
       {
@@ -5362,7 +5362,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 90,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-credential/ff0a73d6818f51e7/primaryLogo@3x.png"
+          "path": "/templates/starter-credential/a86440e653655d66/primaryLogo@3x.png"
         }
       },
       {
@@ -5376,7 +5376,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 180,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-credential/ff0a73d6818f51e7/thumbnail@2x.png"
+          "path": "/templates/starter-credential/a86440e653655d66/thumbnail@2x.png"
         }
       },
       {
@@ -5390,7 +5390,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 270,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-credential/ff0a73d6818f51e7/thumbnail@3x.png"
+          "path": "/templates/starter-credential/a86440e653655d66/thumbnail@3x.png"
         }
       },
       {
@@ -5404,7 +5404,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-credential/ff0a73d6818f51e7/wallets/google/logo.png"
+          "path": "/templates/starter-credential/a86440e653655d66/wallets/google/logo.png"
         }
       },
       {
@@ -5418,7 +5418,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1860,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-credential/ff0a73d6818f51e7/wallets/google/thumbnail.png"
+          "path": "/templates/starter-credential/a86440e653655d66/wallets/google/thumbnail.png"
         }
       }
     ],
