@@ -65,7 +65,14 @@ describe.each(FAMILIES)('baseline-%s in the fixture frames', (f) => {
         ...base,
         content: {
           ...base.content,
-          scope: { holder: long, venue: long, address: long, seat: long, type: long },
+          roles: {
+            ...base.content.roles,
+            holder: long,
+            venue: long,
+            address: long,
+            seat: long,
+            type: long,
+          },
           fields: Object.fromEntries(
             ['company', 'zone', 'host', 'gate', 'party', 'reward', 'plate', 'number', 'offer'].map(
               (k) => [k, long],
