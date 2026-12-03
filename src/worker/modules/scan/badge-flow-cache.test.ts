@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { countD1 } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
 import { type FlowKit, flowKit } from './badge-flow-test-fixtures.ts';
 import { guardCacheSize, resetGuardCache } from './guard-cache.ts';
@@ -24,6 +25,29 @@ async function warm() {
   return { ...p, d };
 }
 
+const TOKEN_READ = 'FROM scanners WHERE token_prefix';
+
+/** Runs `fn` and returns how many times the token-resolving guard read (the miss path alone) ran. */
+async function guardReadsOf<T>(fn: () => Promise<T>): Promise<{ result: T; reads: number }> {
+  const original = f.kit.env.DB;
+  const counted = countD1(original);
+  Object.assign(f.kit.env, { DB: counted.db });
+  try {
+    const result = await fn();
+    const reads = counted.tripLog().filter((t) => t.some((x) => x.includes(TOKEN_READ))).length;
+    return { result, reads };
+  } finally {
+    Object.assign(f.kit.env, { DB: original });
+  }
+}
+
+/** The request under test must be a hit: it never runs the token read. */
+const hit = async (fn: () => Promise<Response>) => {
+  const { result, reads } = await guardReadsOf(fn);
+  expect(reads, 'the request was a cache miss').toBe(0);
+  return result;
+};
+
 const scanCount = async () =>
   (await first<{ n: number }>(f.db, 'SELECT COUNT(*) AS n FROM scans'))?.n ?? 0;
 
@@ -34,7 +58,7 @@ describe('a guard cache hit decides step-up and binding from fresh rows', () => 
       f.kit.clock.now() - 16 * MIN,
       d.id,
     ]);
-    expect(await (await f.stepUp(d, { read })).json()).toMatchObject({
+    expect(await (await hit(() => f.stepUp(d, { read }))).json()).toMatchObject({
       code: 'BADGE_PIN_REQUIRED',
     });
   });
@@ -45,7 +69,7 @@ describe('a guard cache hit decides step-up and binding from fresh rows', () => 
       f.kit.clock.now() - 1,
       d.id,
     ]);
-    await f.session(d);
+    await hit(() => f.session(d));
     expect(await f.bound(d)).toMatchObject({ staff_id: null, staff_step_level: null });
   });
 
@@ -59,7 +83,7 @@ describe('a guard cache hit decides step-up and binding from fresh rows', () => 
   ])('ends the binding after %s', async (_name, sql) => {
     const { d, staffId } = await warm();
     await run(f.db, sql, [staffId]);
-    expect((await f.session(d)).status).toBeLessThan(500);
+    expect((await hit(() => f.session(d))).status).toBeLessThan(500);
     expect(await f.bound(d)).toMatchObject({ staff_id: null, staff_step_level: null });
   });
 
@@ -67,9 +91,9 @@ describe('a guard cache hit decides step-up and binding from fresh rows', () => 
     const { d } = await warm();
     const seen = f.kit.clock.now() - 5 * MIN;
     await run(f.db, 'UPDATE scanners SET staff_step_seen_at = ? WHERE id = ?', [seen, d.id]);
-    expect((await f.poll(d)).status).toBe(200);
+    expect((await hit(() => f.poll(d))).status).toBe(200);
     expect((await f.bound(d)).staff_step_seen_at).toBe(seen);
-    expect((await f.act(d)).status).toBe(200);
+    expect((await hit(() => f.act(d))).status).toBe(200);
     expect((await f.bound(d)).staff_step_seen_at).toBeGreaterThan(seen);
   });
 
@@ -83,7 +107,16 @@ describe('a guard cache hit decides step-up and binding from fresh rows', () => 
        WHERE id = ?`,
       [d.id],
     );
-    expect((await f.scanAct(d)).status).toBe(200);
+    // The warm entry is stale: the request starts as a hit, diverges, and re-reads the guard once.
+    const { result, reads } = await guardReadsOf(() => f.scanAct(d));
+    expect(result.status).toBe(200);
+    expect(reads).toBe(1);
     expect(await scanCount()).toBe(before + 1);
+  });
+
+  it('control: the hit assertion fails on a miss', async () => {
+    const { d } = await warm();
+    resetGuardCache();
+    await expect(hit(() => f.poll(d))).rejects.toThrow('the request was a cache miss');
   });
 });

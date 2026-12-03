@@ -7,7 +7,7 @@ import { fenceOfBadge } from './repo-badge-fence.ts';
 import { badgePassVisibleCheck } from './repo-badge-reads.ts';
 import type { ScannerRow } from './repo-device.ts';
 import { type BindingEndReason, touchStaff, unbindStaff } from './repo-device-staff.ts';
-import { clearStepUp, touchStepUp } from './repo-device-step.ts';
+import { clearStepUp } from './repo-device-step.ts';
 import type { ScanStaffRow } from './repo-staff.ts';
 
 import { STAFF_IDLE_MS, STAFF_MAX_MS, STAFF_TOUCH_EVERY_MS } from './staff-limits.ts';
@@ -124,8 +124,6 @@ export async function boundStaff(
   staff: ScanStaffRow | null,
   /** False for a poll: reading is not activity, so it must not push the idle lock back. */
   touch = true,
-  /** True only for a write a person made: a poll or a read never moves a step-up's idle clock. */
-  stepTouch = false,
 ): Promise<BoundStaff | null> {
   if (!scanner.staffId) return null;
   const now = ctx.clock.now();
@@ -140,7 +138,6 @@ export async function boundStaff(
   }
   if (scanner.staffStepLevel !== null) {
     if (!stepUpLive(scanner, now)) clearStepUp(scanner);
-    else if (stepTouch) await touchStepUp(ctx.env.DB, scanner, now, STAFF_TOUCH_EVERY_MS);
   }
   // Off the request path: the write is guarded by its WHERE, and the grant re-checks idle in SQL.
   if (touch && (scanner.staffSeenAt ?? 0) <= now - STAFF_TOUCH_EVERY_MS) {
