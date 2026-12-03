@@ -129433,6 +129433,11 @@
                           "orgName": {
                             "type": "string"
                           },
+                          "orgId": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
                           "brand": {
                             "type": [
                               "object",
@@ -130436,6 +130441,11 @@
                     },
                     "orgName": {
                       "type": "string"
+                    },
+                    "orgId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
                     },
                     "brand": {
                       "type": [

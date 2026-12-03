@@ -130,6 +130,7 @@ async function toPass(
     subtitle: row.display_subtitle,
     templateName: row.template_name,
     orgName: brand?.name ?? row.org_name,
+    orgId: row.org_id,
     brand: brand
       ? {
           name: brand.name,
