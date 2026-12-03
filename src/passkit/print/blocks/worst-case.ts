@@ -48,6 +48,7 @@ export function worstContent(fieldKeys: Iterable<string>): LayoutContent {
     else if (kind === 'list')
       roles[role] = Array.from({ length: LIST_ENTRIES }, (_, i) => longText(60 - (i % 3)));
   }
+  for (const k of SCOPE) roles[k] = longText(60);
   const times = Object.fromEntries(TIMES.map((t) => [t, Date.UTC(2026, 8, 30, 22, 30)]));
   for (const t of TIMES) roles[t] = 'Wednesday, September 30, 2026 at 10:30 PM';
   return {
@@ -57,7 +58,6 @@ export function worstContent(fieldKeys: Iterable<string>): LayoutContent {
       label: longText(24 - i),
       text: longText(100),
     })),
-    scope: Object.fromEntries(SCOPE.map((k) => [k, longText(60)])),
     times,
     brand: longText(30),
     zone: 'America/Los_Angeles',

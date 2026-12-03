@@ -114,7 +114,8 @@ export function compileFace(ctx: FaceCtx): RegionPlan[] {
       const saved = ctx.input.blocks?.[region];
       const base = saved ? undefined : ctx.baseline?.[region];
       const list =
-        saved ?? (base ? baselineForTemplate(base, ctx.input.bind ?? contentScope(ctx.input.content)) : []);
+        saved ??
+        (base ? baselineForTemplate(base, ctx.input.bind ?? contentScope(ctx.input.content)) : []);
       plan.blocks.push(...admit(ctx, plan.slot, list));
     }
   return FIT_ORDER.flatMap((r) => plans.get(r) ?? []);

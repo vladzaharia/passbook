@@ -4,13 +4,13 @@
 import { globSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, resolve } from 'node:path';
 import type { z } from 'zod';
-import { baselineKeepIssues } from '../src/passkit/print/blocks/baseline-fit.ts';
 import {
   type BaselinePart,
   BaselinePartSchema,
   checkBaselinePart,
   expandBaselineParts,
 } from '../src/passkit/print/baseline-parts.ts';
+import { baselineKeepIssues } from '../src/passkit/print/blocks/baseline-fit.ts';
 import { checkDesign } from '../src/passkit/print/check.ts';
 import { facesOf } from '../src/passkit/print/frames.ts';
 import { resolveDesigns } from '../src/passkit/print/resolve.ts';
