@@ -34,9 +34,12 @@ export async function assertTenantCreateAuthority(
       execution.kind !== 'connection' &&
       execution.kind !== 'system' &&
       execution.kind !== 'deferred' &&
-      execution.kind !== 'join')
+      execution.kind !== 'join' &&
+      execution.kind !== 'kiosk')
   )
     throw new ForbiddenError();
+  // The kiosk source belongs to the kiosk execution alone, in both directions.
+  if ((p.source === 'kiosk') !== (execution.kind === 'kiosk')) throw new ForbiddenError();
   if (p.joinKeys !== undefined && execution.kind !== 'join') throw new ForbiddenError();
   // An import's create holds only while its starter does: a job context, this org and mode, the revisions captured at the start.
   if (
@@ -65,6 +68,25 @@ export async function assertTenantCreateAuthority(
       execution.generation < 1 ||
       !Number.isSafeInteger(execution.orgDailyCap) ||
       execution.orgDailyCap < 1)
+  )
+    throw new ForbiddenError();
+  // The device is the actor. Its row is re-proved in the grant; this refuses a malformed call before any write.
+  if (
+    execution.kind === 'kiosk' &&
+    (p.connectionId ||
+      p.externalId ||
+      p.serial !== undefined ||
+      p.identityId !== undefined ||
+      p.reservedPassId !== undefined ||
+      p.joinKeys !== undefined ||
+      p.retainedClaim !== undefined ||
+      p.replacement ||
+      typeof execution.scannerId !== 'string' ||
+      execution.scannerId.length === 0 ||
+      !Number.isSafeInteger(execution.credentialEpoch) ||
+      execution.credentialEpoch < 0 ||
+      p.actor.type !== 'scanner' ||
+      p.actor.id !== execution.scannerId)
   )
     throw new ForbiddenError();
   if (

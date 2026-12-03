@@ -49,7 +49,7 @@ export async function addCreateStatements(
         sanitizeEventData({
           version: 1,
           cause: join ? 'join' : 'create',
-          source: null,
+          source: row.source === 'kiosk' ? 'kiosk' : null,
           notified: false,
           ...(ctx.requestId ? { requestId: ctx.requestId } : {}),
         }),
