@@ -2,6 +2,7 @@ import type { AssuranceLevel, BadgeFactor } from '../../../shared/contracts/assu
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { writePart } from '../../platform/authority-include.ts';
+import type { Binds } from '../../platform/authority-principal.ts';
 
 /** The tables an override grant writes: its own row, and a Secure read's counter. */
 export const OVERRIDE_TABLES = ['scan_overrides', 'nfc_tag_sun'] as const;
@@ -75,7 +76,9 @@ export interface OverrideSpend {
   overrideId: string;
   scannerId: string;
   requestHash: string;
-  summaryHash: string;
+  /** Derived from the action being committed, not read from the row. */
+  bindingHash: string;
+  requesterStaffId: string;
   needs: 'manager' | 'desk';
   /** The scan that spends it. */
   scanId: string;
@@ -101,7 +104,10 @@ export const overrideCheck = (
     WHERE o.id = ${b.bind(s.overrideId)} AND o.org_id = ${b.bind(orgId)} AND o.mode = ${b.bind(mode)}
       AND o.state = 'granted' AND o.grant_expires_at > ${b.bind(now)}
       AND o.scanner_id = ${b.bind(s.scannerId)} AND o.request_hash = ${b.bind(s.requestHash)}
-      AND o.summary_hash = ${b.bind(s.summaryHash)} AND o.needs = ${b.bind(s.needs)}
+      AND o.binding_hash = ${b.bind(s.bindingHash)} AND o.needs = ${b.bind(s.needs)}
+      AND o.requester_staff_id = ${b.bind(s.requesterStaffId)}
+      AND EXISTS (SELECT 1 FROM scan_staff r WHERE r.id = o.requester_staff_id AND r.org_id = o.org_id
+        AND r.disabled_at IS NULL AND r.auth_epoch = o.requester_auth_epoch)
       AND a.disabled_at IS NULL AND a.auth_epoch = o.approver_auth_epoch
       AND (a.role = 'manager' OR (o.needs = 'desk' AND a.role = 'desk'))
       AND g.config_revision = o.config_revision
@@ -118,3 +124,40 @@ export const spendOverride = (g: Grant, s: OverrideSpend, now: number): GrantedS
       [now, s.scanId, s.overrideId],
     ),
   );
+
+/** Static-factor overrides one Manager may approve on one device an hour (the design names no number). */
+export const STATIC_PER_DEVICE_PER_HOUR = 3;
+const STATIC_FACTORS: readonly BadgeFactor[] = ['static', 'printed', 'basic-nfc'];
+
+/**
+ * The hourly budget and, for a static factor, the per-device cap, counted in the grant batch so parallel
+ * confirms cannot pass them together. Budget refusals read `config` (OVERRIDE_LIMIT); the static cap reads `limit`
+ * (OVERRIDE_FACTOR: use a rolling code or a secure tag).
+ */
+export const capChecks = (o: {
+  orgId: string;
+  approverId: string;
+  scannerId: string;
+  factor: BadgeFactor;
+  budget: number;
+  since: number;
+}): Check[] => [
+  {
+    reason: 'config',
+    ok: (b) => `(SELECT COUNT(*) FROM scan_overrides c WHERE c.org_id = ${b.bind(o.orgId)}
+      AND c.approver_staff_id = ${b.bind(o.approverId)} AND c.granted_at >= ${b.bind(o.since)}) < ${b.bind(o.budget)}`,
+  },
+  ...(STATIC_FACTORS.includes(o.factor)
+    ? [
+        {
+          reason: 'limit' as const,
+          ok: (
+            b: Binds,
+          ) => `(SELECT COUNT(*) FROM scan_overrides c WHERE c.org_id = ${b.bind(o.orgId)}
+      AND c.approver_staff_id = ${b.bind(o.approverId)} AND c.scanner_id = ${b.bind(o.scannerId)}
+      AND c.granted_at >= ${b.bind(o.since)} AND c.factor IN ('static', 'printed', 'basic-nfc'))
+      < ${b.bind(STATIC_PER_DEVICE_PER_HOUR)}`,
+        },
+      ]
+    : []),
+];

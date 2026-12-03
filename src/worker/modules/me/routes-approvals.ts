@@ -1,0 +1,38 @@
+import { z } from 'zod';
+import { OkSchema } from '../../../shared/contracts/index.ts';
+import { ApprovalNotMeSchema } from '../../../shared/contracts/scan-badges.ts';
+import { currentUserId } from '../../platform/auth.ts';
+import { type createRouter, register } from '../../platform/openapi.ts';
+import { serviceContext } from '../../platform/service-context.ts';
+import { disownOverride } from '../scan/override-not-me.ts';
+
+type Router = ReturnType<typeof createRouter>;
+
+/** Not me: a Manager disowns an in-person override their badge approved. */
+export function registerMyApprovals(router: Router): void {
+  register(
+    router,
+    'me',
+    {
+      method: 'post',
+      path: '/approvals/{id}/not-me',
+      summary: 'Say an approval made with my badge was not me',
+      params: z.object({ id: z.string().min(1).max(64) }),
+      body: ApprovalNotMeSchema,
+      response: OkSchema,
+    },
+    async (c) => {
+      c.header('Cache-Control', 'no-store');
+      const auth = c.var.auth;
+      if (auth?.kind !== 'session') return c.json({ ok: true as const }, 401) as never;
+      return c.json(
+        await disownOverride(
+          serviceContext(c),
+          { userId: currentUserId(c), sessionIdHash: auth.sessionId },
+          c.req.valid('param').id,
+          c.req.valid('json'),
+        ),
+      );
+    },
+  );
+}

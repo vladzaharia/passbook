@@ -78,6 +78,8 @@ export const rowOf = (id: string) =>
     state: string;
     request_hash: string;
     summary_hash: string;
+    binding_hash: string;
+    requester_staff_id: string;
     needs: string;
     scanner_id: string;
   }>(bk.db, 'SELECT * FROM scan_overrides WHERE id = ?', [id]);

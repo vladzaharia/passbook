@@ -11,6 +11,8 @@ CREATE TABLE scan_overrides (
   kind TEXT NOT NULL CHECK (kind IN ('act', 'undo')),
   request_hash TEXT NOT NULL,
   summary_hash TEXT NOT NULL,
+  binding_hash TEXT NOT NULL,
+  receipt TEXT NOT NULL,
   needs TEXT NOT NULL CHECK (needs IN ('manager', 'desk')),
   state TEXT NOT NULL CHECK (state IN ('open', 'pin', 'granted', 'used')),
   created_at INTEGER NOT NULL,
@@ -27,6 +29,7 @@ CREATE TABLE scan_overrides (
   grant_expires_at INTEGER,
   used_at INTEGER,
   used_scan_id TEXT,
+  disowned_at INTEGER,
   CHECK (expires_at > created_at),
   CHECK (state = 'open' OR (approver_staff_id IS NOT NULL AND approver_badge_id IS NOT NULL
     AND approver_auth_epoch IS NOT NULL AND factor IS NOT NULL)),
@@ -39,6 +42,7 @@ CREATE INDEX scan_overrides_org ON scan_overrides (org_id, expires_at);
 CREATE INDEX scan_overrides_scanner ON scan_overrides (scanner_id);
 CREATE INDEX scan_overrides_requester ON scan_overrides (requester_staff_id);
 CREATE INDEX scan_overrides_approver ON scan_overrides (approver_staff_id, granted_at);
+CREATE INDEX scan_overrides_cap ON scan_overrides (org_id, approver_staff_id, scanner_id, granted_at);
 CREATE INDEX scan_overrides_badge ON scan_overrides (approver_badge_id);
 
 -- The device and the requester belong to the override's org and mode.
@@ -60,6 +64,7 @@ WHEN NEW.id IS NOT OLD.id OR NEW.org_id IS NOT OLD.org_id OR NEW.mode IS NOT OLD
   OR NEW.scanner_id IS NOT OLD.scanner_id OR NEW.requester_staff_id IS NOT OLD.requester_staff_id
   OR NEW.requester_auth_epoch IS NOT OLD.requester_auth_epoch OR NEW.kind IS NOT OLD.kind
   OR NEW.request_hash IS NOT OLD.request_hash OR NEW.summary_hash IS NOT OLD.summary_hash
+  OR NEW.binding_hash IS NOT OLD.binding_hash OR NEW.receipt IS NOT OLD.receipt
   OR NEW.needs IS NOT OLD.needs OR NEW.created_at IS NOT OLD.created_at
   OR NEW.expires_at IS NOT OLD.expires_at
   OR (OLD.approver_staff_id IS NOT NULL AND (NEW.approver_staff_id IS NOT OLD.approver_staff_id

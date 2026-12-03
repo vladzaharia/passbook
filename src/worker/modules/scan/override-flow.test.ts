@@ -27,7 +27,8 @@ async function spend(
   const full: OverrideSpend = {
     scannerId: f.device.id,
     requestHash: row?.request_hash ?? '',
-    summaryHash: row?.summary_hash ?? '',
+    bindingHash: row?.binding_hash ?? '',
+    requesterStaffId: row?.requester_staff_id ?? '',
     needs: (row?.needs ?? 'manager') as OverrideSpend['needs'],
     scanId: bk.kit.fx.ids.id(),
     ...s,
@@ -67,11 +68,11 @@ describe('override grant', () => {
     );
   });
 
-  it('the summary binds the grant: another summary, request or device does not spend it', async () => {
+  it('the action binds the grant: another action, request or device does not spend it', async () => {
     const f = await fixture();
     const o = await opened(f);
     await f.confirm(o.challenge, await f.tap());
-    expect(await spend(f, { overrideId: o.challenge, summaryHash: 'x'.repeat(64) })).toBe(
+    expect(await spend(f, { overrideId: o.challenge, bindingHash: 'x'.repeat(64) })).toBe(
       'APPROVAL_GRANT_INVALID',
     );
     expect(await spend(f, { overrideId: o.challenge, requestHash: 'y'.repeat(64) })).toBe(

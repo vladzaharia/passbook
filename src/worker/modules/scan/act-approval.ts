@@ -10,7 +10,7 @@ import {
   type Override,
   StaleScanAuthority,
 } from './act-override.ts';
-import { loadOverride, overrideDecision } from './act-override-spend.ts';
+import { loadActOverride, overrideDecision } from './act-override-spend.ts';
 import type { ActionHistoryPreflight, ActionPreflight } from './act-preflight.ts';
 import { loadRedeem } from './act-redeem.ts';
 import type { StopContext } from './act-stop.ts';
@@ -168,7 +168,7 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
   // An in-person override (BL6): one grant, this action; the batch spends it.
   const overridden =
     needsApproval && !approval && !redeemed && req.override
-      ? await loadOverride(ctx, actor, req.override, 'act', requestHash, deskOk)
+      ? await loadActOverride(ctx, actor, req, requestHash, found.pass.id, action.id, deskOk)
       : null;
   // Approve as (D29): read and refused here, before anything is reserved; the grant re-fences the named person.
   const approvedAs =

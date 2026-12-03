@@ -84,7 +84,7 @@ export const BadgePinRequiredSchema = z.strictObject({
  */
 export const StaffStepUpSchema = z.union([
   z.strictObject({ pin: ScanPinSchema }),
-  z.strictObject({ read: BadgeReadSchema, pin: ScanPinSchema.optional() }),
+  z.strictObject({ read: BadgeReadSchema }),
   BadgePinSchema,
 ]);
 

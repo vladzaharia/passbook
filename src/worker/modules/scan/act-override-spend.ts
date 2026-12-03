@@ -2,6 +2,7 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import { approvalPinMode } from './approval-pin.ts';
+import { bindingHashOf } from './override-start.ts';
 import { getOverride } from './repo-override.ts';
 import type { OverrideSpend } from './repo-override-grant.ts';
 import { getStaff } from './repo-staff.ts';
@@ -26,6 +27,7 @@ export async function loadOverride(
   overrideId: string,
   kind: 'act' | 'undo',
   requestHash: string,
+  bindingHash: string,
   deskOk: boolean,
 ): Promise<OverrideSnapshot> {
   const scannerId = actor.scanner?.id;
@@ -40,6 +42,7 @@ export async function loadOverride(
     row.grantExpiresAt === null ||
     row.grantExpiresAt <= ctx.clock.now() ||
     row.requestHash !== requestHash ||
+    row.bindingHash !== bindingHash ||
     !row.approverStaffId ||
     row.approverAuthEpoch === null ||
     (row.needs === 'desk' && !deskOk)
@@ -63,7 +66,8 @@ export async function loadOverride(
       overrideId: row.id,
       scannerId,
       requestHash: row.requestHash,
-      summaryHash: row.summaryHash,
+      bindingHash,
+      requesterStaffId: row.requesterStaffId,
       needs: row.needs,
     },
   };
@@ -86,4 +90,24 @@ export async function overrideDecision(
     approveAsStaffId: null,
     overrideId: snapshot.spend.overrideId,
   };
+}
+
+/** The override of an act: bound to the pass, the action as resolved (never `auto`) and the amount. */
+export async function loadActOverride(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  req: { override?: string | undefined; amount?: number | undefined },
+  requestHash: string,
+  passId: string,
+  actionId: string,
+  deskOk: boolean,
+): Promise<OverrideSnapshot | null> {
+  if (!req.override) return null;
+  const bindingHash = await bindingHashOf({
+    kind: 'act',
+    passId,
+    actionId,
+    amount: req.amount ?? null,
+  });
+  return loadOverride(ctx, actor, req.override, 'act', requestHash, bindingHash, deskOk);
 }

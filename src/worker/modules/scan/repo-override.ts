@@ -15,6 +15,8 @@ export interface OverrideRow {
   kind: 'act' | 'undo';
   requestHash: string;
   summaryHash: string;
+  bindingHash: string;
+  receipt: string;
   needs: 'manager' | 'desk';
   state: OverrideState;
   createdAt: number;
@@ -31,6 +33,7 @@ export interface OverrideRow {
   grantExpiresAt: number | null;
   usedAt: number | null;
   usedScanId: string | null;
+  disownedAt: number | null;
 }
 
 interface Raw {
@@ -43,6 +46,8 @@ interface Raw {
   kind: 'act' | 'undo';
   request_hash: string;
   summary_hash: string;
+  binding_hash: string;
+  receipt: string;
   needs: 'manager' | 'desk';
   state: OverrideState;
   created_at: number;
@@ -59,6 +64,7 @@ interface Raw {
   grant_expires_at: number | null;
   used_at: number | null;
   used_scan_id: string | null;
+  disowned_at: number | null;
 }
 
 const toRow = (r: Raw): OverrideRow => ({
@@ -71,6 +77,8 @@ const toRow = (r: Raw): OverrideRow => ({
   kind: r.kind,
   requestHash: r.request_hash,
   summaryHash: r.summary_hash,
+  bindingHash: r.binding_hash,
+  receipt: r.receipt,
   needs: r.needs,
   state: r.state,
   createdAt: r.created_at,
@@ -87,6 +95,7 @@ const toRow = (r: Raw): OverrideRow => ({
   grantExpiresAt: r.grant_expires_at,
   usedAt: r.used_at,
   usedScanId: r.used_scan_id,
+  disownedAt: r.disowned_at,
 });
 
 export interface NewOverride {
@@ -98,6 +107,8 @@ export interface NewOverride {
   kind: 'act' | 'undo';
   requestHash: string;
   summaryHash: string;
+  bindingHash: string;
+  receipt: string;
   needs: 'manager' | 'desk';
   now: number;
   ttlMs: number;
@@ -109,8 +120,8 @@ export async function insertOverride(db: D1Database, o: NewOverride): Promise<vo
     db,
     `INSERT INTO scan_overrides
        (id, org_id, mode, scanner_id, requester_staff_id, requester_auth_epoch, kind, request_hash, summary_hash,
-        needs, state, created_at, expires_at)
-     SELECT ?, ?, ?, ?, s.id, s.auth_epoch, ?, ?, ?, ?, 'open', ?, ?
+        binding_hash, receipt, needs, state, created_at, expires_at)
+     SELECT ?, ?, ?, ?, s.id, s.auth_epoch, ?, ?, ?, ?, ?, ?, 'open', ?, ?
      FROM scan_staff s WHERE s.id = ? AND s.org_id = ? AND s.disabled_at IS NULL`,
     [
       o.id,
@@ -120,6 +131,8 @@ export async function insertOverride(db: D1Database, o: NewOverride): Promise<vo
       o.kind,
       o.requestHash,
       o.summaryHash,
+      o.bindingHash,
+      o.receipt,
       o.needs,
       o.now,
       o.now + o.ttlMs,
@@ -173,4 +186,92 @@ export async function holderNameOf(
     [passId, orgId, mode],
   );
   return row?.name ?? null;
+}
+
+/** Grants this approver gave on this device since `since` with a static factor (code, printed, Basic tag). */
+export async function staticGrantsSince(
+  db: D1Database,
+  orgId: string,
+  approverStaffId: string,
+  scannerId: string,
+  since: number,
+): Promise<number> {
+  const row = await first<{ n: number }>(
+    db,
+    `SELECT count(*) AS n FROM scan_overrides
+     WHERE org_id = ? AND approver_staff_id = ? AND scanner_id = ? AND granted_at >= ?
+       AND factor IN ('static', 'printed', 'basic-nfc')`,
+    [orgId, approverStaffId, scannerId, since],
+  );
+  return row?.n ?? 0;
+}
+
+/** Overrides that ended (used, lapsed or abandoned) before `before` go; one still open or granted never does. */
+export async function deleteOverridesBefore(db: D1Database, before: number): Promise<number> {
+  const result = await run(
+    db,
+    `DELETE FROM scan_overrides
+     WHERE expires_at < ? AND (state IN ('open', 'pin') OR (state = 'granted' AND grant_expires_at < ?)
+       OR state = 'used')`,
+    [before, before],
+  );
+  return result.changes;
+}
+
+/** What the approver's own receipt and "Not me" need: who holds the badge, and what was approved. */
+export interface OverrideReceipt {
+  orgId: string;
+  mode: Mode;
+  badgeId: string;
+  passId: string;
+  staffId: string;
+  receipt: string;
+  grantedAt: number | null;
+  disownedAt: number | null;
+  badgeEndedAt: number | null;
+  ownerUserId: string | null;
+  holderEmail: string | null;
+}
+
+export async function receiptOf(
+  db: D1Database,
+  overrideId: string,
+): Promise<OverrideReceipt | null> {
+  const r = await first<{
+    org_id: string;
+    mode: Mode;
+    badge_id: string;
+    pass_id: string;
+    staff_id: string;
+    receipt: string;
+    granted_at: number | null;
+    disowned_at: number | null;
+    ended_at: number | null;
+    owner_user_id: string | null;
+    holder_email: string | null;
+  }>(
+    db,
+    `SELECT o.org_id, o.mode, b.id AS badge_id, b.pass_id, o.approver_staff_id AS staff_id, o.receipt,
+            o.granted_at, o.disowned_at, b.ended_at, p.owner_user_id, p.holder_email
+     FROM scan_overrides o
+     JOIN scan_staff_badges b ON b.id = o.approver_badge_id
+     JOIN passes p ON p.id = b.pass_id
+     WHERE o.id = ? AND o.approver_staff_id IS NOT NULL AND o.granted_at IS NOT NULL`,
+    [overrideId],
+  );
+  return r
+    ? {
+        orgId: r.org_id,
+        mode: r.mode,
+        badgeId: r.badge_id,
+        passId: r.pass_id,
+        staffId: r.staff_id,
+        receipt: r.receipt,
+        grantedAt: r.granted_at,
+        disownedAt: r.disowned_at,
+        badgeEndedAt: r.ended_at,
+        ownerUserId: r.owner_user_id,
+        holderEmail: r.holder_email,
+      }
+    : null;
 }

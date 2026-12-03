@@ -18,6 +18,7 @@ import type { ConsoleUndo } from './feed.ts';
 import { refuseKeyApproval } from './guard-api-key.ts';
 import { isDeskMarkOut, undoDeskMarkOut } from './occupancy/undo-mark-out.ts';
 import { undoWindowMinutes } from './outcome.ts';
+import { bindingHashOf } from './override-start.ts';
 import {
   inActorSession,
   isRemoteUndo,
@@ -185,6 +186,7 @@ async function run(
         req.override,
         'undo',
         await sha256Hex(JSON.stringify([target.id, 'undo'])),
+        await bindingHashOf({ kind: 'undo', passId: target.passId, actionId: null, amount: null }),
         false,
       );
       approver = { id: overridden.approver.id, authEpoch: overridden.approver.authEpoch };

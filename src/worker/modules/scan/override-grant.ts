@@ -1,5 +1,4 @@
 import type { z } from 'zod';
-import type { BadgeFactor } from '../../../shared/contracts/assurance.ts';
 import {
   BADGE_LIMITS,
   type OverrideConfirmSchema,
@@ -11,14 +10,16 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
-import { refuseCapped } from './approver-cap.ts';
 import { scanActorChecks, scanPrincipal } from './authority-checks.ts';
 import { badgeCommitGrant } from './badge-commit.ts';
 import { checkLevel, pinNeeded } from './badge-level.ts';
 import { resolveBadgeRead } from './badge-resolve.ts';
+import { sessionMinimum } from './help-level.ts';
+import { capsOf, checkCaps, DYNAMIC, overrideFactorRefusal } from './override-caps.ts';
 import { verifyOverridePin } from './override-pin.ts';
+import { mailOverrideReceipt } from './override-receipt.ts';
 import { limitPerDevice, overrideNotAccepted } from './override-start.ts';
-import { approverGrantsSince, getOverride, type OverrideRow } from './repo-override.ts';
+import { getOverride, type OverrideRow } from './repo-override.ts';
 import {
   advanceOverride,
   confirmCheck,
@@ -35,13 +36,13 @@ export type OverrideConfirmResult =
   | { kind: 'granted'; grant: OverrideGrant }
   | { kind: 'pin'; body: { code: 'BADGE_PIN_REQUIRED'; challenge: string; expiresAt: number } };
 
-const HOUR_MS = 60 * 60_000;
-
 const challengeInvalid = (): AppError =>
   new AppError('BADGE_CHALLENGE_INVALID', 400, 'Scan the badge again.');
 
 /** Every refusal of the grant batch that names a person, a badge or a lapsed row reads the same way. */
 const CODES = {
+  config: 'OVERRIDE_LIMIT',
+  limit: 'OVERRIDE_FACTOR',
   stale: 'BADGE_NOT_ACCEPTED',
   org: 'BADGE_NOT_ACCEPTED',
   lineage: 'BADGE_CHALLENGE_INVALID',
@@ -67,23 +68,6 @@ async function ownOverride(
   return { row, scannerId: scanner.id };
 }
 
-/** The approver's hourly cap (D16) and the org's override budget. */
-async function checkCaps(
-  ctx: ServiceContext,
-  actor: ScanActor,
-  approverId: string,
-  budget: number,
-): Promise<void> {
-  const used = await approverGrantsSince(
-    ctx.env.DB,
-    actor.orgId,
-    approverId,
-    ctx.clock.now() - HOUR_MS,
-  );
-  if (used >= BADGE_LIMITS.approvalsPerHour) await refuseCapped(ctx, actor, { approverId, used });
-  if (used >= budget) throw new AppError('OVERRIDE_LIMIT', 429, 'Too many overrides this hour.');
-}
-
 /**
  * `POST /scan/approvals/override/{id}`, read arm: the Manager's badge on the requester's device. The grant
  * is bound to the summary the override was opened with; the requester's binding is not touched.
@@ -106,9 +90,8 @@ async function confirmRead(
     policyRead,
   );
   if (!resolved.ok) throw overrideNotAccepted();
-  const dynamic: BadgeFactor[] = ['rolling', 'secure-nfc'];
-  if (policy.overrideFactor === 'dynamic' && !dynamic.includes(resolved.factor))
-    throw new AppError('OVERRIDE_FACTOR', 403, 'Use a rolling code or a secure tag.');
+  if (policy.overrideFactor === 'dynamic' && !DYNAMIC.includes(resolved.factor))
+    throw overrideFactorRefusal();
   const approver = await getStaff(ctx.env.DB, actor.orgId, resolved.staffId);
   if (
     !approver ||
@@ -116,12 +99,20 @@ async function confirmRead(
     ROLE_RANK[approver.role] < ROLE_RANK[row.needs]
   )
     throw overrideNotAccepted();
-  await checkCaps(ctx, actor, approver.id, policy.overrideBudgetPerHour);
-  const needed = pinNeeded(resolved.factor, 'approve', policy, resolved.hasPersonalPin);
+  await checkCaps(
+    ctx,
+    actor,
+    approver.id,
+    policy.overrideBudgetPerHour,
+    scannerId,
+    resolved.factor,
+  );
+  const session = sessionMinimum(actor);
+  const needed = pinNeeded(resolved.factor, 'approve', policy, resolved.hasPersonalPin, session);
   if (needed === null) throw overrideNotAccepted();
   const level =
     needed === 'none'
-      ? checkLevel({ factor: resolved.factor, pin: 'none' }, 'approve', policy)
+      ? checkLevel({ factor: resolved.factor, pin: 'none' }, 'approve', policy, session)
       : null;
   if (level && !level.ok) throw overrideNotAccepted();
   const now = ctx.clock.now();
@@ -158,6 +149,9 @@ async function confirmRead(
             expect: 'open',
             now,
           }),
+          ...(toPin
+            ? []
+            : capsOf(actor.orgId, approver.id, scannerId, resolved.factor, policy, now)),
         ],
         target: row.id,
         codes: CODES,
@@ -167,6 +161,7 @@ async function confirmRead(
   );
   advanceOverride(done.g, advance);
   await runStep(done.g);
+  if (!toPin) await mailOverrideReceipt(ctx, row.id);
   return toPin
     ? {
         kind: 'pin',
@@ -209,9 +204,23 @@ async function confirmPin(
     pin,
   );
   const policyRead = await readBadgePolicy(ctx, actor.orgId);
-  const level = checkLevel({ factor: row.factor, pin: 'personal' }, 'approve', policyRead.policy);
+  if (policyRead.policy.overrideFactor === 'dynamic' && !DYNAMIC.includes(row.factor))
+    throw overrideFactorRefusal();
+  const level = checkLevel(
+    { factor: row.factor, pin: 'personal' },
+    'approve',
+    policyRead.policy,
+    sessionMinimum(actor),
+  );
   if (!level.ok) throw overrideNotAccepted();
-  await checkCaps(ctx, actor, row.approverStaffId, policyRead.policy.overrideBudgetPerHour);
+  await checkCaps(
+    ctx,
+    actor,
+    row.approverStaffId,
+    policyRead.policy.overrideBudgetPerHour,
+    scannerId,
+    row.factor,
+  );
   const at = ctx.clock.now();
   const g = grant(ctx, {
     purpose: 'org_mode.scan.override.confirm',
@@ -235,6 +244,7 @@ async function confirmPin(
       rowIs('scan_staff_badges', row.approverBadgeId, { ended_at: null }, 'stale'),
       rowIs('orgs', actor.orgId, { status: 'active' }, 'org'),
       epochIs('orgs', actor.orgId, 'config_revision', policyRead.configRevision, 'org'),
+      ...capsOf(actor.orgId, row.approverStaffId, scannerId, row.factor, policyRead.policy, at),
     ],
     target: row.id,
     codes: CODES,
@@ -256,6 +266,7 @@ async function confirmPin(
     grantMs: BADGE_LIMITS.grantMs,
   });
   await runStep(g);
+  await mailOverrideReceipt(ctx, row.id);
   return { kind: 'granted', grant: { overrideId: row.id, expiresAt: at + BADGE_LIMITS.grantMs } };
 }
 
