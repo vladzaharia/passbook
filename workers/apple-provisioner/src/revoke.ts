@@ -63,7 +63,7 @@ export async function revokeCertificate(
       (c) => c.ascId !== mine.ascId && (c.expiresAt ?? 0) > (mine.expiresAt ?? 0),
     );
     if (!newer) refuse('Refusing to revoke the newest certificate of a pass type.');
-    if (!(await hasSettledReplacement(db, found.ascId, certAscId, now(), mine.expiresAt)))
+    if (!(await hasSettledReplacement(db, found.ascId, certAscId, now())))
       refuse('A replacement must be active and 7 days old before a revoke.');
     return { ascId: found.ascId, expired: mine.expiresAt !== null && mine.expiresAt <= now() };
   });

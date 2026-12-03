@@ -154,7 +154,7 @@ describe('audit C MED-2: revoke is guarded by the provisioner state', () => {
     expect(seen.some((s) => s.method === 'DELETE')).toBe(false);
   });
 
-  it('skips the replacement age for an expired certificate that has a newer one', async () => {
+  it('does not skip the replacement age for an expired certificate that has a newer one', async () => {
     await seedPassType(MANAGED, 'PT1');
     const certs = [cert('OLD', '2026-01-01T00:00:00Z'), cert('NEW', '2027-12-01T00:00:00Z')];
     const { api, seen } = stubApple((s) => {
@@ -163,8 +163,8 @@ describe('audit C MED-2: revoke is guarded by the provisioner state', () => {
         body: { data: certs.find((c) => s.path.startsWith(`/v1/certificates/${c.id}`)) ?? certs },
       };
     });
-    await api.revokeCertificate('OLD', 'compromised');
-    expect(seen.some((s) => s.method === 'DELETE')).toBe(true);
+    await expect(api.revokeCertificate('OLD', 'compromised')).rejects.toThrow(/^ASC_REFUSED/);
+    expect(seen.some((s) => s.method === 'DELETE')).toBe(false);
   });
 
   it('allows one revoke per pass type per 7 days', async () => {
