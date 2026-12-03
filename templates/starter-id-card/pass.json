@@ -10,12 +10,6 @@
   "expirationDate": "2030-08-31T00:00:00Z",
   "barcodes": [
     {
-      "format": "PKBarcodeFormatCode39",
-      "message": "290014",
-      "messageEncoding": "iso-8859-1",
-      "altText": "290014"
-    },
-    {
       "format": "PKBarcodeFormatQR",
       "message": "290014",
       "messageEncoding": "iso-8859-1",

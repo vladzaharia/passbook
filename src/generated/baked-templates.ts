@@ -2,7 +2,7 @@
 import type { BakedTemplate } from '../worker/modules/templates/baked-types.ts';
 
 /** Hash of every template id@version; syncBakedTemplates() runs once per isolate per value. */
-export const BAKED_BUILD_HASH = "23b8ee1db9201e89b468d6dea9d7758a95ee234a";
+export const BAKED_BUILD_HASH = "4038d9c42f780f2b162fb7a2e4dccc138891f343";
 
 export const bakedTemplates: readonly BakedTemplate[] = [
   {
@@ -8616,7 +8616,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-id-card",
     "slug": "starter-id-card",
-    "version": "9bbf26fb0a8e9aab",
+    "version": "ad48677e95363587",
     "name": "ID card",
     "description": "Photo, name, number and a scannable code.",
     "org": null,
@@ -8667,9 +8667,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
             "x-order": 20,
             "maxLength": 64,
             "minLength": 1,
-            "x-search": true,
-            "pattern": "^[0-9A-Z \\-.$/+%]+$",
-            "x-help": "Capitals, digits and - . $ / + % only. It is the code a library or campus reader scans."
+            "x-search": true
           },
           "role": {
             "type": "string",
@@ -8814,7 +8812,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
             "barcode": "*",
             "prop": "message"
           },
-          "value": "{{idNumber}}"
+          "value": "{{pass.scanCode}}"
         },
         {
           "to": {
@@ -8933,12 +8931,6 @@ export const bakedTemplates: readonly BakedTemplate[] = [
       "expirationDate": "2030-08-31T00:00:00Z",
       "barcodes": [
         {
-          "format": "PKBarcodeFormatCode39",
-          "message": "290014",
-          "messageEncoding": "iso-8859-1",
-          "altText": "290014"
-        },
-        {
           "format": "PKBarcodeFormatQR",
           "message": "290014",
           "messageEncoding": "iso-8859-1",
@@ -9028,7 +9020,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 1406535994,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/9bbf26fb0a8e9aab/en.lproj/pass.strings"
+          "path": "/templates/starter-id-card/ad48677e95363587/en.lproj/pass.strings"
         }
       },
       {
@@ -9042,7 +9034,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/9bbf26fb0a8e9aab/icon@2x.png"
+          "path": "/templates/starter-id-card/ad48677e95363587/icon@2x.png"
         }
       },
       {
@@ -9056,7 +9048,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/9bbf26fb0a8e9aab/icon@3x.png"
+          "path": "/templates/starter-id-card/ad48677e95363587/icon@3x.png"
         }
       },
       {
@@ -9070,7 +9062,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/9bbf26fb0a8e9aab/logo@2x.png"
+          "path": "/templates/starter-id-card/ad48677e95363587/logo@2x.png"
         }
       },
       {
@@ -9084,7 +9076,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/9bbf26fb0a8e9aab/logo@3x.png"
+          "path": "/templates/starter-id-card/ad48677e95363587/logo@3x.png"
         }
       },
       {
@@ -9098,7 +9090,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 180,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/9bbf26fb0a8e9aab/thumbnail@2x.png"
+          "path": "/templates/starter-id-card/ad48677e95363587/thumbnail@2x.png"
         }
       },
       {
@@ -9112,7 +9104,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 270,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/9bbf26fb0a8e9aab/thumbnail@3x.png"
+          "path": "/templates/starter-id-card/ad48677e95363587/thumbnail@3x.png"
         }
       },
       {
@@ -9126,7 +9118,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/9bbf26fb0a8e9aab/wallets/google/logo.png"
+          "path": "/templates/starter-id-card/ad48677e95363587/wallets/google/logo.png"
         }
       },
       {
@@ -9140,7 +9132,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1860,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/9bbf26fb0a8e9aab/wallets/google/thumbnail.png"
+          "path": "/templates/starter-id-card/ad48677e95363587/wallets/google/thumbnail.png"
         }
       }
     ],

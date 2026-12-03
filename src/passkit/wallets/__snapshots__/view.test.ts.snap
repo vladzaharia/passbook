@@ -993,8 +993,7 @@ exports[`resolveWalletView over every starter and baked template > starter-hotel
 exports[`resolveWalletView over every starter and baked template > starter-id-card 1`] = `
 {
   "barcodes": [
-    "code39 290014",
-    "qr 290014",
+    "qr SNAPSHOT-SCAN-CODE",
   ],
   "colors": {
     "background": "#f4f4f0",

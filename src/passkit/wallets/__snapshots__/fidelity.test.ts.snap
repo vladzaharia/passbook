@@ -685,17 +685,8 @@ exports[`fidelityReport over every starter and baked template > starter-hotel-st
 exports[`fidelityReport over every starter and baked template > starter-id-card 1`] = `
 {
   "compilerRevision": 1,
-  "hash": "d887c76f34b6e11c273b8ba0bcb61fcb1a56a237da6297ecd98150946568e52b",
+  "hash": "5f76ce33d38cdea6dc0d36efbe6daca5f617deab5e5d2b4f3d7e5cec140e19db",
   "items": [
-    {
-      "capability": "barcode.format.code39",
-      "chosen": false,
-      "group": "door",
-      "message": "barcode.format.code39 omitted",
-      "path": "barcodes.0",
-      "severity": "omission",
-      "support": "omitted",
-    },
     {
       "capability": "sharing",
       "chosen": false,
@@ -715,11 +706,10 @@ exports[`fidelityReport over every starter and baked template > starter-id-card 
       "support": "difference",
     },
   ],
-  "label": "Ready with omissions (1)",
+  "label": "Ready",
   "schema": 1,
   "status": {
-    "count": 1,
-    "kind": "omissions",
+    "kind": "ready",
   },
   "target": "samsung",
   "type": "loyalty",

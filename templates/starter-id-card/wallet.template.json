@@ -41,9 +41,7 @@
         "x-order": 20,
         "maxLength": 64,
         "minLength": 1,
-        "x-search": true,
-        "pattern": "^[0-9A-Z \\-.$/+%]+$",
-        "x-help": "Capitals, digits and - . $ / + % only. It is the code a library or campus reader scans."
+        "x-search": true
       },
       "role": {
         "type": "string",
@@ -188,7 +186,7 @@
         "barcode": "*",
         "prop": "message"
       },
-      "value": "{{idNumber}}"
+      "value": "{{pass.scanCode}}"
     },
     {
       "to": {
