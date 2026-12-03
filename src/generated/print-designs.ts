@@ -4208,12 +4208,23 @@ const REGISTRY: {
           "front": {
             "slots": [
               {
-                "id": "logo",
+                "id": "chip",
                 "box": {
                   "l": 5.5,
                   "t": 5.5,
                   "w": 8,
                   "h": 8
+                },
+                "type": "fill",
+                "role": "ink"
+              },
+              {
+                "id": "logo",
+                "box": {
+                  "l": 6.3,
+                  "t": 6.3,
+                  "w": 6.4,
+                  "h": 6.4
                 },
                 "type": "logo",
                 "plate": "paper"
@@ -4498,12 +4509,23 @@ const REGISTRY: {
             "a6": {
               "slots": [
                 {
-                  "id": "logo",
+                  "id": "chip",
                   "box": {
                     "l": 6.4,
                     "t": 6.4,
                     "w": 8,
                     "h": 8
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "logo",
+                  "box": {
+                    "l": 7.2,
+                    "t": 7.2,
+                    "w": 6.4,
+                    "h": 6.4
                   },
                   "type": "logo",
                   "plate": "paper"
@@ -4806,12 +4828,23 @@ const REGISTRY: {
             "dl": {
               "slots": [
                 {
-                  "id": "logo",
+                  "id": "chip",
                   "box": {
                     "l": 6.4,
                     "t": 6.4,
                     "w": 8,
                     "h": 8
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "logo",
+                  "box": {
+                    "l": 7.2,
+                    "t": 7.2,
+                    "w": 6.4,
+                    "h": 6.4
                   },
                   "type": "logo",
                   "plate": "paper"
@@ -5114,12 +5147,23 @@ const REGISTRY: {
             "postcard": {
               "slots": [
                 {
-                  "id": "logo",
+                  "id": "chip",
                   "box": {
                     "l": 6.4,
                     "t": 6.4,
                     "w": 8,
                     "h": 8
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "logo",
+                  "box": {
+                    "l": 7.2,
+                    "t": 7.2,
+                    "w": 6.4,
+                    "h": 6.4
                   },
                   "type": "logo",
                   "plate": "paper"
@@ -5422,12 +5466,23 @@ const REGISTRY: {
             "stub": {
               "slots": [
                 {
-                  "id": "logo",
+                  "id": "chip",
                   "box": {
                     "l": 4,
                     "t": 4,
                     "w": 6,
                     "h": 6
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "logo",
+                  "box": {
+                    "l": 4.6,
+                    "t": 4.6,
+                    "w": 4.8,
+                    "h": 4.8
                   },
                   "type": "logo",
                   "plate": "paper"
@@ -5682,12 +5737,23 @@ const REGISTRY: {
             "third-letter": {
               "slots": [
                 {
-                  "id": "logo",
+                  "id": "chip",
                   "box": {
                     "l": 6.4,
                     "t": 6.4,
                     "w": 8,
                     "h": 8
+                  },
+                  "type": "fill",
+                  "role": "ink"
+                },
+                {
+                  "id": "logo",
+                  "box": {
+                    "l": 7.2,
+                    "t": 7.2,
+                    "w": 6.4,
+                    "h": 6.4
                   },
                   "type": "logo",
                   "plate": "paper"
@@ -6557,28 +6623,6 @@ const REGISTRY: {
                 "role": "ink"
               },
               {
-                "id": "r2",
-                "box": {
-                  "l": 4,
-                  "t": 36.9,
-                  "w": 46,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
-                "id": "r3",
-                "box": {
-                  "l": 4,
-                  "t": 66.1,
-                  "w": 46,
-                  "h": 0.2
-                },
-                "type": "fill",
-                "role": "ink"
-              },
-              {
                 "id": "code",
                 "box": {
                   "l": 3,
@@ -7319,7 +7363,8 @@ const REGISTRY: {
                   "h": 28
                 },
                 "type": "code",
-                "symbology": "qr"
+                "symbology": "qr",
+                "dots": 10
               },
               {
                 "id": "typed",
