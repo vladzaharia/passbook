@@ -20,6 +20,8 @@ import {
 } from '../../../shared/contracts/webhooks.ts';
 import { actorOf } from '../../platform/context.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
+import { declareKeyAccess } from '../../platform/openapi-security.ts';
+import { isRead } from '../../platform/route-auth-spec.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { peekBody, requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requireTenantSessionOrApiKey } from '../passes/http.ts';
@@ -35,11 +37,19 @@ const OrgQuerySchema = z.object({ orgId: IdSchema.optional() });
 const CreateQuerySchema = z.object({ validate: z.literal('1').optional() });
 
 /**
- * /api/v1/webhook-endpoints. A key needs `webhooks:manage` (not `connections:*`); a session needs
+ * /api/v1/webhook-endpoints. A key needs `webhooks:read` or `webhooks:manage` to read and `webhooks:manage` to change (not `connections:*`); a session needs
  * `integrations:read` to view and `integrations:manage` to change, through its membership.
  */
 export const webhookEndpointsRoutes = createRouter();
-guard(webhookEndpointsRoutes, requireTenantSessionOrApiKey(['webhooks:manage']));
+const readKey = requireTenantSessionOrApiKey(['webhooks:read', 'webhooks:manage']);
+const writeKey = requireTenantSessionOrApiKey(['webhooks:manage']);
+guard(
+  webhookEndpointsRoutes,
+  declareKeyAccess((c, next) => (isRead(c) ? readKey(c, next) : writeKey(c, next)), {
+    read: ['webhooks:read', 'webhooks:manage'],
+    write: ['webhooks:manage'],
+  }),
+);
 // Rotating or reading a signing secret hands over a credential: a recent sign-in, for a person (not a key).
 webhookEndpointsRoutes.post('/:id/secret', requireStepUp(STEP_UP_SECONDS));
 webhookEndpointsRoutes.post('/:id/captures/secret', requireStepUp(STEP_UP_SECONDS));

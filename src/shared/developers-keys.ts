@@ -121,6 +121,8 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'scans:write': 'passes:operate',
   'connections:read': 'integrations:read',
   'connections:write': 'integrations:manage',
+  'connections:credentials': 'integrations:manage',
+  'webhooks:read': 'integrations:read',
   'webhooks:manage': 'integrations:manage',
   'zapier:hooks': 'integrations:manage',
   'brand:manage': 'org:manage',

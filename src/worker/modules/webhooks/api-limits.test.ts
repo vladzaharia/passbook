@@ -57,8 +57,8 @@ describe('test sends and the org share', () => {
     });
     expect((await api.call('POST', `${BASE}/${a}/test`, undefined, o.admin)).status).toBe(200);
     expect((await api.call('POST', `${BASE}/${a}/test`, undefined, o.admin)).status).toBe(429);
-    // The refused one never reached the global key.
-    expect([...host.counts.values()]).toEqual([1]);
+    // The refused one never reached the org or host keys: each counted the one send.
+    expect([...host.counts.values()]).toEqual([1, 1]);
   });
 });
 

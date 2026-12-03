@@ -158,6 +158,26 @@ describe('API keys', () => {
     expect(await rowCount(api.rig.db, 'webhook_endpoints')).toBe(1);
   });
 
+  it('lets a webhooks:read key read with the URL masked, and refuses it every change', async () => {
+    const admin = await api.member(['org_admin']);
+    const id = (await create(admin)).json.endpoint.id as string;
+    const key = await api.key({ scopes: ['webhooks:read'] });
+    const list = await api.call('GET', BASE, undefined, key);
+    expect(list.status).toBe(200);
+    expect(list.json.items[0]).toMatchObject({ id, url: null });
+    expect((await api.call('GET', `${BASE}/${id}/deliveries`, undefined, key)).status).toBe(200);
+    for (const [m, p, b] of [
+      ['POST', BASE, GOOD],
+      ['PATCH', `${BASE}/${id}`, { description: 'x' }],
+      ['DELETE', `${BASE}/${id}`],
+      ['POST', `${BASE}/${id}/secret`, {}],
+      ['POST', `${BASE}/${id}/test`],
+    ] as [string, string, unknown?][])
+      await expectProblem(await api.call(m, p, b, key), 403, 'MISSING_SCOPE');
+    const manage = await api.key({ scopes: ['webhooks:manage'] });
+    expect((await api.call('GET', `${BASE}/${id}`, undefined, manage)).json.url).toBe(GOOD.url);
+  });
+
   it('keep a webhooks:manage key out of /connections', async () => {
     const key = await api.key({ scopes: ['webhooks:manage'] });
     for (const [m, p, b] of [

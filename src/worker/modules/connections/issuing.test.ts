@@ -27,7 +27,11 @@ async function memberAuthority(roles: OrgRole[]): Promise<ConnectionAuthority> {
 }
 
 async function keyRequest(scopes: string[], method: string, path: string, body: unknown) {
-  const key = await makeApiKey(kit, { orgId: kit.org.id, scopes });
+  const key = await makeApiKey(kit, {
+    orgId: kit.org.id,
+    scopes,
+    expiresAt: kit.clock.now() + 30 * 86_400_000,
+  });
   const app = createApp({
     stores: { ...denyAllStores, apiKeys: createApiKeyStore(kit.env, kit.clock) },
     clock: kit.clock,
@@ -216,14 +220,19 @@ describe('issuing switches on a connection', () => {
         ),
       ).toBe(403);
       expect(
-        await keyRequest(['connections:write', 'passes:write'], 'POST', '/api/v1/connections', {
-          ...body,
-          name: `${name}-ok`,
-        }),
+        await keyRequest(
+          ['connections:write', 'connections:credentials', 'passes:write'],
+          'POST',
+          '/api/v1/connections',
+          {
+            ...body,
+            name: `${name}-ok`,
+          },
+        ),
       ).toBe(201);
       expect(
         await keyRequest(
-          ['connections:write', 'passes:write'],
+          ['connections:write', 'connections:credentials', 'passes:write'],
           'PATCH',
           `/api/v1/connections/${created.id}`,
           patch,
@@ -241,7 +250,14 @@ describe('issuing switches on a connection', () => {
     const path = `/api/v1/connections/${armed.id}`;
     expect(await keyRequest(['connections:write'], 'PATCH', path, patch)).toBe(403);
     expect(await keyRequest(['connections:write'], 'POST', `${path}/webhook-secret`, {})).toBe(403);
-    expect(await keyRequest(['connections:write', 'passes:write'], 'PATCH', path, patch)).toBe(200);
+    expect(
+      await keyRequest(
+        ['connections:write', 'connections:credentials', 'passes:write'],
+        'PATCH',
+        path,
+        patch,
+      ),
+    ).toBe(200);
   });
 
   it('refuses at the grant for a key whose forged authority claims passes:write', async () => {
@@ -253,7 +269,7 @@ describe('issuing switches on a connection', () => {
       orgAccessRevision: 1,
       keyId: key.id,
       keyOrgId: kit.org.id,
-      scopes: ['connections:write', 'passes:write'],
+      scopes: ['connections:write', 'connections:credentials', 'passes:write'],
       scope: 'connections:write',
       mode: 'live',
     } as ConnectionAuthority;

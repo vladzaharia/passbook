@@ -361,7 +361,11 @@ describe('tenant capability gates', () => {
 
 describe('scoped API keys', () => {
   it('separates read and write scopes across the complete connection workflow', async () => {
-    const writeKey = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:write'] });
+    const writeKey = await makeApiKey(kit, {
+      orgId: kit.org.id,
+      scopes: ['connections:write', 'connections:credentials'],
+      expiresAt: kit.clock.now() + 30 * 86_400_000,
+    });
     const readKey = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:read'] });
     const workflow = withWorkflow(kit);
     kit.env.CONNECTION_SYNC = workflow.sctx.env.CONNECTION_SYNC;
@@ -499,7 +503,8 @@ describe('scoped API keys', () => {
     }
     const key = await makeApiKey(kit, {
       orgId: kit.org.id,
-      scopes: ['connections:read', 'connections:write'],
+      scopes: ['connections:read', 'connections:write', 'connections:credentials'],
+      expiresAt: kit.clock.now() + 30 * 86_400_000,
     });
     const created = await call(
       'POST',
@@ -612,7 +617,11 @@ describe('scoped API keys', () => {
   });
 
   it('logs only INTERNAL when a connector throws key and credential material during tests', async () => {
-    const key = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:write'] });
+    const key = await makeApiKey(kit, {
+      orgId: kit.org.id,
+      scopes: ['connections:write', 'connections:credentials'],
+      expiresAt: kit.clock.now() + 30 * 86_400_000,
+    });
     const secret = 'connector-error-credential-98765';
     const input = {
       orgId: kit.org.id,
@@ -705,7 +714,8 @@ describe('scoped API keys', () => {
     const id = foreign.json.id as string;
     const key = await makeApiKey(kit, {
       orgId: kit.org.id,
-      scopes: ['connections:read', 'connections:write'],
+      scopes: ['connections:read', 'connections:write', 'connections:credentials'],
+      expiresAt: kit.clock.now() + 30 * 86_400_000,
     });
     const list = await call('GET', '/api/v1/connections', undefined, key.headers);
     expect(list.status).toBe(200);
@@ -755,7 +765,8 @@ describe('scoped API keys', () => {
     const other = await makeOrg(kit);
     const key = await makeApiKey(kit, {
       orgId: null,
-      scopes: ['connections:read', 'connections:write'],
+      scopes: ['connections:read', 'connections:write', 'connections:credentials'],
+      expiresAt: kit.clock.now() + 30 * 86_400_000,
     });
     const created = (orgId: string, name: string) =>
       call(
@@ -800,7 +811,8 @@ describe('scoped API keys', () => {
   it.each(['revoked', 'expired'] as const)('rejects a %s persisted key', async (status) => {
     const key = await makeApiKey(kit, {
       orgId: kit.org.id,
-      scopes: ['connections:read', 'connections:write'],
+      scopes: ['connections:read', 'connections:write', 'connections:credentials'],
+      expiresAt: kit.clock.now() + 30 * 86_400_000,
     });
     // Expiry is time passing; the key's identity columns are otherwise immutable (0039).
     await (status === 'revoked' ? run : editApiKeyIdentity)(
@@ -832,11 +844,13 @@ describe('scoped API keys', () => {
   it('uses the persisted key mode, not the session mode header', async () => {
     const liveKey = await makeApiKey(kit, {
       orgId: kit.org.id,
-      scopes: ['connections:read', 'connections:write'],
+      scopes: ['connections:read', 'connections:write', 'connections:credentials'],
+      expiresAt: kit.clock.now() + 30 * 86_400_000,
     });
     const testKey = await makeApiKey(kit, {
       orgId: kit.org.id,
-      scopes: ['connections:read', 'connections:write'],
+      scopes: ['connections:read', 'connections:write', 'connections:credentials'],
+      expiresAt: kit.clock.now() + 30 * 86_400_000,
       mode: 'test',
     });
     const created = await call(
@@ -1022,7 +1036,11 @@ describe('connector registry authorization', () => {
     const other = await makeOrg(kit);
     const bound = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:read'] });
     const platform = await makeApiKey(kit, { orgId: null, scopes: ['connections:read'] });
-    const writeOnly = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:write'] });
+    const writeOnly = await makeApiKey(kit, {
+      orgId: kit.org.id,
+      scopes: ['connections:write', 'connections:credentials'],
+      expiresAt: kit.clock.now() + 30 * 86_400_000,
+    });
     const testKey = await makeApiKey(kit, {
       orgId: kit.org.id,
       scopes: ['connections:read'],
