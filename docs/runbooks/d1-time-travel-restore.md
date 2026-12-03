@@ -30,7 +30,7 @@ export SINCE_MS="${SINCE_MS:-}"
 ```
 
 ```sh name=derive-since confirm=no
-if [ -z "$SINCE_MS" ] && [ -n "$RESTORE_TIMESTAMP" ]; then export SINCE_MS="$(node -e "const t=Date.parse(process.argv[1]);if(Number.isNaN(t))process.exit(1);console.log(t)" "$RESTORE_TIMESTAMP")"; fi; : "${SINCE_MS:?set SINCE_MS (epoch ms of the bookmark) or RESTORE_TIMESTAMP}" && echo "SINCE_MS=$SINCE_MS"
+if [ -z "$SINCE_MS" ] && [ -n "$RESTORE_TIMESTAMP" ]; then export SINCE_MS="$(node -e "const t=Date.parse(process.argv[1]);if(Number.isNaN(t))process.exit(1);console.log(t)" "$RESTORE_TIMESTAMP")"; fi; : "${SINCE_MS:?set SINCE_MS (epoch ms of the bookmark) or RESTORE_TIMESTAMP}" && case "$SINCE_MS" in *[!0-9]*) echo "SINCE_MS must be digits only" >&2; exit 1;; esac && echo "SINCE_MS=$SINCE_MS"
 ```
 
 ## 1. Export every audit row made after the bookmark

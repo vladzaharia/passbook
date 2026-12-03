@@ -21,3 +21,5 @@ CREATE TABLE connection_file_keys (
   ciphertext BLOB NOT NULL,
   created_at INTEGER NOT NULL
 );
+
+CREATE INDEX connection_file_keys_org ON connection_file_keys (org_id);

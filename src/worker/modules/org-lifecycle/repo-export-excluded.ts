@@ -32,6 +32,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   entitlement_value_ranks: 'platform rank table, no org_id',
   connection_conflicts: 'open sync conflicts of a connection: detected again on the next sync',
   connection_field_locks: 'field locks of a connection: lock the fields again after a restore',
+  connection_file_keys: SEALED,
   connection_files:
     'uploaded files of a connection, stored in R2: upload them again after a restore',
   connection_hook_registrations: 'upstream hook registrations: registered again after a restore',

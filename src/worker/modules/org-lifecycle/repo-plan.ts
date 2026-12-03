@@ -78,6 +78,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('connection_webhook_replays'),
   inOrg('connection_webhook_arrivals'),
   // Files first: connection_files has no cascade to the connection.
+  inOrg('connection_file_keys'),
   inOrg('connection_files'),
   inOrg('connection_ops'),
   inOrg('connection_outbound'),
