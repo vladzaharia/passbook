@@ -54,6 +54,9 @@ const PUBLIC = [
   'GET /auth/oidc/callback',
   'GET /auth/oidc/client-metadata.json',
   'GET /auth/oidc/start',
+  'GET /auth/sign-in/continue',
+  // The step-up window's last page: no session read, it reports an attempt id to its opener, which re-checks the session.
+  'GET /auth/step-up/done',
   'GET /b/:token',
   'GET /b/:token/:passId',
   'GET /b/:token/:passId/',
@@ -72,15 +75,20 @@ const PUBLIC = [
   'GET /health',
   'GET /j/:token',
   'GET /j/:token/card/:name',
+  // Holder mail's unsubscribe page: the signed token is the credential; the GET only asks, the POST suppresses.
+  'GET /u/:token',
+  'POST /u/:token',
   'GET /p/:token',
   'GET /p/:token/',
   'GET /p/:token/assets/:name',
   'GET /p/:token/barcode',
   'GET /p/:token/pass.pkpass',
+  'POST /p/:token/pass.pkpass',
   'GET /p/:token/print',
   'GET /p/:token/print/pdf',
   'GET /p/:token/print/art/:name',
   'GET /p/:token/wallet/:provider',
+  'POST /p/:token/wallet/:provider',
   'GET /p/save.js',
   'GET /p/sw.js',
   'GET /p/wallet/samsung/:offer',
@@ -94,6 +102,7 @@ const PUBLIC = [
   'POST /auth/magic/consume',
   'POST /auth/magic/request',
   'POST /auth/magic/resend',
+  'POST /auth/sign-in',
   'POST /hooks/billing/:provider',
   'POST /hooks/connections/:id',
   // The vendor sends the browser back: the handler reads the session cookie, binds the one-time state to that session and re-checks integrations:manage.
@@ -181,6 +190,8 @@ const SCANNER = [
   'POST /api/v1/scan/help/:id/claim',
   'POST /api/v1/scan/help/:id/release',
   'POST /api/v1/scan/help/:id/resolve',
+  'POST /api/v1/scan/approvals/override',
+  'POST /api/v1/scan/approvals/override/:id',
   'POST /api/v1/scan/pair/preview',
   'POST /api/v1/scan/resolve',
   'POST /api/v1/scan/roll-call',
@@ -291,6 +302,8 @@ const HOLDER_ROUTES = [
   'DELETE /api/v1/me/passes/:id',
   'DELETE /api/v1/me/sessions/:id',
   'GET /api/v1/developer/access',
+  'GET /api/v1/me/approvals',
+  'GET /api/v1/me/approvals/:id',
   'GET /api/v1/me/emails',
   'GET /api/v1/me/pass-removals/:id',
   'GET /api/v1/me/passes',
@@ -300,6 +313,7 @@ const HOLDER_ROUTES = [
   'GET /api/v1/me/sessions',
   'GET /api/v1/orgs/memberships/me',
   'GET /api/v1/scanner-apps',
+  'POST /api/v1/me/approvals/:id/not-me',
   'POST /api/v1/me/emails',
   'POST /api/v1/me/emails/:email/primary',
   'POST /api/v1/me/passes/:id/lost-phone',
@@ -568,6 +582,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/platform/idp/freeze',
   // P1: clearing the breaker is a decision about what tripped it.
   'POST /api/v1/platform/idp/scim-breaker/clear',
+  // A notice to a tenant's admins goes out in PassBook's name.
+  'POST /api/v1/platform/orgs/:id/security-notice',
   // P3: releasing a legal hold lets a purge run.
   'POST /api/v1/platform/orgs/:orgId/retention/holds/:holdId/release',
   // P2/P3: PLATFORM_ADMIN_PURPOSES, SQL-fenced to a platform session.

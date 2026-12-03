@@ -10,6 +10,7 @@ import {
   StaleScanAuthority,
 } from './act-override.ts';
 import { replayOutcome } from './act-replay.ts';
+import type { SpecReads } from './act-spec-reads.ts';
 import { type CredentialTombstoneSnapshot, credentialInputValid } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
 import { unknownOutcome } from './outcome.ts';
@@ -77,6 +78,8 @@ export async function executeClaimedAction(
   undoWindow: number,
   overrideResult: D1Result | undefined,
   approverResult: D1Result | undefined,
+  /** The preflight the claim batch read speculatively; null on a reopen. */
+  spec: SpecReads | null = null,
 ): Promise<ScanEvaluation> {
   let failureCommitted = false;
   try {
@@ -96,6 +99,7 @@ export async function executeClaimedAction(
       () => {
         failureCommitted = true;
       },
+      spec,
     );
   } catch (cause) {
     const error = cause;

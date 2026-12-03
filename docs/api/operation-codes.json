@@ -145,6 +145,7 @@
     "APPLE_UNAUTHORIZED",
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
+    "BADGE_LINK_USED",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -267,6 +268,7 @@
     "TEMPLATE_VERSION_CONTENT_CONFLICT",
     "TEMPLATE_VERSION_NOT_FOUND",
     "UNAUTHENTICATED",
+    "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
   "assistant get /status": [
@@ -533,6 +535,7 @@
     "SCAN_STAFF_CHANGED",
     "STALE",
     "STAMPS_ABOVE_MAX",
+    "STEP_UP_WRONG_ACCOUNT",
     "TEMPLATE_CONTENT_CHANGED",
     "TEMPLATE_NOT_FOUND",
     "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -547,6 +550,8 @@
     "NOT_FOUND"
   ],
   "auth get /oidc/start": [],
+  "auth get /sign-in/continue": [],
+  "auth get /step-up/done": [],
   "auth post /breakglass": [
     "BREAKGLASS_DISABLED",
     "EMAIL_CONFLICT",
@@ -611,6 +616,9 @@
   "auth post /magic/resend": [],
   "auth post /native/exchange": [
     "NATIVE_CODE_INVALID"
+  ],
+  "auth post /sign-in": [
+    "TURNSTILE_FAILED"
   ],
   "billing delete /{id}/billing/purchases/{pid}": [
     "ADDON_REQUIRED",
@@ -1968,6 +1976,19 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "connections get /{id}/zapier-key": [
+    "CONNECTION_KEY_NOT_FOUND",
+    "CONNECTION_NOT_FOUND",
+    "CONNECTION_NOT_ZAPIER",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "connections patch /uploads/{fileId}": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
@@ -2000,6 +2021,7 @@
     "AUTHORITY_DENIED",
     "CONNECTION_CONFLICT",
     "CONNECTION_NOT_FOUND",
+    "CONNECTION_SYNC_RUNNING",
     "CONNECTOR_UNKNOWN",
     "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
@@ -2136,6 +2158,7 @@
   "connections post /uploads": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "CONNECTION_NOT_FOUND",
     "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
@@ -2171,6 +2194,7 @@
     "CONNECTION_CONFLICT",
     "CONNECTION_DISABLED",
     "CONNECTION_NOT_FOUND",
+    "CONNECTION_SYNC_RUNNING",
     "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
@@ -2212,6 +2236,7 @@
     "CONNECTION_CONFLICT",
     "CONNECTION_DISABLED",
     "CONNECTION_NOT_FOUND",
+    "CONNECTION_SYNC_RUNNING",
     "CONNECTOR_UNKNOWN",
     "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
@@ -2251,6 +2276,7 @@
     "CONNECTION_CONFLICT",
     "CONNECTION_DISABLED",
     "CONNECTION_NOT_FOUND",
+    "CONNECTION_SYNC_RUNNING",
     "CONNECTOR_UNKNOWN",
     "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
@@ -2431,6 +2457,7 @@
     "CONNECTION_CONFLICT",
     "CONNECTION_DISABLED",
     "CONNECTION_NOT_FOUND",
+    "CONNECTION_SYNC_RUNNING",
     "CONSOLE_ACCESS_REQUIRED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
@@ -3961,6 +3988,13 @@
     "UNAUTHENTICATED"
   ],
   "me get /": [],
+  "me get /approvals": [
+    "UNAUTHENTICATED"
+  ],
+  "me get /approvals/{id}": [
+    "APPROVAL_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
   "me get /emails": [
     "UNAUTHENTICATED"
   ],
@@ -3970,6 +4004,7 @@
   ],
   "me get /passes": [
     "ASSET_SLOT",
+    "BADGE_LINK_USED",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -4000,6 +4035,7 @@
   ],
   "me get /passes/{id}": [
     "ASSET_SLOT",
+    "BADGE_LINK_USED",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -4024,6 +4060,10 @@
     "UNAUTHENTICATED"
   ],
   "me get /sessions": [
+    "UNAUTHENTICATED"
+  ],
+  "me post /approvals/{id}/not-me": [
+    "APPROVAL_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
   "me post /emails": [
@@ -4103,6 +4143,7 @@
     "UNAUTHENTICATED"
   ],
   "me post /passes/{id}/resend": [
+    "BADGE_LINKED_ADMIN_ONLY",
     "EMAIL_RATE_LIMITED",
     "IDEMPOTENCY_KEY_REUSED",
     "NO_RECIPIENT",
@@ -5182,6 +5223,10 @@
     "STUB_ONE_PER_ADMIN",
     "UNAUTHENTICATED"
   ],
+  "orgs post /orgs/{id}/security-notice": [
+    "ORG_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
   "orgs post /{id}/status": [
     "FORBIDDEN",
     "MISSING_SCOPE",
@@ -5475,6 +5520,7 @@
     "ACTOR_CHANGED",
     "APP_SESSION_SCOPE",
     "AUTHORITY_DENIED",
+    "BADGE_LINKED_ADMIN_ONLY",
     "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
@@ -5494,8 +5540,10 @@
     "ORG_ACCESS_CHANGED",
     "ORG_FORBIDDEN",
     "ORG_REQUIRED",
+    "PASS_CONFLICT",
     "PASS_NOT_FOUND",
     "PASS_REMOVED",
+    "PASS_TRANSFER_PENDING",
     "RECIPIENT_NOT_HOLDER",
     "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
@@ -5504,6 +5552,7 @@
     "SCAN_STAFF_CHANGED",
     "STALE",
     "TEMPLATE_RELEASE_CHANGED",
+    "TOKEN_SEAL_MISMATCH",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
@@ -6217,6 +6266,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "BADGE_LINKED_ADMIN_ONLY",
     "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
@@ -6283,6 +6333,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "BADGE_LINK_USED",
     "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
@@ -6493,6 +6544,7 @@
     "PASS_INVALID",
     "PASS_NOT_ACTIVE",
     "PASS_NOT_FOUND",
+    "RATE_LIMITED",
     "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
     "SCANNER_REPAIR",
@@ -6590,6 +6642,7 @@
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
+    "BADGE_LINK_USED",
     "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
@@ -6814,6 +6867,7 @@
     "ACTOR_CHANGED",
     "APP_SESSION_SCOPE",
     "AUTHORITY_DENIED",
+    "BADGE_LINKED_ADMIN_ONLY",
     "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
@@ -6831,8 +6885,10 @@
     "NO_RECIPIENT",
     "ORG_ACCESS_CHANGED",
     "ORG_FORBIDDEN",
+    "PASS_CONFLICT",
     "PASS_NOT_FOUND",
     "PASS_REMOVED",
+    "PASS_TRANSFER_PENDING",
     "RECIPIENT_NOT_HOLDER",
     "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
@@ -6841,6 +6897,7 @@
     "SCAN_STAFF_CHANGED",
     "STALE",
     "TEMPLATE_RELEASE_CHANGED",
+    "TOKEN_SEAL_MISMATCH",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
@@ -6898,6 +6955,7 @@
   "passes post /{id}/rotate-link": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
+    "BADGE_LINKED_ADMIN_ONLY",
     "CONSOLE_ACCESS_REQUIRED",
     "DELIVERY_STALE",
     "EMAIL_INVALID",
@@ -7753,6 +7811,19 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "print-designs post /{orgId}/print-designs/fit": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRINT_DESIGN_FACE",
+    "PRINT_DESIGN_NOT_FOUND",
+    "PRINT_DESIGN_SIZE",
+    "PRINT_SLOT_LOCKED",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "print-designs post /{orgId}/print-designs/preview": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
@@ -7785,6 +7856,7 @@
   "public get /{code}": [
     "ASSET_NOT_FOUND",
     "ASSET_SLOT",
+    "BADGE_LINK_USED",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -7800,6 +7872,7 @@
     "WALLET_IMAGE_NOT_FOUND"
   ],
   "public get /{grant}/google": [
+    "BADGE_LINK_USED",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -7818,6 +7891,7 @@
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
   "public get /{grant}/pass.pkpass": [
+    "BADGE_LINK_USED",
     "CHANNEL_OFF",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
@@ -7882,6 +7956,7 @@
     "PASS_NOT_FOUND"
   ],
   "public get /{token}/pass.pkpass": [
+    "BADGE_LINK_USED",
     "CHANNEL_OFF",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
@@ -7893,6 +7968,7 @@
     "PASS_NOT_FOUND"
   ],
   "public get /{token}/passes.pkpasses": [
+    "BADGE_LINK_USED",
     "BUNDLE_EMPTY",
     "BUNDLE_TOO_LARGE",
     "IDENTITY_BRAND_MISMATCH",
@@ -7905,6 +7981,7 @@
   ],
   "public get /{token}/wallet/google": [
     "ASSET_SLOT",
+    "BADGE_LINK_USED",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -7923,6 +8000,7 @@
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
   "public get /{token}/wallet/{provider}": [
+    "BADGE_LINK_USED",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -7967,12 +8045,14 @@
     "TEMPLATE_NOT_FOUND"
   ],
   "public get /{token}/{passId}/barcode": [
+    "BADGE_LINK_USED",
     "CHANNEL_OFF",
     "LINK_NOT_FOUND",
     "ORG_NOT_FOUND",
     "PASS_NOT_FOUND"
   ],
   "public get /{token}/{passId}/pass.pkpass": [
+    "BADGE_LINK_USED",
     "CHANNEL_OFF",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
@@ -7983,6 +8063,7 @@
     "PASS_FILE_MISSING"
   ],
   "public get /{token}/{passId}/wallet/{provider}": [
+    "BADGE_LINK_USED",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -7999,6 +8080,7 @@
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
   "public post /": [
+    "BADGE_LINK_USED",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -8988,6 +9070,43 @@
     "VERSION_CONFLICT",
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
+  "scan post /approvals/override": [
+    "ACTOR_CHANGED",
+    "ASSET_SLOT",
+    "BADGE_NOT_ACCEPTED",
+    "IDENTITY_BRAND_MISMATCH",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "INVALID_API_KEY",
+    "KIOSK_NOT_ALLOWED",
+    "ORG_NOT_FOUND",
+    "SCANNER_REPAIR",
+    "SCANNER_UNAUTHENTICATED",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_PASS_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_TOO_MANY_MISSES",
+    "TEMPLATE_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "VALIDATION"
+  ],
+  "scan post /approvals/override/{id}": [
+    "BADGE_CHALLENGE_INVALID",
+    "BADGE_NOT_ACCEPTED",
+    "KIOSK_NOT_ALLOWED",
+    "ORG_NOT_FOUND",
+    "OVERRIDE_FACTOR",
+    "OVERRIDE_LIMIT",
+    "PIN_INVALID",
+    "PIN_LOCKED",
+    "SCANNER_UNAUTHENTICATED",
+    "TAG_CHECK_FAILED",
+    "TAG_SUN_RATE_LIMITED",
+    "TAG_UID_RANDOM",
+    "TAG_UNREADABLE"
+  ],
   "scan post /batch": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
@@ -9145,12 +9264,14 @@
   ],
   "scan post /help/{id}/resolve": [
     "ACTOR_CHANGED",
+    "APPROVAL_LEVEL",
     "AUTHORITY_DENIED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
     "LINEAGE_CHANGED",
     "NOT_FOUND",
     "ORG_ACCESS_CHANGED",
+    "ORG_NOT_FOUND",
     "PIN_INVALID",
     "RATE_LIMITED",
     "RETENTION_CHANGED",
@@ -10675,6 +10796,7 @@
     "BADGE_LIMIT",
     "BADGE_LINK_LOST",
     "BADGE_PASS_AMBIGUOUS",
+    "BADGE_PASS_DISOWNED",
     "BADGE_PASS_LINKED",
     "BADGE_TAGS_CHANGED",
     "CONSOLE_ACCESS_REQUIRED",
@@ -12115,6 +12237,7 @@
     "TEMPLATE_VERSION_CONTENT_CONFLICT",
     "TEMPLATE_VERSION_NOT_FOUND",
     "UNAUTHENTICATED",
+    "VALIDATION",
     "VERSION_INVALID",
     "WORKBENCH_TEST_ONLY"
   ],

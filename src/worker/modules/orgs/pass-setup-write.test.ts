@@ -1,4 +1,5 @@
 import { afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import type { PassSetup, PassSetupResult } from '../../../shared/contracts/pass-setup.ts';
 import { PassSetupResultSchema } from '../../../shared/contracts/pass-setup.ts';
 import { createApp } from '../../app.ts';
@@ -38,7 +39,9 @@ afterEach(async () => {
   await run(api.rig.db, "UPDATE orgs SET branding = '{}', name = 'Test Gym' WHERE id = ?", [orgId]);
   await run(api.rig.db, 'DELETE FROM settings WHERE scope = ?', [`org:${orgId}`]);
   await run(api.rig.db, "DELETE FROM org_entitlement_overrides WHERE key = 'brand.mark'");
-  await run(api.rig.db, 'DELETE FROM audit_log WHERE action = ?', ['org.pass_setup_update']);
+  await editAuditLog(api.rig.db, 'DELETE FROM audit_log WHERE action = ?', [
+    'org.pass_setup_update',
+  ]);
   await run(api.rig.db, 'DELETE FROM branding_gc_queue');
   await run(api.rig.db, 'DROP TRIGGER IF EXISTS test_boom');
   clearSettingsCache(api.rig.db);

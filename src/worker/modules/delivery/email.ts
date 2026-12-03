@@ -6,7 +6,6 @@ import { emailAssetUrl } from '../../email/buddy.ts';
 import { renderPassEmail } from '../../email/pass.ts';
 import { passEmailImages } from '../../email/pass-images.ts';
 import { passSummary } from '../../email/pass-summary.ts';
-import { revealToken } from '../../platform/capability-token.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -20,6 +19,8 @@ import { orgBrandOf } from '../orgs/brand.ts';
 import { holderOrgName } from '../passes/brand-layer.ts';
 import { depsOf } from '../passes/deps.ts';
 import { parseStoredPassJson } from '../passes/detail.ts';
+import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
+import { passLinkToken } from '../passes/pass-links.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { currentPassBytes } from '../passes/timed-variant.ts';
@@ -38,6 +39,7 @@ import {
   recordEmailOutcome,
   uncertainEmail,
 } from './email-outcome.ts';
+import { cancelIfSuppressed, SUPPRESSED_CODE, unsubscribeFor } from './email-suppressed.ts';
 import { holderNoticeCopy } from './notice-copy.ts';
 import { claimOrSettle } from './push.ts';
 import { replyToFor } from './reply-to.ts';
@@ -89,6 +91,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     return;
   }
   const { to, attach } = intent;
+  if (await cancelIfSuppressed(ctx, row, lease, pass.orgId, to)) return;
   const stillCurrent = async () => {
     const [current, leased, active] = await Promise.all([
       getPass(db, intent.pass.passId),
@@ -108,6 +111,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
   };
   const org = await getOrg(db, pass.orgId);
   const base = baseUrl(ctx.env);
+  const unsubscribe = await unsubscribeFor(ctx, base, pass.orgId, to);
   const channels = await holderChannels(ctx, pass);
   const manifests = new Map<string, string | null>();
   const [platform, orgSettings, branding, artifact, images, walletOffers] = await Promise.all([
@@ -135,13 +139,18 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     return;
   }
   const passJson = parseStoredPassJson(artifact.pass_json);
-  let plainToken: string;
+  let plainToken: string | null;
   try {
-    plainToken = await revealToken(ctx.env, 'pass', pass.id, pass.orgId, pass.downloadToken);
+    // A linked badge pass's link goes out only in the stepped-up admin resend.
+    plainToken = await passLinkToken(ctx, pass, intent.linkedResend ? 'resend' : 'view');
   } catch (error) {
     // The link changed since the pass was read, or its copy is unreadable (logged): nothing goes out.
     if (!(error instanceof AppError) || !error.code.startsWith('TOKEN_SEAL_')) throw error;
     await finishOutbox(db, row.id, lease, 'cancelled', ctx.clock.now(), 'DELIVERY_STALE');
+    return;
+  }
+  if (plainToken === null) {
+    await finishOutbox(db, row.id, lease, 'cancelled', ctx.clock.now(), 'BADGE_LINKED_ADMIN_ONLY');
     return;
   }
   const attachApple = attach && channels.effective.apple.on;
@@ -213,6 +222,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     ...(intent.notice ? { notice: holderNoticeCopy(intent.notice) } : {}),
     buddyBase: orgSettings['email.buddy'] ? base : null,
     brand: emailBrandOf(ctx.env, brand),
+    unsubscribeUrl: pass.mode === 'test' ? null : unsubscribe.url,
   });
   if (pass.mode === 'test') {
     if (!(await stillCurrent())) return;
@@ -240,6 +250,8 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
   try {
     if (attachApple) {
       assertSignedObject(pass.objectKey);
+      if ((await guardLinkedOutlet(ctx, pass, 'withhold')).linked)
+        throw new PermanentEmailError('A badge pass goes out as a link only.');
       // The pass as its last event boundary left it (docs/design/event-boundaries.md).
       const content = await currentPassBytes(ctx, pass);
       if (!content) throw new PermanentEmailError('Pass object is missing.');
@@ -283,18 +295,25 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     return;
   }
   let messageId: string;
+  let suppressed: true | undefined;
   try {
-    ({ messageId } = await depsOf(ctx.env).mailer.send({
+    ({ messageId, suppressed } = await depsOf(ctx.env).mailer.send({
       to,
       subject: email.subject,
       html: email.html,
       text: email.text,
       fromName: email.fromName ?? platform['email.senderName'],
+      orgId: pass.orgId,
+      headers: unsubscribe.headers,
       ...(replyTo ? { replyTo } : {}),
       ...(attachments ? { attachments } : {}),
     }));
   } catch {
     await uncertainEmail(ctx, claimed, target);
+    return;
+  }
+  if (suppressed) {
+    await finishOutbox(db, row.id, lease, 'cancelled', ctx.clock.now(), SUPPRESSED_CODE);
     return;
   }
   await finishSent(ctx, row, lease, messageId);

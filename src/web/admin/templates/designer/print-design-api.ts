@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
 import {
   PrintDesignDetailSchema,
@@ -28,18 +28,35 @@ export function usePrintDesigns(
 }
 
 /** One design with the slots each face draws at this size. */
-export function usePrintDesign(orgId: string | undefined, id: string | undefined, size: PaperSize) {
+export function usePrintDesign(
+  orgId: string | undefined,
+  id: string | undefined,
+  size: PaperSize,
+  faces?: 'both' | 'front',
+) {
+  const q = usePrintDesignQuery(orgId, size);
+  return useQuery({ ...q(id, faces), enabled: Boolean(orgId && id) });
+}
+
+/** The query of one design's detail, so a pick can load the design it moves to and share the cache. */
+function usePrintDesignQuery(orgId: string | undefined, size: PaperSize) {
   const api = useToolApi();
   const mode = useToolMode();
   const toolKey = useToolKey();
-  return useQuery({
-    queryKey: ['admin', 'templates', 'print-design', orgId, id, size, mode, ...toolKey],
-    enabled: Boolean(orgId && id),
+  return (id: string | undefined, faces?: 'both' | 'front') => ({
+    queryKey: ['admin', 'templates', 'print-design', orgId, id, size, faces, mode, ...toolKey],
     retry: false,
-    queryFn: ({ signal }) =>
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
       api.get(`/api/v1/orgs/${orgId}/print-designs/${id}`, PrintDesignDetailSchema, {
-        signal,
-        query: { size },
+        ...(signal ? { signal } : {}),
+        query: faces ? { size, faces } : { size },
       }),
   });
+}
+
+/** Loads (or reuses) a design's detail by id: the wizard needs the new design's blocks before it switches. */
+export function usePrintDesignLoader(orgId: string | undefined, size: PaperSize) {
+  const qc = useQueryClient();
+  const q = usePrintDesignQuery(orgId, size);
+  return (id: string) => qc.fetchQuery(q(id));
 }

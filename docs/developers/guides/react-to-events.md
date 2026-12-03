@@ -52,6 +52,15 @@ The feed carries the same events, oldest first. Keep `nextCursor` from each page
 
 {{run poll-events}}
 
+## Connection events
+
+Two events report a stored connection's outbound sync. Subscribe to them like any other type.
+
+| Event | `data` | Act on it |
+| --- | --- | --- |
+| `connection.conflict` | `passId`, `object`, `field`, `winner`, `rule` | List the conflicts and keep a side. See [Two-way sync](/developers/guides/two-way-sync). |
+| `connection.op_failed` | `opId`, `object`, `kind`, `attempts`, `code`, `passId` | Fix the cause, then retry the operation. |
+
 ## If it fails
 
 | Code | Cause | Fix |

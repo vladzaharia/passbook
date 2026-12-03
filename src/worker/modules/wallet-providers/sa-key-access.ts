@@ -1,4 +1,7 @@
+import { z } from 'zod';
 import type { GoogleWalletCredentials } from '../../../shared/contracts/wallet-providers.ts';
+import { envString } from '../../platform/env.ts';
+import { UnavailableError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { emailPlatformAdmins } from '../identities/alerts.ts';
 import { validateGoogleAccount } from './google-credentials.ts';
@@ -6,12 +9,44 @@ import { IAM_SCOPE } from './google-iam.ts';
 import { managedDeps } from './google-managed-deps.ts';
 import { getGoogleAccessToken } from './google-oauth.ts';
 
-/** An IAM-scope token of the service account in `credentials` (never cached). */
+const RotatorSchema = z.strictObject({
+  serviceAccountEmail: z.string().min(1).max(254),
+  privateKeyPem: z.string().min(1).max(32768),
+});
+
+function parseRotator(raw: string): z.infer<typeof RotatorSchema> | null {
+  try {
+    return RotatorSchema.parse(JSON.parse(raw));
+  } catch {
+    return null;
+  }
+}
+
+/** True when `GOOGLE_KEY_ROTATOR_CREDENTIALS` holds a well-formed rotator identity. */
+export function hasKeyRotator(env: object): boolean {
+  const raw = envString(env, 'GOOGLE_KEY_ROTATOR_CREDENTIALS')?.trim();
+  return Boolean(raw && parseRotator(raw));
+}
+
+/**
+ * An IAM-scope token for service account key operations (never cached). The rotator identity when its secret is
+ * set, so the Wallet service account needs no IAM role on itself; otherwise the Wallet service account's own key.
+ */
 export async function iamToken(
   ctx: ServiceContext,
   credentials: GoogleWalletCredentials,
 ): Promise<string> {
-  const { accessToken } = await getGoogleAccessToken(await validateGoogleAccount(credentials), {
+  const raw = envString(ctx.env, 'GOOGLE_KEY_ROTATOR_CREDENTIALS')?.trim();
+  let signer: GoogleWalletCredentials = credentials;
+  if (raw) {
+    const parsed = parseRotator(raw);
+    if (!parsed) {
+      ctx.log.error('wallet.key_rotator_invalid', { code: 'WALLET_KEY_ROTATOR_INVALID' });
+      throw new UnavailableError('The key rotator credential is invalid.');
+    }
+    signer = { ...credentials, ...parsed };
+  }
+  const { accessToken } = await getGoogleAccessToken(await validateGoogleAccount(signer), {
     issuedAt: Math.floor(ctx.clock.now() / 1000),
     fetcher: managedDeps().fetcher(),
     scope: IAM_SCOPE,

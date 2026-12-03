@@ -41,12 +41,15 @@ export const ScanApprovalSchema = z.object({
 });
 /** A remote approval the requester redeems: the help request a responder approved (SDA §10). */
 export const ScanGrantApprovalSchema = z.strictObject({ requestId: IdSchema });
+/** An in-person override the requester's device spends: one grant, one action (BL6). */
+export const ScanOverrideApprovalSchema = z.strictObject({ overrideId: IdSchema });
 /** Approve as a named on-shift approver, with no PIN. Only under `scan.approvalPin: 'never'` (D29). */
 export const ScanApproveAsSchema = z.strictObject({ approveAs: IdSchema });
 /** An action's approval: a PIN (the requester may confirm `alone` with their own when no other staff can approve here), a grant, or Approve as. */
 export const ScanActionApprovalSchema = z.union([
   ScanApprovalSchema.extend({ alone: z.boolean().optional() }).strict(),
   ScanGrantApprovalSchema,
+  ScanOverrideApprovalSchema,
   ScanApproveAsSchema,
 ]);
 export type ScanActionApproval = z.infer<typeof ScanActionApprovalSchema>;
@@ -54,6 +57,7 @@ export type ScanActionApproval = z.infer<typeof ScanActionApprovalSchema>;
 export const ScanUndoApprovalSchema = z.union([
   ScanApprovalSchema.strict(),
   ScanGrantApprovalSchema,
+  ScanOverrideApprovalSchema,
   ScanApproveAsSchema,
 ]);
 export type ScanUndoApproval = z.infer<typeof ScanUndoApprovalSchema>;

@@ -24,6 +24,7 @@ const content = {
   venue: 'Hall',
   holder: 'Ada Lovelace',
   seat: { seat: '12' },
+  bound: { 'role:holder': 'Ada Lovelace', 'role:venue': 'Hall', 'role:seat': '12' },
   zone: 'UTC',
 } as unknown as PaperContent;
 
@@ -38,7 +39,7 @@ const draw = (text: string) => {
 };
 
 describe('block text through layoutContent', () => {
-  it('reads holder, event and pass values no slot binds', () => {
+  it('reads the holder, event and pass values the binder kept', () => {
     const { text } = draw('{{holder.name}} at {{event.venue}}, seat {{pass.seat}}');
     expect(text).toContain('Ada Lovelace at Hall, seat 12');
   });

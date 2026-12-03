@@ -55,6 +55,8 @@ export interface AnalyzeOptions {
   behaviors?: BehaviorRegistry;
   /** Stamp strips: what to draw and what an earlier version already drew. */
   stamps?: StampOptions;
+  /** The org's site for `link: org-site` codes: undefined skips the check, null means none. */
+  orgSite?: string | null;
 }
 
 function report(issues: ValidationIssue[]): ValidationReport {
@@ -183,6 +185,7 @@ export async function analyzePackage(
       uploaded: options.uploaded,
       behaviors: options.behaviors,
       assetNames: [...images.map((image) => image.path), ...walletArt.keys()],
+      ...(options.orgSite === undefined ? {} : { orgSite: options.orgSite }),
     }))
       push(i);
 

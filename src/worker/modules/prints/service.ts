@@ -13,6 +13,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { existingChannels } from '../channels/door.ts';
 import { passChannels } from '../channels/service.ts';
 import { recordPassEvents } from '../events/record.ts';
+import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { type Rotation, rotateIfClaimed, rotateIfDelivered } from './claim-rotate.ts';
 import { printCodeGlobalRef, printCodeOf, printCodeRef, printRosterHash } from './codes.ts';
@@ -80,6 +81,13 @@ export async function mintPrint(
   let writer = caller.writer;
   if (pass.status !== 'active' || pass.removedAt !== null)
     throw new ConflictError('Only an active pass can be printed.', 'PASS_NOT_ACTIVE');
+  // A linked staff badge is never printed: a claim code would hand out its file past the link's one use.
+  await guardLinkedOutlet(
+    ctx,
+    pass,
+    'refuse',
+    () => new ConflictError('Printing is off for this ticket.', 'PRINTING_OFF'),
+  );
   // The plan is set aside for what is already printed: a holder's first use returns the ticket they have.
   if (!(await existingChannels(ctx, pass)).paper.on)
     throw new ConflictError('Printing is off for this ticket.', 'PRINTING_OFF');

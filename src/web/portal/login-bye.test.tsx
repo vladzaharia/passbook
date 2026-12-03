@@ -8,7 +8,7 @@ import {
   signedOutNext,
   signOut,
 } from '../lib/session.ts';
-import { renderApp } from '../lib/test-utils.tsx';
+import { json, renderApp } from '../lib/test-utils.tsx';
 
 const MARK = 'wallet-signed-out';
 const NEXT_MARK = 'wallet-signed-out-next';
@@ -77,14 +77,34 @@ describe('sign out to switch', () => {
   });
 
   it('the sign-in page picks the kept next up when the URL has none', async () => {
-    window.turnstile = { render: vi.fn(() => 'w1'), reset: vi.fn(), remove: vi.fn() };
+    let options: Record<string, unknown> = {};
+    window.turnstile = {
+      render: vi.fn((_el: HTMLElement, o: Record<string, unknown>) => {
+        options = o;
+        return 'w1';
+      }),
+      reset: vi.fn(),
+      remove: vi.fn(),
+    };
     sessionStorage.setItem(MARK, String(Date.now()));
     sessionStorage.setItem(NEXT_MARK, '/admin/users');
-    await renderApp('/login', { session: 'anon' });
-    expect(await screen.findByRole('link', { name: 'Sign in with Polaris ID' })).toHaveAttribute(
-      'href',
-      '/auth/oidc/start?next=%2Fadmin%2Fusers',
-    );
+    const bodies: unknown[] = [];
+    await renderApp('/login', {
+      session: 'anon',
+      handlers: {
+        '/auth/sign-in': async (_u, init) => {
+          bodies.push(JSON.parse(String(init?.body)));
+          return json({ method: 'email' });
+        },
+      },
+    });
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Email'), 'sam@example.com');
+    await waitFor(() => expect(options.callback).toBeDefined());
+    (options.callback as (t: string) => void)('tok');
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]).toMatchObject({ next: '/admin/users' });
     await waitFor(() => expect(sessionStorage.getItem(NEXT_MARK)).toBeNull());
     window.turnstile = undefined;
   });

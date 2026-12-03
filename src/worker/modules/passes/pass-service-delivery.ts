@@ -3,6 +3,7 @@ import {
   AppError,
   appSessionScope,
   ConflictError,
+  ForbiddenError,
   ValidationError,
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -11,9 +12,11 @@ import type { DeliveryActor } from '../delivery/delivery-actor.ts';
 import { enqueuePassEmail } from '../delivery/issuance-intent.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { recordPassEvent } from '../events/record.ts';
-import { assertPassDetailReadable, linksOf } from './detail.ts';
+import { assertPassDetailReadable } from './detail.ts';
 import type { TenantPassWrite } from './http.ts';
+import { assertLinkedDeliveryAdmin } from './linked-delivery.ts';
 import { getPassForWrite } from './pass-access.ts';
+import { passLinks } from './pass-links.ts';
 import { setDownloadToken } from './repo.ts';
 import { setDownloadTokenGranted } from './repo-pass-grants.ts';
 import type { ScopeArg } from './scope.ts';
@@ -25,8 +28,11 @@ export async function rotateLink(
   passId: string,
   scope: ScopeArg,
   authority?: TenantPassWrite,
+  /** The route asked the person to sign in again; a linked pass needs it. */
+  steppedUp = false,
 ) {
   const pass = await getPassForWrite(ctx.env.DB, passId, scope);
+  await assertLinkedDeliveryAdmin(ctx, pass, actor, authority, steppedUp);
   const token = await issueToken(ctx.env, 'pass', passId, pass.orgId, ctx.ids.token());
   const tokenSet = authority
     ? await setDownloadTokenGranted(ctx, pass, token, authority)
@@ -49,7 +55,9 @@ export async function rotateLink(
     actor,
   });
   const rotated = { ...pass, downloadToken: token.mac, linkGeneration: pass.linkGeneration + 1 };
-  const { publicUrl, downloadUrl } = await linksOf(ctx, rotated, token.token);
+  const links = await passLinks(ctx, rotated, 'resend', token.token);
+  if (!links) throw new ForbiddenError();
+  const { publicUrl, downloadUrl } = links;
   await assertPassDetailReadable(ctx, rotated, authority);
   // The old link is dead: the holder gets the new one at their own address.
   if (rotated.holderEmail && rotated.removedAt === null) {
@@ -101,11 +109,20 @@ export async function resendEmail(
   queuedFor?: DeliveryActor[],
   /** A bulk run: its id goes in the audit. */
   runId?: string,
+  /** The route asked the person to sign in again; a linked pass needs it. */
+  steppedUp = false,
 ): Promise<void> {
   // An app session sends to the holder's own address only: a stolen phone cannot mail the pass elsewhere.
   if (ctx.client === 'app' && (input.to !== undefined || input.attach !== undefined))
     throw appSessionScope();
-  const pass = await getPassForWrite(ctx.env.DB, passId, scope);
+  let pass = await getPassForWrite(ctx.env.DB, passId, scope);
+  const linked = await assertLinkedDeliveryAdmin(
+    ctx,
+    pass,
+    actor,
+    authority,
+    steppedUp && !runId && !queuedFor,
+  );
   if (pass.removedAt !== null)
     throw new ConflictError('This pass was removed from Wallet. Restore it first.', 'PASS_REMOVED');
   const to = input.to ?? pass.holderEmail;
@@ -113,12 +130,19 @@ export async function resendEmail(
   // Only an organization admin may send the pass link to another address; keys and operators send to the holder.
   if (to.toLowerCase() !== pass.holderEmail?.toLowerCase() && !mayMailElsewhere(actor, authority))
     throw new ValidationError('Only the holder email can be used.', [], 'RECIPIENT_NOT_HOLDER');
+  // A badge pass's old link may be spent: the mail carries a new one, after every check that can refuse.
+  if (linked) {
+    await rotateLink(ctx, actor, passId, scope, authority, true);
+    pass = await getPassForWrite(ctx.env.DB, passId, scope);
+  }
   await enqueuePassEmail(ctx, {
     passId,
     to,
     // A developer org's mail carries no pass file, whatever the caller asks.
-    attach: (input.attach ?? false) && !(await isPreviewOnlyOrg(ctx.env.DB, pass.orgId)),
+    // A badge pass is mailed as a link only: a file in the mailbox would outlive the single use.
+    attach: (input.attach ?? false) && !linked && !(await isPreviewOnlyOrg(ctx.env.DB, pass.orgId)),
     expected: pass,
+    ...(linked ? { linkedResend: true } : {}),
     auditEntry: {
       orgId: pass.orgId,
       actorType: actor.type,

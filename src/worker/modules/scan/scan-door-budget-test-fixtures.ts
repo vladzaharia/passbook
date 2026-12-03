@@ -56,6 +56,20 @@ export const checkIn = (h: Headers, pass: Parameters<typeof codeOf>[0]) => (ec: 
     ec,
   );
 
+/** The check-in a lookup row's tap sends: the pass id, no code. */
+export const checkInById = (h: Headers, passId: string) => (ec: ExecutionContext) =>
+  kit.post(
+    h,
+    '/actions',
+    {
+      idempotencyKey: key(),
+      input: { passId, method: 'manual' },
+      clientTs: kit.clock.now(),
+      actionId: 'auto',
+    },
+    ec,
+  );
+
 export const lookup = (h: Headers, q: string) => (ec: ExecutionContext) =>
   kit.post(h, '/lookup', { q }, ec);
 

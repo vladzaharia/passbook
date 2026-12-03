@@ -106,7 +106,7 @@ Each shows on the admin status page.
 | Rate-limit bindings | 503 `RATE_LIMIT_UNAVAILABLE`, logged once per isolate | `ratelimits` (failing, names the binding) |
 | Turnstile | Email sign-in refused, `auth.turnstile_unconfigured` or `auth.turnstile_unavailable` logged | `turnstile` |
 | KEK | Secrets cannot be read or written | `build`, probe errors |
-| Magic-link daily cap | Sends dropped, `auth.magic_daily_cap` logged | `email` (degraded at 80 %, failing at cap) |
+| Magic-link daily cap | Sends dropped, `auth.magic_daily_cap` (platform) or `auth.magic_org_cap` (one org) logged | `email` (degraded at 80 %, failing at cap) |
 
 The Request access form (`POST /access`) mails PassBook's own inbox (`ACCESS_REQUEST_EMAIL`). A missing `EMAIL` binding, an invalid recipient or a failed send answers 503 `ACCESS_MAIL_UNAVAILABLE` and logs `marketing.access_unconfigured` or `marketing.access_failed`; it never answers success without sending. The one exception is the honeypot field, which answers success and sends nothing (`marketing.access_trap`).
 

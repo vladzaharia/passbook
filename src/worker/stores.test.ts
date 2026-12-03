@@ -8,9 +8,10 @@ import {
   makeSession,
   makeUser,
 } from '../../test/helpers/index.ts';
+import { editAuditLog } from '../../test/helpers/triggers.ts';
 import { createApp } from './app.ts';
 import { ManualClock } from './platform/clock.ts';
-import { all, run } from './platform/db.ts';
+import { all } from './platform/db.ts';
 import { createAuthStores } from './stores.ts';
 
 describe('createAuthStores', () => {
@@ -36,7 +37,7 @@ describe('createAuthStores', () => {
     const user = await makeUser(f);
     const session = await makeSession(f, { userId: user.id });
     const key = await makeApiKey(f, { scopes: ['passes:read'] });
-    await run(env.DB, "DELETE FROM audit_log WHERE action = 'auth.denied'");
+    await editAuditLog(env.DB, "DELETE FROM audit_log WHERE action = 'auth.denied'");
     const pending: Promise<unknown>[] = [];
     const ctx = {
       waitUntil: (p: Promise<unknown>) => pending.push(p),
@@ -51,7 +52,9 @@ describe('createAuthStores', () => {
     const scoped = await makeApiKey(f, { orgId: org.id, scopes: ['passes:read'] });
     expect((await send('/api/v1/passes', { headers: scoped.headers })).status).toBe(200);
     await expectProblem(
-      await send('/api/v1/users', { headers: session.headers }),
+      await send('/api/v1/users', {
+        headers: { ...session.headers, 'cf-connecting-ip': '203.0.113.7' },
+      }),
       403,
       'FORBIDDEN',
     );
@@ -77,6 +80,12 @@ describe('createAuthStores', () => {
       ['api_key', 'MISSING_SCOPE'],
     ]);
     expect(JSON.parse(rows[0]?.detail ?? '{}').route).toBe('/api/v1/users');
+    const prefixes = await all<{ actor_type: string; ip_prefix: string | null }>(
+      env.DB,
+      "SELECT actor_type, ip_prefix FROM audit_log WHERE action = 'auth.denied' ORDER BY id",
+    );
+    // A holder-only session's refusal keeps no network prefix.
+    expect(prefixes[0]).toEqual({ actor_type: 'user', ip_prefix: null });
     const refused = await all<{ actor_id: string }>(
       env.DB,
       "SELECT actor_id FROM audit_log WHERE action = 'api_key.refused'",

@@ -626,6 +626,24 @@
       ]
     },
     {
+      "code": "APPROVAL_LEVEL",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "APPROVAL_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "APPROVE_AS_NOT_ALLOWED",
       "statuses": [
         403
@@ -690,6 +708,15 @@
     },
     {
       "code": "ASC_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "identities"
+      ]
+    },
+    {
+      "code": "ASC_FROZEN",
       "statuses": [
         409
       ],
@@ -903,6 +930,15 @@
       ]
     },
     {
+      "code": "BADGE_LINKED_ADMIN_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "BADGE_LINK_LOST",
       "statuses": [
         409
@@ -912,12 +948,17 @@
       ]
     },
     {
+      "code": "BADGE_LINK_USED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "BADGE_NOT_ACCEPTED",
       "statuses": [
-        403,
-        409
-      ],
-      "primary": [
         403,
         409
       ],
@@ -936,6 +977,15 @@
     },
     {
       "code": "BADGE_PASS_AMBIGUOUS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_PASS_DISOWNED",
       "statuses": [
         409
       ],
@@ -1811,6 +1861,15 @@
       "code": "CONNECTION_KEY_CHANGED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
+      "code": "CONNECTION_KEY_NOT_FOUND",
+      "statuses": [
+        404
       ],
       "modules": [
         "api-keys"
@@ -3715,6 +3774,15 @@
       ]
     },
     {
+      "code": "IDP_SETUP_GROUP_RENAME",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_SETUP_LAYOUT",
       "statuses": [
         409
@@ -5463,6 +5531,24 @@
       ]
     },
     {
+      "code": "OVERRIDE_FACTOR",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "OVERRIDE_LIMIT",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "OVER_NEW_LIMIT",
       "statuses": [
         409
@@ -6360,6 +6446,15 @@
       "modules": [
         "bundles",
         "passes"
+      ]
+    },
+    {
+      "code": "RECIPIENT_SUPPRESSED",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "sandbox"
       ]
     },
     {
@@ -8052,6 +8147,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "STEP_UP_WRONG_ACCOUNT",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "auth"
       ]
     },
     {

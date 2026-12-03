@@ -13,7 +13,7 @@ const WALLETS_MODE = { value: 'wallets', label: 'Wallets' } as const;
 
 /** The mode a selection belongs to: the scan screen, the Wallets tab, or the pass itself. */
 export const modeOfSection = (section: Selection['section']): DesignerMode =>
-  section === 'print-blocks'
+  section === 'print-blocks' || section === 'print-design'
     ? 'print'
     : section === 'scan-display'
       ? 'scan'

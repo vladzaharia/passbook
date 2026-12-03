@@ -3,6 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { fakeAuth, fixtures, makeEnv, makeOrg } from '../../../../test/helpers/index.ts';
 import { pemBlock } from '../../../../test/helpers/pem.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import { buildManifest, signManifest } from '../../../passkit/index.ts';
 import { createFixtureIdentity } from '../../../passkit/testing/fixture-identity.ts';
 import { createApp } from '../../app.ts';
@@ -752,7 +753,7 @@ describe('identity checks', () => {
     const dto = (await (await upload(f)).json()) as Dto;
     // Real clock: the uploaded certificate is minted at wall time.
     const ctx = createServiceContext(appEnv, { clock: new ManualClock(Date.now()) });
-    await run(env.DB, "DELETE FROM audit_log WHERE action LIKE 'identity.exp%'");
+    await editAuditLog(env.DB, "DELETE FROM audit_log WHERE action LIKE 'identity.exp%'");
     await runDailyIdentityChecks(ctx);
     const rows = await all<{ action: string; target_id: string }>(
       env.DB,
