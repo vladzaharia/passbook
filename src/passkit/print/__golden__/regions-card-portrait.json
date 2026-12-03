@@ -31,9 +31,9 @@
         {
           "type": "text",
           "x": 4,
-          "baseline": 18.258,
-          "width": 6.703,
-          "size": 2.822,
+          "baseline": 18.822,
+          "width": 8.378,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -46,9 +46,9 @@
         {
           "type": "text",
           "x": 4,
-          "baseline": 21.716,
-          "width": 24.488,
-          "size": 2.117,
+          "baseline": 23.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -116,9 +116,9 @@
         {
           "type": "text",
           "x": 4,
-          "baseline": 28.258,
-          "width": 9.632,
-          "size": 2.822,
+          "baseline": 28.822,
+          "width": 12.04,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -131,9 +131,9 @@
         {
           "type": "text",
           "x": 4,
-          "baseline": 31.716,
-          "width": 24.488,
-          "size": 2.117,
+          "baseline": 33.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -146,9 +146,9 @@
         {
           "type": "text",
           "x": 4,
-          "baseline": 43.258,
-          "width": 5.568,
-          "size": 2.822,
+          "baseline": 43.822,
+          "width": 6.96,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -161,9 +161,9 @@
         {
           "type": "text",
           "x": 4,
-          "baseline": 46.716,
-          "width": 24.488,
-          "size": 2.117,
+          "baseline": 48.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -176,9 +176,9 @@
         {
           "type": "text",
           "x": 4,
-          "baseline": 58.258,
-          "width": 6.375,
-          "size": 2.822,
+          "baseline": 58.822,
+          "width": 7.969,
+          "size": 3.528,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
@@ -191,9 +191,9 @@
         {
           "type": "text",
           "x": 4,
-          "baseline": 61.716,
-          "width": 24.488,
-          "size": 2.117,
+          "baseline": 63.003,
+          "width": 28.569,
+          "size": 2.469,
           "color": "#000000",
           "letterSpacing": 0,
           "runs": [
