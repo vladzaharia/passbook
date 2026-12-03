@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync, renameSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { type APIRequestContext, type Browser, chromium, expect, request } from '@playwright/test';
 import { e2eOrigin } from '../../tools/lib/e2e-ports.ts';
-import { type Role, startOidcAs, stateFile, stepUpAdmin } from './auth.ts';
+import { type Role, startOidcAs, stateFile } from './auth.ts';
 
 export const BASE = e2eOrigin;
 
@@ -36,17 +36,20 @@ const recentAdminFile = 'e2e/.auth/admin-recent.json';
  * shared admin session is never presented, so the sign-in cannot revoke it. The caller disposes the Api.
  */
 export async function recentAdminApi(): Promise<Api> {
+  return apiFrom(
+    await request.newContext({ baseURL: BASE, storageState: await recentAdminState() }),
+  );
+}
+
+/** The path of a saved admin session signed in recently (see recentAdminApi), for a browser context that makes step-up calls. */
+export async function recentAdminState(): Promise<string> {
   try {
     if (Date.now() - statSync(recentAdminFile).mtimeMs < RECENT_ADMIN_MS) {
-      const api = await apiFrom(
-        await request.newContext({ baseURL: BASE, storageState: recentAdminFile }),
-      );
+      const ctx = await request.newContext({ baseURL: BASE, storageState: recentAdminFile });
       try {
-        await api.get('/api/v1/orgs');
-        return api;
-      } catch (error) {
-        await api.dispose();
-        throw error;
+        if ((await ctx.get('/api/v1/orgs')).ok()) return recentAdminFile;
+      } finally {
+        await ctx.dispose();
       }
     }
   } catch {
@@ -65,13 +68,18 @@ export async function recentAdminApi(): Promise<Api> {
   } finally {
     await browser.close();
   }
-  return apiFrom(await request.newContext({ baseURL: BASE, storageState: recentAdminFile }));
+  return recentAdminFile;
 }
 
 /** An Api over an existing request context, such as a page's after a fresh sign-in. */
 export async function apiFrom(ctx: APIRequestContext): Promise<Api> {
-  const session = await (await ctx.get('/api/v1/session')).json();
-  const csrf = session.csrfToken as string;
+  let csrf: string;
+  try {
+    csrf = (await (await ctx.get('/api/v1/session')).json()).csrfToken as string;
+  } catch (error) {
+    await ctx.dispose();
+    throw error;
+  }
   const send = async (
     method: string,
     path: string,
@@ -229,13 +237,11 @@ export async function createPass(
 }
 
 /**
- * The admin signed in again just now, for actions that need a recent sign-in (webhook endpoints).
- * The stored session is minutes old by the time a long CI shard reaches the spec.
+ * The admin signed in recently, for actions that need a recent sign-in (webhook endpoints).
+ * Uses the recent-session file, never the shared admin session.
  */
 export async function freshAdminApi(browser: Browser): Promise<Api> {
-  const context = await browser.newContext({ storageState: stateFile('admin') });
-  const page = await context.newPage();
-  await stepUpAdmin(page);
+  const context = await browser.newContext({ storageState: await recentAdminState() });
   const api = await apiFrom(context.request);
   return { ...api, dispose: () => context.close() };
 }

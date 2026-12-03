@@ -2,6 +2,7 @@ import { type BrowserContext, expect, test } from '@playwright/test';
 import {
   createPass,
   recentAdminApi,
+  recentAdminState,
   requireActiveTemplateRelease,
   seedTemplateId,
   uid,
@@ -20,7 +21,7 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
     const orgId = readSeed().org.id;
     const release = await requireActiveTemplateRelease(api, orgId, seedTemplateId(), 'live');
     const admin = await browser.newContext({
-      storageState: stateFile('admin'),
+      storageState: await recentAdminState(),
       reducedMotion: 'reduce',
     });
     contexts.push(admin);
@@ -217,7 +218,7 @@ test('two devices pair from one rolling sheet', async ({ browser }) => {
       timeZone: 'UTC',
     });
     const admin = await browser.newContext({
-      storageState: stateFile('admin'),
+      storageState: await recentAdminState(),
       reducedMotion: 'reduce',
     });
     contexts.push(admin);

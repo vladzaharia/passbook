@@ -133,7 +133,11 @@ test('file upload: create from a CSV, sync, upload a new version, review the rem
     await expect(page.getByText('Connections run in Live.')).toHaveCount(0);
     await page.goto(`${inOrg}/connections/${id}`);
     const user = await apiAs('user');
-    await addOrgMember(api, seed.org.id, user, ['read_only']);
+    try {
+      await addOrgMember(api, seed.org.id, user, ['read_only']);
+    } finally {
+      await user.dispose();
+    }
     const viewer = await browser.newContext({ storageState: 'e2e/.auth/user.json' });
     const vp = await viewer.newPage();
     await vp.goto(`${inOrg}/connections/${id}`);
@@ -245,17 +249,21 @@ test('a developer sandbox has no Connections: hidden from the nav, a direct URL 
   const ctx = await browser.newContext({ storageState: 'e2e/.auth/developer.json' });
   const page = await ctx.newPage();
   const dev = await apiAs('developer');
-  const made = await dev.get('/api/v1/developer/sandbox');
-  if (!made.sandbox) {
-    // The create is an operation (202): wait for it to end before the sandbox is read.
-    const { operation } = await dev.send('POST', '/api/v1/developer/sandbox', {
-      turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX',
-    });
-    await expect
-      .poll(async () => (await dev.get(`/api/v1/operations/${operation.id}`)).status, {
-        timeout: 60_000,
-      })
-      .toBe('succeeded');
+  try {
+    const made = await dev.get('/api/v1/developer/sandbox');
+    if (!made.sandbox) {
+      // The create is an operation (202): wait for it to end before the sandbox is read.
+      const { operation } = await dev.send('POST', '/api/v1/developer/sandbox', {
+        turnstileToken: 'XXXX.DUMMY.TOKEN.XXXX',
+      });
+      await expect
+        .poll(async () => (await dev.get(`/api/v1/operations/${operation.id}`)).status, {
+          timeout: 60_000,
+        })
+        .toBe('succeeded');
+    }
+  } finally {
+    await dev.dispose();
   }
   await page.goto('/');
   const orgId = await sandboxOrgId(page);

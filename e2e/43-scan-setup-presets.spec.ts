@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { apiAs, createPass, uid } from './helpers/api.ts';
-import { stateFile } from './helpers/auth.ts';
+import { createPass, recentAdminApi, recentAdminState, uid } from './helpers/api.ts';
 import { pairScanner } from './helpers/pair.ts';
 import { readSeed } from './helpers/seed.ts';
 
@@ -17,10 +16,10 @@ const PRESETS = [
 
 for (const [preset, at] of PRESETS) {
   test(`${preset}: wizard, Done, pairing link, PIN, scan, replay`, async ({ browser }) => {
-    const api = await apiAs('admin');
+    const api = await recentAdminApi();
     const orgId = readSeed().org.id;
     const admin = await browser.newContext({
-      storageState: stateFile('admin'),
+      storageState: await recentAdminState(),
       reducedMotion: 'reduce',
     });
     const device = await browser.newContext({
@@ -110,7 +109,7 @@ for (const [preset, at] of PRESETS) {
 test('club keeps its own defaults: anyone as Door, no forced PIN', async ({ browser }) => {
   const orgId = readSeed().org.id;
   const admin = await browser.newContext({
-    storageState: stateFile('admin'),
+    storageState: await recentAdminState(),
     reducedMotion: 'reduce',
   });
   try {
