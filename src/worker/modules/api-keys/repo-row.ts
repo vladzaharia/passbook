@@ -52,4 +52,6 @@ export interface KeyExtras {
   terminalIds: readonly string[];
   templateIds: readonly string[];
   passStyles: readonly string[];
+  /** The connection a rotated Zapier key stays bound to (a new one is made by `mintConnectionKey`). */
+  connectionId: string;
 }

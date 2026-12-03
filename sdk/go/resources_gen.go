@@ -845,7 +845,7 @@ func (r *PlatformIdpSetupResource) Retrieve(ctx context.Context, opts ...Request
 	return &out, nil
 }
 
-// Start Set up Polaris ID: groups, the PassBook app and the SCIM connection. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`
+// Start Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`
 func (r *PlatformIdpSetupResource) Start(ctx context.Context, body *PlatformIdpSetupStartBody, opts ...RequestOption) (*PlatformIdpSetupStartResult, error) {
 	var out PlatformIdpSetupStartResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/idp/setup", body: body}, &out, opts); err != nil {
@@ -1912,6 +1912,15 @@ func newConnectionsOutboundResource(c *core) *ConnectionsOutboundResource {
 	}
 }
 
+// Retrieve Read the outbound sync rules and backlog `GET /api/v1/connections/{id}/outbound`
+func (r *ConnectionsOutboundResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsOutboundRetrieveResult, error) {
+	var out ConnectionsOutboundRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connections/" + pathEscape(id) + "/outbound"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Set Turn outbound sync on or off `PUT /api/v1/connections/{id}/outbound`
 func (r *ConnectionsOutboundResource) Set(ctx context.Context, id string, body *ConnectionsOutboundSetBody, opts ...RequestOption) (*ConnectionsOutboundSetResult, error) {
 	var out ConnectionsOutboundSetResult
@@ -2046,6 +2055,15 @@ func (r *ConnectionsResource) Backfill(ctx context.Context, id string, body *Con
 func (r *ConnectionsResource) Create(ctx context.Context, body *ConnectionsCreateBody, opts ...RequestOption) (*ConnectionsCreateResult, error) {
 	var out ConnectionsCreateResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateZapierKey Make a Zapier connection's key (secret shown once); a new key replaces the old one `POST /api/v1/connections/{id}/zapier-key`
+func (r *ConnectionsResource) CreateZapierKey(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsCreateZapierKeyResult, error) {
+	var out ConnectionsCreateZapierKeyResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/zapier-key"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -2219,15 +2237,36 @@ func (r *ConnectorsRecipeSetupResource) Retrieve(ctx context.Context, recipe str
 	return &out, nil
 }
 
+type ConnectorsObjectsResource struct {
+	c *core
+}
+
+func newConnectorsObjectsResource(c *core) *ConnectorsObjectsResource {
+	return &ConnectorsObjectsResource{
+		c: c,
+	}
+}
+
+// List List what a connector type can sync `GET /api/v1/connectors/{type}/objects`
+func (r *ConnectorsObjectsResource) List(ctx context.Context, type_ string, opts ...RequestOption) (*ConnectorsObjectsListResult, error) {
+	var out ConnectorsObjectsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connectors/" + pathEscape(type_) + "/objects"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type ConnectorsResource struct {
 	c           *core
 	RecipeSetup *ConnectorsRecipeSetupResource
+	Objects     *ConnectorsObjectsResource
 }
 
 func newConnectorsResource(c *core) *ConnectorsResource {
 	return &ConnectorsResource{
 		c:           c,
 		RecipeSetup: newConnectorsRecipeSetupResource(c),
+		Objects:     newConnectorsObjectsResource(c),
 	}
 }
 

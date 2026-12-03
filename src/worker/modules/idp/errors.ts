@@ -22,7 +22,7 @@ export function idpCodeOf(error: unknown): IdpCode | null {
 /** The reason after the binding's code (`client_lockout`, `no_scim_provider`, `role_unplaced:console`), or null. Reasons are stable words, never ids or Polaris ID text. */
 export function idpReasonOf(error: unknown): string | null {
   for (let e: unknown = error, depth = 0; e instanceof Error && depth < 4; depth++) {
-    const reason = /^IDP_[A-Z_]+: ?([a-z][a-z_]*(?::[a-z_]+)?)$/.exec(e.message)?.[1];
+    const reason = /^IDP_[A-Z_]+: ?([a-z][a-z_]*(?::[a-z0-9_]+)?)$/.exec(e.message)?.[1];
     if (reason) return reason;
     e = e.cause;
   }
