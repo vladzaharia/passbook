@@ -126,6 +126,17 @@ function stepUpNext(c: Context<AppBindings>): string {
 }
 
 /**
+ * The one place a step-up sign-in URL is built: same-origin `/auth/...` only, Polaris ID asked again
+ * (`prompt=login&max_age=0`), a break-glass session entering its token again. `next` passes `safeNextPath`.
+ */
+export function stepUpStartFor(session: Pick<SessionAuth, 'amr'>, next?: string): string {
+  const safe = next === undefined ? null : safeNextPath(next);
+  const query = safe ? `next=${encodeURIComponent(safe)}` : '';
+  if (session.amr === 'breakglass') return `/auth/breakglass${query ? `?${query}` : ''}`;
+  return `/auth/oidc/start?prompt=login&max_age=0${query ? `&${query}` : ''}`;
+}
+
+/**
  * A sensitive action needs a recent sign-in: the session's `auth_time` within `maxAgeSec`. A session
  * with no `auth_time` (an email link, or a provider that sent none) is always stale. A try token is its
  * session in a key's clothing, so it carries the session's `auth_time`; other keys never get here.
@@ -137,12 +148,7 @@ export function assertStepUp(
 ): void {
   const now = serviceContext(c).clock.now();
   if (isRecentSignIn(session.authTime, now, maxAgeSec)) return;
-  const next = encodeURIComponent(stepUpNext(c));
-  throw new StepUpRequiredError(
-    session.amr === 'breakglass'
-      ? `/auth/breakglass?next=${next}`
-      : `/auth/oidc/start?prompt=login&max_age=0&next=${next}`,
-  );
+  throw new StepUpRequiredError(stepUpStartFor(session, stepUpNext(c)));
 }
 
 const moneyGuards = new WeakMap<object, { conditional: boolean }>();
