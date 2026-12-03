@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
-import { Button, detailError, EmptyState, PageHeader, Skeleton, toast } from '@/web/ui/index.ts';
+import { Button, detailError, PageHeader, Skeleton, StateView, toast } from '@/web/ui/index.ts';
 import { DraftCard, EarlierVersions, LiveCard } from './catalog-index-cards.tsx';
 import { useCatalogVersions, useCreateDraft } from './queries.ts';
 
@@ -68,7 +68,7 @@ export function CatalogIndexPage() {
             })}
       />
       {items.length === 0 ? (
-        <EmptyState art="wallet" title="No versions yet." action={newDraft} />
+        <StateView size="panel" art="wallet" title="No versions yet." action={newDraft} />
       ) : (
         <div className="flex flex-col gap-6">
           {draft ? <DraftCard item={draft} /> : null}
