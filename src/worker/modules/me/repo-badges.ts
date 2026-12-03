@@ -3,6 +3,7 @@ import { all } from '../../platform/db.ts';
 import { passVisibleSql } from '../scan/repo-pass-visible.ts';
 
 export interface MyBadgeRow {
+  badgeId: string;
   staffId: string;
   orgName: string;
   role: ScanRole;
@@ -14,6 +15,7 @@ export interface MyBadgeRow {
 /** The active badge links on passes the user owns, one row per link, newest first. */
 export async function myBadgeRows(db: D1Database, userId: string): Promise<MyBadgeRow[]> {
   const rows = await all<{
+    badge_id: string;
     staff_id: string;
     org_name: string;
     role: ScanRole;
@@ -22,7 +24,7 @@ export async function myBadgeRows(db: D1Database, userId: string): Promise<MyBad
     active: number;
   }>(
     db,
-    `SELECT b.staff_id, o.name AS org_name, s.role, b.pass_id,
+    `SELECT b.id AS badge_id, b.staff_id, o.name AS org_name, s.role, b.pass_id,
        s.badge_pin_hash IS NOT NULL AS pin_set,
        (s.disabled_at IS NULL AND o.status = 'active' AND ${passVisibleSql('p', {
          credential: 'p.credential_generation',
@@ -38,6 +40,7 @@ export async function myBadgeRows(db: D1Database, userId: string): Promise<MyBad
     [userId],
   );
   return rows.map((r) => ({
+    badgeId: r.badge_id,
     staffId: r.staff_id,
     orgName: r.org_name,
     role: r.role,

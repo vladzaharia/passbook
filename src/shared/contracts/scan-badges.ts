@@ -262,6 +262,8 @@ export const SetBadgePinSchema = z.union([
 ]);
 /** `GET /me/badges`. */
 export const MyBadgeSchema = z.strictObject({
+  /** The link's id: the setup route's `?badge=` and the first-set arm. */
+  badgeId: IdSchema,
   staffId: IdSchema,
   orgName: z.string(),
   role: ScanRoleSchema,
