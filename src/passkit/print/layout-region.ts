@@ -1,14 +1,9 @@
-/** `region`: the org's blocks in a design's `details` or `info` area (03 3.3); a saved list replaces the design's own. */
-import { fitRegion } from './blocks/fit.ts';
+/** `region`: the org's blocks in a region of a design (03 3.2, 3.5); a saved list replaces the design's own. Fitted once per face. */
+import { fitFace } from './blocks/fit-face.ts';
 import type { Draw } from './layout-types.ts';
 import type { SlotOf } from './schema-slots.ts';
 
 export const drawRegion: Draw = (ctx, p) => {
-  const s = p.slot as SlotOf<'region'>;
-  const list = ctx.input.blocks?.[s.region] ?? s.baseline ?? [];
-  if (list.length === 0) return undefined;
-  const r = fitRegion(ctx, s.id, list, p.rect);
-  for (const e of r.events) ctx.fit(e);
-  ctx.lossy(r.lossy);
-  return r.items.length > 0 ? { items: r.items, h: r.h } : undefined;
+  const r = fitFace(ctx).slots.get((p.slot as SlotOf<'region'>).id);
+  return r && r.items.length > 0 ? r : undefined;
 };

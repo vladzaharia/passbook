@@ -20,6 +20,7 @@ import { assertSandboxCeiling } from './sandbox-ceiling.ts';
 import {
   assertAuditScope,
   assertLiveOnlyScopes,
+  assertNoConnectionScope,
   assertTestOnlyScopes,
   invalid,
 } from './scope-modes.ts';
@@ -248,6 +249,7 @@ export async function createApiKey(
   await assertSandboxCeiling(ctx.env.DB, orgId, effectiveScopes(input.scopes, input.roles, mode));
   const held = effectiveScopes(input.scopes, input.roles, mode);
   assertTestOnlyScopes(input.scopes, mode);
+  assertNoConnectionScope(held);
   assertLiveOnlyScopes(held, mode);
   await assertAuditScope(ctx.env.DB, orgId, held, mode);
   assertCredentialKey(held, kind, mode, input.expiresAt, now);

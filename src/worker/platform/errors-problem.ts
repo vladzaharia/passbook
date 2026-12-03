@@ -82,7 +82,7 @@ export function toProblem(
       signInUrl,
       operationId,
       headVersion,
-      reason,
+      removedReason: reason,
     } = error);
     detail = error.message;
   } else if (error instanceof ZodError) {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { makeTemplate } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
 import { liveNeeds } from './live-features.ts';
 import {
@@ -7,7 +8,9 @@ import {
   consoleCall,
   create,
   env,
+  f,
   orgId,
+  persistApprovedTemplate,
   setupScannerFixture,
 } from './scanners-split-test-fixtures.ts';
 
@@ -90,5 +93,35 @@ describe('Go live re-checks the waived features in Live', () => {
     expect((await goLive(id)).status).toBe(200);
     await plan('0');
     expect((await consoleCall('POST', `/${id}/mode`, { mode: 'test' })).status).toBe(200);
+  });
+});
+
+describe('Go live with a custom scan screen the plan lacks', () => {
+  it('names the template and the fix', async () => {
+    await run(
+      env.DB,
+      `INSERT OR REPLACE INTO entitlement_presets (preset, key, value)
+       SELECT preset, 'scanning.displayCustom', '0' FROM org_entitlements WHERE org_id = ?`,
+      [orgId],
+    );
+    await run(env.DB, `DELETE FROM org_entitlement_overrides WHERE org_id = ? AND key = ?`, [
+      orgId,
+      'scanning.displayCustom',
+    ]);
+    const t = makeTemplate({ id: f.ids.id(), orgId });
+    t.resolved.manifest = {
+      ...t.resolved.manifest,
+      name: 'Boulder wall pass',
+      scan: { display: { v: 1 } },
+    } as typeof t.resolved.manifest;
+    await persistApprovedTemplate(t);
+    const { body } = await create({ name: 'Boulder wall' }, admin('test'));
+    const res = await goLive(body.id);
+    await expectProblem(res, 403, 'FEATURE_NOT_INCLUDED');
+    const problem = (await res.json()) as { feature?: string; detail?: string };
+    expect(problem.feature).toBe('scanning.displayCustom');
+    expect(problem.detail).toBe(
+      "Your plan doesn't include custom scan screens: remove the screen from Boulder wall pass, or change plan.",
+    );
   });
 });

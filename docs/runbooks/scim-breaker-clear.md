@@ -23,7 +23,7 @@ In Polaris ID check the users and groups that changed in the last day. If the bu
 
 Tripping resets the ten-minute count, so clearing in the same window does not latch it again.
 
-Settings, Polaris ID, Clear breaker does it: a platform admin signed in with Polaris ID, with a recent sign-in (step-up). It is the same operation as below; no API key can call it, so use the card or the admin session, not this note. It answers `202` with an operation (`idp.breaker_clear`); follow it at `GET /api/v1/operations/{id}` or in the activity tray. `409 IDP_BREAKER_CLOSED` means the breaker is not tripped.
+Platform, Polaris ID, Sync, Clear breaker does it: a platform admin signed in with Polaris ID, with a recent sign-in (step-up). It is the same operation as below; no API key can call it, so use the card or the admin session, not this note. It answers `202` with an operation (`idp.breaker_clear`); follow it at `GET /api/v1/operations/{id}` or in the activity tray. `409 IDP_BREAKER_CLOSED` means the breaker is not tripped.
 
 ```http norun
 POST /api/v1/platform/idp/scim-breaker/clear

@@ -12,7 +12,7 @@ import { roleKind } from '../print/roles.ts';
 import type { Binding } from '../print/schema-base.ts';
 import type { Expr } from '../types.ts';
 import { ExprError } from './expr.ts';
-import { blockListsOf, fieldKeysIn } from './paper-blocks.ts';
+import { blockListsOf, fieldKeysIn, rolesIn } from './paper-blocks.ts';
 import { arrayRoles, type PaperArrays, type PaperDay } from './paper-content-arrays.ts';
 import type { PaperExtras, SlotEdit } from './paper-extras.ts';
 
@@ -277,6 +277,14 @@ export function withBindings<T extends RoleSource>(
     const value = o.field(key);
     if (value !== undefined && !(`field:${key}` in bound) && !isCredential(value))
       bound[`field:${key}`] = value;
+  }
+  // Roles the lists read (a `list`'s role, `terms`) are bound too, as a slot binding would.
+  for (const role of rolesIn(lists)) {
+    const v = roleValue(role, cx.source);
+    const items = typeof v === 'string' ? [v] : Array.isArray(v) ? v : undefined;
+    const kept = items?.filter((x): x is string => typeof x === 'string' && !isCredential(x));
+    if (kept?.length && !(`role:${role}` in bound))
+      bound[`role:${role}`] = typeof v === 'string' ? (kept[0] as string) : kept;
   }
   return {
     ...content,

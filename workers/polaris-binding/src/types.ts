@@ -118,14 +118,41 @@ export const BUCKETS = [
   'client_write',
   'scim_write',
   'scim_sync',
+  'config_write',
 ] as const;
 export type Bucket = (typeof BUCKETS)[number];
+
+/** The sign-up policy keys and counts Polaris ID reports. Never a mail host, address or password. */
+export interface SignupFacts {
+  allowUserSignups: 'disabled' | 'withToken' | 'open';
+  emailVerification: 'disabled' | 'optional' | 'required';
+  requireUserEmail: boolean;
+  emailsVerified: boolean;
+  defaultGroups: number;
+  /** Mail is set up: a host and a from address are present. */
+  mail: boolean;
+}
+/** The PassBook client as the page shows it. */
+export interface ClientFacts {
+  name: string;
+  id: string;
+  restricted: boolean;
+  /** Registry roles whose group the client allows. */
+  allowedRoles: string[];
+  logo: boolean;
+  callbacks: number;
+}
 
 export interface Health {
   /** True when config is safe and changes are not frozen. */
   ok: boolean;
   /** Reasons writes are refused (`IDP_UNSAFE_CONFIG`). */
   unsafe: string[];
+  /** Reasons the setup writes refuse: the deployment's own settings, and a recorded group renamed or gone. A subset of `unsafe`. */
+  setupBlock: string[];
+  /** Null while the configuration was not read. */
+  signup: SignupFacts | null;
+  client: ClientFacts | null;
   /** Findings that do not block writes (`client_open`). */
   warnings: string[];
   /** Custom or adopted targets (`g:<key>`) refused on their own: the group is renamed, gone or not allowed. */

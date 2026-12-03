@@ -94,6 +94,7 @@ const PUBLIC = [
   'POST /auth/magic/consume',
   'POST /auth/magic/request',
   'POST /auth/magic/resend',
+  'POST /hooks/billing/:provider',
   'POST /hooks/connections/:id',
   // The vendor sends the browser back: the handler reads the session cookie, binds the one-time state to that session and re-checks integrations:manage.
   'GET /hooks/oauth/:type/callback',
@@ -421,6 +422,8 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/apple/identity-moves',
   'GET /api/v1/platform/apple/identity-moves/preview',
   'GET /api/v1/platform/billing/linkage',
+  'GET /api/v1/platform/billing/quotes',
+  'GET /api/v1/platform/billing/quotes/:id',
   'GET /api/v1/platform/catalog/versions',
   'GET /api/v1/platform/catalog/versions/:id',
   'GET /api/v1/platform/catalog/versions/:id/diff',
@@ -436,6 +439,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/idp/groups/:key/rules',
   'GET /api/v1/platform/idp/setup',
   'GET /api/v1/platform/invitations',
+  'GET /api/v1/platform/orgs/:id/billing/credits',
   'GET /api/v1/platform/orgs/:id/billing/overlay',
   'GET /api/v1/platform/orgs/:id/entitlements',
   'GET /api/v1/platform/orgs/:id/plan',
@@ -461,6 +465,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/users/:id/access',
   'GET /api/v1/users/:id/claims',
   'GET /api/v1/users/:id/passes',
+  'PATCH /api/v1/platform/billing/quotes/:id',
   'PATCH /api/v1/platform/catalog/versions/:id',
   'PATCH /api/v1/platform/idp/groups/:key',
   'PATCH /api/v1/platform/idp/groups/:key/claims',
@@ -473,6 +478,11 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/orgs',
   'POST /api/v1/platform/billing/linkage/:id/combine',
   'POST /api/v1/platform/billing/linkage/:id/dismiss',
+  'POST /api/v1/platform/billing/quotes',
+  'POST /api/v1/platform/billing/quotes/:id/accept',
+  'POST /api/v1/platform/billing/quotes/:id/expire',
+  'POST /api/v1/platform/billing/quotes/:id/send',
+  'POST /api/v1/platform/billing/quotes/estimate',
   'POST /api/v1/platform/catalog/versions',
   'POST /api/v1/platform/catalog/versions/:id/publish',
   'POST /api/v1/platform/catalog/versions/:id/retire',
@@ -482,7 +492,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/platform/idp/reconcile',
   // AS-4: setup only tightens PassBook's own app and connection; the freeze still stops it.
   'POST /api/v1/platform/idp/scim-token/rotate',
-  'POST /api/v1/platform/idp/setup',
+  'POST /api/v1/platform/orgs/:id/billing/credits',
   'POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start',
   'POST /api/v1/platform/orgs/:id/billing/overlay',
   'POST /api/v1/platform/orgs/:id/billing/plan',
@@ -506,6 +516,8 @@ const PLATFORM_KEY_CONDITIONAL: string[] = [
   'PATCH /api/v1/identities/:id',
   // Refused to a key on a personal org (P3: the platform's break-glass over a person's own org).
   'POST /api/v1/orgs/:id/status',
+  // Refused to a key unless it is a preview or names items without signup_settings (P4: the sign-up policy decides who gets in).
+  'POST /api/v1/platform/idp/setup',
   // Refused to a key unless it is a dry run (P3: the apply is the owner's go/no-go).
   'POST /api/v1/platform/wallet-release/:provider/:mode/enable-ready',
   // Refused to a key unless it is a dry run (P3: ends memberships, sponsorships, keys and sessions; a loop is a mass lockout).
