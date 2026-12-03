@@ -86,4 +86,45 @@ describe('option lines in the value field', () => {
     expect(saved).toEqual(['coupon']);
     expect(box('Poster passes')).toBeChecked();
   });
+
+  it('All connectors on then off leaves every line showing what the draft holds', async () => {
+    render(<Harness k="connectors" initial={['csv-url/sheet']} />);
+    expect(screen.getByRole('textbox', { name: 'CSV sheet link recipes' })).toHaveValue('sheet');
+    await userEvent.click(box('All connectors'));
+    await userEvent.click(box('All connectors'));
+    expect(saved).toContain('csv-url');
+    expect(saved).not.toContain('csv-url/sheet');
+    expect(screen.queryByRole('textbox', { name: 'CSV sheet link recipes' })).toBeNull();
+    expect(box('CSV sheet link')).toBeChecked();
+  });
+
+  it('a toggle on then off returns the original value', async () => {
+    render(<Harness k="connectors" initial={['shopify']} />);
+    await userEvent.click(box('Shopify'));
+    expect(saved).toEqual([]);
+    await userEvent.click(box('Shopify'));
+    expect(saved).toEqual(['shopify']);
+  });
+
+  it('a value changed under a blank Limited field drops the blank', async () => {
+    render(<Harness k="connectors" initial={['shopify']} />);
+    await userEvent.click(screen.getAllByRole('checkbox', { name: 'Limited' })[0] as HTMLElement);
+    expect(error).toBe('Name at least one recipe.');
+    await userEvent.click(box('All connectors'));
+    expect(error).toBeUndefined();
+    await userEvent.click(box('All connectors'));
+    expect(screen.queryByRole('textbox', { name: 'Shopify recipes' })).toBeNull();
+  });
+
+  it('shows the form error under the list', () => {
+    render(
+      <ValueField
+        featureKey="connectors"
+        draft={draftOf('connectors', ['shopify'])}
+        onChange={() => {}}
+        error="Use entries like csv-url."
+      />,
+    );
+    expect(screen.getByText('Use entries like csv-url.')).toBeInTheDocument();
+  });
 });

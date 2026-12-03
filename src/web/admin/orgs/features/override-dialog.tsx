@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import type { EntitlementItemDto } from '@/shared/contracts/entitlement-admin.ts';
-import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
-import { isOptionKey } from '@/shared/entitlement-options.ts';
+import { featureLabel, isOptionKey } from '@/shared/entitlement-options.ts';
 import { DateTimeField, type DateTimeValue } from '@/web/ui/date-time-field.tsx';
 import { FormDialog, FormField, Input, useFormErrors } from '@/web/ui/index.ts';
 import { isoToLocal, localToIso } from '../../passes/schema-form/datetime.ts';
@@ -31,7 +30,7 @@ export function OverrideDialog({
   onContinue: (draft: OverrideDraft) => void;
 }) {
   const key = item.key;
-  const label = ENTITLEMENT_LABEL[key];
+  const label = featureLabel(key);
   const zone = timeZone;
   const [value, setValue] = useState<ValueDraft>(() => draftOf(key, item.value));
   const [note, setNote] = useState(item.note ?? '');

@@ -4,7 +4,7 @@ import { Badge, ListRow } from '@/web/ui/index.ts';
 import { RowIcon } from '@/web/ui/row-icon.tsx';
 import {
   type InclusionItem,
-  isChanged,
+  isLineChanged,
   itemId,
   itemIsOff,
   itemLabel,
@@ -39,7 +39,7 @@ export function FeatureRow({
       leading={icon ? <RowIcon icon={icon} /> : undefined}
       title={<span className={cn(off && 'text-fg-muted')}>{itemLabel(item)}</span>}
       pills={
-        pills && isChanged(item) ? (
+        pills && isLineChanged(item) ? (
           <Badge tone={item.source === 'override' ? 'info' : 'neutral'}>
             {sourceLabel(item.source)}
           </Badge>

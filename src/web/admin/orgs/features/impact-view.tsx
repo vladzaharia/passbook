@@ -1,9 +1,13 @@
 import { ArrowRight } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 import { IMPACT_LABEL, IMPACT_ORDER, NO_FEATURE_CHANGE } from '@/shared/copy/entitlement-admin.ts';
-import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import type { EntitlementImpact, ImpactKind } from '@/shared/entitlement-impact.ts';
-import { changedOptions } from '@/shared/entitlement-options.ts';
+import {
+  changedOptions,
+  featureLabel,
+  isOptionKey,
+  rawChange,
+} from '@/shared/entitlement-options.ts';
 import { Badge, Button } from '@/web/ui/index.ts';
 import { formatValue } from './values.ts';
 
@@ -51,13 +55,18 @@ export function ImpactList({ impact }: { impact: EntitlementImpact }) {
       <ul aria-label="What changes" className="flex flex-col divide-y divide-border text-sm">
         {rows.map((c) => {
           const options = changedOptions(c.key, c.from, c.to);
+          // A split feature that moves no line reads as its raw entries; one that means the same prints nothing.
+          const raw = isOptionKey(c.key) ? rawChange(c.key, c.from, c.to) : undefined;
+          if (options.length === 0 && isOptionKey(c.key) && !raw) return null;
           return options.length === 0 ? (
-            <ImpactRow key={c.key} label={ENTITLEMENT_LABEL[c.key]}>
+            <ImpactRow key={c.key} label={featureLabel(c.key)}>
               <span className="break-all line-through decoration-fg-subtle">
-                {formatValue(c.key, c.from)}
+                {raw ? raw.from : formatValue(c.key, c.from)}
               </span>
               <ArrowRight aria-hidden className="size-3.5 shrink-0" />
-              <span className="break-all text-fg-strong">{formatValue(c.key, c.to)}</span>
+              <span className="break-all text-fg-strong">
+                {raw ? raw.to : formatValue(c.key, c.to)}
+              </span>
             </ImpactRow>
           ) : (
             options.map((o) => (

@@ -5,8 +5,8 @@ import {
   entitlementDef,
   parseEntitlementValue,
 } from '@/shared/contracts/entitlements.ts';
-import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import {
+  featureLabel,
   isOptionKey,
   type OptionLine,
   type OptionRead,
@@ -210,7 +210,7 @@ export function buildMatrix(input: {
         off: isOff(key, value),
       };
     });
-    const parentLabel = ENTITLEMENT_LABEL[key];
+    const parentLabel = featureLabel(key);
     const lines = optionLines(key);
     const rows: MatrixRow[] = lines
       ? lines.map((line) => optionRow(line, parentLabel, cells, !!input.base))

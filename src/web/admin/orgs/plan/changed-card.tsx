@@ -2,7 +2,7 @@ import { CalendarPlus, ChevronDown, ChevronUp, Pencil, Undo2, X } from 'lucide-r
 import { type ReactNode, useState } from 'react';
 import type { EntitlementKey, EntitlementValue } from '@/shared/contracts/entitlements.ts';
 import { CHANNEL_LABEL } from '@/shared/copy/channels.ts';
-import { changedOptions } from '@/shared/entitlement-options.ts';
+import { changedOptions, isOptionKey, rawChange } from '@/shared/entitlement-options.ts';
 import { labelOf, valueText } from '@/web/billing/inclusions/item.ts';
 import { rowIconFor } from '@/web/billing/inclusions/row-icons.ts';
 import { ValueChange } from '@/web/billing/inclusions/value-change.tsx';
@@ -50,8 +50,13 @@ function Diff({
   dim?: boolean;
 }) {
   const options = changedOptions(name, from, to);
-  if (options.length === 0)
-    return <ValueChange from={valueText(name, from)} to={valueText(name, to)} dim={dim} />;
+  if (options.length === 0) {
+    if (!isOptionKey(name))
+      return <ValueChange from={valueText(name, from)} to={valueText(name, to)} dim={dim} />;
+    // No line moved: the raw entries both sides, nothing when the values mean the same.
+    const raw = rawChange(name, from, to);
+    return raw ? <ValueChange from={raw.from} to={raw.to} dim={dim} /> : null;
+  }
   return (
     <span className="flex flex-col items-end gap-0.5">
       {options.map((o) => (

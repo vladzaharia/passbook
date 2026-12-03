@@ -43,4 +43,12 @@ describe('OverrideDialog subtitle', () => {
     show(item('print', 1));
     expect(screen.getByText('Replaces the Season Pass value, On.')).toBeInTheDocument();
   });
+
+  it('titles the block list Pass styles and lists what stays allowed', () => {
+    show(item('templates.stylesBlocked', ['coupon']));
+    expect(screen.getByText('Override Pass styles')).toBeInTheDocument();
+    expect(screen.getByText(/^Replaces the Season Pass value: /).textContent).not.toContain(
+      'Coupons',
+    );
+  });
 });

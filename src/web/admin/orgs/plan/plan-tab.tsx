@@ -2,9 +2,9 @@ import { Pencil } from 'lucide-react';
 import { useState } from 'react';
 import type { OrgEntitlementsDto } from '@/shared/contracts/entitlement-admin.ts';
 import type { EntitlementKey } from '@/shared/contracts/entitlements.ts';
-import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
 import { PLAN_SLEEVE_COPY } from '@/shared/copy/plan-sleeve.ts';
 import { type EntitlementValues, entitlementImpact } from '@/shared/entitlement-impact.ts';
+import { featureLabel } from '@/shared/entitlement-options.ts';
 import { InclusionsByArea } from '@/web/billing/inclusions/inclusions.tsx';
 import { fromPlatform, type InclusionItem } from '@/web/billing/inclusions/item.ts';
 import { PlanTicket } from '@/web/billing/sleeve/plan-ticket.tsx';
@@ -93,7 +93,7 @@ function PlanBody({
         resolved(presetValues as EntitlementValues, withOverride(pending)),
       )
     : undefined;
-  const label = pending ? ENTITLEMENT_LABEL[pending.key] : '';
+  const label = pending ? featureLabel(pending.key) : '';
   const item = editing ? state.items.find((i) => i.key === editing) : undefined;
 
   const { preset, presetLabel } = state;
@@ -157,7 +157,7 @@ function PlanBody({
               mode="admin"
               renderAction={(i) => (
                 <IconButton
-                  label={`Override ${i.option?.line.label ?? ENTITLEMENT_LABEL[i.key]}`}
+                  label={`Override ${i.option?.line.label ?? featureLabel(i.key)}`}
                   icon={<Pencil aria-hidden />}
                   variant="ghost"
                   disabled={save.isPending}

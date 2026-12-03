@@ -93,6 +93,7 @@ export function ValueField({
           value={draft.value ?? ('value' in own ? own.value : undefined)}
           onChange={(value, blank) => set({ value, blank })}
         />
+        {error && !draft.blank ? <p className="text-xs text-danger">{error}</p> : null}
       </div>
     );
   }

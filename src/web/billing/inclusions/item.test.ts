@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { span, valueText } from './item.ts';
+import {
+  expandOptions,
+  type InclusionItem,
+  isLineChanged,
+  labelOf,
+  span,
+  valueText,
+} from './item.ts';
 
 describe('valueText', () => {
   it('reads day-count limits as spans', () => {
@@ -37,8 +44,31 @@ describe('connector labels', () => {
     expect(valueText('connectors', ['csv-url', 'file-upload', 'demo'])).toBe(
       'CSV sheet link, Demo, File upload',
     );
-    expect(valueText('connectors', ['mystery'])).toBe('None');
+    expect(valueText('connectors', ['mystery'])).toBe('Mystery');
     expect(valueText('connectors', ['*'])).toBe('All connectors');
     expect(valueText('connectors', [])).toBe('None');
+  });
+});
+
+describe('split features on the inclusions list', () => {
+  const connectors = (value: string[], planValue: string[]): InclusionItem => ({
+    key: 'connectors',
+    value,
+    source: 'override',
+    planValue,
+  });
+  it('marks only the lines whose state differs from the plan', () => {
+    const lines = expandOptions([
+      { key: 'scanning.rules', value: 'inout', source: 'override', planValue: 'basic' },
+    ]);
+    expect(lines.filter(isLineChanged).map((l) => l.option?.line.label)).toEqual(['Check-out']);
+  });
+  it('marks the first line when the override moves no line', () => {
+    const lines = expandOptions([connectors(['demo', 'x'], ['demo', 'x/*'])]);
+    expect(lines.filter(isLineChanged)).toHaveLength(1);
+  });
+  it('heads the block list Pass styles', () => {
+    expect(labelOf('templates.stylesBlocked')).toBe('Pass styles');
+    expect(labelOf('connectors')).toBe('Connectors');
   });
 });

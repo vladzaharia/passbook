@@ -1,6 +1,11 @@
 import { type EntitlementKey, entitlementDef } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
-import { changedOptions } from '@/shared/entitlement-options.ts';
+import {
+  changedOptions,
+  featureLabel,
+  isOptionKey,
+  rawChange,
+} from '@/shared/entitlement-options.ts';
 import { PlanIcon } from '@/web/ui/plan-icon.tsx';
 import { formatCell } from './cell-format.ts';
 import type { MatrixPlan } from './matrix-model.ts';
@@ -26,7 +31,7 @@ const show = (path: string, v: unknown): string => {
 
 const labelOf = (path: string): string => {
   const key = keyOf(path);
-  if (key) return ENTITLEMENT_LABEL[key];
+  if (key) return featureLabel(key);
   const parts = path.split('.');
   return parts.slice(parts[0] === 'plans' || parts[0] === 'planValues' ? 2 : 0).join(' ');
 };
@@ -54,12 +59,16 @@ export function linesOf(c: Change): Line[] {
       before: o.from,
       after: o.to,
     }));
+  // No line moved: the raw entries both sides, nothing when the values mean the same.
+  const raw =
+    key && isOptionKey(key) ? rawChange(key, c.before as never, c.after as never) : undefined;
+  if (key && isOptionKey(key) && !raw) return [];
   return [
     {
       id: c.path,
       label: labelOf(c.path),
-      before: show(c.path, c.before),
-      after: show(c.path, c.after),
+      before: raw ? raw.from : show(c.path, c.before),
+      after: raw ? raw.to : show(c.path, c.after),
     },
   ];
 }

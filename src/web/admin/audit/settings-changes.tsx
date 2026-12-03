@@ -4,8 +4,12 @@ import {
   type EntitlementKey,
   type EntitlementValue,
 } from '@/shared/contracts/entitlements.ts';
-import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
-import { changedOptions } from '@/shared/entitlement-options.ts';
+import {
+  changedOptions,
+  featureLabel,
+  isOptionKey,
+  rawChange,
+} from '@/shared/entitlement-options.ts';
 import { formatValue } from '../orgs/features/values.ts';
 import { ORG_FIELDS } from '../settings/fields-org.ts';
 import { PLATFORM_FIELDS } from '../settings/fields-platform.ts';
@@ -60,12 +64,18 @@ export function settingChanges(detail: unknown): Change[] | undefined {
         from: o.from,
         to: o.to,
       }));
+    // No line moved: the raw entries both sides, nothing when the values mean the same.
+    const raw =
+      feature && pair && isOptionKey(feature)
+        ? rawChange(feature, pair.from as EntitlementValue, pair.to as EntitlementValue)
+        : undefined;
+    if (feature && pair && isOptionKey(feature) && !raw) return [];
     return [
       {
         key,
-        label: feature ? ENTITLEMENT_LABEL[feature as EntitlementKey] : (LABEL.get(key) ?? key),
-        from: pair ? text(pair.from) : text(v),
-        to: pair ? text(pair.to) : text(v),
+        label: feature ? featureLabel(feature as EntitlementKey) : (LABEL.get(key) ?? key),
+        from: raw ? raw.from : pair ? text(pair.from) : text(v),
+        to: raw ? raw.to : pair ? text(pair.to) : text(v),
       },
     ];
   });

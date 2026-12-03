@@ -60,4 +60,13 @@ describe('settingChanges', () => {
       settingChanges({ changes: { connectors: { from: ['demo'], to: ['demo', 'x'] } } }) ?? [];
     expect(c?.key).toBe('connectors');
   });
+
+  it('prints the raw entries when no option line moved, nothing for a reorder', () => {
+    const feat = (from: string[], to: string[]) =>
+      settingChanges({ changes: { connectors: { from, to } } });
+    expect(feat(['demo'], ['demo', 'mystery'])).toEqual([
+      { key: 'connectors', label: 'Connectors', from: 'demo', to: 'demo, mystery' },
+    ]);
+    expect(feat(['a', 'b'], ['b', 'a'])).toBeUndefined();
+  });
 });
