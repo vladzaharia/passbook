@@ -25,11 +25,11 @@ export const insertStatusEvent = (
     `INSERT OR IGNORE INTO event_feed (event_id, org_id, mode, scanner_id, type, kind, actor_type, data, at)
      SELECT 'hev-scanner-' || lower(hex(randomblob(12))), ?, ?, ?, 'scanner.status_changed', 'scanner.status_changed', NULL,
        json_object('scannerId', ?, 'sessionId', d.session_id, 'deviceRole', 'kiosk', 'status', ?), ?
-     FROM scanning_devices d JOIN orgs o ON o.id = ? AND o.status = 'active' AND NOT (o.kind = 'developer' AND ? = 'live')
+     FROM scanning_devices d JOIN orgs o ON o.id = ? AND o.status = 'active'${k.mode === 'live' ? " AND o.kind <> 'developer'" : ''}
      WHERE d.scanner_id = ? AND d.org_id = ?
        AND NOT EXISTS (SELECT 1 FROM settings WHERE scope = 'platform' AND key = 'events.feed' AND value = '"off"')
      ORDER BY d.session_id LIMIT 1`,
-    [k.orgId, k.mode, k.scannerId, k.scannerId, status, at, k.orgId, k.mode, k.scannerId, k.orgId],
+    [k.orgId, k.mode, k.scannerId, k.scannerId, status, at, k.orgId, k.scannerId, k.orgId],
   );
 
 /** Sets a mark when it is unset or older than `since`; the kiosks that took it (the ones to announce). */
