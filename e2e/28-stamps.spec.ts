@@ -101,10 +101,11 @@ test('a template made from the Stamp card counts stamps, alerts once and serves 
     expect(sha1).toBe(stripSha1(10));
 
     await page.goto(`/admin/passes/${pass.id}?orgId=${encodeURIComponent(seed.org.id)}`);
-    await expect(page.getByText('10 of 10')).toBeVisible();
+    // The card preview and the Fields panel both show the count: either one is enough.
+    await expect(page.getByText('10 of 10', { exact: true }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Redeem reward' })).toBeEnabled();
     await page.getByRole('button', { name: 'Redeem reward' }).click();
-    await expect(page.getByText('0 of 10')).toBeVisible();
+    await expect(page.getByText('0 of 10', { exact: true }).first()).toBeVisible();
     await expect(page.getByRole('button', { name: 'Redeem reward' })).toBeDisabled();
   } finally {
     await api.dispose();
