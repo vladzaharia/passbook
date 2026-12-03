@@ -16,6 +16,7 @@ import {
 } from '../../src/passkit/print/sample-content.ts';
 import type { Scene, SceneItem } from '../../src/passkit/print/scene.ts';
 import type { PrintDesign, PrintMotif } from '../../src/passkit/print/schema.ts';
+import { formatOf, isCard } from '../../src/passkit/print/schema-base.ts';
 import { toSvg } from '../../src/shared/pass-view/barcode-svg.ts';
 import { drawPaperCode } from '../../src/web/paper/drawing.ts';
 import { PRINT_FONT_CSS } from '../../src/web/paper/scene-fonts.ts';
@@ -40,8 +41,8 @@ export const designFaces = (design: PrintDesign): { size: string; face: PageFace
 type Drawn = NonNullable<ReturnType<typeof drawPaperCode>>;
 
 /** The sample with a title that does not contain the org name, and no logo (the tool draws none). */
-export function plainContent(): LayoutContent {
-  const c = sampleContent();
+export function plainContent(stock: 'card' | 'paper' = 'card'): LayoutContent {
+  const c = sampleContent(stock);
   return { ...c, roles: { ...c.roles, title: 'Night Two' } };
 }
 
@@ -53,11 +54,12 @@ export function sceneFor(
   withPhoto = false,
 ): Scene<Drawn> {
   const worst = c.content === 'worst';
+  const stock = isCard(formatOf(c.size as never)) ? 'card' : 'paper';
   const base = worst
     ? worstContent(SAMPLE_FIELD_KEYS)
     : c.content === 'plain'
-      ? plainContent()
-      : sampleContent();
+      ? plainContent(stock)
+      : sampleContent(stock);
   const content = {
     ...base,
     roles: {
@@ -158,7 +160,11 @@ export function measure(scene: Scene<Drawn>, page: number, name: string): PageRe
     moved: events.filter((e) => e.event === 'moved').length,
     clipped,
     changes: events
-      .filter((e) => e.event === 'dropped' || e.event === 'moved')
-      .map((e) => `${e.event === 'dropped' ? '-' : '>'}${e.block}`),
+      .filter((e) => e.event === 'dropped' || e.event === 'moved' || e.block === 'typed')
+      .map((e) =>
+        e.block === 'typed'
+          ? `~typed ${e.rows} rows`
+          : `${e.event === 'dropped' ? '-' : '>'}${e.block}`,
+      ),
   };
 }
