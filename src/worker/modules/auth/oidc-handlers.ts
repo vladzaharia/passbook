@@ -39,8 +39,8 @@ import {
 import { signInOidc } from './oidc-sign-in.ts';
 import { noAccessPage, oidcFailurePage, signInErrorPage } from './pages.ts';
 import { saveOidcFlow, takeOidcFlow } from './service.ts';
-import { heldStepUpUser } from './step-up.ts';
-import { stepUpNotFreshPage, stepUpWrongAccountPage } from './step-up-pages.ts';
+import { heldStepUpUser, stepUpWrongAccount } from './step-up.ts';
+import { stepUpNotFreshPage } from './step-up-pages.ts';
 
 const FLOW_TTL_MS = 10 * 60 * 1000;
 /** How far behind the flow's start the provider's clock may run and still count as fresh. */
@@ -279,11 +279,8 @@ async function runCallback(c: Context<AppBindings>) {
       ...(typeof claims.auth_time === 'number' ? { authTime: claims.auth_time * 1000 } : {}),
     });
   }
-  if (flow.step_up_user_id && (await heldStepUpUser(c, ctx))?.userId !== flow.step_up_user_id) {
-    // Another tab changed who is signed in while this window was open: finishing would replace that session.
-    ctx.log.warn('auth.step_up_wrong_account', { code: 'STEP_UP_WRONG_ACCOUNT' });
-    return c.html(stepUpWrongAccountPage(c.var.nonce, next, requestTheme(c)), 403);
-  }
+  if (flow.step_up_user_id && (await heldStepUpUser(c, ctx))?.userId !== flow.step_up_user_id)
+    return stepUpWrongAccount(c, ctx, next); // another tab changed who is signed in
   const proofBinding = ctx.ids.token(32);
   try {
     const result = await signInOidc(
@@ -311,8 +308,7 @@ async function runCallback(c: Context<AppBindings>) {
     return c.redirect(await landingFor(ctx, result.userId, result.roles, next, true), 302);
   } catch (cause) {
     if (cause instanceof AppError && cause.code === 'STEP_UP_WRONG_ACCOUNT') {
-      ctx.log.warn('auth.step_up_wrong_account', { code: 'STEP_UP_WRONG_ACCOUNT' });
-      return c.html(stepUpWrongAccountPage(c.var.nonce, next, requestTheme(c)), 403);
+      return stepUpWrongAccount(c, ctx, next);
     }
     if (!(cause instanceof AppError) || !isSignInErrorCode(cause.code)) throw cause;
     ctx.log.info('auth.oidc_refused', { code: cause.code });
