@@ -39,10 +39,23 @@ const toHost = (r: RawHost): HostRow => ({
 /** `%`, `_` and the escape itself match literally in a name search. */
 const likeOf = (q: string) => `%${q.replace(/[\\%_]/g, '\\$&')}%`;
 
-export const hostById = async (db: D1Database, id: string): Promise<HostRow | null> => {
-  const row = await first<RawHost>(db, `SELECT ${COLUMNS} FROM scan_hosts WHERE id = ?`, [id]);
+export const hostById = async (
+  db: D1Database,
+  orgId: string,
+  id: string,
+): Promise<HostRow | null> => {
+  const row = await first<RawHost>(
+    db,
+    `SELECT ${COLUMNS} FROM scan_hosts WHERE id = ? AND org_id = ?`,
+    [id, orgId],
+  );
   return row ? toHost(row) : null;
 };
+
+/** The org a host row belongs to, for a route that must authorize against it before it may read it. */
+export const hostOrgIdOf = async (db: D1Database, id: string): Promise<string | null> =>
+  (await first<{ org_id: string }>(db, 'SELECT org_id FROM scan_hosts WHERE id = ?', [id]))
+    ?.org_id ?? null;
 
 export async function listHostRows(
   db: D1Database,

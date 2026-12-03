@@ -177,6 +177,23 @@ describe('caps', () => {
   });
 });
 
+describe('rechecked at send time', () => {
+  const run = (sql: string, ...v: string[]) => kit.env.DB.prepare(sql).bind(...v);
+  it.each([
+    ['a revoked scanner', 'UPDATE scanners SET revoked_at = 1 WHERE id = ?', () => kiosk.id],
+    ['a pass that is not active', "UPDATE passes SET status = 'voided' WHERE id = ?", 'pass'],
+    ['a closed org', "UPDATE orgs SET status = 'deleted' WHERE id = ?", () => kit.org.id],
+  ] as const)('mails nothing for %s', async (_n, sql, target) => {
+    const pass = await guest();
+    await run(sql, typeof target === 'function' ? target() : pass.id).run();
+    await handleKioskHostNotice(
+      { kind: 'kiosk.host_notice', ...ids(pass.id), at: kit.clock.now() },
+      kit.ctx,
+    );
+    expect(mail).toHaveLength(0);
+  });
+});
+
 describe('day window', () => {
   it('follows the org zone, not the scanner zone', async () => {
     await kit.env.DB.prepare('UPDATE scanners SET time_zone = ? WHERE id = ?')

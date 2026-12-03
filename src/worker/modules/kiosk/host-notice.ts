@@ -3,6 +3,7 @@ import { KioskDeviceSettingsSchema } from '../../../shared/contracts/scan-kiosk.
 import { strictEmail } from '../../../shared/email.ts';
 import { kioskHostEmail } from '../../email/kiosk-host.ts';
 import type { JobOf } from '../../jobs/types.ts';
+import { first } from '../../platform/db.ts';
 import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
@@ -41,11 +42,13 @@ const sameScope = (x: { orgId: string; mode: Mode }, ids: HostNoticeIds) =>
 async function recipientOf(ctx: ServiceContext, ids: HostNoticeIds): Promise<Recipient | null> {
   const db = ctx.env.DB;
   const scanner = await getScanner(db, ids.scannerId);
-  if (!scanner || !sameScope(scanner, ids)) return null;
+  if (!scanner || !sameScope(scanner, ids) || scanner.revokedAt !== null) return null;
   const pass = (await passRowById(db, ids.orgId, ids.passId)).find((p) => p.mode === ids.mode);
-  if (!pass) return null;
+  if (!pass || pass.status !== 'active') return null;
+  if (!(await first(db, "SELECT 1 AS ok FROM orgs WHERE id = ? AND status = 'active'", [ids.orgId])))
+    return null;
   if (ids.hostId) {
-    const host = await hostById(db, ids.hostId);
+    const host = await hostById(db, ids.orgId, ids.hostId);
     if (!host || !sameScope(host, ids) || !host.active || !host.notify) return null;
     let on = false;
     try {
