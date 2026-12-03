@@ -93,10 +93,10 @@
             "plate": "bg"
           },
           {
-            "id": "title",
+            "id": "kicker",
             "type": "text",
             "bind": {
-              "role": "title"
+              "role": "brand"
             },
             "font": "medium",
             "size": [8, 7],
@@ -395,10 +395,10 @@
             "plate": "paper"
           },
           {
-            "id": "title",
+            "id": "kicker",
             "type": "text",
             "bind": {
-              "role": "title"
+              "role": "brand"
             },
             "font": "medium",
             "size": [8, 7],
@@ -460,7 +460,8 @@
               "t": 13,
               "w": 28,
               "h": 28
-            }
+            },
+            "dots": 10
           },
           {
             "id": "typed",
@@ -624,10 +625,10 @@
             "plate": "bg"
           },
           {
-            "id": "title",
+            "id": "kicker",
             "type": "text",
             "bind": {
-              "role": "title"
+              "role": "brand"
             },
             "font": "medium",
             "size": [8, 7],
@@ -924,10 +925,10 @@
             "plate": "paper"
           },
           {
-            "id": "title",
+            "id": "kicker",
             "type": "text",
             "bind": {
-              "role": "title"
+              "role": "brand"
             },
             "font": "medium",
             "size": [8, 7],

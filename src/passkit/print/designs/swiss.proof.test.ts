@@ -12,6 +12,7 @@ import { layoutScene } from '../layout.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { PrintDesign } from '../schema.ts';
+import { expectDoorDots, expectNoTruncation } from './proof-checks.ts';
 
 const seen = new Set<FaceFit>();
 vi.mock('../blocks/fit-face.ts', async (original) => {
@@ -200,4 +201,12 @@ describe('swiss on the product sample', () => {
       }
     },
   );
+
+  it.each(SIZES)('%s: no sample face is truncated and the QR keeps its dots', (size) => {
+    for (const faces of ['both', 'front'] as const) {
+      const scene = layoutScene(input(size, faces));
+      expectNoTruncation(scene, `${size} ${faces}`);
+      expectDoorDots(SWISS, size, scene, `${size} ${faces}`);
+    }
+  });
 });
