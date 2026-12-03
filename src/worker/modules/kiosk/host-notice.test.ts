@@ -146,10 +146,10 @@ describe('test mode and developer orgs', () => {
   it('answers false and queues nothing for a developer org', async () => {
     const send = vi.spyOn(kit.env.JOBS, 'send');
     const pass = await guest();
-    await kit.env.DB.prepare("UPDATE orgs SET kind = 'developer' WHERE id = ?")
-      .bind(kit.org.id)
-      .run();
-    expect(await notifyHost(kit.ctx, ids(pass.id))).toEqual({ notified: false });
+    const dev = await makeOrg(kit.fx, { kind: 'developer' });
+    expect(await notifyHost(kit.ctx, { ...ids(pass.id), orgId: dev.id })).toEqual({
+      notified: false,
+    });
     expect(queued(send)).toHaveLength(0);
   });
 });
