@@ -3,6 +3,8 @@
 ALTER TABLE scan_kiosk_status ADD COLUMN offline_at INTEGER;
 ALTER TABLE scan_kiosk_status ADD COLUMN network_refused_at INTEGER;
 ALTER TABLE scan_kiosk_status ADD COLUMN locked_at INTEGER;
+-- The offline sweep reads the kiosks still online by last heartbeat.
+CREATE INDEX scan_kiosk_status_online_at ON scan_kiosk_status (at) WHERE offline_at IS NULL;
 
 CREATE TRIGGER kiosk_status_offline_feed AFTER UPDATE OF offline_at ON scan_kiosk_status
 WHEN OLD.offline_at IS NULL AND NEW.offline_at IS NOT NULL
