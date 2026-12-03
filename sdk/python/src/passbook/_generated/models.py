@@ -2023,6 +2023,8 @@ __all__ = [
     "PlatformIdpSetupStartResponseOperationStepsItem",
     "PlatformIdpSetupStartResult",
     "PlatformInvitationsCreateParams",
+    "PlatformInvitationsCreateParamsOrg1",
+    "PlatformInvitationsCreateParamsOrg2",
     "PlatformInvitationsCreateResponse",
     "PlatformInvitationsCreateResponseCreatedBy",
     "PlatformInvitationsListItem",
@@ -15452,16 +15454,33 @@ class PlatformIdpSetupStartResponseOperationStepsItem(_Model):
 
 class PlatformInvitationsCreateParams(_Model):
     email: str
+    name: str | None = None
     groups: _List[str] | None = None
     developer: bool | None = None
+    support: bool | None = None
     personal: bool | None = None
+    org: PlatformInvitationsCreateParamsOrg1 | PlatformInvitationsCreateParamsOrg2 | None = None
+
+class PlatformInvitationsCreateParamsOrg1(_Model):
+    mode: _Literal["existing"] | str
+    orgId: str
+    roles: _List[_Literal["org_admin", "integration_admin", "template_author", "template_reviewer", "template_publisher", "pass_operator", "read_only"] | str]
+
+class PlatformInvitationsCreateParamsOrg2(_Model):
+    mode: _Literal["new"] | str
+    name: str
+    slug: str
+    preset: _Literal["trial", "starter", "standard", "business", "premium", "enterprise", "legacy"] | str | None = None
 
 class PlatformInvitationsCreateResponse(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -15478,9 +15497,12 @@ class PlatformInvitationsCreateResponseCreatedBy(_Model):
 class PlatformInvitationsListItem(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -15500,9 +15522,12 @@ class PlatformInvitationsListResponse(_Model):
 class PlatformInvitationsListResponseItemsItem(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int
@@ -15518,9 +15543,12 @@ class PlatformInvitationsListResponseItemsItemCreatedBy(_Model):
 class PlatformInvitationsResendResponse(_Model):
     id: str
     email: str
+    name: str | None
     groups: _List[str]
     developer: bool
+    support: bool
     personal: bool
+    org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
     expiresAt: int

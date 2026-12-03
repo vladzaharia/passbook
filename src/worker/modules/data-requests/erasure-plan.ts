@@ -78,6 +78,7 @@ export const ERASURE_PLAN: Readonly<Record<string, ErasureClass>> = {
   'passes.holder_email': 'erase',
   'passes.personalization': 'erase',
   'platform_invitations.email': 'not-holder',
+  'platform_invitations.name': 'not-holder',
   'platform_invitations.personal': 'not-holder',
   'request_log.headers': 'scrub',
   'request_log.request_body': 'scrub',

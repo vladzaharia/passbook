@@ -105,7 +105,8 @@ jobs:
     if: ${{ !github.event.pull_request.draft }}
     runs-on: ubuntu-latest
     # Three shards: with two, shard 2 reached 27.5 of 30 minutes on 2026-11-27.
-    timeout-minutes: 30
+    # 45 until the four balanced shards land: shard 3 ran 29.1 of 30 minutes on 2026-12-03 and was killed with no failed test.
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:

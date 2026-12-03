@@ -57227,6 +57227,11 @@
           "email": {
             "type": "string"
           },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
           "groups": {
             "type": "array",
             "items": {
@@ -57240,9 +57245,93 @@
             "type": "boolean",
             "default": false
           },
-          "personal": {
+          "support": {
             "type": "boolean",
             "default": false
+          },
+          "personal": {
+            "type": "boolean"
+          },
+          "org": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "existing"
+                    ]
+                  },
+                  "orgId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "roles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "org_admin",
+                        "integration_admin",
+                        "template_author",
+                        "template_reviewer",
+                        "template_publisher",
+                        "pass_operator",
+                        "read_only"
+                      ]
+                    },
+                    "minItems": 1,
+                    "maxItems": 7
+                  }
+                },
+                "required": [
+                  "mode",
+                  "orgId",
+                  "roles"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "new"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "slug": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"
+                  },
+                  "preset": {
+                    "type": "string",
+                    "enum": [
+                      "trial",
+                      "starter",
+                      "standard",
+                      "business",
+                      "premium",
+                      "enterprise",
+                      "legacy"
+                    ]
+                  }
+                },
+                "required": [
+                  "mode",
+                  "name",
+                  "slug"
+                ],
+                "additionalProperties": false
+              }
+            ]
           }
         },
         "required": [
@@ -57261,6 +57350,12 @@
           "email": {
             "type": "string"
           },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "groups": {
             "type": "array",
             "items": {
@@ -57270,8 +57365,58 @@
           "developer": {
             "type": "boolean"
           },
+          "support": {
+            "type": "boolean"
+          },
           "personal": {
             "type": "boolean"
+          },
+          "org": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "existing",
+                  "new"
+                ]
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "name": {
+                "type": "string"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "org_admin",
+                    "integration_admin",
+                    "template_author",
+                    "template_reviewer",
+                    "template_publisher",
+                    "pass_operator",
+                    "read_only"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "mode",
+              "id",
+              "name",
+              "roles"
+            ]
           },
           "state": {
             "type": "string",
@@ -57339,9 +57484,12 @@
         "required": [
           "id",
           "email",
+          "name",
           "groups",
           "developer",
+          "support",
           "personal",
+          "org",
           "state",
           "createdAt",
           "expiresAt",
@@ -57366,6 +57514,12 @@
                 "email": {
                   "type": "string"
                 },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "groups": {
                   "type": "array",
                   "items": {
@@ -57375,8 +57529,58 @@
                 "developer": {
                   "type": "boolean"
                 },
+                "support": {
+                  "type": "boolean"
+                },
                 "personal": {
                   "type": "boolean"
+                },
+                "org": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "existing",
+                        "new"
+                      ]
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "roles": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "org_admin",
+                          "integration_admin",
+                          "template_author",
+                          "template_reviewer",
+                          "template_publisher",
+                          "pass_operator",
+                          "read_only"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "id",
+                    "name",
+                    "roles"
+                  ]
                 },
                 "state": {
                   "type": "string",
@@ -57441,9 +57645,12 @@
               "required": [
                 "id",
                 "email",
+                "name",
                 "groups",
                 "developer",
+                "support",
                 "personal",
+                "org",
                 "state",
                 "createdAt",
                 "expiresAt",
@@ -57490,6 +57697,12 @@
           "email": {
             "type": "string"
           },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "groups": {
             "type": "array",
             "items": {
@@ -57499,8 +57712,58 @@
           "developer": {
             "type": "boolean"
           },
+          "support": {
+            "type": "boolean"
+          },
           "personal": {
             "type": "boolean"
+          },
+          "org": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "existing",
+                  "new"
+                ]
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "name": {
+                "type": "string"
+              },
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "org_admin",
+                    "integration_admin",
+                    "template_author",
+                    "template_reviewer",
+                    "template_publisher",
+                    "pass_operator",
+                    "read_only"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "mode",
+              "id",
+              "name",
+              "roles"
+            ]
           },
           "state": {
             "type": "string",
@@ -57568,9 +57831,12 @@
         "required": [
           "id",
           "email",
+          "name",
           "groups",
           "developer",
+          "support",
           "personal",
+          "org",
           "state",
           "createdAt",
           "expiresAt",
@@ -144396,6 +144662,7 @@
           "IDP_SCIM_MISSING",
           "INVITATION_INVALID",
           "INVITATION_SETUP_CAPPED",
+          "PROVISION_ORG_INVITATION_ENDED",
           "RATE_LIMITED",
           "TURNSTILE_FAILED",
           "VALIDATION"
@@ -144497,6 +144764,8 @@
           "INVITATION_CONFLICT",
           "INVITATION_INVALID",
           "INVITATION_NO_ACCOUNT",
+          "PROVISION_ORG_INVITATION_ENDED",
+          "PROVISION_SLUG_TAKEN",
           "RATE_LIMITED",
           "TURNSTILE_FAILED",
           "VALIDATION"
@@ -144738,6 +145007,8 @@
           "INVITATION_CONFLICT",
           "INVITATION_EMAIL_MISMATCH",
           "INVITATION_INVALID",
+          "PROVISION_ORG_INVITATION_ENDED",
+          "PROVISION_SLUG_TAKEN",
           "RATE_LIMITED",
           "STUB_ONE_PER_ADMIN",
           "UNAUTHENTICATED",
@@ -144835,6 +145106,8 @@
           "INVITATION_EMAIL_UNVERIFIED",
           "INVITATION_INVALID",
           "INVITATION_NOT_STARTED",
+          "PROVISION_ORG_INVITATION_ENDED",
+          "PROVISION_SLUG_TAKEN",
           "RATE_LIMITED",
           "VALIDATION"
         ]
@@ -159859,7 +160132,7 @@
         ],
         "x-human-only": true,
         "x-platform-scope": "platform:users",
-        "summary": "Invite a person to Polaris ID groups",
+        "summary": "Provision a person: Polaris ID access, roles and an organization",
         "tags": [
           "platform-invitations"
         ],
@@ -159871,12 +160144,12 @@
                 "$ref": "#/components/schemas/PlatformInvitationsCreateParams"
               },
               "example": {
-                "email": "ada@example.com",
+                "email": "priya@example.com",
+                "name": "Priya Nair",
                 "groups": [
                   "northwind"
                 ],
-                "developer": false,
-                "personal": false
+                "developer": false
               }
             }
           }
@@ -159891,12 +160164,22 @@
                 },
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-3b86ce635676",
-                  "email": "ada@example.com",
+                  "email": "priya@example.com",
+                  "name": "Priya Nair",
                   "groups": [
                     "Access"
                   ],
                   "developer": false,
+                  "support": false,
                   "personal": false,
+                  "org": {
+                    "mode": "existing",
+                    "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "name": "Northwind Climbing",
+                    "roles": [
+                      "org_admin"
+                    ]
+                  },
                   "state": "accepted",
                   "createdAt": 1794362400000,
                   "expiresAt": 1798790399999,
@@ -159906,8 +160189,7 @@
                     "kind": "user",
                     "id": "0193a1b2-7c00-7000-8000-000000000011",
                     "name": null
-                  },
-                  "link": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                  }
                 }
               }
             }
@@ -159950,7 +160232,15 @@
           "IDP_SIGN_IN_REQUIRED",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_SLUG_RESERVED",
+          "ORG_SLUG_TAKEN",
+          "PERSON_REQUIRED",
           "PLATFORM_INVITE_PENDING",
+          "PROVISION_ORG_NOT_FOUND",
+          "PROVISION_ORG_PERSONAL",
+          "PROVISION_RATE",
+          "PROVISION_SLUG_TAKEN",
+          "PROVISION_SUPPORT_ALONE",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
@@ -159987,6 +160277,31 @@
             "required": false,
             "name": "cursor",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "accepted",
+                "expired",
+                "revoked"
+              ]
+            },
+            "required": false,
+            "name": "state",
+            "in": "query"
           }
         ],
         "responses": {
@@ -160001,12 +160316,22 @@
                   "items": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-6497f7759aeb",
-                      "email": "ada@example.com",
+                      "email": "priya@example.com",
+                      "name": "Priya Nair",
                       "groups": [
                         "Access"
                       ],
                       "developer": false,
+                      "support": false,
                       "personal": false,
+                      "org": {
+                        "mode": "existing",
+                        "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                        "name": "Northwind Climbing",
+                        "roles": [
+                          "org_admin"
+                        ]
+                      },
                       "state": "accepted",
                       "createdAt": 1794362400000,
                       "expiresAt": 1798790399999,
@@ -160169,12 +160494,22 @@
                 },
                 "example": {
                   "id": "0193a1b2-7c00-7000-8000-613edac7b152",
-                  "email": "ada@example.com",
+                  "email": "priya@example.com",
+                  "name": "Priya Nair",
                   "groups": [
                     "Access"
                   ],
                   "developer": false,
+                  "support": false,
                   "personal": false,
+                  "org": {
+                    "mode": "existing",
+                    "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "name": "Northwind Climbing",
+                    "roles": [
+                      "org_admin"
+                    ]
+                  },
                   "state": "accepted",
                   "createdAt": 1794362400000,
                   "expiresAt": 1798790399999,
@@ -160184,8 +160519,7 @@
                     "kind": "user",
                     "id": "0193a1b2-7c00-7000-8000-000000000011",
                     "name": null
-                  },
-                  "link": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                  }
                 }
               }
             }
@@ -160228,7 +160562,15 @@
           "IDP_SIGN_IN_REQUIRED",
           "MISSING_SCOPE",
           "NOT_FOUND",
+          "ORG_SLUG_RESERVED",
+          "ORG_SLUG_TAKEN",
+          "PERSON_REQUIRED",
           "PLATFORM_INVITE_CONFLICT",
+          "PLATFORM_INVITE_PENDING",
+          "PROVISION_ORG_NOT_FOUND",
+          "PROVISION_ORG_PERSONAL",
+          "PROVISION_RATE",
+          "PROVISION_SLUG_TAKEN",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
@@ -210970,6 +211312,1762 @@
         ]
       }
     },
+    "/api/v1/scan/staff/badge": {
+      "post": {
+        "summary": "Sign in staff with a badge read",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "read": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "code": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 1024
+                          },
+                          "method": {
+                            "type": "string",
+                            "enum": [
+                              "camera",
+                              "wedge",
+                              "nfc"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "code",
+                          "method"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "tag": {
+                            "type": "object",
+                            "properties": {
+                              "uid": {
+                                "type": "string",
+                                "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
+                              },
+                              "uidRandom": {
+                                "type": "boolean"
+                              },
+                              "tech": {
+                                "type": "string",
+                                "enum": [
+                                  "a",
+                                  "b",
+                                  "isodep",
+                                  "v",
+                                  "f",
+                                  "unknown"
+                                ]
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "type2",
+                                  "type3",
+                                  "type4",
+                                  "type5",
+                                  "classic",
+                                  "unknown"
+                                ]
+                              },
+                              "chip": {
+                                "type": "string",
+                                "maxLength": 40,
+                                "pattern": "^[\\x20-\\x7E]*$"
+                              },
+                              "ndefWritable": {
+                                "type": "boolean"
+                              },
+                              "capacity": {
+                                "type": "integer",
+                                "minimum": 0,
+                                "maximum": 65535
+                              },
+                              "locked": {
+                                "type": "boolean"
+                              },
+                              "ndef": {
+                                "type": "object",
+                                "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "U",
+                                      "T"
+                                    ]
+                                  },
+                                  "value": {
+                                    "type": "string",
+                                    "minLength": 1
+                                  }
+                                },
+                                "required": [
+                                  "type",
+                                  "value"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "incomplete": {
+                                "type": "boolean"
+                              },
+                              "record": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "pattern": "^[A-Za-z0-9_-]+$"
+                              },
+                              "source": {
+                                "type": "string",
+                                "enum": [
+                                  "native",
+                                  "webnfc",
+                                  "reader",
+                                  "keyboard"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "tech",
+                              "source"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "method": {
+                            "type": "string",
+                            "enum": [
+                              "nfc"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "tag",
+                          "method"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "read"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "read": {
+                  "code": "NW7K2Q",
+                  "method": "camera"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanSession"
+                },
+                "example": {
+                  "workspace": {
+                    "session": {
+                      "id": "0193a1b2-7c00-7000-8000-000000000091",
+                      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "orgName": "Northwind Climbing",
+                      "mode": "live",
+                      "name": "Evening shift",
+                      "status": "active",
+                      "accepts": {
+                        "templateIds": [
+                          "0193a1b2-7c00-7000-8000-0000000000b1"
+                        ],
+                        "eventIds": [
+                          "0193a1b2-7c00-7000-8000-0000000000e1"
+                        ]
+                      },
+                      "settings": {
+                        "checkIn": {
+                          "mode": "daily"
+                        },
+                        "direction": "in",
+                        "showPhoto": false,
+                        "acceptAllTemplates": false,
+                        "flow": "auto",
+                        "defaultActionId": "admit",
+                        "roleWithoutSignIn": "door",
+                        "staffSignIn": false,
+                        "letInAgain": "anyone",
+                        "reader": "barcode",
+                        "lookup": false,
+                        "offline": false,
+                        "whenOffline": "stop",
+                        "dailyAmount": 30,
+                        "hardLimit": false,
+                        "approvals": "managers",
+                        "tags": {
+                          "assign": "desk",
+                          "assignAll": "desk",
+                          "level": "off",
+                          "types": [
+                            "generic"
+                          ],
+                          "confirmBasic": "staff",
+                          "chooseSeconds": 0,
+                          "offlineRecordMaxAge": 30
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public",
+                        "sound": false,
+                        "customer": {
+                          "welcome": "Welcome to Northwind",
+                          "refusedLine": "Please see the front desk",
+                          "greet": false,
+                          "showReady": false,
+                          "showDraft": false
+                        }
+                      },
+                      "zoneIds": [
+                        "0193a1b2-7c00-7000-8000-000000000081"
+                      ],
+                      "timeZone": "America/Los_Angeles",
+                      "hold": null,
+                      "remoteApprovals": false,
+                      "createdAt": 1794362400000,
+                      "updatedAt": 1795399200000,
+                      "deviceCount": 1,
+                      "onlineCount": 1,
+                      "today": 142
+                    },
+                    "device": {
+                      "id": "0193a1b2-7c00-7000-8000-000000000012",
+                      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                      "name": "Front desk tablet",
+                      "deviceRole": "scan",
+                      "surface": "auto",
+                      "effectiveSurface": "phone",
+                      "overrides": {},
+                      "settings": {
+                        "checkIn": {
+                          "mode": "daily"
+                        },
+                        "direction": "in",
+                        "showPhoto": false,
+                        "acceptAllTemplates": false,
+                        "flow": "auto",
+                        "defaultActionId": "admit",
+                        "roleWithoutSignIn": "door",
+                        "staffSignIn": false,
+                        "letInAgain": "anyone",
+                        "reader": "barcode",
+                        "lookup": false,
+                        "offline": false,
+                        "whenOffline": "stop",
+                        "dailyAmount": 30,
+                        "hardLimit": false,
+                        "approvals": "managers",
+                        "tags": {
+                          "assign": "desk",
+                          "assignAll": "desk",
+                          "level": "off",
+                          "types": [
+                            "generic"
+                          ],
+                          "confirmBasic": "staff",
+                          "chooseSeconds": 0,
+                          "offlineRecordMaxAge": 30
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public",
+                        "sound": false
+                      },
+                      "capabilities": {
+                        "width": 320,
+                        "height": 100,
+                        "touch": false,
+                        "camera": "available",
+                        "keyboard": false,
+                        "nativeBarcode": false,
+                        "native": {
+                          "platform": "ios",
+                          "appVersion": "1.4.2",
+                          "camera": {
+                            "available": false,
+                            "permission": "prompt"
+                          },
+                          "keyboard": {
+                            "supported": false,
+                            "connected": false,
+                            "connectionObservable": false
+                          },
+                          "nfc": {
+                            "available": false,
+                            "reading": false,
+                            "continuous": false,
+                            "formats": [
+                              "ndef"
+                            ]
+                          },
+                          "haptics": false,
+                          "lock": "manual",
+                          "vas": {
+                            "deviceSupported": false,
+                            "available": false,
+                            "reader": "proximityReader",
+                            "reason": ""
+                          },
+                          "externalReader": {
+                            "mode": "keyboard",
+                            "connected": false
+                          },
+                          "customerDisplay": {
+                            "supported": false,
+                            "available": false,
+                            "active": true
+                          },
+                          "layout": {
+                            "posture": "folded",
+                            "division": {
+                              "x": 38,
+                              "y": 19,
+                              "width": 320,
+                              "height": 100
+                            }
+                          }
+                        },
+                        "hardware": [
+                          {
+                            "kind": "camera",
+                            "count": 12,
+                            "builtIn": false,
+                            "connected": false,
+                            "state": "active"
+                          }
+                        ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
+                        "draftFailures": 1,
+                        "surfaces": [
+                          "phone"
+                        ],
+                        "preferred": "phone"
+                      },
+                      "reportedAt": 1795570500000,
+                      "paired": true,
+                      "online": true,
+                      "revoked": false,
+                      "lastSeenAt": 1795570500000,
+                      "updatedAt": 1795399200000,
+                      "configRevision": 3,
+                      "signIn": "paired",
+                      "adminName": "Sam Rivera"
+                    }
+                  },
+                  "principal": "scanner",
+                  "state": "ready",
+                  "branding": {
+                    "accent": "#ffc400",
+                    "logo": {
+                      "sha": "92b3dc106361601a65e0bc10865876437f776a0d9202a50ce294182b98715f28",
+                      "w": 480,
+                      "h": 150
+                    }
+                  },
+                  "pausedBy": "door",
+                  "scanner": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000031",
+                    "name": "Front desk",
+                    "kind": "device",
+                    "deviceRole": "scan",
+                    "mode": "live",
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "orgName": "Northwind Climbing",
+                    "timeZone": "America/Los_Angeles",
+                    "settings": {
+                      "checkIn": {
+                        "mode": "daily"
+                      },
+                      "direction": "in",
+                      "showPhoto": false,
+                      "acceptAllTemplates": false,
+                      "flow": "auto",
+                      "defaultActionId": "admit",
+                      "roleWithoutSignIn": "door",
+                      "staffSignIn": false,
+                      "letInAgain": "anyone",
+                      "reader": "barcode",
+                      "lookup": false,
+                      "offline": false,
+                      "whenOffline": "stop",
+                      "dailyAmount": 30,
+                      "hardLimit": false,
+                      "approvals": "managers",
+                      "tags": {
+                        "assign": "desk",
+                        "assignAll": "desk",
+                        "level": "off",
+                        "types": [
+                          "scan"
+                        ],
+                        "confirmBasic": "staff",
+                        "chooseSeconds": 0,
+                        "offlineRecordMaxAge": 30
+                      },
+                      "appearance": "system",
+                      "monitorAudience": "public",
+                      "sound": false,
+                      "display": {
+                        "arrangement": "operator-customer"
+                      }
+                    },
+                    "type": "scanner",
+                    "view": {
+                      "type": "scanner",
+                      "suspended": {
+                        "key": "scanning.desk",
+                        "includedFrom": "standard"
+                      }
+                    }
+                  },
+                  "admin": {
+                    "name": "Sam Rivera",
+                    "orgs": [
+                      {
+                        "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                        "name": "Sam Rivera"
+                      }
+                    ]
+                  },
+                  "event": {
+                    "id": "0193a1b2-7c00-7000-8000-0000000000e1",
+                    "name": "Open climbing",
+                    "opensAt": 1795570500000,
+                    "closesAt": 1798162500000,
+                    "timeZone": "America/Los_Angeles",
+                    "reentry": false,
+                    "note": "Doors open 30 minutes early for members."
+                  },
+                  "templates": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "name": "Day pass",
+                      "style": "generic",
+                      "formats": [
+                        "qr"
+                      ],
+                      "actions": [
+                        {
+                          "id": "0193a1b2-7c00-7000-8000-000000000073",
+                          "label": "Admit",
+                          "kind": "check_in"
+                        }
+                      ]
+                    }
+                  ],
+                  "formats": [
+                    "qr"
+                  ],
+                  "staff": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000022",
+                    "name": "Sam Rivera",
+                    "role": "door",
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
+                  },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
+                  },
+                  "staffList": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-8c34c9388193",
+                      "name": "Sam Rivera",
+                      "role": "door"
+                    }
+                  ],
+                  "staffTruncated": false,
+                  "approvals": false,
+                  "csrfToken": "csrf_demo_northwind",
+                  "undoWindowMinutes": 2,
+                  "counts": {
+                    "today": 142,
+                    "event": {
+                      "arrived": 46,
+                      "inside": 38,
+                      "expected": 128,
+                      "capacity": 120
+                    },
+                    "place": null,
+                    "byType": [
+                      {
+                        "templateId": "0193a1b2-7c00-7000-8000-408acad72872",
+                        "name": "Monthly membership",
+                        "count": 96
+                      },
+                      {
+                        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                        "name": "Quickstart ticket",
+                        "count": 35
+                      }
+                    ],
+                    "asOf": 1795570500000,
+                    "configRev": 7
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanStaffBadge",
+        "x-sdk": {
+          "resource": "terminal.staff",
+          "method": "signInWithBadge",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "BADGE_NOT_ACCEPTED",
+          "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "INVALID_API_KEY",
+          "KIOSK_NOT_ALLOWED",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_REPAIR",
+          "SCANNER_UNAUTHENTICATED",
+          "SCANNING_SESSION_MODE",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCAN_ACCESS_CHANGED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "SCREEN_ONLY",
+          "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_UNAVAILABLE",
+          "TAG_CHECK_FAILED",
+          "TAG_SUN_RATE_LIMITED",
+          "TAG_UID_RANDOM",
+          "TAG_UNREADABLE",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/staff/badge/pin": {
+      "post": {
+        "summary": "Finish a badge sign-in with the personal PIN",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "challenge": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  },
+                  "pin": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "required": [
+                  "challenge",
+                  "pin"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "challenge": "0193a1b2-7c00-7000-8000-01c6974c5816",
+                "pin": "176784"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanSession"
+                },
+                "example": {
+                  "workspace": {
+                    "session": {
+                      "id": "0193a1b2-7c00-7000-8000-000000000091",
+                      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "orgName": "Northwind Climbing",
+                      "mode": "live",
+                      "name": "Evening shift",
+                      "status": "active",
+                      "accepts": {
+                        "templateIds": [
+                          "0193a1b2-7c00-7000-8000-0000000000b1"
+                        ],
+                        "eventIds": [
+                          "0193a1b2-7c00-7000-8000-0000000000e1"
+                        ]
+                      },
+                      "settings": {
+                        "checkIn": {
+                          "mode": "daily"
+                        },
+                        "direction": "in",
+                        "showPhoto": false,
+                        "acceptAllTemplates": false,
+                        "flow": "auto",
+                        "defaultActionId": "admit",
+                        "roleWithoutSignIn": "door",
+                        "staffSignIn": false,
+                        "letInAgain": "anyone",
+                        "reader": "barcode",
+                        "lookup": false,
+                        "offline": false,
+                        "whenOffline": "stop",
+                        "dailyAmount": 30,
+                        "hardLimit": false,
+                        "approvals": "managers",
+                        "tags": {
+                          "assign": "desk",
+                          "assignAll": "desk",
+                          "level": "off",
+                          "types": [
+                            "generic"
+                          ],
+                          "confirmBasic": "staff",
+                          "chooseSeconds": 0,
+                          "offlineRecordMaxAge": 30
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public",
+                        "sound": false,
+                        "customer": {
+                          "welcome": "Welcome to Northwind",
+                          "refusedLine": "Please see the front desk",
+                          "greet": false,
+                          "showReady": false,
+                          "showDraft": false
+                        }
+                      },
+                      "zoneIds": [
+                        "0193a1b2-7c00-7000-8000-000000000081"
+                      ],
+                      "timeZone": "America/Los_Angeles",
+                      "hold": null,
+                      "remoteApprovals": false,
+                      "createdAt": 1794362400000,
+                      "updatedAt": 1795399200000,
+                      "deviceCount": 1,
+                      "onlineCount": 1,
+                      "today": 142
+                    },
+                    "device": {
+                      "id": "0193a1b2-7c00-7000-8000-000000000012",
+                      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                      "name": "Front desk tablet",
+                      "deviceRole": "scan",
+                      "surface": "auto",
+                      "effectiveSurface": "phone",
+                      "overrides": {},
+                      "settings": {
+                        "checkIn": {
+                          "mode": "daily"
+                        },
+                        "direction": "in",
+                        "showPhoto": false,
+                        "acceptAllTemplates": false,
+                        "flow": "auto",
+                        "defaultActionId": "admit",
+                        "roleWithoutSignIn": "door",
+                        "staffSignIn": false,
+                        "letInAgain": "anyone",
+                        "reader": "barcode",
+                        "lookup": false,
+                        "offline": false,
+                        "whenOffline": "stop",
+                        "dailyAmount": 30,
+                        "hardLimit": false,
+                        "approvals": "managers",
+                        "tags": {
+                          "assign": "desk",
+                          "assignAll": "desk",
+                          "level": "off",
+                          "types": [
+                            "generic"
+                          ],
+                          "confirmBasic": "staff",
+                          "chooseSeconds": 0,
+                          "offlineRecordMaxAge": 30
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public",
+                        "sound": false
+                      },
+                      "capabilities": {
+                        "width": 320,
+                        "height": 100,
+                        "touch": false,
+                        "camera": "available",
+                        "keyboard": false,
+                        "nativeBarcode": false,
+                        "native": {
+                          "platform": "ios",
+                          "appVersion": "1.4.2",
+                          "camera": {
+                            "available": false,
+                            "permission": "prompt"
+                          },
+                          "keyboard": {
+                            "supported": false,
+                            "connected": false,
+                            "connectionObservable": false
+                          },
+                          "nfc": {
+                            "available": false,
+                            "reading": false,
+                            "continuous": false,
+                            "formats": [
+                              "ndef"
+                            ]
+                          },
+                          "haptics": false,
+                          "lock": "manual",
+                          "vas": {
+                            "deviceSupported": false,
+                            "available": false,
+                            "reader": "proximityReader",
+                            "reason": ""
+                          },
+                          "externalReader": {
+                            "mode": "keyboard",
+                            "connected": false
+                          },
+                          "customerDisplay": {
+                            "supported": false,
+                            "available": false,
+                            "active": true
+                          },
+                          "layout": {
+                            "posture": "folded",
+                            "division": {
+                              "x": 38,
+                              "y": 19,
+                              "width": 320,
+                              "height": 100
+                            }
+                          }
+                        },
+                        "hardware": [
+                          {
+                            "kind": "camera",
+                            "count": 12,
+                            "builtIn": false,
+                            "connected": false,
+                            "state": "active"
+                          }
+                        ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
+                        "draftFailures": 1,
+                        "surfaces": [
+                          "phone"
+                        ],
+                        "preferred": "phone"
+                      },
+                      "reportedAt": 1795570500000,
+                      "paired": true,
+                      "online": true,
+                      "revoked": false,
+                      "lastSeenAt": 1795570500000,
+                      "updatedAt": 1795399200000,
+                      "configRevision": 3,
+                      "signIn": "paired",
+                      "adminName": "Sam Rivera"
+                    }
+                  },
+                  "principal": "scanner",
+                  "state": "ready",
+                  "branding": {
+                    "accent": "#ffc400",
+                    "logo": {
+                      "sha": "82fe743279b184d3c9eb9bc2ec3ead1c9ee03b9d9b80e57e8105534901e72b74",
+                      "w": 480,
+                      "h": 150
+                    }
+                  },
+                  "pausedBy": "door",
+                  "scanner": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000031",
+                    "name": "Front desk",
+                    "kind": "device",
+                    "deviceRole": "scan",
+                    "mode": "live",
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "orgName": "Northwind Climbing",
+                    "timeZone": "America/Los_Angeles",
+                    "settings": {
+                      "checkIn": {
+                        "mode": "daily"
+                      },
+                      "direction": "in",
+                      "showPhoto": false,
+                      "acceptAllTemplates": false,
+                      "flow": "auto",
+                      "defaultActionId": "admit",
+                      "roleWithoutSignIn": "door",
+                      "staffSignIn": false,
+                      "letInAgain": "anyone",
+                      "reader": "barcode",
+                      "lookup": false,
+                      "offline": false,
+                      "whenOffline": "stop",
+                      "dailyAmount": 30,
+                      "hardLimit": false,
+                      "approvals": "managers",
+                      "tags": {
+                        "assign": "desk",
+                        "assignAll": "desk",
+                        "level": "off",
+                        "types": [
+                          "scan"
+                        ],
+                        "confirmBasic": "staff",
+                        "chooseSeconds": 0,
+                        "offlineRecordMaxAge": 30
+                      },
+                      "appearance": "system",
+                      "monitorAudience": "public",
+                      "sound": false,
+                      "display": {
+                        "arrangement": "operator-customer"
+                      }
+                    },
+                    "type": "scanner",
+                    "view": {
+                      "type": "scanner",
+                      "suspended": {
+                        "key": "scanning.desk",
+                        "includedFrom": "standard"
+                      }
+                    }
+                  },
+                  "admin": {
+                    "name": "Sam Rivera",
+                    "orgs": [
+                      {
+                        "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                        "name": "Sam Rivera"
+                      }
+                    ]
+                  },
+                  "event": {
+                    "id": "0193a1b2-7c00-7000-8000-0000000000e1",
+                    "name": "Open climbing",
+                    "opensAt": 1795570500000,
+                    "closesAt": 1798162500000,
+                    "timeZone": "America/Los_Angeles",
+                    "reentry": false,
+                    "note": "Doors open 30 minutes early for members."
+                  },
+                  "templates": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "name": "Day pass",
+                      "style": "generic",
+                      "formats": [
+                        "qr"
+                      ],
+                      "actions": [
+                        {
+                          "id": "0193a1b2-7c00-7000-8000-000000000073",
+                          "label": "Admit",
+                          "kind": "check_in"
+                        }
+                      ]
+                    }
+                  ],
+                  "formats": [
+                    "qr"
+                  ],
+                  "staff": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000022",
+                    "name": "Sam Rivera",
+                    "role": "door",
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
+                  },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
+                  },
+                  "staffList": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-d8c0fcdd93b0",
+                      "name": "Sam Rivera",
+                      "role": "door"
+                    }
+                  ],
+                  "staffTruncated": false,
+                  "approvals": false,
+                  "csrfToken": "csrf_demo_northwind",
+                  "undoWindowMinutes": 2,
+                  "counts": {
+                    "today": 142,
+                    "event": {
+                      "arrived": 46,
+                      "inside": 38,
+                      "expected": 128,
+                      "capacity": 120
+                    },
+                    "place": null,
+                    "byType": [
+                      {
+                        "templateId": "0193a1b2-7c00-7000-8000-408acad72872",
+                        "name": "Monthly membership",
+                        "count": 96
+                      },
+                      {
+                        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                        "name": "Quickstart ticket",
+                        "count": 35
+                      }
+                    ],
+                    "asOf": 1795570500000,
+                    "configRev": 7
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanStaffBadgePin",
+        "x-sdk": {
+          "resource": "terminal.staff",
+          "method": "confirmBadgePin",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "BADGE_CHALLENGE_INVALID",
+          "BADGE_NOT_ACCEPTED",
+          "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "INVALID_API_KEY",
+          "KIOSK_NOT_ALLOWED",
+          "ORG_NOT_FOUND",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "RATE_LIMITED",
+          "SCANNER_REPAIR",
+          "SCANNER_UNAUTHENTICATED",
+          "SCANNING_SESSION_MODE",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCAN_ACCESS_CHANGED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "SCREEN_ONLY",
+          "STAFF_SIGN_IN_DISABLED",
+          "STAFF_SIGN_IN_UNAVAILABLE",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/staff/step-up": {
+      "post": {
+        "summary": "Raise this device sign-in with the personal PIN or a badge read",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "pin": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                      }
+                    },
+                    "required": [
+                      "pin"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "read": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "code": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 1024
+                              },
+                              "method": {
+                                "type": "string",
+                                "enum": [
+                                  "camera",
+                                  "wedge",
+                                  "nfc"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "code",
+                              "method"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "tag": {
+                                "type": "object",
+                                "properties": {
+                                  "uid": {
+                                    "type": "string",
+                                    "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
+                                  },
+                                  "uidRandom": {
+                                    "type": "boolean"
+                                  },
+                                  "tech": {
+                                    "type": "string",
+                                    "enum": [
+                                      "a",
+                                      "b",
+                                      "isodep",
+                                      "v",
+                                      "f",
+                                      "unknown"
+                                    ]
+                                  },
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "type2",
+                                      "type3",
+                                      "type4",
+                                      "type5",
+                                      "classic",
+                                      "unknown"
+                                    ]
+                                  },
+                                  "chip": {
+                                    "type": "string",
+                                    "maxLength": 40,
+                                    "pattern": "^[\\x20-\\x7E]*$"
+                                  },
+                                  "ndefWritable": {
+                                    "type": "boolean"
+                                  },
+                                  "capacity": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 65535
+                                  },
+                                  "locked": {
+                                    "type": "boolean"
+                                  },
+                                  "ndef": {
+                                    "type": "object",
+                                    "properties": {
+                                      "type": {
+                                        "type": "string",
+                                        "enum": [
+                                          "U",
+                                          "T"
+                                        ]
+                                      },
+                                      "value": {
+                                        "type": "string",
+                                        "minLength": 1
+                                      }
+                                    },
+                                    "required": [
+                                      "type",
+                                      "value"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "incomplete": {
+                                    "type": "boolean"
+                                  },
+                                  "record": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 200,
+                                    "pattern": "^[A-Za-z0-9_-]+$"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "enum": [
+                                      "native",
+                                      "webnfc",
+                                      "reader",
+                                      "keyboard"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "tech",
+                                  "source"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "method": {
+                                "type": "string",
+                                "enum": [
+                                  "nfc"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "tag",
+                              "method"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "pin": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                      }
+                    },
+                    "required": [
+                      "read"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "challenge": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 64
+                      },
+                      "pin": {
+                        "type": "string",
+                        "pattern": "^\\d{6}$"
+                      }
+                    },
+                    "required": [
+                      "challenge",
+                      "pin"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              "example": {
+                "pin": "835601"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanSession"
+                },
+                "example": {
+                  "workspace": {
+                    "session": {
+                      "id": "0193a1b2-7c00-7000-8000-000000000091",
+                      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "orgName": "Northwind Climbing",
+                      "mode": "live",
+                      "name": "Evening shift",
+                      "status": "active",
+                      "accepts": {
+                        "templateIds": [
+                          "0193a1b2-7c00-7000-8000-0000000000b1"
+                        ],
+                        "eventIds": [
+                          "0193a1b2-7c00-7000-8000-0000000000e1"
+                        ]
+                      },
+                      "settings": {
+                        "checkIn": {
+                          "mode": "daily"
+                        },
+                        "direction": "in",
+                        "showPhoto": false,
+                        "acceptAllTemplates": false,
+                        "flow": "auto",
+                        "defaultActionId": "admit",
+                        "roleWithoutSignIn": "door",
+                        "staffSignIn": false,
+                        "letInAgain": "anyone",
+                        "reader": "barcode",
+                        "lookup": false,
+                        "offline": false,
+                        "whenOffline": "stop",
+                        "dailyAmount": 30,
+                        "hardLimit": false,
+                        "approvals": "managers",
+                        "tags": {
+                          "assign": "desk",
+                          "assignAll": "desk",
+                          "level": "off",
+                          "types": [
+                            "generic"
+                          ],
+                          "confirmBasic": "staff",
+                          "chooseSeconds": 0,
+                          "offlineRecordMaxAge": 30
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public",
+                        "sound": false,
+                        "customer": {
+                          "welcome": "Welcome to Northwind",
+                          "refusedLine": "Please see the front desk",
+                          "greet": false,
+                          "showReady": false,
+                          "showDraft": false
+                        }
+                      },
+                      "zoneIds": [
+                        "0193a1b2-7c00-7000-8000-000000000081"
+                      ],
+                      "timeZone": "America/Los_Angeles",
+                      "hold": null,
+                      "remoteApprovals": false,
+                      "createdAt": 1794362400000,
+                      "updatedAt": 1795399200000,
+                      "deviceCount": 1,
+                      "onlineCount": 1,
+                      "today": 142
+                    },
+                    "device": {
+                      "id": "0193a1b2-7c00-7000-8000-000000000012",
+                      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                      "name": "Front desk tablet",
+                      "deviceRole": "scan",
+                      "surface": "auto",
+                      "effectiveSurface": "phone",
+                      "overrides": {},
+                      "settings": {
+                        "checkIn": {
+                          "mode": "daily"
+                        },
+                        "direction": "in",
+                        "showPhoto": false,
+                        "acceptAllTemplates": false,
+                        "flow": "auto",
+                        "defaultActionId": "admit",
+                        "roleWithoutSignIn": "door",
+                        "staffSignIn": false,
+                        "letInAgain": "anyone",
+                        "reader": "barcode",
+                        "lookup": false,
+                        "offline": false,
+                        "whenOffline": "stop",
+                        "dailyAmount": 30,
+                        "hardLimit": false,
+                        "approvals": "managers",
+                        "tags": {
+                          "assign": "desk",
+                          "assignAll": "desk",
+                          "level": "off",
+                          "types": [
+                            "generic"
+                          ],
+                          "confirmBasic": "staff",
+                          "chooseSeconds": 0,
+                          "offlineRecordMaxAge": 30
+                        },
+                        "appearance": "system",
+                        "monitorAudience": "public",
+                        "sound": false
+                      },
+                      "capabilities": {
+                        "width": 320,
+                        "height": 100,
+                        "touch": false,
+                        "camera": "available",
+                        "keyboard": false,
+                        "nativeBarcode": false,
+                        "native": {
+                          "platform": "ios",
+                          "appVersion": "1.4.2",
+                          "camera": {
+                            "available": false,
+                            "permission": "prompt"
+                          },
+                          "keyboard": {
+                            "supported": false,
+                            "connected": false,
+                            "connectionObservable": false
+                          },
+                          "nfc": {
+                            "available": false,
+                            "reading": false,
+                            "continuous": false,
+                            "formats": [
+                              "ndef"
+                            ]
+                          },
+                          "haptics": false,
+                          "lock": "manual",
+                          "vas": {
+                            "deviceSupported": false,
+                            "available": false,
+                            "reader": "proximityReader",
+                            "reason": ""
+                          },
+                          "externalReader": {
+                            "mode": "keyboard",
+                            "connected": false
+                          },
+                          "customerDisplay": {
+                            "supported": false,
+                            "available": false,
+                            "active": true
+                          },
+                          "layout": {
+                            "posture": "folded",
+                            "division": {
+                              "x": 38,
+                              "y": 19,
+                              "width": 320,
+                              "height": 100
+                            }
+                          }
+                        },
+                        "hardware": [
+                          {
+                            "kind": "camera",
+                            "count": 12,
+                            "builtIn": false,
+                            "connected": false,
+                            "state": "active"
+                          }
+                        ],
+                        "nfcReader": {
+                          "state": "ready",
+                          "model": "acr1555u",
+                          "transport": "usb",
+                          "pinned": false,
+                          "pinnedBy": "device",
+                          "label": "Front desk",
+                          "firmware": "1.3.1",
+                          "battery": {
+                            "percent": 4,
+                            "low": false,
+                            "charging": false
+                          },
+                          "code": "READER_NOT_FOUND"
+                        },
+                        "displays": [
+                          {
+                            "id": "main",
+                            "kind": "inner",
+                            "width": 320,
+                            "height": 100
+                          }
+                        ],
+                        "arrangement": {
+                          "key": "tier",
+                          "source": "device"
+                        },
+                        "draftFailures": 1,
+                        "surfaces": [
+                          "phone"
+                        ],
+                        "preferred": "phone"
+                      },
+                      "reportedAt": 1795570500000,
+                      "paired": true,
+                      "online": true,
+                      "revoked": false,
+                      "lastSeenAt": 1795570500000,
+                      "updatedAt": 1795399200000,
+                      "configRevision": 3,
+                      "signIn": "paired",
+                      "adminName": "Sam Rivera"
+                    }
+                  },
+                  "principal": "scanner",
+                  "state": "ready",
+                  "branding": {
+                    "accent": "#ffc400",
+                    "logo": {
+                      "sha": "f83df30fff2a729e1f92559ed6b2f27a3069b2b4f415778ad25bc5f7a5ababd3",
+                      "w": 480,
+                      "h": 150
+                    }
+                  },
+                  "pausedBy": "door",
+                  "scanner": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000031",
+                    "name": "Front desk",
+                    "kind": "device",
+                    "deviceRole": "scan",
+                    "mode": "live",
+                    "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                    "orgName": "Northwind Climbing",
+                    "timeZone": "America/Los_Angeles",
+                    "settings": {
+                      "checkIn": {
+                        "mode": "daily"
+                      },
+                      "direction": "in",
+                      "showPhoto": false,
+                      "acceptAllTemplates": false,
+                      "flow": "auto",
+                      "defaultActionId": "admit",
+                      "roleWithoutSignIn": "door",
+                      "staffSignIn": false,
+                      "letInAgain": "anyone",
+                      "reader": "barcode",
+                      "lookup": false,
+                      "offline": false,
+                      "whenOffline": "stop",
+                      "dailyAmount": 30,
+                      "hardLimit": false,
+                      "approvals": "managers",
+                      "tags": {
+                        "assign": "desk",
+                        "assignAll": "desk",
+                        "level": "off",
+                        "types": [
+                          "scan"
+                        ],
+                        "confirmBasic": "staff",
+                        "chooseSeconds": 0,
+                        "offlineRecordMaxAge": 30
+                      },
+                      "appearance": "system",
+                      "monitorAudience": "public",
+                      "sound": false,
+                      "display": {
+                        "arrangement": "operator-customer"
+                      }
+                    },
+                    "type": "scanner",
+                    "view": {
+                      "type": "scanner",
+                      "suspended": {
+                        "key": "scanning.desk",
+                        "includedFrom": "standard"
+                      }
+                    }
+                  },
+                  "admin": {
+                    "name": "Sam Rivera",
+                    "orgs": [
+                      {
+                        "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                        "name": "Sam Rivera"
+                      }
+                    ]
+                  },
+                  "event": {
+                    "id": "0193a1b2-7c00-7000-8000-0000000000e1",
+                    "name": "Open climbing",
+                    "opensAt": 1795570500000,
+                    "closesAt": 1798162500000,
+                    "timeZone": "America/Los_Angeles",
+                    "reentry": false,
+                    "note": "Doors open 30 minutes early for members."
+                  },
+                  "templates": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "name": "Day pass",
+                      "style": "generic",
+                      "formats": [
+                        "qr"
+                      ],
+                      "actions": [
+                        {
+                          "id": "0193a1b2-7c00-7000-8000-000000000073",
+                          "label": "Admit",
+                          "kind": "check_in"
+                        }
+                      ]
+                    }
+                  ],
+                  "formats": [
+                    "qr"
+                  ],
+                  "staff": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000022",
+                    "name": "Sam Rivera",
+                    "role": "door",
+                    "pinResetRequired": true,
+                    "assurance": {
+                      "level": "low",
+                      "via": {
+                        "factor": "static",
+                        "pin": "personal"
+                      },
+                      "stepLevel": "low"
+                    }
+                  },
+                  "levels": {
+                    "signIn": "low",
+                    "approve": "low",
+                    "access": "low"
+                  },
+                  "badges": false,
+                  "staffEnded": {
+                    "by": "Sam Rivera",
+                    "at": 1795570500000
+                  },
+                  "staffList": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-044cbb221bba",
+                      "name": "Sam Rivera",
+                      "role": "door"
+                    }
+                  ],
+                  "staffTruncated": false,
+                  "approvals": false,
+                  "csrfToken": "csrf_demo_northwind",
+                  "undoWindowMinutes": 2,
+                  "counts": {
+                    "today": 142,
+                    "event": {
+                      "arrived": 46,
+                      "inside": 38,
+                      "expected": 128,
+                      "capacity": 120
+                    },
+                    "place": null,
+                    "byType": [
+                      {
+                        "templateId": "0193a1b2-7c00-7000-8000-408acad72872",
+                        "name": "Monthly membership",
+                        "count": 96
+                      },
+                      {
+                        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                        "name": "Quickstart ticket",
+                        "count": 35
+                      }
+                    ],
+                    "asOf": 1795570500000,
+                    "configRev": 7
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanStaffStepUp",
+        "x-sdk": {
+          "resource": "terminal.staff",
+          "method": "confirmLevel",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "BADGE_CHALLENGE_INVALID",
+          "BADGE_NOT_ACCEPTED",
+          "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "INVALID_API_KEY",
+          "KIOSK_NOT_ALLOWED",
+          "LEVEL_TOO_LOW",
+          "ORG_NOT_FOUND",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "RATE_LIMITED",
+          "SCANNER_REPAIR",
+          "SCANNER_UNAUTHENTICATED",
+          "SCANNING_SESSION_MODE",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCAN_ACCESS_CHANGED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "SCREEN_ONLY",
+          "STAFF_NOT_BOUND",
+          "STAFF_SIGN_IN_UNAVAILABLE",
+          "TAG_CHECK_FAILED",
+          "TAG_SUN_RATE_LIMITED",
+          "TAG_UID_RANDOM",
+          "TAG_UNREADABLE",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/scan/staff": {
       "get": {
         "summary": "Search the staff roster of this scanner",
@@ -217775,8 +219873,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -217808,6 +219908,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -217828,6 +219929,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
@@ -218206,8 +220308,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -218239,6 +220343,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -218260,6 +220365,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
@@ -218640,8 +220746,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -218673,6 +220781,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -218694,6 +220803,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
@@ -218995,8 +221105,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -219028,6 +221140,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -219049,6 +221162,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
@@ -219691,8 +221805,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -219724,6 +221840,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -219745,6 +221862,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
@@ -220053,8 +222171,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -220086,6 +222206,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -220107,6 +222228,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
@@ -229285,8 +231407,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -229318,6 +231442,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -229339,6 +231464,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
@@ -229599,8 +231725,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -229632,6 +231760,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -229653,6 +231782,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
@@ -238453,8 +240583,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -238487,6 +240619,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -238508,6 +240641,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
@@ -238749,8 +240883,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -238783,6 +240919,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -238804,6 +240941,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
@@ -239045,8 +241183,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -239079,6 +241219,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -239100,6 +241241,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
@@ -243589,8 +245731,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -243623,6 +245767,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -243644,6 +245789,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
@@ -243866,8 +246012,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -243900,6 +246048,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -243921,6 +246070,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
@@ -246525,8 +248675,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -246559,6 +248711,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -246580,6 +248733,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",
@@ -246802,8 +248956,10 @@
           "APPROVAL_GRANT_INVALID",
           "APPROVE_AS_NOT_ALLOWED",
           "ASSET_NOT_FOUND",
+          "BADGE_CHALLENGE_INVALID",
           "BADGE_LIMIT",
           "BADGE_LINK_LOST",
+          "BADGE_NOT_ACCEPTED",
           "BADGE_NOT_FOUND",
           "BADGE_PASS_AMBIGUOUS",
           "BADGE_PASS_LINKED",
@@ -246836,6 +248992,7 @@
           "KIOSK_PIN_LOCKED",
           "KIOSK_PIN_RESET",
           "KIOSK_STAFF_SIGN_IN_OFF",
+          "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
@@ -246857,6 +249014,7 @@
           "PIN_ALONE_NOT_SELF",
           "PIN_GENERATION_FAILED",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "PIN_MANAGER_REQUIRED",
           "RATE_LIMITED",
           "REACH_CONFIRM_REQUIRED",

@@ -1,6 +1,11 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { OkSchema } from '@/shared/contracts/common.ts';
 import {
+  type PlatformInvitation,
+  PlatformInvitationCreatedSchema,
+  PlatformInvitationListSchema,
+} from '@/shared/contracts/platform-invitations.ts';
+import {
   UserDetailSchema,
   UserListSchema,
   UserPassListSchema,
@@ -88,6 +93,40 @@ export function useUserMutations(id: string) {
     makePrimary: useMutation({
       mutationFn: (email: string) => api.post(`${emailPath(email)}/primary`, UserDetailSchema),
       onSuccess: setDetail,
+    }),
+  };
+}
+
+export type PendingState = PlatformInvitation['state'];
+
+export function usePlatformInvitations(state: PendingState) {
+  return useInfiniteQuery(
+    listQuery({
+      queryKey: ['users', 'pending', state],
+      initialPageParam: undefined as string | undefined,
+      queryFn: ({ pageParam, signal }: { pageParam: string | undefined; signal: AbortSignal }) =>
+        api.get('/api/v1/platform/invitations', PlatformInvitationListSchema, {
+          query: { state, cursor: pageParam, limit: 50 },
+          signal,
+        }),
+      getNextPageParam: (last: { nextCursor: string | null }) => last.nextCursor ?? undefined,
+    }),
+  );
+}
+
+export function usePlatformInvitationActions() {
+  const client = useQueryClient();
+  const refresh = () => client.invalidateQueries({ queryKey: ['users', 'pending'] });
+  const base = (id: string) => `/api/v1/platform/invitations/${encodeURIComponent(id)}`;
+  return {
+    resend: useMutation({
+      mutationFn: (id: string) =>
+        api.post(`${base(id)}/resend`, PlatformInvitationCreatedSchema, undefined),
+      onSuccess: refresh,
+    }),
+    revoke: useMutation({
+      mutationFn: (id: string) => api.delete(base(id)),
+      onSuccess: refresh,
     }),
   };
 }

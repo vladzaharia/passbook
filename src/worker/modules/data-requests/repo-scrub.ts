@@ -131,29 +131,26 @@ export const deleteCounters = async (db: D1Database, digests: string[]): Promise
     digests.map((d) => stmt(db, 'DELETE FROM counters WHERE instr(key, ?) > 0', [d])),
   );
 
-const KEYS = {
-  request_log: 'id',
-  idempotent_requests: '(org_id, mode, principal, operation, key)',
+const DELETE_SLICE = {
+  request_log: (where: string) =>
+    `DELETE FROM request_log WHERE id IN (SELECT id FROM request_log WHERE org_id = ? AND ${where} LIMIT ${SLICE})`,
+  idempotent_requests: (where: string) =>
+    `DELETE FROM idempotent_requests WHERE (org_id, mode, principal, operation, key) IN (SELECT org_id, mode, principal, operation, key FROM idempotent_requests WHERE org_id = ? AND ${where} LIMIT ${SLICE})`,
 } as const;
 
 /** Rows of the org that hold a needle, deleted in slices so a big log does not stall the job. */
 export async function deleteMatching(
   db: D1Database,
-  table: keyof typeof KEYS,
+  table: keyof typeof DELETE_SLICE,
   orgId: string,
   columns: string[],
   needles: string[],
 ): Promise<number> {
   let total = 0;
-  const key = KEYS[table];
   for (const part of needleChunks(needles)) {
     const where = containsAny(columns, part.length);
     for (let i = 0; i < MAX_SLICES; i++) {
-      const { meta } = await stmt(
-        db,
-        `DELETE FROM ${table} WHERE ${key} IN (SELECT ${key.replace(/[()]/g, '')} FROM ${table} WHERE org_id = ? AND ${where} LIMIT ${SLICE})`,
-        [orgId, ...part],
-      ).run();
+      const { meta } = await stmt(db, DELETE_SLICE[table](where), [orgId, ...part]).run();
       total += meta.changes ?? 0;
       if ((meta.changes ?? 0) < SLICE) break;
     }

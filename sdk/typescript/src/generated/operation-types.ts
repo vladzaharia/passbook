@@ -1842,6 +1842,8 @@ export type PlatformIdpSetupStartResult = PlatformIdpSetupStartResponse;
 /** Query of `platform.invitations.list`. */
 export type PlatformInvitationsListQuery = {
   cursor?: string;
+  limit?: number;
+  state?: "pending" | "accepted" | "expired" | "revoked";
 };
 
 /** Response of `platform.invitations.list`. */

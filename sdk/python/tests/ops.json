@@ -14911,11 +14911,21 @@
     {
      "id": "x",
      "email": "x",
+     "name": "x",
      "groups": [
       "x"
      ],
      "developer": false,
+     "support": false,
      "personal": false,
+     "org": {
+      "mode": "existing",
+      "id": "x",
+      "name": "x",
+      "roles": [
+       "org_admin"
+      ]
+     },
      "state": "pending",
      "createdAt": 0,
      "expiresAt": 0,

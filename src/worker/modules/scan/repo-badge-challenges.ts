@@ -1,5 +1,5 @@
 import type { BadgeFactor } from '../../../shared/contracts/assurance.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { all, first } from '../../platform/db.ts';
 
 export type BadgeChallengePurpose = 'sign_in' | 'step_up' | 'override';
 
@@ -16,6 +16,16 @@ export interface BadgeChallengeRow {
   summaryHash: string | null;
   createdAt: number;
   expiresAt: number;
+  /** What the first read fenced on, committed again at the PIN step (`0468`); null on an override. */
+  fence: ChallengeFence | null;
+}
+
+/** The parts of a `BadgeFence` a challenge keeps: the rest is read again at the PIN step. */
+export interface ChallengeFence {
+  bindingId: string | null;
+  credentialGeneration: number;
+  lifecycleGeneration: number;
+  configRevision: number;
 }
 
 interface Raw {
@@ -30,10 +40,14 @@ interface Raw {
   summary_hash: string | null;
   created_at: number;
   expires_at: number;
+  binding_id: string | null;
+  credential_generation: number | null;
+  lifecycle_generation: number | null;
+  config_revision: number | null;
 }
 
-const COLUMNS =
-  'id, org_id, scanner_id, staff_id, badge_id, purpose, factor, request_hash, summary_hash, created_at, expires_at';
+const COLUMNS = `id, org_id, scanner_id, staff_id, badge_id, purpose, factor, request_hash, summary_hash, created_at, expires_at,
+  binding_id, credential_generation, lifecycle_generation, config_revision`;
 
 const toRow = (r: Raw): BadgeChallengeRow => ({
   id: r.id,
@@ -47,6 +61,17 @@ const toRow = (r: Raw): BadgeChallengeRow => ({
   summaryHash: r.summary_hash,
   createdAt: r.created_at,
   expiresAt: r.expires_at,
+  fence:
+    r.credential_generation === null ||
+    r.lifecycle_generation === null ||
+    r.config_revision === null
+      ? null
+      : {
+          bindingId: r.binding_id,
+          credentialGeneration: r.credential_generation,
+          lifecycleGeneration: r.lifecycle_generation,
+          configRevision: r.config_revision,
+        },
 });
 
 export interface CreateBadgeChallengeInput {
@@ -58,24 +83,26 @@ export interface CreateBadgeChallengeInput {
   factor: BadgeFactor | null;
   requestHash?: string | null;
   summaryHash?: string | null;
+  fence?: ChallengeFence;
   now: number;
   ttlMs: number;
 }
 
-export async function createBadgeChallenge(
+/** The challenge insert as a statement, so it can ride the batch that consumes a SUN counter (`grantedBatchWith`'s `before`). */
+export function badgeChallengeStmt(
   db: D1Database,
   orgId: string,
   input: CreateBadgeChallengeInput,
-): Promise<{ id: string; expiresAt: number }> {
-  const expiresAt = input.now + input.ttlMs;
-  await run(
-    db,
-    `INSERT INTO scan_badge_challenges
+): D1PreparedStatement {
+  return db
+    .prepare(
+      `INSERT INTO scan_badge_challenges
        (id, org_id, scanner_id, staff_id, badge_id, purpose, factor, request_hash, summary_hash, created_at, expires_at,
-        staff_auth_epoch)
+        staff_auth_epoch, binding_id, credential_generation, lifecycle_generation, config_revision)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
-       (SELECT auth_epoch FROM scan_staff WHERE id = ? AND org_id = ?))`,
-    [
+       (SELECT auth_epoch FROM scan_staff WHERE id = ? AND org_id = ?), ?, ?, ?, ?)`,
+    )
+    .bind(
       input.id,
       orgId,
       input.scannerId,
@@ -86,12 +113,23 @@ export async function createBadgeChallenge(
       input.requestHash ?? null,
       input.summaryHash ?? null,
       input.now,
-      expiresAt,
+      input.now + input.ttlMs,
       input.staffId,
       orgId,
-    ],
-  );
-  return { id: input.id, expiresAt };
+      input.fence?.bindingId ?? null,
+      input.fence?.credentialGeneration ?? null,
+      input.fence?.lifecycleGeneration ?? null,
+      input.fence?.configRevision ?? null,
+    );
+}
+
+export async function createBadgeChallenge(
+  db: D1Database,
+  orgId: string,
+  input: CreateBadgeChallengeInput,
+): Promise<{ id: string; expiresAt: number }> {
+  await badgeChallengeStmt(db, orgId, input).run();
+  return { id: input.id, expiresAt: input.now + input.ttlMs };
 }
 
 /**
@@ -164,4 +202,50 @@ export async function listOpenBadgeChallenges(
     [orgId, scannerId, now],
   );
   return rows.map(toRow);
+}
+
+/**
+ * A live challenge's row for the device it was made for, without taking it: the PIN step does not know
+ * whose challenge it is, and `consumeBadgeChallenge` needs the person to match. Null for any other
+ * device and for one that is used or expired, so a dead challenge never reaches the PIN.
+ */
+export async function peekBadgeChallenge(
+  db: D1Database,
+  orgId: string,
+  scannerId: string,
+  id: string,
+  now: number,
+): Promise<BadgeChallengeRow | null> {
+  const row = await first<Raw>(
+    db,
+    `SELECT ${COLUMNS} FROM scan_badge_challenges
+     WHERE id = ? AND org_id = ? AND scanner_id = ? AND consumed_at IS NULL AND expires_at > ?`,
+    [id, orgId, scannerId, now],
+  );
+  return row ? toRow(row) : null;
+}
+
+/** PIN tries one challenge allows, a right one included; the next is a dead challenge. */
+export const CHALLENGE_PIN_TRIES = 3;
+
+/**
+ * Counts one PIN try on a live challenge, before the PIN is looked at. False once the tries are
+ * spent, the challenge is used or expired, or it is not this device's.
+ */
+export async function takeBadgeChallengeTry(
+  db: D1Database,
+  orgId: string,
+  scannerId: string,
+  id: string,
+  now: number,
+): Promise<boolean> {
+  const row = await first<{ id: string }>(
+    db,
+    `UPDATE scan_badge_challenges SET attempts = attempts + 1
+     WHERE id = ? AND org_id = ? AND scanner_id = ? AND consumed_at IS NULL AND expires_at > ?
+       AND attempts < ?
+     RETURNING id`,
+    [id, orgId, scannerId, now, CHALLENGE_PIN_TRIES],
+  );
+  return row !== null;
 }

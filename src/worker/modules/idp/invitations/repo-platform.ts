@@ -1,49 +1,15 @@
-import { all, batch, first, run, stmt } from '../../../platform/db.ts';
-import { keyLive } from '../../../platform/repo-api-key-sql.ts';
+import { all, batch, first, run, type SqlValue, stmt } from '../../../platform/db.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
-import { auditStmt, auditStmtWhere } from '../../audit/repo.ts';
+import { auditStmt } from '../../audit/repo.ts';
 import type { AuditEntry } from '../../audit/types.ts';
-import { madeByLiveKey } from '../repo-key-creator.ts';
+import { platformInviteStands } from '../repo-key-creator.ts';
+import { columns, type NewOrgSpec, type PlatformRow } from './repo-platform-row.ts';
 
-// A platform invitation has no org and its person holds no membership, so no grant principal exists: like
-// repo-writes.ts, every statement is fenced in SQL by the invitation being open, and the accept is one batch keyed on
-// a single gate update. None of these tables is in the guarded set.
+export type { PlatformRow } from './repo-platform-row.ts';
 
-export interface PlatformRow {
-  id: string;
-  email: string;
-  token_hash: string;
-  /** A JSON array of group keys. */
-  groups: string;
-  developer: number;
-  personal: number;
-  created_by_user: string | null;
-  created_by_key: string | null;
-  created_at: number;
-  expires_at: number;
-  claim_until: number;
-  revoked_at: number | null;
-  accepted_at: number | null;
-  accepted_subject: string | null;
-  /** 1 when the creating key is no longer live: the invitation ended with it. */
-  creator_dead: number;
-  /** The person's name, or the key's. */
-  creator_name: string | null;
-}
-
-/** The columns, and whether the creating key still lives at `now` (a key's invitations die with it). */
-function columns(now: number) {
-  const live = keyLive('k', now);
-  return {
-    sql: `id, email, token_hash, groups, developer, personal, created_by_user, created_by_key, created_at, expires_at,
-  claim_until, revoked_at, accepted_at, accepted_subject,
-  CASE WHEN created_by_key IS NOT NULL AND NOT EXISTS (SELECT 1 FROM api_keys k
-    WHERE k.id = platform_invitations.created_by_key AND ${live.sql}) THEN 1 ELSE 0 END AS creator_dead,
-  COALESCE((SELECT name FROM api_keys WHERE id = platform_invitations.created_by_key),
-    (SELECT name FROM users WHERE id = platform_invitations.created_by_user)) AS creator_name`,
-    params: live.params,
-  };
-}
+// A platform invitation's person holds no membership, so no grant principal exists: like repo-writes.ts, every
+// statement is fenced in SQL by the invitation being open. None of these tables is in the guarded set; the accept,
+// which writes org tables, is in repo-provision-accept.ts.
 
 export const platformByHash = (db: D1Database, hash: string, now: number) => {
   const c = columns(now);
@@ -61,13 +27,43 @@ export const platformById = (db: D1Database, id: string, now: number) => {
   ]);
 };
 
-/** Newest first, from `since`: what the console lists. */
-export const listPlatform = (db: D1Database, since: number, limit: number, now: number) => {
-  const c = columns(now);
+export type PlatformState = 'pending' | 'accepted' | 'expired' | 'revoked';
+
+const STATE_SQL: Record<PlatformState, string> = {
+  accepted: 'accepted_at IS NOT NULL',
+  revoked: 'accepted_at IS NULL AND (revoked_at IS NOT NULL OR creator_dead = 1 OR org_ended = 1)',
+  expired:
+    'accepted_at IS NULL AND revoked_at IS NULL AND creator_dead = 0 AND org_ended = 0 AND claim_until <= ?',
+  pending:
+    'accepted_at IS NULL AND revoked_at IS NULL AND creator_dead = 0 AND org_ended = 0 AND claim_until > ?',
+};
+
+/** Newest first, from `since`, after `after` (created_at, id) when set: what the console lists. */
+export const listPlatform = (
+  db: D1Database,
+  q: {
+    since: number;
+    limit: number;
+    now: number;
+    state?: PlatformState;
+    after?: { createdAt: number; id: string };
+  },
+) => {
+  const c = columns(q.now);
+  const where = ['created_at >= ?'];
+  const params: SqlValue[] = [...c.params, q.since];
+  if (q.after) {
+    where.push('(created_at < ? OR (created_at = ? AND id > ?))');
+    params.push(q.after.createdAt, q.after.createdAt, q.after.id);
+  }
+  if (q.state) {
+    where.push(STATE_SQL[q.state]);
+    if (q.state === 'pending' || q.state === 'expired') params.push(q.now);
+  }
   return all<PlatformRow>(
     db,
-    `SELECT ${c.sql} FROM platform_invitations WHERE created_at >= ? ORDER BY created_at DESC, id LIMIT ?`,
-    [...c.params, since, limit],
+    `SELECT ${c.sql} FROM platform_invitations WHERE ${where.join(' AND ')} ORDER BY created_at DESC, id LIMIT ?`,
+    [...params, q.limit],
   );
 };
 
@@ -81,16 +77,36 @@ export async function revokePlatformOfKey(db: D1Database, keyId: string, now: nu
   );
 }
 
-/** An invitation to this address that can still be used: open and inside its claim window. */
+/** Invitations to `email` other than `id` that can still be used: open, inside the claim window, still standing. */
+function openFor(email: string, id: string, now: number) {
+  const stands = platformInviteStands('o', now);
+  return {
+    sql: `SELECT o.id FROM platform_invitations o WHERE o.email = ? AND o.id != ? AND o.revoked_at IS NULL
+      AND o.accepted_at IS NULL AND o.claim_until > ? AND ${stands.sql}`,
+    params: [email, id, now, ...stands.params],
+  };
+}
+
+/** An invitation to this address that can still be used. */
 export const openPlatformFor = (db: D1Database, email: string, now: number) => {
-  const byLive = madeByLiveKey('platform_invitations', now);
-  return first<{ id: string }>(
-    db,
-    `SELECT id FROM platform_invitations
-     WHERE email = ? AND revoked_at IS NULL AND accepted_at IS NULL AND claim_until > ? AND ${byLive.sql}`,
-    [email, now, ...byLive.params],
-  );
+  const open = openFor(email, '', now);
+  return first<{ id: string }>(db, open.sql, open.params);
 };
+
+/** The insert's closing check: a second open invitation to one address (two sends at once) aborts the batch. */
+export async function secondOpen(
+  db: D1Database,
+  email: string,
+  now: number,
+  error: unknown,
+): Promise<boolean> {
+  if (
+    !(error instanceof Error && /malformed JSON/i.test(`${error.message} ${String(error.cause)}`))
+  )
+    return false;
+  // Any other malformed-JSON failure leaves no open invitation to the address: that is not this guard.
+  return (await openPlatformFor(db, email, now)) !== null;
+}
 
 /** Display names of live groups by key; a key missing from the map is not a live group. */
 export async function groupNames(
@@ -116,6 +132,11 @@ export interface NewPlatform {
   groups: readonly string[];
   developer: boolean;
   personal: boolean;
+  name?: string | null;
+  support?: boolean;
+  /** Existing org: the paired org invitation, inserted before this row. */
+  orgInvitationId?: string | null;
+  newOrg?: NewOrgSpec | null;
   createdByUser: string | null;
   createdByKey: string | null;
   now: number;
@@ -124,18 +145,23 @@ export interface NewPlatform {
   claimUntil: number;
 }
 
-/** The row and its audit entry in one batch. A group that is not live is refused by a trigger. */
+/**
+ * The row and its audit entry in one batch. A group that is not live is refused by a trigger; another open invitation
+ * to the address, written meanwhile, stops the batch (json('{') is malformed): see `secondOpen`.
+ */
 export async function insertPlatform(
   ctx: ServiceContext,
   n: NewPlatform,
   audit: AuditEntry,
 ): Promise<void> {
   const db = ctx.env.DB;
+  const open = openFor(n.email, n.id, n.now);
   await batch(db, [
     stmt(
       db,
-      `INSERT INTO platform_invitations (id, email, token_hash, groups, developer, personal, created_by_user,
-         created_by_key, created_at, expires_at, claim_until) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO platform_invitations (id, email, token_hash, groups, developer, personal, name, support,
+         org_invitation_id, new_org, created_by_user, created_by_key, created_at, expires_at, claim_until)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         n.id,
         n.email,
@@ -143,6 +169,10 @@ export async function insertPlatform(
         JSON.stringify(n.groups),
         n.developer ? 1 : 0,
         n.personal ? 1 : 0,
+        n.name ?? null,
+        n.support ? 1 : 0,
+        n.orgInvitationId ?? null,
+        n.newOrg ? JSON.stringify(n.newOrg) : null,
         n.createdByUser,
         n.createdByKey,
         n.now,
@@ -151,6 +181,7 @@ export async function insertPlatform(
       ],
     ),
     auditStmt(db, ctx, audit),
+    stmt(db, `SELECT json('{') WHERE EXISTS (${open.sql})`, open.params),
   ]);
 }
 
@@ -199,100 +230,6 @@ export async function insertPlatformSetup(
   ]);
 }
 
-export interface PlatformAccept {
-  id: string;
-  subject: string;
-  /** The PassBook user, when the person signed in (developer access); null otherwise. */
-  userId: string | null;
-  groups: readonly string[];
-  developer: boolean;
-  personal: boolean;
-  /** Who the developer grant is by: the inviter, or the acceptor when no user invited. */
-  grantedBy: string;
-  memberIds: readonly string[];
-  grantId: string;
-  personalGrantId: string;
-  now: number;
-}
-
-/**
- * Accepts: one gate update, and every other statement keys on it, so a lost race or a closed window writes nothing.
- * The groups become `invitation` rows of the person's Polaris ID account (the reason the drain keeps), and a developer
- * invitation also writes the platform developer grant. A group that is gone or already held is skipped.
- */
-export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Promise<boolean> {
-  const db = ctx.env.DB;
-  const gate = `EXISTS (SELECT 1 FROM platform_invitations WHERE id = ? AND accepted_subject = ? AND accepted_at = ?)`;
-  const gateParams = [a.id, a.subject, a.now];
-  const live = keyLive('k', a.now);
-  const statements = [
-    stmt(
-      db,
-      `UPDATE platform_invitations SET accepted_at = ?, accepted_subject = ?
-       WHERE id = ? AND accepted_at IS NULL AND revoked_at IS NULL AND claim_until > ?
-         AND (created_by_key IS NULL OR EXISTS (SELECT 1 FROM api_keys k
-           WHERE k.id = platform_invitations.created_by_key AND ${live.sql}))`,
-      [a.now, a.subject, a.id, a.now, ...live.params],
-    ),
-    ...a.groups.map((key, i) =>
-      stmt(
-        db,
-        `INSERT INTO idp_group_members (id, group_key, subject, user_id, source, platform_invitation_id, created_at)
-         SELECT ?, ?, ?, ?, 'invitation', ?, ? WHERE ${gate}
-           AND EXISTS (SELECT 1 FROM idp_groups g WHERE g.key = ? AND g.deleted_at IS NULL)
-           AND NOT EXISTS (SELECT 1 FROM idp_group_members m
-                           WHERE m.group_key = ? AND m.subject = ? AND m.removed_at IS NULL)`,
-        [a.memberIds[i], key, a.subject, a.userId, a.id, a.now, ...gateParams, key, key, a.subject],
-      ),
-    ),
-    ...(a.developer && a.userId
-      ? [
-          stmt(
-            db,
-            `INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at)
-             SELECT ?, ?, 'developer', ?, ? WHERE ${gate}
-               AND NOT EXISTS (SELECT 1 FROM platform_role_grants
-                               WHERE user_id = ? AND role = 'developer' AND revoked_at IS NULL)`,
-            [a.grantId, a.userId, a.grantedBy, a.now, ...gateParams, a.userId],
-          ),
-        ]
-      : []),
-    ...(a.personal && a.developer && a.userId
-      ? [
-          stmt(
-            db,
-            `INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at)
-             SELECT ?, ?, 'personal', ?, ? WHERE ${gate}
-               AND NOT EXISTS (SELECT 1 FROM platform_role_grants
-                               WHERE user_id = ? AND role = 'personal' AND revoked_at IS NULL)`,
-            [a.personalGrantId, a.userId, a.grantedBy, a.now, ...gateParams, a.userId],
-          ),
-        ]
-      : []),
-    auditStmtWhere(
-      db,
-      ctx,
-      {
-        actorType: 'system',
-        action: 'idp.invite_platform',
-        targetType: 'platform_invitation',
-        targetId: a.id,
-        detail: {
-          op: 'accept',
-          groups: a.groups.length,
-          developer: a.developer,
-          ...(a.personal && { personal: true }),
-        },
-      },
-      gate,
-      gateParams,
-    ),
-  ];
-  await batch(db, statements);
-  const row = await platformById(db, a.id, a.now);
-  return row?.accepted_subject === a.subject && row.accepted_at === a.now;
-}
-
 /** The user who made an API key, for a grant that must name a user. */
 export async function keyOwner(db: D1Database, keyId: string): Promise<string | null> {
   const row = await first<{ created_by: string | null }>(
@@ -301,4 +238,43 @@ export async function keyOwner(db: D1Database, keyId: string): Promise<string | 
     [keyId],
   );
   return row?.created_by ?? null;
+}
+
+/** A slug in use by an org or by another pending provision. */
+export async function orgSlugTaken(
+  db: D1Database,
+  slug: string,
+  replacing: string | null,
+): Promise<boolean> {
+  const row = await first<{ ok: number }>(
+    db,
+    `SELECT 1 AS ok WHERE EXISTS (SELECT 1 FROM orgs WHERE slug = ?)
+       OR EXISTS (SELECT 1 FROM platform_invitations WHERE json_extract(new_org, '$.slug') = ?
+         AND accepted_at IS NULL AND revoked_at IS NULL AND id IS NOT ?)`,
+    [slug, slug, replacing],
+  );
+  return row !== null;
+}
+
+const SUFFIX_MAX = 20;
+
+/** The first suffix from `from` whose slug no org holds: 0 for the slug itself, else N in `slug-N` (N from 2). */
+export async function freeSlugSuffix(
+  db: D1Database,
+  slug: string,
+  from: number,
+): Promise<number | null> {
+  const taken = new Set(
+    (
+      await all<{ slug: string }>(db, 'SELECT slug FROM orgs WHERE slug = ? OR slug GLOB ?', [
+        slug,
+        `${slug}-[1-9]*`,
+      ])
+    ).map((o) => o.slug),
+  );
+  for (let n = Math.max(from, 0); n <= SUFFIX_MAX; n++) {
+    if (n === 1) continue;
+    if (!taken.has(n === 0 ? slug : `${slug}-${n}`)) return n;
+  }
+  return null;
 }
