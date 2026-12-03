@@ -13,7 +13,6 @@ import { SessionTagRulesSchema } from './nfc-tags.ts';
 import {
   ScanApprovalSchema,
   ScannerSettingsSchema,
-  ScannerSettingsWriteSchema,
   ScanReasonSchema,
   ScanRecordMethodSchema,
   TimeZoneSchema,
@@ -31,6 +30,7 @@ import {
 } from './scan-device.ts';
 import { AppliedTypeSchema, DeviceTypeFieldsSchema } from './scan-device-type.ts';
 import { AdmitsSchema, DeviceRoleSchema } from './scanners.ts';
+import { ScanDeviceOverridesWriteSchema } from './scanning-device-overrides-write.ts';
 
 export {
   CreatableDeviceRoleSchema,
@@ -63,10 +63,6 @@ export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   .partial()
   .strict();
 export type ScanDeviceOverrides = z.infer<typeof ScanDeviceOverridesSchema>;
-/** What a create or an edit accepts: the layout key must be in the registry (reads keep a newer server's). */
-export const ScanDeviceOverridesWriteSchema = ScanDeviceOverridesSchema.extend({
-  display: ScannerSettingsWriteSchema.shape.display,
-});
 /** What a customer screen says. Each field is optional; the defaults are in `copy/scan-customer.ts`. */
 export const SessionCustomerSettingsSchema = z.strictObject({
   welcome: PlainLineSchema(40).optional(),
