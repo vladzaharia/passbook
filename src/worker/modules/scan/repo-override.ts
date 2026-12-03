@@ -158,3 +158,19 @@ export async function approverGrantsSince(
   );
   return row?.n ?? 0;
 }
+
+/** The holder's full name for the summary; null when the pass has no owner. */
+export async function holderNameOf(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  passId: string,
+): Promise<string | null> {
+  const row = await first<{ name: string | null }>(
+    db,
+    `SELECT u.name AS name FROM passes p JOIN users u ON u.id = p.owner_user_id
+     WHERE p.id = ? AND p.org_id = ? AND p.mode = ?`,
+    [passId, orgId, mode],
+  );
+  return row?.name ?? null;
+}

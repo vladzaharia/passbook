@@ -1,0 +1,271 @@
+import type { z } from 'zod';
+import type { BadgeFactor } from '../../../shared/contracts/assurance.ts';
+import {
+  BADGE_LIMITS,
+  type OverrideConfirmSchema,
+  type OverrideGrantSchema,
+} from '../../../shared/contracts/scan-badges.ts';
+import { grant } from '../../platform/authority.ts';
+import { epochIs, rowIs } from '../../platform/authority-checks.ts';
+import { AppError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { readBadgePolicy } from '../settings/badge-settings.ts';
+import type { ScanActor } from './actor.ts';
+import { scanActorChecks, scanPrincipal } from './authority-checks.ts';
+import { badgeCommitGrant } from './badge-commit.ts';
+import { checkLevel, pinNeeded } from './badge-level.ts';
+import { resolveBadgeRead } from './badge-resolve.ts';
+import { refuseCapped } from './approver-cap.ts';
+import { verifyOverridePin } from './override-pin.ts';
+import { limitPerDevice, overrideNotAccepted } from './override-start.ts';
+import {
+  advanceOverride,
+  confirmCheck,
+  OVERRIDE_TABLES,
+  type OverrideAdvance,
+} from './repo-override-grant.ts';
+import { approverGrantsSince, getOverride, type OverrideRow } from './repo-override.ts';
+import { ROLE_RANK } from './rules.ts';
+import { getStaff } from './repo-staff.ts';
+
+export type OverrideConfirm = z.infer<typeof OverrideConfirmSchema>;
+export type OverrideGrant = z.infer<typeof OverrideGrantSchema>;
+
+export type OverrideConfirmResult =
+  | { kind: 'granted'; grant: OverrideGrant }
+  | { kind: 'pin'; body: { code: 'BADGE_PIN_REQUIRED'; challenge: string; expiresAt: number } };
+
+const HOUR_MS = 60 * 60_000;
+
+const challengeInvalid = (): AppError =>
+  new AppError('BADGE_CHALLENGE_INVALID', 400, 'Scan the badge again.');
+
+/** Every refusal of the grant batch that names a person, a badge or a lapsed row reads the same way. */
+const CODES = {
+  stale: 'BADGE_NOT_ACCEPTED',
+  org: 'BADGE_NOT_ACCEPTED',
+  lineage: 'BADGE_CHALLENGE_INVALID',
+} as const;
+
+/** The requester's own device and sign-in, and a still-open override of that device. */
+async function ownOverride(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  id: string,
+): Promise<{ row: OverrideRow; scannerId: string }> {
+  const scanner = actor.scanner;
+  if (actor.principal !== 'scanner' || actor.terminal || !scanner || !actor.staff)
+    throw overrideNotAccepted();
+  const row = await getOverride(ctx.env.DB, actor.orgId, actor.mode, id);
+  if (
+    !row ||
+    row.scannerId !== scanner.id ||
+    row.requesterStaffId !== actor.staff.id ||
+    row.expiresAt <= ctx.clock.now()
+  )
+    throw challengeInvalid();
+  return { row, scannerId: scanner.id };
+}
+
+/** The approver's hourly cap (D16) and the org's override budget. */
+async function checkCaps(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  approverId: string,
+  budget: number,
+): Promise<void> {
+  const used = await approverGrantsSince(
+    ctx.env.DB,
+    actor.orgId,
+    approverId,
+    ctx.clock.now() - HOUR_MS,
+  );
+  if (used >= BADGE_LIMITS.approvalsPerHour) await refuseCapped(ctx, actor, { approverId, used });
+  if (used >= budget) throw new AppError('OVERRIDE_LIMIT', 429, 'Too many overrides this hour.');
+}
+
+/**
+ * `POST /scan/approvals/override/{id}`, read arm: the Manager's badge on the requester's device. The grant
+ * is bound to the summary the override was opened with; the requester's binding is not touched.
+ */
+async function confirmRead(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  row: OverrideRow,
+  scannerId: string,
+  read: Extract<OverrideConfirm, { read: unknown }>['read'],
+): Promise<OverrideConfirmResult> {
+  if (row.state !== 'open') throw challengeInvalid();
+  await limitPerDevice(ctx, 'badge-read', scannerId, BADGE_LIMITS.readsPerDevice);
+  const policyRead = await readBadgePolicy(ctx, actor.orgId);
+  const { policy } = policyRead;
+  const resolved = await resolveBadgeRead(
+    ctx,
+    { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${scannerId}` },
+    read,
+    policyRead,
+  );
+  if (!resolved.ok) throw overrideNotAccepted();
+  const dynamic: BadgeFactor[] = ['rolling', 'secure-nfc'];
+  if (policy.overrideFactor === 'dynamic' && !dynamic.includes(resolved.factor))
+    throw new AppError('OVERRIDE_FACTOR', 403, 'Use a rolling code or a secure tag.');
+  const approver = await getStaff(ctx.env.DB, actor.orgId, resolved.staffId);
+  if (
+    !approver ||
+    approver.id === row.requesterStaffId ||
+    ROLE_RANK[approver.role] < ROLE_RANK[row.needs]
+  )
+    throw overrideNotAccepted();
+  await checkCaps(ctx, actor, approver.id, policy.overrideBudgetPerHour);
+  const needed = pinNeeded(resolved.factor, 'approve', policy, resolved.hasPersonalPin);
+  if (needed === null) throw overrideNotAccepted();
+  const level =
+    needed === 'none'
+      ? checkLevel({ factor: resolved.factor, pin: 'none' }, 'approve', policy)
+      : null;
+  if (level && !level.ok) throw overrideNotAccepted();
+  const now = ctx.clock.now();
+  const toPin = needed === 'personal';
+  const advance: OverrideAdvance = {
+    id: row.id,
+    from: 'open',
+    to: toPin ? 'pin' : 'granted',
+    approverStaffId: approver.id,
+    approverBadgeId: resolved.badgeId,
+    approverAuthEpoch: approver.authEpoch,
+    factor: resolved.factor,
+    pinExpiresAt: toPin ? now + BADGE_LIMITS.challengeMs : null,
+    pinKind: toPin ? null : 'none',
+    decidedLevel: level?.ok ? level.level : null,
+    configRevision: toPin ? null : policyRead.configRevision,
+    now,
+    grantMs: BADGE_LIMITS.grantMs,
+  };
+  const done = badgeCommitGrant(
+    resolved.commit,
+    (checks) =>
+      grant(ctx, {
+        purpose: 'org_mode.scan.override.confirm',
+        principal: scanPrincipal(actor),
+        checks: [
+          ...checks,
+          ...scanActorChecks(actor, { now }),
+          confirmCheck({
+            id: row.id,
+            orgId: actor.orgId,
+            mode: actor.mode,
+            scannerId,
+            expect: 'open',
+            now,
+          }),
+        ],
+        target: row.id,
+        codes: CODES,
+        tables: [...OVERRIDE_TABLES],
+      }),
+    now,
+  );
+  advanceOverride(done.g, advance);
+  await runStep(done.g);
+  return toPin
+    ? {
+        kind: 'pin',
+        body: { code: 'BADGE_PIN_REQUIRED', challenge: row.id, expiresAt: advance.pinExpiresAt ?? 0 },
+      }
+    : { kind: 'granted', grant: { overrideId: row.id, expiresAt: now + BADGE_LIMITS.grantMs } };
+}
+
+/** Runs the grant; the override must have moved, or the step lost a race. */
+async function runStep(g: ReturnType<typeof grant>): Promise<void> {
+  const results = await g.commit();
+  if (results.at(-1)?.results.length !== 1) throw challengeInvalid();
+}
+
+/** PIN arm: the Manager's personal PIN against the challenge that is bound to this override. */
+async function confirmPin(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  row: OverrideRow,
+  scannerId: string,
+  pin: string,
+): Promise<OverrideConfirmResult> {
+  const now = ctx.clock.now();
+  if (
+    row.state !== 'pin' ||
+    !row.approverStaffId ||
+    !row.approverBadgeId ||
+    row.approverAuthEpoch === null ||
+    !row.factor ||
+    (row.pinExpiresAt ?? 0) <= now
+  )
+    throw challengeInvalid();
+  await verifyOverridePin(ctx, { orgId: actor.orgId, scannerId, staffId: row.approverStaffId }, pin);
+  const policyRead = await readBadgePolicy(ctx, actor.orgId);
+  const level = checkLevel({ factor: row.factor, pin: 'personal' }, 'approve', policyRead.policy);
+  if (!level.ok) throw overrideNotAccepted();
+  await checkCaps(ctx, actor, row.approverStaffId, policyRead.policy.overrideBudgetPerHour);
+  const at = ctx.clock.now();
+  const g = grant(ctx, {
+    purpose: 'org_mode.scan.override.confirm',
+    principal: scanPrincipal(actor),
+    checks: [
+      ...scanActorChecks(actor, { now: at }),
+      confirmCheck({
+        id: row.id,
+        orgId: actor.orgId,
+        mode: actor.mode,
+        scannerId,
+        expect: 'pin',
+        now: at,
+      }),
+      rowIs(
+        'scan_staff',
+        row.approverStaffId,
+        { auth_epoch: row.approverAuthEpoch, disabled_at: null },
+        'stale',
+      ),
+      rowIs('scan_staff_badges', row.approverBadgeId, { ended_at: null }, 'stale'),
+      rowIs('orgs', actor.orgId, { status: 'active' }, 'org'),
+      epochIs('orgs', actor.orgId, 'config_revision', policyRead.configRevision, 'org'),
+    ],
+    target: row.id,
+    codes: CODES,
+    tables: [...OVERRIDE_TABLES],
+  });
+  advanceOverride(g, {
+    id: row.id,
+    from: 'pin',
+    to: 'granted',
+    approverStaffId: row.approverStaffId,
+    approverBadgeId: row.approverBadgeId,
+    approverAuthEpoch: row.approverAuthEpoch,
+    factor: row.factor,
+    pinExpiresAt: row.pinExpiresAt,
+    pinKind: 'personal',
+    decidedLevel: level.level,
+    configRevision: policyRead.configRevision,
+    now: at,
+    grantMs: BADGE_LIMITS.grantMs,
+  });
+  await runStep(g);
+  return { kind: 'granted', grant: { overrideId: row.id, expiresAt: at + BADGE_LIMITS.grantMs } };
+}
+
+/** `POST /scan/approvals/override/{id}`: the Manager's read, then (after a challenge) the PIN. */
+export async function confirmOverride(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  id: string,
+  body: OverrideConfirm,
+): Promise<OverrideConfirmResult> {
+  const { row, scannerId } = await ownOverride(ctx, actor, id);
+  try {
+    if ('read' in body) return await confirmRead(ctx, actor, row, scannerId, body.read);
+    if (body.challenge !== row.id) throw challengeInvalid();
+    return await confirmPin(ctx, actor, row, scannerId, body.pin);
+  } catch (error) {
+    if (error instanceof AppError && error.code === 'BADGE_NOT_ACCEPTED')
+      throw overrideNotAccepted();
+    throw error;
+  }
+}
