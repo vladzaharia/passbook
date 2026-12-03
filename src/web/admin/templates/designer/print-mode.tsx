@@ -162,9 +162,9 @@ export function PrintMode({
         text: i.message,
         tone: (i.severity === 'error' ? 'danger' : 'warning') as FitNote['tone'],
       })),
-      ...fitNotes(worstFit),
+      ...fitNotes(worstFit, drawn),
     ],
-    [doc.manifest, doc.passJson, worstFit],
+    [doc.manifest, doc.passJson, worstFit, drawn],
   );
   const pageFace = card && face === 'back' ? 1 : 0;
   if (designId && detail.isError)

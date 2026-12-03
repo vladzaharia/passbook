@@ -3,6 +3,7 @@ import {
   BLOCK_REGIONS,
   type Block,
   type BlockKind,
+  type BlockLists,
   type BlockRegion,
   MAX_BLOCKS_PER_REGION,
 } from '@/passkit/print/blocks/schema.ts';
@@ -67,8 +68,18 @@ function settled(events: readonly FitEvent[]): FitEvent[] {
   );
 }
 
-export function fitNotes(events: readonly FitEvent[]): FitNote[] {
-  return settled(events).map((e) => ({
+/** `blocks` lets a region the design does not map reach each of its blocks, as the left-out list does. */
+export function fitNotes(events: readonly FitEvent[], blocks?: BlockLists): FitNote[] {
+  const each = events.flatMap((e): FitEvent[] =>
+    e.event === 'unmapped' && e.region
+      ? (blocks?.[e.region as keyof BlockLists] ?? []).map((b) => ({
+          ...e,
+          event: 'dropped' as const,
+          block: b.id,
+        }))
+      : [e],
+  );
+  return settled(each).map((e) => ({
     block: e.block,
     text: COPY.fit[e.event],
     badge: COPY.fitBadge[e.event],

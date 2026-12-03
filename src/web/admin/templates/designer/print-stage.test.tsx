@@ -1,9 +1,15 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { FitEvent } from '@/passkit/print/blocks/types.ts';
+import { SIGNATURE } from '@/passkit/print/layout-fixtures.ts';
+import { printLook } from './print-look.ts';
 import { fitNotes } from './print-outline.tsx';
 import { BlockBoxes } from './print-scene-boxes.tsx';
+import { PrintStage } from './print-stage.tsx';
 import { PrintLeftOut } from './print-stage-left-out.tsx';
+
+const fonts = vi.hoisted(() => vi.fn(() => ({ ready: true, inline: false })));
+vi.mock('../../../paper/use-print-fonts.ts', () => ({ usePrintFonts: fonts }));
 
 const names = new Map([
   ['a', 'Note, One'],
@@ -125,5 +131,59 @@ describe('fit badges and the left-out list agree', () => {
     expect(listed).toEqual(['Show A']);
     for (const [id, badge] of badges)
       expect(badge === 'Left out').toBe(listed.includes(`Show ${id.toUpperCase()}`));
+  });
+});
+
+describe('an unmapped region on the outline', () => {
+  it('gives each of its blocks the Left out badge, as the list does', () => {
+    const e = {
+      slot: '',
+      block: '',
+      event: 'unmapped',
+      region: 'info',
+      face: 'back',
+      size: 'cr80',
+    };
+    const blocks = { info: [{ id: 'a', kind: 'note', text: 'x' }] } as never;
+    const notes = fitNotes([e as FitEvent], blocks);
+    expect(notes.map((n) => [n.block, n.badge])).toEqual([['a', 'Left out']]);
+    render(
+      <PrintLeftOut
+        events={[e as FitEvent]}
+        blocks={blocks}
+        names={names}
+        selected={null}
+        onPick={() => {}}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Show Note, One' })).toBeTruthy();
+  });
+});
+
+describe('the stage', () => {
+  it('adopts the print fonts and sizes the scene by width with its aspect kept', () => {
+    render(
+      <PrintStage
+        designId="fixture"
+        design={SIGNATURE}
+        size="cr80"
+        look={printLook({}, null, null)}
+        face={0}
+        blocks={undefined}
+        paper={{}}
+        orgId={undefined}
+        names={names}
+        hover={null}
+        selected={null}
+        onHover={() => {}}
+        onPick={() => {}}
+      />,
+    );
+    expect(fonts).toHaveBeenCalled();
+    const scene = screen.getByTestId('print-scene');
+    expect(scene.style.aspectRatio).not.toBe('');
+    expect(scene.parentElement?.className).toContain('[&_svg]:w-full');
+    expect(scene.parentElement?.className).toContain('[&_svg]:h-full');
+    expect(scene.querySelector('svg')).not.toBeNull();
   });
 });

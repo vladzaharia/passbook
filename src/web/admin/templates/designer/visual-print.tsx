@@ -128,7 +128,7 @@ export function PrintDesignerVisual() {
         text: i.message,
         tone: (i.severity === 'error' ? 'danger' : 'warning') as FitNote['tone'],
       })),
-      ...(r && !(r instanceof Error) ? fitNotes(r.fit) : []),
+      ...(r && !(r instanceof Error) ? fitNotes(r.fit, drawn) : []),
     ];
   }, [size, stageLook, drawn, doc]);
   const run = useCallback(
