@@ -67,7 +67,7 @@ export const PRINT_DESIGNER_COPY = {
     lead: 'Top',
     details: 'Details',
     stub: 'Stub',
-    info: 'More',
+    info: 'Info',
     cutout: 'Cut-out card',
     foot: 'Small print',
   },
@@ -125,7 +125,7 @@ export const PRINT_DESIGNER_COPY = {
   },
   codeSize: { s: 'S', m: 'M' },
   codeLink: 'Org site',
-  designBlock: 'Design block',
+  designTag: 'Design',
   fitBadge: {
     shrunk: 'Smaller',
     dropped: 'Left out',

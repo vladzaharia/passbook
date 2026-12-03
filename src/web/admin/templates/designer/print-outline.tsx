@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { blockCap } from '@/passkit/print/blocks/regions.ts';
 import {
   BLOCK_REGIONS,
   type Block,
@@ -15,17 +14,15 @@ import { regionView } from '@/shared/designer-ops/apply-paper-blocks.ts';
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
 import { resetRegionConfirm } from '../../../lib/confirms-print.ts';
 import { ConfirmDialog, SegmentedControl } from '../../../ui/index.ts';
-import { designById } from './print-add-rule.ts';
 import type { BlockNote } from './print-block-row.tsx';
 import {
   addReason,
-  admits,
   type FaceName,
   facesOf,
   NEW_BLOCK,
   type RegionFaceMap,
+  type RegionRuleMap,
   regionsOn,
-  slotAllow,
   stockFor,
   storedIds,
   summaryOf,
@@ -39,8 +36,6 @@ type Baselines = Partial<Record<BlockRegion, Block[]>>;
 /** What the outline asks of the designer; each returns false when the op was refused. */
 export interface OutlineActions {
   run: (op: PaperBlockOp, merge?: string) => boolean;
-  /** The block's own body replaced, same id and place. */
-  replace: (next: Block, region: BlockRegion, index: number) => boolean;
   remove: (id: string) => void;
 }
 
@@ -71,9 +66,9 @@ export function fitNotes(events: readonly FitEvent[]): FitNote[] {
 export function PrintOutline({
   paper,
   size,
-  designId,
   baselines,
   regionFaces,
+  regionRules,
   options,
   manifest,
   notes,
@@ -83,10 +78,11 @@ export function PrintOutline({
 }: {
   paper: Dict;
   size: PaperSize;
-  designId: string | undefined;
   baselines: Baselines;
   /** Undefined while the design detail loads. */
   regionFaces: RegionFaceMap | undefined;
+  /** What each region takes; undefined while the design detail loads. */
+  regionRules: RegionRuleMap | undefined;
   options: Option[];
   manifest: Manifest;
   notes: readonly FitNote[];
@@ -97,7 +93,7 @@ export function PrintOutline({
   const [selected, setSelected] = useState<string | null>(null);
   const [resetting, setResetting] = useState<BlockRegion | null>(null);
   const pending = useRef<{ before: Set<string> | null; id: string | null } | null>(null);
-  const ready = regionFaces !== undefined;
+  const ready = regionFaces !== undefined && regionRules !== undefined;
   const faces = regionFaces ? facesOf(regionFaces) : [];
   const current = faces.includes(face) ? face : (faces[0] ?? face);
   const stored = (paper.blocks as { regions?: Dict } | undefined)?.regions ?? {};
@@ -116,7 +112,6 @@ export function PrintOutline({
     regionFaces ? r in regionFaces : r in stored || r in baselines;
   const all = BLOCK_REGIONS.filter(drawn).flatMap((r) => views[r].blocks);
   const faceBlocks = regions.flatMap((r) => views[r].blocks);
-  const design = designById(designId);
 
   // After an op: select what it created and keep focus on the block it moved.
   useEffect(() => {
@@ -136,13 +131,15 @@ export function PrintOutline({
     return ok;
   };
 
-  const kindsOf = (region: BlockRegion, f: FaceName): BlockKind[] =>
-    admits(region, stockFor(size, f), slotAllow(design, size, f, region));
+  const kindsOf = (region: BlockRegion): BlockKind[] => regionRules?.[region]?.allow ?? [];
+  const capOf = (region: BlockRegion) =>
+    Math.min(MAX_BLOCKS_PER_REGION, regionRules?.[region]?.cap ?? MAX_BLOCKS_PER_REGION);
   const reasonOf = (region: BlockRegion, kind: BlockKind) =>
     addReason(kind, {
       region,
       stock: stockFor(size, current),
       regionBlocks: views[region].blocks.length,
+      cap: capOf(region),
       printBlocks: all.length,
       face: faceBlocks,
     });
@@ -152,18 +149,18 @@ export function PrintOutline({
       ? regions
           .filter((r) => r !== from)
           .map((r) => {
-            const reason = !kindsOf(r, current).includes(b.kind)
+            const reason = !kindsOf(r).includes(b.kind)
               ? COPY.moveNo
-              : views[r].blocks.length >=
-                  Math.min(MAX_BLOCKS_PER_REGION, blockCap(r, stockFor(size, current)))
+              : views[r].blocks.length >= capOf(r)
                 ? COPY.moveFull
                 : undefined;
             return { region: r, label: COPY.regionName[r], reason };
           })
       : [];
   const notesOf = (id: string): BlockNote[] => {
-    const own = notes.filter((n) => n.block === id).map((n) => ({ tone: n.tone, text: n.text }));
-    return own;
+    return notes
+      .filter((n) => n.block === id)
+      .map((n) => ({ tone: n.tone, text: n.text, badge: n.badge }));
   };
   const keepUsed = all.filter((b) => b.keep).length;
   const resetBlocks = resetting ? views[resetting].blocks : [];
@@ -195,7 +192,8 @@ export function PrintOutline({
             region={region}
             view={views[region]}
             baseline={baselines[region] ?? []}
-            kinds={kindsOf(region, current)}
+            kinds={kindsOf(region)}
+            cap={capOf(region)}
             addReason={(k) =>
               !ready
                 ? COPY.why.designLoading
@@ -215,7 +213,7 @@ export function PrintOutline({
                 targets: targetsOf(b, region),
                 moveReason: ready ? undefined : COPY.why.designLoading,
                 notes: own,
-                badge: keepIssue ? undefined : notes.find((n) => n.block === b.id)?.badge,
+                badge: keepIssue ? undefined : own.find((n) => n.badge)?.badge,
                 duplicateReason:
                   views[region].blocks.length >= MAX_BLOCKS_PER_REGION
                     ? COPY.why.regionFull
@@ -227,7 +225,6 @@ export function PrintOutline({
                 onToggle: () => setSelected(selected === b.id ? null : b.id),
                 set: (patch, merge) =>
                   actions.run({ op: 'paper-block-set', id: b.id, patch }, merge),
-                replace: (next) => actions.replace(next, region, i),
                 onNudge: (delta) => run({ op: 'paper-block-nudge', id: b.id, delta }, b.id),
                 onDuplicate: () => run({ op: 'paper-block-duplicate', id: b.id }, null, true),
                 onRemove: () => {

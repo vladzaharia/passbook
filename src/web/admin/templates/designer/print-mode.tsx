@@ -1,11 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { baselineForTemplate, paperBindScope } from '@/passkit/print/blocks/bind.ts';
-import {
-  BLOCK_REGIONS,
-  type Block,
-  type BlockLists,
-  type BlockRegion,
-} from '@/passkit/print/blocks/schema.ts';
+import { BLOCK_REGIONS, type BlockLists } from '@/passkit/print/blocks/schema.ts';
 import { textProblem } from '@/passkit/print/blocks/scope.ts';
 import type { FitEvent } from '@/passkit/print/blocks/types.ts';
 import { stockOf } from '@/passkit/template/paper-sizes.ts';
@@ -113,11 +108,6 @@ export function PrintMode({
   const actions = useMemo(
     () => ({
       run: (op: PaperBlockOp, merge?: string) => apply([op], merge),
-      replace: (next: Block, region: BlockRegion, index: number) =>
-        apply([
-          { op: 'paper-block-remove', id: next.id },
-          { op: 'paper-block-add', region, index, block: next as never },
-        ]),
       remove: (id: string) => {
         if (apply([{ op: 'paper-block-remove', id }]))
           toast.undo('Removed', () => dispatch({ type: 'undo' }));
@@ -162,9 +152,9 @@ export function PrintMode({
           <PrintOutline
             paper={paper}
             size={size}
-            designId={designId}
             baselines={known}
             regionFaces={faces}
+            regionRules={rules}
             options={options}
             manifest={doc.manifest as unknown as Manifest}
             notes={flagged}

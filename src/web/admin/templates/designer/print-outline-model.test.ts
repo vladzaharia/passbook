@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { Block } from '@/passkit/print/blocks/schema.ts';
 import {
   addReason,
-  admits,
   facesOf,
   NEW_BLOCK,
   regionsOn,
@@ -24,24 +23,19 @@ describe('print outline model', () => {
     expect(stockFor('letter', 'front')).toBe('page');
   });
 
-  it('narrows the admit table by the slot allow list, and bars a code on a solo card', () => {
-    expect(admits('details', 'card-solo', undefined)).not.toContain('code');
-    expect(admits('details', 'page', ['note', 'code'])).toEqual(['note', 'code']);
-    expect(admits('cutout', 'page', undefined)).not.toContain('list');
-  });
-
   it('says why a kind cannot be added', () => {
     const base = {
       region: 'details',
       stock: 'page',
       regionBlocks: 0,
+      cap: 8,
       printBlocks: 0,
       face: [],
     } as const;
     expect(addReason('note', base)).toBeUndefined();
     expect(addReason('note', { ...base, regionBlocks: 8 })).toBe('Region full');
     expect(
-      addReason('note', { ...base, region: 'lead', stock: 'card-front', regionBlocks: 3 }),
+      addReason('note', { ...base, region: 'lead', stock: 'card-front', regionBlocks: 3, cap: 3 }),
     ).toBe('3 blocks on a card front');
     expect(addReason('note', { ...base, printBlocks: 24 })).toBe('24 blocks used');
     const code = { id: 'c', kind: 'code', link: 'org-site' } as Block;

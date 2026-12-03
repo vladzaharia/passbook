@@ -9,7 +9,7 @@ import { BlockOpError } from '@/shared/designer-ops/apply-paper-blocks.ts';
 import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
 import { type FitNote, PrintOutline } from './print-outline.tsx';
-import type { FaceName, RegionFaceMap } from './print-outline-model.ts';
+import type { FaceName, RegionFaceMap, RegionRuleMap } from './print-outline-model.ts';
 import type { Manifest } from './scan/scan-fields.tsx';
 
 const BASE = {
@@ -19,6 +19,16 @@ const BASE = {
   ],
 } as unknown as Record<string, Block[]>;
 const FACES: RegionFaceMap = { lead: 'front', details: 'back', info: 'back', cutout: 'back' };
+
+const RULES: RegionRuleMap = {
+  lead: { allow: ['heading', 'note', 'field', 'divider', 'logo'], cap: 3 },
+  details: {
+    allow: ['heading', 'note', 'field', 'divider', 'list', 'chips', 'columns', 'logo', 'code'],
+    cap: 8,
+  },
+  info: { allow: ['heading', 'note', 'field', 'divider', 'list'], cap: 8 },
+  cutout: { allow: ['heading', 'note', 'field', 'divider', 'columns', 'logo'], cap: 8 },
+};
 
 const start = (paper: Record<string, unknown> = {}): DesignDoc => ({
   passJson: structuredClone(EVENT_PASS) as unknown as DesignDoc['passJson'],
@@ -49,7 +59,7 @@ function Harness({
   const run = (op: PaperBlockOp) => {
     ops.push(op);
     try {
-      setDoc(applyOpWith(doc, op, { baselines: BASE, faces }));
+      setDoc(applyOpWith(doc, op, { baselines: BASE, faces, rules: RULES }));
       return true;
     } catch (e) {
       if (!(e instanceof BlockOpError)) throw e;
@@ -61,9 +71,9 @@ function Harness({
     <PrintOutline
       paper={doc.manifest.paper as Record<string, unknown>}
       size="cr80"
-      designId="x"
       baselines={BASE}
       regionFaces={faces}
+      regionRules={RULES}
       options={[]}
       manifest={doc.manifest as unknown as Manifest}
       notes={notes}
@@ -71,7 +81,6 @@ function Harness({
       onFace={setFace}
       actions={{
         run,
-        replace: () => false,
         remove: (id) => {
           run({ op: 'paper-block-remove', id });
         },
@@ -94,7 +103,7 @@ describe('print outline', () => {
     expect(screen.queryByText('Details')).toBeNull();
     await user.click(screen.getByRole('radio', { name: 'Back' }));
     expect(screen.getByText('Details')).toBeInTheDocument();
-    expect(screen.getByText('More')).toBeInTheDocument();
+    expect(screen.getByText('Info')).toBeInTheDocument();
     expect(screen.getByText('Cut-out card')).toBeInTheDocument();
     expect(screen.queryByText('Top')).toBeNull();
     expect(screen.queryByText('Stub')).toBeNull();
@@ -208,7 +217,7 @@ describe('print outline', () => {
     expect(screen.getByRole('button', { name: /Add heading: Design loading/ })).toBeDisabled();
   });
 
-  it('shows a fit warning on the block it names', () => {
+  it('shows a fit warning on the block it names', async () => {
     render(
       <Harness
         faces={{ details: 'solo' }}
@@ -216,6 +225,9 @@ describe('print outline', () => {
       />,
     );
     const row = screen.getByTestId('block-venue');
+    expect(within(row).getByText('Cut short')).toBeInTheDocument();
+    expect(within(row).queryByText('Cut short.')).toBeNull();
+    await userEvent.setup().click(within(row).getByRole('button', { name: /^Note 1/ }));
     expect(within(row).getByText('Cut short.')).toBeInTheDocument();
   });
 });

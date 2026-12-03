@@ -4,7 +4,6 @@ import {
   type Block,
   type BlockKind,
   type BlockRegion,
-  MAX_BLOCKS_PER_REGION,
   MAX_KEEP,
   type RegionList,
 } from '@/passkit/print/blocks/schema.ts';
@@ -20,6 +19,7 @@ export interface RegionPanelProps {
   view: RegionList;
   baseline: readonly Block[];
   kinds: readonly BlockKind[];
+  cap: number;
   /** Why a kind cannot be added now. */
   addReason: (kind: BlockKind) => string | undefined;
   /** Why the region cannot be reset now (design loading). */
@@ -45,7 +45,7 @@ export function PrintRegionPanel(p: RegionPanelProps) {
   const [open, setOpen] = useState(true);
   const [palette, setPalette] = useState(false);
   const gone = p.baseline.filter((b) => p.view.removed?.includes(b.id));
-  const full = p.view.blocks.length >= MAX_BLOCKS_PER_REGION;
+  const full = p.view.blocks.length >= p.cap;
   const restoreReason = p.addReason('divider');
   return (
     <OutlineSection
@@ -55,7 +55,7 @@ export function PrintRegionPanel(p: RegionPanelProps) {
       onClick={() => setOpen(!open)}
       count={
         <span className="text-xs text-fg-muted tabular-nums">
-          {p.view.blocks.length}/{MAX_BLOCKS_PER_REGION}
+          {p.view.blocks.length}/{p.cap}
         </span>
       }
     >

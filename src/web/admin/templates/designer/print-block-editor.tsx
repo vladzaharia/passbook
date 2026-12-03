@@ -1,7 +1,8 @@
 import type { Block } from '@/passkit/print/blocks/schema.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
-import { Choice, Committed } from './print-block-fields.tsx';
+import { MoreEditor } from './print-block-editor-more.tsx';
+import { Choice, Committed, Pair } from './print-block-fields.tsx';
 import type { Manifest, Option } from './scan/scan-fields.tsx';
 import { StringField } from './shared/template-string-field.tsx';
 
@@ -14,7 +15,7 @@ const opts = <T extends string>(map: Record<T, string>) =>
 const optsN = (map: Record<number, string>) =>
   Object.keys(map).map((k) => ({ value: k, label: map[Number(k)] as string }));
 
-/** Editors for the kinds `paper-block-set` can change: heading, note, field and divider. */
+/** Editors for heading, note, field and divider. */
 export function PatchEditor({
   block,
   options,
@@ -44,18 +45,20 @@ export function PatchEditor({
       return (
         <>
           {text(COPY.blockText, block.text)}
-          <Choice
-            label={COPY.size}
-            value={block.size ?? 'm'}
-            options={opts(COPY.sizes)}
-            onPick={(size) => set({ size })}
-          />
-          <Choice
-            label={COPY.align}
-            value={block.align ?? 'left'}
-            options={opts(COPY.aligns)}
-            onPick={(align) => set({ align })}
-          />
+          <Pair>
+            <Choice
+              label={COPY.size}
+              value={block.size ?? 'm'}
+              options={opts(COPY.sizes)}
+              onPick={(size) => set({ size })}
+            />
+            <Choice
+              label={COPY.align}
+              value={block.align ?? 'left'}
+              options={opts(COPY.aligns)}
+              onPick={(align) => set({ align })}
+            />
+          </Pair>
         </>
       );
     case 'note':
@@ -67,30 +70,34 @@ export function PatchEditor({
             commit={(v) => set({ title: v === '' ? null : v })}
           />
           {text(COPY.blockText, block.text)}
-          <Choice
-            label={COPY.size}
-            value={block.size ?? 'm'}
-            options={opts(COPY.sizes)}
-            onPick={(size) => set({ size })}
-          />
-          <Choice
-            label={COPY.emphasis}
-            value={block.emphasis ?? 'plain'}
-            options={opts(COPY.emphases)}
-            onPick={(emphasis) => set({ emphasis })}
-          />
-          <Choice
-            label={COPY.align}
-            value={block.align ?? 'left'}
-            options={opts(COPY.aligns)}
-            onPick={(align) => set({ align })}
-          />
-          <Choice
-            label={COPY.lines}
-            value={String(block.lines ?? 3)}
-            options={['1', '2', '3', '4', '5', '6'].map((v) => ({ value: v, label: v }))}
-            onPick={(v) => set({ lines: Number(v) })}
-          />
+          <Pair>
+            <Choice
+              label={COPY.size}
+              value={block.size ?? 'm'}
+              options={opts(COPY.sizes)}
+              onPick={(size) => set({ size })}
+            />
+            <Choice
+              label={COPY.lines}
+              value={String(block.lines ?? 3)}
+              options={['1', '2', '3', '4', '5', '6'].map((v) => ({ value: v, label: v }))}
+              onPick={(v) => set({ lines: Number(v) })}
+            />
+          </Pair>
+          <Pair>
+            <Choice
+              label={COPY.emphasis}
+              value={block.emphasis ?? 'plain'}
+              options={opts(COPY.emphases)}
+              onPick={(emphasis) => set({ emphasis })}
+            />
+            <Choice
+              label={COPY.align}
+              value={block.align ?? 'left'}
+              options={opts(COPY.aligns)}
+              onPick={(align) => set({ align })}
+            />
+          </Pair>
         </>
       );
     case 'field':
@@ -102,18 +109,20 @@ export function PatchEditor({
             commit={(v) => v !== '' && set({ label: v })}
           />
           {text(COPY.bind, block.text)}
-          <Choice
-            label={COPY.size}
-            value={block.size ?? 'm'}
-            options={opts(COPY.sizes)}
-            onPick={(size) => set({ size })}
-          />
-          <Choice
-            label={COPY.emphasis}
-            value={block.emphasis ?? 'plain'}
-            options={opts(COPY.emphases)}
-            onPick={(emphasis) => set({ emphasis })}
-          />
+          <Pair>
+            <Choice
+              label={COPY.size}
+              value={block.size ?? 'm'}
+              options={opts(COPY.sizes)}
+              onPick={(size) => set({ size })}
+            />
+            <Choice
+              label={COPY.emphasis}
+              value={block.emphasis ?? 'plain'}
+              options={opts(COPY.emphases)}
+              onPick={(emphasis) => set({ emphasis })}
+            />
+          </Pair>
         </>
       );
     case 'divider':
@@ -126,6 +135,6 @@ export function PatchEditor({
         />
       );
     default:
-      return null;
+      return <MoreEditor block={block} set={set} />;
   }
 }

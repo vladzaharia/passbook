@@ -1,4 +1,4 @@
-import { allowedKinds, blockCap, type RegionStock } from '@/passkit/print/blocks/regions.ts';
+import type { RegionStock } from '@/passkit/print/blocks/regions.ts';
 import {
   BLOCK_REGIONS,
   type Block,
@@ -9,9 +9,6 @@ import {
   MAX_CODES_PER_FACE,
   MAX_IMAGES_PER_FACE,
 } from '@/passkit/print/blocks/schema.ts';
-import { frameFor, pageRect, placeSlots } from '@/passkit/print/frames.ts';
-import { printContext } from '@/passkit/print/registry.ts';
-import type { PrintDesign } from '@/passkit/print/schema.ts';
 import { PAPER_SPECS, type PaperSize } from '@/passkit/template/paper-sizes.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 
@@ -35,34 +32,13 @@ export function stockFor(size: PaperSize, face: FaceName): RegionStock {
   return layout as RegionStock;
 }
 
-/** The region slot's own `allow` list on the face, from the registry; absent when it lists none. */
-export function slotAllow(
-  design: PrintDesign | undefined,
-  size: PaperSize,
-  face: FaceName,
-  region: BlockRegion,
-): readonly BlockKind[] | undefined {
-  const frame = design ? frameFor(design, size, face) : undefined;
-  if (!frame) return undefined;
-  const { placed } = placeSlots(frame, pageRect(size), printContext().parts);
-  for (const { slot } of placed)
-    if (slot.type === 'region' && slot.region === region) return slot.allow;
-  return undefined;
-}
-
-/** What a region admits: the stock's table narrowed by the slot's own list (the ops check only the table). */
-export function admits(
-  region: BlockRegion,
-  stock: RegionStock,
-  allow: readonly BlockKind[] | undefined,
-): BlockKind[] {
-  // The ops treat a solo card as `card-solo` and any non-solo as the page rule set.
-  const table = allowedKinds(region, stock === 'card-solo' ? 'card-solo' : stock);
-  return allow ? table.filter((k) => allow.includes(k)) : table;
-}
+/** What the design detail says each drawn region takes on its face. */
+export type RegionRuleMap = Partial<Record<BlockRegion, { allow: BlockKind[]; cap: number }>>;
 
 export interface AddFacts {
   regionBlocks: number;
+  /** The region's block cap from the design. */
+  cap: number;
   printBlocks: number;
   region: BlockRegion;
   stock: RegionStock;
@@ -72,7 +48,7 @@ export interface AddFacts {
 
 /** Why a kind cannot be added now, or undefined when it can. */
 export function addReason(kind: BlockKind, f: AddFacts): string | undefined {
-  if (f.regionBlocks >= Math.min(MAX_BLOCKS_PER_REGION, blockCap(f.region, f.stock)))
+  if (f.regionBlocks >= Math.min(MAX_BLOCKS_PER_REGION, f.cap))
     return f.stock === 'card-front' ? COPY.why.frontFull : COPY.why.regionFull;
   if (f.printBlocks >= MAX_BLOCKS_PER_PRINT) return COPY.why.printFull;
   if (kind === 'code' && f.face.filter((b) => b.kind === 'code').length >= MAX_CODES_PER_FACE)

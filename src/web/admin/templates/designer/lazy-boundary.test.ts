@@ -58,6 +58,7 @@ describe('designer lazy boundaries', () => {
     'web/admin/templates/designer/print-mode.tsx',
     'web/admin/templates/designer/print-outline.tsx',
     'web/admin/templates/designer/print-outline-model.ts',
+    'web/admin/templates/designer/visual-print.tsx',
     'web/admin/templates/designer/print-outline-region.tsx',
     'web/admin/templates/designer/print-block-row.tsx',
     'web/admin/templates/designer/print-block-editor.tsx',

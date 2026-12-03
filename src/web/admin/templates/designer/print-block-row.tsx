@@ -3,7 +3,6 @@ import type { Block, BlockRegion } from '@/passkit/print/blocks/schema.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { Badge, Callout, FormField, Select, SwitchRow } from '../../../ui/index.ts';
 import { PatchEditor, type SetPatch } from './print-block-editor.tsx';
-import { type Replace, ReplaceEditor } from './print-block-editor-more.tsx';
 import { summaryOf } from './print-outline-model.ts';
 import type { Manifest, Option } from './scan/scan-fields.tsx';
 import { Keys, nudgeKey } from './shared/outline/outline-ui.tsx';
@@ -18,6 +17,8 @@ export interface MoveTarget {
 export interface BlockNote {
   tone: 'warning' | 'danger';
   text: string;
+  /** The chip a warning shows while its row is closed. */
+  badge?: string | undefined;
 }
 
 export interface PrintBlockRowProps {
@@ -37,7 +38,6 @@ export interface PrintBlockRowProps {
   duplicateReason: string | undefined;
   onToggle: () => void;
   set: SetPatch;
-  replace: Replace;
   onNudge: (delta: -1 | 1) => void;
   onDuplicate: () => void;
   onRemove: () => void;
@@ -48,7 +48,8 @@ export interface PrintBlockRowProps {
 export function PrintBlockRow(p: PrintBlockRowProps) {
   const { block } = p;
   const summary = summaryOf(block);
-  const patchKind = ['heading', 'note', 'field', 'divider'].includes(block.kind);
+  // A fit warning is a chip while the row is closed and a sentence once open; an error always shows.
+  const shown = p.notes.filter((n) => n.tone === 'danger' || p.open || !n.badge);
   return (
     <li
       className="dz-row grid gap-2"
@@ -74,6 +75,7 @@ export function PrintBlockRow(p: PrintBlockRowProps) {
               {COPY.addKind[block.kind]}
               {summary ? <span className="font-normal text-fg-muted"> {summary}</span> : null}
             </span>
+            {block.from ? <Badge tone="neutral">{COPY.designTag}</Badge> : null}
             {block.keep ? (
               <Pin aria-label={COPY.kept} className="size-3.5 shrink-0 text-fg-muted" />
             ) : null}
@@ -90,20 +92,16 @@ export function PrintBlockRow(p: PrintBlockRowProps) {
           onRemove={p.onRemove}
         />
       </div>
-      {p.notes.map((n) => (
+      {shown.map((n) => (
         <div key={n.text} role={n.tone === 'danger' ? 'alert' : undefined}>
           <Callout tone={n.tone}>{n.text}</Callout>
         </div>
       ))}
       {p.open ? (
         <div className="grid gap-3 border-t border-border pt-3">
-          {patchKind ? (
+          <div className="@container grid gap-3">
             <PatchEditor block={block} options={p.options} manifest={p.manifest} set={p.set} />
-          ) : block.from ? (
-            <span className="text-xs text-fg-muted">{COPY.designBlock}</span>
-          ) : (
-            <ReplaceEditor block={block} replace={p.replace} />
-          )}
+          </div>
           {p.targets.length > 0 || p.moveReason ? (
             <FormField label={COPY.moveTo}>
               {(c) => (

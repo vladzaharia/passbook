@@ -1,4 +1,4 @@
-import { FormField, Input, SegmentedControl, Textarea } from '../../../ui/index.ts';
+import { FormField, Input, Label, SegmentedControl, Textarea } from '../../../ui/index.ts';
 import { useCommit } from './print-commit.ts';
 
 /** A text field that commits on blur or Enter (Shift+Enter breaks a line in a multiline one). */
@@ -56,8 +56,8 @@ export function Choice<V extends string>({
   onPick: (value: V) => void;
 }) {
   return (
-    <div className="grid gap-1">
-      <span className="text-xs font-medium text-fg-muted">{label}</span>
+    <div className="flex min-w-0 flex-col">
+      <Label className="mb-2">{label}</Label>
       <SegmentedControl
         label={label}
         block
@@ -74,3 +74,8 @@ export const lines = (v: string) =>
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean);
+
+/** Two short controls on one row where the editor is wide enough, stacked where it is not. */
+export function Pair({ children }: { children: React.ReactNode }) {
+  return <div className="grid gap-3 @sm:grid-cols-2">{children}</div>;
+}

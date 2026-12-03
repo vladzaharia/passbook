@@ -1,20 +1,15 @@
 import { type Block, IMAGE_SLOTS, LIST_ROLES } from '@/passkit/print/blocks/schema.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { PickEdit } from './controls.tsx';
-import { Choice, Committed, lines } from './print-block-fields.tsx';
+import type { Patch, SetPatch } from './print-block-editor.tsx';
+import { Choice, Committed, lines, Pair } from './print-block-fields.tsx';
 
 const opts = <T extends string>(map: Record<T, string>) =>
   (Object.keys(map) as T[]).map((value) => ({ value, label: map[value] }));
 
-/** Replaces the block with a new body of the same kind, id and place; false when refused. */
-export type Replace = (next: Block) => boolean;
-
-/**
- * Editors for the kinds `paper-block-set` cannot change (the patch has no field for them): they
- * replace the block. A block from the design is shown, not edited; Keep still works on it.
- */
-export function ReplaceEditor({ block, replace }: { block: Block; replace: Replace }) {
-  const put = (patch: Record<string, unknown>) => replace({ ...block, ...patch } as Block);
+/** Editors for the kinds with lists, pairs, art and heights, through `paper-block-set` too. */
+export function MoreEditor({ block, set }: { block: Block; set: SetPatch }) {
+  const put = (patch: Patch) => set(patch);
   switch (block.kind) {
     case 'spacer':
     case 'logo':
@@ -37,10 +32,9 @@ export function ReplaceEditor({ block, replace }: { block: Block; replace: Repla
               { value: '', label: COPY.sourceLines },
               ...LIST_ROLES.map((r) => ({ value: r, label: COPY.listRoles[r] })),
             ]}
-            onPick={(v) => {
-              const { role: _r, lines: _l, ...rest } = block;
-              replace((v ? { ...rest, role: v } : { ...rest, lines: ['Item'] }) as Block);
-            }}
+            onPick={(v) =>
+              put(v ? { role: v as never, lines: null } : { role: null, lines: ['Item'] })
+            }
           />
           {role ? null : (
             <Committed
@@ -81,14 +75,13 @@ export function ReplaceEditor({ block, replace }: { block: Block; replace: Repla
               { value: 'pairs', label: COPY.sourceLines },
               { value: 'fields', label: COPY.sourceFields },
             ]}
-            onPick={(v) => {
-              const { pairs: _p, source: _s, ...rest } = block;
-              replace(
-                (v === 'fields'
-                  ? { ...rest, source: 'fields' }
-                  : { ...rest, pairs: NEW_PAIRS }) as Block,
-              );
-            }}
+            onPick={(v) =>
+              put(
+                v === 'fields'
+                  ? { source: 'fields', pairs: null }
+                  : { source: null, pairs: NEW_PAIRS },
+              )
+            }
           />
           {fields ? null : (
             <Committed
@@ -115,10 +108,7 @@ export function ReplaceEditor({ block, replace }: { block: Block; replace: Repla
           multiline
           maxLength={500}
           value={block.text ?? ''}
-          commit={(v) => {
-            const { text: _t, ...rest } = block;
-            return replace((v ? { ...rest, text: v } : rest) as Block);
-          }}
+          commit={(v) => put({ text: v === '' ? null : v })}
         />
       );
     case 'image':
@@ -130,18 +120,20 @@ export function ReplaceEditor({ block, replace }: { block: Block; replace: Repla
             options={IMAGE_SLOTS.map((s) => ({ value: s, label: s.replace('print-image-', '#') }))}
             onPick={(slot) => put({ slot })}
           />
-          <Choice
-            label={COPY.fitMode}
-            value={block.fit ?? 'contain'}
-            options={opts(COPY.fitModes)}
-            onPick={(fit) => put({ fit })}
-          />
-          <Choice
-            label={COPY.height}
-            value={block.height ?? 'm'}
-            options={opts(COPY.heights)}
-            onPick={(height) => put({ height })}
-          />
+          <Pair>
+            <Choice
+              label={COPY.fitMode}
+              value={block.fit ?? 'contain'}
+              options={opts(COPY.fitModes)}
+              onPick={(fit) => put({ fit })}
+            />
+            <Choice
+              label={COPY.height}
+              value={block.height ?? 'm'}
+              options={opts(COPY.heights)}
+              onPick={(height) => put({ height })}
+            />
+          </Pair>
         </>
       );
     case 'code':
