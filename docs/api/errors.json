@@ -626,6 +626,15 @@
       ]
     },
     {
+      "code": "APPROVAL_LEVEL",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "APPROVE_AS_NOT_ALLOWED",
       "statuses": [
         403
