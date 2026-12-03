@@ -93222,6 +93222,9 @@
                         "upload": {
                           "type": "boolean",
                           "default": false
+                        },
+                        "window": {
+                          "type": "boolean"
                         }
                       },
                       "default": {
@@ -93677,6 +93680,9 @@
                   "upload": {
                     "type": "boolean",
                     "default": false
+                  },
+                  "window": {
+                    "type": "boolean"
                   }
                 },
                 "default": {

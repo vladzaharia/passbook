@@ -1,4 +1,5 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
+import type { ListWindow } from '../connectors/types.ts';
 import { continuationId, type SyncChain } from '../modules/connections/sync-chain.ts';
 import { executeSync, type StepLike } from '../modules/connections/sync-runner.ts';
 import type { AppEnv } from '../platform/env.ts';
@@ -19,6 +20,8 @@ export interface ConnectionSyncParams {
   /** The operation that shows this run; absent for scheduled and webhook runs. */
   operationId?: string;
   operationAttempt?: number;
+  /** A backfill's range, carried to every pull of the run. */
+  window?: ListWindow;
 }
 
 /** Instance id: sync-<connectionId>-<next_run_at>. Owner: connections module. */

@@ -10,6 +10,12 @@ import type { ConnectorWrite } from './types-write.ts';
 
 export type UpstreamRecord = Record<string, Json>;
 
+/** A time range in integer ms; `until` is exclusive. */
+export interface ListWindow {
+  since: number;
+  until: number;
+}
+
 /** One page of `importRecords` or `backfill`; a null cursor ends it. */
 export interface ImportPage {
   records: { ref: string; record: UpstreamRecord; holderEmail?: string }[];
@@ -196,6 +202,8 @@ export interface ConnectorDefinition<C = unknown, S = unknown>
   listChanges?(
     ctx: ConnectorContext<C, S>,
     cursor: string | null,
+    /** Only given to a connector that declares `read.window`: list records dated in `[since, until)`. */
+    window?: ListWindow,
   ): Promise<{
     changes: { ref: string; record?: UpstreamRecord; deleted?: boolean }[];
     cursor: string;

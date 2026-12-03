@@ -49,6 +49,17 @@ describe('connector registry webhook reference metadata', () => {
   });
 });
 
+describe('read.window', () => {
+  it('is declared by demo alone among the built-ins, and only with a pull method', () => {
+    const windowed = connectors.list().filter((d) => d.capabilities.read?.window);
+    expect(windowed.map((d) => d.type)).toEqual(['demo']);
+    for (const d of windowed) {
+      expect(d.capabilities.read?.list).toBe(true);
+      expect(d.listChanges).toBeTypeOf('function');
+    }
+  });
+});
+
 describe('built-in capability declarations', () => {
   it('declares read-only v2 capabilities and keeps the flags the core reads', () => {
     const declared = [csvUrl, demo, fileUpload, httpJson, webhookPush].map((d) => [
@@ -59,7 +70,12 @@ describe('built-in capability declarations', () => {
       ['csv-url', { read: { fetch: true, list: true }, auth: 'none', poll: true }],
       [
         'demo',
-        { read: { fetch: true, list: true, delta: true }, auth: 'none', poll: true, delta: true },
+        {
+          read: { fetch: true, list: true, delta: true, window: true },
+          auth: 'none',
+          poll: true,
+          delta: true,
+        },
       ],
       ['file-upload', { read: { fetch: true, upload: true }, auth: 'none', upload: true }],
       [

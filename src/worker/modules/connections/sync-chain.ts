@@ -1,3 +1,4 @@
+import type { ListWindow } from '../../connectors/types.ts';
 import { UnavailableError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { setWorkflowInstance } from '../operations/repo-write.ts';
@@ -18,6 +19,8 @@ export interface SyncChain {
   startedAt: number;
   totals: Totals;
   samples: string[];
+  /** A windowed run keeps its place here: it never moves the connection's cursor. */
+  cursor?: string | null;
 }
 
 /** Deterministic id: a retried hand-off step can only ever name the same instance. */
@@ -48,6 +51,20 @@ export function noteListing(samples: string[], note: string): void {
 }
 
 const count = (n: unknown): boolean => Number.isSafeInteger(n) && (n as number) >= 0;
+
+/** A window is whole ms with `since` before `until`. */
+export function assertSyncWindow(window: ListWindow | undefined): void {
+  if (
+    window !== undefined &&
+    !(
+      Number.isSafeInteger(window.since) &&
+      Number.isSafeInteger(window.until) &&
+      window.since >= 0 &&
+      window.since < window.until
+    )
+  )
+    throw new UnavailableError('Sync context is unavailable.', 'STALE_CONTEXT');
+}
 
 export function assertSyncChain(chain: SyncChain | undefined): void {
   if (chain === undefined) return;
@@ -84,6 +101,7 @@ export async function handOff(
     instanceId: string;
     operationId?: string | undefined;
     operationAttempt?: number | undefined;
+    window?: ListWindow | undefined;
   },
   chain: SyncChain,
 ): Promise<{ started: true } | { started: false; staleCode: StaleCode }> {
@@ -120,6 +138,7 @@ export async function handOff(
         trigger: p.trigger,
         runId: p.runId,
         chain,
+        ...(p.window ? { window: p.window } : {}),
         ...(p.operationId
           ? { operationId: p.operationId, operationAttempt: p.operationAttempt }
           : {}),

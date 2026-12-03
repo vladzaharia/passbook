@@ -20,6 +20,21 @@ export interface StepResult extends Totals {
   samples: string[];
 }
 
+/** A step result read back from a workflow step must have the shape this run relies on. */
+export function validStep(r: StepResult): boolean {
+  const count = (n: unknown) => Number.isSafeInteger(n) && (n as number) >= 0;
+  return !(
+    !r ||
+    typeof r !== 'object' ||
+    typeof r.stale !== 'boolean' ||
+    (r.failure !== null &&
+      (!r.failure || typeof r.failure !== 'object' || typeof r.failure.code !== 'string')) ||
+    !Array.isArray(r.samples) ||
+    ![r.seen, r.changed, r.created, r.missing, r.errors].every(count) ||
+    (!r.stale && r.staleCode !== undefined)
+  );
+}
+
 export const stopped = (
   failure: Failure | null,
   stale: boolean,

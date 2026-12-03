@@ -3884,6 +3884,7 @@ type ConnectorsListItemCapabilitiesRead struct {
 	Delta  *bool `json:"delta,omitempty"`
 	Import *bool `json:"import,omitempty"`
 	Upload *bool `json:"upload,omitempty"`
+	Window *bool `json:"window,omitempty"`
 }
 
 type ConnectorsListItemCapabilitiesWrite struct {
@@ -3994,6 +3995,7 @@ type ConnectorsListResponseItemsItemCapabilitiesRead struct {
 	Delta  *bool `json:"delta,omitempty"`
 	Import *bool `json:"import,omitempty"`
 	Upload *bool `json:"upload,omitempty"`
+	Window *bool `json:"window,omitempty"`
 }
 
 type ConnectorsListResponseItemsItemCapabilitiesWrite struct {
@@ -4207,6 +4209,7 @@ type ConnectorsRetrieveResponseCapabilitiesRead struct {
 	Delta  *bool `json:"delta,omitempty"`
 	Import *bool `json:"import,omitempty"`
 	Upload *bool `json:"upload,omitempty"`
+	Window *bool `json:"window,omitempty"`
 }
 
 type ConnectorsRetrieveResponseCapabilitiesWrite struct {

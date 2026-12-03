@@ -1,4 +1,5 @@
 import { connectors } from '../../connectors/registry.ts';
+import type { ListWindow } from '../../connectors/types.ts';
 import { envString } from '../../platform/env.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
@@ -121,6 +122,8 @@ export async function startSync(
   authority?: ConnectionAuthority,
   /** A user's Sync now reports as an operation: a new one for `actor`, or the one a retry restarts. */
   operation?: SyncOperation,
+  /** A backfill's range: the run lists only it and leaves the connection's cursor alone. */
+  window?: ListWindow,
 ): Promise<{ runId: string; workflowInstanceId: string }> {
   if (authority && authority.orgId !== conn.orgId) throw new ForbiddenError();
   await assertConnectionAuthority(sctx, authority);
@@ -199,6 +202,7 @@ export async function startSync(
         credentialKeysetCommitment,
         trigger,
         runId: instanceId,
+        ...(window ? { window } : {}),
         ...(op ? { operationId: op.id, operationAttempt: op.attempt } : {}),
       },
     });

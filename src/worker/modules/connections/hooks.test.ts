@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { mockOAuth } from '../../../../test/helpers/mock-oauth.ts';
+import { BackfillSchema } from '../../../shared/contracts/connections-hooks.ts';
 import demo from '../../connectors/demo/index.ts';
 import { connectors } from '../../connectors/registry.ts';
 import type { ConnectorContext, ConnectorDefinition, ManagedHook } from '../../connectors/types.ts';
@@ -217,7 +218,11 @@ describe('backfill', () => {
     const again = await backfill(wf.sctx, actor(), connId, window);
     expect(again.workflowInstanceId).toBe(a.workflowInstanceId);
     expect(new Set(wf.created.map((c) => c.id)).size).toBe(1);
-    expect(wf.created[0]?.params).toMatchObject({ trigger: 'admin', connectionId: connId });
+    expect(wf.created[0]?.params).toMatchObject({
+      trigger: 'admin',
+      connectionId: connId,
+      window: { since: window.from, until: window.to },
+    });
     const rows = await all(
       kit.env.DB,
       "SELECT 1 FROM audit_log WHERE action = 'connection.backfill'",
@@ -237,5 +242,24 @@ describe('backfill', () => {
     await expect(
       backfill(kit.sctx, actor(), connId, { from: now - DAY_MS, to: now }),
     ).rejects.toMatchObject({ code: 'BACKFILL_UNSUPPORTED' });
+  });
+
+  it('refuses a connector that lists but cannot limit a pull to a range', async () => {
+    const now = kit.clock.now();
+    const wf = withWorkflow(kit);
+    vendor.definition.capabilities = { read: { list: true }, auth: 'none' } as never;
+    await expect(
+      backfill(wf.sctx, actor(), connId, { from: now - DAY_MS, to: now }),
+    ).rejects.toMatchObject({
+      code: 'BACKFILL_UNSUPPORTED',
+      status: 422,
+      message: "This connector can't backfill a date range.",
+    });
+    expect(wf.created).toEqual([]);
+  });
+
+  it('still refuses from at or after to', () => {
+    expect(BackfillSchema.safeParse({ from: 10, to: 10 }).success).toBe(false);
+    expect(BackfillSchema.safeParse({ from: 11, to: 10 }).success).toBe(false);
   });
 });

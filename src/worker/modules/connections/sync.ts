@@ -1,3 +1,4 @@
+import type { ListWindow } from '../../connectors/types.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isOrgActive } from '../orgs/active.ts';
@@ -194,6 +195,7 @@ export async function fetchListPage(
     mode: ConnectionRow['mode'];
     cursor: string | null;
     credentialKeysetCommitment: string;
+    window?: ListWindow;
   },
 ): Promise<PageFetch> {
   if (!(await syncKeysetCurrent(sctx, p.credentialKeysetCommitment)))
@@ -212,7 +214,7 @@ export async function fetchListPage(
   const current = await syncContext(sctx, p.connectionId, p.orgId, p.generation, p.mode);
   if (!current.conn) return { ok: false, result: stopped(null, true, p.cursor, current.staleCode) };
   try {
-    const page = await prep.def.listChanges(prep.cc, p.cursor);
+    const page = await prep.def.listChanges(prep.cc, p.cursor, p.window);
     return {
       ok: true,
       changes: page.changes,

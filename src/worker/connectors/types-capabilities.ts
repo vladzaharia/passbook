@@ -9,6 +9,8 @@ export interface ReadCapabilities {
   import?: true;
   /** Records come from uploaded files, read through `ctx.files`. */
   upload?: true;
+  /** `list` can be limited to a time range (`ListWindow`); only such a connector is given one. */
+  window?: true;
 }
 
 export type WriteOpKind = 'create' | 'update' | 'delete';

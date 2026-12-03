@@ -1,4 +1,5 @@
 import { connectors } from '../../connectors/registry.ts';
+import type { ListWindow } from '../../connectors/types.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { closeRun } from './health.ts';
@@ -18,6 +19,7 @@ import {
 import { type Change, runRefs } from './sync-apply.ts';
 import {
   assertSyncChain,
+  assertSyncWindow,
   handOff,
   MAX_HANDOFFS,
   noteCapped,
@@ -25,7 +27,7 @@ import {
   type SyncChain,
   spent,
 } from './sync-chain.ts';
-import type { StepResult } from './sync-context.ts';
+import { type StepResult, validStep } from './sync-context.ts';
 import { syncReport } from './sync-progress.ts';
 import { add, guardRun, RunSupersededError, type StepLike } from './sync-run-guard.ts';
 import { markGone, recordAbort } from './sync-runner-abort.ts';
@@ -49,6 +51,8 @@ export interface SyncRunParams {
   /** The operation that shows this run (a user's Sync now); a continuation carries it on. */
   operationId?: string;
   operationAttempt?: number;
+  /** A backfill's range: pulls are limited to it and the connection's cursor is not read or moved. */
+  window?: ListWindow;
 }
 
 const MAX_SAMPLES = 5;
@@ -92,6 +96,7 @@ export async function executeSync(
 
 async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): Promise<void> {
   assertSyncChain(p.chain);
+  assertSyncWindow(p.window);
   const seq = p.chain?.seq ?? 0;
   const budget = p.writeBudget ?? WRITE_BUDGET_PER_INSTANCE;
   const [report, start] = [syncReport(sctx, p), await step.do('start', () => startRun(sctx, p))];
@@ -133,25 +138,7 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
       };
     });
     const take = (r: StepResult): boolean => {
-      if (
-        !r ||
-        typeof r !== 'object' ||
-        typeof r.stale !== 'boolean' ||
-        (r.failure !== null &&
-          (!r.failure || typeof r.failure !== 'object' || typeof r.failure.code !== 'string')) ||
-        !Array.isArray(r.samples) ||
-        !Number.isSafeInteger(r.seen) ||
-        r.seen < 0 ||
-        !Number.isSafeInteger(r.changed) ||
-        r.changed < 0 ||
-        !Number.isSafeInteger(r.created) ||
-        r.created < 0 ||
-        !Number.isSafeInteger(r.missing) ||
-        r.missing < 0 ||
-        !Number.isSafeInteger(r.errors) ||
-        r.errors < 0 ||
-        (!r.stale && r.staleCode !== undefined)
-      ) {
+      if (!validStep(r)) {
         stale = true;
         staleCode = 'STALE_CONTEXT';
         return false;
@@ -170,7 +157,7 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
     const slice = Math.min(MAX_RECORDS_PER_STEP, Math.max(limits.concurrency, limits.rpm, 1));
     try {
       if (start.useList) {
-        let cursor = start.cursor;
+        let cursor = p.window ? (p.chain?.cursor ?? null) : start.cursor;
         let settling = false;
         pages: for (let page = 0; page < MAX_PAGES_PER_RUN; page++) {
           const current = cursor;
@@ -182,6 +169,7 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
               mode: start.mode,
               credentialKeysetCommitment: p.credentialKeysetCommitment,
               cursor: current,
+              ...(p.window ? { window: p.window } : {}),
             }),
           );
           if (!fetched.ok) {
@@ -209,7 +197,7 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
           }
           if (fetched.note) noteListing(samples, fetched.note);
           // Continue updating existing passes, but never advance past blocked issuance.
-          if (!releaseBlocked) {
+          if (!releaseBlocked && !p.window) {
             const moved = await step.do(`page-${page}-cursor`, () =>
               advanceCursor(sctx, {
                 connectionId: p.connectionId,
@@ -247,6 +235,7 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
               startedAt,
               totals: { ...totals },
               samples: [...samples],
+              ...(p.window ? { cursor: fetched.cursor } : {}),
             };
             const handed = await step.do(`handoff-${next.seq}`, () =>
               handOff(sctx, { ...p, mode: start.mode }, next),

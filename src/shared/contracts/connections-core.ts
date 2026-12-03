@@ -79,7 +79,15 @@ export const ConnectorInfoSchema = z.object({
     /** Records come from uploaded files (`/connections/{id}/files`). */
     upload: z.boolean().default(false),
     read: z
-      .object({ fetch: Bool, list: Bool, delta: Bool, import: Bool, upload: Bool })
+      .object({
+        fetch: Bool,
+        list: Bool,
+        delta: Bool,
+        import: Bool,
+        upload: Bool,
+        /** `list` can be limited to a time range, which backfill needs. */
+        window: z.boolean().optional(),
+      })
       .default(NO_READ),
     /** Upstream objects written, with the ops on each. */
     write: z

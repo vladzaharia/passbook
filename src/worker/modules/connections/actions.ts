@@ -4,6 +4,7 @@ import type {
   ConnectionsSummarySchema,
   TestConnectionResponseSchema,
 } from '../../../shared/contracts/index.ts';
+import type { ListWindow } from '../../connectors/types.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import type { Actor } from '../../platform/context.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
@@ -103,6 +104,7 @@ export async function syncNow(
   purpose?: string,
   /** Reports the run as an operation; a retry passes the one it restarts. */
   operation?: SyncOperation,
+  window?: ListWindow,
 ): Promise<{ runId: string; workflowInstanceId: string }> {
   const conn = await requireConnection(sctx, id);
   if (authority && authority.orgId !== conn.orgId) throw new ForbiddenError();
@@ -116,7 +118,16 @@ export async function syncNow(
     adminBucketMs(sctx.env),
     purpose,
   );
-  const started = await startSync(sctx, conn, 'admin', instanceId, actor.id, authority, operation);
+  const started = await startSync(
+    sctx,
+    conn,
+    'admin',
+    instanceId,
+    actor.id,
+    authority,
+    operation,
+    window,
+  );
   await recordAudit(sctx, {
     orgId: conn.orgId,
     ...auditActor(actor),

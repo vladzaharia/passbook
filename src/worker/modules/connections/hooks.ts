@@ -158,7 +158,9 @@ export async function renewDueHooks(ctx: ServiceContext): Promise<void> {
 
 /**
  * Replays a window through the sync engine: one admin run of its own, so it is chained at the
- * engine's per-instance write budget (`WRITE_BUDGET_PER_INSTANCE`) and its hand-off limit.
+ * engine's per-instance write budget (`WRITE_BUDGET_PER_INSTANCE`) and its hand-off limit. Every
+ * pull of the run carries the window as `{ since: from, until: to }` (ms, `to` exclusive), and
+ * the run neither reads nor moves the connection's cursor.
  */
 export async function backfill(
   ctx: ServiceContext,
@@ -168,15 +170,27 @@ export async function backfill(
   authority?: ConnectionAuthority,
 ): Promise<{ runId: string; workflowInstanceId: string }> {
   const conn = await requireConnection(ctx, id);
-  if (!connectors.get(conn.connectorType)?.capabilities.read?.list)
-    throw new ValidationError('This connector cannot list records.', [], 'BACKFILL_UNSUPPORTED');
+  if (!connectors.get(conn.connectorType)?.capabilities.read?.window)
+    throw new ValidationError(
+      "This connector can't backfill a date range.",
+      [],
+      'BACKFILL_UNSUPPORTED',
+    );
   if (window.to - window.from > MAX_BACKFILL_MS || window.to > ctx.clock.now() + 60_000)
     throw new ValidationError(
       'Choose a window of at most a year that has begun.',
       [],
       'BACKFILL_WINDOW',
     );
-  const started = await syncNow(ctx, actor, id, authority, `backfill:${window.from}:${window.to}`);
+  const started = await syncNow(
+    ctx,
+    actor,
+    id,
+    authority,
+    `backfill:${window.from}:${window.to}`,
+    undefined,
+    { since: window.from, until: window.to },
+  );
   await recordAudit(ctx, {
     orgId: conn.orgId,
     ...auditActor(actor),
