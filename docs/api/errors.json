@@ -1390,8 +1390,7 @@
     {
       "code": "CATALOG_NOT_FOUND",
       "statuses": [
-        404,
-        409
+        404
       ],
       "modules": [
         "billing"
@@ -1419,6 +1418,15 @@
       "code": "CATALOG_PATCH_UNKNOWN",
       "statuses": [
         422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_PLAN_MISSING",
+      "statuses": [
+        409
       ],
       "modules": [
         "billing"
@@ -4979,8 +4987,7 @@
     {
       "code": "ORG_INACTIVE",
       "statuses": [
-        403,
-        409
+        403
       ],
       "modules": [
         "billing",

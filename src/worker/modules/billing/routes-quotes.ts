@@ -131,7 +131,7 @@ register(
     params: QuoteParamsSchema,
     body: QuoteRevisionSchema,
     response: QuoteSchema,
-    codes: [...STATE, ...BASE, ...GUARD, 'QUOTE_NOT_DRAFT', 'QUOTE_STALE'],
+    codes: [...STATE, ...BASE, ...GUARD, 'QUOTE_NOT_DRAFT', 'QUOTE_STALE', 'CATALOG_PLAN_MISSING'],
     auth,
   },
   async (c) => {
@@ -188,6 +188,7 @@ register(
       'QUOTE_NOT_OPEN',
       'QUOTE_ORG_MISMATCH',
       'QUOTE_STALE',
+      'CATALOG_PLAN_MISSING',
       'ADDON_NOT_FOUND',
       'OVERLAY_VALUE_INVALID',
       'OVERLAY_BELOW_FLOOR',

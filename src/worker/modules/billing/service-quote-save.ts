@@ -8,7 +8,12 @@ import { resolveOrgTimeZone } from '../../../shared/time-zone.ts';
 import { addDays, localDate, startOfDay } from '../../../shared/zoned.ts';
 import type { PlatformCaller } from '../../platform/actor.ts';
 import type { Actor } from '../../platform/context.ts';
-import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import { byUserOfCaller } from '../idp/actor.ts';
@@ -35,7 +40,7 @@ export async function checkCustomer(ctx: ServiceContext, orgId: string | null): 
   if (!(await orgExists(db, orgId)))
     throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
   if (!(await orgIsActive(db, orgId)))
-    throw new ConflictError('This organization is not active.', 'ORG_INACTIVE');
+    throw new ForbiddenError('This organization is not active.', 'ORG_INACTIVE');
   await requireNotPersonal(db, orgId);
   if (await orgIsDeveloper(db, orgId))
     throw new ValidationError(

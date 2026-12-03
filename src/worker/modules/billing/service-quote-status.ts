@@ -33,7 +33,8 @@ const entry = (actor: Actor, row: QuoteRow, action: string, detail: Record<strin
 
 const enterpriseMeters = (catalog: Catalog) => {
   const meters = catalog.plans.find((p) => p.id === 'enterprise')?.meters;
-  if (!meters) throw new ConflictError('The catalog has no Enterprise plan.', 'CATALOG_NOT_FOUND');
+  if (!meters)
+    throw new ConflictError('The catalog has no Enterprise plan.', 'CATALOG_PLAN_MISSING');
   return meters;
 };
 
