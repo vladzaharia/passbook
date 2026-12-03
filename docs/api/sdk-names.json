@@ -3559,7 +3559,7 @@
   },
   "scan.postScanKioskWalkIn": {
     "resource": "terminal.kiosk",
-    "method": "walkIn",
+    "method": "submitWalkIn",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
