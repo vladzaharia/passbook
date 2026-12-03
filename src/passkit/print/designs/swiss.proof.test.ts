@@ -183,18 +183,21 @@ describe('swiss on the product sample', () => {
     },
   );
 
-  it.each(SIZES)('%s: no face prints the org name twice', (size) => {
-    for (const faces of ['both', 'front'] as const) {
-      const scene = layoutScene(input(size, faces));
-      for (const [i, page] of scene.pages.entries()) {
-        const text = JSON.stringify(page.items);
-        const brand = /Zzq Corp/i.test(text.replace(/Zzq Corp: /gi, ''));
-        const title = /Harbour Lights: Night Two/i.test(text);
-        expect(brand && title, `${size} ${faces} page ${i}: brand and title`).toBe(false);
-        // The portrait back gives its height to the QR and carries the logo only.
-        if (!(size === 'cr80p' && page.face === 'back'))
-          expect(brand || title, `${size} ${faces} page ${i}: no org name`).toBe(true);
+  it.each(SIZES)(
+    '%s: every face draws a brand-bound item and the org name exactly once',
+    (size) => {
+      for (const faces of ['both', 'front'] as const) {
+        const base = input(size, faces);
+        // A title that does not carry the org name: only a brand-bound item can show it.
+        const content = { ...base.content, roles: { ...base.content.roles, title: 'Night Two' } };
+        const scene = layoutScene({ ...base, content });
+        expect(scene.pages.length).toBeGreaterThan(0);
+        for (const [i, page] of scene.pages.entries()) {
+          const text = JSON.stringify(page.items);
+          const count = (text.match(/Zzq Corp/gi) ?? []).length;
+          expect(count, `${size} ${faces} page ${i} (${page.face}): org name count`).toBe(1);
+        }
       }
-    }
-  });
+    },
+  );
 });
