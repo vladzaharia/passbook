@@ -5,7 +5,7 @@ import type { SlotOf } from './schema-slots.ts';
 
 export const drawRegion: Draw = (ctx, p) => {
   const s = p.slot as SlotOf<'region'>;
-  const list = ctx.input.blocks?.[s.region] ?? s.baseline ?? [];
+  const list = ctx.input.blocks?.[s.region] ?? ctx.baseline?.[s.region] ?? [];
   if (list.length === 0) return undefined;
   const r = fitRegion(ctx, s.id, list, p.rect);
   for (const e of r.events) ctx.fit(e);

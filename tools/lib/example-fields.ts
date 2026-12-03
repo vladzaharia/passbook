@@ -52,6 +52,13 @@ const RULES: Rule[] = [
   // The binding's ledger: who made a call, and the open difference it found.
   [/^polaris-platform\./, /\.items\[\d+\]\.actor$/, 'idp_sync'],
   [/^polaris-platform\./, /\.items\[\d+\]\.kind$/, 'unknown_member'],
+  // The status answer: the binding's layout, the issue codes it names and the role they point at.
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)layout$/, 'v2'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)origin$/, 'https://id.northwind.example'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)setupBlock\[\d+\]$/, 'client_missing'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)issues\[\d+\]\.code$/, 'role_unplaced'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)issues\[\d+\]\.role$/, 'support'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)allowedRoles\[\d+\]$/, 'support'],
   [/^developer\./, /(^|\.)operation\.result\.href$/, '/developers/quickstart'],
   [/^developer\./, /(^|\.)operation\.result\.ids\.\w+$/, 'northwind'],
   // Scan answers. A tag's passes and a group's members carry a scan reason only when refused (scan/tag-choose.ts,
@@ -67,6 +74,24 @@ const RULES: Rule[] = [
   [ANY, /\.overrides\.latest\[\d+\]\.reason$/, nth(['already_done', 'no_balance'])],
   // The native shell reports VAS; a working reader reports no reason (scanning-sessions.ts).
   [ANY, /\.vas\.reason$/, ''],
+  // The scanner app list: an AltStore source on iOS, an F-Droid repo on Android (shared/scanner-apps.ts).
+  [/^me\.getScannerApps$/, /^\.ios\[\d+\]\.platform$/, 'ios'],
+  [/^me\.getScannerApps$/, /^\.android\[\d+\]\.platform$/, 'android'],
+  [/^me\.getScannerApps$/, /^\.ios\[\d+\]\.kind$/, 'altstore'],
+  [/^me\.getScannerApps$/, /^\.android\[\d+\]\.kind$/, 'fdroid'],
+  [/^me\.getScannerApps$/, /^\.ios\[\d+\]\.label$/, 'AltStore source'],
+  [/^me\.getScannerApps$/, /^\.android\[\d+\]\.label$/, 'F-Droid repo'],
+  [
+    /^me\.getScannerApps$/,
+    /^\.ios\[\d+\]\.url$/,
+    'https://vladzaharia.github.io/passbook/altstore/source.json',
+  ],
+  [
+    /^me\.getScannerApps$/,
+    /^\.android\[\d+\]\.url$/,
+    'https://vladzaharia.github.io/passbook/fdroid/repo?fingerprint=B1487911B4DCC4D9B797DE9E7A1500245FD27171A90C807A1AB0FF352ABD2425',
+  ],
+  [/^me\.getScannerApps$/, /^\.(ios|android)\[\d+\]\.availability$/, 'sideload'],
   [ANY, /(^|\.)pairing\.code$/, PAIRING_CODE],
   [/^scan\.postScanPair|^scanners\.postScannersByIdPairing$/, /^\.code$/, PAIRING_CODE],
   [

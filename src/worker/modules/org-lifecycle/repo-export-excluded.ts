@@ -9,6 +9,7 @@ const DERIVED = 'derived from rows the archive holds, rebuilt from them';
  */
 export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   api_key_resources: 'template and style limits of an API key; keys are never exported',
+  api_key_connections: 'links an API key to a Zapier connection; keys are never exported',
   api_key_terminals: 'links an API key to a scanner; keys are never exported',
   api_keys: 'key hashes: mint a new key after a restore',
   authority_grants: BOOKKEEPING,
@@ -16,6 +17,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   billing_outbox: BOOKKEEPING,
   billing_overage_alerts: BOOKKEEPING,
   billing_periods: BOOKKEEPING,
+  billing_quotes:
+    'platform sales record: cost and margin are internal; the accepted terms export as catalog_overlays',
   billing_provider_refs: BOOKKEEPING,
   billing_statement_actions: BOOKKEEPING,
   branding_gc_queue: BOOKKEEPING,
@@ -148,6 +151,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   scan_session_changes: BOOKKEEPING,
   scan_staff_badges:
     'makes a pass a staff sign-in badge, like the staff PIN the archive leaves out: link the badge again',
+  scan_staff_badge_tags: 'the tags a staff badge link accepted: link the badge again',
   scanner_setups: BOOKKEEPING,
   scanning_devices: BOOKKEEPING,
   settings: 'org settings, some of them secret: set again in the console',

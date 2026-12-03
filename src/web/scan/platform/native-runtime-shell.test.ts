@@ -23,6 +23,7 @@ function runtime(diagnostics = vi.fn().mockResolvedValue(undefined)) {
     snapshot: () => ({ state: { started: true, block: null, loop: { s: 'ready' } } }) as never,
     nfcReader: () => false,
     syncCameraMode: vi.fn(),
+    turnCamera: vi.fn(),
     refreshCamera,
     diagnostics,
     tagEnded: new Set(),

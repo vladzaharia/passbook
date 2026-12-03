@@ -33,6 +33,9 @@ export function useConnectionCreation({
   shownSecrets,
   mapping,
   fileId,
+  outbound,
+  deleteOnVoid,
+  objects,
   onCreated,
 }: {
   currentScope: RefObject<WizardScope>;
@@ -43,6 +46,12 @@ export function useConnectionCreation({
   mapping: Mapping;
   /** File upload: the draft that becomes the first revision. */
   fileId?: string | undefined;
+  /** Sync rules: send pass changes to the source. Part of the create body. */
+  outbound?: boolean;
+  /** With outbound: a voided or removed pass deletes the source record. */
+  deleteOnVoid?: boolean;
+  /** Objects step: the keys to sync, when the connector lists its objects. */
+  objects?: string[] | undefined;
   onCreated: (created: CreatedConnection) => void;
 }) {
   const qc = useQueryClient();
@@ -55,6 +64,8 @@ export function useConnectionCreation({
         config: nestValues(cleanValues(draft.config)) as CreateBody['config'],
         ...(Object.keys(shownSecrets).length ? { secrets: shownSecrets } : {}),
         ...(Object.keys(mapping).length > 0 ? { mapping } : {}),
+        ...(objects ? { objects } : {}),
+        ...(outbound ? { outbound: true, deleteOnVoid: Boolean(deleteOnVoid) } : {}),
         ...lifecycleToPatch(life),
         ...(fileId ? { fileId } : {}),
       };

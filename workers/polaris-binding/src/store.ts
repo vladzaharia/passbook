@@ -1,4 +1,4 @@
-import type { Health, SignupKind, Target } from './types.ts';
+import type { ClientFacts, Health, SignupFacts, SignupKind, Target } from './types.ts';
 
 export interface SignupRow {
   tokenId: string;
@@ -89,9 +89,11 @@ export async function recordProof(
   ]);
 }
 
+const FACTS = '$facts';
+
 export type HealthCore = Omit<
   Health,
-  'budget' | 'layout' | 'transport' | 'ok' | 'mode' | 'frozen'
+  'budget' | 'layout' | 'transport' | 'ok' | 'mode' | 'frozen' | 'setupBlock'
 > & {
   keySubject: string | null;
   /** Targets (`g:<key>`) whose group is renamed, gone or refused: writes to them stop. */
@@ -115,11 +117,16 @@ export async function readHealth(db: D1Database): Promise<HealthCore | null> {
       blocked: string;
     }>();
   if (!row) return null;
+  const { [FACTS]: facts, ...groups } = JSON.parse(row.groups) as HealthCore['groups'] & {
+    [FACTS]?: { signup: SignupFacts | null; client: ClientFacts | null };
+  };
   return {
     checkedAt: row.checkedAt,
     unsafe: JSON.parse(row.unsafe) as string[],
     warnings: JSON.parse(row.warnings) as string[],
-    groups: JSON.parse(row.groups) as HealthCore['groups'],
+    groups,
+    signup: facts?.signup ?? null,
+    client: facts?.client ?? null,
     keySubject: row.keySubject,
     keyExpiresAt: row.keyExpiresAt,
     layoutSuspect: row.suspect === 1,
@@ -139,7 +146,8 @@ export async function writeHealth(db: D1Database, h: HealthCore): Promise<void> 
       h.checkedAt,
       JSON.stringify(h.unsafe),
       JSON.stringify(h.warnings),
-      JSON.stringify(h.groups),
+      // The sign-up and client facts ride in the groups column under a key no role or group can have.
+      JSON.stringify({ ...h.groups, [FACTS]: { signup: h.signup, client: h.client } }),
       h.keySubject,
       h.keyExpiresAt,
       h.layoutSuspect ? 1 : 0,

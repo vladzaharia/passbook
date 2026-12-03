@@ -167,6 +167,24 @@
     "fix": "Send the request without rateTier.",
     "retryable": false
   },
+  "API_KEY_SCOPE_CONNECTION_BOUND": {
+    "title": "Scope made with its connection",
+    "when": "A key was asked for with zapier:hooks. That scope belongs to one connection and is only made by POST /connections/{id}/zapier-key.",
+    "fix": "Make the key from the Zapier connection.",
+    "retryable": false
+  },
+  "CONNECTION_KEY_CHANGED": {
+    "title": "Zapier key changed",
+    "when": "The connection's key was replaced while a new key was being made.",
+    "fix": "Reload the connection and make the key again if it is still needed.",
+    "retryable": true
+  },
+  "CONNECTION_NOT_ZAPIER": {
+    "title": "Not a Zapier connection",
+    "when": "A Zapier key was asked for a connection that is not a Zapier one.",
+    "fix": "Make the key from a Zapier connection.",
+    "retryable": false
+  },
   "API_KEY_SCOPE_EXCEEDS_CREATOR": {
     "title": "Scope beyond the creator",
     "when": "The new key asks for scopes its creator does not hold.",
@@ -585,6 +603,12 @@
     "title": "Catalog version not found",
     "when": "No catalog version has that number, or none is published yet.",
     "fix": "List the versions with GET /api/v1/platform/catalog/versions, then request one that exists.",
+    "retryable": false
+  },
+  "CATALOG_PLAN_MISSING": {
+    "title": "Catalog has no Enterprise plan",
+    "when": "A quote is sent or accepted against a catalog version that has no Enterprise plan.",
+    "fix": "Publish a catalog version that includes the Enterprise plan, then retry.",
     "retryable": false
   },
   "CATALOG_PATCH_INVALID": {
@@ -4295,6 +4319,18 @@
     "fix": "Open setup, read the reason and ask the PassBook owner.",
     "retryable": false
   },
+  "IDP_SETUP_SIGNUP": {
+    "title": "Sign-up settings need a change",
+    "when": "Polaris ID will not take the sign-up settings, because its settings page is locked or laid out differently than the connector expects.",
+    "fix": "Ask the PassBook owner to check the connector's layout and that Polaris ID's settings page is enabled.",
+    "retryable": false
+  },
+  "IDP_SETUP_UNVERIFIED": {
+    "title": "Accounts must verify their email first",
+    "when": "Requiring verified email would stop accounts that have not verified from signing in. The count is in `used`.",
+    "fix": "Confirm the lockout and send the setup again with `acceptUnverified` set to the count in `used`.",
+    "retryable": false
+  },
   "IDP_SETUP_CLIENT_MISSING": {
     "title": "PassBook app not in Polaris ID",
     "when": "Polaris ID has not seen PassBook's app yet. It is created on the first sign-in.",
@@ -4973,6 +5009,66 @@
     "fix": "Use a listed value for each key.",
     "retryable": false
   },
+  "QUOTE_NOT_FOUND": {
+    "title": "No such quote",
+    "when": "The quote does not exist.",
+    "fix": "Check the id.",
+    "retryable": false
+  },
+  "QUOTE_NOT_DRAFT": {
+    "title": "Quote is not a draft",
+    "when": "Only a draft can be changed or sent.",
+    "fix": "Save a new quote instead.",
+    "retryable": false
+  },
+  "QUOTE_NOT_OPEN": {
+    "title": "Quote is not open",
+    "when": "The quote is already accepted or expired.",
+    "fix": "Save a new quote.",
+    "retryable": false
+  },
+  "QUOTE_EXPIRED": {
+    "title": "Quote expired",
+    "when": "The quote passed its expiry date.",
+    "fix": "Save a new quote.",
+    "retryable": false
+  },
+  "QUOTE_CHANGED": {
+    "title": "Quote changed",
+    "when": "The quote was edited since you loaded it.",
+    "fix": "Reload and apply the change again.",
+    "retryable": false
+  },
+  "QUOTE_STALE": {
+    "title": "Rates changed",
+    "when": "The catalog rates or allowances changed since the draft was saved.",
+    "fix": "Review the new figures, then save the quote again.",
+    "retryable": false
+  },
+  "QUOTE_BELOW_FLOOR": {
+    "title": "Below the quote floor",
+    "when": "The quoted price is under the floor.",
+    "fix": "Raise the price.",
+    "retryable": false
+  },
+  "QUOTE_MARGIN_TOO_LOW": {
+    "title": "Margin too low",
+    "when": "The margin at the quoted price is under the minimum.",
+    "fix": "Raise the price.",
+    "retryable": false
+  },
+  "QUOTE_ORG_MISMATCH": {
+    "title": "Quote is for another organization",
+    "when": "The quote already belongs to a different organization than the one in the request.",
+    "fix": "Use the quote's own organization, or save a new quote.",
+    "retryable": false
+  },
+  "QUOTE_EXPIRY_INVALID": {
+    "title": "Expiry not allowed",
+    "when": "The expiry date is in the past or too far ahead.",
+    "fix": "Pick a date within the allowed range.",
+    "retryable": false
+  },
   "GUEST_CODE_EXHAUSTED": {
     "title": "No free guest code",
     "when": "Eight random codes in a row were already taken.",
@@ -5158,5 +5254,41 @@
     "when": "The organization had no subscription during the period being closed.",
     "fix": "Check the period's dates and the organization's plan history, then send the request again.",
     "retryable": false
+  },
+  "BADGE_PASS_AMBIGUOUS": {
+    "title": "Member number matches more than one pass",
+    "when": "More than one active pass of that template has this member number.",
+    "fix": "Link by passId instead.",
+    "retryable": false
+  },
+  "BADGE_PASS_LINKED": {
+    "title": "Pass is already a badge",
+    "when": "The pass already has an active staff badge link.",
+    "fix": "Unlink it from the other staff member first.",
+    "retryable": false
+  },
+  "BADGE_TAGS_CHANGED": {
+    "title": "Badge tags changed",
+    "when": "The tags bound to the pass or its owner differ from acceptedTags, or acceptedTags is missing while a tag is bound.",
+    "fix": "Read the preview again, review the tags and link with the new list.",
+    "retryable": false
+  },
+  "BADGE_LIMIT": {
+    "title": "Too many badges",
+    "when": "The staff member already has 3 active badges.",
+    "fix": "Unlink one with DELETE /api/v1/scan-staff/{id}/badges/{badgeId}.",
+    "retryable": false
+  },
+  "BADGE_NOT_FOUND": {
+    "title": "Badge not found",
+    "when": "No active badge with this id belongs to this staff member in this mode.",
+    "fix": "List them with GET /api/v1/scan-staff/{id}/badges.",
+    "retryable": false
+  },
+  "BADGE_LINK_LOST": {
+    "title": "Badge not saved",
+    "when": "The link was ended by another change before it could be read back.",
+    "fix": "List the staff member's badges, then link again if it is missing.",
+    "retryable": true
   }
 }

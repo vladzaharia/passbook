@@ -17,9 +17,13 @@ export const passLimit = (mode: 'live' | 'test'): Check =>
 /**
  * Live passes also answer to the plan's monthly cap (`passes.issuedPerMonth`, a Stub limit) over the open
  * billing period's metered days, and to the issue pause the overage cap sets (`passes.issuePaused`). The month
- * is the org's own period; without a period row yet it is the UTC month of `now`. A test pass is not metered.
+ * is the org's own period; without a period row yet it is `fallbackMonth`, the org-zone month of `now`. A test pass is not metered.
  */
-export const issueGateChecks = (mode: 'live' | 'test', now: number): Check[] =>
+export const issueGateChecks = (
+  mode: 'live' | 'test',
+  now: number,
+  fallbackMonth: string,
+): Check[] =>
   mode === 'test'
     ? []
     : [
@@ -29,8 +33,8 @@ export const issueGateChecks = (mode: 'live' | 'test', now: number): Check[] =>
             WHERE d.org_id = {org} AND d.meter = 'passes_issued'
               AND substr(d.local_day, 1, 7) = COALESCE(
                 (SELECT p.month FROM usage_periods p WHERE p.org_id = {org} AND p.start_ms <= ? AND p.end_ms > ?),
-                strftime('%Y-%m', ? / 1000, 'unixepoch'))`,
-          [now, now, now],
+                ?)`,
+          [now, now, fallbackMonth],
         ),
         tenantCheck(
           'entitlement',

@@ -134,11 +134,14 @@ export function assertOrgModeGrant(g: Grant): void {
 /** Endpoints need the plan's webhooks feature. */
 export const webhooksIncluded = (): Check => entitled('webhooks');
 
-/** An endpoint takes a slot of the `webhooks.endpoints` limit, counted across the org's modes. */
+/**
+ * An endpoint takes a slot of the `webhooks.endpoints` limit, counted across the org's modes. A connection's
+ * own endpoints (Zapier hooks) do not count: the connection slot already pays for them.
+ */
 export const endpointSlot = (): Check =>
   withinLimit(
     'webhooks.endpoints',
-    'SELECT COUNT(*) FROM webhook_endpoints we WHERE we.org_id = {org}',
+    'SELECT COUNT(*) FROM webhook_endpoints we WHERE we.org_id = {org} AND we.owner_connection_id IS NULL',
   );
 
 export interface NewEndpoint {
@@ -150,6 +153,8 @@ export interface NewEndpoint {
   apiVersion: WebhookApiVersion;
   /** Default `url`. A capture endpoint is made only through `capture.ts`. */
   target?: 'url' | 'capture';
+  /** The connection this endpoint belongs to; its url and owner never change. */
+  ownerConnectionId?: string;
   createdBy: string | null;
   now: number;
 }
@@ -167,6 +172,7 @@ export function insertEndpoint(g: Grant, e: NewEndpoint): GrantedStatement {
       'template_ids',
       'api_version',
       'target',
+      'owner_connection_id',
       'created_by',
       'created_at',
       'updated_at',
@@ -179,6 +185,7 @@ export function insertEndpoint(g: Grant, e: NewEndpoint): GrantedStatement {
       e.templateIds ? JSON.stringify(e.templateIds) : null,
       e.apiVersion,
       e.target ?? 'url',
+      e.ownerConnectionId ?? null,
       e.createdBy,
       e.now,
       e.now,

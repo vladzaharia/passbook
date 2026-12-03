@@ -41,6 +41,7 @@ describe('the item matrix', () => {
     expect(items.map((i) => [i.key, i.status, i.reason])).toEqual([
       ['binding', 'done', undefined],
       ['polaris_settings', 'done', undefined],
+      ['signup_settings', 'done', undefined],
       ['client', 'done', undefined],
       ['groups', 'needed', undefined],
       ['client_groups', 'needed', 'after:groups'],
@@ -198,6 +199,15 @@ describe('start', () => {
 });
 
 describe('a Platform key', () => {
+  // A key may not touch the sign-up policy, so a live key run names the rest.
+  const KEY_ITEMS = [
+    'groups',
+    'client_groups',
+    'client_restricted',
+    'client_logo',
+    'scim_provider',
+    'scim_sync',
+  ] as never;
   const platformKey = async (scopes: string[]) => {
     const key = await makeApiKey(f(), {
       orgId: null,
@@ -215,7 +225,7 @@ describe('a Platform key', () => {
     const status = await platformKey(['platform:status']);
     expect((await rig.h.call(SETUP, { headers: status.headers })).status).toBe(200);
     await expectProblem(
-      await start(SETUP, 'POST', reader.headers, { dryRun: false }),
+      await start(SETUP, 'POST', reader.headers, { dryRun: false, items: KEY_ITEMS }),
       403,
       'MISSING_SCOPE',
     );
@@ -228,7 +238,9 @@ describe('a Platform key', () => {
 
   it('runs a live setup, audited as the key, and stops when the key is revoked', async () => {
     const writer = await platformKey(['platform:settings']);
-    const op = await opOf(await start(SETUP, 'POST', writer.headers, { dryRun: false }));
+    const op = await opOf(
+      await start(SETUP, 'POST', writer.headers, { dryRun: false, items: KEY_ITEMS }),
+    );
     await run(rig.h.env.DB, 'UPDATE api_keys SET revoked_at = ? WHERE id = ?', [
       rig.h.clock.now(),
       writer.id,
@@ -250,7 +262,9 @@ describe('a Platform key', () => {
       actors.push(ctx.actor);
       return real(ctx);
     };
-    const op = await opOf(await start(SETUP, 'POST', writer.headers, { dryRun: false }));
+    const op = await opOf(
+      await start(SETUP, 'POST', writer.headers, { dryRun: false, items: KEY_ITEMS }),
+    );
     await runNext(op);
     expect(actors).toEqual([{ kind: 'key', id: writer.id }]);
     const rows = await all<{
@@ -285,7 +299,9 @@ describe('a Platform key', () => {
       );
       return out;
     };
-    const op = await opOf(await start(SETUP, 'POST', writer.headers, { dryRun: false }));
+    const op = await opOf(
+      await start(SETUP, 'POST', writer.headers, { dryRun: false, items: KEY_ITEMS }),
+    );
     await runNext(op);
     expect((await read(op.id, writer.headers)).error?.code).toBe('IDP_ADMIN_ENDED');
     expect(rig.idp.setup.client.restricted).toBe(false);
@@ -294,7 +310,9 @@ describe('a Platform key', () => {
   it('cannot retry', async () => {
     const writer = await platformKey(['platform:settings']);
     rig.idp.setup.client.found = false;
-    const op = await opOf(await start(SETUP, 'POST', writer.headers, { dryRun: false }));
+    const op = await opOf(
+      await start(SETUP, 'POST', writer.headers, { dryRun: false, items: KEY_ITEMS }),
+    );
     await runNext(op);
     expect(
       (await start(`/api/v1/operations/${op.id}/retry`, 'POST', writer.headers)).status,

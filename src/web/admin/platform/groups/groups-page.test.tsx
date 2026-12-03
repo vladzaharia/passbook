@@ -53,10 +53,18 @@ const GROUPS = [
 ];
 const connected = (v = true) => ({
   connected: v,
+  state: v ? 'ok' : 'absent',
+  transport: 'service_binding',
+  layout: 'v2',
+  origin: null,
   mode: 'live',
   frozen: false,
   keyExpiresAt: null,
   problems: [],
+  setupBlock: [],
+  issues: [],
+  signup: null,
+  client: null,
   budget: {},
   lastScimAt: null,
   drift: {},
@@ -102,6 +110,19 @@ describe('Groups page', () => {
       }),
     });
     expect(await screen.findByText('No custom groups.')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'New group' })).toHaveLength(1);
+  });
+
+  it('shows one empty state when there are no groups at all', async () => {
+    await renderApp('/admin/platform/groups', {
+      session: 'admin',
+      handlers: handlers({
+        '/api/v1/platform/idp/groups': () => json({ items: [], nextCursor: null }),
+      }),
+    });
+    await screen.findByText('No custom groups.');
+    expect(screen.getAllByText('No custom groups.')).toHaveLength(1);
+    expect(screen.getAllByRole('button', { name: 'New group' })).toHaveLength(1);
   });
 
   it('creates a group through the wizard: name, key from the name, rules, review', async () => {
