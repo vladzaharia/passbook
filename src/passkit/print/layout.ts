@@ -6,7 +6,7 @@ import { BLOCK_REGIONS } from './blocks/schema.ts';
 import type { FitEvent } from './blocks/types.ts';
 import type { Rect } from './box.ts';
 import { stockClass } from './check-types.ts';
-import { above, frameFor, type Placed, pageRect, placeSlots } from './frames.ts';
+import { above, frameFor, type Placed, layoutPage, placeSlots } from './frames.ts';
 import { sceneSafe } from './guard-scene.ts';
 import { drawBack } from './layout-back.ts';
 import { drawBarcode } from './layout-barcode.ts';
@@ -155,7 +155,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
   // Frames are portrait pages. Ledger is Tabloid turned: its faces lay out on the Tabloid page and
   // are turned a quarter onto the landscape sheet, not stretched across it.
   const turn = input.size === 'ledger';
-  const page = pageRect(turn ? 'tabloid' : input.size);
+  const page = layoutPage(input.size);
   const blanked = new Set<string>();
   const undrawn = new Set<string>();
   const fit: FitEvent[] = [];

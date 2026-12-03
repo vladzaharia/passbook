@@ -11,6 +11,7 @@ import {
   PAPER_SYMBOL_MM,
   QR_QUIET,
   type StockClass,
+  TYPED_PAPER_STEP,
   TYPED_PT,
 } from './check-types.ts';
 import type { Placed } from './frames.ts';
@@ -90,8 +91,21 @@ const rowWidth = (row: string, mm: number) => {
 };
 
 /** Largest step from `max` down to `floor` at which every row fits `w` and the block fits `h`. */
-function typedFit(code: string, perRow: number, w: number, h: number, max: number, floor: number) {
-  const steps = (STEPS as readonly number[]).filter((s) => s <= max && s >= floor).reverse();
+function typedFit(
+  code: string,
+  perRow: number,
+  w: number,
+  h: number,
+  max: number,
+  floor: number,
+  paper: boolean,
+) {
+  const steps = paper
+    ? Array.from(
+        { length: Math.floor((max - floor) / TYPED_PAPER_STEP + 1e-9) + 1 },
+        (_, i) => max - i * TYPED_PAPER_STEP,
+      )
+    : (STEPS as readonly number[]).filter((s) => s <= max && s >= floor).reverse();
   const rows = printCodeRows(code, perRow);
   for (const pt of steps) {
     const mm = pt * PT;
@@ -135,12 +149,22 @@ export const drawTyped: Draw = (ctx, p) => {
   const floor = TYPED_PT[ctx.stock];
   const size = Math.max(s.size, floor);
   const perRow = pickCodePerRow(
-    (n) => typedFit(code, n, p.rect.w, room, size, floor) !== undefined,
+    (n) => typedFit(code, n, p.rect.w, room, size, floor, !ctx.card) !== undefined,
   );
-  const fit = typedFit(code, perRow, p.rect.w, room, size, floor) ?? {
+  const fit = typedFit(code, perRow, p.rect.w, room, size, floor, !ctx.card) ?? {
     pt: floor,
     rows: printCodeRows(code, perRow),
   };
+  if (perRow !== 4)
+    ctx.fit({
+      slot: s.id,
+      block: 'typed',
+      event: 'shrunk',
+      face: ctx.face,
+      size: ctx.input.size,
+      pt: fit.pt,
+      rows: fit.rows.length,
+    });
   const mm = fit.pt * PT;
   const blockH = labelH + (fit.rows.length - 1) * PITCH * mm + mm;
   const top = p.rect.y + Math.max(0, (p.rect.h - blockH) / 2);
