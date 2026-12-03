@@ -42,6 +42,49 @@ export async function anyLiveGrant(db: D1Database, role: GrantRole): Promise<boo
   );
 }
 
+/**
+ * The first platform admin grant: written only while no live one exists for anyone, in one statement so two
+ * concurrent sign-ins cannot both write. True when this call wrote it.
+ */
+export async function insertFirstAdminGrant(
+  db: D1Database,
+  g: { id: string; userId: string; now: number },
+): Promise<boolean> {
+  const result = await stmt(
+    db,
+    `INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at)
+     SELECT ?, ?, 'platform_admin', ?, ?
+     WHERE NOT EXISTS (SELECT 1 FROM platform_role_grants WHERE role = 'platform_admin' AND revoked_at IS NULL)`,
+    [g.id, g.userId, g.userId, g.now],
+  ).run();
+  return (result.meta.changes ?? 0) > 0;
+}
+
+/** Live platform admin grants, and the Polaris ID accounts of the people holding them (a holder with none is not listed). */
+export const liveAdminGrantSubjects = (db: D1Database, limit: number) =>
+  all<{ user_id: string; subject: string }>(
+    db,
+    `SELECT g.user_id, a.subject FROM platform_role_grants g
+     JOIN users u ON u.id = g.user_id AND u.status = 'active'
+     JOIN auth_identities a ON a.user_id = g.user_id AND a.provider = 'pocketid'
+     WHERE g.role = 'platform_admin' AND g.revoked_at IS NULL
+     ORDER BY a.subject LIMIT ?`,
+    [limit],
+  );
+
+/** How many people hold a live grant of the role. */
+export async function countLiveGrants(db: D1Database, role: GrantRole): Promise<number> {
+  return (
+    (
+      await first<{ n: number }>(
+        db,
+        'SELECT COUNT(*) AS n FROM platform_role_grants WHERE role = ? AND revoked_at IS NULL',
+        [role],
+      )
+    )?.n ?? 0
+  );
+}
+
 /** Every grant of a user, newest first: history for the Access card. */
 export const grantHistory = (db: D1Database, userId: string) =>
   all<PlatformGrantRow>(
@@ -96,7 +139,11 @@ export async function revokeAllGrants(
   by: string,
   now: number,
 ): Promise<PlatformRole[]> {
-  const live = await activePlatformGrants(db, userId);
+  const live = await all<{ role: PlatformRole }>(
+    db,
+    'SELECT role FROM platform_role_grants WHERE user_id = ? AND revoked_at IS NULL',
+    [userId],
+  );
   if (live.length === 0) return [];
   await run(
     db,

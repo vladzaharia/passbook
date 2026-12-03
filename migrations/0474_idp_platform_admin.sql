@@ -2,7 +2,7 @@
 -- `platform_role_grants`. The table is rebuilt with the CHECK widened (rows copied to _keep_*, dropped, recreated,
 -- restored, triggers recreated word for word from 0356 after the rows, so the dirty marks stay off the copied history).
 -- Nothing references it by a foreign key. Then every admin today gets a live grant, so none loses admin at deploy:
--- an active user with a `pocketid` identity whose `users.last_roles` names admin. The table has no reason column:
+-- an active user with a `pocketid` identity whose `users.last_roles` names admin or whose stored identity groups name an admin group. The table has no reason column:
 -- the seed rows are told apart by their id (`seed-admin-<user id>`) and are granted by the user themselves.
 
 -- rebuild:begin
@@ -28,12 +28,23 @@ CREATE INDEX platform_role_grants_granted_by ON platform_role_grants(granted_by)
 INSERT INTO platform_role_grants SELECT * FROM _keep_platform_role_grants;
 DROP TABLE _keep_platform_role_grants;
 
+-- A person is an admin today when their last Polaris ID sign-in had admin (`last_roles`), or when the groups that
+-- sign-in stored (`auth_identities.groups`, written only by an OIDC sign-in) name a platform admin group: an email-link
+-- sign-in rewrites `last_roles` to ["user"] and must not cost the owner admin. A migration cannot read env, so the two
+-- names are the configured OIDC_PLATFORM_ADMIN_GROUP values on 2026-12-03.
 INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at)
 SELECT 'seed-admin-' || u.id, u.id, 'platform_admin', u.id, CAST(strftime('%s', 'now') AS INTEGER) * 1000
 FROM users u
-WHERE u.status = 'active' AND json_valid(u.last_roles)
-  AND EXISTS (SELECT 1 FROM json_each(u.last_roles) r WHERE r.value = 'admin')
-  AND EXISTS (SELECT 1 FROM auth_identities a WHERE a.user_id = u.id AND a.provider = 'pocketid');
+WHERE u.status = 'active'
+  AND EXISTS (SELECT 1 FROM auth_identities a WHERE a.user_id = u.id AND a.provider = 'pocketid')
+  AND (
+    (json_valid(u.last_roles) AND EXISTS (SELECT 1 FROM json_each(u.last_roles) r WHERE r.value = 'admin'))
+    OR EXISTS (
+      SELECT 1 FROM auth_identities a
+      WHERE a.user_id = u.id AND a.provider = 'pocketid' AND json_valid(a.groups)
+        AND EXISTS (SELECT 1 FROM json_each(a.groups) g WHERE g.value IN ('wallet_admins', 'passbook_platform_admins'))
+    )
+  );
 
 CREATE TRIGGER platform_role_grants_immutable BEFORE UPDATE ON platform_role_grants
 WHEN NEW.id IS NOT OLD.id OR NEW.user_id IS NOT OLD.user_id OR NEW.role IS NOT OLD.role
