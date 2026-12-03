@@ -337,6 +337,7 @@ export const SEEDS: Record<string, unknown> = {
   'scan.postScanActions request': { ...scanRequest, actionId: 'admit' },
   'scan.putScanDraft request': { ref: IDS.idem, actionId: 'pay', amount: 12 },
   'scan.postScanScansByScanIdUndo request': { idempotencyKey: IDS.idem, scope },
+  'scan.postScanStaffBadgePin request': { challenge: uuid('badge-challenge') },
   'webhooks.postWebhookEndpoints request': {
     url: WEBHOOK_ENDPOINT.url,
     description: WEBHOOK_ENDPOINT.description,
@@ -1033,6 +1034,10 @@ export const SEEDS: Record<string, unknown> = {
     code: 'P7QK2XJ4MZ3TBWHN5RVC6DLE4A',
   },
   'scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus response': { screen: 'welcome' },
+  'scan.getScanKioskConfig response': {
+    name: 'Front kiosk',
+    help: { unstaffedText: 'Ask the desk when it is staffed.' },
+  },
   'scanners.getKioskPresets response': {
     items: [
       'gym_front_door',

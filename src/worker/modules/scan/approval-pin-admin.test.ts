@@ -17,8 +17,8 @@ const setMode = async (mode: string | null) => {
     );
 };
 
-const admin = (authTime: number | null) =>
-  ({ principal: 'admin', orgId: kit.org.id, authTime }) as unknown as ScanActor;
+const admin = (authTime: number | null, amr?: string) =>
+  ({ principal: 'admin', orgId: kit.org.id, authTime, amr }) as unknown as ScanActor;
 
 describe('an admin joined to a device needs a recent step-up under every mode', () => {
   for (const mode of [null, 'never', 'shared', 'always']) {
@@ -37,4 +37,18 @@ describe('an admin joined to a device needs a recent step-up under every mode', 
       expect(fresh).toMatchObject({ pinEntered: false, stepUp: true });
     });
   }
+});
+
+describe('the admin step-up URL comes from the one producer', () => {
+  it('asks Polaris ID again, or the token page for a break-glass session', async () => {
+    await expect(
+      requireDecisionPin(kit.ctx, admin(null, 'oidc'), 'remote_undo', undefined),
+    ).rejects.toMatchObject({
+      code: 'STEP_UP_REQUIRED',
+      signInUrl: '/auth/oidc/start?prompt=login&max_age=0',
+    });
+    await expect(
+      requireDecisionPin(kit.ctx, admin(null, 'breakglass'), 'remote_undo', undefined),
+    ).rejects.toMatchObject({ signInUrl: '/auth/breakglass' });
+  });
 });

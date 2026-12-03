@@ -8197,13 +8197,13 @@ type PassDetail struct {
 	Personalization  map[string]any                   `json:"personalization"`
 	FieldSources     map[string]string                `json:"fieldSources"`
 	PassJSON         map[string]any                   `json:"passJson"`
-	AssetBaseURL     string                           `json:"assetBaseUrl"`
+	AssetBaseURL     *string                          `json:"assetBaseUrl"`
 	AssetNames       []string                         `json:"assetNames"`
 	Stamps           map[string]any                   `json:"stamps,omitempty"`
 	Term             map[string]any                   `json:"term,omitempty"`
 	BlockedUsers     []PassDetailBlockedUsersItem     `json:"blockedUsers"`
-	DownloadURL      string                           `json:"downloadUrl"`
-	PublicURL        string                           `json:"publicUrl"`
+	DownloadURL      *string                          `json:"downloadUrl"`
+	PublicURL        *string                          `json:"publicUrl"`
 	TestPreview      *bool                            `json:"testPreview,omitempty"`
 	Channels         *PassDetailChannels              `json:"channels,omitempty"`
 	Registrations    int64                            `json:"registrations"`
@@ -14428,10 +14428,13 @@ type PlatformIdpSetupRetrieveResponseItemsItem struct {
 }
 
 type PlatformIdpSetupRetrieveResponseItemsItemRowsItem struct {
-	Key   string  `json:"key"`
-	State string  `json:"state"`
-	From  *string `json:"from,omitempty"`
-	To    *string `json:"to,omitempty"`
+	Key    string  `json:"key"`
+	State  string  `json:"state"`
+	From   *string `json:"from,omitempty"`
+	To     *string `json:"to,omitempty"`
+	Name   *string `json:"name,omitempty"`
+	Action *string `json:"action,omitempty"`
+	Reason *string `json:"reason,omitempty"`
 }
 
 type PlatformIdpSetupRetrieveResult = PlatformIdpSetupRetrieveResponse
@@ -14496,17 +14499,36 @@ type PlatformIdpSetupStartResult = PlatformIdpSetupStartResponse
 
 type PlatformInvitationsCreateParams struct {
 	Email     string   `json:"email"`
+	Name      *string  `json:"name,omitempty"`
 	Groups    []string `json:"groups,omitempty"`
 	Developer *bool    `json:"developer,omitempty"`
+	Support   *bool    `json:"support,omitempty"`
 	Personal  *bool    `json:"personal,omitempty"`
+	Org       any      `json:"org,omitempty"`
+}
+
+type PlatformInvitationsCreateParamsOrg1 struct {
+	Mode  string   `json:"mode"`
+	OrgID string   `json:"orgId"`
+	Roles []string `json:"roles"`
+}
+
+type PlatformInvitationsCreateParamsOrg2 struct {
+	Mode   string  `json:"mode"`
+	Name   string  `json:"name"`
+	Slug   string  `json:"slug"`
+	Preset *string `json:"preset,omitempty"`
 }
 
 type PlatformInvitationsCreateResponse struct {
 	ID         string                                     `json:"id"`
 	Email      string                                     `json:"email"`
+	Name       *string                                    `json:"name"`
 	Groups     []string                                   `json:"groups"`
 	Developer  bool                                       `json:"developer"`
+	Support    bool                                       `json:"support"`
 	Personal   bool                                       `json:"personal"`
+	Org        map[string]any                             `json:"org"`
 	State      string                                     `json:"state"`
 	CreatedAt  int64                                      `json:"createdAt"`
 	ExpiresAt  int64                                      `json:"expiresAt"`
@@ -14525,9 +14547,12 @@ type PlatformInvitationsCreateResponseCreatedBy struct {
 type PlatformInvitationsListItem struct {
 	ID         string                               `json:"id"`
 	Email      string                               `json:"email"`
+	Name       *string                              `json:"name"`
 	Groups     []string                             `json:"groups"`
 	Developer  bool                                 `json:"developer"`
+	Support    bool                                 `json:"support"`
 	Personal   bool                                 `json:"personal"`
+	Org        map[string]any                       `json:"org"`
 	State      string                               `json:"state"`
 	CreatedAt  int64                                `json:"createdAt"`
 	ExpiresAt  int64                                `json:"expiresAt"`
@@ -14544,6 +14569,8 @@ type PlatformInvitationsListItemCreatedBy struct {
 
 type PlatformInvitationsListQuery struct {
 	Cursor *string `json:"cursor,omitempty"`
+	Limit  *int64  `json:"limit,omitempty"`
+	State  *string `json:"state,omitempty"`
 }
 
 type PlatformInvitationsListResponse struct {
@@ -14554,9 +14581,12 @@ type PlatformInvitationsListResponse struct {
 type PlatformInvitationsListResponseItemsItem struct {
 	ID         string                                            `json:"id"`
 	Email      string                                            `json:"email"`
+	Name       *string                                           `json:"name"`
 	Groups     []string                                          `json:"groups"`
 	Developer  bool                                              `json:"developer"`
+	Support    bool                                              `json:"support"`
 	Personal   bool                                              `json:"personal"`
+	Org        map[string]any                                    `json:"org"`
 	State      string                                            `json:"state"`
 	CreatedAt  int64                                             `json:"createdAt"`
 	ExpiresAt  int64                                             `json:"expiresAt"`
@@ -14574,9 +14604,12 @@ type PlatformInvitationsListResponseItemsItemCreatedBy struct {
 type PlatformInvitationsResendResponse struct {
 	ID         string                                     `json:"id"`
 	Email      string                                     `json:"email"`
+	Name       *string                                    `json:"name"`
 	Groups     []string                                   `json:"groups"`
 	Developer  bool                                       `json:"developer"`
+	Support    bool                                       `json:"support"`
 	Personal   bool                                       `json:"personal"`
+	Org        map[string]any                             `json:"org"`
 	State      string                                     `json:"state"`
 	CreatedAt  int64                                      `json:"createdAt"`
 	ExpiresAt  int64                                      `json:"expiresAt"`
@@ -17454,36 +17487,40 @@ type PrintDesignsRetrieveResponseBaseline struct {
 }
 
 type PrintDesignsRetrieveResponseBaselineCutoutItem1 struct {
-	ID    string  `json:"id"`
-	From  *string `json:"from,omitempty"`
-	Keep  *bool   `json:"keep,omitempty"`
-	Kind  string  `json:"kind"`
-	Text  string  `json:"text"`
-	Size  *string `json:"size,omitempty"`
-	Align *string `json:"align,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineCutoutItem10 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineCutoutItem11 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Slot   string  `json:"slot"`
-	Fit    *string `json:"fit,omitempty"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineCutoutItem12 struct {
 	ID        string  `json:"id"`
 	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
 	Keep      *bool   `json:"keep,omitempty"`
 	Kind      string  `json:"kind"`
 	Link      any     `json:"link"`
@@ -17498,6 +17535,7 @@ type PrintDesignsRetrieveResponseBaselineCutoutItem12Link2 struct {
 type PrintDesignsRetrieveResponseBaselineCutoutItem2 struct {
 	ID       string  `json:"id"`
 	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
 	Keep     *bool   `json:"keep,omitempty"`
 	Kind     string  `json:"kind"`
 	Title    *string `json:"title,omitempty"`
@@ -17511,6 +17549,7 @@ type PrintDesignsRetrieveResponseBaselineCutoutItem2 struct {
 type PrintDesignsRetrieveResponseBaselineCutoutItem3 struct {
 	ID       string  `json:"id"`
 	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
 	Keep     *bool   `json:"keep,omitempty"`
 	Kind     string  `json:"kind"`
 	Label    string  `json:"label"`
@@ -17520,54 +17559,59 @@ type PrintDesignsRetrieveResponseBaselineCutoutItem3 struct {
 }
 
 type PrintDesignsRetrieveResponseBaselineCutoutItem4 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Weight *int64  `json:"weight,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineCutoutItem5 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineCutoutItem6 struct {
-	ID      string   `json:"id"`
-	From    *string  `json:"from,omitempty"`
-	Keep    *bool    `json:"keep,omitempty"`
-	Kind    string   `json:"kind"`
-	Title   *string  `json:"title,omitempty"`
-	Role    *string  `json:"role,omitempty"`
-	Lines   []string `json:"lines,omitempty"`
-	Style   *string  `json:"style,omitempty"`
-	Max     *int64   `json:"max,omitempty"`
-	Columns *int64   `json:"columns,omitempty"`
-	Size    *string  `json:"size,omitempty"`
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineCutoutItem7 struct {
-	ID    string   `json:"id"`
-	From  *string  `json:"from,omitempty"`
-	Keep  *bool    `json:"keep,omitempty"`
-	Kind  string   `json:"kind"`
-	Items []string `json:"items"`
-	Size  *string  `json:"size,omitempty"`
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineCutoutItem8 struct {
-	ID      string                                                     `json:"id"`
-	From    *string                                                    `json:"from,omitempty"`
-	Keep    *bool                                                      `json:"keep,omitempty"`
-	Kind    string                                                     `json:"kind"`
-	Title   *string                                                    `json:"title,omitempty"`
-	Pairs   []PrintDesignsRetrieveResponseBaselineCutoutItem8PairsItem `json:"pairs,omitempty"`
-	Source  *string                                                    `json:"source,omitempty"`
-	Columns any                                                        `json:"columns,omitempty"`
-	Size    *string                                                    `json:"size,omitempty"`
+	ID       string                                                     `json:"id"`
+	From     *string                                                    `json:"from,omitempty"`
+	FromHash *string                                                    `json:"fromHash,omitempty"`
+	Keep     *bool                                                      `json:"keep,omitempty"`
+	Kind     string                                                     `json:"kind"`
+	Title    *string                                                    `json:"title,omitempty"`
+	Pairs    []PrintDesignsRetrieveResponseBaselineCutoutItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                                    `json:"source,omitempty"`
+	Columns  any                                                        `json:"columns,omitempty"`
+	Size     *string                                                    `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineCutoutItem8PairsItem struct {
@@ -17576,44 +17620,49 @@ type PrintDesignsRetrieveResponseBaselineCutoutItem8PairsItem struct {
 }
 
 type PrintDesignsRetrieveResponseBaselineCutoutItem9 struct {
-	ID   string  `json:"id"`
-	From *string `json:"from,omitempty"`
-	Keep *bool   `json:"keep,omitempty"`
-	Kind string  `json:"kind"`
-	Text *string `json:"text,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineDetailsItem1 struct {
-	ID    string  `json:"id"`
-	From  *string `json:"from,omitempty"`
-	Keep  *bool   `json:"keep,omitempty"`
-	Kind  string  `json:"kind"`
-	Text  string  `json:"text"`
-	Size  *string `json:"size,omitempty"`
-	Align *string `json:"align,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineDetailsItem10 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineDetailsItem11 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Slot   string  `json:"slot"`
-	Fit    *string `json:"fit,omitempty"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineDetailsItem12 struct {
 	ID        string  `json:"id"`
 	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
 	Keep      *bool   `json:"keep,omitempty"`
 	Kind      string  `json:"kind"`
 	Link      any     `json:"link"`
@@ -17628,6 +17677,7 @@ type PrintDesignsRetrieveResponseBaselineDetailsItem12Link2 struct {
 type PrintDesignsRetrieveResponseBaselineDetailsItem2 struct {
 	ID       string  `json:"id"`
 	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
 	Keep     *bool   `json:"keep,omitempty"`
 	Kind     string  `json:"kind"`
 	Title    *string `json:"title,omitempty"`
@@ -17641,6 +17691,7 @@ type PrintDesignsRetrieveResponseBaselineDetailsItem2 struct {
 type PrintDesignsRetrieveResponseBaselineDetailsItem3 struct {
 	ID       string  `json:"id"`
 	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
 	Keep     *bool   `json:"keep,omitempty"`
 	Kind     string  `json:"kind"`
 	Label    string  `json:"label"`
@@ -17650,54 +17701,59 @@ type PrintDesignsRetrieveResponseBaselineDetailsItem3 struct {
 }
 
 type PrintDesignsRetrieveResponseBaselineDetailsItem4 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Weight *int64  `json:"weight,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineDetailsItem5 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineDetailsItem6 struct {
-	ID      string   `json:"id"`
-	From    *string  `json:"from,omitempty"`
-	Keep    *bool    `json:"keep,omitempty"`
-	Kind    string   `json:"kind"`
-	Title   *string  `json:"title,omitempty"`
-	Role    *string  `json:"role,omitempty"`
-	Lines   []string `json:"lines,omitempty"`
-	Style   *string  `json:"style,omitempty"`
-	Max     *int64   `json:"max,omitempty"`
-	Columns *int64   `json:"columns,omitempty"`
-	Size    *string  `json:"size,omitempty"`
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineDetailsItem7 struct {
-	ID    string   `json:"id"`
-	From  *string  `json:"from,omitempty"`
-	Keep  *bool    `json:"keep,omitempty"`
-	Kind  string   `json:"kind"`
-	Items []string `json:"items"`
-	Size  *string  `json:"size,omitempty"`
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineDetailsItem8 struct {
-	ID      string                                                      `json:"id"`
-	From    *string                                                     `json:"from,omitempty"`
-	Keep    *bool                                                       `json:"keep,omitempty"`
-	Kind    string                                                      `json:"kind"`
-	Title   *string                                                     `json:"title,omitempty"`
-	Pairs   []PrintDesignsRetrieveResponseBaselineDetailsItem8PairsItem `json:"pairs,omitempty"`
-	Source  *string                                                     `json:"source,omitempty"`
-	Columns any                                                         `json:"columns,omitempty"`
-	Size    *string                                                     `json:"size,omitempty"`
+	ID       string                                                      `json:"id"`
+	From     *string                                                     `json:"from,omitempty"`
+	FromHash *string                                                     `json:"fromHash,omitempty"`
+	Keep     *bool                                                       `json:"keep,omitempty"`
+	Kind     string                                                      `json:"kind"`
+	Title    *string                                                     `json:"title,omitempty"`
+	Pairs    []PrintDesignsRetrieveResponseBaselineDetailsItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                                     `json:"source,omitempty"`
+	Columns  any                                                         `json:"columns,omitempty"`
+	Size     *string                                                     `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineDetailsItem8PairsItem struct {
@@ -17706,44 +17762,49 @@ type PrintDesignsRetrieveResponseBaselineDetailsItem8PairsItem struct {
 }
 
 type PrintDesignsRetrieveResponseBaselineDetailsItem9 struct {
-	ID   string  `json:"id"`
-	From *string `json:"from,omitempty"`
-	Keep *bool   `json:"keep,omitempty"`
-	Kind string  `json:"kind"`
-	Text *string `json:"text,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineFootItem1 struct {
-	ID    string  `json:"id"`
-	From  *string `json:"from,omitempty"`
-	Keep  *bool   `json:"keep,omitempty"`
-	Kind  string  `json:"kind"`
-	Text  string  `json:"text"`
-	Size  *string `json:"size,omitempty"`
-	Align *string `json:"align,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineFootItem10 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineFootItem11 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Slot   string  `json:"slot"`
-	Fit    *string `json:"fit,omitempty"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineFootItem12 struct {
 	ID        string  `json:"id"`
 	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
 	Keep      *bool   `json:"keep,omitempty"`
 	Kind      string  `json:"kind"`
 	Link      any     `json:"link"`
@@ -17758,6 +17819,7 @@ type PrintDesignsRetrieveResponseBaselineFootItem12Link2 struct {
 type PrintDesignsRetrieveResponseBaselineFootItem2 struct {
 	ID       string  `json:"id"`
 	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
 	Keep     *bool   `json:"keep,omitempty"`
 	Kind     string  `json:"kind"`
 	Title    *string `json:"title,omitempty"`
@@ -17771,6 +17833,7 @@ type PrintDesignsRetrieveResponseBaselineFootItem2 struct {
 type PrintDesignsRetrieveResponseBaselineFootItem3 struct {
 	ID       string  `json:"id"`
 	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
 	Keep     *bool   `json:"keep,omitempty"`
 	Kind     string  `json:"kind"`
 	Label    string  `json:"label"`
@@ -17780,54 +17843,59 @@ type PrintDesignsRetrieveResponseBaselineFootItem3 struct {
 }
 
 type PrintDesignsRetrieveResponseBaselineFootItem4 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Weight *int64  `json:"weight,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineFootItem5 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineFootItem6 struct {
-	ID      string   `json:"id"`
-	From    *string  `json:"from,omitempty"`
-	Keep    *bool    `json:"keep,omitempty"`
-	Kind    string   `json:"kind"`
-	Title   *string  `json:"title,omitempty"`
-	Role    *string  `json:"role,omitempty"`
-	Lines   []string `json:"lines,omitempty"`
-	Style   *string  `json:"style,omitempty"`
-	Max     *int64   `json:"max,omitempty"`
-	Columns *int64   `json:"columns,omitempty"`
-	Size    *string  `json:"size,omitempty"`
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineFootItem7 struct {
-	ID    string   `json:"id"`
-	From  *string  `json:"from,omitempty"`
-	Keep  *bool    `json:"keep,omitempty"`
-	Kind  string   `json:"kind"`
-	Items []string `json:"items"`
-	Size  *string  `json:"size,omitempty"`
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineFootItem8 struct {
-	ID      string                                                   `json:"id"`
-	From    *string                                                  `json:"from,omitempty"`
-	Keep    *bool                                                    `json:"keep,omitempty"`
-	Kind    string                                                   `json:"kind"`
-	Title   *string                                                  `json:"title,omitempty"`
-	Pairs   []PrintDesignsRetrieveResponseBaselineFootItem8PairsItem `json:"pairs,omitempty"`
-	Source  *string                                                  `json:"source,omitempty"`
-	Columns any                                                      `json:"columns,omitempty"`
-	Size    *string                                                  `json:"size,omitempty"`
+	ID       string                                                   `json:"id"`
+	From     *string                                                  `json:"from,omitempty"`
+	FromHash *string                                                  `json:"fromHash,omitempty"`
+	Keep     *bool                                                    `json:"keep,omitempty"`
+	Kind     string                                                   `json:"kind"`
+	Title    *string                                                  `json:"title,omitempty"`
+	Pairs    []PrintDesignsRetrieveResponseBaselineFootItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                                  `json:"source,omitempty"`
+	Columns  any                                                      `json:"columns,omitempty"`
+	Size     *string                                                  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineFootItem8PairsItem struct {
@@ -17836,44 +17904,49 @@ type PrintDesignsRetrieveResponseBaselineFootItem8PairsItem struct {
 }
 
 type PrintDesignsRetrieveResponseBaselineFootItem9 struct {
-	ID   string  `json:"id"`
-	From *string `json:"from,omitempty"`
-	Keep *bool   `json:"keep,omitempty"`
-	Kind string  `json:"kind"`
-	Text *string `json:"text,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineInfoItem1 struct {
-	ID    string  `json:"id"`
-	From  *string `json:"from,omitempty"`
-	Keep  *bool   `json:"keep,omitempty"`
-	Kind  string  `json:"kind"`
-	Text  string  `json:"text"`
-	Size  *string `json:"size,omitempty"`
-	Align *string `json:"align,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineInfoItem10 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineInfoItem11 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Slot   string  `json:"slot"`
-	Fit    *string `json:"fit,omitempty"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineInfoItem12 struct {
 	ID        string  `json:"id"`
 	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
 	Keep      *bool   `json:"keep,omitempty"`
 	Kind      string  `json:"kind"`
 	Link      any     `json:"link"`
@@ -17888,6 +17961,7 @@ type PrintDesignsRetrieveResponseBaselineInfoItem12Link2 struct {
 type PrintDesignsRetrieveResponseBaselineInfoItem2 struct {
 	ID       string  `json:"id"`
 	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
 	Keep     *bool   `json:"keep,omitempty"`
 	Kind     string  `json:"kind"`
 	Title    *string `json:"title,omitempty"`
@@ -17901,6 +17975,7 @@ type PrintDesignsRetrieveResponseBaselineInfoItem2 struct {
 type PrintDesignsRetrieveResponseBaselineInfoItem3 struct {
 	ID       string  `json:"id"`
 	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
 	Keep     *bool   `json:"keep,omitempty"`
 	Kind     string  `json:"kind"`
 	Label    string  `json:"label"`
@@ -17910,54 +17985,59 @@ type PrintDesignsRetrieveResponseBaselineInfoItem3 struct {
 }
 
 type PrintDesignsRetrieveResponseBaselineInfoItem4 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Weight *int64  `json:"weight,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineInfoItem5 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineInfoItem6 struct {
-	ID      string   `json:"id"`
-	From    *string  `json:"from,omitempty"`
-	Keep    *bool    `json:"keep,omitempty"`
-	Kind    string   `json:"kind"`
-	Title   *string  `json:"title,omitempty"`
-	Role    *string  `json:"role,omitempty"`
-	Lines   []string `json:"lines,omitempty"`
-	Style   *string  `json:"style,omitempty"`
-	Max     *int64   `json:"max,omitempty"`
-	Columns *int64   `json:"columns,omitempty"`
-	Size    *string  `json:"size,omitempty"`
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineInfoItem7 struct {
-	ID    string   `json:"id"`
-	From  *string  `json:"from,omitempty"`
-	Keep  *bool    `json:"keep,omitempty"`
-	Kind  string   `json:"kind"`
-	Items []string `json:"items"`
-	Size  *string  `json:"size,omitempty"`
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineInfoItem8 struct {
-	ID      string                                                   `json:"id"`
-	From    *string                                                  `json:"from,omitempty"`
-	Keep    *bool                                                    `json:"keep,omitempty"`
-	Kind    string                                                   `json:"kind"`
-	Title   *string                                                  `json:"title,omitempty"`
-	Pairs   []PrintDesignsRetrieveResponseBaselineInfoItem8PairsItem `json:"pairs,omitempty"`
-	Source  *string                                                  `json:"source,omitempty"`
-	Columns any                                                      `json:"columns,omitempty"`
-	Size    *string                                                  `json:"size,omitempty"`
+	ID       string                                                   `json:"id"`
+	From     *string                                                  `json:"from,omitempty"`
+	FromHash *string                                                  `json:"fromHash,omitempty"`
+	Keep     *bool                                                    `json:"keep,omitempty"`
+	Kind     string                                                   `json:"kind"`
+	Title    *string                                                  `json:"title,omitempty"`
+	Pairs    []PrintDesignsRetrieveResponseBaselineInfoItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                                  `json:"source,omitempty"`
+	Columns  any                                                      `json:"columns,omitempty"`
+	Size     *string                                                  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineInfoItem8PairsItem struct {
@@ -17966,44 +18046,49 @@ type PrintDesignsRetrieveResponseBaselineInfoItem8PairsItem struct {
 }
 
 type PrintDesignsRetrieveResponseBaselineInfoItem9 struct {
-	ID   string  `json:"id"`
-	From *string `json:"from,omitempty"`
-	Keep *bool   `json:"keep,omitempty"`
-	Kind string  `json:"kind"`
-	Text *string `json:"text,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineLeadItem1 struct {
-	ID    string  `json:"id"`
-	From  *string `json:"from,omitempty"`
-	Keep  *bool   `json:"keep,omitempty"`
-	Kind  string  `json:"kind"`
-	Text  string  `json:"text"`
-	Size  *string `json:"size,omitempty"`
-	Align *string `json:"align,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineLeadItem10 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineLeadItem11 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Slot   string  `json:"slot"`
-	Fit    *string `json:"fit,omitempty"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineLeadItem12 struct {
 	ID        string  `json:"id"`
 	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
 	Keep      *bool   `json:"keep,omitempty"`
 	Kind      string  `json:"kind"`
 	Link      any     `json:"link"`
@@ -18018,6 +18103,7 @@ type PrintDesignsRetrieveResponseBaselineLeadItem12Link2 struct {
 type PrintDesignsRetrieveResponseBaselineLeadItem2 struct {
 	ID       string  `json:"id"`
 	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
 	Keep     *bool   `json:"keep,omitempty"`
 	Kind     string  `json:"kind"`
 	Title    *string `json:"title,omitempty"`
@@ -18031,6 +18117,7 @@ type PrintDesignsRetrieveResponseBaselineLeadItem2 struct {
 type PrintDesignsRetrieveResponseBaselineLeadItem3 struct {
 	ID       string  `json:"id"`
 	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
 	Keep     *bool   `json:"keep,omitempty"`
 	Kind     string  `json:"kind"`
 	Label    string  `json:"label"`
@@ -18040,54 +18127,59 @@ type PrintDesignsRetrieveResponseBaselineLeadItem3 struct {
 }
 
 type PrintDesignsRetrieveResponseBaselineLeadItem4 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Weight *int64  `json:"weight,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineLeadItem5 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineLeadItem6 struct {
-	ID      string   `json:"id"`
-	From    *string  `json:"from,omitempty"`
-	Keep    *bool    `json:"keep,omitempty"`
-	Kind    string   `json:"kind"`
-	Title   *string  `json:"title,omitempty"`
-	Role    *string  `json:"role,omitempty"`
-	Lines   []string `json:"lines,omitempty"`
-	Style   *string  `json:"style,omitempty"`
-	Max     *int64   `json:"max,omitempty"`
-	Columns *int64   `json:"columns,omitempty"`
-	Size    *string  `json:"size,omitempty"`
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineLeadItem7 struct {
-	ID    string   `json:"id"`
-	From  *string  `json:"from,omitempty"`
-	Keep  *bool    `json:"keep,omitempty"`
-	Kind  string   `json:"kind"`
-	Items []string `json:"items"`
-	Size  *string  `json:"size,omitempty"`
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineLeadItem8 struct {
-	ID      string                                                   `json:"id"`
-	From    *string                                                  `json:"from,omitempty"`
-	Keep    *bool                                                    `json:"keep,omitempty"`
-	Kind    string                                                   `json:"kind"`
-	Title   *string                                                  `json:"title,omitempty"`
-	Pairs   []PrintDesignsRetrieveResponseBaselineLeadItem8PairsItem `json:"pairs,omitempty"`
-	Source  *string                                                  `json:"source,omitempty"`
-	Columns any                                                      `json:"columns,omitempty"`
-	Size    *string                                                  `json:"size,omitempty"`
+	ID       string                                                   `json:"id"`
+	From     *string                                                  `json:"from,omitempty"`
+	FromHash *string                                                  `json:"fromHash,omitempty"`
+	Keep     *bool                                                    `json:"keep,omitempty"`
+	Kind     string                                                   `json:"kind"`
+	Title    *string                                                  `json:"title,omitempty"`
+	Pairs    []PrintDesignsRetrieveResponseBaselineLeadItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                                  `json:"source,omitempty"`
+	Columns  any                                                      `json:"columns,omitempty"`
+	Size     *string                                                  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineLeadItem8PairsItem struct {
@@ -18096,44 +18188,49 @@ type PrintDesignsRetrieveResponseBaselineLeadItem8PairsItem struct {
 }
 
 type PrintDesignsRetrieveResponseBaselineLeadItem9 struct {
-	ID   string  `json:"id"`
-	From *string `json:"from,omitempty"`
-	Keep *bool   `json:"keep,omitempty"`
-	Kind string  `json:"kind"`
-	Text *string `json:"text,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineStubItem1 struct {
-	ID    string  `json:"id"`
-	From  *string `json:"from,omitempty"`
-	Keep  *bool   `json:"keep,omitempty"`
-	Kind  string  `json:"kind"`
-	Text  string  `json:"text"`
-	Size  *string `json:"size,omitempty"`
-	Align *string `json:"align,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     string  `json:"text"`
+	Size     *string `json:"size,omitempty"`
+	Align    *string `json:"align,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineStubItem10 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineStubItem11 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Slot   string  `json:"slot"`
-	Fit    *string `json:"fit,omitempty"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Slot     string  `json:"slot"`
+	Fit      *string `json:"fit,omitempty"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineStubItem12 struct {
 	ID        string  `json:"id"`
 	From      *string `json:"from,omitempty"`
+	FromHash  *string `json:"fromHash,omitempty"`
 	Keep      *bool   `json:"keep,omitempty"`
 	Kind      string  `json:"kind"`
 	Link      any     `json:"link"`
@@ -18148,6 +18245,7 @@ type PrintDesignsRetrieveResponseBaselineStubItem12Link2 struct {
 type PrintDesignsRetrieveResponseBaselineStubItem2 struct {
 	ID       string  `json:"id"`
 	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
 	Keep     *bool   `json:"keep,omitempty"`
 	Kind     string  `json:"kind"`
 	Title    *string `json:"title,omitempty"`
@@ -18161,6 +18259,7 @@ type PrintDesignsRetrieveResponseBaselineStubItem2 struct {
 type PrintDesignsRetrieveResponseBaselineStubItem3 struct {
 	ID       string  `json:"id"`
 	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
 	Keep     *bool   `json:"keep,omitempty"`
 	Kind     string  `json:"kind"`
 	Label    string  `json:"label"`
@@ -18170,54 +18269,59 @@ type PrintDesignsRetrieveResponseBaselineStubItem3 struct {
 }
 
 type PrintDesignsRetrieveResponseBaselineStubItem4 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Weight *int64  `json:"weight,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Weight   *int64  `json:"weight,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineStubItem5 struct {
-	ID     string  `json:"id"`
-	From   *string `json:"from,omitempty"`
-	Keep   *bool   `json:"keep,omitempty"`
-	Kind   string  `json:"kind"`
-	Height *string `json:"height,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Height   *string `json:"height,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineStubItem6 struct {
-	ID      string   `json:"id"`
-	From    *string  `json:"from,omitempty"`
-	Keep    *bool    `json:"keep,omitempty"`
-	Kind    string   `json:"kind"`
-	Title   *string  `json:"title,omitempty"`
-	Role    *string  `json:"role,omitempty"`
-	Lines   []string `json:"lines,omitempty"`
-	Style   *string  `json:"style,omitempty"`
-	Max     *int64   `json:"max,omitempty"`
-	Columns *int64   `json:"columns,omitempty"`
-	Size    *string  `json:"size,omitempty"`
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Title    *string  `json:"title,omitempty"`
+	Role     *string  `json:"role,omitempty"`
+	Lines    []string `json:"lines,omitempty"`
+	Style    *string  `json:"style,omitempty"`
+	Max      *int64   `json:"max,omitempty"`
+	Columns  *int64   `json:"columns,omitempty"`
+	Size     *string  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineStubItem7 struct {
-	ID    string   `json:"id"`
-	From  *string  `json:"from,omitempty"`
-	Keep  *bool    `json:"keep,omitempty"`
-	Kind  string   `json:"kind"`
-	Items []string `json:"items"`
-	Size  *string  `json:"size,omitempty"`
+	ID       string   `json:"id"`
+	From     *string  `json:"from,omitempty"`
+	FromHash *string  `json:"fromHash,omitempty"`
+	Keep     *bool    `json:"keep,omitempty"`
+	Kind     string   `json:"kind"`
+	Items    []string `json:"items"`
+	Size     *string  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineStubItem8 struct {
-	ID      string                                                   `json:"id"`
-	From    *string                                                  `json:"from,omitempty"`
-	Keep    *bool                                                    `json:"keep,omitempty"`
-	Kind    string                                                   `json:"kind"`
-	Title   *string                                                  `json:"title,omitempty"`
-	Pairs   []PrintDesignsRetrieveResponseBaselineStubItem8PairsItem `json:"pairs,omitempty"`
-	Source  *string                                                  `json:"source,omitempty"`
-	Columns any                                                      `json:"columns,omitempty"`
-	Size    *string                                                  `json:"size,omitempty"`
+	ID       string                                                   `json:"id"`
+	From     *string                                                  `json:"from,omitempty"`
+	FromHash *string                                                  `json:"fromHash,omitempty"`
+	Keep     *bool                                                    `json:"keep,omitempty"`
+	Kind     string                                                   `json:"kind"`
+	Title    *string                                                  `json:"title,omitempty"`
+	Pairs    []PrintDesignsRetrieveResponseBaselineStubItem8PairsItem `json:"pairs,omitempty"`
+	Source   *string                                                  `json:"source,omitempty"`
+	Columns  any                                                      `json:"columns,omitempty"`
+	Size     *string                                                  `json:"size,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseBaselineStubItem8PairsItem struct {
@@ -18226,11 +18330,12 @@ type PrintDesignsRetrieveResponseBaselineStubItem8PairsItem struct {
 }
 
 type PrintDesignsRetrieveResponseBaselineStubItem9 struct {
-	ID   string  `json:"id"`
-	From *string `json:"from,omitempty"`
-	Keep *bool   `json:"keep,omitempty"`
-	Kind string  `json:"kind"`
-	Text *string `json:"text,omitempty"`
+	ID       string  `json:"id"`
+	From     *string `json:"from,omitempty"`
+	FromHash *string `json:"fromHash,omitempty"`
+	Keep     *bool   `json:"keep,omitempty"`
+	Kind     string  `json:"kind"`
+	Text     *string `json:"text,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseDefaultForItem struct {
@@ -19722,6 +19827,13 @@ type ScanSessionLevels struct {
 	Access  string `json:"access"`
 }
 
+type ScanSessionOrKiosk = any
+
+type ScanSessionOrKiosk2 struct {
+	Staff     map[string]any `json:"staff"`
+	ExpiresAt *int64         `json:"expiresAt"`
+}
+
 type ScanSessionStaffListItem struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
@@ -20582,6 +20694,13 @@ type ScanSummaryOverridesLatestItem struct {
 type ScanTemplateRef = map[string]any
 
 type ScanWorkspace = map[string]any
+
+type ScanWorkspaceOrKiosk = any
+
+type ScanWorkspaceOrKiosk2 struct {
+	Staff     map[string]any `json:"staff"`
+	ExpiresAt *int64         `json:"expiresAt"`
+}
 
 type ScanZonesArchiveResponse struct {
 	Occupancy         string                                  `json:"occupancy"`
@@ -21594,6 +21713,14 @@ type ScanningSessionsCreateParamsSettingsTags struct {
 	OfflineRecordMaxAge *int64   `json:"offlineRecordMaxAge,omitempty"`
 }
 
+type ScanningSessionsDevicesClearPinLockResponse struct {
+	ScannerID    string  `json:"scannerId"`
+	PINLocked    bool    `json:"pinLocked"`
+	PINLockScope *string `json:"pinLockScope"`
+}
+
+type ScanningSessionsDevicesClearPinLockResult = ScanningSessionsDevicesClearPinLockResponse
+
 type ScanningSessionsDevicesCreateBody = ScanningSessionsDevicesCreateParams
 
 type ScanningSessionsDevicesCreateParams struct {
@@ -21662,14 +21789,16 @@ type ScanningSessionsDevicesCreateParamsOverrides struct {
 type ScanningSessionsDevicesCreateResult = CreatedScanningDevice
 
 type ScanningSessionsDevicesKioskStatusResponse struct {
-	Screen    *string                                          `json:"screen"`
-	At        *int64                                           `json:"at"`
-	Battery   map[string]any                                   `json:"battery"`
-	Camera    *string                                          `json:"camera"`
-	NFCReader NfcReaderStatus                                  `json:"nfcReader"`
-	Today     ScanningSessionsDevicesKioskStatusResponseToday  `json:"today"`
-	Help      ScanningSessionsDevicesKioskStatusResponseHelp   `json:"help"`
-	Misses    ScanningSessionsDevicesKioskStatusResponseMisses `json:"misses"`
+	Screen       *string                                          `json:"screen"`
+	At           *int64                                           `json:"at"`
+	Battery      map[string]any                                   `json:"battery"`
+	Camera       *string                                          `json:"camera"`
+	NFCReader    NfcReaderStatus                                  `json:"nfcReader"`
+	Today        ScanningSessionsDevicesKioskStatusResponseToday  `json:"today"`
+	Help         ScanningSessionsDevicesKioskStatusResponseHelp   `json:"help"`
+	Misses       ScanningSessionsDevicesKioskStatusResponseMisses `json:"misses"`
+	PINLocked    bool                                             `json:"pinLocked"`
+	PINLockScope *string                                          `json:"pinLockScope"`
 }
 
 type ScanningSessionsDevicesKioskStatusResponseHelp struct {
@@ -24774,6 +24903,7 @@ type WebhookEndpoint struct {
 	LastStatus              *int64   `json:"lastStatus"`
 	SecretCreatedAt         *int64   `json:"secretCreatedAt"`
 	PreviousSecretExpiresAt *int64   `json:"previousSecretExpiresAt"`
+	OwnerConnectionID       *string  `json:"ownerConnectionId"`
 	CreatedAt               int64    `json:"createdAt"`
 }
 
@@ -24882,6 +25012,7 @@ type WebhookEndpointsEnsureCaptureResult = CaptureEndpointCreated
 
 type WebhookEndpointsListQuery struct {
 	Cursor *string `json:"cursor,omitempty"`
+	Owner  *string `json:"owner,omitempty"`
 }
 
 type WebhookEndpointsRetrieveResult = WebhookEndpoint
@@ -25084,3 +25215,32 @@ type WebhookTestResult struct {
 	ErrorCode  *string `json:"errorCode"`
 	CaptureID  *string `json:"captureId"`
 }
+
+type ZapierHooksCreateBody = ZapierHooksCreateParams
+
+type ZapierHooksCreateParams struct {
+	HookURL     string   `json:"hookUrl"`
+	Event       string   `json:"event"`
+	TemplateIds []string `json:"templateIds,omitempty"`
+}
+
+type ZapierHooksCreateResponse struct {
+	ID        string `json:"id"`
+	Event     string `json:"event"`
+	CreatedAt int64  `json:"createdAt"`
+}
+
+type ZapierHooksCreateResult = ZapierHooksCreateResponse
+
+type ZapierRetrieveCurrentResponse struct {
+	OrgID        string `json:"orgId"`
+	OrgName      string `json:"orgName"`
+	ConnectionID string `json:"connectionId"`
+	Mode         string `json:"mode"`
+}
+
+type ZapierRetrieveCurrentResult = ZapierRetrieveCurrentResponse
+
+type ZapierSamplesRetrieveResponse = []WebhookEvent
+
+type ZapierSamplesRetrieveResult = ZapierSamplesRetrieveResponse

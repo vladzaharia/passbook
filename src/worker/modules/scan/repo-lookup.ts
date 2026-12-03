@@ -287,3 +287,9 @@ export async function candidateById(db: Db, orgId: string, id: string): Promise<
   const row = await byIdStmt(db, orgId, id).first<Raw>();
   return row ? toCandidate(row) : null;
 }
+
+/** The ids of a search page, as a subquery for statements that read the page's passes. */
+export const pageIds = (page: { sql: string; params: readonly SqlValue[] }) => ({
+  sql: `SELECT page.id FROM (${page.sql}) page`,
+  params: page.params,
+});

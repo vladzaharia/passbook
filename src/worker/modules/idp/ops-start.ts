@@ -11,7 +11,6 @@ import {
   UnavailableError,
 } from '../../platform/errors.ts';
 import { principalOf } from '../../platform/idempotency.ts';
-import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { toDto } from '../operations/dto.ts';
@@ -23,6 +22,7 @@ import { bindingActorOf } from './actor.ts';
 import { idpClient, idpConfigured } from './client.ts';
 import { desiredState } from './desired.ts';
 import { IDP_UNAVAILABLE_MESSAGE } from './errors.ts';
+import { limitIdpOps } from './ops-limit.ts';
 import { restoreTarget } from './ops-runs.ts';
 import { latchedAt } from './repo-scim.ts';
 import { statesOfUser } from './repo-state.ts';
@@ -136,7 +136,7 @@ export async function startIdpOp(
 }
 
 export const limited = (ctx: ServiceContext, { actor }: Caller) =>
-  enforceRateLimit(ctx.env, 'RL_REFRESH', `RL_REFRESH:idp-ops:${actor.actorId}`);
+  limitIdpOps(ctx.env, actor.actorId);
 
 export function needBinding(ctx: ServiceContext): void {
   if (!idpConfigured(ctx.env))

@@ -148,6 +148,30 @@ describe('gallery groups and search', () => {
     expect(screen.getByRole('link', { name: 'Staff badge' })).toBeInTheDocument();
   });
 
+  it('keeps the Member / Staff choice above the tile cover and Use carries the choice', async () => {
+    const user = userEvent.setup();
+    await renderApp('/admin/blueprints', {
+      session: 'admin',
+      ...access,
+      handlers: catalog([...CATALOG, bp('staff-badge', 'Staff badge', { group: 'get-in' })]),
+    });
+    const choice = await screen.findByRole('radiogroup', { name: 'Access card for' });
+    // jsdom has no layout: the stage must sit above the link's ::after cover and pass clicks through.
+    const stage = choice.closest('.bp-stage');
+    expect(stage).toHaveClass('z-10', 'pointer-events-none');
+    expect(choice.parentElement).toHaveClass('pointer-events-auto');
+    await user.click(within(choice).getByRole('radio', { name: 'Staff' }));
+    expect(within(choice).getByRole('radio', { name: 'Staff' })).toBeChecked();
+    // Keyboard: Tab reaches the choice, an arrow switches it back.
+    within(choice).getByRole('radio', { name: 'Staff' }).focus();
+    await user.keyboard('{ArrowLeft}');
+    expect(within(choice).getByRole('radio', { name: 'Member' })).toBeChecked();
+    expect(screen.getByRole('button', { name: 'Use Access card' })).toBeInTheDocument();
+    await user.click(within(choice).getByRole('radio', { name: 'Staff' }));
+    await user.click(screen.getByRole('button', { name: 'Use Staff badge' }));
+    expect(screen.queryByRole('button', { name: 'Use Access card' })).toBeNull();
+  });
+
   it('shows the Access card alone while there is no Staff badge', async () => {
     await renderApp('/admin/blueprints', {
       session: 'admin',

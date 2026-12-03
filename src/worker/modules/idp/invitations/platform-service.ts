@@ -1,13 +1,15 @@
 import type {
   CreatePlatformInvitation,
-  PlatformInvitation,
   PlatformInvitationCreated,
+  PlatformInvitationOrgInput,
 } from '../../../../shared/contracts/platform-invitations.ts';
+import { PROVISION_COPY } from '../../../../shared/copy/platform-invite.ts';
 import { INVITE_PATH, INVITE_PREFIX } from '../../../../shared/invitation-link.ts';
 import type { Actor } from '../../../platform/actor.ts';
 import { baseUrl } from '../../../platform/env.ts';
 import {
   ConflictError,
+  ForbiddenError,
   NotFoundError,
   UnavailableError,
   ValidationError,
@@ -21,47 +23,48 @@ import { userName } from '../../orgs/repo-members.ts';
 import { auditActorOf } from '../actor.ts';
 import { idpClient, idpConfigured } from '../client.ts';
 import { platformInvitationEmail } from './platform-email.ts';
+import { dto } from './platform-list.ts';
 import { platformInviteOf } from './platform-resolve.ts';
+import {
+  assertSupportSignsIn,
+  checkProvisionOrg,
+  checkProvisionRate,
+  type PreparedOrg,
+  prepareProvisionOrg,
+  undoProvisionOrg,
+} from './provision-org.ts';
 import {
   groupNames,
   insertPlatform,
-  listPlatform,
   openPlatformFor,
   type PlatformRow,
   platformById,
   revokePlatform,
+  secondOpen,
 } from './repo-platform.ts';
+import { type NewOrgSpec, platformOrg } from './repo-platform-row.ts';
 import { withdrawSetups } from './withdraw.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 const TTL = 7 * DAY;
-const LISTED_FOR = 30 * DAY;
-const LIST_LIMIT = 200;
-
-function dto(row: PlatformRow, now: number): PlatformInvitation {
-  const invite = platformInviteOf(row, now);
-  return {
-    id: row.id,
-    email: row.email,
-    groups: invite?.groups ?? [],
-    developer: row.developer === 1,
-    personal: row.personal === 1,
-    state: invite?.state ?? 'revoked',
-    createdAt: row.created_at,
-    expiresAt: row.expires_at,
-    acceptedAt: row.accepted_at,
-    revokedAt: row.revoked_at,
-    createdBy: {
-      kind: row.created_by_key ? 'key' : 'user',
-      id: row.created_by_key ?? row.created_by_user ?? '',
-      name: row.creator_name,
-    },
-  };
-}
+const pending = () =>
+  new ConflictError(
+    'This address already has a pending invitation. Revoke it to send a new one.',
+    'PLATFORM_INVITE_PENDING',
+  );
 
 /** Polaris ID changes are refused in dry run, and unless it is reachable, healthy and has the groups sign-in reads. */
-async function assertLive(ctx: ServiceContext, developer: boolean): Promise<void> {
-  if (await idpReady(ctx, developer ? ['developer'] : [])) return;
+async function assertLive(
+  ctx: ServiceContext,
+  needs: { developer: boolean; org: boolean },
+): Promise<void> {
+  if (
+    await idpReady(ctx, [
+      ...(needs.developer ? ['developer' as const] : []),
+      ...(needs.org ? ['console' as const] : []),
+    ])
+  )
+    return;
   const dry =
     idpConfigured(ctx.env) &&
     (await idpClient(ctx.env, ctx.log)
@@ -76,22 +79,36 @@ async function assertLive(ctx: ServiceContext, developer: boolean): Promise<void
       );
 }
 
-export async function listPlatformInvitations(
-  ctx: ServiceContext,
-): Promise<{ items: PlatformInvitation[]; nextCursor: null }> {
-  const now = ctx.clock.now();
-  const rows = await listPlatform(ctx.env.DB, now - LISTED_FOR, LIST_LIMIT, now);
-  return { items: rows.map((row) => dto(row, now)), nextCursor: null };
-}
-
 interface Issued {
   email: string;
+  name: string | null;
   groups: readonly string[];
   developer: boolean;
+  support: boolean;
   personal: boolean;
+  org: PlatformInvitationOrgInput | undefined;
+  /** An existing org's name, from the checks. */
+  orgName: string | null;
 }
 
-/** Writes the row and mails the link; a failed mail revokes the row. The link comes back once. */
+/** The audit detail: what was granted, never the address. */
+function detailOf(op: string, input: Issued, prepared: PreparedOrg) {
+  return {
+    op,
+    groups: input.groups.length,
+    developer: input.developer,
+    ...(input.support && { support: true }),
+    ...(input.personal && { personal: true }),
+    ...(input.org && {
+      org: input.org.mode,
+      ...(input.org.mode === 'existing'
+        ? { orgId: input.org.orgId, roles: input.org.roles }
+        : { preset: prepared.newOrg?.preset }),
+    }),
+  };
+}
+
+/** Writes the rows and mails the link; a failed mail revokes both rows. The link comes back once. */
 async function issue(
   ctx: ServiceContext,
   actor: Actor,
@@ -102,34 +119,47 @@ async function issue(
   const now = ctx.clock.now();
   const secret = `${INVITE_PREFIX.platform}${ctx.ids.token(32)}`;
   const id = ctx.ids.id();
-  await insertPlatform(
+  const orgId = input.org?.mode === 'existing' ? input.org.orgId : null;
+  const prepared = await prepareProvisionOrg(
     ctx,
-    {
-      id,
-      email: input.email,
-      hash: await sha256Hex(secret),
-      groups: input.groups,
-      developer: input.developer,
-      personal: input.personal,
-      createdByUser: actor.userId,
-      createdByKey: actor.keyId,
-      now,
-      expires: now + TTL,
-      claimUntil: now + TTL + DAY,
-    },
-    {
-      ...auditActorOf(actor),
-      action: 'idp.invite_platform',
-      targetType: 'platform_invitation',
-      targetId: id,
-      detail: {
-        op,
-        groups: input.groups.length,
-        developer: input.developer,
-        ...(input.personal && { personal: true }),
-      },
-    },
+    actor,
+    input.org,
+    input.email,
+    input.orgName,
+    now + TTL + DAY,
   );
+  try {
+    await insertPlatform(
+      ctx,
+      {
+        id,
+        email: input.email,
+        hash: await sha256Hex(secret),
+        groups: input.groups,
+        developer: input.developer,
+        personal: input.personal,
+        name: input.name,
+        support: input.support,
+        orgInvitationId: prepared.orgInvitationId,
+        newOrg: prepared.newOrg,
+        createdByUser: actor.userId,
+        createdByKey: actor.keyId,
+        now,
+        expires: now + TTL,
+        claimUntil: now + TTL + DAY,
+      },
+      {
+        ...auditActorOf(actor),
+        action: op === 'create' ? 'idp.provision' : 'idp.provision_resend',
+        targetType: 'platform_invitation',
+        targetId: id,
+        detail: detailOf(op, input, prepared),
+      },
+    );
+  } catch (error) {
+    await undoProvisionOrg(ctx, actor, orgId, prepared.orgInvitationId);
+    throw (await secondOpen(db, input.email, now, error)) ? pending() : error;
+  }
   const link = `${baseUrl(ctx.env)}${INVITE_PATH}#${secret}`;
   try {
     await createEmailBindingMailer(ctx.env).send({
@@ -137,19 +167,41 @@ async function issue(
       ...platformInvitationEmail({
         link,
         base: baseUrl(ctx.env),
-        developer: input.developer,
         inviter: actor.userId ? await userName(db, actor.userId) : null,
+        name: input.name,
+        items: {
+          developer: input.developer,
+          support: input.support,
+          personal: input.personal,
+          groups: input.groups.length,
+          org: prepared.orgName
+            ? {
+                mode: input.org?.mode ?? 'new',
+                name: prepared.orgName,
+                roles: input.org?.mode === 'existing' ? input.org.roles : [],
+              }
+            : null,
+        },
       }),
     });
   } catch {
     // Provider errors can contain message content, including the secret link, so none is logged.
-    ctx.log.error('platform_invitation.send_failed', { code: 'PLATFORM_INVITE_SEND_FAILED' });
+    ctx.log.error('platform_invitation.send_failed', { code: 'PROVISION_SEND_FAILED' });
     await revokePlatform(db, id, ctx.clock.now());
-    throw new UnavailableError('Unable to deliver the invitation.');
+    await undoProvisionOrg(ctx, actor, orgId, prepared.orgInvitationId);
+    throw new UnavailableError(PROVISION_COPY.sendFailed, 'PROVISION_SEND_FAILED');
   }
   const row = await platformById(db, id, ctx.clock.now());
   if (!row) throw new NotFoundError();
   return { ...dto(row, now), link };
+}
+
+async function assertGroupsKnown(ctx: ServiceContext, groups: readonly string[]): Promise<void> {
+  const known = await groupNames(ctx.env.DB, groups);
+  if (groups.some((key) => !known.has(key)))
+    throw new ValidationError('That group does not exist.', [
+      { path: 'groups', message: 'That group does not exist.' },
+    ]);
 }
 
 export async function createPlatformInvitation(
@@ -157,19 +209,42 @@ export async function createPlatformInvitation(
   actor: Actor,
   input: CreatePlatformInvitation,
 ): Promise<PlatformInvitationCreated> {
-  await assertLive(ctx, input.developer);
-  const known = await groupNames(ctx.env.DB, input.groups);
-  const missing = input.groups.find((key) => !known.has(key));
-  if (missing !== undefined)
-    throw new ValidationError('That group does not exist.', [
-      { path: 'groups', message: 'That group does not exist.' },
-    ]);
-  if (await openPlatformFor(ctx.env.DB, input.email, ctx.clock.now()))
-    throw new ConflictError(
-      'This address already has a pending invitation. Revoke it to send a new one.',
-      'PLATFORM_INVITE_PENDING',
-    );
-  return issue(ctx, actor, 'create', input);
+  // Only a person with a step-up session creates; a key is refused at the route, and again here.
+  if (actor.userId === null) throw new ForbiddenError('Sign in as a person.', 'PERSON_REQUIRED');
+  assertSupportSignsIn(input);
+  await assertLive(ctx, { developer: input.developer, org: input.org !== undefined });
+  await assertGroupsKnown(ctx, input.groups);
+  const orgName = await checkProvisionOrg(ctx, actor, input.org);
+  if (await openPlatformFor(ctx.env.DB, input.email, ctx.clock.now())) throw pending();
+  await checkProvisionRate(ctx, actor, input.org?.mode === 'new');
+  return issue(ctx, actor, 'create', {
+    email: input.email,
+    name: input.name ?? null,
+    groups: input.groups,
+    developer: input.developer,
+    support: input.support,
+    personal: input.personal,
+    org: input.org,
+    orgName,
+  });
+}
+
+/** The org choice a stored row stands for, to check and write again. */
+function orgOfRow(row: PlatformRow): PlatformInvitationOrgInput | undefined {
+  const org = platformOrg(row);
+  if (!org) return undefined;
+  if (org.mode === 'existing' && org.id)
+    return { mode: 'existing', orgId: org.id, roles: org.roles };
+  const spec = JSON.parse(row.new_org ?? '{}') as NewOrgSpec;
+  return { mode: 'new', name: spec.name, slug: spec.slug, preset: spec.preset as never };
+}
+
+/** Ends the row and its paired org invitation, and withdraws its setups. True when the row was open. */
+async function endRow(ctx: ServiceContext, actor: Actor, row: PlatformRow): Promise<boolean> {
+  if (!(await revokePlatform(ctx.env.DB, row.id, ctx.clock.now()))) return false;
+  await undoProvisionOrg(ctx, actor, row.org_invitation_org, row.org_invitation_id);
+  await withdrawSetups(ctx, 'platform', row.id);
+  return true;
 }
 
 /** A new secret on a new row; the old row is revoked (rows are immutable). Pending and expired invitations only. */
@@ -178,21 +253,28 @@ export async function resendPlatformInvitation(
   actor: Actor,
   id: string,
 ): Promise<PlatformInvitationCreated> {
+  if (actor.userId === null) throw new ForbiddenError('Sign in as a person.', 'PERSON_REQUIRED');
   const old = await platformById(ctx.env.DB, id, ctx.clock.now());
   if (!old) throw new NotFoundError();
   const invite = platformInviteOf(old, ctx.clock.now());
   if (!invite || invite.state === 'accepted' || invite.state === 'revoked')
     throw new ConflictError('This invitation has ended.', 'PLATFORM_INVITE_CONFLICT');
-  await assertLive(ctx, invite.developer);
-  // The old row goes first, so the pending-address check does not meet it; the new row follows at once.
-  if (!(await revokePlatform(ctx.env.DB, id, ctx.clock.now())))
+  const org = orgOfRow(old);
+  await assertLive(ctx, { developer: invite.developer, org: org !== undefined });
+  // Every check runs before the old row ends, so a refusal leaves it as it was.
+  const orgName = await checkProvisionOrg(ctx, actor, org, id);
+  await checkProvisionRate(ctx, actor);
+  if (!(await endRow(ctx, actor, old)))
     throw new ConflictError('This invitation has ended.', 'PLATFORM_INVITE_CONFLICT');
-  await withdrawSetups(ctx, 'platform', id);
   return issue(ctx, actor, 'resend', {
     email: old.email,
+    name: old.name,
     groups: invite.groups,
     developer: invite.developer,
+    support: old.support === 1,
     personal: invite.personal,
+    org,
+    orgName,
   });
 }
 
@@ -203,14 +285,13 @@ export async function revokePlatformInvitation(
 ): Promise<void> {
   const row = await platformById(ctx.env.DB, id, ctx.clock.now());
   if (!row) throw new NotFoundError();
-  if (!(await revokePlatform(ctx.env.DB, id, ctx.clock.now())))
+  if (!(await endRow(ctx, actor, row)))
     throw new ConflictError('This invitation has ended.', 'PLATFORM_INVITE_CONFLICT');
   await recordAudit(ctx, {
     ...auditActorOf(actor),
-    action: 'idp.invite_platform',
+    action: 'idp.provision_revoke',
     targetType: 'platform_invitation',
     targetId: id,
     detail: { op: 'revoke' },
   });
-  await withdrawSetups(ctx, 'platform', id);
 }

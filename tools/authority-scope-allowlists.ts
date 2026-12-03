@@ -78,6 +78,25 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
       'org_memberships:433f77c699a7',
     ],
   },
+  'src/worker/modules/idp/invitations/repo-provision-accept.ts': {
+    reason:
+      'a provision accept joins or makes an org for a person who holds no membership yet, so no grant principal exists; the secret with a strong session holding the invited address is the authority, every statement is fenced in SQL by the invitation being open and its creator still a live platform admin, and one gate update the rest key on rolls the batch back whole',
+    writes: [
+      'billing_accounts:eef5ea158d9c',
+      'billing_accounts:eef5ea158d9c@use',
+      'billing_subscriptions:9a995c05c99e',
+      'billing_subscriptions:9a995c05c99e@use',
+      'org_entitlements:74931a51d781',
+      'org_entitlements:74931a51d781@use',
+      'org_invitations:725d8fe24851',
+      'org_invitations:725d8fe24851@use',
+      'org_invitations:b0412e5d7f2e',
+      'org_invitations:b0412e5d7f2e@use',
+      'org_memberships:24e4f387f05b',
+      'org_memberships:24e4f387f05b@use',
+      'orgs:a2406fa1c99f',
+    ],
+  },
   'src/worker/modules/settings/repo.ts': {
     reason: 'system-scope job values (cron runs, identity checks); the settings routes use grants',
     writes: ['settings:4b2f1a4579d8'],
@@ -211,7 +230,7 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
   },
   'src/worker/modules/webhooks/repo-delivery-state.ts': {
     reason:
-      'the capture of a signed request on a capture endpoint (developer org, Test; the triggers hold it to its own org, 600 an hour and 200 per endpoint), lane claim, attempt, retry, finish and cancel bookkeeping for deliveries created by the pass_events trigger (the trigger and composite FKs are the authority), plus the endpoint health and status writes no trigger authorizes (consecutive_failures, failing_since, last_success_at, lane_token, status = disabled with its cancel and audit row); no tenant principal at send time. Only webhooks/{deliver,dispatch,jobs,kick}.ts may import it (check-sizes boundary)',
+      'the capture of a signed request on a capture endpoint (developer org, Test; the triggers hold it to its own org, 600 an hour and 200 per endpoint), lane claim, attempt, retry, finish and cancel bookkeeping for deliveries created by the pass_events trigger (the trigger and composite FKs are the authority), plus the endpoint health and status writes no trigger authorizes (consecutive_failures, failing_since, last_success_at, lane_token, status = disabled with its cancel and audit row, and the delete of a Zapier-owned endpoint that answered 410, with its audit row); no tenant principal at send time. Only webhooks/{deliver,dispatch,jobs,kick}.ts may import it (check-sizes boundary)',
     writes: [
       'webhook_attempts:14e5061ed595',
       'webhook_captures:394f11de3c79',
@@ -221,9 +240,10 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
       'webhook_deliveries:f3354348cdcf',
       'webhook_endpoints:15238020ed80',
       'webhook_endpoints:42fc667a61e0',
-      'webhook_endpoints:641fa0530214',
+      'webhook_endpoints:664c273594a3',
       'webhook_endpoints:a887b7fdf39d',
       'webhook_endpoints:ce93d6a8adaa',
+      'webhook_endpoints:d75b70fee863',
       'webhook_endpoints:f0e71da67ea9',
     ],
   },

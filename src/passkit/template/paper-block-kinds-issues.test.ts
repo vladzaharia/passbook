@@ -99,4 +99,16 @@ describe('media kind checks', () => {
       runIn({ cutout: [code()] }, undefined, 'letter').some((g) => g.includes('PAPER_BLOCK_CODE')),
     ).toBe(true);
   });
+  it('T3: a list for a region the design does not draw is a warning, not an error', () => {
+    const n = [{ id: 'n', kind: 'note', text: 'n' }];
+    const got = runIn(
+      { lead: n, details: n, stub: n, info: n, foot: n, cutout: n },
+      undefined,
+      'cr80',
+    );
+    expect(got.filter((g) => g.startsWith('error:'))).toEqual([]);
+    expect(got.some((g) => /^warn:PAPER_BLOCK_REGION:paper\.blocks\.regions\.\w+$/.test(g))).toBe(
+      true,
+    );
+  });
 });

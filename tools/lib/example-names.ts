@@ -87,6 +87,7 @@ const KEYED: [RegExp, RegExp, string][] = [
   [/^metrics$/, /^name$/, 'org'],
   [/^(users|me)$/, /^name$/, 'person'],
   [/^developer$/, /^name$/, 'person'],
+  [/^platform$/, /^name$/, 'person'],
   [/^me$/, /^title$/, 'pass'],
   [/^assistant$/, /^title$/, 'template'],
   [/^assistant$/, /^label$/, 'component'],

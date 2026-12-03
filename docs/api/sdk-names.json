@@ -153,6 +153,12 @@
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
+  "auth.getAuthStepUpDone": {
+    "resource": "auth",
+    "method": "retrieveStepUpDonePage",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
   "auth.getAuthOidcCallback": {
     "resource": "auth.oidc",
     "method": "callback",
@@ -168,6 +174,12 @@
   "auth.getAuthOidcStart": {
     "resource": "auth.oidc",
     "method": "start",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.getAuthSignInContinue": {
+    "resource": "auth",
+    "method": "resumeSignIn",
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
@@ -204,6 +216,12 @@
   "auth.postAuthNativeExchange": {
     "resource": "auth.native",
     "method": "create",
+    "sdk": false,
+    "reason": "Browser sign-in flow."
+  },
+  "auth.postAuthSignIn": {
+    "resource": "auth",
+    "method": "signIn",
     "sdk": false,
     "reason": "Browser sign-in flow."
   },
@@ -440,6 +458,10 @@
   "connections.deleteConnectionsByIdWebhookSecretPrevious": {
     "resource": "connections",
     "method": "revokePreviousWebhookSecret"
+  },
+  "connections.deleteConnectionsByIdZapierHooksByHookId": {
+    "resource": "connections.zapierHooks",
+    "method": "delete"
   },
   "connections.deleteConnectionsUploadsByFileId": {
     "resource": "connections.uploads",
@@ -2593,6 +2615,18 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanStaffBadge": {
+    "resource": "terminal.staff",
+    "method": "signInWithBadge",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanStaffBadgePin": {
+    "resource": "terminal.staff",
+    "method": "confirmBadgePin",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanStaffExtend": {
     "resource": "terminal.staff",
     "method": "renewSignIn",
@@ -2602,6 +2636,12 @@
   "scan.postScanStaffPin": {
     "resource": "terminal.staff",
     "method": "setPin",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanStaffStepUp": {
+    "resource": "terminal.staff",
+    "method": "confirmLevel",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -3664,5 +3704,61 @@
   "connections.postConnectionsByIdZapierKey": {
     "resource": "connections",
     "method": "createZapierKey"
+  },
+  "zapier.deleteZapierHooksById": {
+    "resource": "zapier.hooks",
+    "method": "delete"
+  },
+  "zapier.getZapierMe": {
+    "resource": "zapier",
+    "method": "retrieveCurrent"
+  },
+  "zapier.getZapierSamplesByEvent": {
+    "resource": "zapier.samples",
+    "method": "retrieve"
+  },
+  "zapier.postZapierHooks": {
+    "resource": "zapier.hooks",
+    "method": "create"
+  },
+  "scan.getScanKioskConfig": {
+    "resource": "terminal.kiosk",
+    "method": "retrieveConfig",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskHeartbeat": {
+    "resource": "terminal.kiosk",
+    "method": "submitHeartbeat",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdClearPinLock": {
+    "resource": "scanningSessions.devices",
+    "method": "clearPinLock"
+  },
+  "scan.postScanKioskStaffAdmit": {
+    "resource": "terminal.kiosk",
+    "method": "approveEntry",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffPause": {
+    "resource": "terminal.kiosk",
+    "method": "pauseDevice",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffResume": {
+    "resource": "terminal.kiosk",
+    "method": "resumeDevice",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffExit": {
+    "resource": "terminal.kiosk",
+    "method": "unpairDevice",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
   }
 }

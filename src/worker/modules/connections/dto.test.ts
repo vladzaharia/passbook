@@ -148,3 +148,16 @@ describe('connectorInfo', () => {
     }
   });
 });
+
+describe('toDto mapping', () => {
+  it('keeps direction and master, and omits them when absent', async () => {
+    const row = await webhookRow();
+    const mapping = {
+      email: { from: 'a', direction: 'both' as const, master: 'platform' as const },
+      name: { from: 'b' },
+    };
+    const dto = toDto(kit.env, { ...row, mapping }, NO_ARRIVALS);
+    expect(dto.mapping).toEqual(mapping);
+    expect(Object.keys(dto.mapping?.name ?? {})).toEqual(['from']);
+  });
+});

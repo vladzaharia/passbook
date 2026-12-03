@@ -7,6 +7,7 @@ import type {
 import type { AuthContext } from '../../platform/auth.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { spendOutstandingLinks } from '../passes/linked-delivery.ts';
 import { lookupHashOf } from '../passes/scan-code.ts';
 import { audited } from './repo-admin-grant.ts';
 import { type BadgePassFacts, badgePassById, badgePassVisibleCheck } from './repo-badge-reads.ts';
@@ -115,6 +116,9 @@ export async function linkBadge(
     throw tagsChanged();
   const id = ctx.ids.id();
   const now = ctx.clock.now();
+  // The link the pass already has out (the issuance mail) is spent first: a grant cannot write this
+  // org-less table, and a spend that outlives a refused link is harmless on an unlinked pass.
+  await spendOutstandingLinks(ctx, passId);
   const g = badgeGrant(
     ctx,
     'org_mode.scan.badge.link',
@@ -143,6 +147,8 @@ export async function linkBadge(
   } catch (error) {
     linkRefused(error);
   }
+  // A link used between the first spend and the grant saw an unlinked pass: spend again, now linked.
+  await spendOutstandingLinks(ctx, passId);
   const row = await findStaffBadge(ctx.env.DB, orgId, id);
   // Ended by a concurrent unlink, transfer or identity move between the commit and this read.
   if (!row)

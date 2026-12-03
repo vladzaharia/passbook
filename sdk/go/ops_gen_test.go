@@ -723,6 +723,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"connections.zapierHooks.delete", "DELETE", "/api/v1/connections/id1/zapier-hooks/id2", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return nil, c.Connections.ZapierHooks.Delete(ctx, "id1", "id2")
+		},
+	},
+	{
 		"connections.createZapierKey", "POST", "/api/v1/connections/id1/zapier-key", false,
 		"", `{"id":"x","orgId":"x","name":"x","prefix":"x","scopes":["passes:read"],"createdBy":"x","createdAt":0,"lastUsedAt":0,"expiresAt":0,"revokedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -2746,7 +2753,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.invitations.list", "GET", "/api/v1/platform/invitations", false,
-		"", `{"items":[{"id":"x","email":"x","groups":["x"],"developer":false,"personal":false,"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","email":"x","name":"x","groups":["x"],"developer":false,"support":false,"personal":false,"org":{"mode":"existing","id":"x","name":"x","roles":["org_admin"]},"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Invitations.List(ctx, nil).All(ctx)
 		},
@@ -3512,8 +3519,15 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.devices.clearPinLock", "POST", "/api/v1/scanning-sessions/id1/devices/id2/clear-pin-lock", false,
+		"", `{"scannerId":"x","pinLocked":false,"pinLockScope":"device"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.Devices.ClearPINLock(ctx, "id1", "id2")
+		},
+	},
+	{
 		"scanningSessions.devices.kioskStatus", "GET", "/api/v1/scanning-sessions/id1/devices/id2/kiosk-status", false,
-		"", `{"screen":"welcome","at":0,"battery":{"pct":0,"charging":false},"camera":"unknown","nfcReader":{"state":"none","model":"acr1555u","transport":"usb","pinned":false,"pinnedBy":"device","label":"x","firmware":"x","battery":{"percent":0,"low":false,"charging":false},"code":"READER_NOT_FOUND","reportedAt":0},"today":{"pass":0,"findMe":0,"code":0,"walkIn":0,"group":0,"leaving":0},"help":{"opened":0,"medianAnswerS":0},"misses":{"today":0,"locked":false}}`,
+		"", `{"screen":"welcome","at":0,"battery":{"pct":0,"charging":false},"camera":"unknown","nfcReader":{"state":"none","model":"acr1555u","transport":"usb","pinned":false,"pinnedBy":"device","label":"x","firmware":"x","battery":{"percent":0,"low":false,"charging":false},"code":"READER_NOT_FOUND","reportedAt":0},"today":{"pass":0,"findMe":0,"code":0,"walkIn":0,"group":0,"leaving":0},"help":{"opened":0,"medianAnswerS":0},"misses":{"today":0,"locked":false},"pinLocked":false,"pinLockScope":"device"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.ScanningSessions.Devices.KioskStatus(ctx, "id1", "id2")
 		},
@@ -3980,14 +3994,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"webhookEndpoints.list", "GET", "/api/v1/webhook-endpoints", false,
-		"", `{"items":[{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"createdAt":0}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","createdAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.WebhookEndpoints.List(ctx, nil).All(ctx)
 		},
 	},
 	{
 		"webhookEndpoints.create", "POST", "/api/v1/webhook-endpoints", false,
-		`{"url":"x","eventTypes":["pass.issued"]}`, `{"endpoint":{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"createdAt":0},"secret":"x"}`,
+		`{"url":"x","eventTypes":["pass.issued"]}`, `{"endpoint":{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","createdAt":0},"secret":"x"}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b WebhookEndpointsCreateBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -3998,7 +4012,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"webhookEndpoints.ensureCapture", "POST", "/api/v1/webhook-endpoints/capture", false,
-		`{}`, `{"endpoint":{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"createdAt":0},"secret":"x"}`,
+		`{}`, `{"endpoint":{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","createdAt":0},"secret":"x"}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b WebhookEndpointsEnsureCaptureBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -4016,14 +4030,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"webhookEndpoints.retrieve", "GET", "/api/v1/webhook-endpoints/id1", false,
-		"", `{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"createdAt":0}`,
+		"", `{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","createdAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.WebhookEndpoints.Retrieve(ctx, "id1")
 		},
 	},
 	{
 		"webhookEndpoints.update", "PATCH", "/api/v1/webhook-endpoints/id1", false,
-		`{}`, `{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"createdAt":0}`,
+		`{}`, `{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","createdAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b WebhookEndpointsUpdateBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -4126,6 +4140,38 @@ var generatedOps = []opCase{
 		"", `{"items":[{"id":"x","type":"pass.issued","ok":false,"status":0,"errorCode":"x","durationMs":0,"at":0}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.WebhookEndpoints.Tests.List(ctx, "id1")
+		},
+	},
+	{
+		"zapier.hooks.create", "POST", "/api/v1/zapier/hooks", false,
+		`{"hookUrl":"x","event":"pass.issued"}`, `{"id":"x","event":"pass.issued","createdAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ZapierHooksCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Zapier.Hooks.Create(ctx, &b)
+		},
+	},
+	{
+		"zapier.hooks.delete", "DELETE", "/api/v1/zapier/hooks/id1", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return nil, c.Zapier.Hooks.Delete(ctx, "id1")
+		},
+	},
+	{
+		"zapier.retrieveCurrent", "GET", "/api/v1/zapier/me", false,
+		"", `{"orgId":"x","orgName":"x","connectionId":"x","mode":"live"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Zapier.RetrieveCurrent(ctx)
+		},
+	},
+	{
+		"zapier.samples.retrieve", "GET", "/api/v1/zapier/samples/id1", false,
+		"", `[{"id":"x","type":"pass.issued","apiVersion":"2026-12-01","createdAt":0,"orgId":"x","mode":"live","pass":{"id":"x","externalId":"x","templateId":"x"},"data":{}}]`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Zapier.Samples.Retrieve(ctx, "id1")
 		},
 	},
 }

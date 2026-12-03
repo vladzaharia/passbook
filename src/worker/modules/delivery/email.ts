@@ -6,7 +6,6 @@ import { emailAssetUrl } from '../../email/buddy.ts';
 import { renderPassEmail } from '../../email/pass.ts';
 import { passEmailImages } from '../../email/pass-images.ts';
 import { passSummary } from '../../email/pass-summary.ts';
-import { revealToken } from '../../platform/capability-token.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -20,6 +19,8 @@ import { orgBrandOf } from '../orgs/brand.ts';
 import { holderOrgName } from '../passes/brand-layer.ts';
 import { depsOf } from '../passes/deps.ts';
 import { parseStoredPassJson } from '../passes/detail.ts';
+import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
+import { passLinkToken } from '../passes/pass-links.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { currentPassBytes } from '../passes/timed-variant.ts';
@@ -135,13 +136,18 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     return;
   }
   const passJson = parseStoredPassJson(artifact.pass_json);
-  let plainToken: string;
+  let plainToken: string | null;
   try {
-    plainToken = await revealToken(ctx.env, 'pass', pass.id, pass.orgId, pass.downloadToken);
+    // A linked badge pass's link goes out only in the stepped-up admin resend.
+    plainToken = await passLinkToken(ctx, pass, intent.linkedResend ? 'resend' : 'view');
   } catch (error) {
     // The link changed since the pass was read, or its copy is unreadable (logged): nothing goes out.
     if (!(error instanceof AppError) || !error.code.startsWith('TOKEN_SEAL_')) throw error;
     await finishOutbox(db, row.id, lease, 'cancelled', ctx.clock.now(), 'DELIVERY_STALE');
+    return;
+  }
+  if (plainToken === null) {
+    await finishOutbox(db, row.id, lease, 'cancelled', ctx.clock.now(), 'BADGE_LINKED_ADMIN_ONLY');
     return;
   }
   const attachApple = attach && channels.effective.apple.on;
@@ -232,6 +238,8 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
   try {
     if (attachApple) {
       assertSignedObject(pass.objectKey);
+      if ((await guardLinkedOutlet(ctx, pass, 'withhold')).linked)
+        throw new PermanentEmailError('A badge pass goes out as a link only.');
       // The pass as its last event boundary left it (docs/design/event-boundaries.md).
       const content = await currentPassBytes(ctx, pass);
       if (!content) throw new PermanentEmailError('Pass object is missing.');

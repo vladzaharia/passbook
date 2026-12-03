@@ -6,6 +6,21 @@ import type { OpaqueEntry } from './authority-scope-opaque.ts';
  * `node tools/authority-scope.ts --opaque` prints the current hashes.
  */
 export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
+  'src/worker/modules/idp/invitations/repo-provision-accept.ts': {
+    reason:
+      'openSql in the same file: the invitation open (not accepted or revoked, inside its claim window: expiry plus 24 h, as the platform accept), its key live (repo-api-key-sql.ts), its creator still an active platform admin, the signed-in user holding the address, and the paired org invitation unexpired and its org still joinable (platformCreatorLive, repo-key-creator.ts); parenthesized, binds only values',
+    exprs: ['open.sql'],
+    via: [
+      'src/worker/platform/repo-api-key-sql.ts',
+      'src/worker/modules/audit/redact.ts',
+      'src/worker/modules/passes/repo-authority.ts',
+      'src/worker/platform/repo-audit-public.ts',
+      'src/worker/modules/idp/invitations/repo-platform-row.ts',
+      'src/worker/platform/authority-entitled.ts',
+      'src/worker/platform/repo-entitlements.ts',
+    ],
+    hash: '7fbc0a7a3c9a',
+  },
   'src/worker/modules/scan/repo-scans.ts': {
     reason:
       'caller-built, parenthesized scan predicates (scan-predicate.ts); each write is pinned by its own id, state and at, and binds only the id',

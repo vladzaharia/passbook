@@ -41,10 +41,10 @@ const signUp = async (secret: string, subject: string, email: string) => {
 };
 describe('the create contract', () => {
   const base = { email: 'a@b.test', groups: [] as string[] };
-  it('accepts personal only with developer, and defaults to false', () => {
+  it('accepts personal only with developer or an org, on by default with developer', () => {
     expect(
       CreatePlatformInvitationSchema.safeParse({ ...base, developer: true }).data?.personal,
-    ).toBe(false);
+    ).toBe(true);
     expect(
       CreatePlatformInvitationSchema.safeParse({ ...base, developer: true, personal: true })
         .success,
