@@ -170,7 +170,7 @@ export function AddDeviceDialog({
               <>
                 <SurfacePicker
                   value={draft.layout}
-                  onChange={(v) => v !== 'desk' && v !== 'customer' && set({ layout: v })}
+                  onChange={(v) => v !== 'customer' && set({ layout: v })}
                   staffOnly
                 />
                 <InputPinField value={draft.input} onChange={(input) => set({ input })} />

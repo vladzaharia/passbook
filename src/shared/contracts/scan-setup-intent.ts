@@ -10,7 +10,7 @@ import {
   DevicePairingSchema,
   ScanDeviceOverridesSchema,
   ScanningSessionSettingsSchema,
-  ScanSurfaceChoiceSchema,
+  ScanSurfaceSchema,
   SessionDatesSchema,
   SessionHoursSchema,
 } from './scanning-sessions.ts';
@@ -173,7 +173,7 @@ export const PlannedDeviceSchema = z.strictObject({
   ref: PlanRef,
   name: PlainLineSchema(40),
   /** A Staff device's layout; absent on a Screen. */
-  surface: ScanSurfaceChoiceSchema.optional(),
+  surface: ScanSurfaceSchema.optional(),
   overrides: ScanDeviceOverridesSchema,
   /** Derived from the layout. */
   role: CreatableDeviceRoleSchema,

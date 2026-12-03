@@ -1,36 +1,20 @@
-import {
-  Check,
-  Monitor,
-  MonitorCheck,
-  ScanLine,
-  Smartphone,
-  Sparkles,
-  UserRound,
-} from 'lucide-react';
+import { Check, Monitor, MonitorCheck, ScanLine, Smartphone, UserRound } from 'lucide-react';
 import type { ScanDeviceCapabilities } from '@/shared/contracts/scanning-sessions.ts';
 import { SCAN_SURFACE_LABELS, type StoredSurface } from '@/shared/scan-surfaces.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { FormField, Select } from '@/web/ui/index.ts';
 
 export const SURFACE_ICON = {
-  auto: Sparkles,
+  auto: Smartphone,
   phone: Smartphone,
   operator: MonitorCheck,
   desk: Monitor,
   customer: UserRound,
 };
-type SurfaceChoice = Exclude<StoredSurface, 'desk'>;
+type SurfaceChoice = Exclude<StoredSurface, 'desk' | 'auto'>;
 const LABELS = { ...SCAN_SURFACE_LABELS, customer: 'Customer screen' };
 
 function SurfacePreview({ surface }: { surface: SurfaceChoice }) {
-  const Icon = SURFACE_ICON[surface];
-  if (surface === 'auto') {
-    return (
-      <span className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-surface-sunken">
-        <Icon className="size-5 text-fg-muted" />
-      </span>
-    );
-  }
   return (
     <span className="flex h-16 w-20 shrink-0 items-center justify-center rounded-md bg-surface-sunken">
       {surface === 'phone' ? (
@@ -67,7 +51,7 @@ export function SurfacePicker({
   staffOnly = false,
 }: {
   value: StoredSurface;
-  onChange: (v: StoredSurface) => void;
+  onChange: (v: SurfaceChoice) => void;
   capabilities?: ScanDeviceCapabilities | null;
   /** An existing Staff device: its kind never changes, so no Customer screen. */
   staffOnly?: boolean;
@@ -108,7 +92,6 @@ export function SurfacePicker({
       capabilities?.native?.layout?.posture === 'unfolded' ? (
         <p className="text-xs text-fg-muted">Customer display makes this Duo screen-only.</p>
       ) : null}
-      {choice('auto')}
       <div className="grid min-w-0 gap-3">
         <div className="grid min-w-0 content-start gap-2">
           <p className="text-xs font-semibold text-fg-muted">CHECK-IN</p>
