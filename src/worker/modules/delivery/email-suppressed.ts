@@ -4,7 +4,11 @@ import { noteSuppressed, suppressionOf, unsubscribeToken } from './suppression.t
 
 export const SUPPRESSED_CODE = 'RECIPIENT_SUPPRESSED';
 
-/** The holder's unsubscribe link and the one-click headers that go with it. */
+/**
+ * The holder's unsubscribe link and the one-click headers that go with it. Email Sending rejects a
+ * List-Unsubscribe without an https URI (E_HEADER_VALUE_INVALID), which would fail the whole send,
+ * so the headers go only with an https link; the link in the body stays either way.
+ */
 export async function unsubscribeFor(
   ctx: ServiceContext,
   base: string,
@@ -12,6 +16,7 @@ export async function unsubscribeFor(
   to: string,
 ): Promise<{ url: string; headers: Record<string, string> }> {
   const url = `${base}/u/${await unsubscribeToken(ctx.env, orgId, to)}`;
+  if (!url.startsWith('https://')) return { url, headers: {} };
   return {
     url,
     headers: {

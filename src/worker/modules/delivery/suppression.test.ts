@@ -10,6 +10,7 @@ import { overrideDeps } from '../passes/deps.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { jobCtxOf } from './delivery-test-fixtures.ts';
+import { unsubscribeFor } from './email-suppressed.ts';
 import { enqueuePassEmail } from './issuance-intent.ts';
 import { handleEmailSend } from './jobs.ts';
 import { recipientKey } from './recipient-key.ts';
@@ -94,9 +95,17 @@ describe('pass mail', () => {
     await queue(to);
     const sent = kit.mailer.sent.at(-1);
     expect(sent?.text).toMatch(/Unsubscribe: https?:\/\/\S+\/u\//);
-    expect(sent?.headers?.['List-Unsubscribe']).toMatch(/^<https?:\/\/\S+\/u\/\S+>$/);
+    expect(sent?.headers?.['List-Unsubscribe']).toMatch(/^<https:\/\/\S+\/u\/\S+>$/);
     expect(sent?.headers?.['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
     expect(sent?.orgId).toBe(kit.org.id);
+  });
+  it('sends no one-click headers for a non-https link, which Email Sending would reject', async () => {
+    const ctx = jobCtxOf(kit);
+    const plain = await unsubscribeFor(ctx, 'http://localhost:5173', kit.org.id, addr());
+    expect(plain.url).toMatch(/^http:\/\/localhost:5173\/u\//);
+    expect(plain.headers).toEqual({});
+    const tls = await unsubscribeFor(ctx, ORIGIN, kit.org.id, addr());
+    expect(tls.headers['List-Unsubscribe']).toBe(`<${tls.url}>`);
   });
   it('cancels the outbox row for a suppressed address without sending', async () => {
     const to = addr();
