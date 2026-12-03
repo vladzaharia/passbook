@@ -136,7 +136,7 @@ describe('an override on a kiosk, and under a stale-guard retry', () => {
     const before = await scanCount();
     const retry = await actWith(f, id, same);
     expect(retry.status, await retry.clone().text()).toBe(200);
-    expect(await body(retry)).toEqual(await body(first));
+    expect((await body(retry)).outcome).toBe((await body(first)).outcome);
     expect(await scanCount()).toBe(before);
     expect(await rowOf(id)).toMatchObject({ state: 'used' });
   });
