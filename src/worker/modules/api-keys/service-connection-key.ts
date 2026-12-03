@@ -1,7 +1,12 @@
+import { ConnectorError } from '../../connectors/types.ts';
 import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ApiKeyAuthority, actorOf } from './access.ts';
-import { insertConnectionKey, openConnectionKeys } from './repo-connection-key.ts';
+import {
+  boundConnectionKey,
+  insertConnectionKey,
+  openConnectionKeys,
+} from './repo-connection-key.ts';
 import type { ApiKeyRow } from './repo-row.ts';
 import { assertSandboxCeiling } from './sandbox-ceiling.ts';
 import { type ApiKeyDto, toDto } from './service-dto.ts';
@@ -13,6 +18,30 @@ export interface KeyConnection {
   orgId: string;
   connectorType: string;
   name: string;
+}
+
+/** A Zapier connection's test needs the open Live key its Zaps sign in with. */
+export async function assertLiveKey(
+  ctx: ServiceContext,
+  connection: { id: string; orgId: string },
+): Promise<void> {
+  const open = await boundConnectionKey(
+    ctx.env.DB,
+    connection.orgId,
+    connection.id,
+    'live',
+    ctx.clock.now(),
+  );
+  if (!open) throw new ConnectorError('NO_KEY');
+}
+
+export function assertZapier(connection: { connectorType: string }): void {
+  if (connection.connectorType !== 'zapier')
+    throw new ValidationError(
+      'Only a Zapier connection has a Zapier key.',
+      [{ path: 'id', message: 'Not a Zapier connection.' }],
+      'CONNECTION_NOT_ZAPIER',
+    );
 }
 
 /**
@@ -27,12 +56,7 @@ export async function mintConnectionKey(
 ): Promise<ApiKeyDto & { secret: string }> {
   if (authority.kind === 'platform' || authority.orgId !== connection.orgId)
     throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
-  if (connection.connectorType !== 'zapier')
-    throw new ValidationError(
-      'Only a Zapier connection has a Zapier key.',
-      [{ path: 'id', message: 'Not a Zapier connection.' }],
-      'CONNECTION_NOT_ZAPIER',
-    );
+  assertZapier(connection);
   await assertSandboxCeiling(ctx.env.DB, connection.orgId, ['zapier:hooks']);
   const mode = authority.mode;
   const { prefix, label, secret, hash } = await newSecret(ctx, 'service', mode);

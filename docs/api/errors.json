@@ -1794,6 +1794,15 @@
       ]
     },
     {
+      "code": "CONNECTION_KEY_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "CONNECTION_NOT_FOUND",
       "statuses": [
         404
@@ -4901,7 +4910,6 @@
         404
       ],
       "modules": [
-        "api-keys",
         "connections",
         "platform"
       ]

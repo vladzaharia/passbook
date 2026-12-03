@@ -15,7 +15,7 @@
       "operationId": "connections.getConnectionsByIdZapierKey",
       "op": "GET /api/v1/connections/{id}/zapier-key",
       "change": "new operation",
-      "note": "Reads a Zapier connection's key in the caller's mode: prefix, last use, never the secret."
+      "note": "Reads a Zapier connection's Live key, never its secret; 404 CONNECTION_KEY_NOT_FOUND when it has none."
     },
     {
       "key": "GET /api/v1/connectors/webhook-push/recipes/{recipe}/setup 200.recipe|1: enum value \"zapier\" added",

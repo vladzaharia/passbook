@@ -32,13 +32,14 @@ const testSession = () => ({ ...session, 'x-passbook-mode': 'test' });
 
 describe('GET /connections/{id}/zapier-key', () => {
   it('is 404 until a key is made', async () => {
-    await expectProblem(await read(await connection()), 404, 'NOT_FOUND');
+    await expectProblem(await read(await connection()), 404, 'CONNECTION_KEY_NOT_FOUND');
   });
 
   it('returns the key of the caller mode and never the secret', async () => {
     const id = await connection();
     const live = (await (await mint(id)).json()) as { id: string; secret: string };
     const test = (await (await mint(id, testSession())).json()) as { id: string; secret: string };
+    expect(test.id).not.toBe(live.id);
     const liveRead = await read(id);
     expect(liveRead.status).toBe(200);
     const text = await liveRead.text();
@@ -47,8 +48,20 @@ describe('GET /connections/{id}/zapier-key', () => {
     const body = JSON.parse(text) as { id: string; mode: string; prefix: string };
     expect(body).toMatchObject({ id: live.id, mode: 'live' });
     expect(Object.keys(body)).not.toContain('secret');
-    const testBody = (await (await read(id, testSession())).json()) as { id: string; mode: string };
-    expect(testBody).toMatchObject({ id: test.id, mode: 'test' });
+  });
+
+  it('answers a Test principal as connection detail does, Live key or not (D8a)', async () => {
+    const id = await connection();
+    await mint(id);
+    await mint(id, testSession());
+    const detail = await h.call(`/api/v1/connections/${id}`, { headers: testSession() });
+    await expectProblem(detail, 404, 'CONNECTION_NOT_FOUND');
+    await expectProblem(await read(id, testSession()), 404, 'CONNECTION_NOT_FOUND');
+    await expectProblem(
+      await read(await connection(org.id, 'webhook-push'), testSession()),
+      404,
+      'CONNECTION_NOT_FOUND',
+    );
   });
 
   it('finds the key after its connection is renamed', async () => {
@@ -62,12 +75,17 @@ describe('GET /connections/{id}/zapier-key', () => {
     await expectProblem(await read(await connection(other.id)), 404, 'CONNECTION_NOT_FOUND');
   });
 
-  it('is 404 for a connection that is not Zapier', async () => {
-    await expectProblem(
-      await read(await connection(org.id, 'webhook-push')),
-      404,
-      'CONNECTION_NOT_FOUND',
-    );
+  it('is 422 for a connection that is not Zapier, as the mint is', async () => {
+    const id = await connection(org.id, 'webhook-push');
+    await expectProblem(await read(id), 422, 'CONNECTION_NOT_ZAPIER');
+    await expectProblem(await mint(id), 422, 'CONNECTION_NOT_ZAPIER');
+  });
+
+  it('skips a revoked key', async () => {
+    const id = await connection();
+    const key = (await (await mint(id)).json()) as { id: string };
+    await run(h.env.DB, 'UPDATE api_keys SET revoked_at = ? WHERE id = ?', [h.clock.now(), key.id]);
+    await expectProblem(await read(id), 404, 'CONNECTION_KEY_NOT_FOUND');
   });
 
   it('skips a key past its retire_at', async () => {
@@ -77,7 +95,7 @@ describe('GET /connections/{id}/zapier-key', () => {
       h.clock.now() - 1,
       key.id,
     ]);
-    await expectProblem(await read(id), 404, 'NOT_FOUND');
+    await expectProblem(await read(id), 404, 'CONNECTION_KEY_NOT_FOUND');
   });
 
   it('reads under the key list authority: integrations:read, no step-up', async () => {
@@ -99,5 +117,17 @@ describe('GET /connections/{id}/zapier-key', () => {
       scopes: ['connections:read', 'api-keys:write'],
     });
     expect((await read(id, ok.headers)).status).toBe(200);
+  });
+
+  it('refuses a key without connections:read, and the key of another org', async () => {
+    const id = await connection();
+    await mint(id);
+    const noRead = await makeApiKey(f(), { orgId: org.id, scopes: ['api-keys:write'] });
+    await expectProblem(await read(id, noRead.headers), 403, 'MISSING_SCOPE');
+    const foreign = await makeApiKey(f(), {
+      orgId: other.id,
+      scopes: ['connections:read', 'api-keys:write'],
+    });
+    await expectProblem(await read(id, foreign.headers), 404, 'CONNECTION_NOT_FOUND');
   });
 });

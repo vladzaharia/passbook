@@ -11,11 +11,11 @@ import {
   requireStepUp,
   STEP_UP_SECONDS,
 } from '../../platform/sign-in-guard.ts';
-import { authorizeStoredConnection } from '../connections/access.ts';
+import { assertLive, authorizeStoredConnection } from '../connections/access.ts';
 import { requireConnection } from '../connections/service-shared.ts';
 import { idempotentSecret } from './idempotent-secret.ts';
 import { boundConnectionKey } from './repo-connection-key.ts';
-import { mintConnectionKey } from './service-connection-key.ts';
+import { assertZapier, mintConnectionKey } from './service-connection-key.ts';
 import { toDto } from './service-dto.ts';
 
 /**
@@ -77,6 +77,8 @@ export function registerConnectionKeyRoute(router: OpenAPIHono<AppBindings>): vo
     async (c) => {
       const ctx = serviceContext(c);
       const auth = c.var.auth;
+      // D8a: the read is Live only, like connection detail; a Test key is API-only (minted by POST, listed under /api-keys).
+      assertLive(auth);
       if (auth?.kind === 'api_key' && !auth.scopes.includes('api-keys:write'))
         throw new ForbiddenError('The API key lacks the api-keys:write scope.', 'MISSING_SCOPE');
       const connection = await requireConnection(ctx, c.req.valid('param').id);
@@ -86,15 +88,15 @@ export function registerConnectionKeyRoute(router: OpenAPIHono<AppBindings>): vo
         connection.orgId,
         'integrations:read',
       );
-      if (connection.connectorType !== 'zapier')
-        throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
+      assertZapier(connection);
       const row = await boundConnectionKey(
         ctx.env.DB,
+        connection.orgId,
         connection.id,
         authority.mode,
         ctx.clock.now(),
       );
-      if (!row) throw new NotFoundError('This connection has no key.', 'NOT_FOUND');
+      if (!row) throw new NotFoundError('This connection has no key.', 'CONNECTION_KEY_NOT_FOUND');
       c.header('cache-control', 'no-store');
       const { id, prefix, secretPrefix, mode, createdAt, lastUsedAt } = toDto(row);
       return c.json({ id, prefix, secretPrefix, mode, createdAt, lastUsedAt });

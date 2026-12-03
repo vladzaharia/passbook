@@ -107,8 +107,20 @@ describe('OpenAPI document and guards agree', () => {
         if (keySchemes.length > 0) {
           for (const scheme of keySchemes) {
             const scopes = scheme.apiKey ?? [];
-            const r = await call(method, path, keyWith(scopes));
-            if (refusesCredential(r) && !HANDLER_LEVEL_EXTRA_SCOPE.has(name))
+            const extra = HANDLER_LEVEL_EXTRA_SCOPE.has(name);
+            if (extra) {
+              const missing = await call(method, path, keyWith(scopes));
+              if (missing.status !== 403 || missing.code !== 'MISSING_SCOPE')
+                wrong.push(
+                  `${name}: without api-keys:write expected 403 MISSING_SCOPE, got ${missing.status} ${missing.code}`,
+                );
+            }
+            const r = await call(
+              method,
+              path,
+              keyWith(extra ? [...scopes, 'api-keys:write'] : scopes),
+            );
+            if (refusesCredential(r))
               wrong.push(
                 `${name}: documented for key [${scopes.join(',')}], guard says ${r.status} ${r.code}`,
               );

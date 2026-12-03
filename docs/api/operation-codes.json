@@ -1969,7 +1969,9 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "connections get /{id}/zapier-key": [
+    "CONNECTION_KEY_NOT_FOUND",
     "CONNECTION_NOT_FOUND",
+    "CONNECTION_NOT_ZAPIER",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MISSING_SCOPE",

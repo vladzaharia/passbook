@@ -227,6 +227,7 @@ export type ConnectorErrorCode =
   | 'UPSTREAM'
   | 'TIMEOUT'
   | 'INVALID_PAYLOAD'
+  | 'NO_KEY'
   | 'CONFIG';
 
 /** AUTH and TIMEOUT mark the connection unhealthy and never alter passes. */

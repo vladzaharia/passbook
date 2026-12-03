@@ -1,4 +1,4 @@
-import { type AuthContext, assertOrgAccess } from '../../platform/auth.ts';
+import { type AuthContext, assertOrgAccess, modeOf } from '../../platform/auth.ts';
 import { first, type SqlValue } from '../../platform/db.ts';
 import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -12,6 +12,12 @@ type ConnectionCapability = 'integrations:read' | 'integrations:manage';
 export type ConnectionAuthority = TenantPassWrite;
 /** Trusted work with no tenant principal (seeding, fixtures, jobs) names itself instead of passing nothing. */
 export type ConnectionWriter = ConnectionAuthority | 'system';
+
+/** Stored connections have no Test environment; do not expose Live data in Test. */
+export function assertLive(auth: AuthContext | undefined): void {
+  if (modeOf(auth) !== 'live')
+    throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
+}
 
 /** Check the stored resource's organization, never a caller-supplied replacement for it. */
 export async function authorizeConnection(

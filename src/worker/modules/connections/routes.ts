@@ -16,18 +16,21 @@ import {
   TestConnectionResponseSchema,
   UpdateConnectionSchema,
 } from '../../../shared/contracts/index.ts';
-import { methodScope, modeOf } from '../../platform/auth.ts';
+import { methodScope } from '../../platform/auth.ts';
 import { defaultBodyLimit, limitBody } from '../../platform/body-limit.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { actorOf } from '../../platform/context.ts';
-import { NotFoundError } from '../../platform/errors.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { declareKeyAccess } from '../../platform/openapi-security.ts';
 import { clientIp, rateLimit } from '../../platform/rate-limit.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
 import { peekBody, requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requireTenantSessionOrApiKey } from '../passes/http.ts';
-import { authorizeConnection, authorizeStoredConnection as authorizeStored } from './access.ts';
+import {
+  assertLive as assertLiveAuth,
+  authorizeConnection,
+  authorizeStoredConnection as authorizeStored,
+} from './access.ts';
 import * as actions from './actions.ts';
 import { registerConnectorCatalogRoutes } from './catalog-routes.ts';
 import { registerConnectionFileRoutes } from './files-routes.ts';
@@ -58,12 +61,7 @@ async function authorizeStoredConnection(
   return authorizeStored(ctx, c.var.auth, connection.orgId, capability);
 }
 
-/** Stored connections have no Test environment; do not expose Live data in Test. */
-function assertLive(c: C): void {
-  if (modeOf(c.var.auth) !== 'live') {
-    throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
-  }
-}
+const assertLive = (c: C): void => assertLiveAuth(c.var.auth);
 
 /** /api/v1/connections */
 export const connectionsRoutes = createRouter({ bodyLimit: false });
