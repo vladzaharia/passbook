@@ -1,4 +1,5 @@
 import type { TableScope } from './authority-tables.ts';
+import { BILLING_COLLECTION_TABLES } from './authority-tables-billing-collection.ts';
 
 /** Statements (0471): periods are bookkeeping, statements and their lines are money records a purge keeps. */
 export const BILLING_STATEMENT_TABLES: Readonly<Record<string, TableScope>> = {
@@ -8,4 +9,5 @@ export const BILLING_STATEMENT_TABLES: Readonly<Record<string, TableScope>> = {
     org: 'org_id',
     conflict: ['statement_id', 'statement_revision', 'position'],
   },
+  ...BILLING_COLLECTION_TABLES,
 };

@@ -1,6 +1,14 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { first } from '../../platform/db.ts';
-import { fake, type Kit, kit, post, ratedStatement, root, sUrl } from './statement-test-fixtures.ts';
+import {
+  fake,
+  type Kit,
+  kit,
+  post,
+  ratedStatement,
+  root,
+  sUrl,
+} from './statement-test-fixtures.ts';
 
 let k: Kit;
 beforeAll(async () => {

@@ -1,7 +1,6 @@
 import { EPOCH_TABLES } from './authority-columns.ts';
 import { ENTITLEMENT_EXPIRY_PURPOSE } from './authority-restricted/entitlements.ts';
 import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
-import { BILLING_COLLECTION_TABLES } from './authority-tables-billing-collection.ts';
 import { BILLING_PROVIDER_TABLES } from './authority-tables-billing-provider.ts';
 import { BILLING_STATEMENT_TABLES } from './authority-tables-billing-statements.ts';
 import { CATALOG_TABLES } from './authority-tables-catalog.ts';
@@ -252,7 +251,6 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   ...CATALOG_TABLES,
   ...BILLING_PROVIDER_TABLES,
   ...BILLING_STATEMENT_TABLES,
-  ...BILLING_COLLECTION_TABLES,
 };
 
 /** Why `purpose` may not write `table` this way (`op`), or null: the restricted-table and insert-only rules. */

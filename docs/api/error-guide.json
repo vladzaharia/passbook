@@ -365,6 +365,36 @@
     "fix": "Read the org's billing with GET /api/v1/orgs/{id}/billing, then send the request again.",
     "retryable": true
   },
+  "BILLING_PROVIDER_CONFLICT": {
+    "title": "Billing provider conflict",
+    "when": "The billing provider holds a different record for this request.",
+    "fix": "Wait for the next reconciliation, or contact support with the request id.",
+    "retryable": false
+  },
+  "BILLING_PROVIDER_NOT_FOUND": {
+    "title": "Billing provider not found",
+    "when": "No billing provider with that name exists.",
+    "fix": "Use a provider name from the billing settings.",
+    "retryable": false
+  },
+  "BILLING_PROVIDER_REJECTED": {
+    "title": "Billing provider rejected",
+    "when": "The billing provider refused the request permanently.",
+    "fix": "Fix the request or the customer's billing record, then send it again.",
+    "retryable": false
+  },
+  "BILLING_PROVIDER_UNAVAILABLE": {
+    "title": "Billing provider unavailable",
+    "when": "The billing provider did not answer.",
+    "fix": "Send the request again in a few minutes.",
+    "retryable": true
+  },
+  "BILLING_WEBHOOK_SIGNATURE": {
+    "title": "Webhook signature invalid",
+    "when": "The billing provider's webhook signature did not verify.",
+    "fix": "Check the webhook signing secret and send the event again.",
+    "retryable": false
+  },
   "BLOCK_NOT_FOUND": {
     "title": "Block not found",
     "when": "No block with this id exists for the holder.",
@@ -5289,6 +5319,12 @@
     "title": "Badge not saved",
     "when": "The link was ended by another change before it could be read back.",
     "fix": "List the staff member's badges, then link again if it is missing.",
+    "retryable": true
+  },
+  "PRESET_MOVE_FAILED": {
+    "title": "Preset move failed",
+    "when": "No organization moved to the new preset.",
+    "fix": "Resume the publish.",
     "retryable": true
   }
 }
