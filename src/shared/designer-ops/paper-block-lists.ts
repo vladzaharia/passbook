@@ -1,8 +1,13 @@
 import {
+  MAX_CODES_PER_FACE,
+  MAX_IMAGES_PER_FACE,
+  MAX_KEEP,
+} from '@/passkit/print/blocks/limits.ts';
+import { allowedKinds } from '@/passkit/print/blocks/regions.ts';
+import {
   Block,
   type BlockRegion,
   type Block as BlockT,
-  MAX_KEEP,
   type RegionList,
 } from '@/passkit/print/blocks/schema.ts';
 import { textProblem } from '@/passkit/print/blocks/scope.ts';
@@ -110,9 +115,46 @@ export function counted(lists: Lists, drawn: ReadonlySet<BlockRegion> | undefine
   );
 }
 
-export function checkKeep(lists: Lists, drawn: ReadonlySet<BlockRegion> | undefined): void {
-  if (counted(lists, drawn).filter((b) => b.keep).length > MAX_KEEP)
-    throw new BlockOpError('BLOCK_KEEP_LIMIT', `At most ${MAX_KEEP} blocks can be kept.`);
+/** What save refuses per face (03 3.9): three kept blocks, one code and two images. */
+export function checkKeep(
+  lists: Lists,
+  drawn: ReadonlySet<BlockRegion> | undefined,
+  faces: RegionFaces = {},
+): void {
+  const per = new Map<string, { keep: number; code: number; image: number }>();
+  for (const [region, l] of Object.entries(lists)) {
+    if (drawn && !drawn.has(region as BlockRegion)) continue;
+    const n = per.get(faces[region as BlockRegion] ?? '') ?? { keep: 0, code: 0, image: 0 };
+    per.set(faces[region as BlockRegion] ?? '', n);
+    for (const b of l?.blocks ?? []) {
+      if (b.keep) n.keep++;
+      if (b.kind === 'code') n.code++;
+      if (b.kind === 'image') n.image++;
+    }
+  }
+  for (const n of per.values()) {
+    if (n.keep > MAX_KEEP)
+      throw new BlockOpError('BLOCK_KEEP_LIMIT', `At most ${MAX_KEEP} blocks can be kept.`);
+    if (n.code > MAX_CODES_PER_FACE)
+      throw new BlockOpError('BLOCK_INVALID', `A face takes ${MAX_CODES_PER_FACE} code.`);
+    if (n.image > MAX_IMAGES_PER_FACE)
+      throw new BlockOpError('BLOCK_INVALID', `A face takes ${MAX_IMAGES_PER_FACE} images.`);
+  }
+}
+
+/** A block lands only in a region the design draws and whose stock takes its kind. */
+export function checkAdmit(
+  region: BlockRegion,
+  kind: BlockT['kind'],
+  drawn: ReadonlySet<BlockRegion> | undefined,
+  faces: RegionFaces,
+  strip: boolean,
+): void {
+  if (drawn && !drawn.has(region))
+    throw new BlockOpError('PAPER_BLOCK_REGION', `This design does not draw ${region}.`);
+  const stock = faces[region] === 'solo' ? 'card-solo' : strip ? 'strip' : 'page';
+  if (!allowedKinds(region, stock).includes(kind))
+    throw new BlockOpError('BLOCK_INVALID', `${region} takes no ${kind}.`);
 }
 
 export const refused = (r: { ok: false; code: string; message: string }) =>

@@ -98,7 +98,7 @@ describe('paper-block-add', () => {
   it('rejects an unknown region or kind in the schema', () => {
     const bad = (o: unknown) => OpSchema.safeParse(o).success;
     expect(bad({ op: 'paper-block-add', region: 'lead', block: { kind: 'note', text: 'x' } })).toBe(
-      false,
+      true,
     );
     expect(bad({ op: 'paper-block-add', region: 'nope', block: { kind: 'note', text: 'x' } })).toBe(
       false,

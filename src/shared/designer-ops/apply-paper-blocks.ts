@@ -15,13 +15,19 @@ import {
   type RegionList,
 } from '@/passkit/print/blocks/schema.ts';
 import { upgradeBack } from '@/passkit/template/paper-blocks.ts';
-import { PAPER_SIZES, type PaperSize, stockOf } from '@/passkit/template/paper-sizes.ts';
+import {
+  PAPER_SIZES,
+  PAPER_SPECS,
+  type PaperSize,
+  stockOf,
+} from '@/passkit/template/paper-sizes.ts';
 import { applyRegionOp, regionsOf } from '@/shared/designer-ops/apply-paper-block-more.ts';
 import { copy } from '@/shared/designer-ops/apply-pass.ts';
 import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import {
   type Baselines,
   BlockOpError,
+  checkAdmit,
   checkBlock,
   checkInvariant,
   checkKeep,
@@ -50,9 +56,11 @@ function apply(
   drawn: ReadonlySet<BlockRegion> | undefined,
   baselines: Baselines,
   faces: RegionFaces,
+  strip: boolean,
 ): void {
   switch (o.op) {
     case 'paper-block-add': {
+      checkAdmit(o.region, o.block.kind, drawn, faces, strip);
       const list = lists[o.region] ?? { blocks: [] };
       lists[o.region] = list;
       if (list.blocks.length >= MAX_BLOCKS_PER_REGION)
@@ -89,7 +97,7 @@ function apply(
           own as BlockT,
         );
       }
-      checkKeep(lists, drawn);
+      checkKeep(lists, drawn, faces);
       return;
     }
     case 'paper-block-remove': {
@@ -117,11 +125,11 @@ function apply(
         else next[k] = v;
       }
       blocks[at.index] = checkBlock(next);
-      checkKeep(lists, drawn);
+      checkKeep(lists, drawn, faces);
       return;
     }
     default:
-      applyRegionOp(lists, o, drawn, baselines, faces);
+      applyRegionOp(lists, o, drawn, baselines, faces, strip);
   }
 }
 
@@ -205,7 +213,14 @@ export function applyPaperBlockOp(
   for (const region of regionsOf(o, baselines, lists)) prepare(region);
   delete paper.back;
   const regions = Object.keys(baselines) as BlockRegion[];
-  apply(lists, o, regions.length > 0 ? new Set(regions) : undefined, baselines, faces);
+  apply(
+    lists,
+    o,
+    regions.length > 0 ? new Set(regions) : undefined,
+    baselines,
+    faces,
+    PAPER_SPECS[paper.size as PaperSize]?.layout === 'strip',
+  );
   checkInvariant(lists, baselines);
   if (Object.keys(lists).length > 0) paper.blocks = { ...blocks, regions: lists };
   else delete paper.blocks;

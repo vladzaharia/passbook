@@ -9,6 +9,7 @@ import {
 import {
   type Baselines,
   BlockOpError,
+  checkAdmit,
   checkKeep,
   counted,
   freshId,
@@ -54,6 +55,7 @@ export function applyRegionOp(
   drawn: ReadonlySet<BlockRegion> | undefined,
   baselines: Baselines,
   faces: RegionFaces,
+  strip = false,
 ): void {
   switch (o.op) {
     case 'paper-block-move': {
@@ -70,6 +72,7 @@ export function applyRegionOp(
         throw new BlockOpError('BLOCK_CROSS_FACE', 'A block stays on its face.');
       const src = lists[at.region] as RegionList;
       const b = src.blocks[at.index] as BlockT;
+      checkAdmit(o.region, b.kind, drawn, faces, strip);
       // A design block that leaves home is removed there (tombstone) and arrives as the org's own.
       let moved = b;
       if (b.from) {
@@ -83,7 +86,7 @@ export function applyRegionOp(
       lists[o.region] = dest;
       dest.blocks.splice(Math.min(o.index, dest.blocks.length), 0, moved);
       checkRoom(lists, o.region, drawn);
-      checkKeep(lists, drawn);
+      checkKeep(lists, drawn, faces);
       return;
     }
     case 'paper-block-duplicate': {
@@ -91,9 +94,11 @@ export function applyRegionOp(
       const list = lists[at.region] as RegionList;
       const src = list.blocks[at.index] as BlockT;
       const { from: _f, fromHash: _h, keep: _k, ...rest } = src;
+      checkAdmit(at.region, src.kind, drawn, faces, strip);
       const id = freshId(reservedIds(lists, baselines), src.kind);
       list.blocks.splice(at.index + 1, 0, { ...rest, id } as BlockT);
       checkRoom(lists, at.region, drawn);
+      checkKeep(lists, drawn, faces);
       return;
     }
     case 'paper-region-reset': {
@@ -108,7 +113,7 @@ export function applyRegionOp(
       if (!r.ok) throw refused(r);
       lists[o.region] = r.value.list;
       checkRoom(lists, o.region, drawn);
-      checkKeep(lists, drawn);
+      checkKeep(lists, drawn, faces);
     }
   }
 }

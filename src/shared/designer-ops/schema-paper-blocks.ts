@@ -2,11 +2,6 @@ import { z } from 'zod';
 import { BLOCK_SIZES, Block, BlockRegionName, EMPHASIS } from '@/passkit/print/blocks/schema.ts';
 import { Id } from '@/passkit/print/schema-base.ts';
 
-/** The regions S1 stores: the card back's `details` and the paper's `info`. */
-export const BLOCK_OP_REGIONS = ['details', 'info'] as const;
-export type BlockOpRegion = (typeof BLOCK_OP_REGIONS)[number];
-const Region = z.enum(BLOCK_OP_REGIONS);
-
 type NewBlockT = DistributiveOmitId<Block> & { id?: string | undefined };
 type DistributiveOmitId<T> = T extends unknown ? Omit<T, 'id'> : never;
 
@@ -35,7 +30,7 @@ const Patch = z.strictObject({
 export const PaperBlockSchemas = {
   'paper-block-add': z.strictObject({
     op: z.literal('paper-block-add'),
-    region: Region,
+    region: BlockRegionName,
     block: NewBlock,
     index: z.number().int().min(0).optional(),
   }),

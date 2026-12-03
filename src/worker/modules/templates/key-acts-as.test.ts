@@ -266,7 +266,10 @@ describe('designer ops with an API key', () => {
     const otherOwner = await kit.member(other.id, ['org_admin']);
     const foreign = await keyRow(other.id, { mode: 'test', createdBy: otherOwner.userId });
     const denied = await send('POST', `/templates/${id}/ops?dryRun=true`, foreign, ops);
-    expect([403, 404]).toContain(denied.status);
+    // The same status as the sibling write route that loads the template by id.
+    const sibling = await send('POST', `/templates/${id}/preview`, foreign, {});
+    expect(denied.status).toBe(sibling.status);
+    expect(denied.status).toBe(404);
     const live = await keyRow(t.org.id, { mode: 'live', createdBy: t.owner.userId });
     await expectProblem(
       await send('POST', `/templates/${id}/ops`, live, ops),
