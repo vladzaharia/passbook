@@ -33,7 +33,7 @@ export function PrintPalette({
             checked={false}
             disabled={!!why}
             onSelect={() => onAdd(kind)}
-            className="min-h-0 p-3"
+            className="min-h-0 items-center p-2.5"
           />
         );
       })}

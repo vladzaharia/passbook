@@ -81,6 +81,7 @@ export function PrintOutline({
   actions,
   selected: given,
   onSelect,
+  revealTick = 0,
 }: {
   paper: Dict;
   size: PaperSize;
@@ -98,6 +99,8 @@ export function PrintOutline({
   /** The selected block id; the outline keeps its own when the host does not. */
   selected?: string | null;
   onSelect?: (id: string | null) => void;
+  /** Bumped on each pick from elsewhere (an issue) so a repeat pick shows the block again. */
+  revealTick?: number;
 }) {
   const [own, setOwn] = useState<string | null>(null);
   const selected = given !== undefined ? given : own;
@@ -148,15 +151,16 @@ export function PrintOutline({
 
   // A selection from elsewhere (an issue): show its face and region.
   useEffect(() => {
-    if (!selected || shown.current === selected) return;
+    const key = `${selected}:${revealTick}`;
+    if (!selected || shown.current === key) return;
     const at = BLOCK_REGIONS.find((r) => views[r].blocks.some((b) => b.id === selected));
     if (!at) return;
-    shown.current = selected;
+    shown.current = key;
     const f = regionFaces?.[at];
     if (f && f !== current) onFace(f);
     setClosed((c) => (c.has(at) ? new Set([...c].filter((r) => r !== at)) : c));
     focusTarget(`print:${selected}`);
-  }, [selected, views, regionFaces, current, onFace]);
+  }, [selected, revealTick, views, regionFaces, current, onFace]);
 
   const run = (op: PaperBlockOp, id: string | null, created = false, merge?: string) => {
     pending.current = { before: created ? idsOf(views) : null, id };

@@ -1,4 +1,4 @@
-import { Pin } from 'lucide-react';
+import { Layers, Pin } from 'lucide-react';
 import type { Block } from '@/passkit/print/blocks/schema.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import { Badge, Callout } from '../../../ui/index.ts';
@@ -57,26 +57,33 @@ export function PrintBlockRow(p: PrintBlockRowProps) {
           <span className="flex min-w-0 items-center gap-2">
             <Icon aria-hidden className="size-4 shrink-0 text-fg-muted" />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-fg-strong">
-                {COPY.addKind[block.kind]}
+              <span className="flex items-center gap-1.5">
+                <span className="min-w-0 truncate text-sm font-medium text-fg-strong">
+                  {COPY.addKind[block.kind]}
+                </span>
+                {chips ? (
+                  <span className="flex shrink-0 items-center gap-1">
+                    {block.from ? (
+                      <Badge tone="neutral" className="border-transparent bg-transparent px-1">
+                        <Layers aria-hidden />
+                        <span className="max-sm:sr-only">{COPY.designTag}</span>
+                      </Badge>
+                    ) : null}
+                    {block.keep ? (
+                      <Badge tone={error ? 'danger' : 'neutral'}>
+                        <Pin aria-hidden className="size-3" />
+                        {COPY.kept}
+                      </Badge>
+                    ) : null}
+                    {p.badge ? <Badge tone="warning">{p.badge}</Badge> : null}
+                  </span>
+                ) : null}
               </span>
               {summary ? (
                 <span className="block truncate text-xs text-fg-muted">{summary}</span>
               ) : null}
             </span>
           </span>
-          {chips ? (
-            <span className="flex flex-wrap items-center gap-1">
-              {block.from ? <Badge tone="neutral">{COPY.designTag}</Badge> : null}
-              {block.keep ? (
-                <Badge tone={error ? 'danger' : 'neutral'}>
-                  <Pin aria-hidden className="size-3" />
-                  {COPY.kept}
-                </Badge>
-              ) : null}
-              {p.badge ? <Badge tone="warning">{p.badge}</Badge> : null}
-            </span>
-          ) : null}
         </button>
         <div className="flex shrink-0 items-center max-sm:[&_button]:size-10">
           <Keys

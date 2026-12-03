@@ -42,6 +42,7 @@ export function PrintMode({
   const brand = useOrgBrand(orgId);
   const [fit, setFit] = useState<readonly FitEvent[]>([]);
   const [face, setFace] = useState<FaceName>('front');
+  const [tick, setTick] = useState(0);
   const paper = useMemo(() => dict(doc.manifest.paper), [doc.manifest.paper]);
   const size = (typeof paper.size === 'string' ? paper.size : 'letter') as Parameters<
     typeof stockOf
@@ -181,6 +182,7 @@ export function PrintMode({
             actions={actions}
             selected={selected}
             onSelect={pick}
+            revealTick={tick}
           />
         )
       }
@@ -205,7 +207,10 @@ export function PrintMode({
             manifest={doc.manifest as Dict}
             passJson={doc.passJson as Dict}
             labelOf={(id) => labels.get(id)}
-            onPick={pick}
+            onPick={(id) => {
+              pick(id);
+              setTick((t) => t + 1);
+            }}
           />
           {issues}
         </div>
