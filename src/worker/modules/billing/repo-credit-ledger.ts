@@ -1,5 +1,5 @@
 import type { StatementResult } from '../../../shared/billing/rate/rate-statement.ts';
-import type { GrantCond } from '../../platform/authority-cond.ts';
+import { type GrantCond, notExists } from '../../platform/authority-cond.ts';
 import type { Grant } from '../../platform/authority-grant.ts';
 
 export interface CreditChange {
@@ -81,12 +81,11 @@ export function insertApplications(
   }
 }
 
-/** Marks the applied rows of one revision reversed: by a re-rate (once the statement has moved on) or a void. */
+/** Marks every applied row of the statement reversed, whatever revision holds it: at most one revision is ever applied. */
 export function reverseApplications(
   g: Grant,
   r: {
     statementId: string;
-    revision: number;
     by: 'rerate' | 'void';
     now: number;
     gate: GrantCond[];
@@ -97,10 +96,46 @@ export function reverseApplications(
     set: { state: 'reversed', reversed_at: r.now, reversed_by: r.by },
     where: {
       statement_id: r.statementId,
-      statement_revision: r.revision,
       state: 'applied',
       ...(r.orgId ? { org_id: r.orgId } : {}),
     },
     when: r.gate,
   });
+}
+
+/**
+ * A void's reversal and give-back, which must agree: each credit's applied row is reversed only while it holds exactly
+ * what is given back (`require: 'one'`), the balance then moves by that amount (compare-and-set), and the batch is
+ * refused if any applied row of the statement is left, so the balance never rises without a reversal or the reverse.
+ */
+export function voidApplications(
+  g: Grant,
+  v: {
+    statementId: string;
+    /** One change per credit the statement holds: `to - from` is what the credit gets back. */
+    giveBack: readonly CreditChange[];
+    now: number;
+    gate: GrantCond[];
+    orgId?: string;
+  },
+): void {
+  for (const c of v.giveBack)
+    g.update('billing_credit_applications', {
+      set: { state: 'reversed', reversed_at: v.now, reversed_by: 'void' },
+      where: {
+        statement_id: v.statementId,
+        credit_id: c.id,
+        state: 'applied',
+        amount_minor: c.to - c.from,
+        ...(v.orgId ? { org_id: v.orgId } : {}),
+      },
+      require: 'one',
+      when: v.gate,
+    });
+  reserveCredits(g, v.giveBack, v.now, v.gate, v.orgId);
+  g.assert(
+    'stale',
+    [notExists('billing_credit_applications', { statement_id: v.statementId, state: 'applied' })],
+    { when: v.gate },
+  );
 }

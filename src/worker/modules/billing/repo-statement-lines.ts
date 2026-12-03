@@ -1,6 +1,4 @@
 import type { StatementLine } from '../../../shared/billing/rate/rate-statement.ts';
-import type { GrantCond } from '../../platform/authority-cond.ts';
-import type { Grant } from '../../platform/authority-grant.ts';
 
 /** The days a line covers: advance fees the next period, the rest the period of the statement. */
 export interface StatementCovers {
@@ -8,7 +6,7 @@ export interface StatementCovers {
   advance: readonly [number, number];
 }
 
-const LINE_COLUMNS = [
+export const LINE_COLUMNS = [
   'id',
   'statement_id',
   'statement_revision',
@@ -30,7 +28,7 @@ const LINE_COLUMNS = [
   'source_revision',
 ];
 
-type Scalar = string | number | null;
+export type Scalar = string | number | null;
 
 /** A priced line's amount per unit, when it divides evenly; a rounded or mixed line has none. */
 const unitOf = (l: StatementLine): number | null => {
@@ -38,7 +36,7 @@ const unitOf = (l: StatementLine): number | null => {
   return q && q > 0 && l.amountMinor % q === 0 ? l.amountMinor / q : null;
 };
 
-const lineValues = (
+export const lineValues = (
   statementId: string,
   revision: number,
   position: number,
@@ -75,25 +73,3 @@ const lineValues = (
     ...source,
   ];
 };
-
-/** Adds the lines of one revision, each only while `gate` holds: a lost CAS leaves none of them behind. */
-export function addLines(
-  g: Grant,
-  statementId: string,
-  revision: number,
-  lines: readonly StatementLine[],
-  covers: StatementCovers,
-  newId: () => string,
-  gate: GrantCond[],
-  orgId?: string,
-): void {
-  lines.forEach((l, position) => {
-    const values = lineValues(statementId, revision, position, newId(), l, covers);
-    g.insertSelect(
-      'billing_statement_lines',
-      orgId ? [...LINE_COLUMNS, 'org_id'] : LINE_COLUMNS,
-      orgId ? [...values, orgId] : values,
-      { when: gate },
-    );
-  });
-}

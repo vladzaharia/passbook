@@ -206,6 +206,15 @@ describe('credits are reserved when a statement is rated (M1)', () => {
     await expect(g.commit()).rejects.toMatchObject({ code: 'STATEMENT_CONFLICT' });
     expect(await remaining(credit)).toBe(0);
     expect(await first(db(), "SELECT 1 FROM billing_statements WHERE id = 'late-b'")).toBeNull();
+    for (const table of [
+      'billing_statement_lines',
+      'billing_credit_applications',
+      'billing_statement_actions',
+    ])
+      expect(
+        await first(db(), `SELECT 1 FROM ${table} WHERE statement_id = 'late-b'`),
+        table,
+      ).toBeNull();
   });
 
   it('a final statement spends no credit, so a final and a period never double-spend', async () => {

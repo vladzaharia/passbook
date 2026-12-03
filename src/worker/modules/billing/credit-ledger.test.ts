@@ -1,9 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { jobGrant } from '../../platform/authority.ts';
+import { BILLING_PERIOD_JOB_PURPOSE } from '../../platform/authority-restricted/billing-statements.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
 import { periodOf } from '../usage/periods.ts';
 import { billableOrg, dueAfter, seedUsage, statementsOf } from './close-test-fixtures.ts';
+import { type CreditChange, voidApplications } from './repo-credit-ledger.ts';
+import { creditsHeldBy } from './repo-statement-input.ts';
 import { closeOne } from './service-close.ts';
 import { rerate } from './service-statements.ts';
 
@@ -120,5 +124,136 @@ describe('the credit ledger keeps remaining = amount - applied (S2b D5)', () => 
     );
     expect(rows).toEqual([{ fact_key: 'rerate:r1', source: 'system', from_revision: 0 }]);
     await expectInvariant(orgId, 'after rerate');
+  });
+
+  const moneyGrant = (orgId: string) =>
+    jobGrant(ctx(), {
+      purpose: BILLING_PERIOD_JOB_PURPOSE,
+      job: 'billing-period',
+      orgId,
+      tables: [
+        'billing_statements',
+        'billing_statement_lines',
+        'billing_credits',
+        'billing_credit_applications',
+      ],
+      inactiveOk: true,
+      codes: { lineage: 'STATEMENT_CONFLICT' },
+    });
+
+  /** A statement rated against one credit, then approved: the revision moves on while the application stays put. */
+  async function approved(month: string, id: string, amount = 50_000) {
+    const orgId = await billableOrg(rk, periodOf(month, ZONE).startMs);
+    const [p] = await seedUsage(rk, orgId, ZONE, month, 1, { emails: 20000 });
+    await addCredit(orgId, id, amount);
+    rk.kit.clock.set(dueAfter(p as NonNullable<typeof p>));
+    expect(await closeOne(ctx(), orgId)).toBe('closed');
+    const [s] = await statementsOf(rk, orgId);
+    const statementId = s?.id ?? '';
+    await run(
+      db(),
+      "UPDATE billing_statements SET status = 'approved', revision = revision + 1 WHERE id = ?",
+      [statementId],
+    );
+    const held = await creditsHeldBy(db(), statementId);
+    expect(held.get(id)).toBeGreaterThan(0);
+    return { orgId, statementId, held };
+  }
+
+  const giveBack = (id: string, held: number, left: number): CreditChange => ({
+    id,
+    from: left,
+    to: left + held,
+  });
+  const balance = async (id: string) =>
+    (
+      await first<{ n: number }>(
+        db(),
+        'SELECT remaining_minor AS n FROM billing_credits WHERE id = ?',
+        [id],
+      )
+    )?.n;
+
+  it('a void after an approve reverses what it gives back', async () => {
+    const { orgId, statementId, held } = await approved('2027-05', 'cr-void');
+    await run(
+      db(),
+      "UPDATE billing_statements SET status = 'void', revision = revision + 1 WHERE id = ?",
+      [statementId],
+    );
+    const left = (await balance('cr-void')) ?? -1;
+    const g = moneyGrant(orgId);
+    voidApplications(g, {
+      statementId,
+      giveBack: [giveBack('cr-void', held.get('cr-void') ?? 0, left)],
+      now: rk.kit.clock.now(),
+      gate: [],
+      orgId: undefined,
+    });
+    await g.commit();
+    expect(await balance('cr-void')).toBe(50_000);
+    await expectInvariant(orgId, 'after void');
+    expect((await creditsHeldBy(db(), statementId)).size).toBe(0);
+  });
+
+  it('refuses a give-back that differs from what the void reverses, and changes nothing', async () => {
+    const { orgId, statementId, held } = await approved('2027-06', 'cr-skew');
+    await run(
+      db(),
+      "UPDATE billing_statements SET status = 'void', revision = revision + 1 WHERE id = ?",
+      [statementId],
+    );
+    const left = (await balance('cr-skew')) ?? -1;
+    const g = moneyGrant(orgId);
+    voidApplications(g, {
+      statementId,
+      giveBack: [giveBack('cr-skew', (held.get('cr-skew') ?? 0) + 1, left)],
+      now: rk.kit.clock.now(),
+      gate: [],
+    });
+    await expect(g.commit()).rejects.toBeDefined();
+    expect(await balance('cr-skew')).toBe(left);
+    await expectInvariant(orgId, 'after refused void');
+  });
+
+  it('refuses a void that leaves an applied row without a give-back', async () => {
+    const { orgId, statementId } = await approved('2027-07', 'cr-miss');
+    await run(
+      db(),
+      "UPDATE billing_statements SET status = 'void', revision = revision + 1 WHERE id = ?",
+      [statementId],
+    );
+    const left = (await balance('cr-miss')) ?? -1;
+    const g = moneyGrant(orgId);
+    voidApplications(g, { statementId, giveBack: [], now: rk.kit.clock.now(), gate: [] });
+    await expect(g.commit()).rejects.toBeDefined();
+    expect(await balance('cr-miss')).toBe(left);
+  });
+
+  it('a revoke zeroes the balance then stamps it, and the ledger leaves it out', async () => {
+    const { orgId } = await approved('2027-08', 'cr-rev', 10_000_000);
+    const left = (await balance('cr-rev')) ?? -1;
+    expect(left).toBeGreaterThan(0);
+    const g = moneyGrant(orgId);
+    g.update('billing_credits', {
+      set: { remaining_minor: 0, updated_at: 1 },
+      where: { id: 'cr-rev', remaining_minor: left, revoked_at: null },
+      require: 'one',
+    });
+    g.update('billing_credits', {
+      set: { revoked_at: 1, revoked_by: 'u' },
+      where: { id: 'cr-rev', remaining_minor: 0, revoked_at: null },
+    });
+    await g.commit();
+    expect(await balance('cr-rev')).toBe(0);
+    expect((await ledger(orgId)).map((c) => c.id)).not.toContain('cr-rev');
+    // A second revoke reads a balance that is gone: it matches no row and aborts.
+    const again = moneyGrant(orgId);
+    again.update('billing_credits', {
+      set: { remaining_minor: 0, updated_at: 2 },
+      where: { id: 'cr-rev', remaining_minor: left, revoked_at: null },
+      require: 'one',
+    });
+    await expect(again.commit()).rejects.toBeDefined();
   });
 });

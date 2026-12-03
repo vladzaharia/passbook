@@ -80,7 +80,7 @@ export const eventPassesEnding = (db: D1Database, orgId: string, startMs: number
     [EVENT_ATTENDEES_PREFIX, orgId, startMs, endMs],
   );
 
-/** What a statement's credit lines hold at its current revision: the credit id and the amount reserved for it. */
+/** What a statement's applied credit rows hold, whatever revision carries them: the credit id and the amount reserved. */
 export const creditsHeldBy = async (
   db: D1Database,
   statementId: string,
@@ -89,9 +89,8 @@ export const creditsHeldBy = async (
     (
       await all<{ id: string; held: number }>(
         db,
-        `SELECT l.source_id AS id, -SUM(l.amount_minor) AS held FROM billing_statement_lines l
-         JOIN billing_statements s ON s.id = l.statement_id AND s.revision = l.statement_revision
-         WHERE l.statement_id = ? AND l.kind = 'credit' AND l.source_kind = 'credit' GROUP BY l.source_id`,
+        `SELECT credit_id AS id, SUM(amount_minor) AS held FROM billing_credit_applications
+         WHERE statement_id = ? AND state = 'applied' GROUP BY credit_id`,
         [statementId],
       )
     ).map((r) => [r.id, r.held]),

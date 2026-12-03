@@ -1,4 +1,7 @@
-import type { StatementResult } from '../../../shared/billing/rate/rate-statement.ts';
+import type {
+  StatementLine,
+  StatementResult,
+} from '../../../shared/billing/rate/rate-statement.ts';
 import type { StatementKind } from '../../../shared/contracts/billing-statements.ts';
 import { jobGrant } from '../../platform/authority.ts';
 import { exists, type GrantCond } from '../../platform/authority-cond.ts';
@@ -12,7 +15,12 @@ import {
   reserveCredits,
   reverseApplications,
 } from './repo-credit-ledger.ts';
-import { addLines, type StatementCovers } from './repo-statement-lines.ts';
+import {
+  LINE_COLUMNS,
+  lineValues,
+  type Scalar,
+  type StatementCovers,
+} from './repo-statement-lines.ts';
 import { factKey } from './statement-facts.ts';
 
 export interface NewStatement {
@@ -112,6 +120,28 @@ export function insertStatement(
   });
 }
 
+/** Adds the lines of one revision, each only while `gate` holds: a lost CAS leaves none of them behind. */
+function addLines(
+  g: Grant,
+  statementId: string,
+  revision: number,
+  lines: readonly StatementLine[],
+  covers: StatementCovers,
+  newId: () => string,
+  gate: GrantCond[],
+  orgId?: string,
+): void {
+  lines.forEach((l, position) => {
+    const values = lineValues(statementId, revision, position, newId(), l, covers);
+    g.insertSelect(
+      'billing_statement_lines',
+      orgId ? [...LINE_COLUMNS, 'org_id'] : LINE_COLUMNS,
+      orgId ? [...values, orgId] : values,
+      { when: gate },
+    );
+  });
+}
+
 export interface Rerate {
   orgId: string;
   id: string;
@@ -166,7 +196,6 @@ export function rerateStatement(g: Grant, r: Rerate, newId: () => string): numbe
   reserveCredits(g, r.credits ?? [], r.now, gate, named);
   reverseApplications(g, {
     statementId: r.id,
-    revision: r.revision,
     by: 'rerate',
     now: r.now,
     gate,
