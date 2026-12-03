@@ -1,9 +1,10 @@
-import type { PassJson } from '../../../passkit/types.ts';
+import type { PassJson, Personalization } from '../../../passkit/types.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { jobGrant } from '../../platform/authority.ts';
 import { rawCheck } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
 import { all } from '../../platform/db.ts';
+import { parseJsonValue } from '../../platform/json-column.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { CREATE_CODES, createRefusal } from './create-grant.ts';
 import { ensureCredentialRefKeyset } from './credential-keyset.ts';
@@ -47,7 +48,7 @@ export async function backfillScanKeys(
     db,
     `SELECT p.id, p.org_id, p.mode, p.identity_id, p.template_id, p.template_version, p.row_version, p.version,
        p.credential_generation, p.lifecycle_generation, p.scan_code, p.barcode_hash, p.lookup_hash, p.removed_at, p.personalization,
-       json_extract(tv.manifest, '$.scan.lookup.input') AS lookup_input,
+       CASE WHEN json_valid(tv.manifest) THEN json_extract(tv.manifest, '$.scan.lookup.input') END AS lookup_input,
        (SELECT pv.pass_json FROM pass_versions pv WHERE pv.pass_id = p.id AND pv.version <= p.version
         ORDER BY pv.version DESC LIMIT 1) AS pass_json
      FROM passes p
@@ -56,28 +57,36 @@ export async function backfillScanKeys(
        AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id = p.id AND t.state = 'pending')
        AND (
        p.scan_code IS NULL
-       OR (p.barcode_hash IS NULL AND p.removed_at IS NULL AND (
+       OR (p.barcode_hash IS NULL AND p.removed_at IS NULL AND CASE WHEN json_valid(pass_json) THEN (
             json_extract(pass_json, '$.barcodes[0].message') IS NOT NULL
-            OR json_extract(pass_json, '$.barcode.message') IS NOT NULL))
-       OR (p.lookup_hash IS NULL AND json_extract(tv.manifest, '$.scan.lookup.input') IS NOT NULL
-           AND json_extract(p.personalization, '$."' || json_extract(tv.manifest, '$.scan.lookup.input') || '"') IS NOT NULL
-           AND json_extract(p.personalization, '$."' || json_extract(tv.manifest, '$.scan.lookup.input') || '"') <> '')
+            OR json_extract(pass_json, '$.barcode.message') IS NOT NULL) ELSE 0 END)
+       OR (p.lookup_hash IS NULL AND CASE WHEN json_valid(tv.manifest) AND json_valid(p.personalization)
+           AND json_extract(tv.manifest, '$.scan.lookup.input') IS NOT NULL THEN
+           json_extract(p.personalization, '$."' || json_extract(tv.manifest, '$.scan.lookup.input') || '"') IS NOT NULL
+           AND json_extract(p.personalization, '$."' || json_extract(tv.manifest, '$.scan.lookup.input') || '"') <> ''
+           ELSE 0 END)
      )
      LIMIT ?`,
     [limit],
   );
   let written = 0;
   for (const row of rows) {
-    const passJson = row.pass_json ? (JSON.parse(row.pass_json) as PassJson) : null;
     const scanCode = row.scan_code === null ? mintScanCode() : null;
-    const barcodeHash =
-      row.barcode_hash === null && row.removed_at === null && passJson
-        ? await barcodeHashOf(passJson)
+    const needsBarcode = row.barcode_hash === null && row.removed_at === null;
+    const passJson =
+      needsBarcode && row.pass_json
+        ? (parseJsonValue(row.pass_json, 'pass_versions.pass_json', ctx.log) as
+            | PassJson
+            | undefined)
         : null;
-    const value =
+    const barcodeHash = passJson ? await barcodeHashOf(passJson) : null;
+    const personalization =
       row.lookup_hash === null && row.lookup_input
-        ? lookupValueOf(JSON.parse(row.personalization), row.lookup_input)
+        ? (parseJsonValue(row.personalization, 'passes.personalization', ctx.log) as
+            | Personalization
+            | undefined)
         : null;
+    const value = personalization ? lookupValueOf(personalization, row.lookup_input ?? '') : null;
     const lookupHash = value === null ? null : await lookupHashOf(value);
     const refs = await credentialReferences(credentialEnv, row.org_id, row.mode, {
       scanCode,

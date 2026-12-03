@@ -4021,6 +4021,15 @@
       ]
     },
     {
+      "code": "IMPORT_FILE_TOO_LARGE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "IMPORT_HAS_ERRORS",
       "statuses": [
         409

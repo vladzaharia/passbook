@@ -451,6 +451,27 @@ describe('errors.csv', () => {
     expect(lines).toHaveLength(3);
   });
 
+  it('refuses a file over the byte cap on upload and on check, though its characters fit', async () => {
+    const wide = `${HEAD}\n${'é'.repeat(1_100_000)},1,,W1`;
+    expect(wide.length).toBeLessThan(2_000_000);
+    await expectProblem(await start(wide), 422, 'IMPORT_FILE_TOO_LARGE');
+    const d = await draft(await start(`${HEAD}\nA,1,,X9`));
+    const key =
+      (
+        await first<{ object_key: string }>(
+          kit.env.DB,
+          'SELECT object_key FROM pass_imports WHERE id = ?',
+          [d.id],
+        )
+      )?.object_key ?? '';
+    await kit.env.BUCKET.put(key, new Uint8Array(2_000_001));
+    await expectProblem(
+      await api(admin, 'POST', `/${d.id}/check`, { plan: plan() }),
+      422,
+      'IMPORT_FILE_TOO_LARGE',
+    );
+  });
+
   it('answers 410 once the file is gone', async () => {
     const d = await draft(await start(`${HEAD}\nBad,x,,H1`));
     const key =
