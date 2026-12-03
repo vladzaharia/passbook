@@ -244,43 +244,22 @@ const REGISTRY: {
                 "role": "accent"
               },
               {
-                "id": "kicker",
-                "box": {
-                  "l": 4,
-                  "t": 16.9,
-                  "w": 46,
-                  "h": 2.6
-                },
-                "type": "text",
-                "bind": {
-                  "role": "brand"
-                },
-                "font": "bold",
-                "size": [
-                  8,
-                  6
-                ],
-                "lines": 1,
-                "case": "upper",
-                "ls": 0.06,
-                "colour": "ink"
-              },
-              {
                 "id": "code",
                 "box": {
-                  "l": 10,
-                  "t": 20.7,
-                  "w": 34,
-                  "h": 34
+                  "l": 4,
+                  "t": 16.3,
+                  "w": 46,
+                  "h": 44.71
                 },
                 "type": "code",
-                "symbology": "qr"
+                "symbology": "qr",
+                "dots": 16
               },
               {
                 "id": "typed",
                 "box": {
-                  "l": 9,
-                  "t": 55.2,
+                  "l": 4,
+                  "t": 61.4,
                   "w": 36,
                   "h": 9.5
                 },
@@ -295,8 +274,8 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 71.4,
-                    "w": 46,
+                    "t": 77.2,
+                    "w": 22,
                     "h": 5
                   }
                 ],
@@ -314,7 +293,7 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 65.5,
+                    "t": 71.6,
                     "w": 46,
                     "h": 5
                   }
@@ -332,9 +311,9 @@ const REGISTRY: {
                 "region": "info",
                 "boxes": [
                   {
-                    "l": 4,
-                    "t": 77.3,
-                    "w": 46,
+                    "l": 28,
+                    "t": 77.2,
+                    "w": 22,
                     "h": 5
                   }
                 ],
@@ -438,7 +417,7 @@ const REGISTRY: {
                 "id": "hero",
                 "box": {
                   "l": 4,
-                  "t": 17.4,
+                  "t": 16.6,
                   "w": 46,
                   "h": 10
                 },
@@ -462,9 +441,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 28.5,
+                    "t": 27.1,
                     "w": 22,
-                    "h": 7
+                    "h": 6.5
                   }
                 ],
                 "base": 8,
@@ -481,9 +460,9 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 28,
-                    "t": 28.5,
+                    "t": 27.1,
                     "w": 22,
-                    "h": 7
+                    "h": 6.5
                   }
                 ],
                 "base": 6,
@@ -497,18 +476,19 @@ const REGISTRY: {
                 "id": "code",
                 "box": {
                   "l": 4,
-                  "t": 37.2,
-                  "w": 28,
-                  "h": 28
+                  "t": 35.1,
+                  "w": 30.74,
+                  "h": 30.74
                 },
                 "type": "code",
-                "symbology": "qr"
+                "symbology": "qr",
+                "dots": 11
               },
               {
                 "id": "typed",
                 "box": {
                   "l": 4,
-                  "t": 65.6,
+                  "t": 66.3,
                   "w": 36,
                   "h": 9.5
                 },
@@ -523,7 +503,7 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 77.2,
+                    "t": 77,
                     "w": 46,
                     "h": 5.4
                   }
@@ -802,9 +782,9 @@ const REGISTRY: {
               {
                 "id": "rule",
                 "box": {
-                  "l": 4,
+                  "l": 42,
                   "t": 15,
-                  "w": 77.6,
+                  "w": 39.6,
                   "h": 0.8
                 },
                 "type": "fill",
@@ -813,7 +793,7 @@ const REGISTRY: {
               {
                 "id": "tab",
                 "box": {
-                  "l": 4,
+                  "l": 42,
                   "t": 14.4,
                   "w": 14,
                   "h": 1.4
@@ -825,12 +805,13 @@ const REGISTRY: {
                 "id": "code",
                 "box": {
                   "l": 4,
-                  "t": 17,
-                  "w": 34,
-                  "h": 34
+                  "t": 14.66,
+                  "w": 36.33,
+                  "h": 36.33
                 },
                 "type": "code",
-                "symbology": "qr"
+                "symbology": "qr",
+                "dots": 13
               },
               {
                 "id": "typed",
