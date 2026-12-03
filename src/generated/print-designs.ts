@@ -6803,7 +6803,7 @@ const REGISTRY: {
                 "id": "typed",
                 "box": {
                   "l": 9,
-                  "t": 60.04,
+                  "t": 60.54,
                   "w": 36,
                   "h": 9.5
                 },
@@ -7066,9 +7066,9 @@ const REGISTRY: {
                 "id": "typed",
                 "box": {
                   "l": 9,
-                  "t": 67.64,
+                  "t": 68.14,
                   "w": 36,
-                  "h": 9.5
+                  "h": 9.4
                 },
                 "type": "typed",
                 "lines": 2,
