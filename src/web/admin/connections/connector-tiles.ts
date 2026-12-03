@@ -73,8 +73,11 @@ export function capabilityBadges(caps: Connector['capabilities']): CapabilityBad
   if (caps.read?.upload || caps.upload) out.push('Upload');
   if (caps.inbound?.webhook === 'manual') out.push('Webhook');
   if (caps.inbound?.webhook === 'managed') out.push('Managed webhook');
-  const writes = Object.values(caps.write?.objects ?? {}).some((ops) => ops.length > 0);
-  if (writes && (caps.read?.list || caps.read?.fetch || caps.read?.delta)) out.push('Two-way');
+  const read = new Set(caps.read?.objects ?? []);
+  const twoWay = Object.entries(caps.write?.objects ?? {}).some(
+    ([object, ops]) => ops.length > 0 && read.has(object),
+  );
+  if (twoWay) out.push('Two-way');
   if ((caps.outbound?.events ?? []).length > 0) out.push('Outbound');
   if (caps.auth === 'oauth2') out.push('OAuth');
   return out;

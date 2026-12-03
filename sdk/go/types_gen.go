@@ -3890,11 +3890,12 @@ type ConnectorsListItemCapabilitiesOutbound struct {
 }
 
 type ConnectorsListItemCapabilitiesRead struct {
-	Fetch  *bool `json:"fetch,omitempty"`
-	List   *bool `json:"list,omitempty"`
-	Delta  *bool `json:"delta,omitempty"`
-	Import *bool `json:"import,omitempty"`
-	Upload *bool `json:"upload,omitempty"`
+	Fetch   *bool    `json:"fetch,omitempty"`
+	List    *bool    `json:"list,omitempty"`
+	Delta   *bool    `json:"delta,omitempty"`
+	Import  *bool    `json:"import,omitempty"`
+	Upload  *bool    `json:"upload,omitempty"`
+	Objects []string `json:"objects,omitempty"`
 }
 
 type ConnectorsListItemCapabilitiesWrite struct {
@@ -4000,11 +4001,12 @@ type ConnectorsListResponseItemsItemCapabilitiesOutbound struct {
 }
 
 type ConnectorsListResponseItemsItemCapabilitiesRead struct {
-	Fetch  *bool `json:"fetch,omitempty"`
-	List   *bool `json:"list,omitempty"`
-	Delta  *bool `json:"delta,omitempty"`
-	Import *bool `json:"import,omitempty"`
-	Upload *bool `json:"upload,omitempty"`
+	Fetch   *bool    `json:"fetch,omitempty"`
+	List    *bool    `json:"list,omitempty"`
+	Delta   *bool    `json:"delta,omitempty"`
+	Import  *bool    `json:"import,omitempty"`
+	Upload  *bool    `json:"upload,omitempty"`
+	Objects []string `json:"objects,omitempty"`
 }
 
 type ConnectorsListResponseItemsItemCapabilitiesWrite struct {
@@ -4213,11 +4215,12 @@ type ConnectorsRetrieveResponseCapabilitiesOutbound struct {
 }
 
 type ConnectorsRetrieveResponseCapabilitiesRead struct {
-	Fetch  *bool `json:"fetch,omitempty"`
-	List   *bool `json:"list,omitempty"`
-	Delta  *bool `json:"delta,omitempty"`
-	Import *bool `json:"import,omitempty"`
-	Upload *bool `json:"upload,omitempty"`
+	Fetch   *bool    `json:"fetch,omitempty"`
+	List    *bool    `json:"list,omitempty"`
+	Delta   *bool    `json:"delta,omitempty"`
+	Import  *bool    `json:"import,omitempty"`
+	Upload  *bool    `json:"upload,omitempty"`
+	Objects []string `json:"objects,omitempty"`
 }
 
 type ConnectorsRetrieveResponseCapabilitiesWrite struct {

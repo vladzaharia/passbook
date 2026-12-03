@@ -150,6 +150,7 @@ export function connectorInfo(def: AnyConnector): z.infer<typeof ConnectorInfoSc
         delta: caps.read?.delta === true,
         import: caps.read?.import === true,
         upload: caps.read?.upload === true,
+        objects: [...(caps.read?.objects ?? [])],
       },
       write: {
         objects: Object.fromEntries(

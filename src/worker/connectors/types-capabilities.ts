@@ -9,6 +9,8 @@ export interface ReadCapabilities {
   import?: true;
   /** Records come from uploaded files, read through `ctx.files`. */
   upload?: true;
+  /** Objects the reads cover, named as in `write.objects`; required with any read flag. */
+  objects?: readonly string[];
 }
 
 export type WriteOpKind = 'create' | 'update' | 'delete';

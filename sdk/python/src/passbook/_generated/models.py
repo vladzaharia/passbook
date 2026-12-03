@@ -6658,6 +6658,7 @@ class ConnectorsListItemCapabilitiesRead(_Model):
     delta: bool | None = None
     import_: bool | None = _Field(default=None, alias="import")
     upload: bool | None = None
+    objects: _List[str] | None = None
 
 class ConnectorsListItemCapabilitiesWrite(_Model):
     objects: _Dict[str, _List[_Literal["create", "update", "delete"] | str]]
@@ -6750,6 +6751,7 @@ class ConnectorsListResponseItemsItemCapabilitiesRead(_Model):
     delta: bool | None = None
     import_: bool | None = _Field(default=None, alias="import")
     upload: bool | None = None
+    objects: _List[str] | None = None
 
 class ConnectorsListResponseItemsItemCapabilitiesWrite(_Model):
     objects: _Dict[str, _List[_Literal["create", "update", "delete"] | str]]
@@ -6929,6 +6931,7 @@ class ConnectorsRetrieveResponseCapabilitiesRead(_Model):
     delta: bool | None = None
     import_: bool | None = _Field(default=None, alias="import")
     upload: bool | None = None
+    objects: _List[str] | None = None
 
 class ConnectorsRetrieveResponseCapabilitiesWrite(_Model):
     objects: _Dict[str, _List[_Literal["create", "update", "delete"] | str]]
