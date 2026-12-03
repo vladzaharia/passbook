@@ -13,6 +13,7 @@ import type { FieldIssue } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readBranding } from '../passes/branding.ts';
 import { canonicalJson } from './package/hash.ts';
+import { withoutFamily } from './package/manifest-identity.ts';
 import { readReleaseAsset } from './release-content.ts';
 import type { VersionRow } from './repo.ts';
 
@@ -22,7 +23,7 @@ type AssetInput = z.infer<typeof VersionAssetInputSchema>;
 const needsBytes = (name: string) =>
   /^[\w-]+\.lproj\/pass\.strings$/.test(name) || name === 'personalization.json';
 
-/** One side of a merge, from a stored version. Bytes are read, and verified, only where the engine needs them. */
+/** One side of a merge, from a stored version. Family and variant are the blueprint's alone, so no side carries them. Bytes are read, and verified, only where the engine needs them. */
 export async function docOf(ctx: ServiceContext, v: VersionRow): Promise<PackageDoc> {
   const files: PackageDoc['files'] = {};
   for (const a of v.assets) {
@@ -32,7 +33,7 @@ export async function docOf(ctx: ServiceContext, v: VersionRow): Promise<Package
       ...(needsBytes(a.name) ? { bytes: await readReleaseAsset(ctx, a) } : {}),
     };
   }
-  return { passJson: v.passJson as unknown as Json, manifest: v.manifest, files };
+  return { passJson: v.passJson as unknown as Json, manifest: withoutFamily(v.manifest), files };
 }
 
 /** What the org's branding replaces on every pass, so a clash there changes nothing for holders. */

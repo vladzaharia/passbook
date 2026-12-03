@@ -17,7 +17,7 @@ import { viaToken } from '../../platform/auth-workbench.ts';
 import { TRY_TOKEN_PREFIX } from '../../platform/browser-signals.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
-import { appSessionScope, StepUpRequiredError } from '../../platform/errors-denial.ts';
+import { appSessionScope, PersonRequiredError } from '../../platform/errors-denial.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { declareKeyAccess } from '../../platform/openapi-security.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
@@ -87,7 +87,7 @@ settingsRoutes.put(
       c.var.auth?.kind === 'api_key' &&
       (changesApprovalPin(values) || (await badgeNeedsStepUp(c, scope, values)))
     )
-      throw new StepUpRequiredError('/auth/oidc/start?prompt=login&max_age=0');
+      throw new PersonRequiredError();
     await next();
   },
 );

@@ -16,6 +16,7 @@ import {
   StaleScanAuthority,
 } from './act-override.ts';
 import { planActionReads } from './act-read-plan.ts';
+import type { SpecReads } from './act-spec-reads.ts';
 import { ScanAttemptRaced } from './act-stale-refusal.ts';
 import { finishStop, type StopContext } from './act-stop.ts';
 import { photoGrantPurpose } from './asset-types.ts';
@@ -51,10 +52,11 @@ export async function attempt(
   capturedOverride: Override | null,
   approver: readonly PinStaffSnapshot[],
   onFailureCommitted: () => void,
+  spec: SpecReads | null = null,
 ): Promise<ScanEvaluation> {
   const authorityActor = actor;
   const ownedClaim = claimOf(ctx, authorityActor, req, scanId, requestHash);
-  const reads = planActionReads(ctx, authorityActor, req, scanId);
+  const reads = planActionReads(ctx, authorityActor, req, scanId, spec);
   let invalidFound: Found | null = null;
   const invalidAuthority = () =>
     invalidAttemptAuthority(ctx, authorityActor, credentials, ownedClaim, invalidFound);

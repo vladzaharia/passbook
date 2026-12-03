@@ -13,9 +13,11 @@ import { openRunOf } from './repo-sync-open.ts';
 /** Another schedule or admin run of the connection is open (one open run per connection). */
 export class SyncRunOpenError extends Error {
   readonly runId: string;
-  constructor(runId: string) {
+  readonly trigger: string;
+  constructor(runId: string, trigger: string) {
     super('A sync is already running.');
     this.runId = runId;
+    this.trigger = trigger;
   }
 }
 
@@ -33,7 +35,7 @@ export async function commitSyncEnqueue(
     connectionId: string;
     generation: number;
     credentialKeysetCommitment: string;
-    trigger: 'schedule' | 'webhook' | 'admin';
+    trigger: 'schedule' | 'webhook' | 'admin' | 'backfill';
     actorId: string | null;
     startedAt: number;
   },
@@ -85,7 +87,7 @@ export async function commitSyncEnqueue(
     // A concurrent request inserted the same run first: keep its row and fill any gap.
     if (exists || classifyD1Error(error)?.kind !== 'unique') throw error;
     const open = await openRunOf(db, expected);
-    if (open) throw new SyncRunOpenError(open.id);
+    if (open) throw new SyncRunOpenError(open.id, open.trigger);
     await enqueue(false);
   }
   // A refusal above leaves the proof to decide: an existing pair is a retry and must still match.

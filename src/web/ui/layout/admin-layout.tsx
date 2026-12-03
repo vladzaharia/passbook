@@ -18,6 +18,7 @@ import { MenubarSearch, shortcutHint } from './menubar.tsx';
 import { ModeAnnouncer } from './mode-announcer.tsx';
 import { ModeSwitch } from './mode-switch.tsx';
 import { AdminPalette } from './palette.tsx';
+import { BackToScanner } from './scanner-entry.tsx';
 import { ScopeSwitcher } from './scope-switcher.tsx';
 import { SidebarNav } from './sidebar.tsx';
 import { SidebarFoot } from './sidebar-foot.tsx';
@@ -80,7 +81,12 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
         <Wordmark to={home} />
       </div>
     ),
-    nav: <BridgeChip />,
+    nav: (
+      <>
+        <BackToScanner />
+        <BridgeChip />
+      </>
+    ),
     search: (
       <MenubarSearch
         label="Search"

@@ -16,6 +16,7 @@ import { adminStill, held } from './ops-runs.ts';
 import { setupStepAudited } from './repo-setup-audit.ts';
 import { blockError } from './setup-items.ts';
 import { readSetup, type SetupView } from './setup-read.ts';
+import { placeCtx } from './setup-renames.ts';
 import { ensureSignup } from './setup-signup.ts';
 import { installToken, starterOf } from './setup-token.ts';
 import type { IdpRpc, SetupCtx, SignupResult } from './types.ts';
@@ -160,7 +161,8 @@ export async function setupRun(
       }
       changed.signup = r;
       if (r.unverifiedUsers > 0) ids.unverifiedUsers = String(r.unverifiedUsers);
-    } else if (key === 'groups') await rpc.placeRoleGroups(setup());
+    } else if (key === 'groups')
+      await rpc.placeRoleGroups(placeCtx(setup(), starter.audit !== 'api_key'));
     else if (key === 'client_groups')
       ids.allowed = String((await rpc.allowClientGroups(setup())).added);
     else if (key === 'client_restricted') await rpc.restrictClient(setup());
@@ -205,6 +207,12 @@ export async function setupRun(
     }
     // A Platform key never changes the sign-up policy, whatever the route let through.
     if (key === 'signup_settings' && !dry && starter.audit === 'api_key') {
+      ids[key] = 'person';
+      await step.skip();
+      continue;
+    }
+    // Nor does a Platform key rename a group: the step waits for a person, and what depends on it waits too.
+    if (key === 'groups' && starter.audit === 'api_key' && view.renaming) {
       ids[key] = 'person';
       await step.skip();
       continue;

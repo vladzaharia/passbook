@@ -19,6 +19,7 @@ import {
   TEST_NOW,
   type TestTemplate,
 } from '../../../../test/helpers/index.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { createApp } from '../../app.ts';
 import { ManualClock } from '../../platform/clock.ts';
@@ -119,7 +120,7 @@ beforeEach(async () => {
     if (mode === 'live') liveReleaseId = release.id;
     else testReleaseId = release.id;
   }
-  await run(env.DB, 'DELETE FROM audit_log');
+  await editAuditLog(env.DB, 'DELETE FROM audit_log');
   staffId = (await makeScanStaff(f, { orgId, name: 'Dana', role: 'manager' })).id;
   eventId = (await makeScanEvent(f, { orgId, templateIds: [template.resolved.id] })).id;
   scannerFixture = await makeScanner(f, {

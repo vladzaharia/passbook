@@ -3,7 +3,7 @@
   position: absolute;
   z-index: var(--scan-z-capsule);
   inset-block-start: calc(env(safe-area-inset-top, 0px) + 6px);
-  inset-inline: 0;
+  inset-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
   margin-inline: auto;
   display: flex;
   align-items: center;
@@ -43,7 +43,7 @@
   }
 }
 @media (min-width: 1024px) {
-  .scan-capsule {
+  .scan-shell:not([data-surface="duo"]) .scan-capsule {
     inset-block-start: calc(env(safe-area-inset-top, 0px) + 32px);
     width: calc(100% - 48px);
     height: 60px;
@@ -191,4 +191,10 @@ button.scan-chip::before {
   background: none;
   color: var(--sd-strong);
   cursor: pointer;
+}
+
+/* Landscape on a notch or cutout: the card layer keeps clear of the left and right insets. */
+.scan-card-layer {
+  padding-inline: max(24px, env(safe-area-inset-left, 0px))
+    max(24px, env(safe-area-inset-right, 0px));
 }

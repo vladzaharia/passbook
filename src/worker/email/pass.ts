@@ -1,6 +1,7 @@
 import { APPLE_BADGE_ALT } from '../../shared/apple-badge.ts';
 import { HOLDER_COPY } from '../../shared/copy/holder.ts';
 import { JOIN_COPY } from '../../shared/copy/join.ts';
+import { UNSUBSCRIBE_COPY } from '../../shared/copy/unsubscribe.ts';
 import { EMAIL_BADGE, PASS_EMAIL_MOOD } from '../../shared/email-art.ts';
 import { displayFromName } from '../../shared/email-from-name.ts';
 import { contrast, parseColor } from '../../shared/pass-view/color.ts';
@@ -70,6 +71,8 @@ export interface PassEmailInput {
   buddyBase?: string | null;
   /** The org's web logo and mark level (`emailBrandOf`). */
   brand?: EmailBrand;
+  /** The signed unsubscribe page; a footer link. */
+  unsubscribeUrl?: string | null;
 }
 
 export interface RenderedEmail {
@@ -192,6 +195,7 @@ export function renderPassEmail(input: PassEmailInput): RenderedEmail {
   const footer = supportFooter(safeMail(input.supportEmail), safeUrl(input.supportUrl));
   const wallets = emailWalletOffers(input);
   const printUrl = safeUrl(input.printUrl);
+  const unsubscribe = safeUrl(input.unsubscribeUrl);
   const subject =
     input.notice?.subject ??
     (input.subject?.trim() ||
@@ -235,6 +239,7 @@ export function renderPassEmail(input: PassEmailInput): RenderedEmail {
     '',
     PRIVATE_LINE,
     ...footer.text,
+    ...(unsubscribe ? [`${UNSUBSCRIBE_COPY.link}: ${unsubscribe}`] : []),
     ...(markLine(input.brand?.mark) ? ['', markLine(input.brand?.mark) as string] : []),
   ].join('\n');
   const muted = (margin: string, line: string) =>
@@ -247,7 +252,8 @@ ${actionsHtml(input)}
 ${printUrl ? printLinkHtml(printUrl) : ''}
 ${wallets ? walletActionsHtml(wallets.base, wallets.offers) : ''}
 <p class="e-muted" style="margin:0;${type('xs')};color:${c.muted}">${[input.attached ? ATTACHED_LINE : '', PRIVATE_LINE].filter(Boolean).join(' ')}</p>
-${footer.html}`;
+${footer.html}
+${unsubscribe ? muted('12px 0 0', `<a class="e-muted" href="${escapeHtml(unsubscribe)}" style="color:${c.muted}">${UNSUBSCRIBE_COPY.link}</a>`) : ''}`;
   // Images need an absolute URL, as in the sign-in email.
   const buddyBase = safeUrl(input.buddyBase);
   const mark = safeUrl(input.iconUrl);

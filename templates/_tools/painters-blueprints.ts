@@ -99,17 +99,16 @@ export const permitThumb: Painter = (x, y, W, H, s) => {
   return [...c, Math.round(tile(x, y, W, H, s) * 255)];
 };
 
-// ---------- ID card: a person silhouette over a 1D barcode, with a red rule ----------
-export const ID = { bg: hex('#F4F4F0'), fg: hex('#141416'), label: hex('#C41E3A') };
+// ---------- ID card: a person silhouette with a red rule ----------
+export const ID = { bg: hex('#141416'), fg: hex('#FFFFFF'), label: hex('#F2677F') };
+const ID_PAPER = hex('#F4F4F0');
+const ID_RED = hex('#C41E3A');
 export const idThumb: Painter = (x, y, W, H, s) => {
-  let c = mixRgb(hex('#E6E6E0'), ID.bg, y / H);
+  let c = mixRgb(hex('#E6E6E0'), ID_PAPER, y / H);
   const ink = hex('#2A2A30');
   c = over(c, ink, cov(circle(x, y, W / 2, H * 0.27, W * 0.14), s));
   c = over(c, ink, cov(ellipse(x, y, W / 2, H * 0.58, W * 0.27, H * 0.17), s) * cov(H * 0.42 - y, s));
-  const bit = Math.floor((x - W * 0.12) / 2.4);
-  const bar = (bit * 7 + (bit % 3) * 5) % 11 < 6 ? 1 : 0;
-  c = over(c, ink, cov(box(x, y, W / 2, H * 0.82, W * 0.38, H * 0.08, 0), s) * bar);
-  c = over(c, ID.label, cov(Math.abs(y - H * 0.7) - 1.2, s) * cov(Math.abs(x - W / 2) - W * 0.4, s));
-  c = over(c, ID.label, cov(y - 3, s));
+  c = over(c, ID_RED, cov(Math.abs(y - H * 0.7) - 1.2, s) * cov(Math.abs(x - W / 2) - W * 0.4, s));
+  c = over(c, ID_RED, cov(y - 3, s));
   return [...c, Math.round(tile(x, y, W, H, s) * 255)];
 };

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { keyState } from '../../../../test/helpers/admin-key.ts';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeApiKey, makeSession, makeUser } from '../../../../test/helpers/index.ts';
-import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
+import { editAuditLog, withoutTrigger } from '../../../../test/helpers/triggers.ts';
 import {
   MINTABLE_PLATFORM_SCOPES,
   PLATFORM_KEY_SCOPES,
@@ -436,7 +436,7 @@ describe('a Platform key lives only while its creator is the admin who made it',
     const row = (await refusals()).find((r) => r.actor_id === orgKey.id);
     expect(row?.org_id).toBe(org.id);
     expect(JSON.parse(row?.detail ?? '{}')).toEqual({ reason: 'expired' });
-    await run(h.env.DB, "DELETE FROM audit_log WHERE action = 'api_key.refused'");
+    await editAuditLog(h.env.DB, "DELETE FROM audit_log WHERE action = 'api_key.refused'");
     const note = (keyId: string) =>
       auditPlatformKeyRefusal(h.env, h.clock, {
         keyId,
@@ -460,7 +460,7 @@ describe('a Platform key lives only while its creator is the admin who made it',
         detail: { reason: 'ip' },
       });
     await run(h.env.DB, "DELETE FROM counters WHERE key = 'audit:platform_key_refused'");
-    await run(h.env.DB, "DELETE FROM audit_log WHERE action = 'api_key.refused'");
+    await editAuditLog(h.env.DB, "DELETE FROM audit_log WHERE action = 'api_key.refused'");
     for (let i = 0; i < 205; i++) await note();
     expect(await refusals()).toHaveLength(200);
   });

@@ -23,7 +23,7 @@ export function HeaderActionsView({
           return (
             <Button key={d.id} asChild variant="outline" iconStart={<Icon aria-hidden />}>
               <a
-                href={runner.links.publicUrl}
+                href={runner.links.publicUrl ?? undefined}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={d.label}
@@ -56,7 +56,7 @@ export function HeaderActionsView({
               {i === firstDanger && i > 0 ? <DropdownMenuSeparator /> : null}
               {d.id === 'download' && runner.links && !d.disabled ? (
                 <DropdownMenuItem asChild>
-                  <a href={runner.links.downloadUrl} download>
+                  <a href={runner.links.downloadUrl ?? undefined} download>
                     <Icon aria-hidden />
                     {d.label}
                   </a>

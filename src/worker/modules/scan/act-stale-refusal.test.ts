@@ -1,13 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
 import { first, run } from '../../platform/db.ts';
-import { beforeBatch } from './batch-interceptor-test-support.ts';
-import {
-  RACE_GATE_SNAPSHOT,
-  RACE_GATE_WRITE,
-  RACE_REPLAY_READ,
-  RACE_SCAN_UNDO,
-} from './race-tags.ts';
+import { afterBatch, beforeBatch } from './batch-interceptor-test-support.ts';
+import { RACE_GATE_WRITE, RACE_REPLAY_READ, RACE_SCAN_CLAIM, RACE_SCAN_UNDO } from './race-tags.ts';
 import { codeOf, key, type ScanKit, setupScanKit } from './test-kit.ts';
 
 let kit: ScanKit;
@@ -35,8 +30,8 @@ const problem = async (res: Response) => ({
 const AT = {
   /** The first batch: replay lookup and the actor fences, before the claim. */
   start: RACE_REPLAY_READ,
-  /** The admission and preflight reads, after the claim. */
-  preflight: RACE_GATE_SNAPSHOT,
+  /** The admission and preflight reads ride the claim's batch: a change lands once it has run. */
+  preflight: RACE_SCAN_CLAIM,
   /** The commit grant. */
   commit: RACE_GATE_WRITE,
 } as const;
@@ -48,7 +43,8 @@ async function scanWhile(
   p: Pass,
   idempotencyKey = key(),
 ) {
-  const { result, fired } = await beforeBatch(
+  const inject = at === AT.preflight ? afterBatch : beforeBatch;
+  const { result, fired } = await inject(
     kit.env,
     at,
     async (db) => void (await change(db)),
@@ -88,15 +84,14 @@ describe('authority lost between the reads and the commit is never a miss', () =
     expect(await problem(res)).toEqual({ status: 409, code: 'SCAN_STAFF_CHANGED' });
   });
 
-  it('a pass that moved under a current actor answers 409 SCAN_IN_PROGRESS; the retry is truthful', async () => {
+  it('a pass that moved after the claim batch answers 409 SCAN_PASS_CHANGED; the retry is truthful', async () => {
     const s = await kit.scanner({ templateIds: [tpl] });
     const p = await kit.scanPass(tpl);
     const idempotencyKey = key();
     const voidIt = (db: D1Database) =>
       run(db, "UPDATE passes SET status = 'voided' WHERE id = ?", [p.id]);
     const res = await scanWhile(AT.preflight, voidIt, s.headers, p, idempotencyKey);
-    expect(await problem(res)).toEqual({ status: 409, code: 'SCAN_IN_PROGRESS' });
-    expect(res.headers.get('retry-after')).toBe('1');
+    expect(await problem(res)).toEqual({ status: 409, code: 'SCAN_PASS_CHANGED' });
     const retry = await kit.post(s.headers, '/actions', body(p, idempotencyKey));
     expect(retry.status).toBe(200);
     expect(await retry.json()).toMatchObject({ kind: 'refused', reason: 'voided' });

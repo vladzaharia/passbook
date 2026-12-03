@@ -122,6 +122,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('ai_threads'),
   inOrg('wallet_org_cards'),
   inOrg('idempotency_keys'),
+  inOrg('email_suppressions'),
   inOrg('idempotent_requests'),
   { ...inOrg('request_log'), slices: true },
   inOrg('request_log_budget'),

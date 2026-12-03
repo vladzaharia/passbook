@@ -7,6 +7,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { holderChannels } from '../channels/gate.ts';
 import { recordPassEvent } from '../events/record.ts';
+import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { assertPassSnapshot, capturePassSnapshot, type PassSnapshot } from '../public/snapshot.ts';
@@ -37,6 +38,8 @@ export const claimRefused = () =>
 async function offerable(ctx: ServiceContext, passId: string): Promise<PassSnapshot | null> {
   const pass = await getPass(ctx.env.DB, passId);
   if (pass?.status !== 'active' || pass.removedAt !== null || pass.deletedAt !== null) return null;
+  // A pass linked after its print was minted: the code and any grant stop working, as an unknown one.
+  if ((await guardLinkedOutlet(ctx, pass, 'withhold')).linked) return null;
   try {
     return await capturePassSnapshot(ctx, pass);
   } catch (error) {

@@ -4,9 +4,11 @@ import { run } from '../../platform/db.ts';
 import { entitlementsOf } from '../../platform/entitlements.ts';
 import { insertType } from '../scan/tags-policy-test-fixtures.ts';
 import { bindPolicy } from './policy.ts';
+import { passFacts } from './repo-tag-bindings.ts';
 import { tagTarget } from './repo-tags.ts';
 import { bindTag } from './tags.ts';
 import { restoreTag, retireTag } from './tags-admin.ts';
+import { place } from './tags-rebind.ts';
 import { tagFixture } from './tags-test-fixtures.ts';
 
 let f: Awaited<ReturnType<typeof tagFixture>>;
@@ -139,6 +141,51 @@ describe('nfc.lending', () => {
     await expect(
       bindTag(f.kit.ctx, authority, { ...req, uid: f.nextUid(), passId: other.id }),
     ).rejects.toMatchObject({ status: 403, code: 'FEATURE_NOT_INCLUDED' });
+  });
+});
+
+describe('nfc.lending on a rebind after a downgrade', () => {
+  const setup = async () => {
+    const t = await f.org();
+    const visitor = await insertType(f.kit, t.org.id, { use: 'visitor', scopes: 'pass' });
+    await override(t.org.id, 'nfc.lending', 1);
+    const authority = await t.authority();
+    const owner = await f.user();
+    const first = await f.pass(t.org.id, { ownerUserId: owner.id });
+    const bound = await bindTag(f.kit.ctx, authority, {
+      uid: f.nextUid(),
+      passId: first.id,
+      scope: 'pass',
+      typeId: visitor,
+    });
+    await override(t.org.id, 'nfc.lending', 0);
+    return { t, authority, owner, bound };
+  };
+  const factsOf = async (id: string) => {
+    const facts = await passFacts(f.kit.env.DB, id);
+    if (!facts) throw new Error('pass');
+    return facts;
+  };
+
+  it('replaces the same holder binding', async () => {
+    const { t, authority, owner, bound } = await setup();
+    const second = await f.pass(t.org.id, { ownerUserId: owner.id });
+    const tag = await place(f.kit.ctx, authority, bound.tag.id, await factsOf(second.id), 'pass', {
+      from: 'pass',
+    });
+    expect(tag.state).toBe('lent');
+  });
+
+  it('a rebind to another holder still needs lending once the loan has lapsed', async () => {
+    const { t, authority, bound } = await setup();
+    await run(f.kit.env.DB, 'UPDATE tag_bindings SET expires_at = bound_at + 1 WHERE tag_id = ?', [
+      bound.tag.id,
+    ]);
+    f.kit.clock.set(f.kit.clock.now() + 60_000);
+    const other = await f.pass(t.org.id, { ownerUserId: (await f.user()).id });
+    await expect(
+      place(f.kit.ctx, authority, bound.tag.id, await factsOf(other.id), 'pass', { from: 'pass' }),
+    ).rejects.toMatchObject({ code: 'FEATURE_NOT_INCLUDED', feature: 'nfc.lending' });
   });
 });
 

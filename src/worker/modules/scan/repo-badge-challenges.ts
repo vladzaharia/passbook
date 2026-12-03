@@ -16,7 +16,7 @@ export interface BadgeChallengeRow {
   summaryHash: string | null;
   createdAt: number;
   expiresAt: number;
-  /** What the first read fenced on, committed again at the PIN step (`0468`); null on an override. */
+  /** What the first read fenced on, committed again at the PIN step (`0472`); null on an override. */
   fence: ChallengeFence | null;
 }
 

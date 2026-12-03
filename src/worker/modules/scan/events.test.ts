@@ -12,6 +12,7 @@ import {
   TEST_NOW,
   type TestTemplate,
 } from '../../../../test/helpers/index.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import { createApp } from '../../app.ts';
 import { ManualClock } from '../../platform/clock.ts';
 import { all, run } from '../../platform/db.ts';
@@ -44,7 +45,7 @@ beforeEach(async () => {
   fake = fakeAuth(ORIGIN);
   fake.bindSessions(env.DB, clock);
   app = createApp({ stores: { ...fake.stores, scanners: createScannerStore(env, clock) }, clock });
-  await run(env.DB, 'DELETE FROM audit_log');
+  await editAuditLog(env.DB, 'DELETE FROM audit_log');
   userId = (await makeUser(f)).id;
   orgId = (await makeOrg(f)).id;
   await grantScanMembership(f, orgId, userId);

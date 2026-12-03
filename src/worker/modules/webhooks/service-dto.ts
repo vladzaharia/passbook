@@ -23,6 +23,7 @@ export function toDto(e: EndpointRow, canManage: boolean): WebhookEndpointDto {
     secretCreatedAt: e.secretCreatedAt,
     previousSecretExpiresAt: e.previousSecretExpiresAt,
     ownerConnectionId: e.ownerConnectionId,
+    disabledReason: e.disabledReason,
     createdAt: e.createdAt,
   };
 }

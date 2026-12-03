@@ -3,6 +3,7 @@ import { apiAs } from './helpers/api.ts';
 import { sandboxOrgId } from './helpers/sandbox.ts';
 import { shots } from './helpers/shots.ts';
 import { stubTurnstile } from './helpers/turnstile.ts';
+import { signInThroughCard } from './helpers/workbench.ts';
 
 /** The builder gets the one sandbox a person can have, so this spec needs a fresh server (the default). */
 test('quickstart: a call from your terminal, the live TEST preview, hear back, done and reset', async ({
@@ -12,18 +13,6 @@ test('quickstart: a call from your terminal, the live TEST preview, hear back, d
   test.setTimeout(150_000);
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await stubTurnstile(page);
-  // The mock provider picks the account by login_hint, as helpers/auth.ts does for the other specs.
-  await page.route('**/auth/oidc/start*', async (route) => {
-    const response = await route.fetch({ maxRedirects: 0 });
-    const target = response.headers().location;
-    if (!target) return route.fulfill({ response });
-    const location = new URL(target);
-    location.searchParams.set('login_hint', 'e2e-builder');
-    return route.fulfill({
-      response,
-      headers: { ...response.headers(), location: location.toString() },
-    });
-  });
 
   // What leaves the page for the funnel: a step name and a problem code, and the page-view time on sandbox create.
   const beacons: Record<string, unknown>[] = [];
@@ -40,8 +29,8 @@ test('quickstart: a call from your terminal, the live TEST preview, hear back, d
   await expect(page.getByRole('listitem').filter({ hasText: 'Hear back' })).toBeVisible();
   await shots(page, 'qs-1-signed-out');
 
-  // Step 1 goes straight to Polaris ID.
-  await page.locator('main').getByRole('link', { name: 'Sign in with Polaris ID' }).click();
+  // Step 1 signs in through the email-first card.
+  await signInThroughCard(page);
   await page.waitForURL((u) => u.pathname === '/workbench/quickstart');
 
   // Step 2: the key decodes once into a .env box, and Copy .env masks it.

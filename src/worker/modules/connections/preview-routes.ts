@@ -4,15 +4,14 @@ import {
   ConnectionPreviewSchema,
   IdParamSchema,
 } from '../../../shared/contracts/index.ts';
-import { modeOf } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { actorOf } from '../../platform/context.ts';
-import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
+import { ForbiddenError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
 import { clientIp, rateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireTenantSessionOrApiKey, tenantAuthorityOf } from '../passes/http.ts';
-import { authorizeStoredConnection } from './access.ts';
+import { assertLive, authorizeStoredConnection } from './access.ts';
 import { previewSync } from './preview.ts';
 import { previewArrival } from './preview-arrival.ts';
 import * as service from './service.ts';
@@ -55,8 +54,7 @@ export function registerConnectionPreviewRoute(router: OpenAPIHono<AppBindings>)
     },
     async (c) => {
       // Stored connections have no Test environment; do not expose Live data in Test.
-      if (modeOf(c.var.auth) !== 'live')
-        throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
+      assertLive(c.var.auth);
       const ctx = serviceContext(c);
       const { id } = c.req.valid('param');
       const conn = await service.requireConnection(ctx, id);

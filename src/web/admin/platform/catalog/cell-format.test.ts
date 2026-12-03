@@ -7,7 +7,7 @@ describe('formatCell', () => {
       'CSV sheet link, File upload',
     );
     expect(formatCell('connectors', ['shopify/*'])).toBe('Shopify, all');
-    expect(formatCell('connectors', ['*'])).toBe('Any');
+    expect(formatCell('connectors', ['*'])).toBe('All connectors');
     expect(formatCell('connectors', [])).toBe('None');
     expect(formatCell('connectors', ['constructor'])).toBe('Constructor');
   });

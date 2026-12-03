@@ -83,7 +83,7 @@ export function ScanLoop({
   const logoUrl = scanBrandLogoUrl(branding, session);
   const counts = s.counts ?? session.counts;
   const flags = useLoopFlags(runtime, session, s, phone);
-  const { nativeCapabilities, duoLayout, operator, operatorPane, handheld } = flags;
+  const { layout, duoLayout, operator, operatorPane, handheld } = flags;
   const { auto, workspace, readerUsable } = flags;
   const last = s.recent[0];
   const approving = handheld && l.s === 'applying' ? (l.retry ?? null) : null;
@@ -150,7 +150,7 @@ export function ScanLoop({
     <ScanAppView
       branding={branding}
       surface={duoLayout ? 'duo' : operator ? 'operator' : 'phone'}
-      layout={nativeCapabilities?.layout}
+      layout={layout}
       sidebar={
         operatorPane ? <LazyOperatorPanel api={api} runtime={runtime} session={session} /> : null
       }

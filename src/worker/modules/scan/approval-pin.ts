@@ -4,9 +4,8 @@ import {
   type ScanReachFreshAction,
 } from '../../../shared/contracts/scan-help.ts';
 import { isRecentSignIn } from '../../../shared/sign-in.ts';
-import { StepUpRequiredError } from '../../platform/errors-denial.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
+import { STEP_UP_SECONDS, stepUpRequired } from '../../platform/sign-in-guard.ts';
 import type { ScanActor } from './guard.ts';
 import { helpError } from './help-raise-errors.ts';
 import { requireFreshReach } from './reach-fresh.ts';
@@ -55,7 +54,8 @@ export async function requireDecisionPin(
   const pinMode = await approvalPinMode(ctx.env.DB, actor.orgId);
   if (actor.principal === 'admin') {
     if (!isRecentSignIn(actor.authTime, ctx.clock.now(), STEP_UP_SECONDS))
-      throw new StepUpRequiredError('/auth/oidc/start?prompt=login&max_age=0');
+      // Only break-glass steps up elsewhere; every other method goes back to Polaris ID.
+      throw stepUpRequired({ amr: actor.amr === 'breakglass' ? 'breakglass' : 'oidc' });
     return { pinMode, pinEntered: false, stepUp: true };
   }
   const device = actor.scanner;

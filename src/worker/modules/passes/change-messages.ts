@@ -22,6 +22,9 @@ function fieldsOf(pass: PassJson): Map<string, Field> {
   return out;
 }
 
+const MESSAGE_KEY = 'message';
+const POSTER_TWIN = 'message-poster';
+
 /** The message a field gets when its template gives none: "Tier is now Gold", never a bare value. */
 function messageFor(field: Field): string {
   const label = typeof field.label === 'string' ? field.label.trim() : '';
@@ -51,7 +54,17 @@ export function applyChangeMessages(
   const before = previous ? fieldsOf(previous) : new Map<string, Field>();
   let changed = false;
   let carried = false;
-  for (const [key, field] of fieldsOf(pass)) {
+  const fields = fieldsOf(pass);
+  for (const [key, field] of fields) {
+    // The poster layout's copy of the message mirrors its value and never carries a message of
+    // its own, so a device that reads both layouts shows the text once.
+    if (key === POSTER_TWIN && fields.has(MESSAGE_KEY)) {
+      if (field.changeMessage !== undefined) {
+        delete field.changeMessage;
+        changed = true;
+      }
+      continue;
+    }
     if (notify && text !== undefined && moved(before, key, field)) {
       if (carried) {
         if (field.changeMessage !== undefined) {
