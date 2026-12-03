@@ -42,12 +42,13 @@ function runIn(
   );
   return got;
 }
+const kinds = (got: string[]) => got.filter((g) => !g.includes('PAPER_BLOCK_FIT'));
 const code = (o: object = {}) => ({ id: 'qr', kind: 'code', link: 'org-site', ...o });
 const image = (slot: string) => ({ id: 'im', kind: 'image', slot });
 
 describe('media kind checks', () => {
   it('accepts an org-site code and a shipped image', () => {
-    expect(run([code(), image('print-image-1')], ['print-image-1'])).toEqual([]);
+    expect(kinds(run([code(), image('print-image-1')], ['print-image-1']))).toEqual([]);
   });
   it('refuses a field link with a stable code', () => {
     expect(run([code({ link: { field: 'ticket' } })])).toEqual([
@@ -88,13 +89,18 @@ describe('media kind checks', () => {
     ).toBe(true);
     const keep = (id: string) => ({ id, kind: 'note', text: 'x', keep: true });
     expect(
+      runIn({ details: [keep('a'), keep('b')], info: [keep('c'), keep('d')] }).filter((g) =>
+        g.startsWith('error:PAPER_BLOCK:'),
+      ),
+    ).toHaveLength(1);
+    expect(
       runIn({ details: [keep('a'), keep('b')], info: [keep('c'), keep('d')] }).some((g) =>
         g.includes('PAPER_BLOCK_KEEP'),
       ),
-    ).toBe(true);
+    ).toBe(false);
   });
   it('refuses a stored code on a face with no room for one', () => {
-    expect(runIn({ details: [code()] }, undefined, 'letter')).toEqual([]);
+    expect(kinds(runIn({ details: [code()] }, undefined, 'letter'))).toEqual([]);
     expect(
       runIn({ cutout: [code()] }, undefined, 'letter').some((g) => g.includes('PAPER_BLOCK_CODE')),
     ).toBe(true);

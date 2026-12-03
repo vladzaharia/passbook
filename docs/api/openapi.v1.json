@@ -73991,6 +73991,37 @@
                 },
                 "pages": {
                   "type": "integer"
+                },
+                "fit": {
+                  "type": "object",
+                  "properties": {
+                    "dropped": {
+                      "type": "integer"
+                    },
+                    "ellipsized": {
+                      "type": "integer"
+                    },
+                    "overflow": {
+                      "type": "integer"
+                    },
+                    "moved": {
+                      "type": "integer"
+                    },
+                    "passes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "maxItems": 20
+                    }
+                  },
+                  "required": [
+                    "dropped",
+                    "ellipsized",
+                    "overflow",
+                    "moved",
+                    "passes"
+                  ]
                 }
               },
               "required": [
@@ -178409,7 +178440,16 @@
                       "size": "cr80",
                       "face": "front",
                       "count": 12,
-                      "pages": 16
+                      "pages": 16,
+                      "fit": {
+                        "dropped": 18,
+                        "ellipsized": 24576,
+                        "overflow": 8,
+                        "moved": 37,
+                        "passes": [
+                          "passe"
+                        ]
+                      }
                     }
                   ]
                 }

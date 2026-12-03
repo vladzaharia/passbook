@@ -6,7 +6,9 @@ import { facesOf, pageRect, placeSlots } from '../print/frames.ts';
 import { drawnRegions } from '../print/region-decl.ts';
 import { printContext } from '../print/registry.ts';
 import type { PrintDesign } from '../print/schema.ts';
+import { fitIssues } from './paper-block-fit-issues.ts';
 import { kindIssues } from './paper-block-kinds-issues.ts';
+import { blockListsOf } from './paper-blocks.ts';
 import type { PaperExtras } from './paper-extras.ts';
 import type { PaperSize } from './paper-sizes.ts';
 
@@ -61,7 +63,15 @@ function regionsOf(design: PrintDesign): Set<BlockRegion> {
   return out;
 }
 
-export function blockIssues(c: BlockCheck, design: PrintDesign | undefined): void {
+export function blockIssues(check: BlockCheck, design: PrintDesign | undefined): void {
+  let failed = false;
+  const c: BlockCheck = {
+    ...check,
+    error: (...a) => {
+      failed = true;
+      check.error(...a);
+    },
+  };
   const { blocks, back } = c.extras;
   if (!blocks) return;
   if (back !== undefined)
@@ -98,4 +108,6 @@ export function blockIssues(c: BlockCheck, design: PrintDesign | undefined): voi
       }
     }
   }
+  // A list the checks above refuse is not laid out: its drops are already named.
+  if (!failed) fitIssues(c, design, blockListsOf(c.extras));
 }
