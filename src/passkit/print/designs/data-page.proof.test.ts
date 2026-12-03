@@ -248,6 +248,44 @@ describe('data-page ruling in mono', () => {
   });
 });
 
+describe('data-page mono ruling set', () => {
+  const EXPECTED: Record<string, string[]> = {
+    'cr80/front': ['mono-rule-a'],
+    'cr80/back': ['mono-rule-foot', 'mono-rule-right'],
+    'cr80/solo': ['mono-rule-foot', 'mono-rule-left'],
+    'cr80p/front': ['mono-rule-a'],
+    'cr80p/back': ['mono-rule-foot', 'mono-rule-left', 'mono-rule-right'],
+    'cr80p/solo': ['mono-rule-foot', 'mono-rule-left', 'mono-rule-right'],
+  };
+  it.each(SIZES)('%s: each frame draws exactly its mono ruling, each with lines', (size) => {
+    const seenKeys = new Set<string>();
+    for (const faces of ['both', 'front'] as const) {
+      const out = layoutFaces({
+        ...inputFor(DATA_PAGE, size, { faces, ink: 'mono' }),
+        motifs: new Map(PRINT_MOTIFS.map((m) => [m.id, m])),
+      });
+      for (const f of out.faces) {
+        const key = `${size}/${f.face}`;
+        seenKeys.add(key);
+        const ruled = f.slots.filter((s) => /rule/.test(s.placed.slot.id));
+        expect(ruled.map((s) => s.placed.slot.id).sort(), key).toEqual(EXPECTED[key]);
+        for (const s of ruled) {
+          const lines = s.drawn.items.flatMap((g) => (g.type === 'group' ? g.items : []));
+          expect(
+            lines.filter((l) => l.type === 'line').length,
+            `${key} ${s.placed.slot.id}`,
+          ).toBeGreaterThan(0);
+        }
+      }
+    }
+    expect([...seenKeys].sort()).toEqual(
+      Object.keys(EXPECTED)
+        .filter((k) => k.startsWith(`${size}/`))
+        .sort(),
+    );
+  });
+});
+
 describe('data-page ruling clears text in mono', () => {
   /** Text glyph boxes read straight off the scene, with their own proportions (not the engine's padded boxes). */
   const glyphs = (items: SceneItem[], dx = 0, dy = 0, out: Rect[] = []): Rect[] => {
