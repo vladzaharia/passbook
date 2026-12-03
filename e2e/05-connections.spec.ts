@@ -27,6 +27,8 @@ test('demo connection: create, test, sync creates passes, resync updates them', 
   await page.getByLabel('Records', { exact: true }).fill('3');
   await page.getByLabel('Holder domain', { exact: true }).fill(domain);
   await page.getByRole('button', { name: 'Next' }).click();
+  // Objects: the demo reads one object, so the default stands.
+  await page.getByRole('button', { name: 'Next' }).click();
 
   await page.getByRole('combobox', { name: 'Template', exact: true }).click();
   await page.getByRole('option', { name: seed.template.name }).click();
@@ -44,12 +46,18 @@ test('demo connection: create, test, sync creates passes, resync updates them', 
     await page.getByRole('option', { name: field, exact: true }).click();
   }
   await page.getByRole('button', { name: 'Next' }).click();
+  // Sync rules: outbound stays off.
+  await page.getByRole('button', { name: 'Next' }).click();
 
   await page.getByLabel('Holder email', { exact: true }).fill('/email');
   await page.getByRole('checkbox', { name: 'Create passes for new records' }).check();
   await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('button', { name: 'Create', exact: true }).click();
-  await page.waitForURL((url) => url.pathname.startsWith(`${inOrg}/connections/`));
+  // Create ends on a done view; Open connection goes to the connection.
+  await page.getByRole('button', { name: 'Open connection' }).click();
+  await page.waitForURL(
+    (url) => url.pathname.startsWith(`${inOrg}/connections/`) && !url.pathname.endsWith('/new'),
+  );
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
   const connectionId = new URL(page.url()).pathname.split('/').pop() as string;
 

@@ -1,14 +1,48 @@
 import type { z } from 'zod';
 import type { OpDto, OpListQuerySchema } from '../../../shared/contracts/connections-ops.ts';
+import { connectors } from '../../connectors/registry.ts';
+import type { AnyConnector } from '../../connectors/types.ts';
 import type { Actor } from '../../platform/context.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
-import { getOutbound, setOutbound } from './repo-ops.ts';
+import type { NewOutbound } from './repo.ts';
+import { getOutbound, newestSeq, setOutbound } from './repo-ops.ts';
 import { getOp, listOps, type OpListRow, opTotals, reviveOp } from './repo-ops-queue.ts';
 import { auditActor, requireConnection } from './service-shared.ts';
 
 type Query = z.infer<typeof OpListQuerySchema>;
+
+/** Outbound needs a connector that writes and maps events; deleting needs one that declares a delete. */
+export function assertOutboundRules(
+  def: AnyConnector | undefined,
+  rules: { enabled?: boolean | undefined; deleteOnVoid?: boolean | undefined },
+): void {
+  const caps = def?.capabilities;
+  if (rules.enabled && !(caps?.write && caps.outbound && def?.mapEvent))
+    throw new ValidationError('This connector sends nothing upstream.', [
+      { path: 'outbound', message: 'Not supported.' },
+    ]);
+  const deletes = Object.values(caps?.write?.objects ?? {}).some((ops) => ops.includes('delete'));
+  if (rules.deleteOnVoid && !deletes)
+    throw new ValidationError('This connector deletes no upstream record.', [
+      { path: 'deleteOnVoid', message: 'Not supported.' },
+    ]);
+}
+
+/** The outbound rules a create carries, or none; a turned-on one starts at the org's newest event. */
+export async function createOutbound(
+  ctx: ServiceContext,
+  orgId: string,
+  input: { outbound?: boolean | undefined; deleteOnVoid?: boolean | undefined },
+): Promise<NewOutbound | undefined> {
+  if (!input.outbound && !input.deleteOnVoid) return undefined;
+  return {
+    enabled: input.outbound === true,
+    deleteOnVoid: input.deleteOnVoid === true,
+    cursor: input.outbound ? await newestSeq(ctx.env.DB, orgId) : 0,
+  };
+}
 
 const opNotFound = () => new NotFoundError('Operation not found.', 'CONNECTION_OP_NOT_FOUND');
 
@@ -89,10 +123,13 @@ export async function setConnectionOutbound(
   actor: Actor,
   connectionId: string,
   enabled: boolean,
+  deleteOnVoid?: boolean,
 ) {
   const conn = await requireConnection(ctx, connectionId);
+  assertOutboundRules(connectors.get(conn.connectorType), { enabled, deleteOnVoid });
   const before = await getOutbound(ctx.env.DB, conn.orgId, connectionId);
-  await setOutbound(ctx.env.DB, conn.orgId, connectionId, enabled, ctx.clock.now());
+  await setOutbound(ctx.env.DB, conn.orgId, connectionId, enabled, ctx.clock.now(), deleteOnVoid);
+  const after = await getOutbound(ctx.env.DB, conn.orgId, connectionId);
   if ((before?.enabled === 1) !== enabled) {
     await recordAudit(ctx, {
       orgId: conn.orgId,
@@ -103,5 +140,29 @@ export async function setConnectionOutbound(
       detail: { enabled },
     });
   }
-  return { enabled, ...(await opTotals(ctx.env.DB, conn.orgId, connectionId)) };
+  if ((before?.delete_on_void === 1) !== (after?.delete_on_void === 1)) {
+    await recordAudit(ctx, {
+      orgId: conn.orgId,
+      ...auditActor(actor),
+      action: 'connection.outbound',
+      targetType: 'connection',
+      targetId: connectionId,
+      detail: { deleteOnVoid: after?.delete_on_void === 1 },
+    });
+  }
+  return {
+    enabled,
+    deleteOnVoid: after?.delete_on_void === 1,
+    ...(await opTotals(ctx.env.DB, conn.orgId, connectionId)),
+  };
+}
+
+export async function getConnectionOutbound(ctx: ServiceContext, connectionId: string) {
+  const conn = await requireConnection(ctx, connectionId);
+  const row = await getOutbound(ctx.env.DB, conn.orgId, connectionId);
+  return {
+    enabled: row?.enabled === 1,
+    deleteOnVoid: row?.delete_on_void === 1,
+    ...(await opTotals(ctx.env.DB, conn.orgId, connectionId)),
+  };
 }

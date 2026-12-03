@@ -131,6 +131,10 @@ export async function runFeed(
     for (const op of def.mapEvent(cc, event, link)) {
       const allowed = caps.write.objects[op.object];
       if (!allowed?.includes(op.kind) || seen.has(op.object)) continue;
+      // Off keeps the vendor record. Only a record this connection created (a secondary link) is ever
+      // deleted; an imported (primary) one is left alone.
+      if (op.kind === 'delete' && (target.delete_on_void !== 1 || found?.role !== 'secondary'))
+        continue;
       const fields = outFields(def.objects?.[op.object], op.fields);
       if (fields === null) {
         ctx.log.warn('connection.feed_fields_refused', {

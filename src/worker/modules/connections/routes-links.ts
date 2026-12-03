@@ -28,7 +28,12 @@ import { requireTenantSessionOrApiKey } from '../passes/http.ts';
 import { authorizeConnection, authorizeStoredConnection } from './access.ts';
 import { bindLink, findLinks, listConnectionLinks, unbindLink } from './links.ts';
 import { connectionListOrg } from './list-routes.ts';
-import { listConnectionOps, retryConnectionOp, setConnectionOutbound } from './ops-api.ts';
+import {
+  getConnectionOutbound,
+  listConnectionOps,
+  retryConnectionOp,
+  setConnectionOutbound,
+} from './ops-api.ts';
 import { registerConnectionConflictRoutes } from './routes-conflicts.ts';
 import { registerConnectionVoidHoldRoute } from './routes-void-hold.ts';
 import { requireConnection } from './service-shared.ts';
@@ -155,6 +160,23 @@ export function registerConnectionOpRoutes(router: OpenAPIHono<AppBindings>): vo
     router,
     'connections',
     {
+      method: 'get',
+      path: '/{id}/outbound',
+      summary: 'Read the outbound sync rules and backlog',
+      params: IdParamSchema,
+      response: OutboundSchema,
+    },
+    async (c) => {
+      assertLive(c);
+      const id = c.req.valid('param').id;
+      await authorizeById(c, id, 'integrations:read');
+      return c.json(await getConnectionOutbound(serviceContext(c), id));
+    },
+  );
+  register(
+    router,
+    'connections',
+    {
       method: 'put',
       path: '/{id}/outbound',
       summary: 'Turn outbound sync on or off',
@@ -166,9 +188,15 @@ export function registerConnectionOpRoutes(router: OpenAPIHono<AppBindings>): vo
       assertLive(c);
       const id = c.req.valid('param').id;
       await authorizeById(c, id, 'integrations:manage');
-      const { enabled } = c.req.valid('json');
+      const { enabled, deleteOnVoid } = c.req.valid('json');
       return c.json(
-        await setConnectionOutbound(serviceContext(c), actorOf(c.var.auth), id, enabled),
+        await setConnectionOutbound(
+          serviceContext(c),
+          actorOf(c.var.auth),
+          id,
+          enabled,
+          deleteOnVoid,
+        ),
       );
     },
   );

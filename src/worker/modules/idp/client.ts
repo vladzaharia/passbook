@@ -1,13 +1,25 @@
 import { UnavailableError } from '../../platform/errors.ts';
 import type { Logger } from '../../platform/log.ts';
 import { IDP_UNAVAILABLE_MESSAGE, mapIdpError } from './errors.ts';
-import type { IdpRpc } from './types.ts';
+import type { IdpHealth, IdpRpc } from './types.ts';
 
 // Callers pass any env (tests build partial ones), so the `IDP` binding is read structurally rather than from the generated type.
 const bindingOf = (env: object): IdpRpc | undefined => (env as { IDP?: IdpRpc }).IDP;
 
 /** True when the binding exists. Before the binding is deployed it does not, and the feature stays hidden. */
 export const idpConfigured = (env: object): boolean => bindingOf(env) !== undefined;
+
+/** An older binding's health lacks `setupBlock`, `signup` and `client`: Set up fails closed on `binding_outdated`. */
+export const BINDING_OUTDATED = 'binding_outdated';
+export function normaliseHealth(h: IdpHealth): IdpHealth {
+  const old = !Array.isArray((h as Partial<IdpHealth>).setupBlock);
+  return {
+    ...h,
+    setupBlock: old ? [BINDING_OUTDATED] : h.setupBlock,
+    signup: h.signup ?? null,
+    client: h.client ?? null,
+  };
+}
 
 /** Typed wrapper over the `IDP` service binding. Every failure is an AppError; a missing binding is `IDP_UNAVAILABLE`. */
 export function idpClient(env: object, log?: Logger): IdpRpc {
@@ -21,7 +33,7 @@ export function idpClient(env: object, log?: Logger): IdpRpc {
     }
   };
   return {
-    health: () => call((r) => r.health()),
+    health: () => call(async (r) => normaliseHealth(await r.health())),
     groups: () => call((r) => r.groups()),
     createGroup: (key, friendlyName, ctx) => call((r) => r.createGroup(key, friendlyName, ctx)),
     ensureRoleGroup: (role, ctx) => call((r) => r.ensureRoleGroup(role, ctx)),
@@ -46,5 +58,6 @@ export function idpClient(env: object, log?: Logger): IdpRpc {
     setClientLogo: (ctx) => call((r) => r.setClientLogo(ctx)),
     ensureScim: (token, ctx) => call((r) => r.ensureScim(token, ctx)),
     syncScim: (ctx) => call((r) => r.syncScim(ctx)),
+    ensureSignupSettings: (ctx) => call((r) => r.ensureSignupSettings(ctx)),
   };
 }

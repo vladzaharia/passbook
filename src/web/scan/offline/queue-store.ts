@@ -2,6 +2,7 @@
  * Reads made with no connection, waiting for `POST /batch`. A row is the code, how the door decided
  * and when: never a name or a card. It stays until the server answers that key.
  */
+import { isSetupUrl } from '../input/setup-url.ts';
 import type { KeyValue } from './wipe.ts';
 
 export interface QueueRow {
@@ -24,7 +25,7 @@ export interface QueueStore {
 
 export function createQueueStore(kv: KeyValue<QueueRow>): QueueStore {
   return {
-    add: (row) => kv.set(row.key, row),
+    add: (row) => (isSetupUrl(row.code) ? Promise.resolve() : kv.set(row.key, row)),
     remove: (key) => kv.remove(key),
     all: async () => (await kv.all()).sort((a, b) => a.clientTs - b.clientTs),
   };
