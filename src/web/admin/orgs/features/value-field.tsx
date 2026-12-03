@@ -1,6 +1,7 @@
 import type { EntitlementKey, EntitlementValue } from '@/shared/contracts/entitlements.ts';
 import { entitlementDef, parseEntitlementValue } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LEVEL_LABEL } from '@/shared/copy/entitlements.ts';
+import { isOptionKey } from '@/shared/entitlement-options.ts';
 import {
   CheckboxField,
   type FieldControlProps,
@@ -10,6 +11,7 @@ import {
   Select,
   Textarea,
 } from '@/web/ui/index.ts';
+import { OptionList } from './option-list.tsx';
 
 /** What the form holds for a value before it is read as one: text for a list, text and a switch for a limit. */
 export interface ValueDraft {
@@ -18,6 +20,8 @@ export interface ValueDraft {
   limit: number | null;
   unlimited: boolean;
   list: string;
+  /** The value itself once a feature shown as one line per option is edited; wins over `list` and `level`. */
+  value?: EntitlementValue | undefined;
 }
 
 export function draftOf(key: EntitlementKey, value: EntitlementValue): ValueDraft {
@@ -40,7 +44,8 @@ export function valueFromDraft(
 ): { value: EntitlementValue } | { error: string } {
   const def = entitlementDef(key);
   let raw: unknown;
-  if (def.kind === 'flag') raw = d.flag === '1' ? 1 : 0;
+  if (isOptionKey(key) && d.value !== undefined) raw = d.value;
+  else if (def.kind === 'flag') raw = d.flag === '1' ? 1 : 0;
   else if (def.kind === 'level') raw = d.level;
   else if (def.kind === 'limit') {
     // An empty field is not "no limit": that is the box below it.
@@ -75,6 +80,19 @@ export function ValueField({
 }) {
   const def = entitlementDef(featureKey);
   const set = (patch: Partial<ValueDraft>) => onChange({ ...draft, ...patch });
+  if (isOptionKey(featureKey)) {
+    const own = valueFromDraft(featureKey, draft);
+    return (
+      <div className="flex flex-col gap-2">
+        <span className="text-sm font-medium text-fg">Options</span>
+        <OptionList
+          featureKey={featureKey}
+          value={draft.value ?? ('value' in own ? own.value : undefined)}
+          onChange={(value) => set({ value })}
+        />
+      </div>
+    );
+  }
   if (def.kind === 'flag')
     return (
       <div className="flex flex-col gap-2">
