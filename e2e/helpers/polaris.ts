@@ -87,7 +87,10 @@ export async function signInLinkAs(page: Page, sub: string) {
 
 /** A request context signed in as one Polaris ID account, by the same redirects a browser follows. */
 export async function apiSignedInAs(sub: string, next = '/'): Promise<Api> {
-  const ctx: APIRequestContext = await request.newContext({ baseURL: e2eOrigin });
+  const ctx: APIRequestContext = await request.newContext({
+    baseURL: e2eOrigin,
+    storageState: { cookies: [], origins: [] },
+  });
   const start = await ctx.get(`/auth/oidc/start?next=${encodeURIComponent(next)}`, {
     maxRedirects: 0,
   });

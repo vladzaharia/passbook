@@ -542,12 +542,18 @@ test('journey 13: revoking Samsung drops its badge from the pass page and new em
     { expectedRevision: list.items.find((e) => e.provider === 'samsung')?.enrolmentRevision },
     TEST,
   );
-  await admin.send(
-    'POST',
-    `${base}/samsung/revoke`,
-    { expectedRevision: off.enrolmentRevision },
-    TEST,
-  );
+  // Revoke is step-up: the spec's beforeAll session may be too old for it.
+  const recent = await recentAdminApi();
+  try {
+    await recent.send(
+      'POST',
+      `${base}/samsung/revoke`,
+      { expectedRevision: off.enrolmentRevision },
+      TEST,
+    );
+  } finally {
+    await recent.dispose();
+  }
   expect(await galaxy()).toEqual(['Google']);
 
   const fresh = await testPass(admin, quay, undefined, { sendEmail: true });
