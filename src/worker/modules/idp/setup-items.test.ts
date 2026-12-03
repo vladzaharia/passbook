@@ -123,6 +123,42 @@ describe('groupsItem with a group plan', () => {
     });
   });
 
+  it('blocks, as an owner step, on a blocked rename of a protected role', () => {
+    const item = groupsItem(
+      withPlan(
+        { platform_admin: 'missing', users: 'placed' },
+        plan([
+          {
+            role: 'platform_admin',
+            name: 'passbook_platform_admins',
+            action: 'blocked',
+            from: 'wallet_admins',
+            reason: 'rename_ldap',
+          },
+          { role: 'users', name: 'passbook_users', action: 'done' },
+        ]),
+      ),
+    );
+    expect(item).toMatchObject({ status: 'blocked', reason: 'rename_ldap', owner: true });
+  });
+
+  it('keeps a planned rename of a protected role needed', () => {
+    const item = groupsItem(
+      withPlan(
+        { platform_admin: 'missing' },
+        plan([
+          {
+            role: 'platform_admin',
+            name: 'passbook_platform_admins',
+            action: 'rename',
+            from: 'wallet_admins',
+          },
+        ]),
+      ),
+    );
+    expect(item.status).toBe('needed');
+  });
+
   it('blocks on a rename the sign-in variable does not accept', () => {
     const item = groupsItem(
       withPlan(

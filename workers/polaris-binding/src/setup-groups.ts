@@ -61,6 +61,13 @@ export async function planRoles(
     if (d.ready) ready.set(rn.role, d.ready);
   }
   const applying = (role: string) => opts.rename === true && ready.has(role);
+  // A protected role with a planned rename (not yet recorded) records nothing under its old name: that would lock the rename out.
+  const held = (role: string) => {
+    const d = decided.get(role);
+    return d && (d.action === 'rename' || d.action === 'blocked') && d.reason !== 'rename_recorded'
+      ? d
+      : undefined;
+  };
   for (const e of registry.entries) {
     set(e.role, base?.entries.some((b) => b.role === e.role) ? 'configured' : 'placed');
     row(e.role, e.name, 'done');
@@ -102,6 +109,10 @@ export async function planRoles(
       row(u.role, u.name, id === null ? 'missing' : 'done');
       continue;
     }
+    if (!applying(u.role) && held(u.role)?.from === u.name) {
+      set(u.role, 'missing');
+      continue;
+    }
     set(u.role, 'adopt');
     // The group being renamed is recorded once, under its new name, by the rename.
     if (applying(u.role) && ready.get(u.role)?.id === id) continue;
@@ -113,7 +124,7 @@ export async function planRoles(
   const taken = new Set(
     registry.unplacedProtected.filter((u) => u.role !== 'users').map((u) => u.name),
   );
-  if (plan.roles.users === 'missing') {
+  if (plan.roles.users === 'missing' && !held('users')) {
     const u = registry.unplacedProtected.find(
       (x) => x.role === 'users' && x.name.startsWith(prefix) && !/admin/i.test(x.name),
     );

@@ -72,7 +72,15 @@ export function groupsItem(status: SetupStatus, unsigned: readonly string[] = []
     ([role, s]) => [role, renaming.has(role) && s === 'missing' ? 'adopt' : s] as const,
   );
   const inUse = roles.find(([, s]) => s === 'in_use');
+  // A protected role whose rename is blocked stays unplaced: the owner clears the block in Polaris ID.
+  const refused = plan?.find(
+    (p) =>
+      p.action === 'blocked' &&
+      p.reason?.startsWith('rename_') &&
+      status.roles[p.role] === 'missing',
+  );
   if (inUse) return blocked(`group_in_use:${inUse[0]}`);
+  if (refused?.reason) return blocked(refused.reason);
   const missing = roles.find(([, s]) => s === 'missing');
   if (missing)
     return blocked(
@@ -233,6 +241,10 @@ export function blockError(item: SetupItem): AppError {
         409,
         'Sign-in does not accept the new group name.',
       );
+    case 'rename_ldap':
+    case 'rename_shared':
+    case 'rename_unadoptable':
+      return new AppError('IDP_SETUP_GROUP_RENAME', 409, 'A group cannot be renamed.');
     case 'group_in_use':
       return new AppError('IDP_SETUP_GROUP_IN_USE', 409, 'A role group is in use.');
     case 'admin_group_missing':

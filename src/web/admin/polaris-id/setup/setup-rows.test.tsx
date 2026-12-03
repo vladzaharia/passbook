@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { SetupItem } from '@/shared/contracts/idp-setup.ts';
-import { planText, SetupRow } from './setup-rows.tsx';
+import { planText, reasonText, SetupRow } from './setup-rows.tsx';
 
 const groups = (rows: NonNullable<SetupItem['rows']>, status: SetupItem['status'] = 'needed') =>
   ({ key: 'groups', status, rows }) as SetupItem;
@@ -23,6 +23,16 @@ const MIXED = groups([
 const chips = () => within(screen.getByRole('list', { name: /detail/i })).getAllByRole('listitem');
 
 describe('groups item', () => {
+  it('words a blocked protected rename on the item in a few words', () => {
+    const item = {
+      key: 'groups',
+      status: 'blocked',
+      owner: true,
+      reason: 'rename_shared:2',
+    } as SetupItem;
+    expect(reasonText(item)).toBe('Used by 2 other apps.');
+  });
+
   it('shows each group name with its action word', () => {
     render(
       <ul>

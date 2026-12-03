@@ -8,7 +8,7 @@ import type { Registry } from './registry.ts';
 import type { Rename } from './registry-renames.ts';
 import type { GroupPlanRow } from './setup-types.ts';
 import type { Shared } from './shared.ts';
-import { recordRoleGroup, setGroupLive, takeIntent } from './store-groups.ts';
+import { listGroupRows, recordRoleGroup } from './store-groups.ts';
 import { IdpError, type Role } from './types.ts';
 
 /** A legacy group the plan found renamable: the id is re-read and re-checked at apply. */
@@ -85,6 +85,10 @@ export async function applyRename(
   const why = renameRefusal(g, p.role, s.env.PASSBOOK_CLIENT_ID, x.registry.allIds);
   if (why || (await exactHit(s.r, req, p.to)) !== null)
     throw new IdpError('IDP_CONFLICT', 'The group changed in Polaris ID since the plan.');
+  // The group was not made by the binding, so no intent row (made by it, immutable) can stand for it.
+  const key = isProtected(p.role) ? `${p.role}:${p.to}` : p.role;
+  if ((await listGroupRows(s.db)).some((r) => r.key === key))
+    throw new IdpError('IDP_CONFLICT', 'This group key already has an intent row.');
   await assertNotFrozen(s.db, x.m, s.deps.now());
   const friendlyName = g.friendlyName;
   const put = await req('PUT', s.r.group(p.id), { name: p.to, friendlyName });
@@ -102,16 +106,5 @@ export async function applyRename(
     !sameSet(after.claimKeys, g.claimKeys)
   )
     throw new IdpError('IDP_DRIFT', 'The group did not come back as renamed.');
-  const key = isProtected(p.role) ? `${p.role}:${p.to}` : p.role;
-  // An intent left on this key (pending, or abandoned) is the same group: it goes live instead of a second row.
-  if (await takeIntent(s.db, { key, name: p.to, friendly: null, ref: x.ref }))
-    await setGroupLive(s.db, key, p.id);
-  else
-    await recordRoleGroup(s.db, {
-      key,
-      groupId: p.id,
-      name: p.to,
-      ref: x.ref,
-      at: s.deps.now(),
-    });
+  await recordRoleGroup(s.db, { key, groupId: p.id, name: p.to, ref: x.ref, at: s.deps.now() });
 }

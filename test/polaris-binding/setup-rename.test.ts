@@ -1,7 +1,11 @@
 import { env } from 'cloudflare:workers';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { parseRenames } from '../../workers/polaris-binding/src/registry-renames.ts';
-import { recordRoleGroup } from '../../workers/polaris-binding/src/store-groups.ts';
+import {
+  recordRoleGroup,
+  setGroupLive,
+  takeIntent,
+} from '../../workers/polaris-binding/src/store-groups.ts';
 import { ledger, resetLedger, rows } from './harness.ts';
 import { setupCimd, setupCtx, writes } from './setup-harness.ts';
 
@@ -107,8 +111,8 @@ describe('groupPlan', () => {
     expect((await h.api.setupStatus()).roles).toEqual({
       console: 'create',
       developer: 'adopt',
-      platform_admin: 'adopt',
-      users: 'adopt',
+      platform_admin: 'missing',
+      users: 'missing',
     });
   });
 
@@ -227,14 +231,64 @@ describe('placeRoleGroups with rename', () => {
     ).toBe(true);
   });
 
-  it('without the flag nothing is renamed and the old groups are recorded as before', async () => {
+  it('without the flag nothing is renamed, recorded or created for a protected role; the others are placed', async () => {
     const h = legacy();
     const res = await h.api.placeRoleGroups(run('n1'));
-    expect(res.roles).toMatchObject({ platform_admin: 'recorded', users: 'recorded' });
+    expect(res.roles).toMatchObject({ platform_admin: 'missing', users: 'missing' });
+    expect(res.roles.developer).toBe('adopted');
     expect(puts(h)).toEqual([]);
     const keys = (await rows('idp_groups')).map((g) => g.key);
-    expect(keys).toContain('platform_admin:wallet_admins');
-    expect(keys).toContain('users:wallet_users');
+    expect(keys).toEqual(expect.arrayContaining(['console', 'developer']));
+    expect(
+      keys.filter((k) => String(k).startsWith('platform_admin') || String(k).startsWith('users')),
+    ).toEqual([]);
+    expect((await status(h))?.filter((r) => r.action === 'rename').map((r) => r.role)).toEqual([
+      'platform_admin',
+      'users',
+    ]);
+  });
+
+  it('a flagged Apply after a block is cleared renames and records the new name', async () => {
+    const h = legacy();
+    h.pocket.s.ldap.add('g-admins');
+    await h.api.placeRoleGroups(run('bl', { rename: true }));
+    expect((await rows('idp_groups')).map((g) => g.key)).not.toContain(
+      'platform_admin:wallet_admins',
+    );
+    h.pocket.s.ldap.delete('g-admins');
+    h.clock.now += 61_000;
+    await h.api.placeRoleGroups(run('bl2', { rename: true }));
+    const found = (await rows('idp_groups')).filter((g) => g.group_id === 'g-admins');
+    expect(found.map((g) => g.key)).toEqual(['platform_admin:passbook_platform_admins']);
+  });
+
+  it('a taken-up users intent is not reused for a renamed group: conflict before any PUT', async () => {
+    const h = legacy();
+    await env.DB.prepare(
+      "INSERT INTO idp_groups (key, kind, state, name, friendly_name, created_by_binding, ref, created_at) VALUES ('users:passbook_users', 'role', 'abandoned', 'passbook_users', 'PassBook users', 1, 'old', 1)",
+    ).run();
+    await expect(h.api.placeRoleGroups(run('ri', { rename: true }))).rejects.toMatchObject({
+      code: 'IDP_CONFLICT',
+    });
+    expect(puts(h).some((p) => p.path.endsWith('/g-users'))).toBe(false);
+  });
+
+  it('an abandoned custom group row cannot be revived', async () => {
+    await env.DB.prepare(
+      "INSERT INTO idp_groups (key, kind, state, name, friendly_name, created_by_binding, ref, created_at) VALUES ('g:x', 'custom', 'abandoned', 'passbook_x', 'X', 1, 'old', 1)",
+    ).run();
+    await expect(
+      env.DB.prepare("UPDATE idp_groups SET state = 'pending' WHERE key = 'g:x'").run(),
+    ).rejects.toThrow();
+    await expect(
+      takeIntent(env.DB, { key: 'g:x', name: 'passbook_x', friendly: 'X', ref: 'r' }),
+    ).rejects.toMatchObject({ code: 'IDP_CONFLICT' });
+  });
+
+  it('setGroupLive on a row that is not pending fails loudly', async () => {
+    await expect(setGroupLive(env.DB, 'nope', 'g1')).rejects.toMatchObject({
+      code: 'IDP_CONFLICT',
+    });
   });
 
   it('a non-boolean flag is no flag', async () => {
@@ -315,13 +369,9 @@ describe('placeRoleGroups with rename', () => {
       const res = await h.api.placeRoleGroups(run('b1', { rename: true }));
       if (role === 'console') expect(res.roles.console).toBe('created');
       else {
+        expect(res.roles[role]).toBe('missing');
         const keys = (await rows('idp_groups')).map((g) => g.key);
-        expect(keys).toContain(
-          role === 'users' ? 'users:wallet_users' : 'platform_admin:wallet_admins',
-        );
-        expect(keys).not.toContain(
-          role === 'users' ? 'users:passbook_users' : 'platform_admin:passbook_platform_admins',
-        );
+        expect(keys.filter((k) => String(k).startsWith(`${role}`))).toEqual([]);
       }
       expect(
         puts(h).some((p) =>
@@ -444,7 +494,10 @@ describe('placeRoleGroups with rename', () => {
       const h = legacy();
       await h.api.placeRoleGroups(run(`a-${actor.kind}`, { rename: true, actor } as never));
       expect(puts(h)).toEqual([]);
-      expect((await rows('idp_groups')).map((g) => g.key)).toContain('users:wallet_users');
+      const keys = (await rows('idp_groups')).map((g) => g.key);
+      expect(
+        keys.filter((k) => String(k).startsWith('platform_admin') || String(k).startsWith('users')),
+      ).toEqual([]);
     }
   });
 
@@ -492,15 +545,14 @@ describe('placeRoleGroups with rename', () => {
     expect((await rows('idp_groups')).map((g) => g.key)).not.toContain('users:passbook_users');
   });
 
-  it('a pending console intent goes live when the legacy group is renamed to it', async () => {
+  it('a pending console intent is a conflict, never taken over', async () => {
     const h = legacy();
     await env.DB.prepare(
       "INSERT INTO idp_groups (key, kind, state, name, friendly_name, created_by_binding, ref, created_at) VALUES ('console', 'role', 'pending', 'passbook_console', NULL, 1, 'old', 1)",
     ).run();
-    await h.api.placeRoleGroups(run('pc', { rename: true }));
-    expect((await rows('idp_groups')).find((g) => g.key === 'console')).toMatchObject({
-      state: 'live',
-      group_id: 'g-console',
+    await expect(h.api.placeRoleGroups(run('pc', { rename: true }))).rejects.toMatchObject({
+      code: 'IDP_CONFLICT',
     });
+    expect(puts(h).some((p) => p.path.endsWith('/g-console'))).toBe(false);
   });
 });

@@ -45,7 +45,7 @@ export async function createRoleGroup(
   want: { name: string; friendlyName: string },
   ref: string,
 ): Promise<void> {
-  // A pending or abandoned intent of this key is taken up again, not inserted twice.
+  // An abandoned intent of this key is taken up again; a pending one is a conflict, as the insert was before.
   const kept = await takeIntent(s.db, { key, name: want.name, friendly: want.friendlyName, ref });
   if (!kept)
     await insertIntent(s.db, {

@@ -30,6 +30,7 @@ export function reasonText(item: SetupItem): string | null {
     const dep = SETUP_LABEL[detail as keyof typeof SETUP_LABEL];
     return dep ? `${SETUP_COPY.waiting} ${dep}.` : null;
   }
+  if (word.startsWith('rename_') && !SETUP_REASON[word]) return `${groupBlockText(item.reason)}.`;
   const base = SETUP_REASON[word];
   if (base && detail) return `${roleName(detail)} ${base}`;
   if (base) return base;
