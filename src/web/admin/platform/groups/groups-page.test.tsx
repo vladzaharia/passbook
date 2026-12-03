@@ -53,10 +53,18 @@ const GROUPS = [
 ];
 const connected = (v = true) => ({
   connected: v,
+  state: v ? 'ok' : 'absent',
+  transport: 'service_binding',
+  layout: 'v2',
+  origin: null,
   mode: 'live',
   frozen: false,
   keyExpiresAt: null,
   problems: [],
+  setupBlock: [],
+  issues: [],
+  signup: null,
+  client: null,
   budget: {},
   lastScimAt: null,
   drift: {},

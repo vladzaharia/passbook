@@ -83,12 +83,22 @@ export interface Raw {
   has_screens: number;
 }
 
+/** Whether another device in the scanner's org and mode is a live screen (not a scanner). */
+export const HAS_SCREENS_SQL = `EXISTS(SELECT 1 FROM scanners screen WHERE screen.org_id=scanners.org_id AND screen.mode=scanners.mode
+    AND screen.device_role!='scan' AND screen.revoked_at IS NULL AND screen.token_hash IS NOT NULL)`;
+
+export const scannerHasScreens = async (db: D1Database, id: string): Promise<boolean> =>
+  (
+    await first<{ n: number }>(db, `SELECT ${HAS_SCREENS_SQL} AS n FROM scanners WHERE id = ?`, [
+      id,
+    ])
+  )?.n === 1;
+
 export const COLUMNS = `id, org_id, mode, kind, device_role, name, event_id, settings, time_zone, token_prefix, token_hash,
   csrf_secret, paired_at, expires_at, last_seen_at, contact_at, contact_prev_at, online_since, revoked_at, staff_id, staff_since, staff_auth_epoch, staff_seen_at, staff_confirmed_at, staff_until,
   ownership, personal_staff_id, sign_in_ceiling, updated_at,
   credential_epoch, config_epoch,
-  EXISTS(SELECT 1 FROM scanners screen WHERE screen.org_id=scanners.org_id AND screen.mode=scanners.mode
-    AND screen.device_role!='scan' AND screen.revoked_at IS NULL AND screen.token_hash IS NOT NULL) AS has_screens`;
+  ${HAS_SCREENS_SQL} AS has_screens`;
 
 /**
  * Read with the credential columns in the same row, they are the epochs the actor is later checked

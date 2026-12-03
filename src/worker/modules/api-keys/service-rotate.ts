@@ -4,7 +4,7 @@ import { type ApiKeyAuthority, actorOf, authorityOrgId } from './access.ts';
 import { assertPlatformMintSession } from './platform-key.ts';
 import { getKey, keyResources } from './repo.ts';
 import { createKey } from './repo-create.ts';
-import { terminalsOf } from './repo-family.ts';
+import { connectionOf, terminalsOf } from './repo-family.ts';
 import type { ApiKeyRow } from './repo-row.ts';
 import { assertSandboxCeiling } from './sandbox-ceiling.ts';
 import { reachable } from './service.ts';
@@ -60,9 +60,10 @@ export async function rotateApiKey(
       'id',
     );
   const retireAt = Math.min(now + overlapHours * HOUR, old.expires_at ?? Infinity);
-  const [rows, terminalIds] = await Promise.all([
+  const [rows, terminalIds, connectionId] = await Promise.all([
     keyResources(ctx.env.DB, [old.id]),
     terminalsOf(ctx.env.DB, old.id),
+    connectionOf(ctx.env.DB, old.id),
   ]);
   const resources: Resources = {
     templateIds: rows.filter((r) => r.kind === 'template').map((r) => r.value),
@@ -114,6 +115,7 @@ export async function rotateApiKey(
       templateIds: resources.templateIds,
       passStyles: resources.passStyles,
       replaces: { id: old.id, retireAt, parent: old.parent_key_id, self },
+      ...(connectionId ? { connectionId } : {}),
     },
   );
   return {
