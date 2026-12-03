@@ -66,7 +66,7 @@ export async function rotateLink(
           action: 'pass.resend_email',
           targetType: 'pass',
           targetId: passId,
-          detail: { via: 'rotate_link' },
+          detail: { source: 'rotate_link' },
         },
         ...(authority ? { authority } : {}),
       });

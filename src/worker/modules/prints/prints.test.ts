@@ -5,6 +5,7 @@ import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { ruleKit } from '../message-rules/test-kit.ts';
 import { rotateLink } from '../passes/pass-service-delivery.ts';
 import { clearSettingsCache } from '../settings/service.ts';
+import { linkWriter, type NewPrint, writeMint } from './repo-write.ts';
 import { HOLDER_PRINTS_PER_HOUR } from './service.ts';
 
 const json = { 'content-type': 'application/json' };
@@ -230,5 +231,34 @@ describe('prints: holder', () => {
     // The mint and two reprints spent the holder's three changes; the next is held back.
     expect((await holder(token, '/reprint')).status).toBe(429);
     expect((await api('POST', `/passes/${pass.id}/prints`)).status).toBe(200);
+  });
+
+  it('does not let staff printing spend the holder allowance', async () => {
+    const { api, withPaper, holder, tokenOf } = await setup();
+    const pass = await withPaper();
+    const token = await tokenOf(pass);
+    for (let i = 0; i < HOLDER_PRINTS_PER_HOUR + 1; i++)
+      expect((await api('POST', `/passes/${pass.id}/prints`)).status).toBe(200);
+    expect((await holder(token)).status).toBe(200);
+  });
+
+  it('reports a print that changed since the check as PRINT_CONFLICT', async () => {
+    const { kit, withPaper } = await setup();
+    const pass = await withPaper();
+    const ctx = jobCtxOf(kit);
+    const fresh = (n: number): NewPrint => ({
+      id: `print-race-${n}`,
+      codeHash: String(n).repeat(64),
+      globalRef: String(n).repeat(64),
+      rosterHash: String(n).repeat(32),
+      generation: n,
+      passVersion: 1,
+      paperHash: null,
+    });
+    const w = linkWriter(pass as never);
+    await writeMint(ctx, w, pass.id, fresh(1), false);
+    await expect(writeMint(ctx, w, pass.id, fresh(2), false)).rejects.toMatchObject({
+      code: 'PRINT_CONFLICT',
+    });
   });
 });

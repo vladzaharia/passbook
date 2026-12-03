@@ -157,7 +157,8 @@ export async function writeMint(
   );
   // A print that changed since the check is not voided, so the new one meets the one-active index and the batch rolls back.
   const results = await g.commit().catch((error: unknown) => {
-    if (classifyD1Error(error)?.kind === 'unique')
+    const unique = classifyD1Error(error);
+    if (unique?.kind === 'unique' && unique.detail.startsWith('pass_prints.pass_id'))
       throw new ConflictError('The print changed. Try again.', 'PRINT_CONFLICT');
     throw error;
   });
