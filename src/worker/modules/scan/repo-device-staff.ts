@@ -47,7 +47,7 @@ export async function bindStaff(
       'scanners',
       {
         id: scanner.id,
-        device_role: inList(['scan']),
+        device_role: inList(['scan', 'kiosk']),
         kind: inList(['device', 'display']),
         revoked_at: null,
       },
