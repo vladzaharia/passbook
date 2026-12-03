@@ -1,6 +1,4 @@
-import type { LucideIcon   Unplug,
-  UserCheck,
-} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import {
   Lock,
   MonitorPause,
@@ -8,6 +6,8 @@ import {
   MonitorSmartphone,
   RefreshCw,
   Settings2,
+  Unplug,
+  UserCheck,
 } from 'lucide-react';
 import { SCAN_PIN_ACTIONS } from './actions-scan-pin.ts';
 import type { Tone } from './status.ts';
