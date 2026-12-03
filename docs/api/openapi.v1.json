@@ -93222,6 +93222,12 @@
                         "upload": {
                           "type": "boolean",
                           "default": false
+                        },
+                        "objects": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
                         }
                       },
                       "default": {
@@ -93677,6 +93683,12 @@
                   "upload": {
                     "type": "boolean",
                     "default": false
+                  },
+                  "objects": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
                   }
                 },
                 "default": {

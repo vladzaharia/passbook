@@ -3110,6 +3110,7 @@ export type ConnectorsListResponse = {
         delta?: boolean;
         import?: boolean;
         upload?: boolean;
+        objects?: Array<string>;
       };
       write?: {
         objects: Record<string, Array<"create" | "update" | "delete">>;
@@ -3267,6 +3268,7 @@ export type ConnectorsRetrieveResponse = {
       delta?: boolean;
       import?: boolean;
       upload?: boolean;
+      objects?: Array<string>;
     };
     write?: {
       objects: Record<string, Array<"create" | "update" | "delete">>;

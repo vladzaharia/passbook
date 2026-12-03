@@ -50,22 +50,51 @@ describe('connector registry webhook reference metadata', () => {
 });
 
 describe('built-in capability declarations', () => {
+  it('every built-in names the objects it reads, all in its catalog', () => {
+    for (const d of [csvUrl, demo, fileUpload, httpJson, webhookPush]) {
+      const read = d.capabilities.read ?? {};
+      const reads = read.fetch || read.list || read.upload || read.import;
+      const objects = read.objects ?? [];
+      expect(!reads || objects.length > 0, d.type).toBe(true);
+      for (const o of objects) expect(Object.keys(d.objects ?? {}), d.type).toContain(o);
+    }
+  });
+
   it('declares read-only v2 capabilities and keeps the flags the core reads', () => {
     const declared = [csvUrl, demo, fileUpload, httpJson, webhookPush].map((d) => [
       d.type,
       d.capabilities,
     ]);
     expect(declared).toEqual([
-      ['csv-url', { read: { fetch: true, list: true }, auth: 'none', poll: true }],
+      [
+        'csv-url',
+        {
+          read: { fetch: true, list: true, objects: ['records'] },
+          auth: 'none',
+          poll: true,
+        },
+      ],
       [
         'demo',
-        { read: { fetch: true, list: true, delta: true }, auth: 'none', poll: true, delta: true },
+        {
+          read: { fetch: true, list: true, delta: true, objects: ['records'] },
+          auth: 'none',
+          poll: true,
+          delta: true,
+        },
       ],
-      ['file-upload', { read: { fetch: true, upload: true }, auth: 'none', upload: true }],
+      [
+        'file-upload',
+        {
+          read: { fetch: true, upload: true, objects: ['records'] },
+          auth: 'none',
+          upload: true,
+        },
+      ],
       [
         'http-json',
         {
-          read: { fetch: true, list: true, delta: true },
+          read: { fetch: true, list: true, delta: true, objects: ['records'] },
           inbound: { webhook: 'manual' },
           auth: 'secret',
           poll: true,
@@ -91,7 +120,7 @@ const writer: AnyConnector = {
   ...demo,
   type: 'probe',
   capabilities: declareCapabilities({
-    read: { list: true },
+    read: { list: true, objects: ['member'] },
     write: { objects: { member: ['update'] } },
     outbound: { events: ['pass.scanned'] },
     auth: 'none',

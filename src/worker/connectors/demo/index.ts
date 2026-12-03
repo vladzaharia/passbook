@@ -79,7 +79,7 @@ const definition: ConnectorDefinition<Config, undefined> = {
   objects: RECORDS_OBJECT,
   order: 10,
   capabilities: declareCapabilities({
-    read: { fetch: true, list: true, delta: true },
+    read: { fetch: true, list: true, delta: true, objects: ['records'] },
     auth: 'none',
   }),
   egress: () => [],

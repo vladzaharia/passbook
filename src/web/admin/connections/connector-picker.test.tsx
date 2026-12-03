@@ -153,7 +153,14 @@ describe('connector picker', () => {
     const shopify = info('shopify', 'Shopify', 'commerce', 5, {
       capabilities: {
         ...CONNECTOR.capabilities,
-        read: { list: true, fetch: false, delta: true, import: false, upload: false },
+        read: {
+          list: true,
+          fetch: false,
+          delta: true,
+          import: false,
+          upload: false,
+          objects: ['metafield'],
+        },
         write: { objects: { metafield: ['update'] } },
         inbound: { webhook: 'managed' },
         outbound: { events: [] },
@@ -168,6 +175,30 @@ describe('connector picker', () => {
       expect(within(row).getByText(b)).toBeVisible();
     }
     expect(within(row).queryByText('Webhook')).toBeNull();
+  });
+
+  it('shows Two-way only for a written object that is also read', () => {
+    const read = { list: true, fetch: false, delta: false, import: false, upload: false };
+    const caps = (r: object, w: Record<string, 'update'[]>) => ({
+      ...CONNECTOR.capabilities,
+      read: { ...read, ...r },
+      write: { objects: w },
+    });
+    const cases: [string, object, Record<string, 'update'[]>, boolean][] = [
+      ['rw', { objects: ['member'] }, { member: ['update'] }, true],
+      ['wx', { objects: ['order'] }, { member: ['update'] }, false],
+      ['ro', { objects: ['member'] }, {}, false],
+    ];
+    setup([
+      ...ALL,
+      ...cases.map(([k, r, w]) => info(k, k, 'commerce', 5, { capabilities: caps(r, w) })),
+    ] as never[]);
+    for (const [k, , , twoWay] of cases) {
+      const row = (document.querySelector(`input[value="${k}"]`) as HTMLElement).closest(
+        'label',
+      ) as HTMLElement;
+      expect(within(row).queryByText('Two-way') !== null).toBe(twoWay);
+    }
   });
 
   it('filters by search and shows the empty state', async () => {
