@@ -1,0 +1,192 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { makeOrg } from '../../../../test/helpers/index.ts';
+import { kioskHostEmail } from '../../email/kiosk-host.ts';
+import type { AppEnv } from '../../platform/env.ts';
+import { ACCESS } from '../scan/access-test-fixtures.ts';
+import { CHECK_IN } from '../scan/act-test-fixtures.ts';
+import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+import { handleKioskHostNotice, notifyHost } from './host-notice.ts';
+import { pairKiosk } from './lookup-test-fixtures.ts';
+import { insertHost } from './repo-hosts.ts';
+
+const HOUR = 3_600_000;
+const HOST = 'sam.host@corp.test';
+let kit: ScanKit;
+let tpl: string;
+let kiosk: Awaited<ReturnType<typeof pairKiosk>>;
+let mail: { to: string; subject: string; text: string; html: string }[];
+
+const walkIn = (emailHost: boolean) =>
+  ({
+    templateId: 'x',
+    fields: [
+      { key: 'firstName', required: true },
+      { key: 'lastName', required: true },
+    ],
+    agreementIds: [],
+    emailHost,
+    handoff: 'qr',
+  }) as never;
+
+const guest = (extra: Record<string, unknown> = {}) =>
+  kit.scanPass(tpl, {
+    plan: 'guest',
+    firstName: 'Anna',
+    lastName: 'Reed',
+    tier: HOST,
+    ...extra,
+  });
+const ids = (passId: string, hostId?: string) => ({
+  orgId: kit.org.id,
+  mode: 'live' as const,
+  passId,
+  scannerId: kiosk.id,
+  ...(hostId ? { hostId } : {}),
+});
+const host = async (over: Partial<Parameters<typeof insertHost>[1]> = {}) => {
+  const row = {
+    id: `h-${Math.random().toString(36).slice(2, 10)}`,
+    orgId: kit.org.id,
+    mode: 'live' as const,
+    displayName: 'Sam Host',
+    email: HOST,
+    notify: true,
+    active: true,
+    createdAt: 1,
+    ...over,
+  };
+  await insertHost(kit.env.DB, row);
+  return row.id;
+};
+const queued = (send: { mock: { calls: unknown[][] } }) =>
+  send.mock.calls
+    .map((c) => c[0] as Record<string, unknown>)
+    .filter((j) => j.kind === 'kiosk.host_notice');
+
+beforeEach(async () => {
+  kit = await setupScanKit();
+  mail = [];
+  Object.assign(kit.env, {
+    EMAIL: {
+      send: async (m: (typeof mail)[number]) => {
+        mail.push(m);
+        return { messageId: 'm' };
+      },
+    } as unknown as AppEnv['EMAIL'],
+  });
+  tpl = await kit.scanTemplate('Guest card', {
+    actions: [CHECK_IN],
+    access: ACCESS,
+    roles: { guestCode: 'memberNo', hostEmail: 'tier' },
+  });
+  kiosk = await pairKiosk(kit, tpl, {
+    entries: { pass: true, findMe: true, code: true, walkIn: false, leaving: true },
+    walkIn: walkIn(true),
+  });
+});
+
+describe('guest code arrival', () => {
+  it('queues ids only, reports hostNotified, and mails the host without guest contact', async () => {
+    const send = vi.spyOn(kit.env.JOBS, 'send');
+    const pass = await guest({ phone: '555-0100', company: 'Acme', email: 'anna@guest.test' });
+    const choose = (await (
+      await kit.post(kiosk.headers, '/kiosk/code', { code: String(pass.personalization.memberNo) })
+    ).json()) as { rows: { handle: string }[] };
+    const res = await kit.post(kiosk.headers, '/kiosk/confirm', {
+      handles: [choose.rows[0]?.handle],
+    });
+    expect(await res.json()).toMatchObject({ screen: 'welcome', hostNotified: true });
+    const [job] = queued(send);
+    expect(job).toBeDefined();
+    expect(JSON.stringify(job)).not.toContain('@');
+    await handleKioskHostNotice(job as never, kit.ctx);
+    expect(mail).toHaveLength(1);
+    expect(mail[0]?.to).toBe(HOST);
+    expect(mail[0]?.subject).toMatch(/^Anna R\. has arrived at /);
+    for (const secret of ['555-0100', 'Acme', 'anna@guest.test'])
+      expect(`${mail[0]?.text}${mail[0]?.html}`).not.toContain(secret);
+  });
+
+  it('keeps the check-in when the queue is down', async () => {
+    vi.spyOn(kit.env.JOBS, 'send').mockRejectedValue(new Error('queue down'));
+    const pass = await guest();
+    const choose = (await (
+      await kit.post(kiosk.headers, '/kiosk/code', { code: String(pass.personalization.memberNo) })
+    ).json()) as { rows: { handle: string }[] };
+    const res = await kit.post(kiosk.headers, '/kiosk/confirm', {
+      handles: [choose.rows[0]?.handle],
+    });
+    expect(await res.json()).toMatchObject({ screen: 'welcome', hostNotified: false });
+  });
+
+  it('says nothing when the pass has no host address', async () => {
+    const pass = await guest({ tier: '' });
+    expect(await notifyHost(kit.ctx, ids(pass.id))).toBeNull();
+  });
+});
+
+describe('caps', () => {
+  it('allows one per pass per org-local day', async () => {
+    const send = vi.spyOn(kit.env.JOBS, 'send');
+    const pass = await guest();
+    expect((await notifyHost(kit.ctx, ids(pass.id)))?.notified).toBe(true);
+    expect((await notifyHost(kit.ctx, ids(pass.id)))?.notified).toBe(false);
+    expect(queued(send)).toHaveLength(1);
+    kit.clock.advance(24 * HOUR);
+    expect((await notifyHost(kit.ctx, ids(pass.id)))?.notified).toBe(true);
+  });
+
+  it('allows 20 per host address an hour', async () => {
+    const passes = await Promise.all(Array.from({ length: 21 }, () => guest()));
+    const results = [];
+    for (const p of passes) results.push((await notifyHost(kit.ctx, ids(p.id)))?.notified);
+    expect(results.filter(Boolean)).toHaveLength(20);
+    expect(results[20]).toBe(false);
+    kit.clock.advance(HOUR);
+    const next = await guest();
+    expect((await notifyHost(kit.ctx, ids(next.id)))?.notified).toBe(true);
+  });
+});
+
+describe('a chosen host', () => {
+  it('is mailed with the display first name', async () => {
+    const pass = await guest({ tier: '' });
+    const out = await notifyHost(kit.ctx, ids(pass.id, await host()));
+    expect(out).toEqual({ notified: true, hostName: 'Sam' });
+  });
+
+  it.each([
+    ['notify off', { notify: false }],
+    ['inactive', { active: false }],
+  ])('is not mailed when %s', async (_n, over) => {
+    const pass = await guest({ tier: '' });
+    expect(await notifyHost(kit.ctx, ids(pass.id, await host(over)))).toBeNull();
+  });
+
+  it('is not mailed from another org', async () => {
+    const other = await makeOrg(kit.fx);
+    const pass = await guest({ tier: '' });
+    expect(await notifyHost(kit.ctx, ids(pass.id, await host({ orgId: other.id })))).toBeNull();
+  });
+
+  it('is not mailed when the kiosk has emailHost off', async () => {
+    const off = await pairKiosk(kit, tpl, { walkIn: walkIn(false) });
+    const pass = await guest({ tier: '' });
+    expect(
+      await notifyHost(kit.ctx, { ...ids(pass.id, await host()), scannerId: off.id }),
+    ).toBeNull();
+  });
+});
+
+describe('the mail', () => {
+  const a = {
+    guest: 'Anna R.',
+    place: 'Front desk',
+    at: Date.UTC(2026, 11, 2, 22, 5),
+    zone: 'America/Los_Angeles',
+  };
+  it('shows the org zone clock in 12 or 24 h', () => {
+    expect(kioskHostEmail('', 'Org', { ...a, clock24: false }).text).toContain('2:05 PM');
+    expect(kioskHostEmail('', 'Org', { ...a, clock24: true }).text).toContain('14:05');
+  });
+});
