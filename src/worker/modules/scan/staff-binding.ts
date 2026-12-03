@@ -49,11 +49,15 @@ export const bindingExpired = (scanner: ScannerRow, now: number): boolean =>
   now - (scanner.staffSeenAt ?? 0) > staffLimitsOf(scanner.deviceRole).idleMs ||
   now > bindingEnd(scanner);
 
-/** A step-up counts while its idle clock runs (user actions move it, polls do not) and the binding stands. */
+/**
+ * A step-up counts while its idle clock runs (user actions move it, polls do not) and the binding stands.
+ * The idle is the shorter of the step-up's own and the device role's, so a kiosk's step-up never outlives its session.
+ */
 export const stepUpLive = (scanner: ScannerRow, now: number): boolean =>
   scanner.staffStepLevel !== null &&
   scanner.staffStepSeenAt !== null &&
-  now - scanner.staffStepSeenAt <= BADGE_LIMITS.stepUpIdleMs &&
+  now - scanner.staffStepSeenAt <=
+    Math.min(BADGE_LIMITS.stepUpIdleMs, staffLimitsOf(scanner.deviceRole).idleMs) &&
   now <= bindingEnd(scanner);
 
 /** The level of a badge binding now: its sign-in level, or the live step-up if higher. */

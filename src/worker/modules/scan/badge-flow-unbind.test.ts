@@ -8,7 +8,7 @@ beforeAll(async () => {
   f = await flowKit();
 });
 
-const sources = import.meta.glob('./*.ts', {
+const sources = import.meta.glob(['./*.ts', '../kiosk/**/*.ts'], {
   query: '?raw',
   import: 'default',
   eager: true,
