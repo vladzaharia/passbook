@@ -1,7 +1,6 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, run } from '../../platform/db.ts';
 
-export type KioskStatusEvent = 'offline' | 'online' | 'lookup_locked' | 'network_refused';
 export type StatusMark = 'offline_at' | 'network_refused_at' | 'locked_at';
 
 export interface KioskRef {
@@ -9,28 +8,6 @@ export interface KioskRef {
   orgId: string;
   mode: Mode;
 }
-
-/**
- * The feed row of `scanners_status_feed` (0350) for the four statuses the trigger does not cover: the
- * same kill switch, active org, no developer Live, and the session of the device. Nothing without a session.
- */
-export const insertStatusEvent = (
-  db: D1Database,
-  k: KioskRef,
-  status: KioskStatusEvent,
-  at: number,
-) =>
-  run(
-    db,
-    `INSERT OR IGNORE INTO event_feed (event_id, org_id, mode, scanner_id, type, kind, actor_type, data, at)
-     SELECT 'hev-scanner-' || lower(hex(randomblob(12))), ?, ?, ?, 'scanner.status_changed', 'scanner.status_changed', NULL,
-       json_object('scannerId', ?, 'sessionId', d.session_id, 'deviceRole', 'kiosk', 'status', ?), ?
-     FROM scanning_devices d JOIN orgs o ON o.id = ? AND o.status = 'active'${k.mode === 'live' ? " AND o.kind <> 'developer'" : ''}
-     WHERE d.scanner_id = ? AND d.org_id = ?
-       AND NOT EXISTS (SELECT 1 FROM settings WHERE scope = 'platform' AND key = 'events.feed' AND value = '"off"')
-     ORDER BY d.session_id LIMIT 1`,
-    [k.orgId, k.mode, k.scannerId, k.scannerId, status, at, k.orgId, k.scannerId, k.orgId],
-  );
 
 /** Sets a mark when it is unset or older than `since`; the kiosks that took it (the ones to announce). */
 export const claimMark = (
