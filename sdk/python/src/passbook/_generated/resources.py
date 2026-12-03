@@ -3439,10 +3439,11 @@ class PrintDesignsResource:
         id: str,
         *,
         size: _Literal["letter", "legal", "tabloid", "ledger", "half-letter", "third-letter", "postcard", "cr80", "cr80p", "stub", "atb", "a4", "half", "a6", "dl"] | None = None,
+        faces: _Literal["both", "front"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.PrintDesignsRetrieveResult:
         """One print design, with its slots at a size `GET /api/v1/orgs/{orgId}/print-designs/{id}`"""
-        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/{_p(id)}", query={"size": size}, result=m.PrintDesignsRetrieveResult, **opts)
+        return self._core.request("GET", f"/api/v1/orgs/{_p(org_id)}/print-designs/{_p(id)}", query={"size": size, "faces": faces}, result=m.PrintDesignsRetrieveResult, **opts)
 
 
 class WalletAccountsGoogleManagedResource:

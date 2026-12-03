@@ -33103,7 +33103,7 @@
                     }
                   ]
                 },
-                "maxItems": 24
+                "maxItems": 8
               },
               "details": {
                 "type": "array",
@@ -33884,7 +33884,7 @@
                     }
                   ]
                 },
-                "maxItems": 24
+                "maxItems": 8
               },
               "stub": {
                 "type": "array",
@@ -34665,7 +34665,7 @@
                     }
                   ]
                 },
-                "maxItems": 24
+                "maxItems": 8
               },
               "info": {
                 "type": "array",
@@ -35446,7 +35446,7 @@
                     }
                   ]
                 },
-                "maxItems": 24
+                "maxItems": 8
               },
               "cutout": {
                 "type": "array",
@@ -36227,7 +36227,7 @@
                     }
                   ]
                 },
-                "maxItems": 24
+                "maxItems": 8
               },
               "foot": {
                 "type": "array",
@@ -37008,7 +37008,7 @@
                     }
                   ]
                 },
-                "maxItems": 24
+                "maxItems": 8
               }
             },
             "description": "Stored block lists by region. A region without one draws the design baseline."
@@ -42017,6 +42017,59 @@
                 }
               }
             }
+          },
+          "regionFaces": {
+            "type": "object",
+            "properties": {
+              "lead": {
+                "type": "string",
+                "enum": [
+                  "front",
+                  "back",
+                  "solo"
+                ]
+              },
+              "details": {
+                "type": "string",
+                "enum": [
+                  "front",
+                  "back",
+                  "solo"
+                ]
+              },
+              "stub": {
+                "type": "string",
+                "enum": [
+                  "front",
+                  "back",
+                  "solo"
+                ]
+              },
+              "info": {
+                "type": "string",
+                "enum": [
+                  "front",
+                  "back",
+                  "solo"
+                ]
+              },
+              "cutout": {
+                "type": "string",
+                "enum": [
+                  "front",
+                  "back",
+                  "solo"
+                ]
+              },
+              "foot": {
+                "type": "string",
+                "enum": [
+                  "front",
+                  "back",
+                  "solo"
+                ]
+              }
+            }
           }
         },
         "required": [
@@ -42035,7 +42088,8 @@
           "rank",
           "defaultFor",
           "slots",
-          "baseline"
+          "baseline",
+          "regionFaces"
         ]
       },
       "DeveloperInvitationsCreateParams": {
@@ -146447,6 +146501,20 @@
             "description": "Adds the slots of each face at this size.",
             "name": "size",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "both",
+                "front"
+              ],
+              "description": "Card sizes: `front` reads the solo face, as the template prints it."
+            },
+            "required": false,
+            "description": "Card sizes: `front` reads the solo face, as the template prints it.",
+            "name": "faces",
+            "in": "query"
           }
         ],
         "responses": {
@@ -146581,6 +146649,14 @@
                         "align": "left"
                       }
                     ]
+                  },
+                  "regionFaces": {
+                    "lead": "front",
+                    "details": "front",
+                    "stub": "front",
+                    "info": "front",
+                    "cutout": "front",
+                    "foot": "front"
                   }
                 }
               }

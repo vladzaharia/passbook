@@ -42,6 +42,7 @@ const detail = {
   defaultFor: [],
   slots: [],
   baseline: { details: BASELINE },
+  regionFaces: { details: 'back' },
 };
 
 const start = (withSeat: boolean): DesignDoc => {

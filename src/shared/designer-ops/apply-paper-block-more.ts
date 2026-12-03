@@ -1,4 +1,4 @@
-import { resetRegion, takenIds } from '@/passkit/print/blocks/baseline.ts';
+import { removeBlock, resetRegion } from '@/passkit/print/blocks/baseline.ts';
 import {
   type BlockRegion,
   type Block as BlockT,
@@ -7,15 +7,17 @@ import {
   type RegionList,
 } from '@/passkit/print/blocks/schema.ts';
 import {
-  all,
   type Baselines,
   BlockOpError,
   checkKeep,
   counted,
   freshId,
+  idSpace,
   type Lists,
   locate,
+  type RegionFaces,
   refused,
+  reservedIds,
 } from '@/shared/designer-ops/paper-block-lists.ts';
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
 
@@ -34,10 +36,6 @@ export function regionsOf(o: PaperBlockOp, baselines: Baselines, lists: Lists): 
   return o.op === 'paper-block-move' ? [...from, o.region] : from;
 }
 
-/** On a card the front holds `lead` alone; every other region is on the back. Paper has one face. */
-const faceOf = (region: BlockRegion, card: boolean): string =>
-  card && region === 'lead' ? 'front' : 'back';
-
 function checkRoom(lists: Lists, region: BlockRegion, drawn: ReadonlySet<BlockRegion> | undefined) {
   if ((lists[region]?.blocks.length ?? 0) > MAX_BLOCKS_PER_REGION)
     throw new BlockOpError('BLOCK_REGION_FULL', `At most ${MAX_BLOCKS_PER_REGION} blocks here.`);
@@ -55,27 +53,37 @@ export function applyRegionOp(
   o: MoreOp | PaperBlockOp,
   drawn: ReadonlySet<BlockRegion> | undefined,
   baselines: Baselines,
-  card: boolean,
+  faces: RegionFaces,
 ): void {
   switch (o.op) {
     case 'paper-block-move': {
       const at = locate(lists, o.id);
-      if (faceOf(at.region, card) !== faceOf(o.region, card))
-        throw new BlockOpError('BLOCK_CROSS_FACE', 'A block stays on its face.');
-      undrawn(o.region, drawn);
-      const src = lists[at.region] as RegionList;
-      const [b] = src.blocks.splice(at.index, 1) as [BlockT];
       if (at.region === o.region) {
-        src.blocks.splice(Math.min(o.index, src.blocks.length), 0, b);
+        const blocks = (lists[at.region] as RegionList).blocks;
+        const [b] = blocks.splice(at.index, 1) as [BlockT];
+        blocks.splice(Math.min(o.index, blocks.length), 0, b);
         return;
       }
-      // A baseline block that leaves its region is removed there; it arrives as the org's own.
-      if (b.from) src.removed = [...new Set([...(src.removed ?? []), b.from])];
-      const { from: _f, fromHash: _h, ...own } = b;
+      undrawn(o.region, drawn);
+      const from = faces[at.region];
+      if (from === undefined || from !== faces[o.region])
+        throw new BlockOpError('BLOCK_CROSS_FACE', 'A block stays on its face.');
+      const src = lists[at.region] as RegionList;
+      const b = src.blocks[at.index] as BlockT;
+      // A design block that leaves home is removed there (tombstone) and arrives as the org's own.
+      let moved = b;
+      if (b.from) {
+        const r = removeBlock(src, b.id);
+        if (!r.ok) throw refused(r);
+        lists[at.region] = r.value;
+        const { from: _f, fromHash: _h, ...own } = b;
+        moved = { ...own, id: freshId(reservedIds(lists, baselines), b.kind) } as BlockT;
+      } else src.blocks.splice(at.index, 1);
       const dest = lists[o.region] ?? { blocks: [] };
       lists[o.region] = dest;
-      dest.blocks.splice(Math.min(o.index, dest.blocks.length), 0, own as BlockT);
+      dest.blocks.splice(Math.min(o.index, dest.blocks.length), 0, moved);
       checkRoom(lists, o.region, drawn);
+      checkKeep(lists, drawn);
       return;
     }
     case 'paper-block-duplicate': {
@@ -83,7 +91,7 @@ export function applyRegionOp(
       const list = lists[at.region] as RegionList;
       const src = list.blocks[at.index] as BlockT;
       const { from: _f, fromHash: _h, keep: _k, ...rest } = src;
-      const id = freshId(new Set(all(lists).map((b) => b.id)), src.kind);
+      const id = freshId(reservedIds(lists, baselines), src.kind);
       list.blocks.splice(at.index + 1, 0, { ...rest, id } as BlockT);
       checkRoom(lists, at.region, drawn);
       return;
@@ -96,7 +104,7 @@ export function applyRegionOp(
       }
       const baseline = baselines[o.region];
       if (!baseline) throw new BlockOpError('BLOCK_INVALID', 'Reset needs the design loaded.');
-      const r = resetRegion(baseline, lists[o.region], takenIds(lists, o.region));
+      const r = resetRegion(baseline, lists[o.region], idSpace(lists, baselines, o.region));
       if (!r.ok) throw refused(r);
       lists[o.region] = r.value.list;
       checkRoom(lists, o.region, drawn);

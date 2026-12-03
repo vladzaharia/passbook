@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { Block, BlockRegionName } from '../../passkit/print/blocks/schema.ts';
+import {
+  Block,
+  BlockRegionName,
+  MAX_BLOCKS_PER_REGION,
+} from '../../passkit/print/blocks/schema.ts';
 import { PRINT_NEEDS } from '../../passkit/print/roles.ts';
 import { Binding, Id } from '../../passkit/print/schema-base.ts';
 import {
@@ -63,6 +67,10 @@ export const PrintDesignIdParamsSchema = z.strictObject({
 
 export const PrintDesignGetQuerySchema = z.object({
   size: z.enum(PAPER_SIZES).optional().describe('Adds the slots of each face at this size.'),
+  faces: z
+    .enum(['both', 'front'])
+    .optional()
+    .describe('Card sizes: `front` reads the solo face, as the template prints it.'),
 });
 
 export const PrintDesignOptionSchema = z.object({
@@ -112,6 +120,8 @@ export const PrintDesignDetailSchema = PrintDesignSummarySchema.extend({
   slots: z.array(PrintDesignSlotSchema),
   /** With `size`: the design's own block list for each region it draws there (03 3.7). */
   baseline: z.partialRecord(BlockRegionName, z.array(Block)),
+  /** With `size`: the face each drawn region sits on as the template prints it; a block moves only within a face. */
+  regionFaces: z.partialRecord(BlockRegionName, z.enum(['front', 'back', 'solo'])),
 });
 export type PrintDesignDetail = z.infer<typeof PrintDesignDetailSchema>;
 
@@ -173,7 +183,7 @@ export type PrintDesignPreview = z.infer<typeof PrintDesignPreviewSchema>;
 /** The preview body, plus the org's block lists as the designer holds them (no save). */
 export const PrintDesignFitSchema = PrintDesignPreviewSchema.extend({
   blocks: z
-    .partialRecord(BlockRegionName, z.array(Block).max(24))
+    .partialRecord(BlockRegionName, z.array(Block).max(MAX_BLOCKS_PER_REGION))
     .optional()
     .describe('Stored block lists by region. A region without one draws the design baseline.'),
 });

@@ -2,6 +2,22 @@
   "date": "2026-12-02",
   "changes": [
     {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.regionFaces: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.regionFaces: field added",
+      "note": "The design detail lists which face each region prints on, for the ops that move a block."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} optional parameter query:faces added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "optional parameter query:faces added",
+      "note": "Limits the regions to the faces the template prints."
+    },
+    {
       "key": "POST /api/v1/orgs/{orgId}/print-designs/fit new operation",
       "class": "additive",
       "operationId": "print-designs.postOrgsByOrgIdPrintDesignsFit",

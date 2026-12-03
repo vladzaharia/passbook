@@ -3,8 +3,8 @@ import { type BindScope, baselinesForTemplate } from '../../../passkit/print/blo
 import { frameFor, hasFrame, pageRect, placeSlots } from '../../../passkit/print/frames.ts';
 import { drawnRegions } from '../../../passkit/print/region-decl.ts';
 import { designsFor, printContext, resolveId } from '../../../passkit/print/registry.ts';
-import type { PrintDesign } from '../../../passkit/print/schema.ts';
-import { PAPER_SIZES } from '../../../passkit/template/paper-sizes.ts';
+import type { Face, PrintDesign } from '../../../passkit/print/schema.ts';
+import { PAPER_SIZES, type PaperSize, stockOf } from '../../../passkit/template/paper-sizes.ts';
 import type {
   PrintDesignDetail,
   PrintDesignListQuery,
@@ -59,6 +59,13 @@ export function findDesign(
   return found;
 }
 
+/** The faces a template prints at a size (as the layout picks them): a card's front and back, or its solo face. */
+function printedFaces(d: PrintDesign, size: PaperSize, faces?: 'both' | 'front'): readonly Face[] {
+  if (stockOf(size) !== 'card') return ['front'];
+  if (faces === 'front') return [frameFor(d, size, 'solo') ? 'solo' : 'front'];
+  return ['front', 'back'];
+}
+
 /** One design; with `size` also the slots each face draws there, the ids `paper-slot` edits. */
 export function getDesign(
   id: string,
@@ -66,18 +73,24 @@ export function getDesign(
   designs: readonly PrintDesign[] = PRINT_DESIGNS,
   /** A template in context: baseline blocks it cannot bind are left out. */
   bind?: BindScope,
+  /** The template's `paper.faces`: `front` prints a card's single solo face. */
+  faces?: 'both' | 'front',
 ): PrintDesignDetail {
   const d = findDesign(id, designs);
   const { parts } = printContext();
   const slots: PrintDesignDetail['slots'] = [];
   const baseline: PrintDesignDetail['baseline'] = {};
-  if (size)
+  const regionFaces: PrintDesignDetail['regionFaces'] = {};
+  if (size) {
+    const printed = printedFaces(d, size, faces);
     for (const face of FACES) {
       const frame = frameFor(d, size, face);
       if (!frame) continue;
       const { placed } = placeSlots(frame, pageRect(size), parts);
-      for (const region of drawnRegions(placed, frame))
+      for (const region of drawnRegions(placed, frame)) {
         baseline[region] = [...(frame.baseline?.[region] ?? baseline[region] ?? [])];
+        if (printed.includes(face)) regionFaces[region] = face;
+      }
       for (const { slot } of placed) {
         slots.push({
           id: slot.id,
@@ -88,10 +101,12 @@ export function getDesign(
         });
       }
     }
+  }
   return {
     ...summaryOf(d),
     defaultFor: d.defaultFor,
     slots,
     baseline: bind ? baselinesForTemplate(baseline, bind) : baseline,
+    regionFaces,
   };
 }

@@ -119,14 +119,13 @@ describe('media kind checks', () => {
       true,
     );
   });
-  it('an org-site code with no org site: a kept one is an error, another a warning', () => {
+  it('an org-site code with no org site is a warning, kept or not', () => {
     const at = 'paper.blocks.regions.details.blocks.0';
-    expect(runIn({ details: [code({ keep: true })] }, undefined, 'cr80', null)).toContain(
-      `error:PAPER_BLOCK_KEEP:${at}`,
-    );
-    const got = runIn({ details: [code()] }, undefined, 'cr80', null);
-    expect(got).toContain(`warn:PAPER_BLOCK_CODE:${at}`);
-    expect(got.some((g) => g.startsWith('error:'))).toBe(false);
+    for (const o of [{ keep: true }, {}]) {
+      const got = runIn({ details: [code(o)] }, undefined, 'cr80', null);
+      expect(got).toContain(`warn:PAPER_BLOCK_CODE:${at}`);
+      expect(got.some((g) => g.startsWith('error:PAPER_BLOCK_CODE'))).toBe(false);
+    }
   });
   it('an org site, or no org at all, adds nothing', () => {
     const blocks = { details: [code({ keep: true })] };

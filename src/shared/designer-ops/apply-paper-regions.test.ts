@@ -1,45 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { baselineHash, baselineStatus } from '@/passkit/print/blocks/baseline.ts';
 import type { RegionList } from '@/passkit/print/blocks/schema.ts';
-import { EVENT_MANIFEST, EVENT_PASS } from '@/passkit/template/paper-fixtures.ts';
 import { applyOpWith } from '@/shared/designer-ops/apply.ts';
-import { BlockOpError } from '@/shared/designer-ops/apply-paper-blocks.ts';
-import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
+import {
+  baselines,
+  cardFaces,
+  code,
+  ids,
+  lists,
+  remove,
+  run,
+  runWith,
+  withPaper,
+} from '@/shared/designer-ops/paper-ops-fixtures.ts';
 import type { Op } from '@/shared/designer-ops/types.ts';
-
-const baselines = {
-  info: [
-    { id: 'venue', kind: 'heading', text: '{{event.venue}}' },
-    { id: 'terms', kind: 'note', text: 'No refunds.', keep: true },
-  ],
-  foot: [{ id: 'contact', kind: 'note', text: 'Ask.' }],
-  lead: [{ id: 'when', kind: 'note', text: 'Tonight.' }],
-} as const;
-const ctx = { baselines } as never;
-
-const withPaper = (extra: Record<string, unknown> = {}): DesignDoc => {
-  const d: DesignDoc = {
-    passJson: structuredClone(EVENT_PASS) as unknown as DesignDoc['passJson'],
-    manifest: structuredClone(EVENT_MANIFEST) as unknown as DesignDoc['manifest'],
-    assets: [],
-  };
-  d.manifest.paper = { schema: 1, size: 'letter', barcode: 'qr', ink: 'mono', ...extra };
-  return d;
-};
-const lists = (d: DesignDoc) =>
-  ((d.manifest.paper as { blocks?: { regions: Record<string, RegionList> } }).blocks?.regions ??
-    {}) as Record<string, RegionList>;
-const ids = (d: DesignDoc, r: string) => lists(d)[r]?.blocks.map((b) => b.id);
-const run = (d: DesignDoc, ...ops: Op[]) => ops.reduce((a, o) => applyOpWith(a, o, ctx), d);
-const code = (fn: () => unknown) => {
-  try {
-    fn();
-  } catch (e) {
-    return e instanceof BlockOpError ? e.code : String(e);
-  }
-  return null;
-};
-const remove = (id: string): Op => ({ op: 'paper-block-remove', id });
 
 describe('first edit stores the baseline', () => {
   it('tags each copy with from and fromHash, and records base', () => {
@@ -110,18 +84,31 @@ describe('paper-block-move', () => {
     const d = run(withPaper(), { op: 'paper-block-move', id: 'venue', region: 'foot', index: 0 });
     expect(ids(d, 'info')).toEqual(['terms']);
     expect(lists(d).info?.removed).toEqual(['venue']);
-    expect(ids(d, 'foot')).toEqual(['venue', 'contact']);
+    expect(ids(d, 'foot')).toEqual(['heading-1', 'contact']);
     expect(lists(d).foot?.blocks[0]).not.toHaveProperty('from');
   });
 
   it('refuses a face change on a card', () => {
     const card = withPaper({ size: 'cr80' });
+    const onCard = runWith(cardFaces);
     expect(
-      code(() => run(card, { op: 'paper-block-move', id: 'when', region: 'info', index: 0 })),
+      code(() => onCard(card, { op: 'paper-block-move', id: 'when', region: 'info', index: 0 })),
     ).toBe('BLOCK_CROSS_FACE');
     expect(
-      code(() => run(card, { op: 'paper-block-move', id: 'venue', region: 'foot', index: 0 })),
+      code(() => onCard(card, { op: 'paper-block-move', id: 'venue', region: 'foot', index: 0 })),
     ).toBe(null);
+  });
+
+  it('follows the face map, not the region names: a solo card moves across', () => {
+    const solo = runWith({ info: 'solo', foot: 'solo', lead: 'solo' });
+    const d = solo(withPaper({ size: 'cr80' }), {
+      op: 'paper-block-move',
+      id: 'when',
+      region: 'info',
+      index: 0,
+    });
+    expect(ids(d, 'info')?.[0]).toBe('note-1');
+    expect(lists(d).lead?.removed).toEqual(['when']);
   });
 
   it('refuses a region the design does not draw', () => {

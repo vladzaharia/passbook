@@ -2629,6 +2629,7 @@ __all__ = [
     "PrintDesignsRetrieveResponseBaselineStubItem9",
     "PrintDesignsRetrieveResponseDefaultForItem",
     "PrintDesignsRetrieveResponseOptionsItem",
+    "PrintDesignsRetrieveResponseRegionFaces",
     "PrintDesignsRetrieveResponseSlotsItem",
     "PrintDesignsRetrieveResult",
     "PrintJobsCreateBody",
@@ -18500,6 +18501,7 @@ class PrintDesignsRetrieveResponse(_Model):
     defaultFor: _List[PrintDesignsRetrieveResponseDefaultForItem]
     slots: _List[PrintDesignsRetrieveResponseSlotsItem]
     baseline: PrintDesignsRetrieveResponseBaseline
+    regionFaces: PrintDesignsRetrieveResponseRegionFaces
 
 class PrintDesignsRetrieveResponseBaseline(_Model):
     lead: _List[PrintDesignsRetrieveResponseBaselineLeadItem1 | PrintDesignsRetrieveResponseBaselineLeadItem2 | PrintDesignsRetrieveResponseBaselineLeadItem3 | PrintDesignsRetrieveResponseBaselineLeadItem4 | PrintDesignsRetrieveResponseBaselineLeadItem5 | PrintDesignsRetrieveResponseBaselineLeadItem6 | PrintDesignsRetrieveResponseBaselineLeadItem7 | PrintDesignsRetrieveResponseBaselineLeadItem8 | PrintDesignsRetrieveResponseBaselineLeadItem9 | PrintDesignsRetrieveResponseBaselineLeadItem10 | PrintDesignsRetrieveResponseBaselineLeadItem11 | PrintDesignsRetrieveResponseBaselineLeadItem12] | None = None
@@ -19285,6 +19287,14 @@ class PrintDesignsRetrieveResponseOptionsItem(_Model):
     id: str
     values: _List[str]
     default: str
+
+class PrintDesignsRetrieveResponseRegionFaces(_Model):
+    lead: _Literal["front", "back", "solo"] | str | None = None
+    details: _Literal["front", "back", "solo"] | str | None = None
+    stub: _Literal["front", "back", "solo"] | str | None = None
+    info: _Literal["front", "back", "solo"] | str | None = None
+    cutout: _Literal["front", "back", "solo"] | str | None = None
+    foot: _Literal["front", "back", "solo"] | str | None = None
 
 class PrintDesignsRetrieveResponseSlotsItem(_Model):
     id: str

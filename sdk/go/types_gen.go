@@ -18350,26 +18350,28 @@ type PrintDesignsListResponseDesignsItemOptionsItem struct {
 type PrintDesignsListResult = PrintDesignsListResponse
 
 type PrintDesignsRetrieveQuery struct {
-	Size *string `json:"size,omitempty"`
+	Size  *string `json:"size,omitempty"`
+	Faces *string `json:"faces,omitempty"`
 }
 
 type PrintDesignsRetrieveResponse struct {
-	ID         string                                       `json:"id"`
-	Aliases    []string                                     `json:"aliases"`
-	Name       string                                       `json:"name"`
-	Signature  bool                                         `json:"signature"`
-	Kinds      []string                                     `json:"kinds"`
-	Blueprints []string                                     `json:"blueprints"`
-	Only       bool                                         `json:"only"`
-	Needs      []string                                     `json:"needs"`
-	Sizes      []string                                     `json:"sizes"`
-	Offers     []string                                     `json:"offers"`
-	Options    []PrintDesignsRetrieveResponseOptionsItem    `json:"options"`
-	Mono       *string                                      `json:"mono"`
-	Rank       int64                                        `json:"rank"`
-	DefaultFor []PrintDesignsRetrieveResponseDefaultForItem `json:"defaultFor"`
-	Slots      []PrintDesignsRetrieveResponseSlotsItem      `json:"slots"`
-	Baseline   PrintDesignsRetrieveResponseBaseline         `json:"baseline"`
+	ID          string                                       `json:"id"`
+	Aliases     []string                                     `json:"aliases"`
+	Name        string                                       `json:"name"`
+	Signature   bool                                         `json:"signature"`
+	Kinds       []string                                     `json:"kinds"`
+	Blueprints  []string                                     `json:"blueprints"`
+	Only        bool                                         `json:"only"`
+	Needs       []string                                     `json:"needs"`
+	Sizes       []string                                     `json:"sizes"`
+	Offers      []string                                     `json:"offers"`
+	Options     []PrintDesignsRetrieveResponseOptionsItem    `json:"options"`
+	Mono        *string                                      `json:"mono"`
+	Rank        int64                                        `json:"rank"`
+	DefaultFor  []PrintDesignsRetrieveResponseDefaultForItem `json:"defaultFor"`
+	Slots       []PrintDesignsRetrieveResponseSlotsItem      `json:"slots"`
+	Baseline    PrintDesignsRetrieveResponseBaseline         `json:"baseline"`
+	RegionFaces PrintDesignsRetrieveResponseRegionFaces      `json:"regionFaces"`
 }
 
 type PrintDesignsRetrieveResponseBaseline struct {
@@ -19242,6 +19244,15 @@ type PrintDesignsRetrieveResponseOptionsItem struct {
 	ID      string   `json:"id"`
 	Values  []string `json:"values"`
 	Default string   `json:"default"`
+}
+
+type PrintDesignsRetrieveResponseRegionFaces struct {
+	Lead    *string `json:"lead,omitempty"`
+	Details *string `json:"details,omitempty"`
+	Stub    *string `json:"stub,omitempty"`
+	Info    *string `json:"info,omitempty"`
+	Cutout  *string `json:"cutout,omitempty"`
+	Foot    *string `json:"foot,omitempty"`
 }
 
 type PrintDesignsRetrieveResponseSlotsItem struct {

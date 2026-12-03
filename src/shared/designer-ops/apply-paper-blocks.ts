@@ -6,7 +6,6 @@ import {
   materialise,
   removeBlock,
   sameBlock,
-  takenIds,
 } from '@/passkit/print/blocks/baseline.ts';
 import {
   type BlockRegion,
@@ -21,17 +20,20 @@ import { applyRegionOp, regionsOf } from '@/shared/designer-ops/apply-paper-bloc
 import { copy } from '@/shared/designer-ops/apply-pass.ts';
 import type { DesignDoc } from '@/shared/designer-ops/doc.ts';
 import {
-  all,
   type Baselines,
   BlockOpError,
   checkBlock,
+  checkInvariant,
   checkKeep,
   counted,
   type Dict,
   freshId,
+  idSpace,
   type Lists,
   locate,
+  type RegionFaces,
   refused,
+  reservedIds,
 } from '@/shared/designer-ops/paper-block-lists.ts';
 import type { PaperBlockOp } from '@/shared/designer-ops/schema-paper-blocks.ts';
 
@@ -39,6 +41,7 @@ export {
   type Baselines,
   type BlockOpCode,
   BlockOpError,
+  type RegionFaces,
 } from '@/shared/designer-ops/paper-block-lists.ts';
 
 function apply(
@@ -46,7 +49,7 @@ function apply(
   o: PaperBlockOp,
   drawn: ReadonlySet<BlockRegion> | undefined,
   baselines: Baselines,
-  card: boolean,
+  faces: RegionFaces,
 ): void {
   switch (o.op) {
     case 'paper-block-add': {
@@ -57,10 +60,11 @@ function apply(
           'BLOCK_REGION_FULL',
           `At most ${MAX_BLOCKS_PER_REGION} blocks here.`,
         );
-      const ids = new Set(all(lists).map((b) => b.id));
+      const ids = reservedIds(lists, baselines);
+      const taken = idSpace(lists, baselines);
       if (counted(lists, drawn).length >= MAX_BLOCKS_PER_PRINT)
         throw new BlockOpError('BLOCK_PRINT_FULL', `At most ${MAX_BLOCKS_PER_PRINT} blocks.`);
-      if (o.block.id !== undefined && ids.has(o.block.id))
+      if (o.block.id !== undefined && taken.has(o.block.id))
         throw new BlockOpError('BLOCK_ID_TAKEN', `Block ${o.block.id} exists.`);
       const { fromHash: _h, ...given } = o.block as Dict;
       const block = checkBlock({ ...given, id: o.block.id ?? freshId(ids, o.block.kind) });
@@ -74,7 +78,7 @@ function apply(
             'PAPER_BASELINE_UNKNOWN',
             `The design has no block ${block.from}.`,
           );
-        const r = addBaselineBlock(baseline, list, block.from, takenIds(lists, o.region));
+        const r = addBaselineBlock(baseline, list, block.from, idSpace(lists, baselines, o.region));
         if (!r.ok) throw refused(r);
         lists[o.region] = r.value;
       } else {
@@ -117,7 +121,7 @@ function apply(
       return;
     }
     default:
-      applyRegionOp(lists, o, drawn, baselines, card);
+      applyRegionOp(lists, o, drawn, baselines, faces);
   }
 }
 
@@ -132,7 +136,7 @@ export function regionView(paper: unknown, region: BlockRegion, baselines: Basel
   const lead =
     region === legacyRegion(p) && Array.isArray(p.back) ? upgradeBack(p.back as never) : [];
   // Block ids are unique across the print: a baseline id another region stores is re-issued.
-  const taken = takenIds(stored ?? {});
+  const taken = idSpace((stored ?? {}) as Lists, baselines, region);
   const own: BlockT[] = lead.map((b) => {
     const id = taken.has(b.id) ? freshId(taken, b.kind) : b.id;
     taken.add(id);
@@ -178,6 +182,7 @@ export function applyPaperBlockOp(
   doc: DesignDoc,
   o: PaperBlockOp,
   baselines: Baselines = {},
+  faces: RegionFaces = {},
 ): DesignDoc {
   const next = copy(doc);
   const old = next.manifest.paper;
@@ -200,8 +205,8 @@ export function applyPaperBlockOp(
   for (const region of regionsOf(o, baselines, lists)) prepare(region);
   delete paper.back;
   const regions = Object.keys(baselines) as BlockRegion[];
-  const card = legacyRegion(paper) === 'details';
-  apply(lists, o, regions.length > 0 ? new Set(regions) : undefined, baselines, card);
+  apply(lists, o, regions.length > 0 ? new Set(regions) : undefined, baselines, faces);
+  checkInvariant(lists, baselines);
   if (Object.keys(lists).length > 0) paper.blocks = { ...blocks, regions: lists };
   else delete paper.blocks;
   next.manifest.paper = paper;

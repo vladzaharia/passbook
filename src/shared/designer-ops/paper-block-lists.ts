@@ -13,6 +13,9 @@ export type Lists = Partial<Record<BlockRegion, RegionList>>;
 /** The design's own block list per region (03 3.7): where a region's first edit starts from. */
 export type Baselines = Partial<Record<BlockRegion, readonly BlockT[]>>;
 
+/** The face each region is drawn on, for the template's size and options: the design detail's `regionFaces`. */
+export type RegionFaces = Partial<Record<BlockRegion, string>>;
+
 /** A refused block op: the message names the limit, `code` is stable for the UI and the API. */
 export type BlockOpCode =
   | 'BLOCK_REGION_FULL'
@@ -51,6 +54,42 @@ export function checkBlock(b: unknown): BlockT {
 }
 
 export const all = (lists: Lists): BlockT[] => Object.values(lists).flatMap((l) => l?.blocks ?? []);
+
+/**
+ * Every id the print uses: the stored blocks of each region, and the baseline blocks of each region
+ * with no stored list (those draw as they are). `except` leaves one region out, for ops that rebuild it.
+ */
+export function idSpace(lists: Lists, baselines: Baselines, except?: BlockRegion): Set<string> {
+  const out = new Set<string>();
+  for (const r of new Set([...Object.keys(lists), ...Object.keys(baselines)]) as Set<BlockRegion>) {
+    if (r === except) continue;
+    for (const b of lists[r] ? lists[r].blocks : (baselines[r] ?? [])) out.add(b.id);
+  }
+  return out;
+}
+
+/** Ids a new id must avoid: the id space and every baseline id, so a later reset cannot collide. */
+export function reservedIds(lists: Lists, baselines: Baselines): Set<string> {
+  const out = idSpace(lists, baselines);
+  for (const base of Object.values(baselines)) for (const b of base ?? []) out.add(b.id);
+  return out;
+}
+
+/** After every op: ids are unique across the print, and no tombstone names a block its region holds. */
+export function checkInvariant(lists: Lists, baselines: Baselines): void {
+  const seen = new Set<string>();
+  const regions = new Set([...Object.keys(lists), ...Object.keys(baselines)]) as Set<BlockRegion>;
+  for (const r of regions) {
+    const list = lists[r];
+    for (const b of list ? list.blocks : (baselines[r] ?? [])) {
+      if (seen.has(b.id)) throw new BlockOpError('BLOCK_ID_TAKEN', `Block ${b.id} exists.`);
+      seen.add(b.id);
+    }
+    for (const t of list?.removed ?? [])
+      if (list?.blocks.some((b) => b.id === t || b.from === t))
+        throw new BlockOpError('BLOCK_ID_TAKEN', `Block ${t} is removed and present.`);
+  }
+}
 
 export function freshId(taken: ReadonlySet<string>, kind: string): string {
   for (let n = 1; ; n++) if (!taken.has(`${kind}-${n}`)) return `${kind}-${n}`;

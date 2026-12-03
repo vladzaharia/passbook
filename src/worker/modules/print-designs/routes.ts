@@ -170,6 +170,7 @@ register(
     const { orgId } = c.req.valid('param');
     await authorize(ctx, authOf(c), orgId, ['templates:author', 'passes:operate']);
     await enforceRateLimit(ctx.env, 'RL_TEMPLATE_UPLOAD', `print-preview:org:${orgId}`);
+    // Layout facts on sample content: no PDF and no pass data, so it skips print.enabled.
     const site = (await orgSiteOf(ctx, orgId)) ?? null;
     return c.json(fitPreview(c.req.valid('json'), site), 200);
   },
@@ -190,6 +191,7 @@ register(
   async (c) => {
     const { orgId, id } = c.req.valid('param');
     await authorize(serviceContext(c), authOf(c), orgId, ['templates:read']);
-    return c.json(getDesign(id, c.req.valid('query').size), 200);
+    const { size, faces } = c.req.valid('query');
+    return c.json(getDesign(id, size, undefined, undefined, faces), 200);
   },
 );

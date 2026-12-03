@@ -1197,6 +1197,7 @@ export type PrintDesignsDownloadPreviewPdfBody = PrintDesignsDownloadPreviewPdfP
 /** Query of `printDesigns.retrieve`. */
 export type PrintDesignsRetrieveQuery = {
   size?: "letter" | "legal" | "tabloid" | "ledger" | "half-letter" | "third-letter" | "postcard" | "cr80" | "cr80p" | "stub" | "atb" | "a4" | "half" | "a6" | "dl";
+  faces?: "both" | "front";
 };
 
 /** Response of `printDesigns.retrieve`. */

@@ -15660,6 +15660,14 @@ export type PrintDesignsRetrieveResponse = {
       size?: "s" | "m";
     }>;
   };
+  regionFaces: {
+    lead?: "front" | "back" | "solo";
+    details?: "front" | "back" | "solo";
+    stub?: "front" | "back" | "solo";
+    info?: "front" | "back" | "solo";
+    cutout?: "front" | "back" | "solo";
+    foot?: "front" | "back" | "solo";
+  };
 };
 
 export type PrintJobsCreateParams = {
