@@ -14,6 +14,13 @@ export interface DestructiveAllowance {
 
 export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
   {
+    file: '0450_usage_event_emails.sql',
+    kind: 'upsert-select',
+    table: 'usage_daily',
+    reason:
+      'Inside the usage_emails_sent and usage_event_emails trigger bodies: counts one sent email per row, runs at send time, not at migration time.',
+  },
+  {
     file: '0350_help_webhook_feed.sql',
     kind: 'table-rebuild',
     table: 'webhook_attempts',
@@ -51,5 +58,25 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     kind: 'table-rebuild',
     table: 'idp_drift',
     reason: 'Rebuild keeps rows via _keep_ copies: widens the Polaris ID personal-group checks.',
+  },
+  {
+    file: '0421_identities_brands.sql',
+    kind: 'table-rebuild',
+    table: 'identity_runs',
+    reason:
+      "Rebuild keeps rows via a _keep_ copy: adds brand_id, and the target_type CHECK gains 'brand'.",
+  },
+  {
+    file: '0424_wallet_brands.sql',
+    kind: 'table-rebuild',
+    table: 'wallet_provider_accounts',
+    reason: 'Rebuild keeps rows via a _keep_ copy: adds brand_id and the per-brand uniqueness.',
+  },
+  {
+    file: '0425_google_signer_ref.sql',
+    kind: 'update-no-where',
+    table: 'wallet_credential_versions',
+    reason:
+      "Backfill copies each version's signer_ref from its credential; every row is the target.",
   },
 ];

@@ -54,9 +54,28 @@ describe('badge requests refuse client-stated facts', () => {
     expect(StaffStepUpSchema.safeParse({ pin: '123456' }).success).toBe(true);
     expect(StaffStepUpSchema.safeParse({ read, pin: '123456' }).success).toBe(true);
     expect(StaffStepUpSchema.safeParse({ read, level: 'top' }).success).toBe(false);
-    expect(OverrideConfirmSchema.safeParse({ read, pin: '123456' }).success).toBe(true);
+    expect(OverrideConfirmSchema.safeParse({ read, pin: '123456' }).success).toBe(false);
     expect(OverrideConfirmSchema.safeParse({ read, level: 'high' }).success).toBe(false);
+    expect(StaffStepUpSchema.safeParse({ challenge: 'c1', pin: '123456' }).success).toBe(true);
+    expect(OverrideConfirmSchema.safeParse({ challenge: 'c1', pin: '123456' }).success).toBe(true);
+    expect(StaffStepUpSchema.safeParse({ challenge: 'c1', read, pin: '123456' }).success).toBe(
+      false,
+    );
   });
+
+  it.each([
+    ['step-up', StaffStepUpSchema],
+    ['override', OverrideConfirmSchema],
+  ] as const)(
+    '%s takes the read or the challenge with the PIN, never both or neither',
+    (_n, schema) => {
+      expect(schema.safeParse({ read }).success).toBe(true);
+      expect(schema.safeParse({ challenge: 'c1', pin: '123456' }).success).toBe(true);
+      expect(schema.safeParse({ read, challenge: 'c1', pin: '123456' }).success).toBe(false);
+      expect(schema.safeParse({}).success).toBe(false);
+      expect(schema.safeParse({ challenge: 'c1' }).success).toBe(false);
+    },
+  );
 
   it('BADGE_PIN_REQUIRED carries no name', () => {
     const body = { code: 'BADGE_PIN_REQUIRED', challenge: id, expiresAt: 1 };

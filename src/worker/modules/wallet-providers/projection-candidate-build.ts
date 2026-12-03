@@ -20,6 +20,7 @@ import {
 import { computeProjectionPins, samePins, unreleasable } from './projection-pins.ts';
 import { changed } from './projection-service-support.ts';
 import { assertProjectionSource, verifiedAppleSource } from './projection-source.ts';
+import { releaseBrandId } from './repo-brand-route.ts';
 import {
   type ProjectionCandidate,
   type ProjectionScope,
@@ -79,7 +80,9 @@ export async function buildProjectionCandidate(
     projection = named;
     assertProjectionSource(projection, source.version);
   }
-  const accountScope = { orgId: scope.orgId, mode: scope.mode, provider: scope.provider };
+  // A Google candidate binds the enrolment of its release's brand, while that brand's issuer may issue.
+  const brandId = await releaseBrandId(ctx.env.DB, scope, source.release.brandId);
+  const accountScope = { orgId: scope.orgId, mode: scope.mode, provider: scope.provider, brandId };
   const readiness = await getWalletProviderReadiness(ctx, accountScope);
   if (!readiness.accountId || readiness.state === 'revoked' || readiness.state === 'absent')
     throw changed();

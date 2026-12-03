@@ -55,4 +55,13 @@ describe('console staff binding end', () => {
   it('ends at an earlier staffUntil', () => {
     expect(who(row(T0 + H, T0 + H + 1000), T0 + H + 1001)).toBeNull();
   });
+
+  it('ends a kiosk binding by the kiosk limits: 60 s idle, 5 minutes in all', () => {
+    const kiosk = (r: ConsoleScannerRow): ConsoleScannerRow =>
+      ({ ...r, deviceRole: 'kiosk' }) as unknown as ConsoleScannerRow;
+    expect(who(kiosk(row(null, T0 + 30_000)), T0 + 60_000)).not.toBeNull();
+    expect(who(kiosk(row(null, T0 + 30_000)), T0 + 100_000)).toBeNull();
+    expect(who(kiosk(row(null, T0 + 4 * 60_000)), T0 + 4 * 60_000 + 1000)).not.toBeNull();
+    expect(who(kiosk(row(T0 + H, T0 + 5 * 60_000 + 1000)), T0 + 5 * 60_000 + 2000)).toBeNull();
+  });
 });

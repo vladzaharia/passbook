@@ -38,6 +38,8 @@ export function setup(
     state?: ReturnType<typeof states.ready>;
     scanCard?: ReactNode;
     card?: Record<string, unknown>;
+    /** The device acts as a desk: notes and mark-out are open. */
+    desk?: boolean;
   } = {},
 ) {
   const lookup = vi.fn(
@@ -85,8 +87,11 @@ export function setup(
     resolve,
     override: async () => fixtureOutcome('ok'),
     undo: async () => fixtureOutcome('ok'),
+    notes: async () => ({ items: [] }),
+    history: async () => ({ items: [], more: false }),
   } as unknown as ScanApi;
-  const store = createScanStore(fakeDeps().deps, over.state ?? states.ready());
+  const fake = fakeDeps();
+  const store = createScanStore(fake.deps, over.state ?? states.ready());
   const fields = new WedgeFields();
   const emitted: unknown[] = [];
   const resume = vi.fn();
@@ -96,6 +101,8 @@ export function setup(
     emit: (read: unknown) => emitted.push(read),
     checkIn,
     camera: { start: vi.fn(), stop: vi.fn() },
+    tapCamera: vi.fn(),
+    closeCamera: vi.fn(),
     fields,
   } as unknown as ScanRuntime;
   const base = sessionFixture();
@@ -104,7 +111,11 @@ export function setup(
     counts: fixtureCounts(),
     scanner: base.scanner && {
       ...base.scanner,
-      settings: { ...base.scanner.settings, lookup: true },
+      settings: {
+        ...base.scanner.settings,
+        lookup: true,
+        ...(over.desk ? { roleWithoutSignIn: 'desk' as const } : {}),
+      },
     },
   } as ScanSession;
   render(
@@ -132,7 +143,7 @@ export function setup(
       </ScanStoreContext.Provider>
     </ThemeProvider>,
   );
-  return { api, lookup, resolve, emitted, store, resume, checkIn, runtime };
+  return { api, lookup, resolve, emitted, store, resume, checkIn, runtime, calls: fake.calls };
 }
 
 /** The one field: a combobox with keys, a search box on touch. */

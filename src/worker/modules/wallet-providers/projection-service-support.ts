@@ -58,6 +58,8 @@ export interface ApprovedProjectionScope {
   appleReleaseId: string;
   adapterRevision?: number;
   audiencePolicyRevision?: number;
+  /** R9: an instance keeps the release of its own account after a re-release binds another one. */
+  accountId?: string;
 }
 export interface ApprovedProjection {
   release: TemplateRelease & {

@@ -40,7 +40,12 @@
     {
       "code": "ADDON_NOT_FOUND",
       "statuses": [
-        404
+        404,
+        422
+      ],
+      "primary": [
+        404,
+        422
       ],
       "modules": [
         "billing"
@@ -530,6 +535,15 @@
       ]
     },
     {
+      "code": "API_KEY_SCOPE_CONNECTION_BOUND",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "API_KEY_SCOPE_EXCEEDS_CREATOR",
       "statuses": [
         403
@@ -612,12 +626,48 @@
       ]
     },
     {
+      "code": "APPROVAL_LEVEL",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "APPROVAL_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "APPROVE_AS_NOT_ALLOWED",
       "statuses": [
         403
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "APP_SESSION_SCOPE",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "platform"
+      ]
+    },
+    {
+      "code": "APP_SESSION_STEP_UP",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "platform"
       ]
     },
     {
@@ -853,6 +903,15 @@
       ]
     },
     {
+      "code": "BADGE_CHALLENGE_INVALID",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_LIMIT",
       "statuses": [
         409
@@ -871,17 +930,35 @@
       ]
     },
     {
+      "code": "BADGE_NOT_ACCEPTED",
+      "statuses": [
+        403,
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_NOT_FOUND",
       "statuses": [
         404
       ],
       "modules": [
-        "me",
         "scan"
       ]
     },
     {
       "code": "BADGE_PASS_AMBIGUOUS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_PASS_DISOWNED",
       "statuses": [
         409
       ],
@@ -917,9 +994,63 @@
       ]
     },
     {
+      "code": "BILLING_ACCOUNT_CLOSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "BILLING_CHANGED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_REJECTED",
+      "statuses": [
+        502
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_PROVIDER_UNAVAILABLE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "BILLING_WEBHOOK_SIGNATURE",
+      "statuses": [
+        401
       ],
       "modules": [
         "billing"
@@ -962,6 +1093,25 @@
       ]
     },
     {
+      "code": "BRAND_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "brands"
+      ]
+    },
+    {
+      "code": "BRAND_ID_RETIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "identities",
+        "wallet-providers"
+      ]
+    },
+    {
       "code": "BRAND_IMAGE_NOT_FOUND",
       "statuses": [
         404
@@ -971,12 +1121,35 @@
       ]
     },
     {
+      "code": "BRAND_IN_USE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "brands"
+      ]
+    },
+    {
       "code": "BRAND_MARK_NOT_ALLOWED",
       "statuses": [
         403
       ],
       "modules": [
         "orgs"
+      ]
+    },
+    {
+      "code": "BRAND_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "brands",
+        "identities",
+        "orgs",
+        "passes",
+        "templates",
+        "wallet-providers"
       ]
     },
     {
@@ -1223,6 +1396,15 @@
       ]
     },
     {
+      "code": "BUNDLE_BRAND_MIXED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "bundles"
+      ]
+    },
+    {
       "code": "BUNDLE_DUPLICATE_PASS",
       "statuses": [
         422
@@ -1399,6 +1581,15 @@
       "code": "CATALOG_PATCH_UNKNOWN",
       "statuses": [
         422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_PLAN_MISSING",
+      "statuses": [
+        409
       ],
       "modules": [
         "billing"
@@ -1599,7 +1790,8 @@
         409
       ],
       "modules": [
-        "platform"
+        "platform",
+        "wallet-providers"
       ]
     },
     {
@@ -1639,12 +1831,31 @@
       ]
     },
     {
+      "code": "CONNECTION_KEY_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "CONNECTION_NOT_FOUND",
       "statuses": [
         404
       ],
       "modules": [
+        "api-keys",
         "connections"
+      ]
+    },
+    {
+      "code": "CONNECTION_NOT_ZAPIER",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
       ]
     },
     {
@@ -1764,6 +1975,24 @@
         "connections",
         "passes",
         "scan"
+      ]
+    },
+    {
+      "code": "CREDIT_CURRENCY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CREDIT_EXPIRY_RANGE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -2742,6 +2971,7 @@
         409
       ],
       "modules": [
+        "billing",
         "delivery",
         "passes",
         "platform"
@@ -2801,6 +3031,25 @@
       ],
       "modules": [
         "identities"
+      ]
+    },
+    {
+      "code": "IDENTITY_BRAND_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "identities",
+        "passes"
+      ]
+    },
+    {
+      "code": "IDENTITY_BRAND_OWNED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "orgs"
       ]
     },
     {
@@ -3082,6 +3331,15 @@
       "code": "IDENTITY_RETIRED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "identities"
+      ]
+    },
+    {
+      "code": "IDENTITY_RETIRE_CONFIRM",
+      "statuses": [
+        422
       ],
       "modules": [
         "identities"
@@ -3507,9 +3765,27 @@
       ]
     },
     {
+      "code": "IDP_SETUP_SIGNUP",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_SETUP_TOKEN",
       "statuses": [
         502
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
+      "code": "IDP_SETUP_UNVERIFIED",
+      "statuses": [
+        409
       ],
       "modules": [
         "idp"
@@ -3586,6 +3862,7 @@
         404
       ],
       "modules": [
+        "brands",
         "orgs",
         "scan"
       ]
@@ -3880,6 +4157,7 @@
       ],
       "modules": [
         "audit",
+        "billing",
         "events",
         "operations",
         "retention",
@@ -4146,9 +4424,46 @@
       ]
     },
     {
+      "code": "KIOSK_HANDLE_STALE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_NETWORK",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "KIOSK_NOT_ALLOWED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "kiosk",
+        "scan"
+      ]
+    },
+    {
       "code": "KIOSK_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_NO_REFUSAL",
+      "statuses": [
+        409
       ],
       "modules": [
         "kiosk"
@@ -4161,6 +4476,33 @@
       ],
       "modules": [
         "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_PAUSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "KIOSK_PIN_LOCKED",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "KIOSK_PIN_RESET",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -4179,6 +4521,15 @@
       ],
       "modules": [
         "kiosk"
+      ]
+    },
+    {
+      "code": "KIOSK_STAFF_SIGN_IN_OFF",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -4211,12 +4562,48 @@
       ]
     },
     {
+      "code": "LEVEL_TOO_LOW",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "LINEAGE_CHANGED",
       "statuses": [
         409
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "LINKAGE_ALREADY_DECIDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "LINKAGE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "LINKAGE_PAYER_NOT_IN_FINDING",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -4418,6 +4805,7 @@
         403
       ],
       "modules": [
+        "api-keys",
         "broadcasts",
         "connections",
         "orgs",
@@ -4904,6 +5292,7 @@
         403
       ],
       "modules": [
+        "billing",
         "connections",
         "scan"
       ]
@@ -4925,6 +5314,7 @@
       "modules": [
         "api-keys",
         "billing",
+        "brands",
         "broadcasts",
         "connections",
         "identities",
@@ -5048,6 +5438,51 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "OVERLAY_BELOW_FLOOR",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "OVERLAY_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "OVERLAY_VALUE_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "OVERRIDE_FACTOR",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "OVERRIDE_LIMIT",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -5199,6 +5634,7 @@
         "public",
         "retention",
         "scan",
+        "scan-agreements",
         "wallet-providers"
       ]
     },
@@ -5236,6 +5672,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "PASS_SETUP_BRAND_FIELD",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "orgs"
       ]
     },
     {
@@ -5378,11 +5823,9 @@
     {
       "code": "PIN_INVALID",
       "statuses": [
-        400,
-        403
+        400
       ],
       "modules": [
-        "me",
         "scan"
       ]
     },
@@ -5392,7 +5835,7 @@
         429
       ],
       "modules": [
-        "me"
+        "scan"
       ]
     },
     {
@@ -5402,15 +5845,6 @@
       ],
       "modules": [
         "scan"
-      ]
-    },
-    {
-      "code": "PIN_WEAK",
-      "statuses": [
-        400
-      ],
-      "modules": [
-        "me"
       ]
     },
     {
@@ -5624,6 +6058,15 @@
       ]
     },
     {
+      "code": "PRINT_DESIGN_REQUIRED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "templates"
+      ]
+    },
+    {
       "code": "PRINT_DESIGN_SIZE",
       "statuses": [
         422
@@ -5721,6 +6164,96 @@
       "modules": [
         "apple",
         "workbench"
+      ]
+    },
+    {
+      "code": "QUOTE_BELOW_FLOOR",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_EXPIRED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_EXPIRY_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_MARGIN_TOO_LOW",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_NOT_DRAFT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_NOT_OPEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_ORG_MISMATCH",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "QUOTE_STALE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -7314,6 +7847,7 @@
         403
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -7359,6 +7893,7 @@
         403
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -7466,8 +8001,16 @@
         403
       ],
       "modules": [
-        "me",
         "platform"
+      ]
+    },
+    {
+      "code": "STUB_ONE_PER_ADMIN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -8897,6 +9440,15 @@
       ]
     },
     {
+      "code": "WEBHOOK_ENDPOINT_OWNED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "webhooks"
+      ]
+    },
+    {
       "code": "WEBHOOK_ENQUEUE_FAILED",
       "statuses": [
         503
@@ -9090,6 +9642,33 @@
         "assistant",
         "passes",
         "templates"
+      ]
+    },
+    {
+      "code": "ZAPIER_HOOK_HOST",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "zapier"
+      ]
+    },
+    {
+      "code": "ZAPIER_HOOK_LIMIT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "zapier"
+      ]
+    },
+    {
+      "code": "ZAPIER_KEY_UNBOUND",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "zapier"
       ]
     },
     {

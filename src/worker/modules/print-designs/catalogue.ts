@@ -1,5 +1,6 @@
 import { PRINT_DESIGNS } from '../../../generated/print-designs.ts';
 import { frameFor, hasFrame, pageRect, placeSlots } from '../../../passkit/print/frames.ts';
+import { drawnRegions } from '../../../passkit/print/region-decl.ts';
 import { designsFor, printContext, resolveId } from '../../../passkit/print/registry.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { PAPER_SIZES } from '../../../passkit/template/paper-sizes.ts';
@@ -66,11 +67,15 @@ export function getDesign(
   const d = findDesign(id, designs);
   const { parts } = printContext();
   const slots: PrintDesignDetail['slots'] = [];
+  const baseline: PrintDesignDetail['baseline'] = {};
   if (size)
     for (const face of FACES) {
       const frame = frameFor(d, size, face);
       if (!frame) continue;
-      for (const { slot } of placeSlots(frame, pageRect(size), parts).placed)
+      const { placed } = placeSlots(frame, pageRect(size), parts);
+      for (const region of drawnRegions(placed, frame))
+        baseline[region] = [...(frame.baseline?.[region] ?? baseline[region] ?? [])];
+      for (const { slot } of placed) {
         slots.push({
           id: slot.id,
           type: slot.type,
@@ -78,10 +83,12 @@ export function getDesign(
           bind: 'bind' in slot && slot.bind ? { ...slot.bind } : null,
           editable: slot.type !== 'code' && slot.type !== 'typed',
         });
+      }
     }
   return {
     ...summaryOf(d),
     defaultFor: d.defaultFor,
     slots,
+    baseline,
   };
 }

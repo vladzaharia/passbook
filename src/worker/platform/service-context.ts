@@ -25,6 +25,8 @@ export interface ServiceContext {
   spent?: () => number;
   /** The request came with a `pbtry_` token (a key's or a member's), or a CLI token: its audit rows carry `via`. */
   via?: 'try' | 'cli';
+  /** The request's session was made by the native app: services refuse what an app session may not do. */
+  client?: 'app';
   /** A cron invocation's D1 queries so far (D1 allows 1,000); only the daily cron sets it. */
   queries?: () => number;
   waitUntil(promise: Promise<unknown>): void;
@@ -44,6 +46,9 @@ export function serviceContext(c: Context<AppBindings>): ServiceContext {
     requestId: c.var.requestId,
     ...((c.var.auth?.kind === 'api_key' || c.var.auth?.kind === 'session') && c.var.auth.via
       ? { via: c.var.auth.via }
+      : {}),
+    ...(c.var.auth?.kind === 'session' && c.var.auth.client === 'app'
+      ? { client: 'app' as const }
       : {}),
     waitUntil: (promise) => {
       const reported = reportFailure(promise, c.var.log);

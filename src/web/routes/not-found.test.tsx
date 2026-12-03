@@ -33,6 +33,14 @@ describe('unknown URLs', () => {
     expect(router.state.location.search).toMatchObject({ next: '/passes/p1' });
   });
 
+  it('send a signed-out visitor from the approval mail link to Sign in, keeping the way back', async () => {
+    const { router } = await renderApp('/account/approvals/ov1', { session: 'anon' });
+    expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeVisible();
+    expect(router.state.location.pathname).toBe('/login');
+    expect(router.state.location.search).toMatchObject({ next: '/account/approvals/ov1' });
+    expect(router.state.location.hash).toBe('');
+  });
+
   it('offer no way out until the session is known', async () => {
     await renderApp('/no-such-page', {
       session: 'user',

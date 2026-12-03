@@ -107,7 +107,7 @@ const DYNAMIC_WRITE = [
 const BUILDER_INTERNAL = /\b(?:BUILDER|newGrantedStatement|prepareOf|registerPrepare)\b/;
 /** Columns that may change outside a grant: session idle slide, scanner and key last-use stamps (`contact_at`: the server's stamp of a device's last request that is not an upload; `contact_prev_at`, `online_since`: its reconnect grace). */
 const STAMP_ONLY =
-  /^(?:\s*(?:last_seen_at|contact_at|contact_prev_at|online_since|last_ip_prefix|staff_seen_at|idle_expires_at|last_used_at)\s*=\s*[^,]+,?)+\s*$/is;
+  /^(?:\s*(?:last_seen_at|contact_at|contact_prev_at|online_since|last_ip_prefix|staff_seen_at|staff_step_seen_at|idle_expires_at|last_used_at)\s*=\s*[^,]+,?)+\s*$/is;
 /** Files that name `mode` in a builder call on purpose. Each needs the reason. */
 const TENANT_KEY_ALLOWLIST: Record<string, string> = {
   'src/worker/modules/retention/repo-floors.ts':
@@ -128,6 +128,18 @@ const TENANT_KEY_ALLOWLIST: Record<string, string> = {
     "a platform-scope grant makes the signing-in admin's personal org in one batch: its invitation and membership name the org the same batch inserts; the builder pins every row to the grant's org and user (authority-personal.ts)",
   'src/worker/modules/billing/repo-accounts.ts':
     'a platform money grant moves one org to a plan: it names the org it ends, starts and updates rows for (a platform grant pins no tenant), guarded by the subscription and account revisions the service read',
+  'src/worker/modules/billing/repo-overlay.ts':
+    'a platform money grant accepts a custom plan for one org: it names the org it ends, starts and updates rows for (a platform grant pins no tenant), guarded by the subscription and account revisions the service read',
+  'src/worker/modules/billing/repo-quotes.ts':
+    'a platform money grant saves or changes a draft: it names the customer org (a platform grant pins no tenant), guarded by the quote revision the service read',
+  'src/worker/modules/billing/repo-quote-accept.ts':
+    'a platform money grant accepts one quote: it names the org the quote row already carries, or binds a prospect quote to the org the service checked, guarded by the open status and revision the service read (a platform grant pins no tenant)',
+  'src/worker/modules/billing/repo-credits.ts':
+    'a platform money grant adds one credit to one org: it names the org the service read the billing account for (a platform grant pins no tenant), keyed by that org and the Idempotency-Key',
+  'src/worker/modules/billing/repo-outbox.ts':
+    "a platform-scope job grant claims and finishes one outbox row: it names the org of the row it read and matches by id and lease token; a platform close names the org it closes when it enqueues that org's customer.close rows",
+  'src/worker/modules/billing/repo-inbound.ts':
+    'a platform-scope job grant applies one provider event under its lease: it names the org of the provider ref it read, which must match the event customer ref org; the event org is set once from that ref',
   'src/worker/platform/entitlements.ts':
     'the entitlements row of a new org names the org the same batch just inserted; the one helper every org-insert path calls',
 };

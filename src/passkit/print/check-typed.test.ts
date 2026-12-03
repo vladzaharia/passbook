@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkDesign } from './check.ts';
-import { ALTERNATE, EVERY, PARTS, SIGNATURE } from './layout-fixtures.ts';
+import { ALTERNATE, EVERY, PARTS, REGIONS, SIGNATURE } from './layout-fixtures.ts';
 import { type PrintDesign, type PrintDesignInput, PrintDesignSchema } from './schema.ts';
 
 const ground = { id: 'bg', type: 'fill', role: 'paper', box: { l: 0, t: 0, r: 0, b: 0 } };
@@ -19,8 +19,11 @@ function solo(typed: object, more: unknown[] = []): PrintDesign {
   } as PrintDesignInput);
 }
 
+/** Region declarations have their own tests (`check-regions.test.ts`). */
 const codes = (d: PrintDesign) =>
-  checkDesign(d, { motifs: new Set(), parts: PARTS }).map((i) => i.code);
+  checkDesign(d, { motifs: new Set(), parts: PARTS })
+    .map((i) => i.code)
+    .filter((c) => !c.startsWith('PRINT_REGION_'));
 
 describe('the typed code box', () => {
   it('holds two rows at the card floor of 8 pt', () => {
@@ -35,6 +38,15 @@ describe('the typed code box', () => {
       'PRINT_TYPED',
     );
     expect(codes(solo({ lines: 2, size: 8, box: { r: 4, w: 36, b: 4, h: 7 } }))).toContain(
+      'PRINT_TYPED',
+    );
+  });
+});
+
+describe('the narrow typed box', () => {
+  it('passes as four rows of two groups when it is tall enough, and is refused when it is not', () => {
+    expect(codes(solo({ lines: 2, size: 8, box: { l: 4, w: 20, b: 4, h: 26 } }))).toEqual([]);
+    expect(codes(solo({ lines: 2, size: 8, box: { l: 4, w: 20, b: 4, h: 12 } }))).toContain(
       'PRINT_TYPED',
     );
   });
@@ -63,6 +75,7 @@ describe('the fixture designs', () => {
     ['signature', SIGNATURE],
     ['alternate', ALTERNATE],
     ['every', EVERY],
+    ['regions', REGIONS],
   ] as const)('%s passes checkDesign', (_, design) => {
     expect(checkDesign(design, { motifs: new Set(['rosette']), parts: PARTS })).toEqual([]);
   });

@@ -43,7 +43,7 @@ export function listReleaseEnrolments(
            WHERE x.account_id = a.id AND x.kind = 'enable'), 0)
          ORDER BY e.enrolment_revision DESC LIMIT 1) AS off_kind
      FROM wallet_provider_accounts a JOIN orgs o ON o.id = a.org_id AND o.status != 'deleted'
-     WHERE a.provider = ? AND a.mode = ?
+     WHERE a.provider = ? AND a.mode = ? AND a.brand_id IS NULL
      ORDER BY o.name, a.org_id`,
     [provider, mode],
   );

@@ -20,6 +20,7 @@ import { assertSandboxCeiling } from './sandbox-ceiling.ts';
 import {
   assertAuditScope,
   assertLiveOnlyScopes,
+  assertNoConnectionScope,
   assertTestOnlyScopes,
   invalid,
 } from './scope-modes.ts';
@@ -46,12 +47,12 @@ export function assertCredentialKey(
   if (!scopes.some((s) => (CREDENTIAL_SCOPES as readonly string[]).includes(s))) return;
   if (kind === 'platform' || mode !== 'live')
     throw new ValidationError(
-      'Credential scopes (scanning:admin, nfc:keys, members:write) are for live keys of one organization.',
+      'Credential scopes (scanning:admin, nfc:keys, members:write, identities:write) are for live keys of one organization.',
       [
         {
           path: 'scopes',
           message:
-            'Credential scopes (scanning:admin, nfc:keys, members:write) are for live keys of one organization.',
+            'Credential scopes (scanning:admin, nfc:keys, members:write, identities:write) are for live keys of one organization.',
         },
       ],
       'API_KEY_CREDENTIAL_LIVE_ORG',
@@ -248,6 +249,7 @@ export async function createApiKey(
   await assertSandboxCeiling(ctx.env.DB, orgId, effectiveScopes(input.scopes, input.roles, mode));
   const held = effectiveScopes(input.scopes, input.roles, mode);
   assertTestOnlyScopes(input.scopes, mode);
+  assertNoConnectionScope(held);
   assertLiveOnlyScopes(held, mode);
   await assertAuditScope(ctx.env.DB, orgId, held, mode);
   assertCredentialKey(held, kind, mode, input.expiresAt, now);

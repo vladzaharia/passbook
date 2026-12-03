@@ -28,6 +28,10 @@ function epochChecks(actor: ScanActor): Check[] {
   const { scanner, staff, session } = epochs;
   return [
     ...(scanner ? [rowIs('scanners', scanner.id, { config_epoch: scanner.config }, 'config')] : []),
+    // An admin acting through a managed scanner is refused when that device is re-paired or its secret rotates.
+    ...(scanner && actor.principal === 'admin'
+      ? [rowIs('scanners', scanner.id, { credential_epoch: scanner.credential }, 'actor')]
+      : []),
     ...(staff ? [rowIs('scan_staff', staff.id, { auth_epoch: staff.auth }, 'staff')] : []),
     ...(session
       ? [rowIs('scanning_sessions', session.id, { config_epoch: session.config }, 'config')]

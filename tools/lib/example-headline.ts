@@ -94,6 +94,24 @@ const SETUP_VIEW = {
 };
 
 export const HEADLINE: Record<string, unknown> = {
+  'passes.getPassesByIdAgreements response': {
+    items: [
+      {
+        id: '0193a1b2-7c00-7000-8000-b528d3211bad',
+        agreementId: '0193a1b2-7c00-7000-8000-96de6adb966f',
+        versionId: '0193a1b2-7c00-7000-8000-db0da45f3a42',
+        version: 3,
+        kind: 'waiver',
+        title: 'Liability waiver',
+        acceptedAt: 1795570500000,
+        signerRole: 'guardian',
+        typedName: 'Maya Okafor',
+        minorName: 'Noa Okafor',
+        hasSignature: true,
+        current: false,
+      },
+    ],
+  },
   'billing.getOrgsByIdBillingProjection response': {
     planId: 'admit-one',
     periodStart: 1_764_575_400_000,

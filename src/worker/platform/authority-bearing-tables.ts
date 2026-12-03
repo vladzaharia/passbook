@@ -17,6 +17,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'template_imports',
   'workflow_runs',
   'broadcasts',
+  'brands',
   'message_rules',
   'message_rule_fires',
   'vas_keys',
@@ -68,6 +69,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   // Gauge (0264).
   'usage_gauge_daily',
   'usage_gauge_state',
+  // Event-pass attendees (C11): written by the passes insert trigger only.
+  'pass_event_pass',
   // Outbound ops (0262): every row names its org; the connection's own mode gates what is sent.
   'connection_outbound',
   'connection_ops',
@@ -82,6 +85,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_offline_reads',
   'scan_help_requests',
   'scan_badge_challenges',
+  'scan_overrides',
   'scan_push_subscriptions',
   'scan_offline_state',
   'scan_session_changes',
@@ -145,6 +149,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'request_log',
   'scan_offline_reads',
   'scan_help_requests',
+  'scan_overrides',
   'scan_push_subscriptions',
   'scan_session_changes',
   'pass_bulk_runs',
@@ -167,6 +172,7 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'connection_field_locks',
   // Usage spans (0250) follow a pass by id with no foreign key.
   'connection_ops',
+  'pass_event_pass',
   'pass_live_spans',
   'pass_usage',
   'pass_versions',

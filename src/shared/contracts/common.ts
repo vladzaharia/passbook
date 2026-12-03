@@ -39,6 +39,8 @@ export const ProblemSchema = z.object({
   /** FEATURE_LIMIT_REACHED: the cap and the count the organization holds. */
   limit: z.number().int().optional(),
   used: z.number().int().optional(),
+  /** OVER_NEW_LIMIT: what the new plan has to hold. */
+  need: z.number().int().optional(),
   /** IDP_SIGN_IN_REQUIRED: where to sign in with Polaris ID. */
   signInUrl: z.string().optional(),
   /** OPERATION_RUNNING: the operation already doing this. */
@@ -73,6 +75,8 @@ export const ApiScopeSchema = z.enum([
   'connections:write',
   /** Manages the org's outbound webhook endpoints (`integrations:manage` for a session). */
   'webhooks:manage',
+  /** The Zapier connection's key: only `/api/v1/zapier` accepts it, bound to one connection (`api_key_connections`). */
+  'zapier:hooks',
   // Reserved up front so per-area packages never edit this list. No route accepts them until its
   // area declares them (`RouteSpec.auth`); `worker/platform/api-scopes.ts` maps each to a capability.
   'templates:write',
@@ -128,6 +132,8 @@ export const ApiScopeSchema = z.enum([
   'platform:groups',
   /** Reads and edits the org's brand kit: web logo, accent, mark level. */
   'brand:manage',
+  /** Starts a managed Apple ID or Google issuer, or retires an ID. Named on a Live key only. */
+  'identities:write',
 ]);
 /** `developer` and `console` come from the Pocket ID developer and admin groups; platform admins have both implied. */
 export const RoleSchema = z.enum(['admin', 'user', 'developer', 'console', 'personal']);

@@ -29,7 +29,9 @@ describe('scannerSnapshot', () => {
     await kit.env.DB.prepare(
       `UPDATE scanners SET event_id = ?, revoked_at = ?, expires_at = ?, last_seen_at = ?, contact_at = ?, contact_prev_at = ?,
          online_since = ?, staff_id = ?, staff_since = ?, staff_seen_at = ?, staff_confirmed_at = ?,
-         staff_until = ?, ownership = 'personal', personal_staff_id = ?, sign_in_ceiling = 'desk'
+         staff_until = ?, ownership = 'personal', personal_staff_id = ?, sign_in_ceiling = 'desk',
+         staff_via = 'rolling+personal', staff_level = 'medium', staff_step_level = 'high', staff_step_seen_at = ?,
+         staff_badge_credential_generation = 1, staff_badge_lifecycle_generation = 1
        WHERE id = ?`,
     )
 
@@ -47,13 +49,15 @@ describe('scannerSnapshot', () => {
         t + 7,
         t + 8,
         staff.id,
+        t + 9,
         source.id,
       )
       .run();
     const row = await getScanner(kit.env.DB, source.id);
     if (!row) throw new Error('Missing scanner.');
+    // staffBadgeId is a link id: a link row needs a pass, and the schema is the shared IdSchema.
     const unset = Object.entries(row)
-      .filter(([k, v]) => v === null && k !== 'csrfSecret')
+      .filter(([k, v]) => v === null && k !== 'csrfSecret' && k !== 'staffBadgeId')
       .map(([k]) => k);
     expect(unset).toEqual([]);
     const actor = scannerActor(kit.ctx, row, row.mode, 'cookie', { event: null, templateIds: [] });

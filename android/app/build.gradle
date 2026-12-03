@@ -10,6 +10,7 @@ android {
         versionCode 6
         versionName '0.2.4'
         testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+        buildConfigField 'String', 'DEV_ORIGIN', '""'
     }
     buildTypes {
         release {
@@ -17,7 +18,12 @@ android {
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
         }
-        debug { applicationIdSuffix '.debug' }
+        debug {
+            applicationIdSuffix '.debug'
+            // The only non-production origin sign-in trusts; src/debug/AndroidManifest.xml adds its App Link.
+            buildConfigField 'String', 'DEV_ORIGIN', '"https://10.0.2.2:8443"'
+            manifestPlaceholders = [devHost: '10.0.2.2', devPort: '8443']
+        }
     }
     compileOptions {
         coreLibraryDesugaringEnabled true

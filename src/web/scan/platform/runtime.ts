@@ -7,6 +7,7 @@ import { TAG_EXTRA_COPY } from '../assign/copy.ts';
 import { tagsPortOf } from '../assign/tags-port.ts';
 import { createCamera } from '../camera/controller.ts';
 import { createBus } from '../input/bus.ts';
+import { createInputClaims } from '../input/claim.ts';
 import type { RawRead } from '../input/types.ts';
 import { createWebNfcSource } from '../input/web-nfc-source.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
@@ -22,6 +23,7 @@ import { sound } from '../sound/player.ts';
 import type { Announcement } from '../ui/live-announcer.tsx';
 import { cameraDisabledFor } from './camera-disabled.ts';
 import { chipText } from './chip-text.ts';
+import { consoleCamera } from './console-camera.ts';
 import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
 import { loadDevicePrefs } from './device-prefs.ts';
 import { draftPortOf } from './draft-port.ts';
@@ -30,6 +32,7 @@ import { scanId } from './id.ts';
 import { openLocalStores } from './local-stores.ts';
 import { createNativeRuntime } from './native-runtime.ts';
 import { connectOffline } from './offline-runtime.ts';
+import { sessionKey } from './session-key.ts';
 import { createWakeLock } from './wake-lock.ts';
 
 export async function createRuntime(
@@ -84,12 +87,20 @@ export async function createRuntime(
   const pin = createDirectionPin(clock);
   const notice = (text: string, polite = true) => announce({ text, polite, n: Date.now() });
   const wakeLock = createWakeLock(notice);
-  const camera = createCamera(
-    video,
-    () => (session.formats.length ? session.formats : ['qr']),
-    (read) => emit(read),
-    (s) => store.dispatch({ type: 'camera', status: s }),
+  const tapOnly = consoleCamera(
+    createCamera(
+      video,
+      () => (session.formats.length ? session.formats : ['qr']),
+      (read) => emit(read),
+      (s) => store.dispatch({ type: 'camera', status: s }),
+    ),
+    {
+      session: () => session,
+      state: () => store.getSnapshot().state,
+      dispatch: (event) => store.dispatch(event),
+    },
   );
+  const { camera } = tapOnly;
   const store = createScanStore(
     {
       api,
@@ -133,10 +144,15 @@ export async function createRuntime(
   });
   // The hardware panel's Test: every source's reads go nowhere while it is open.
   let held = false;
+  // A sign-in, step-up or override sheet takes every read while it is open.
+  const claims = createInputClaims({ origins: [location.origin], clock, ids: { id: scanId } });
+  let key = sessionKey(session);
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
   const emit = (read: RawRead) => {
-    if (held || idle()) return null;
+    if (held) return null;
+    if (claims.route(read)) return null;
+    if (idle()) return null;
     const input = bus.emit(read);
     const loop = store.getSnapshot().state.loop;
     return 'input' in loop && loop.input.id === input.id ? input.id : null;
@@ -158,11 +174,15 @@ export async function createRuntime(
     dispatch: (read) => bus.emit(read),
     now: () => clock.now(),
     held: () => held,
+    claim: (read) => claims.route(read),
     idle: () => Boolean(idle()),
     notice,
     snapshot: store.getSnapshot,
     nfcReader: () => scanner?.settings.reader === 'nfc',
     syncCameraMode,
+    turnCamera: () => tapOnly.turn(() => wakeLock.requestQuiet()),
+    refreshCamera: () => camera.refresh(),
+    diagnostics: (body) => api.appDiagnostics(body),
     tagEnded,
     fail: (key) => store.dispatch({ type: 'fail', key, error: 'timeout' }),
   });
@@ -208,6 +228,7 @@ export async function createRuntime(
     scanner = next.scanner;
     store.configure(scanner.settings, next.counts);
     syncCameraMode();
+    tapOnly.turn(() => wakeLock.requestQuiet());
   };
   const unsubscribe = store.subscribe(() => {
     applyPending();
@@ -231,8 +252,13 @@ export async function createRuntime(
     rollCallQueue: localStores.meta,
     fields,
     emit,
-    checkIn: store.checkIn,
+    /** A held claim owns the screen: a tap cannot check anyone in behind the sheet. */
+    checkIn: (card: Parameters<typeof store.checkIn>[0], actionId: string) => {
+      if (!claims.held()) store.checkIn(card, actionId);
+    },
     camera,
+    tapCamera: tapOnly.tap,
+    closeCamera: tapOnly.close,
     readNfc() {
       native?.readNfc();
     },
@@ -244,6 +270,7 @@ export async function createRuntime(
       native?.tagCancel();
     },
     announce: notice,
+    claims,
     hold(on: boolean) {
       held = on;
     },
@@ -253,6 +280,9 @@ export async function createRuntime(
       return () => void tagEnded.delete(listener);
     },
     update(next: ScanSession) {
+      const nextKey = sessionKey(next);
+      if (nextKey !== key) claims.reset();
+      key = nextKey;
       native?.customerBranding(customerBrandingOf(next), customerSoundOf(next));
       pending = next;
       applyPending();
@@ -275,6 +305,7 @@ export async function createRuntime(
       native?.start();
     },
     dispose() {
+      claims.dispose();
       unsubscribe();
       offline?.dispose();
       stopWedge();

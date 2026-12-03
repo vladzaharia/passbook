@@ -176,7 +176,7 @@ export async function bindingBoundAt(
   return row?.bound_at ?? null;
 }
 
-/** Whether the link accepted this binding when it was made (BL7, 0394); the row is fixed for the link's life. */
+/** Whether the link accepted this binding when it was made (BL7, 0451); the row is fixed for the link's life. */
 export async function badgeTagAccepted(
   db: D1Database,
   badgeId: string,

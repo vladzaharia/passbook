@@ -62,8 +62,14 @@ export function TabsList({ className, children, ...props }: ComponentProps<typeo
   const state = useContext(TabsContext);
   const phone = useMediaQuery(PHONE);
   const triggers = Children.toArray(children).filter(
-    (c): c is ReactElement<{ value: string; children?: ReactNode; disabled?: boolean }> =>
-      isValidElement<{ value?: string }>(c) && typeof c.props.value === 'string',
+    (
+      c,
+    ): c is ReactElement<{
+      value: string;
+      children?: ReactNode;
+      disabled?: boolean;
+      label?: string;
+    }> => isValidElement<{ value?: string }>(c) && typeof c.props.value === 'string',
   );
   if (phone && state && triggers.length >= 5) {
     return (
@@ -75,7 +81,7 @@ export function TabsList({ className, children, ...props }: ComponentProps<typeo
           onValueChange={state.setValue}
           options={triggers.map((t) => ({
             value: t.props.value,
-            label: textOf(t.props.children),
+            label: t.props.label ?? textOf(t.props.children),
             disabled: t.props.disabled,
           }))}
         />
@@ -180,13 +186,15 @@ function Strip({ className, children, ...props }: ComponentProps<typeof Primitiv
   );
 }
 
+/** `label` is the plain text the phone select shows when the children carry a badge. */
 export function TabsTrigger({
+  label: _label,
   className,
   onPointerDown,
   onKeyDown,
   onBlur,
   ...props
-}: ComponentProps<typeof Primitive.Trigger>) {
+}: ComponentProps<typeof Primitive.Trigger> & { label?: string }) {
   return (
     <Primitive.Trigger
       onPointerDown={(e) => {

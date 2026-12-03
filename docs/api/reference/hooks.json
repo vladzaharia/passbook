@@ -1,0 +1,7 @@
+{
+  "hooks.postHooksBillingByProvider": {
+    "response": {
+      "accepted": true
+    }
+  }
+}

@@ -251,6 +251,38 @@
     "resource": "brand.webLogo",
     "method": "upload"
   },
+  "brands.deleteOrgsByOrgIdBrandsByBrandId": {
+    "resource": "brands",
+    "method": "archive"
+  },
+  "brands.deleteOrgsByOrgIdBrandsByBrandIdBrandingBySlot": {
+    "resource": "brands.images",
+    "method": "delete"
+  },
+  "brands.getOrgsByOrgIdBrands": {
+    "resource": "brands",
+    "method": "list"
+  },
+  "brands.getOrgsByOrgIdBrandsByBrandId": {
+    "resource": "brands",
+    "method": "retrieve"
+  },
+  "brands.getOrgsByOrgIdBrandsByBrandIdBrandingBySlotByScale": {
+    "resource": "brands.images",
+    "method": "retrieve"
+  },
+  "brands.patchOrgsByOrgIdBrandsByBrandId": {
+    "resource": "brands",
+    "method": "update"
+  },
+  "brands.putOrgsByOrgIdBrandsByBrandIdBrandingBySlot": {
+    "resource": "brands.images",
+    "method": "upload"
+  },
+  "brands.postOrgsByOrgIdBrands": {
+    "resource": "brands",
+    "method": "create"
+  },
   "broadcasts.getBroadcasts": {
     "resource": "broadcasts",
     "method": "list"
@@ -408,6 +440,10 @@
   "connections.deleteConnectionsByIdWebhookSecretPrevious": {
     "resource": "connections",
     "method": "revokePreviousWebhookSecret"
+  },
+  "connections.deleteConnectionsByIdZapierHooksByHookId": {
+    "resource": "connections.zapierHooks",
+    "method": "delete"
   },
   "connections.deleteConnectionsUploadsByFileId": {
     "resource": "connections.uploads",
@@ -845,6 +881,10 @@
     "resource": "identities",
     "method": "renew"
   },
+  "identities.postIdentitiesByIdRetire": {
+    "resource": "identities",
+    "method": "retire"
+  },
   "identities.postIdentitiesByIdRevokeCertificate": {
     "resource": "identities.certificates",
     "method": "revoke"
@@ -955,6 +995,18 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMeApprovals": {
+    "resource": "me.approvals",
+    "method": "list",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.getMeApprovalsById": {
+    "resource": "me.approvals",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.getMeEmails": {
     "resource": "me.emails",
     "method": "list",
@@ -994,6 +1046,18 @@
   "me.getMeSessions": {
     "resource": "me.sessions",
     "method": "list",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.getScannerApps": {
+    "resource": "me.scannerApps",
+    "method": "list",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
+  "me.postMeApprovalsByIdNotMe": {
+    "resource": "me.approvals",
+    "method": "revoke",
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
@@ -1481,6 +1545,10 @@
     "resource": "passes",
     "method": "retrieve"
   },
+  "passes.getPassesByIdAgreements": {
+    "resource": "passes.agreements",
+    "method": "list"
+  },
   "passes.getPassesByIdAssets": {
     "resource": "passes.assets",
     "method": "list"
@@ -1884,6 +1952,12 @@
   "public.getBrandByOrgIdByFile": {
     "resource": "public.brand",
     "method": "downloadWebLogo",
+    "sdk": false,
+    "reason": "Public page or capability link; the token in the URL is the credential."
+  },
+  "public.getBrandByOrgIdByBrandIdByFile": {
+    "resource": "public.brand",
+    "method": "downloadBrandLogo",
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
   },
@@ -2403,9 +2477,27 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanDeviceDiagnostics": {
+    "resource": "terminal.diagnostics",
+    "method": "report",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanDevicesByIdSignOut": {
     "resource": "terminal.devices",
     "method": "signOut",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanApprovalsOverride": {
+    "resource": "terminal.overrides",
+    "method": "openOverride",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanApprovalsOverrideById": {
+    "resource": "terminal.overrides",
+    "method": "confirmOverride",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -2436,24 +2528,6 @@
   "scan.postScanHelpByIdResolve": {
     "resource": "terminal.help",
     "method": "resolveHelp",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "scan.postScanKioskConfirm": {
-    "resource": "terminal.kiosk",
-    "method": "confirm",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "scan.postScanKioskLookup": {
-    "resource": "terminal.kiosk",
-    "method": "lookup",
-    "sdk": false,
-    "reason": "Scanner device protocol; needs a paired scanner session."
-  },
-  "scan.postScanKioskStaffLookup": {
-    "resource": "terminal.kiosk",
-    "method": "searchStaff",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -2553,6 +2627,18 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanStaffBadge": {
+    "resource": "terminal.staff",
+    "method": "signInWithBadge",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanStaffBadgePin": {
+    "resource": "terminal.staff",
+    "method": "confirmBadgePin",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanStaffExtend": {
     "resource": "terminal.staff",
     "method": "renewSignIn",
@@ -2562,6 +2648,12 @@
   "scan.postScanStaffPin": {
     "resource": "terminal.staff",
     "method": "setPin",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanStaffStepUp": {
+    "resource": "terminal.staff",
+    "method": "confirmLevel",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -2771,6 +2863,10 @@
     "resource": "settings",
     "method": "retrieve"
   },
+  "settings.getSettingsBadgePolicy": {
+    "resource": "settings.badgePolicy",
+    "method": "retrieve"
+  },
   "settings.getSettingsImpact": {
     "resource": "platform.settings",
     "method": "retrieveImpact"
@@ -2830,6 +2926,10 @@
   "templates.getTemplatesById": {
     "resource": "templates",
     "method": "retrieve"
+  },
+  "templates.getTemplatesByIdBrandPreview": {
+    "resource": "templates.brand",
+    "method": "preview"
   },
   "templates.getTemplatesByIdCandidates": {
     "resource": "templates.candidates",
@@ -2983,6 +3083,10 @@
     "resource": "templateImports",
     "method": "create"
   },
+  "templates.putTemplatesByIdBrand": {
+    "resource": "templates.brand",
+    "method": "set"
+  },
   "templates.putTemplatesByIdChannels": {
     "resource": "templates.channels",
     "method": "update"
@@ -3058,6 +3162,10 @@
   "wallet-credentials.getOrgsByOrgIdWalletCredentialsByIdChecksByCheckId": {
     "resource": "walletCredentials.checks",
     "method": "retrieve"
+  },
+  "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleByCredentialIdRetire": {
+    "resource": "walletAccounts.googleIssuers",
+    "method": "retire"
   },
   "wallet-credentials.postOrgsByOrgIdWalletAccountsGoogleManaged": {
     "resource": "walletAccounts.googleManaged",
@@ -3361,6 +3469,66 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "nfc-programs.postNfcTagPrograms": {
+    "resource": "nfc.tagPrograms",
+    "method": "start"
+  },
+  "nfc-programs.postNfcTagProgramsByIdAuth": {
+    "resource": "nfc.tagPrograms",
+    "method": "verify"
+  },
+  "nfc-programs.postNfcTagProgramsByIdProbe": {
+    "resource": "nfc.tagPrograms",
+    "method": "probe"
+  },
+  "nfc-programs.postNfcTagProgramsByIdReauth": {
+    "resource": "nfc.tagPrograms",
+    "method": "confirm"
+  },
+  "nfc-programs.postNfcTagProgramsByIdResult": {
+    "resource": "nfc.tagPrograms",
+    "method": "complete"
+  },
+  "nfc-programs.postNfcTagProgramsByIdAbort": {
+    "resource": "nfc.tagPrograms",
+    "method": "cancel"
+  },
+  "scan.postScanTagPrograms": {
+    "resource": "terminal.tagPrograms",
+    "method": "start",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagProgramsByIdAuth": {
+    "resource": "terminal.tagPrograms",
+    "method": "verify",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagProgramsByIdProbe": {
+    "resource": "terminal.tagPrograms",
+    "method": "probe",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagProgramsByIdReauth": {
+    "resource": "terminal.tagPrograms",
+    "method": "confirm",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagProgramsByIdResult": {
+    "resource": "terminal.tagPrograms",
+    "method": "complete",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagProgramsByIdAbort": {
+    "resource": "terminal.tagPrograms",
+    "method": "cancel",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "billing.getOrgsByIdBillingOverageCap": {
     "resource": "billing.overageCap",
     "method": "retrieve"
@@ -3405,6 +3573,50 @@
     "resource": "platform.orgs.billing",
     "method": "startEventPass"
   },
+  "billing.getPlatformBillingLinkage": {
+    "resource": "platform.billing.linkage",
+    "method": "list"
+  },
+  "billing.postPlatformBillingLinkageByIdCombine": {
+    "resource": "platform.billing.linkage",
+    "method": "resolveCombine"
+  },
+  "billing.postPlatformBillingLinkageByIdDismiss": {
+    "resource": "platform.billing.linkage",
+    "method": "resolveDismiss"
+  },
+  "billing.getPlatformOrgsByIdBillingOverlay": {
+    "resource": "platform.orgs.billing",
+    "method": "retrieveOverlay"
+  },
+  "billing.postPlatformOrgsByIdBillingOverlay": {
+    "resource": "platform.orgs.billing",
+    "method": "acceptOverlay"
+  },
+  "scan.postScanKioskCode": {
+    "resource": "terminal.kiosk",
+    "method": "submitCode",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskConfirm": {
+    "resource": "terminal.kiosk",
+    "method": "confirm",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskLookup": {
+    "resource": "terminal.kiosk",
+    "method": "lookup",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskStaffLookup": {
+    "resource": "terminal.kiosk",
+    "method": "searchStaff",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "passes.postPassesByIdGuestCode": {
     "resource": "passes",
     "method": "rotateGuestCode"
@@ -3446,5 +3658,119 @@
   "scanners.getKioskPresets": {
     "resource": "scanningSessions",
     "method": "kioskPresets"
+  },
+  "billing.postPlatformBillingQuotesEstimate": {
+    "resource": "platform.billing.quotes",
+    "method": "preview"
+  },
+  "billing.postPlatformBillingQuotes": {
+    "resource": "platform.billing.quotes",
+    "method": "save"
+  },
+  "billing.getPlatformBillingQuotes": {
+    "resource": "platform.billing.quotes",
+    "method": "list"
+  },
+  "billing.getPlatformBillingQuotesById": {
+    "resource": "platform.billing.quotes",
+    "method": "retrieve"
+  },
+  "billing.patchPlatformBillingQuotesById": {
+    "resource": "platform.billing.quotes",
+    "method": "update"
+  },
+  "billing.postPlatformBillingQuotesByIdSend": {
+    "resource": "platform.billing.quotes",
+    "method": "send"
+  },
+  "billing.postPlatformBillingQuotesByIdExpire": {
+    "resource": "platform.billing.quotes",
+    "method": "end"
+  },
+  "billing.postPlatformBillingQuotesByIdAccept": {
+    "resource": "platform.billing.quotes",
+    "method": "accept"
+  },
+  "hooks.postHooksBillingByProvider": {
+    "resource": "hooks",
+    "method": "receiveBillingWebhook",
+    "sdk": false,
+    "reason": "Inbound billing provider webhook, authenticated by the provider's signature, not an API key."
+  },
+  "billing.postPlatformOrgsByIdBillingCredits": {
+    "resource": "platform.orgs.credits",
+    "method": "create"
+  },
+  "billing.getPlatformOrgsByIdBillingCredits": {
+    "resource": "platform.orgs.credits",
+    "method": "list"
+  },
+  "connections.getConnectionsByIdOutbound": {
+    "resource": "connections.outbound",
+    "method": "retrieve"
+  },
+  "connectors.getConnectorsByTypeObjects": {
+    "resource": "connectors.objects",
+    "method": "list"
+  },
+  "connections.postConnectionsByIdZapierKey": {
+    "resource": "connections",
+    "method": "createZapierKey"
+  },
+  "zapier.deleteZapierHooksById": {
+    "resource": "zapier.hooks",
+    "method": "delete"
+  },
+  "zapier.getZapierMe": {
+    "resource": "zapier",
+    "method": "retrieveCurrent"
+  },
+  "zapier.getZapierSamplesByEvent": {
+    "resource": "zapier.samples",
+    "method": "retrieve"
+  },
+  "zapier.postZapierHooks": {
+    "resource": "zapier.hooks",
+    "method": "create"
+  },
+  "scan.getScanKioskConfig": {
+    "resource": "terminal.kiosk",
+    "method": "retrieveConfig",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskHeartbeat": {
+    "resource": "terminal.kiosk",
+    "method": "submitHeartbeat",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdClearPinLock": {
+    "resource": "scanningSessions.devices",
+    "method": "clearPinLock"
+  },
+  "scan.postScanKioskStaffAdmit": {
+    "resource": "terminal.kiosk",
+    "method": "approveEntry",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffPause": {
+    "resource": "terminal.kiosk",
+    "method": "pauseDevice",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffResume": {
+    "resource": "terminal.kiosk",
+    "method": "resumeDevice",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
+  },
+  "scan.postScanKioskStaffExit": {
+    "resource": "terminal.kiosk",
+    "method": "unpairDevice",
+    "sdk": false,
+    "reason": "Kiosk device protocol; needs a paired kiosk session."
   }
 }

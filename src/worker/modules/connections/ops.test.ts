@@ -9,6 +9,7 @@ import { applyInboundDelete } from './ops-inbound.ts';
 import {
   addEvent,
   advance,
+  createdByConnection,
   installWriter,
   outboundConnection,
   resetOps,
@@ -98,7 +99,8 @@ describe('outbound feed and dispatch', () => {
   });
 
   it('leaves passes and links untouched when the vendor refuses auth', async () => {
-    const { passIds } = await outboundConnection(kit, 2);
+    const { id: connectionId, passIds } = await outboundConnection(kit, 2);
+    await createdByConnection(kit, connectionId);
     for (const id of passIds) await addEvent(kit, id, 'pass.voided', 0);
     upstream.failure = new ConnectorError('AUTH', { permanent: false });
     const before = await all(
@@ -125,12 +127,13 @@ describe('outbound feed and dispatch', () => {
 
   it('tombstones the link after an outbound delete on void', async () => {
     const { id, passIds } = await outboundConnection(kit);
+    await createdByConnection(kit, id);
     await addEvent(kit, passIds[0] as string, 'pass.voided', 0);
     await tick();
     expect(upstream.writes[0]).toMatchObject({ kind: 'delete', externalId: 'ref-0' });
     const link = await first<{ state: string }>(
       kit.env.DB,
-      "SELECT state FROM connection_links WHERE connection_id = ? AND role = 'primary'",
+      'SELECT state FROM connection_links WHERE connection_id = ?',
       [id],
     );
     expect(link?.state).toBe('tombstoned');
@@ -202,7 +205,8 @@ describe('dispatch safety', () => {
   });
 
   it('does not send the write again when link bookkeeping fails after it', async () => {
-    const { passIds } = await outboundConnection(kit);
+    const { id, passIds } = await outboundConnection(kit);
+    await createdByConnection(kit, id);
     await addEvent(kit, passIds[0] as string, 'pass.voided', 0);
     await runFeeds(kit.sctx);
     const codes: unknown[] = [];

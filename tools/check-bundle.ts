@@ -14,9 +14,9 @@ const dist = join(root, 'dist/client');
  * Scanning pages, pass inspection, tables and search controls remain lazy. Route search schemas import
  * only light contract files (pass-list-status.ts), never the pass, scan or template contracts. */
 export const BUDGET_BYTES = 230_000;
-/** The scanner's initial load (scan.html), in gzip bytes: 140.0 kB measured. The session and native-capability
+/** The scanner's initial load (scan.html), in gzip bytes: 134.1 kB measured (the scan copy tables load with the screens, not with the first paint). The session and native-capability
  * schemas load on demand (they pull most of the contracts): keep new static imports of contracts out of /scan. */
-export const SCAN_BUDGET_BYTES = 141_000;
+export const SCAN_BUDGET_BYTES = 134_500;
 /**
  * The developer portal's initial load (developers.html), scripts and stylesheets, in gzip bytes.
  * The pages are prerendered, so this is only the enhancement script and the page CSS; the console,
@@ -86,7 +86,8 @@ export const WB_TOOLS_MEASURED: Readonly<Record<string, number>> = {
   logs: WB_TOOL_BUDGET_BYTES,
   console: WB_TOOL_BUDGET_BYTES,
   events: WB_TOOL_BUDGET_BYTES,
-  home: 80_000,
+  // 80_800: the portal approvals route (BL6) adds its registration to the entry every tool route loads (+265 B gzip measured).
+  home: 80_800,
   keys: WB_TOOL_BUDGET_BYTES,
   passes: WB_TOOL_BUDGET_BYTES,
   sandbox: WB_TOOL_BUDGET_BYTES,
@@ -125,6 +126,15 @@ export function printRegistryAssets(
       ? [`print registry gzip ${total} B exceeds budget ${PRINT_BUDGET_BYTES} B`]
       : [];
   return { files: hits, total, errors };
+}
+/** The files of a tool route that carry the print registry: none may, the designer loads it with print mode. */
+export function toolPrintRegistry(
+  read: (url: string) => string,
+  files: readonly string[],
+): string[] {
+  return files
+    .filter((f) => f.endsWith('.js') && read(f).includes(PRINT_DESIGNS_MARKER))
+    .map((f) => `${f} carries the print registry`);
 }
 /** The scan entry also never pulls the SPA router tree or the e2e hook. */
 export const SCAN_FORBIDDEN = [...FORBIDDEN, 'routeTree', '__passbookScan'] as const;
@@ -274,7 +284,7 @@ if (import.meta.main) {
       forbidden: DEV_FORBIDDEN,
       stylesheets: true,
     },
-    ...['index', 'door', 'blueprints', 'build', 'access'].map((page) => ({
+    ...['index', 'door', 'blueprints', 'build', 'pricing', 'access'].map((page) => ({
       name: `marketing ${page}`,
       page: `marketing/${page}.html`,
       budget: MARKETING_BUDGET_BYTES,
@@ -381,6 +391,9 @@ if (import.meta.main) {
     const total = gz(tool.files);
     process.stdout.write(`workbench tool ${stem} gzip: ${total} B (${tool.files.length} files)\n`);
     benchErrors.push(...tool.errors);
+    benchErrors.push(
+      ...toolPrintRegistry(read, tool.files).map((e) => `workbench tool ${stem}: ${e}`),
+    );
     if (total > limit)
       benchErrors.push(`workbench tool ${stem} gzip ${total} B exceeds budget ${limit} B`);
   }

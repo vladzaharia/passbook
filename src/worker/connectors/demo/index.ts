@@ -1,4 +1,6 @@
+import { CONNECTOR_NAME } from '../../../shared/copy/connectors.ts';
 import { localDate } from '../../../shared/zoned.ts';
+import { RECORDS_OBJECT } from '../lib/objects.ts';
 import { type ConnectorDefinition, ConnectorError, declareCapabilities } from '../types.ts';
 import { type Config, config } from './config.ts';
 import { buildClassic, CLASSIC_FIELDS, classicRef } from './datasets/classic.ts';
@@ -71,9 +73,10 @@ function parseCursor(cursor: string | null, revision: number): number {
 const definition: ConnectorDefinition<Config, undefined> = {
   type: 'demo',
   version: 2,
-  displayName: 'Demo',
+  displayName: CONNECTOR_NAME.demo,
   description: 'Sample records to try a sync.',
   category: 'try',
+  objects: RECORDS_OBJECT,
   order: 10,
   capabilities: declareCapabilities({
     read: { fetch: true, list: true, delta: true },

@@ -60,6 +60,7 @@ describe('registry', () => {
       [
         'allowClientGroups',
         'ensureScim',
+        'ensureSignupSettings',
         'placeRoleGroups',
         'restrictClient',
         'setClientLogo',

@@ -1,7 +1,9 @@
 import type { Json } from '../../../shared/contracts/common.ts';
+import { CONNECTOR_NAME } from '../../../shared/copy/connectors.ts';
 import { strictEmail } from '../../../shared/email.ts';
 import { parseJsonBody } from '../lib/decode.ts';
 import { verifySignedRequest, webhookSecretsOf } from '../lib/hmac.ts';
+import { RECORDS_OBJECT } from '../lib/objects.ts';
 import { getPointer } from '../lib/pointer.ts';
 import {
   type ConnectorDefinition,
@@ -51,9 +53,10 @@ function changeOf(item: Json, list: NonNullable<Config['list']>) {
 const definition: ConnectorDefinition<Config, Secrets> = {
   type: 'http-json',
   version: 2,
-  displayName: 'REST API',
+  displayName: CONNECTOR_NAME['http-json'],
   description: 'Read records from a REST API.',
   category: 'apis',
+  objects: RECORDS_OBJECT,
   order: 10,
   capabilities: declareCapabilities({
     read: { fetch: true, list: true, delta: true },

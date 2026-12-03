@@ -1,6 +1,8 @@
 /** Words for the Polaris ID screens: the Access card, Offboard, groups, claims and the Invite wizard. */
 export const IDP_COPY = {
   role: {
+    platform_admin: 'Platform admin',
+    users: 'User',
     console: 'Console',
     developer: 'Developer',
     support: 'Support',

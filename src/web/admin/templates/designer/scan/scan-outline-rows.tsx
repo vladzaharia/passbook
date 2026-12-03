@@ -8,7 +8,6 @@ import type {
 } from '@/passkit/template/scan-display/schema.ts';
 import { Button } from '../../../../ui/index.ts';
 import { PickEdit } from '../controls.tsx';
-import { allIds, copyRow, freshRow, reconcileRow, rowIds } from './scan-outline-ids.ts';
 import {
   applySelection,
   type Editor,
@@ -16,7 +15,8 @@ import {
   Keys,
   nudgeKey,
   undoToast,
-} from './scan-outline-ui.tsx';
+} from '../shared/outline/outline-ui.tsx';
+import { allIds, copyRow, freshRow, reconcileRow, rowIds } from './scan-outline-ids.ts';
 import {
   panelName,
   placementReason,

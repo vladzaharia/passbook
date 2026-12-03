@@ -1,6 +1,7 @@
 import type { Hono } from 'hono';
 import { apiKeysRoutes } from './modules/api-keys/routes.ts';
 import { apiKeyMeRoutes } from './modules/api-keys/routes-me.ts';
+import { scannerAppRoutes } from './modules/app-links/routes-scanner-apps.ts';
 import { assistantRoutes } from './modules/assistant/routes.ts';
 import { auditRoutes } from './modules/audit/routes.ts';
 import { authRoutes, sessionRoutes } from './modules/auth/routes.ts';
@@ -10,6 +11,7 @@ import { orgEventPassRoutes } from './modules/billing/routes-event-pass.ts';
 import { orgOverageRoutes } from './modules/billing/routes-overage.ts';
 import { orgPlanChangeRoutes } from './modules/billing/routes-plan-change.ts';
 import { orgPurchaseRoutes } from './modules/billing/routes-purchase.ts';
+import { brandsRoutes } from './modules/brands/routes.ts';
 import { broadcastsRoutes } from './modules/broadcasts/routes.ts';
 import { bundlesRoutes } from './modules/bundles/routes.ts';
 import { connectionsRoutes, connectorsRoutes } from './modules/connections/routes.ts';
@@ -71,6 +73,7 @@ import { usersRoutes } from './modules/users/routes.ts';
 import { walletProviderAccountRoutes } from './modules/wallet-providers/routes-accounts.ts';
 import { walletCredentialRoutes } from './modules/wallet-providers/routes-credentials.ts';
 import { walletEnrolmentRoutes } from './modules/wallet-providers/routes-enrolments.ts';
+import { googleManagedStartRoutes } from './modules/wallet-providers/routes-google-managed.ts';
 import { walletHealthRoutes } from './modules/wallet-providers/routes-health.ts';
 import { walletReissueRoutes } from './modules/wallet-providers/routes-reissue.ts';
 import { walletProviderStatusRoutes } from './modules/wallet-providers/routes-status.ts';
@@ -80,6 +83,7 @@ import { cliPlatformRoutes, cliRoutes } from './modules/workbench/cli-routes.ts'
 import { workbenchRoutes } from './modules/workbench/routes.ts';
 import { requestLogRoutes } from './modules/workbench/routes-logs.ts';
 import { resolveRoutes, workbenchReadRoutes } from './modules/workbench/routes-read.ts';
+import { zapierRoutes } from './modules/zapier/routes.ts';
 import type { AppBindings } from './platform/context.ts';
 
 type Mount = readonly [path: string, routes: Hono<AppBindings>];
@@ -93,6 +97,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/auth', authRoutes],
     ['/api/v1/session', sessionRoutes],
     ['/api/v1/me', meRoutes],
+    ['/api/v1/scanner-apps', scannerAppRoutes],
     ['/api/v1/developer', developerRoutes],
     ['/api/v1/workbench', workbenchRoutes],
     ['/api/v1/cli', cliRoutes],
@@ -114,9 +119,11 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/invitations', invitationRoutes],
     ['/api/v1/orgs', passSetupRoutes],
     ['/api/v1/orgs', passSetupWriteRoutes],
+    ['/api/v1/orgs', brandsRoutes],
     ['/api/v1/orgs', orgsRoutes],
     ['/api/v1/brand', brandRoutes],
     ['/api/v1/orgs', walletCredentialRoutes],
+    ['/api/v1/orgs', googleManagedStartRoutes],
     ['/api/v1/orgs', walletEnrolmentRoutes],
     ['/api/v1/orgs', retentionRoutes],
     ['/api/v1/orgs', orgLifecycleRoutes],
@@ -141,6 +148,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/links', linksRoutes],
     ['/api/v1/connectors', connectorsRoutes],
     ['/api/v1/webhook-endpoints', webhookEndpointsRoutes],
+    ['/api/v1/zapier', zapierRoutes],
     ['/api/v1/events', eventFeedRoutes],
     ['/api/v1/identities', identityRevokeRoutes],
     ['/api/v1/identities', identitiesRoutes],

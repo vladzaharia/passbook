@@ -26,8 +26,11 @@ export const BLUEPRINT_ID = 'baked:starter-event-ticket';
 export function pathValue(path: string, name: string, type: string): string {
   if (/^(integer|number)/.test(type)) return '1';
   if (name === 'name') return 'icon.png';
+  if (name === 'slot') return 'logo';
+  if (name === 'scale') return '3x';
   if (name === 'type') return 'event-ticket';
   if (name === 'action' && path.endsWith('/hooks/{action}')) return 'register';
+  if (name === 'event' && path.endsWith('/samples/{event}')) return 'pass.issued';
   if (name === 'recipe') return 'shopify-orders';
   if (name === 'provider') return 'google';
   if (path.endsWith('/{id}/use')) return BLUEPRINT_ID;

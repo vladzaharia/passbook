@@ -5,6 +5,7 @@ import { coalesceTo, maxNow, type SetValue } from '../../platform/authority-expr
 import { stmt } from '../../platform/db.ts';
 import { withinLimit } from '../../platform/entitlements.ts';
 import { RACE_APPROVAL_READ, RACE_STAFF_PIN_ROTATE } from './race-tags.ts';
+import { CLEAR_STAFF_BINDING } from './staff-binding-clear.ts';
 
 type Db = D1Database;
 
@@ -58,7 +59,7 @@ export const toStaff = (r: StaffRaw): ScanStaffRow =>
     },
   ) as ScanStaffRow;
 
-const COLUMNS =
+export const COLUMNS =
   'id, org_id, name, role, pin_hash, pin_set_at, pin_reset_required, disabled_at, updated_at, auth_epoch, auth_bump';
 
 export const staffStatement = (db: Db, orgId: string, id: string, tag = ''): D1PreparedStatement =>
@@ -146,7 +147,9 @@ export interface NewStaff {
 export const staffSlot = (adding = 1): Check =>
   withinLimit(
     'scanning.staff',
-    `SELECT COUNT(*) + ${Math.max(0, Math.trunc(adding) - 1)} FROM scan_staff st WHERE st.org_id = {org} AND st.disabled_at IS NULL`,
+    `SELECT COUNT(*) FROM scan_staff st WHERE st.org_id = {org} AND st.disabled_at IS NULL`,
+    [],
+    adding,
   );
 
 /** org_id comes from the grant row. */
@@ -220,12 +223,7 @@ export const addStaffPinRotate = (
 export const addUnbindStaffEverywhere = (g: Grant, id: string, now: number): GrantedStatement =>
   g.update('scanners', {
     set: {
-      staff_id: null,
-      staff_since: null,
-      staff_seen_at: null,
-      staff_auth_epoch: 0,
-      staff_confirmed_at: null,
-      staff_until: null,
+      ...CLEAR_STAFF_BINDING,
       updated_at: maxNow(now),
     },
     where: { staff_id: id },

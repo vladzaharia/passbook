@@ -11,15 +11,21 @@ import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
 import { releaseClaims } from './repo-help-transition.ts';
 import { deleteSubscription } from './repo-push.ts';
 import { bindingNotEnded } from './repo-staff-binding-check.ts';
-import { STAFF_IDLE_MS } from './staff-limits.ts';
+import { CLEAR_BADGE_BINDING, CLEAR_STAFF_BINDING } from './staff-binding-clear.ts';
+import { staffLimitsOf } from './staff-limits.ts';
 
 type Db = D1Database;
 
 /** Why a binding ended before it expired: the person changed, not the clock. */
-export type BindingEndReason = 'removed' | 'disabled' | 'pin_changed' | 'auth_epoch';
+export type BindingEndReason =
+  | 'removed'
+  | 'disabled'
+  | 'pin_changed'
+  | 'auth_epoch'
+  | 'badge_ended';
 
 /** Why a bind or unbind was refused rather than applied; the codes keep the staff-sign-in contract. */
-const STAFF_CODES = { config: 'SCAN_STAFF_CHANGED', lineage: 'SCAN_STAFF_CHANGED' } as const;
+export const STAFF_CODES = { config: 'SCAN_STAFF_CHANGED', lineage: 'SCAN_STAFF_CHANGED' } as const;
 
 /** No device row: the scanner is not part of a scanning session (a legacy standalone). */
 const unsessioned = (scannerId: string): Check =>
@@ -33,21 +39,21 @@ const unsessioned = (scannerId: string): Check =>
  * Bind while the credential, the scanner configuration, the verified staff PIN and the scanning
  * session are the ones the sign-in was derived from. Anything else is a classified refusal.
  */
-export async function bindStaff(
-  ctx: ServiceContext,
+export function bindChecks(
   scanner: ScannerRow,
   staff: { id: string; authEpoch: number },
-  session?: { id: string; configEpoch: number },
-): Promise<void> {
+  session: { id: string; configEpoch: number } | undefined,
+  /** The device roles this bind accepts: each caller names its own, so one widening cannot reach the other. */
+  roles: readonly string[],
+): Check[] {
   const epochs = scannerEpochsOf(scanner);
-  const now = ctx.clock.now();
-  const checks: Check[] = [
+  return [
     epochIs('scanners', scanner.id, 'config_epoch', epochs.config),
     exactlyOne(
       'scanners',
       {
         id: scanner.id,
-        device_role: inList(['scan']),
+        device_role: inList([...roles]),
         kind: inList(['device', 'display']),
         revoked_at: null,
       },
@@ -67,6 +73,17 @@ export async function bindStaff(
         ]
       : [unsessioned(scanner.id)]),
   ];
+}
+
+export async function bindStaff(
+  ctx: ServiceContext,
+  scanner: ScannerRow,
+  staff: { id: string; authEpoch: number },
+  session?: { id: string; configEpoch: number },
+): Promise<void> {
+  const epochs = scannerEpochsOf(scanner);
+  const now = ctx.clock.now();
+  const checks = bindChecks(scanner, staff, session, ['scan', 'kiosk']);
   const g = grant(ctx, {
     purpose: 'org_mode.scan.staff.bind',
     principal: { kind: 'scanner', scannerId: scanner.id, credentialEpoch: epochs.credential },
@@ -77,6 +94,8 @@ export async function bindStaff(
   g.update('scanners', {
     tag: RACE_STAFF_BIND,
     set: {
+      ...CLEAR_BADGE_BINDING,
+      staff_via: 'pin',
       staff_id: staff.id,
       staff_since: now,
       staff_auth_epoch: staff.authEpoch,
@@ -138,12 +157,7 @@ export async function unbindStaff(
   g.update('scanners', {
     tag: RACE_STAFF_UNBIND,
     set: {
-      staff_id: null,
-      staff_since: null,
-      staff_seen_at: null,
-      staff_confirmed_at: null,
-      staff_until: null,
-      staff_auth_epoch: 0,
+      ...CLEAR_STAFF_BINDING,
     },
     inc: ['updated_at'],
     where: {
@@ -171,6 +185,13 @@ export async function unbindStaff(
     scanner.staffSeenAt = null;
     scanner.staffConfirmedAt = null;
     scanner.staffUntil = null;
+    scanner.staffVia = null;
+    scanner.staffBadgeId = null;
+    scanner.staffBadgeCredentialGeneration = null;
+    scanner.staffBadgeLifecycleGeneration = null;
+    scanner.staffLevel = null;
+    scanner.staffStepLevel = null;
+    scanner.staffStepSeenAt = null;
     await releaseClaims(ctx.env.DB, { orgId: scanner.orgId, scannerId: scanner.id, staffId });
     await deleteSubscription(ctx.env.DB, scanner.orgId, scanner.id, staffId);
   }
@@ -212,12 +233,12 @@ export async function confirmStaff(
           id: scanner.id,
           staff_id: staff.id,
           staff_auth_epoch: staff.authEpoch,
-          staff_seen_at: gt(now - STAFF_IDLE_MS - 1),
+          staff_seen_at: gt(now - staffLimitsOf(scanner.deviceRole).idleMs - 1),
         },
         undefined,
         'staff',
       ),
-      bindingNotEnded(scanner.id, now),
+      bindingNotEnded(scanner.id, now, scanner.deviceRole),
     ],
     principal: {
       kind: 'scanner',

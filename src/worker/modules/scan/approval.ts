@@ -27,12 +27,20 @@ export function approvalOf<A extends object>(
   approval: Extract<A, { pin: string }> | undefined;
   redeem: string | undefined;
   approveAs: string | undefined;
+  override: string | undefined;
 } {
-  const none = { approval: undefined, redeem: undefined, approveAs: undefined };
+  const none = {
+    approval: undefined,
+    redeem: undefined,
+    approveAs: undefined,
+    override: undefined,
+  };
   if (!approval) return none;
   if ('pin' in approval) return { ...none, approval: approval as Extract<A, { pin: string }> };
   if ('requestId' in approval && typeof approval.requestId === 'string')
     return { ...none, redeem: approval.requestId };
+  if ('overrideId' in approval && typeof approval.overrideId === 'string')
+    return { ...none, override: approval.overrideId };
   if (allow.approveAs && 'approveAs' in approval && typeof approval.approveAs === 'string')
     return { ...none, approveAs: approval.approveAs };
   throw new AppError('APPROVE_AS_NOT_ALLOWED', 403, 'Approve as is off here. Enter a PIN.');

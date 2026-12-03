@@ -28,6 +28,8 @@ const RULES: Rule[] = [
   [/^print-designs\./, /(^|\.)slots\[\d+\]\.bind$/, { role: 'title' }],
   [/^print-designs\./, /(^|\.)(designs\[\d+\]\.)?id$/, 'daypass-bold'],
   [/^print-designs\./, /(^|\.)design$/, 'daypass-bold'],
+  // A block's `fromHash` is the 16-hex digest of its baseline copy (passkit/print/blocks/baseline.ts).
+  [/^print-designs\./, /(^|\.)fromHash$/, '0123456789abcdef'],
   [/^print-designs\./, /(^|\.)options\.\w+$/, 'thin'],
   [/^print-designs\./, /(^|\.)blueprints\[\d+\]$/, 'starter-day-pass'],
   // A bulk print part names its paper size by id (contracts/prints.ts).
@@ -52,6 +54,13 @@ const RULES: Rule[] = [
   // The binding's ledger: who made a call, and the open difference it found.
   [/^polaris-platform\./, /\.items\[\d+\]\.actor$/, 'idp_sync'],
   [/^polaris-platform\./, /\.items\[\d+\]\.kind$/, 'unknown_member'],
+  // The status answer: the binding's layout, the issue codes it names and the role they point at.
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)layout$/, 'v2'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)origin$/, 'https://id.northwind.example'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)setupBlock\[\d+\]$/, 'client_missing'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)issues\[\d+\]\.code$/, 'role_unplaced'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)issues\[\d+\]\.role$/, 'support'],
+  [/^polaris-platform\.getPlatformIdp$/, /(^|\.)allowedRoles\[\d+\]$/, 'support'],
   [/^developer\./, /(^|\.)operation\.result\.href$/, '/developers/quickstart'],
   [/^developer\./, /(^|\.)operation\.result\.ids\.\w+$/, 'northwind'],
   // Scan answers. A tag's passes and a group's members carry a scan reason only when refused (scan/tag-choose.ts,
@@ -61,12 +70,38 @@ const RULES: Rule[] = [
   [/^scans?\./, /\.members\[\d+\]\.refusedReason$/, OMIT],
   // A help request carries a request hash and a scan reason only when it answers a refused or locked act (scan/help-raise-facts.ts).
   [/^scan(ners)?\.\w+ScanHelp/, /(^|\.)(requestHash|reasonCode)$/, null],
+  // An override summary names a reason only for a held scan; its challenge is the override's id.
+  [/^scan\.postScanApprovalsOverride$/, /^\.summary\.reason$/, null],
+  [/^scan\.postScanApprovalsOverride$/, /^\.challenge$/, IDS.zone],
+  // An approval the holder sees: what was approved, who asked (scan/approvals-list.ts).
+  [/^me\.getMeApprovals$/, /\.items\[\d+\]\.summary$/, 'Refund approved'],
+  [/^me\.getMeApprovals$/, /\.items\[\d+\]\.requester$/, 'Sam K.'],
+  [/^me\.getMeApprovalsById$/, /^\.summary$/, 'Refund approved'],
+  [/^me\.getMeApprovalsById$/, /^\.requester$/, 'Sam K.'],
   // A check-in moves no value: a scan record's `value` is for value actions (add, take, set).
   [/^scans?\./, /\.items\[\d+\]\.value$/, null],
   [ANY, /\.byReason\[\d+\]\.reason$/, nth(['already_done', 'expired', 'no_balance'])],
   [ANY, /\.overrides\.latest\[\d+\]\.reason$/, nth(['already_done', 'no_balance'])],
   // The native shell reports VAS; a working reader reports no reason (scanning-sessions.ts).
   [ANY, /\.vas\.reason$/, ''],
+  // The scanner app list: an AltStore source on iOS, an F-Droid repo on Android (shared/scanner-apps.ts).
+  [/^me\.getScannerApps$/, /^\.ios\[\d+\]\.platform$/, 'ios'],
+  [/^me\.getScannerApps$/, /^\.android\[\d+\]\.platform$/, 'android'],
+  [/^me\.getScannerApps$/, /^\.ios\[\d+\]\.kind$/, 'altstore'],
+  [/^me\.getScannerApps$/, /^\.android\[\d+\]\.kind$/, 'fdroid'],
+  [/^me\.getScannerApps$/, /^\.ios\[\d+\]\.label$/, 'AltStore source'],
+  [/^me\.getScannerApps$/, /^\.android\[\d+\]\.label$/, 'F-Droid repo'],
+  [
+    /^me\.getScannerApps$/,
+    /^\.ios\[\d+\]\.url$/,
+    'https://vladzaharia.github.io/passbook/altstore/source.json',
+  ],
+  [
+    /^me\.getScannerApps$/,
+    /^\.android\[\d+\]\.url$/,
+    'https://vladzaharia.github.io/passbook/fdroid/repo?fingerprint=B1487911B4DCC4D9B797DE9E7A1500245FD27171A90C807A1AB0FF352ABD2425',
+  ],
+  [/^me\.getScannerApps$/, /^\.(ios|android)\[\d+\]\.availability$/, 'sideload'],
   [ANY, /(^|\.)pairing\.code$/, PAIRING_CODE],
   [/^scan\.postScanPair|^scanners\.postScannersByIdPairing$/, /^\.code$/, PAIRING_CODE],
   [
@@ -126,6 +161,31 @@ const RULES: Rule[] = [
   [/^(nfc-tags|scan)\./, /\.binding\.userId$/, null],
   [/^(nfc-tags|scan)\./, /\.type\.name$/, TAG_TYPE.name],
   [/^(nfc-tags|scan)\./, /\.type\.id$/, TAG_TYPE.id],
+  // A Secure tag program passes hex APDUs and tag answers (contracts/nfc-tag-programs.ts); the bytes are dummies.
+  [/TagPrograms/, /(^|\.)scope$/, OMIT],
+  [/TagPrograms$/, /(^|\.)responses\[\d+\]$/, 'a1a1a1a1a1a1a1a1'],
+  [/TagPrograms$/, /(^|\.)apdus\[\d+\]$/, 'a2a2a2a2a2a2a2a2'],
+  [/TagProgramsByIdAuth$/, /(^|\.)responses\[\d+\]$/, 'b1b1b1b1b1b1b1b1'],
+  [/TagProgramsByIdAuth$/, /(^|\.)apdus\[\d+\]$/, 'b2b2b2b2b2b2b2b2'],
+  [/TagProgramsByIdProbe$/, /(^|\.)responses\[\d+\]$/, 'c1c1c1c1c1c1c1c1'],
+  [/TagProgramsByIdProbe$/, /(^|\.)apdus\[\d+\]$/, 'c2c2c2c2c2c2c2c2'],
+  [/TagProgramsByIdReauth$/, /(^|\.)responses\[\d+\]$/, 'd1d1d1d1d1d1d1d1'],
+  [/TagProgramsByIdReauth$/, /(^|\.)apdus\[\d+\]$/, 'd2d2d2d2d2d2d2d2'],
+  [/TagProgramsByIdResult$/, /(^|\.)responses\[\d+\]$/, 'e1e1e1e1e1e1e1e1'],
+  [/TagProgramsByIdResult$/, /(^|\.)apdus\[\d+\]$/, 'e2e2e2e2e2e2e2e2'],
+  [/TagProgramsByIdAbort$/, /(^|\.)responses\[\d+\]$/, 'f1f1f1f1f1f1f1f1'],
+  [/TagProgramsByIdAbort$/, /(^|\.)apdus\[\d+\]$/, 'f2f2f2f2f2f2f2f2'],
+  [/TagPrograms/, /(^|\.)version$/, '04040404040404040404040404040404040404040404040404040404'],
+  [
+    /TagPrograms/,
+    /(^|\.)sig$/,
+    'abababababababababababababababababababababababababababababababababababababababababababababababababababababababab',
+  ],
+  [/TagPrograms/, /(^|\.)auth1$/, '5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a'],
+  [/TagPrograms/, /(^|\.)transport$/, 'builtin'],
+  [/TagPrograms/, /(^|\.)idem$/, 'program-0001'],
+  [/TagPrograms\w*Result$/, /(^|\.)state$/, 'programmed'],
+  [/TagPrograms\w*Result$/, /(^|\.)refusal$/, null],
   // A retention sweep deletes what is older than the policy (retention/receipt-service.ts).
   [/^retention\./, /\.policyDays$/, 365],
   [/^retention\./, /\.cutoffAt$/, T.recent - 365 * 86_400_000],

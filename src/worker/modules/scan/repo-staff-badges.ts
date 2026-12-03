@@ -85,7 +85,7 @@ export const addStaffBadgeLink = (g: Grant, input: LinkBadgeInput): GrantedState
     [input.id, input.staffId, input.passId, input.createdByUserId, input.now],
   );
 
-/** Records one tag binding the link accepted (0394); written with the link, in its grant, never changed. */
+/** Records one tag binding the link accepted (0451); written with the link, in its grant, never changed. */
 export const addStaffBadgeTag = (
   g: Grant,
   input: { badgeId: string; bindingId: string; now: number },

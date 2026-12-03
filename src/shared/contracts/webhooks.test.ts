@@ -188,6 +188,7 @@ describe('API key scopes', () => {
       'connections:read',
       'connections:write',
       'webhooks:manage',
+      'zapier:hooks',
       'templates:write',
       'templates:review',
       'templates:publish',
@@ -226,6 +227,7 @@ describe('API key scopes', () => {
       'platform:claims',
       'platform:groups',
       'brand:manage',
+      'identities:write',
     ]);
   });
 });

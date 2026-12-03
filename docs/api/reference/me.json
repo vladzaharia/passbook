@@ -262,5 +262,59 @@
     "response": {
       "ok": true
     }
+  },
+  "me.getScannerApps": {
+    "response": {
+      "ios": [
+        {
+          "platform": "ios",
+          "kind": "altstore",
+          "label": "AltStore source",
+          "url": "https://vladzaharia.github.io/passbook/altstore/source.json",
+          "availability": "sideload"
+        }
+      ],
+      "android": [
+        {
+          "platform": "android",
+          "kind": "fdroid",
+          "label": "F-Droid repo",
+          "url": "https://vladzaharia.github.io/passbook/fdroid/repo?fingerprint=B1487911B4DCC4D9B797DE9E7A1500245FD27171A90C807A1AB0FF352ABD2425",
+          "availability": "sideload"
+        }
+      ]
+    }
+  },
+  "me.postMeApprovalsByIdNotMe": {
+    "request": {
+      "note": "I was not at the door at that time."
+    },
+    "response": {
+      "ok": true
+    }
+  },
+  "me.getMeApprovals": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-a4cb1d596b86",
+          "summary": "Refund approved",
+          "device": "iPhone 15",
+          "at": 1795570500000,
+          "requester": "Sam K.",
+          "state": "granted"
+        }
+      ]
+    }
+  },
+  "me.getMeApprovalsById": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-046256f4685a",
+      "summary": "Refund approved",
+      "device": "iPhone 15",
+      "at": 1795570500000,
+      "requester": "Sam K.",
+      "state": "granted"
+    }
   }
 }

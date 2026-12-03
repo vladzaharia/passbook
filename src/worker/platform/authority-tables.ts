@@ -1,6 +1,7 @@
 import { EPOCH_TABLES } from './authority-columns.ts';
 import { ENTITLEMENT_EXPIRY_PURPOSE } from './authority-restricted/entitlements.ts';
 import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
+import { BILLING_PROVIDER_TABLES } from './authority-tables-billing-provider.ts';
 import { CATALOG_TABLES } from './authority-tables-catalog.ts';
 
 /** A declared foreign key from an org-less child to a parent that carries the org (and mode). */
@@ -83,6 +84,11 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
     org: null,
     edges: [edge('key_id', 'api_keys'), edge('scanner_id', 'scanners')],
   },
+  // The connection a Zapier key is bound to, written once with the key (migration 0450 refuses any later change).
+  api_key_connections: {
+    org: null,
+    edges: [edge('key_id', 'api_keys'), edge('connection_id', 'connections')],
+  },
   // Template and pass-style restrictions, written once with the key (migration 0142 refuses any later change).
   api_key_resources: { org: null, edges: [edge('key_id', 'api_keys')] },
   scans: { org: 'org_id', mode: 'mode', conflict: ['actor_key', 'idempotency_key'] },
@@ -90,9 +96,9 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   // `mode` from 0074: the pass decides it (insert triggers). No holder writes, so no `pass` pin.
   scan_presence: { org: 'org_id', mode: 'mode', conflict: ['pass_id', 'scope'] },
   scan_staff: { org: 'org_id' },
-  // Its triggers move scan_staff.auth_bump (0393): a link and its end are written inside the admin grant.
-  scan_staff_badges: { org: 'org_id', mode: 'mode' },
-  // The tag bindings a link accepted (0394): inserted with the link, in its grant; never changed.
+  // Its triggers move scan_staff.auth_bump (0449): a link and its end are written inside the admin grant.
+  scan_staff_badges: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  // The tag bindings a link accepted (0451): inserted with the link, in its grant; never changed.
   scan_staff_badge_tags: { org: 'org_id', mode: 'mode' },
   scan_events: { org: 'org_id', mode: 'mode' },
   scan_event_templates: { org: null, edges: [edge('event_id', 'scan_events')] },
@@ -205,9 +211,21 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   billing_accounts: { org: 'org_id' },
   billing_subscriptions: { org: 'org_id' },
   billing_purchases: { org: 'org_id' },
+  catalog_overlays: { org: 'org_id' },
+  // Saved Enterprise quotes (0466): a platform sales record; a prospect quote has no org.
+  billing_quotes: { org: 'org_id' },
   // Overage cap (0275): written by the hourly recompute and the platform; alerts are claimed once per period.
   billing_overage: { org: 'org_id', conflict: ['org_id'] },
   billing_overage_alerts: { org: 'org_id', conflict: ['org_id', 'period_start', 'threshold'] },
+  // Linkage findings (0382): platform-only; the daily detector upserts open ones, a platform admin decides one.
+  billing_linkage_findings: {
+    org: null,
+    platform: {
+      rows: true,
+      columns: ['org_ids', 'status', 'payer_org_id', 'last_seen_at', 'decided_at', 'decided_by'],
+    },
+    conflict: ['signal', 'signal_key'],
+  },
   // Event passes (0274): bought with the org's purchase grant; the platform starts one on terms.
   event_passes: { org: 'org_id' },
   event_pass_bindings: { org: 'org_id' },
@@ -230,6 +248,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   },
   entitlement_presets: { org: null, platform: { columns: ['value'] } },
   ...CATALOG_TABLES,
+  ...BILLING_PROVIDER_TABLES,
 };
 
 /** Why `purpose` may not write `table` this way (`op`), or null: the restricted-table and insert-only rules. */

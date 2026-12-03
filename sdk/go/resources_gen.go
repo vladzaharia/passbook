@@ -306,6 +306,30 @@ func (r *PlatformMetricsResource) RetrieveOverview(ctx context.Context, query *P
 	return &out, nil
 }
 
+type PlatformOrgsCreditsResource struct {
+	c *core
+}
+
+func newPlatformOrgsCreditsResource(c *core) *PlatformOrgsCreditsResource {
+	return &PlatformOrgsCreditsResource{
+		c: c,
+	}
+}
+
+// Create Record a USD credit on an organization (Idempotency-Key) `POST /api/v1/platform/orgs/{id}/billing/credits`
+func (r *PlatformOrgsCreditsResource) Create(ctx context.Context, id string, body *PlatformOrgsCreditsCreateBody, opts ...RequestOption) (*PlatformOrgsCreditsCreateResult, error) {
+	var out PlatformOrgsCreditsCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/credits", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List an organization's credits, newest first `GET /api/v1/platform/orgs/{id}/billing/credits`
+func (r *PlatformOrgsCreditsResource) List(ctx context.Context, id string, query *PlatformOrgsCreditsListQuery, opts ...RequestOption) *Pager[PlatformOrgsCreditsListItem] {
+	return newPager[PlatformOrgsCreditsListItem](r.c, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/credits", query: queryValues(query)}, "cursor", opts)
+}
+
 type PlatformOrgsBillingResource struct {
 	c *core
 }
@@ -314,6 +338,24 @@ func newPlatformOrgsBillingResource(c *core) *PlatformOrgsBillingResource {
 	return &PlatformOrgsBillingResource{
 		c: c,
 	}
+}
+
+// AcceptOverlay Accept negotiated Enterprise terms: they replace the subscription, and the same terms again change nothing `POST /api/v1/platform/orgs/{id}/billing/overlay`
+func (r *PlatformOrgsBillingResource) AcceptOverlay(ctx context.Context, id string, body *PlatformOrgsBillingAcceptOverlayBody, opts ...RequestOption) (*PlatformOrgsBillingAcceptOverlayResult, error) {
+	var out PlatformOrgsBillingAcceptOverlayResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/overlay", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveOverlay Read an organization's Enterprise custom plan `GET /api/v1/platform/orgs/{id}/billing/overlay`
+func (r *PlatformOrgsBillingResource) RetrieveOverlay(ctx context.Context, id string, opts ...RequestOption) (*PlatformOrgsBillingRetrieveOverlayResult, error) {
+	var out PlatformOrgsBillingRetrieveOverlayResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/overlay"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // SetPlan Move an organization to a plan of the newest catalog, from now `POST /api/v1/platform/orgs/{id}/billing/plan`
@@ -474,6 +516,7 @@ func (r *PlatformOrgsPersonalLabelsResource) List(ctx context.Context, query *Pl
 
 type PlatformOrgsResource struct {
 	c                 *core
+	Credits           *PlatformOrgsCreditsResource
 	Billing           *PlatformOrgsBillingResource
 	Entitlements      *PlatformOrgsEntitlementsResource
 	Plan              *PlatformOrgsPlanResource
@@ -486,6 +529,7 @@ type PlatformOrgsResource struct {
 func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
 	return &PlatformOrgsResource{
 		c:                 c,
+		Credits:           newPlatformOrgsCreditsResource(c),
 		Billing:           newPlatformOrgsBillingResource(c),
 		Entitlements:      newPlatformOrgsEntitlementsResource(c),
 		Plan:              newPlatformOrgsPlanResource(c),
@@ -593,6 +637,131 @@ func (r *PlatformAppleIdentityMovesResource) Preview(ctx context.Context, query 
 		return nil, err
 	}
 	return &out, nil
+}
+
+type PlatformBillingLinkageResource struct {
+	c *core
+}
+
+func newPlatformBillingLinkageResource(c *core) *PlatformBillingLinkageResource {
+	return &PlatformBillingLinkageResource{
+		c: c,
+	}
+}
+
+// List List organizations that look like one customer `GET /api/v1/platform/billing/linkage`
+func (r *PlatformBillingLinkageResource) List(ctx context.Context, query *PlatformBillingLinkageListQuery, opts ...RequestOption) *Pager[PlatformBillingLinkageListItem] {
+	return newPager[PlatformBillingLinkageListItem](r.c, call{method: "GET", path: "/api/v1/platform/billing/linkage", query: queryValues(query)}, "cursor", opts)
+}
+
+// ResolveCombine Combine the finding’s organizations on one bill `POST /api/v1/platform/billing/linkage/{id}/combine`
+func (r *PlatformBillingLinkageResource) ResolveCombine(ctx context.Context, id string, body *PlatformBillingLinkageResolveCombineBody, opts ...RequestOption) (*PlatformBillingLinkageResolveCombineResult, error) {
+	var out PlatformBillingLinkageResolveCombineResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/linkage/" + pathEscape(id) + "/combine", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// ResolveDismiss Dismiss the finding: these organizations are separate customers `POST /api/v1/platform/billing/linkage/{id}/dismiss`
+func (r *PlatformBillingLinkageResource) ResolveDismiss(ctx context.Context, id string, opts ...RequestOption) (*PlatformBillingLinkageResolveDismissResult, error) {
+	var out PlatformBillingLinkageResolveDismissResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/linkage/" + pathEscape(id) + "/dismiss"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type PlatformBillingQuotesResource struct {
+	c *core
+}
+
+func newPlatformBillingQuotesResource(c *core) *PlatformBillingQuotesResource {
+	return &PlatformBillingQuotesResource{
+		c: c,
+	}
+}
+
+// Accept Accept a saved quote for an organization: its terms become the org's Enterprise overlay `POST /api/v1/platform/billing/quotes/{id}/accept`
+func (r *PlatformBillingQuotesResource) Accept(ctx context.Context, id string, body *PlatformBillingQuotesAcceptBody, opts ...RequestOption) (*PlatformBillingQuotesAcceptResult, error) {
+	var out PlatformBillingQuotesAcceptResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/" + pathEscape(id) + "/accept", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// End End a draft or sent quote now `POST /api/v1/platform/billing/quotes/{id}/expire`
+func (r *PlatformBillingQuotesResource) End(ctx context.Context, id string, body *PlatformBillingQuotesEndBody, opts ...RequestOption) (*PlatformBillingQuotesEndResult, error) {
+	var out PlatformBillingQuotesEndResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/" + pathEscape(id) + "/expire", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List saved Enterprise quotes, newest first `GET /api/v1/platform/billing/quotes`
+func (r *PlatformBillingQuotesResource) List(ctx context.Context, query *PlatformBillingQuotesListQuery, opts ...RequestOption) *Pager[PlatformBillingQuotesListItem] {
+	return newPager[PlatformBillingQuotesListItem](r.c, call{method: "GET", path: "/api/v1/platform/billing/quotes", query: queryValues(query)}, "cursor", opts)
+}
+
+// Preview Work out the floor, suggested and list-equivalent prices for Enterprise terms; saves nothing `POST /api/v1/platform/billing/quotes/estimate`
+func (r *PlatformBillingQuotesResource) Preview(ctx context.Context, body *PlatformBillingQuotesPreviewBody, opts ...RequestOption) (*PlatformBillingQuotesPreviewResult, error) {
+	var out PlatformBillingQuotesPreviewResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/estimate", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Read a saved Enterprise quote `GET /api/v1/platform/billing/quotes/{id}`
+func (r *PlatformBillingQuotesResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*PlatformBillingQuotesRetrieveResult, error) {
+	var out PlatformBillingQuotesRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/billing/quotes/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Save Save an Enterprise quote as a draft; the server works out the figures `POST /api/v1/platform/billing/quotes`
+func (r *PlatformBillingQuotesResource) Save(ctx context.Context, body *PlatformBillingQuotesSaveBody, opts ...RequestOption) (*PlatformBillingQuotesSaveResult, error) {
+	var out PlatformBillingQuotesSaveResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Send Send a draft quote: its terms are fixed from then on `POST /api/v1/platform/billing/quotes/{id}/send`
+func (r *PlatformBillingQuotesResource) Send(ctx context.Context, id string, body *PlatformBillingQuotesSendBody, opts ...RequestOption) (*PlatformBillingQuotesSendResult, error) {
+	var out PlatformBillingQuotesSendResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/quotes/" + pathEscape(id) + "/send", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update Change a draft quote; the figures are worked out again `PATCH /api/v1/platform/billing/quotes/{id}`
+func (r *PlatformBillingQuotesResource) Update(ctx context.Context, id string, body *PlatformBillingQuotesUpdateBody, opts ...RequestOption) (*PlatformBillingQuotesUpdateResult, error) {
+	var out PlatformBillingQuotesUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/platform/billing/quotes/" + pathEscape(id), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type PlatformBillingResource struct {
+	c       *core
+	Linkage *PlatformBillingLinkageResource
+	Quotes  *PlatformBillingQuotesResource
+}
+
+func newPlatformBillingResource(c *core) *PlatformBillingResource {
+	return &PlatformBillingResource{
+		c:       c,
+		Linkage: newPlatformBillingLinkageResource(c),
+		Quotes:  newPlatformBillingQuotesResource(c),
+	}
 }
 
 type PlatformCatalogResource struct {
@@ -782,7 +951,7 @@ func (r *PlatformIdpSetupResource) Retrieve(ctx context.Context, opts ...Request
 	return &out, nil
 }
 
-// Start Set up Polaris ID: groups, the PassBook app and the SCIM connection. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`
+// Start Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`
 func (r *PlatformIdpSetupResource) Start(ctx context.Context, body *PlatformIdpSetupStartBody, opts ...RequestOption) (*PlatformIdpSetupStartResult, error) {
 	var out PlatformIdpSetupStartResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/idp/setup", body: body}, &out, opts); err != nil {
@@ -1040,7 +1209,7 @@ func (r *PlatformSettingsResource) Retrieve(ctx context.Context, opts ...Request
 	return &out, nil
 }
 
-// Update Update the platform settings: a platform admin session (a sign-in setting, auth.* or oidc.*, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.* or oidc.* `PUT /api/v1/platform/settings`
+// Update Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide or billing.costModel `PUT /api/v1/platform/settings`
 func (r *PlatformSettingsResource) Update(ctx context.Context, body *PlatformSettingsUpdateBody, opts ...RequestOption) (*PlatformSettingsUpdateResult, error) {
 	var out PlatformSettingsUpdateResult
 	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/platform/settings", body: body}, &out, opts); err != nil {
@@ -1394,6 +1563,7 @@ type PlatformResource struct {
 	AppleCalls         *PlatformAppleCallsResource
 	AppleIdentities    *PlatformAppleIdentitiesResource
 	AppleIdentityMoves *PlatformAppleIdentityMovesResource
+	Billing            *PlatformBillingResource
 	Catalog            *PlatformCatalogResource
 	EntitlementPresets *PlatformEntitlementPresetsResource
 	Idp                *PlatformIdpResource
@@ -1418,6 +1588,7 @@ func newPlatformResource(c *core) *PlatformResource {
 		AppleCalls:         newPlatformAppleCallsResource(c),
 		AppleIdentities:    newPlatformAppleIdentitiesResource(c),
 		AppleIdentityMoves: newPlatformAppleIdentityMovesResource(c),
+		Billing:            newPlatformBillingResource(c),
 		Catalog:            newPlatformCatalogResource(c),
 		EntitlementPresets: newPlatformEntitlementPresetsResource(c),
 		Idp:                newPlatformIdpResource(c),
@@ -1847,6 +2018,15 @@ func newConnectionsOutboundResource(c *core) *ConnectionsOutboundResource {
 	}
 }
 
+// Retrieve Read the outbound sync rules and backlog `GET /api/v1/connections/{id}/outbound`
+func (r *ConnectionsOutboundResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsOutboundRetrieveResult, error) {
+	var out ConnectionsOutboundRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connections/" + pathEscape(id) + "/outbound"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Set Turn outbound sync on or off `PUT /api/v1/connections/{id}/outbound`
 func (r *ConnectionsOutboundResource) Set(ctx context.Context, id string, body *ConnectionsOutboundSetBody, opts ...RequestOption) (*ConnectionsOutboundSetResult, error) {
 	var out ConnectionsOutboundSetResult
@@ -1938,6 +2118,21 @@ func (r *ConnectionsWebhookFailuresResource) Resolve(ctx context.Context, id str
 	return &out, nil
 }
 
+type ConnectionsZapierHooksResource struct {
+	c *core
+}
+
+func newConnectionsZapierHooksResource(c *core) *ConnectionsZapierHooksResource {
+	return &ConnectionsZapierHooksResource{
+		c: c,
+	}
+}
+
+// Delete Remove one hook of a Zapier connection; its Zap stops getting events `DELETE /api/v1/connections/{id}/zapier-hooks/{hookId}`
+func (r *ConnectionsZapierHooksResource) Delete(ctx context.Context, id string, hookId string, opts ...RequestOption) error {
+	return r.c.do(ctx, call{method: "DELETE", path: "/api/v1/connections/" + pathEscape(id) + "/zapier-hooks/" + pathEscape(hookId)}, nil, opts)
+}
+
 type ConnectionsResource struct {
 	c               *core
 	Uploads         *ConnectionsUploadsResource
@@ -1950,6 +2145,7 @@ type ConnectionsResource struct {
 	Setup           *ConnectionsSetupResource
 	WebhookArrivals *ConnectionsWebhookArrivalsResource
 	WebhookFailures *ConnectionsWebhookFailuresResource
+	ZapierHooks     *ConnectionsZapierHooksResource
 }
 
 func newConnectionsResource(c *core) *ConnectionsResource {
@@ -1965,6 +2161,7 @@ func newConnectionsResource(c *core) *ConnectionsResource {
 		Setup:           newConnectionsSetupResource(c),
 		WebhookArrivals: newConnectionsWebhookArrivalsResource(c),
 		WebhookFailures: newConnectionsWebhookFailuresResource(c),
+		ZapierHooks:     newConnectionsZapierHooksResource(c),
 	}
 }
 
@@ -1981,6 +2178,15 @@ func (r *ConnectionsResource) Backfill(ctx context.Context, id string, body *Con
 func (r *ConnectionsResource) Create(ctx context.Context, body *ConnectionsCreateBody, opts ...RequestOption) (*ConnectionsCreateResult, error) {
 	var out ConnectionsCreateResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// CreateZapierKey Make a Zapier connection's key (secret shown once); a new key replaces the old one `POST /api/v1/connections/{id}/zapier-key`
+func (r *ConnectionsResource) CreateZapierKey(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsCreateZapierKeyResult, error) {
+	var out ConnectionsCreateZapierKeyResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/connections/" + pathEscape(id) + "/zapier-key"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -2154,15 +2360,36 @@ func (r *ConnectorsRecipeSetupResource) Retrieve(ctx context.Context, recipe str
 	return &out, nil
 }
 
+type ConnectorsObjectsResource struct {
+	c *core
+}
+
+func newConnectorsObjectsResource(c *core) *ConnectorsObjectsResource {
+	return &ConnectorsObjectsResource{
+		c: c,
+	}
+}
+
+// List List what a connector type can sync `GET /api/v1/connectors/{type}/objects`
+func (r *ConnectorsObjectsResource) List(ctx context.Context, type_ string, opts ...RequestOption) (*ConnectorsObjectsListResult, error) {
+	var out ConnectorsObjectsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connectors/" + pathEscape(type_) + "/objects"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type ConnectorsResource struct {
 	c           *core
 	RecipeSetup *ConnectorsRecipeSetupResource
+	Objects     *ConnectorsObjectsResource
 }
 
 func newConnectorsResource(c *core) *ConnectorsResource {
 	return &ConnectorsResource{
 		c:           c,
 		RecipeSetup: newConnectorsRecipeSetupResource(c),
+		Objects:     newConnectorsObjectsResource(c),
 	}
 }
 
@@ -2375,6 +2602,15 @@ func (r *IdentitiesResource) Renew(ctx context.Context, id string, opts ...Reque
 	return &out, nil
 }
 
+// Retire Retire an identity of the organization for good (Idempotency-Key) `POST /api/v1/identities/{id}/retire`
+func (r *IdentitiesResource) Retire(ctx context.Context, id string, body *IdentitiesRetireBody, opts ...RequestOption) (*IdentitiesRetireResult, error) {
+	var out IdentitiesRetireResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/identities/" + pathEscape(id) + "/retire", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Retrieve Get an Apple identity `GET /api/v1/identities/{id}`
 func (r *IdentitiesResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*IdentitiesRetrieveResult, error) {
 	var out IdentitiesRetrieveResult
@@ -2410,6 +2646,15 @@ func newScanningSessionsDevicesResource(c *core) *ScanningSessionsDevicesResourc
 	return &ScanningSessionsDevicesResource{
 		c: c,
 	}
+}
+
+// ClearPINLock Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`
+func (r *ScanningSessionsDevicesResource) ClearPINLock(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesClearPinLockResult, error) {
+	var out ScanningSessionsDevicesClearPinLockResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/clear-pin-lock"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // Create Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`
@@ -2779,6 +3024,66 @@ func (r *NfcTagsResource) Retrieve(ctx context.Context, id string, opts ...Reque
 	return &out, nil
 }
 
+type NfcTagProgramsResource struct {
+	c *core
+}
+
+func newNfcTagProgramsResource(c *core) *NfcTagProgramsResource {
+	return &NfcTagProgramsResource{
+		c: c,
+	}
+}
+
+// Cancel Stop setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/abort`
+func (r *NfcTagProgramsResource) Cancel(ctx context.Context, id string, body *NfcTagProgramsCancelBody, opts ...RequestOption) (*NfcTagProgramsCancelResult, error) {
+	var out NfcTagProgramsCancelResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/abort", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Complete Finish setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/result`
+func (r *NfcTagProgramsResource) Complete(ctx context.Context, id string, body *NfcTagProgramsCompleteBody, opts ...RequestOption) (*NfcTagProgramsCompleteResult, error) {
+	var out NfcTagProgramsCompleteResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/result", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Confirm Answer the second authentication `POST /api/v1/nfc/tag-programs/{id}/reauth`
+func (r *NfcTagProgramsResource) Confirm(ctx context.Context, id string, body *NfcTagProgramsConfirmBody, opts ...RequestOption) (*NfcTagProgramsConfirmResult, error) {
+	var out NfcTagProgramsConfirmResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/reauth", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Probe Report the tag key versions `POST /api/v1/nfc/tag-programs/{id}/probe`
+func (r *NfcTagProgramsResource) Probe(ctx context.Context, id string, body *NfcTagProgramsProbeBody, opts ...RequestOption) (NfcTagProgramsProbeResult, error) {
+	var out NfcTagProgramsProbeResult
+	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/probe", body: body}, &out, opts)
+	return out, err
+}
+
+// Start Start setting up a Secure tag `POST /api/v1/nfc/tag-programs`
+func (r *NfcTagProgramsResource) Start(ctx context.Context, body *NfcTagProgramsStartBody, opts ...RequestOption) (*NfcTagProgramsStartResult, error) {
+	var out NfcTagProgramsStartResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Verify Answer auth part 2 `POST /api/v1/nfc/tag-programs/{id}/auth`
+func (r *NfcTagProgramsResource) Verify(ctx context.Context, id string, body *NfcTagProgramsVerifyBody, opts ...RequestOption) (NfcTagProgramsVerifyResult, error) {
+	var out NfcTagProgramsVerifyResult
+	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/auth", body: body}, &out, opts)
+	return out, err
+}
+
 type NfcTagTypesResource struct {
 	c *core
 }
@@ -2822,20 +3127,22 @@ func (r *NfcTagTypesResource) Update(ctx context.Context, id string, body *NfcTa
 }
 
 type NfcResource struct {
-	c        *core
-	Bindings *NfcBindingsResource
-	Keysets  *NfcKeysetsResource
-	Tags     *NfcTagsResource
-	TagTypes *NfcTagTypesResource
+	c           *core
+	Bindings    *NfcBindingsResource
+	Keysets     *NfcKeysetsResource
+	Tags        *NfcTagsResource
+	TagPrograms *NfcTagProgramsResource
+	TagTypes    *NfcTagTypesResource
 }
 
 func newNfcResource(c *core) *NfcResource {
 	return &NfcResource{
-		c:        c,
-		Bindings: newNfcBindingsResource(c),
-		Keysets:  newNfcKeysetsResource(c),
-		Tags:     newNfcTagsResource(c),
-		TagTypes: newNfcTagTypesResource(c),
+		c:           c,
+		Bindings:    newNfcBindingsResource(c),
+		Keysets:     newNfcKeysetsResource(c),
+		Tags:        newNfcTagsResource(c),
+		TagPrograms: newNfcTagProgramsResource(c),
+		TagTypes:    newNfcTagTypesResource(c),
 	}
 }
 
@@ -3169,9 +3476,9 @@ func newOrgsResource(c *core) *OrgsResource {
 }
 
 // RetrievePassSetup Read an organization's brand, channels and accounts in the caller's mode `GET /api/v1/orgs/{orgId}/pass-setup`
-func (r *OrgsResource) RetrievePassSetup(ctx context.Context, orgId string, opts ...RequestOption) (*OrgsRetrievePassSetupResult, error) {
+func (r *OrgsResource) RetrievePassSetup(ctx context.Context, orgId string, query *OrgsRetrievePassSetupQuery, opts ...RequestOption) (*OrgsRetrievePassSetupResult, error) {
 	var out OrgsRetrievePassSetupResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/pass-setup"}, &out, opts); err != nil {
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/pass-setup", query: queryValues(query)}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -3298,6 +3605,111 @@ func (r *UsageResource) RetrieveDaily(ctx context.Context, id string, query *Usa
 	return &out, nil
 }
 
+type BrandsImagesResource struct {
+	c *core
+}
+
+func newBrandsImagesResource(c *core) *BrandsImagesResource {
+	return &BrandsImagesResource{
+		c: c,
+	}
+}
+
+// Delete Remove the brand logo or icon `DELETE /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}`
+func (r *BrandsImagesResource) Delete(ctx context.Context, orgId string, brandId string, slot string, opts ...RequestOption) (*BrandsImagesDeleteResult, error) {
+	var out BrandsImagesDeleteResult
+	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands/" + pathEscape(brandId) + "/branding/" + pathEscape(slot)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Download the brand logo or icon `GET /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}/{scale}`
+func (r *BrandsImagesResource) Retrieve(ctx context.Context, orgId string, brandId string, slot string, scale string, opts ...RequestOption) (*http.Response, error) {
+	return r.c.download(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands/" + pathEscape(brandId) + "/branding/" + pathEscape(slot) + "/" + pathEscape(scale)}, opts)
+}
+
+// Upload Upload the brand logo or icon (@3x PNG; @2x derived), same rules as the organization’s `PUT /api/v1/orgs/{orgId}/brands/{brandId}/branding/{slot}`
+func (r *BrandsImagesResource) Upload(ctx context.Context, orgId string, brandId string, slot string, body *BrandsImagesUploadBody, opts ...RequestOption) (*BrandsImagesUploadResult, error) {
+	var out BrandsImagesUploadResult
+	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands/" + pathEscape(brandId) + "/branding/" + pathEscape(slot), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type BrandsResource struct {
+	c      *core
+	Images *BrandsImagesResource
+}
+
+func newBrandsResource(c *core) *BrandsResource {
+	return &BrandsResource{
+		c:      c,
+		Images: newBrandsImagesResource(c),
+	}
+}
+
+// Archive Archive a brand and free its slot; refused while templates use it `DELETE /api/v1/orgs/{orgId}/brands/{brandId}`
+func (r *BrandsResource) Archive(ctx context.Context, orgId string, brandId string, opts ...RequestOption) (*BrandsArchiveResult, error) {
+	var out BrandsArchiveResult
+	if err := r.c.do(ctx, call{method: "DELETE", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands/" + pathEscape(brandId)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Create Create a brand; it takes a slot of the identity limit (Idempotency-Key) `POST /api/v1/orgs/{orgId}/brands`
+func (r *BrandsResource) Create(ctx context.Context, orgId string, body *BrandsCreateBody, opts ...RequestOption) (*BrandsCreateResult, error) {
+	var out BrandsCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List the organization and its brands, with the identity slots in use `GET /api/v1/orgs/{orgId}/brands`
+func (r *BrandsResource) List(ctx context.Context, orgId string, query *BrandsListQuery, opts ...RequestOption) *Pager[BrandsListItem] {
+	return newPager[BrandsListItem](r.c, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands", query: queryValues(query)}, "cursor", opts)
+}
+
+// Retrieve Read a brand `GET /api/v1/orgs/{orgId}/brands/{brandId}`
+func (r *BrandsResource) Retrieve(ctx context.Context, orgId string, brandId string, opts ...RequestOption) (*BrandsRetrieveResult, error) {
+	var out BrandsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands/" + pathEscape(brandId)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update Change a brand’s name or look; expectedRevision guards against a stale edit `PATCH /api/v1/orgs/{orgId}/brands/{brandId}`
+func (r *BrandsResource) Update(ctx context.Context, orgId string, brandId string, body *BrandsUpdateBody, opts ...RequestOption) (*BrandsUpdateResult, error) {
+	var out BrandsUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/orgs/" + pathEscape(orgId) + "/brands/" + pathEscape(brandId), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type IdentityRunsResource struct {
+	c *core
+}
+
+func newIdentityRunsResource(c *core) *IdentityRunsResource {
+	return &IdentityRunsResource{
+		c: c,
+	}
+}
+
+// StartManaged Start the managed Apple identity of an organization (Idempotency-Key) `POST /api/v1/orgs/{orgId}/identities/apple`
+func (r *IdentityRunsResource) StartManaged(ctx context.Context, orgId string, body *IdentityRunsStartManagedBody, opts ...RequestOption) (*IdentityRunsStartManagedResult, error) {
+	var out IdentityRunsStartManagedResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/identities/apple", body: body, idempotent: true}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type PrintDesignsResource struct {
 	c *core
 }
@@ -3334,6 +3746,58 @@ func (r *PrintDesignsResource) Retrieve(ctx context.Context, orgId string, id st
 		return nil, err
 	}
 	return &out, nil
+}
+
+type WalletAccountsGoogleManagedResource struct {
+	c *core
+}
+
+func newWalletAccountsGoogleManagedResource(c *core) *WalletAccountsGoogleManagedResource {
+	return &WalletAccountsGoogleManagedResource{
+		c: c,
+	}
+}
+
+// Create Ask PassBook for a managed Google issuer `POST /api/v1/orgs/{orgId}/wallet-accounts/google/managed`
+func (r *WalletAccountsGoogleManagedResource) Create(ctx context.Context, orgId string, body *WalletAccountsGoogleManagedCreateBody, opts ...RequestOption) (*WalletAccountsGoogleManagedCreateResult, error) {
+	var out WalletAccountsGoogleManagedCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/wallet-accounts/google/managed", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type WalletAccountsGoogleIssuersResource struct {
+	c *core
+}
+
+func newWalletAccountsGoogleIssuersResource(c *core) *WalletAccountsGoogleIssuersResource {
+	return &WalletAccountsGoogleIssuersResource{
+		c: c,
+	}
+}
+
+// Retire Retire a managed Google issuer for good `POST /api/v1/orgs/{orgId}/wallet-accounts/google/{credentialId}/retire`
+func (r *WalletAccountsGoogleIssuersResource) Retire(ctx context.Context, orgId string, credentialId string, opts ...RequestOption) (*WalletAccountsGoogleIssuersRetireResult, error) {
+	var out WalletAccountsGoogleIssuersRetireResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/wallet-accounts/google/" + pathEscape(credentialId) + "/retire"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type WalletAccountsResource struct {
+	c             *core
+	GoogleManaged *WalletAccountsGoogleManagedResource
+	GoogleIssuers *WalletAccountsGoogleIssuersResource
+}
+
+func newWalletAccountsResource(c *core) *WalletAccountsResource {
+	return &WalletAccountsResource{
+		c:             c,
+		GoogleManaged: newWalletAccountsGoogleManagedResource(c),
+		GoogleIssuers: newWalletAccountsGoogleIssuersResource(c),
+	}
 }
 
 type WalletHealthResource struct {
@@ -3503,6 +3967,25 @@ func (r *PassImportsResource) SendEmails(ctx context.Context, id string, body *P
 func (r *PassImportsResource) Undo(ctx context.Context, id string, body *PassImportsUndoBody, opts ...RequestOption) (*PassImportsUndoResult, error) {
 	var out PassImportsUndoResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/pass-imports/" + pathEscape(id) + "/undo", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type PassesAgreementsResource struct {
+	c *core
+}
+
+func newPassesAgreementsResource(c *core) *PassesAgreementsResource {
+	return &PassesAgreementsResource{
+		c: c,
+	}
+}
+
+// List The agreements a pass has accepted, newest first `GET /api/v1/passes/{id}/agreements`
+func (r *PassesAgreementsResource) List(ctx context.Context, id string, opts ...RequestOption) (*PassesAgreementsListResult, error) {
+	var out PassesAgreementsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/agreements"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -3816,6 +4299,7 @@ func (r *PassesStampsResource) Apply(ctx context.Context, id string, body *Passe
 
 type PassesResource struct {
 	c            *core
+	Agreements   *PassesAgreementsResource
 	Assets       *PassesAssetsResource
 	Channels     *PassesChannelsResource
 	CheckInRules *PassesCheckInRulesResource
@@ -3831,6 +4315,7 @@ type PassesResource struct {
 func newPassesResource(c *core) *PassesResource {
 	return &PassesResource{
 		c:            c,
+		Agreements:   newPassesAgreementsResource(c),
 		Assets:       newPassesAssetsResource(c),
 		Channels:     newPassesChannelsResource(c),
 		CheckInRules: newPassesCheckInRulesResource(c),
@@ -4730,6 +5215,34 @@ func (r *TemplatesReviewsResource) Request(ctx context.Context, id string, body 
 	return out, err
 }
 
+type TemplatesBrandResource struct {
+	c *core
+}
+
+func newTemplatesBrandResource(c *core) *TemplatesBrandResource {
+	return &TemplatesBrandResource{
+		c: c,
+	}
+}
+
+// Preview Count the Live passes that stay on their brand if the draft brand changes `GET /api/v1/templates/{id}/brand/preview`
+func (r *TemplatesBrandResource) Preview(ctx context.Context, id string, query *TemplatesBrandPreviewQuery, opts ...RequestOption) (*TemplatesBrandPreviewResult, error) {
+	var out TemplatesBrandPreviewResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/templates/" + pathEscape(id) + "/brand/preview", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Set Set the draft brand of a template; Live passes keep theirs until a Live release `PUT /api/v1/templates/{id}/brand`
+func (r *TemplatesBrandResource) Set(ctx context.Context, id string, body *TemplatesBrandSetBody, opts ...RequestOption) (*TemplatesBrandSetResult, error) {
+	var out TemplatesBrandSetResult
+	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/templates/" + pathEscape(id) + "/brand", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type TemplatesCandidatesResource struct {
 	c *core
 }
@@ -4865,6 +5378,7 @@ func (r *TemplatesVersionsResource) RetrieveWalletReports(ctx context.Context, i
 type TemplatesResource struct {
 	c          *core
 	Reviews    *TemplatesReviewsResource
+	Brand      *TemplatesBrandResource
 	Candidates *TemplatesCandidatesResource
 	Channels   *TemplatesChannelsResource
 	Releases   *TemplatesReleasesResource
@@ -4875,6 +5389,7 @@ func newTemplatesResource(c *core) *TemplatesResource {
 	return &TemplatesResource{
 		c:          c,
 		Reviews:    newTemplatesReviewsResource(c),
+		Brand:      newTemplatesBrandResource(c),
 		Candidates: newTemplatesCandidatesResource(c),
 		Channels:   newTemplatesChannelsResource(c),
 		Releases:   newTemplatesReleasesResource(c),
@@ -5238,6 +5753,70 @@ func (r *WebhookEndpointsResource) Update(ctx context.Context, id string, body *
 	return &out, nil
 }
 
+type ZapierHooksResource struct {
+	c *core
+}
+
+func newZapierHooksResource(c *core) *ZapierHooksResource {
+	return &ZapierHooksResource{
+		c: c,
+	}
+}
+
+// Create Subscribe a Zap: an endpoint this connection owns `POST /api/v1/zapier/hooks`
+func (r *ZapierHooksResource) Create(ctx context.Context, body *ZapierHooksCreateBody, opts ...RequestOption) (*ZapierHooksCreateResult, error) {
+	var out ZapierHooksCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/zapier/hooks", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Delete Unsubscribe a Zap (204 for an id this connection does not own) `DELETE /api/v1/zapier/hooks/{id}`
+func (r *ZapierHooksResource) Delete(ctx context.Context, id string, opts ...RequestOption) error {
+	return r.c.do(ctx, call{method: "DELETE", path: "/api/v1/zapier/hooks/" + pathEscape(id)}, nil, opts)
+}
+
+type ZapierSamplesResource struct {
+	c *core
+}
+
+func newZapierSamplesResource(c *core) *ZapierSamplesResource {
+	return &ZapierSamplesResource{
+		c: c,
+	}
+}
+
+// Retrieve A sample event, as the Zap trigger reads it (perform-list and sample data) `GET /api/v1/zapier/samples/{event}`
+func (r *ZapierSamplesResource) Retrieve(ctx context.Context, event string, opts ...RequestOption) (ZapierSamplesRetrieveResult, error) {
+	var out ZapierSamplesRetrieveResult
+	err := r.c.do(ctx, call{method: "GET", path: "/api/v1/zapier/samples/" + pathEscape(event)}, &out, opts)
+	return out, err
+}
+
+type ZapierResource struct {
+	c       *core
+	Hooks   *ZapierHooksResource
+	Samples *ZapierSamplesResource
+}
+
+func newZapierResource(c *core) *ZapierResource {
+	return &ZapierResource{
+		c:       c,
+		Hooks:   newZapierHooksResource(c),
+		Samples: newZapierSamplesResource(c),
+	}
+}
+
+// RetrieveCurrent The organization, mode and connection of this Zapier key `GET /api/v1/zapier/me`
+func (r *ZapierResource) RetrieveCurrent(ctx context.Context, opts ...RequestOption) (*ZapierRetrieveCurrentResult, error) {
+	var out ZapierRetrieveCurrentResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/zapier/me"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Resources are every resource, named as in docs/api/sdk-names.json.
 type Resources struct {
 	APIKeys              *ApiKeysResource
@@ -5266,7 +5845,10 @@ type Resources struct {
 	Invitations          *InvitationsResource
 	Memberships          *MembershipsResource
 	Usage                *UsageResource
+	Brands               *BrandsResource
+	IdentityRuns         *IdentityRunsResource
 	PrintDesigns         *PrintDesignsResource
+	WalletAccounts       *WalletAccountsResource
 	WalletHealth         *WalletHealthResource
 	PassImports          *PassImportsResource
 	Passes               *PassesResource
@@ -5290,6 +5872,7 @@ type Resources struct {
 	Blueprints           *BlueprintsResource
 	TestEmails           *TestEmailsResource
 	WebhookEndpoints     *WebhookEndpointsResource
+	Zapier               *ZapierResource
 }
 
 func newResources(c *core) Resources {
@@ -5320,7 +5903,10 @@ func newResources(c *core) Resources {
 		Invitations:          newInvitationsResource(c),
 		Memberships:          newMembershipsResource(c),
 		Usage:                newUsageResource(c),
+		Brands:               newBrandsResource(c),
+		IdentityRuns:         newIdentityRunsResource(c),
 		PrintDesigns:         newPrintDesignsResource(c),
+		WalletAccounts:       newWalletAccountsResource(c),
 		WalletHealth:         newWalletHealthResource(c),
 		PassImports:          newPassImportsResource(c),
 		Passes:               newPassesResource(c),
@@ -5344,5 +5930,6 @@ func newResources(c *core) Resources {
 		Blueprints:           newBlueprintsResource(c),
 		TestEmails:           newTestEmailsResource(c),
 		WebhookEndpoints:     newWebhookEndpointsResource(c),
+		Zapier:               newZapierResource(c),
 	}
 }

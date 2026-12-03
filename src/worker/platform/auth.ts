@@ -3,6 +3,7 @@ import { getCookie } from 'hono/cookie';
 import { createMiddleware } from 'hono/factory';
 import { ApiScopeSchema, MODE_HEADER, type Mode } from '../../shared/contracts/common.ts';
 import type { SignInLevel } from '../../shared/sign-in.ts';
+import { meterApiCall } from './api-call-meter.ts';
 import {
   authorityUnproven,
   capabilityState,
@@ -75,10 +76,7 @@ export const keyCaller = (c: Context): KeyCaller => keyCallerOf(c, SESSION_COOKI
 /** What a script sends when its key variable is unset or never expanded. Purely syntactic: no key is looked up. */
 const PLACEHOLDER = /^(?:undefined|null|none|nil|\$\{?\w+\}?|%\w+%)$/i;
 
-/**
- * The key an Authorization header carries: `{ token }`; `'empty'` when it names no key (`Bearer`, `Bearer undefined`,
- * `Bearer $PASSBOOK_KEY`, or a bare key with no scheme); `null` for no header, another scheme or anything else.
- */
+/** The Authorization key: `{ token }`; `'empty'` when it names none (`Bearer`, `Bearer undefined`, a bare key); else `null`. */
 export function bearerOf(c: Context): { token: string } | 'empty' | null {
   const header = c.req.header('authorization')?.trim();
   if (!header) return null;
@@ -247,6 +245,7 @@ export function requireCaller(auth: RouteAuth): MiddlewareHandler<AppBindings> {
         return next();
       }
       if (platformKeysOwn && admitOwnPlatformRead(c, key)) return next();
+      meterApiCall(c, key);
       // A sandbox never holds Live: a key that asks for it is told, not quietly served Test.
       if (key.orgKind === 'developer' && modeHeaderOf(c) === 'live') throw orgTestOnly();
       const needed = neededScope(rule, c, key.scopes);

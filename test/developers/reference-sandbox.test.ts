@@ -42,6 +42,8 @@ const SCAN_INPUT = new Set([
   'scan.postScanActions',
   // Device-only: a key gets 403 API_KEY_ROUTE (staff-device-architecture: /scan/help is the device's, admins use /scan-help).
   'scan.postScanHelp',
+  // Device-only: the override starts at the requester's scanner session; a key gets 403 API_KEY_ROUTE.
+  'scan.postScanApprovalsOverride',
 ]);
 
 /** Every POST and PATCH whose example names a template (`templateId`, `templateIds`) or carries an `input` object. */
@@ -91,8 +93,13 @@ const KNOWN_R13: Record<string, string> = {
   'scanners.postScanningSessions': 'needs a credential key, which a sandbox key cannot be (401)',
   'scan-events.postScanEvents':
     'scanner devices are not in the sandbox plan (FEATURE_NOT_INCLUDED)',
+  'wallet-identities.postPlatformAppleIdentityMoves':
+    'a platform route, and a sandbox key is never a platform key (PLATFORM_KEY_REQUIRED, 403)',
+  'billing.postPlatformBillingQuotes':
+    'a platform route, and a sandbox key is never a platform key (PLATFORM_KEY_REQUIRED, 403)',
   'wallet-providers.postWalletProvidersReissue':
     'Google and Samsung ship dark: it answers WALLET_PROVIDER_DISABLED',
+  'zapier.postZapierHooks': 'a sandbox key never holds the zapier scope (MISSING_SCOPE, 403)',
 };
 
 let kit: BlueprintKit;
@@ -172,6 +179,7 @@ const call = (method: string, path: string, body: string) =>
 /** The examples this test selects: a new one must be added here (and made to work, or listed in KNOWN_R13). */
 const PINNED = [
   'billing.postOrgsByIdBillingEventPasses',
+  'billing.postPlatformBillingQuotes',
   'broadcasts.patchBroadcastsById',
   'broadcasts.postBroadcasts',
   'broadcasts.postBroadcastsPreview',
@@ -185,8 +193,10 @@ const PINNED = [
   'scan-events.postScanEvents',
   'scanners.postScanningSessions',
   'templates.postTemplatesByIdPreview',
+  'wallet-identities.postPlatformAppleIdentityMoves',
   'wallet-providers.postWalletProvidersReissue',
   'webhooks.postWebhookEndpoints',
+  'zapier.postZapierHooks',
 ];
 
 /** What the API says of an example that still does not fit the sandbox: refused, or an import that did not map. */

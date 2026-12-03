@@ -96,4 +96,17 @@ describe('DELETE /passes/:id on an owned pass', () => {
     expect(await deletedRow(pass.id)).toEqual({ deleted: 0, owner: user.id });
     expect(await block(pass.id, user.id)).toBeNull();
   });
+
+  it('the granted delete drops the pass’s Find me keys', async () => {
+    const pass = await kit.pass();
+    await run(
+      kit.env.DB,
+      `INSERT INTO scan_kiosk_lookup_keys (org_id, mode, kind, key, pass_id) VALUES (?, ?, 'email', 'k1', ?)`,
+      [pass.orgId, pass.mode, pass.id],
+    );
+    expect((await del(pass.id)).status).toBe(200);
+    expect(
+      await first(kit.env.DB, 'SELECT 1 FROM scan_kiosk_lookup_keys WHERE pass_id = ?', [pass.id]),
+    ).toBeNull();
+  });
 });

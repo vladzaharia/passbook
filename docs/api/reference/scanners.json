@@ -120,7 +120,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -177,7 +180,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -238,7 +244,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -304,7 +313,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -389,7 +401,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "display": {
+              "arrangement": "operator-customer"
+            }
           },
           "timeZone": "America/Los_Angeles",
           "status": "paired",
@@ -460,7 +475,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -681,6 +699,7 @@
                 "formats": ["ndef"]
               },
               "haptics": false,
+              "lock": "manual",
               "vas": {
                 "deviceSupported": false,
                 "available": false,
@@ -729,6 +748,18 @@
                 "charging": false
               },
               "code": "READER_NOT_FOUND"
+            },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
             },
             "draftFailures": 1,
             "surfaces": ["phone"],
@@ -878,6 +909,7 @@
                 "formats": ["ndef"]
               },
               "haptics": false,
+              "lock": "manual",
               "vas": {
                 "deviceSupported": false,
                 "available": false,
@@ -926,6 +958,18 @@
                 "charging": false
               },
               "code": "READER_NOT_FOUND"
+            },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
             },
             "draftFailures": 1,
             "surfaces": ["phone"],
@@ -1079,6 +1123,7 @@
                 "formats": ["ndef"]
               },
               "haptics": false,
+              "lock": "manual",
               "vas": {
                 "deviceSupported": false,
                 "available": false,
@@ -1127,6 +1172,18 @@
                 "charging": false
               },
               "code": "READER_NOT_FOUND"
+            },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
             },
             "draftFailures": 1,
             "surfaces": ["phone"],
@@ -1216,6 +1273,7 @@
             "formats": ["ndef"]
           },
           "haptics": false,
+          "lock": "manual",
           "vas": {
             "deviceSupported": false,
             "available": false,
@@ -1264,6 +1322,18 @@
             "charging": false
           },
           "code": "READER_NOT_FOUND"
+        },
+        "displays": [
+          {
+            "id": "main",
+            "kind": "inner",
+            "width": 320,
+            "height": 100
+          }
+        ],
+        "arrangement": {
+          "key": "tier",
+          "source": "device"
         },
         "draftFailures": 1,
         "surfaces": ["phone"],
@@ -1352,6 +1422,7 @@
             "formats": ["ndef"]
           },
           "haptics": false,
+          "lock": "manual",
           "vas": {
             "deviceSupported": false,
             "available": false,
@@ -1400,6 +1471,18 @@
             "charging": false
           },
           "code": "READER_NOT_FOUND"
+        },
+        "displays": [
+          {
+            "id": "main",
+            "kind": "inner",
+            "width": 320,
+            "height": 100
+          }
+        ],
+        "arrangement": {
+          "key": "tier",
+          "source": "device"
         },
         "draftFailures": 1,
         "surfaces": ["phone"],
@@ -1463,7 +1546,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1521,7 +1607,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "display": {
+              "arrangement": "operator-customer"
+            }
           },
           "timeZone": "America/Los_Angeles",
           "status": "paired",
@@ -1596,7 +1685,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1671,7 +1763,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1840,6 +1935,7 @@
                 "formats": ["ndef"]
               },
               "haptics": false,
+              "lock": "manual",
               "vas": {
                 "deviceSupported": false,
                 "available": false,
@@ -1888,6 +1984,18 @@
                 "charging": false
               },
               "code": "READER_NOT_FOUND"
+            },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
             },
             "draftFailures": 1,
             "surfaces": ["phone"],
@@ -2081,7 +2189,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "display": {
+          "arrangement": "operator-customer"
+        }
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -2317,7 +2428,17 @@
       "misses": {
         "today": 7,
         "locked": false
-      }
+      },
+      "pinLocked": false,
+      "pinLockScope": "device"
+    }
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdClearPinLock": {
+    "description": "Frees a kiosk locked out by wrong staff PINs. Clears its hour and day counters, not the organization's shared one.",
+    "response": {
+      "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+      "pinLocked": false,
+      "pinLockScope": "device"
     }
   },
   "scanners.getKioskPresets": {

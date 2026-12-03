@@ -10,6 +10,7 @@ import {
   type Override,
   StaleScanAuthority,
 } from './act-override.ts';
+import { loadActOverride, overrideDecision } from './act-override-spend.ts';
 import type { ActionHistoryPreflight, ActionPreflight } from './act-preflight.ts';
 import { loadRedeem } from './act-redeem.ts';
 import type { StopContext } from './act-stop.ts';
@@ -136,7 +137,7 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
   if (
     checks.some((check) => !check.allow) &&
     (!checks.every((check) => check.allow || check.why === 'needs_approval') ||
-      (!req.approval && !req.redeem && !req.approveAs))
+      (!req.approval && !req.redeem && !req.approveAs && !req.override))
   ) {
     return {
       outcome: await answerWithoutRow(stopFor(action), approvalStop(found), {
@@ -164,9 +165,14 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
     needsApproval && !approval && req.redeem
       ? await loadRedeem(ctx, actor, req.redeem, requestHash, found.pass.id, deskOk)
       : null;
+  // An in-person override (BL6): one grant, this action; the batch spends it.
+  const overridden =
+    needsApproval && !approval && !redeemed && req.override
+      ? await loadActOverride(ctx, actor, req, requestHash, found.pass.id, action.id, deskOk)
+      : null;
   // Approve as (D29): read and refused here, before anything is reserved; the grant re-fences the named person.
   const approvedAs =
-    needsApproval && !approval && !redeemed && req.approveAs
+    needsApproval && !approval && !redeemed && !overridden && req.approveAs
       ? await loadApproveAs(ctx, authorityActor, req.approveAs, deskOk)
       : null;
   const now = ctx.clock.now();
@@ -234,9 +240,11 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
     if (reservation && !verified) throw new StaleScanAuthority();
     const decided = approvedAs
       ? approveAsDecision(approvedAs)
-      : verified
-        ? await pinDecision(ctx, authorityActor, verified.id)
-        : null;
+      : overridden
+        ? await overrideDecision(ctx, authorityActor, overridden)
+        : verified
+          ? await pinDecision(ctx, authorityActor, verified.id)
+          : null;
     const commit = () =>
       commitCheckIn({
         ctx,
@@ -249,9 +257,19 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
         found,
         action,
         override,
-        approvedBy: approvedAs?.tapperId ?? verified?.id ?? redeemed?.approver.id ?? null,
-        approvedRole: verified?.role ?? redeemed?.approver.role ?? null,
-        approvedAuthEpoch: verified?.authEpoch ?? redeemed?.approver.authEpoch ?? null,
+        approvedBy:
+          approvedAs?.tapperId ??
+          verified?.id ??
+          redeemed?.approver.id ??
+          overridden?.approver.id ??
+          null,
+        approvedRole:
+          verified?.role ?? redeemed?.approver.role ?? overridden?.approver.role ?? null,
+        approvedAuthEpoch:
+          verified?.authEpoch ??
+          redeemed?.approver.authEpoch ??
+          overridden?.approver.authEpoch ??
+          null,
         ...(approvedAs
           ? {
               approvedAs: {
@@ -263,6 +281,7 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
           : {}),
         ...(decided ? { decided } : {}),
         ...(redeemed ? { approvedRedeem: redeemed.redeem } : {}),
+        ...(overridden ? { approvedOverride: overridden.spend } : {}),
         approvedSole: alone,
         reservation,
         credentialTombstoneRefs: credentials.credentialTombstoneRefs,

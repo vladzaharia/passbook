@@ -47,6 +47,11 @@ export const EMAIL_BADGE = {
   height: 44,
 } as const;
 
+/** The PassBook mark under the card for the mark-only footer, from tools/gen-email-icons.ts: shown at SIZE px, files at 2x and 3x. */
+export const EMAIL_MARK = { size: 18 } as const;
+export const markPath = (scheme: EmailScheme, density: 2 | 3) =>
+  `/email/mark/passbook-${scheme}-${density}x.png`;
+
 export const sliceHeight = (tier: BuddyTier, slice: BuddySlice) =>
   slice === 'top' ? EMAIL_BUDDY[tier].seam : EMAIL_BUDDY[tier].legs;
 

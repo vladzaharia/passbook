@@ -1,12 +1,20 @@
 import type { LucideIcon } from 'lucide-react';
-import { Pause, Undo2 } from 'lucide-react';
+import { Check, Link2, Pause, Send, Undo2, X } from 'lucide-react';
 import { ACTION_ICON as I } from './action-icons.ts';
 import type { Tone } from './status.ts';
 
 const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone });
 
-/** Plan changes, overage caps and closing billing, recorded by the billing module. */
+/** Plan changes, overage caps, closing billing and linked orgs, recorded by the billing module. */
 export const BILLING_ACTIONS = {
+  'billing.credit_create': a('Credit added', I.create, 'success'),
+  'billing.linkage_combine': a('Orgs combined on one bill', Link2, 'info'),
+  'billing.linkage_dismiss': a('Linked orgs dismissed', X, 'info'),
+  'billing.quote_save': a('Quote saved', I.edit, 'info'),
+  'billing.quote_update': a('Quote changed', I.edit, 'info'),
+  'billing.quote_send': a('Quote sent', Send, 'info'),
+  'billing.quote_expire': a('Quote expired', X, 'info'),
+  'billing.quote_accept': a('Quote accepted', Check, 'success'),
   'org.billing_close': a('Billing closed', Pause, 'warning'),
   'org.billing_cap_set': a('Overage cap changed', I.edit, 'info'),
   'org.billing_plan_change': a('Plan changed', I.edit, 'info'),

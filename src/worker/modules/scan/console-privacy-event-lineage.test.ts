@@ -24,6 +24,7 @@ import {
   setupPrivacyKit,
   templateId,
 } from './console-privacy-test-fixtures.ts';
+import { resetGuardCache } from './guard-cache.ts';
 import { grantScanMembership, ORIGIN, startScanCredentialTransfer } from './test-kit.ts';
 
 setupPrivacyKit();
@@ -197,6 +198,7 @@ describe('scan console and feed privacy', () => {
       'West entrance',
       scanner.id,
     ]);
+    resetGuardCache(); // the label is cached up to 30 s; a raw rename moves no epoch
     const next = await recordedCheckIn(scanner, pass.id);
     const history = await page(`?orgId=${kit.org.id}`);
     expect(history.items.find((item) => item.id === original.id)).toMatchObject({

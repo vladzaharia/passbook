@@ -182,6 +182,8 @@ test('wizard: fetch a sample on the configuration step and carry its fields to M
   await expect(page.getByRole('radio', { name: 'Cursor' })).toBeChecked();
   await shots(page, 'rest-wizard-sample');
   await page.getByRole('button', { name: 'Next' }).click();
+  // Objects: a REST API reads one object, so the default stands.
+  await page.getByRole('button', { name: 'Next' }).click();
   await page.getByRole('combobox', { name: 'Template', exact: true }).click();
   await page.getByRole('option', { name: seed.template.name }).click();
   // The sample's fields are matched to the template's, so Mapping opens with rows.

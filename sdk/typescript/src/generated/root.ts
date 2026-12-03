@@ -26,7 +26,10 @@ import { OrgsResource } from './resources/orgs.ts';
 import { InvitationsResource } from './resources/invitations.ts';
 import { MembershipsResource } from './resources/memberships.ts';
 import { UsageResource } from './resources/usage.ts';
+import { BrandsResource } from './resources/brands.ts';
+import { IdentityRunsResource } from './resources/identity-runs.ts';
 import { PrintDesignsResource } from './resources/print-designs.ts';
+import { WalletAccountsResource } from './resources/wallet-accounts.ts';
 import { WalletHealthResource } from './resources/wallet-health.ts';
 import { PassImportsResource } from './resources/pass-imports.ts';
 import { PassesResource } from './resources/passes.ts';
@@ -50,6 +53,7 @@ import { TemplateImportsResource } from './resources/template-imports.ts';
 import { BlueprintsResource } from './resources/blueprints.ts';
 import { TestEmailsResource } from './resources/test-emails.ts';
 import { WebhookEndpointsResource } from './resources/webhook-endpoints.ts';
+import { ZapierResource } from './resources/zapier.ts';
 
 /** Every resource, named as in docs/api/sdk-names.json. */
 export class Resources {
@@ -79,7 +83,10 @@ export class Resources {
   readonly invitations: InvitationsResource;
   readonly memberships: MembershipsResource;
   readonly usage: UsageResource;
+  readonly brands: BrandsResource;
+  readonly identityRuns: IdentityRunsResource;
   readonly printDesigns: PrintDesignsResource;
+  readonly walletAccounts: WalletAccountsResource;
   readonly walletHealth: WalletHealthResource;
   readonly passImports: PassImportsResource;
   readonly passes: PassesResource;
@@ -103,6 +110,7 @@ export class Resources {
   readonly blueprints: BlueprintsResource;
   readonly testEmails: TestEmailsResource;
   readonly webhookEndpoints: WebhookEndpointsResource;
+  readonly zapier: ZapierResource;
   constructor(core: Core) {
     this.apiKeys = new ApiKeysResource(core);
     this.assistantRuns = new AssistantRunsResource(core);
@@ -130,7 +138,10 @@ export class Resources {
     this.invitations = new InvitationsResource(core);
     this.memberships = new MembershipsResource(core);
     this.usage = new UsageResource(core);
+    this.brands = new BrandsResource(core);
+    this.identityRuns = new IdentityRunsResource(core);
     this.printDesigns = new PrintDesignsResource(core);
+    this.walletAccounts = new WalletAccountsResource(core);
     this.walletHealth = new WalletHealthResource(core);
     this.passImports = new PassImportsResource(core);
     this.passes = new PassesResource(core);
@@ -154,5 +165,6 @@ export class Resources {
     this.blueprints = new BlueprintsResource(core);
     this.testEmails = new TestEmailsResource(core);
     this.webhookEndpoints = new WebhookEndpointsResource(core);
+    this.zapier = new ZapierResource(core);
   }
 }

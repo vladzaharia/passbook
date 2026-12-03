@@ -118,7 +118,7 @@ export const EPOCH_TABLES: EpochTable[] = [
       'content_hash',
       'download_token_rotated_at',
     ],
-    fixed: ['id', 'created_at', 'created_by'],
+    fixed: ['id', 'created_at', 'created_by', 'brand_id'],
   },
   {
     table: 'scanners',
@@ -163,10 +163,18 @@ export const EPOCH_TABLES: EpochTable[] = [
       'staff_auth_epoch',
       'staff_seen_at',
       'staff_until',
+      'staff_via',
+      'staff_badge_id',
+      'staff_badge_credential_generation',
+      'staff_badge_lifecycle_generation',
+      'staff_level',
+      'staff_step_level',
+      'staff_step_seen_at',
       'staff_ended_by',
       'staff_ended_at',
       'paused_at',
       'paused_by',
+      'revoked_reason',
       'updated_at',
     ],
     // `id` is guarded by scanners_id_immutable (0047).
@@ -256,6 +264,7 @@ export const EPOCH_TABLES: EpochTable[] = [
         'auto_email',
         'on_missing',
         'void_when',
+        'objects',
       ],
     },
     volatile: [
@@ -299,7 +308,7 @@ export const EPOCH_TABLES: EpochTable[] = [
       // The candidate backfill's stamp (0230): bookkeeping of a sweep, no authority moves.
       'projection_backfilled_at',
     ],
-    fixed: ['id', 'org_id', 'mode', 'provider', 'created_at'],
+    fixed: ['id', 'org_id', 'mode', 'provider', 'created_at', 'brand_id'],
   },
   {
     table: 'wallet_provider_instances',

@@ -8,6 +8,7 @@ import {
 } from './nfc-reader.ts';
 import { ScanPinSchema, ScanRoleSchema } from './scan.ts';
 import { AgreementAcceptanceInputSchema, KioskAgreementTextSchema } from './scan-agreements.ts';
+import { AppliedTypeSchema, DeviceTypeStateSchema } from './scan-device-type.ts';
 import { KioskHostSchema } from './scan-hosts.ts';
 import { SessionHoursSchema } from './scanning-sessions.ts';
 
@@ -186,11 +187,12 @@ export const KioskConfigSchema = z.strictObject({
     .nullable(),
   /** The host picker shows. */
   hostPicker: z.boolean(),
-  /** A Connections endpoint takes `help_request.opened` (K-D20). */
+  /** Help requests can be answered: the plan includes approvals, or the org is in test mode (K-D20). */
   helpConnected: z.boolean(),
   nfcReader: NfcReaderSettingsSchema,
   /** Higher than the device's stored one: forget the pinned reader. */
   readerEpoch: z.number().int().min(0),
+  ...DeviceTypeStateSchema.shape,
 });
 export type KioskConfig = z.infer<typeof KioskConfigSchema>;
 
@@ -204,10 +206,12 @@ export const KioskHeartbeatSchema = z.strictObject({
   camera: KioskCameraSchema,
   /** The reader's state; the server stamps `reportedAt` and stores it in `scan_kiosk_status.nfc_reader`. */
   nfcReader: NfcReaderStatusSchema.omit({ reportedAt: true }).optional(),
+  applied: AppliedTypeSchema.optional(),
 });
 export const KioskHeartbeatResultSchema = z.strictObject({
   configEpoch: z.number().int().min(0),
   paused: z.boolean(),
+  ...DeviceTypeStateSchema.shape,
 });
 
 /** Bodies, each answered with a `KioskView` padded to a 400 ms floor. */
@@ -244,11 +248,27 @@ export const KioskStaffAdmitSchema = z.union([
 ]);
 /** Exit needs a fresh PIN with the binding. */
 export const KioskStaffExitSchema = z.strictObject({ pin: ScanPinSchema });
+/**
+ * What `POST|DELETE /scan/staff` and `POST /scan/device` answer a kiosk: who is signed in and when it
+ * ends, never the staff list, the workspace or the session. `expiresAt` is the idle end, null when nobody is in.
+ */
+export const KioskStaffSessionSchema = z.strictObject({
+  staff: z.strictObject({ name: z.string().max(80), role: ScanRoleSchema }).nullable(),
+  expiresAt: TimestampSchema.nullable(),
+});
+export type KioskStaffSession = z.infer<typeof KioskStaffSessionSchema>;
+/** `POST …/staff/pause` and `/resume`: the state after the call. */
+export const KioskPausedSchema = z.strictObject({ paused: z.boolean() });
+/** `POST …/staff/exit`: the device token is revoked; the next call is a 401 with reason `unpaired`. */
+export const KioskUnpairedSchema = z.strictObject({ unpaired: z.literal(true) });
 
 /** Kiosk-only codes. `FEATURE_NOT_INCLUDED` is the platform's. `KIOSK_NOT_ALLOWED` is in `scan-help.ts`. */
 export const KIOSK_ERROR_STATUS = { KIOSK_NETWORK: 403, KIOSK_TOO_MANY_LOOKUPS: 429 } as const;
 
 /** `GET …/kiosk-status`: the live mirror for admin. */
+/** What a kiosk's PIN lock is spent on: its own counters, the org-wide kiosk counter, or nothing. */
+export const KioskPinLockScopeSchema = z.enum(['device', 'org']).nullable();
+
 export const KioskStatusSchema = z.strictObject({
   screen: z.union([KioskScreenSchema, z.literal('home')]).nullable(),
   at: TimestampSchema.nullable(),
@@ -271,5 +291,9 @@ export const KioskStatusSchema = z.strictObject({
     medianAnswerS: z.number().int().min(0).nullable(),
   }),
   misses: z.strictObject({ today: z.number().int().min(0), locked: z.boolean() }),
+  /** Staff sign-in is refused for wrong PINs; an admin can clear it. */
+  pinLocked: z.boolean(),
+  /** What is spent: this kiosk's own budget (`device`, which wins) or the org-wide kiosk counter (`org`). */
+  pinLockScope: KioskPinLockScopeSchema,
 });
 export type KioskStatus = z.infer<typeof KioskStatusSchema>;

@@ -8,6 +8,7 @@ export interface ApiErrorInit {
   detail?: string;
   requestId?: string;
   fields?: Record<string, string>;
+  issues?: ApiError['issues'];
   signInUrl?: string;
   /** A 429's Retry-After, in seconds. */
   retryAfter?: number;
@@ -15,6 +16,9 @@ export interface ApiErrorInit {
   operationId?: string;
   /** FEATURE_NOT_INCLUDED: the entitlement key the organization lacks. */
   feature?: string;
+  /** OVER_NEW_LIMIT: the new plan's cap and what the organization has to hold. */
+  limit?: number;
+  need?: number;
 }
 
 export class ApiError extends Error {
@@ -24,6 +28,8 @@ export class ApiError extends Error {
   readonly requestId: string | undefined;
   /** Field path to message, from problem `issues`. */
   readonly fields: Record<string, string>;
+  /** The problem's `issues` as sent. */
+  readonly issues: readonly { path: string; message: string; code?: string | undefined }[];
   /** STEP_UP_REQUIRED and IDP_SIGN_IN_REQUIRED: where Polaris ID signs the person in. */
   readonly signInUrl: string | undefined;
   /** A 429's Retry-After, in seconds; absent when the server sent none. */
@@ -32,6 +38,8 @@ export class ApiError extends Error {
   readonly operationId: string | undefined;
   /** FEATURE_NOT_INCLUDED: the entitlement key the organization lacks. */
   readonly feature: string | undefined;
+  readonly limit: number | undefined;
+  readonly need: number | undefined;
 
   constructor(init: ApiErrorInit) {
     super(init.detail ?? init.title ?? init.code);
@@ -41,10 +49,13 @@ export class ApiError extends Error {
     this.title = init.title ?? init.code;
     this.requestId = init.requestId;
     this.fields = init.fields ?? {};
+    this.issues = init.issues ?? [];
     this.signInUrl = init.signInUrl;
     this.retryAfter = init.retryAfter;
     this.operationId = init.operationId;
     this.feature = init.feature;
+    this.limit = init.limit;
+    this.need = init.need;
   }
 
   get isForbidden(): boolean {
@@ -92,9 +103,12 @@ export function problemToError(status: number, body: unknown, retryAfter?: numbe
       detail: p.detail,
       requestId: p.requestId,
       fields,
+      issues: p.issues ?? [],
       signInUrl: p.signInUrl,
       ...(p.operationId ? { operationId: p.operationId } : {}),
       ...(p.feature ? { feature: p.feature } : {}),
+      ...(p.limit === undefined ? {} : { limit: p.limit }),
+      ...(p.need === undefined ? {} : { need: p.need }),
       ...(retryAfter !== undefined ? { retryAfter } : {}),
     });
   }

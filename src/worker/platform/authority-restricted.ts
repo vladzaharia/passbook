@@ -1,8 +1,12 @@
 import { billingAccountsRestricted } from './authority-restricted/billing-accounts.ts';
 import { billingCatalogRestricted } from './authority-restricted/billing-catalog.ts';
+import { billingLinkageRestricted } from './authority-restricted/billing-linkage.ts';
 import { billingOverageRestricted } from './authority-restricted/billing-overage.ts';
+import { billingOverlaysRestricted } from './authority-restricted/billing-overlays.ts';
 import { billingProjectionRestricted } from './authority-restricted/billing-projection.ts';
+import { billingProviderRestricted } from './authority-restricted/billing-provider.ts';
 import { billingPurchasesRestricted } from './authority-restricted/billing-purchases.ts';
+import { billingQuotesRestricted } from './authority-restricted/billing-quotes.ts';
 import { entitlementsRestricted } from './authority-restricted/entitlements.ts';
 import { nfcRestricted } from './authority-restricted/nfc.ts';
 import type { RestrictedEntries } from './authority-restricted/types.ts';
@@ -15,9 +19,13 @@ const AREAS: readonly RestrictedEntries[] = [
   nfcRestricted,
   billingCatalogRestricted,
   billingAccountsRestricted,
+  billingOverlaysRestricted,
   billingProjectionRestricted,
   billingPurchasesRestricted,
   billingOverageRestricted,
+  billingLinkageRestricted,
+  billingQuotesRestricted,
+  billingProviderRestricted,
 ];
 
 function assemble(pick: 'restricted' | 'insertOnly'): Readonly<Record<string, readonly string[]>> {

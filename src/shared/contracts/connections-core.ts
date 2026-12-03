@@ -6,6 +6,7 @@ import {
   SecretOverlapSchema,
   VoidWhenSchema,
 } from './connections-mapping.ts';
+import { ConnectionObjectKeysSchema } from './connections-objects.ts';
 import { VoidHoldStateSchema } from './connections-void-hold.ts';
 import { OutboundEventTypeSchema } from './webhooks-events.ts';
 
@@ -109,6 +110,8 @@ export const ConnectorInfoSchema = z.object({
     requestsPerMinute: z.number().int(),
     timeoutMs: z.number().int(),
   }),
+  /** Scopes the vendor sign-in asks for; empty without OAuth. */
+  oauthScopes: z.array(z.string()).default([]),
   /** Sender recipes; empty for connectors without any. */
   recipes: z.array(RecipeInfoSchema).default([]),
   /** Whether the org's plan allows this connector (for a sender, with no recipe). Always true without an org. */
@@ -133,6 +136,8 @@ export const ConnectionSchema = z.object({
   autoEmail: z.boolean(),
   onMissing: z.enum(['keep', 'flag', 'void']),
   voidWhen: VoidWhenSchema,
+  /** The objects the connection syncs; records of any other object are skipped. */
+  objects: ConnectionObjectKeysSchema,
   /** Until when the previous webhook secret is still accepted. */
   webhookPrevUntil: TimestampSchema.nullable(),
   mode: ConnectionModeSchema,
@@ -159,6 +164,8 @@ export const ConnectionSchema = z.object({
 export type ConnectionDto = z.infer<typeof ConnectionSchema>;
 /** `webhookSecret` is present only in the response that generated it. */
 export const ConnectionCreatedSchema = ConnectionSchema.extend({
+  /** On create only: the outbound sync rules as saved. */
+  outbound: z.object({ enabled: z.boolean(), deleteOnVoid: z.boolean() }).optional(),
   webhookSecret: z.string().optional(),
 });
 
@@ -225,6 +232,12 @@ export const CreateConnectionSchema = z.object({
   autoEmail: z.boolean().optional(),
   onMissing: z.enum(['keep', 'flag', 'void']).optional(),
   voidWhen: VoidWhenSchema.optional(),
+  /** Keys from `GET /connectors/{type}/objects`; required ones are always included. */
+  objects: ConnectionObjectKeysSchema.optional(),
+  /** Send pass changes to the vendor from the start. Default off; refused for a connector that cannot write. */
+  outbound: z.boolean().optional(),
+  /** With outbound: a voided or removed pass deletes the vendor record. Default off keeps it. */
+  deleteOnVoid: z.boolean().optional(),
   mode: ConnectionModeSchema.optional(),
   intervalSeconds: z.number().int().min(60).optional(),
   maxConcurrency: z.number().int().min(1).max(20).optional(),
@@ -236,6 +249,8 @@ export const UpdateConnectionSchema = CreateConnectionSchema.omit({
   orgId: true,
   connectorType: true,
   fileId: true,
+  outbound: true,
+  deleteOnVoid: true,
 })
   .partial()
   .extend({

@@ -65,6 +65,8 @@ export const KEY_PRESETS = [
   },
   /** Acts as terminals the key is bound to, so only an organization service key holds it. */
   { id: 'till', label: 'Till', scopes: ['scans:write', 'scans:read', 'passes:read'] },
+  /** Minted by a Zapier connection's setup, bound to that connection: never offered in the New key sheet. */
+  { id: 'zapier', label: 'Zapier', scopes: ['zapier:hooks'], bound: 'connection' },
 ] as const;
 export type KeyPresetId = (typeof KEY_PRESETS)[number]['id'];
 
@@ -120,7 +122,9 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'connections:read': 'integrations:read',
   'connections:write': 'integrations:manage',
   'webhooks:manage': 'integrations:manage',
+  'zapier:hooks': 'integrations:manage',
   'brand:manage': 'org:manage',
+  'identities:write': 'org:manage',
   'org:read': 'org:read',
   'org:write': 'org:manage',
   'wallet:write': 'integrations:manage',
@@ -156,6 +160,8 @@ export function holdableScopes(
       // The key dialog offers organization scopes only; a Platform key is made through the API until it learns the other flavour.
       !isPlatformKeyScope(s) &&
       (kind === 'service' || s !== 'scans:write') &&
+      // The Zapier key is minted by its connection's setup and bound to it, never chosen.
+      s !== 'zapier:hooks' &&
       (kind !== 'platform' || !ORG_ONLY.includes(s)) &&
       (mode === 'test' || !isTestOnly(s)) &&
       (mode === 'live' || !isLiveOnly(s)) &&
@@ -191,7 +197,7 @@ export const ROLL_OVERLAP_HOURS = 1;
 
 /** The presets whose scopes all fit under `ceiling`. */
 export function presetsWithin(ceiling: readonly string[]) {
-  return KEY_PRESETS.filter((p) => p.scopes.every((s) => ceiling.includes(s)));
+  return KEY_PRESETS.filter((p) => !('bound' in p) && p.scopes.every((s) => ceiling.includes(s)));
 }
 
 /** The scopes a sandbox key may hold, in the contract's order. */

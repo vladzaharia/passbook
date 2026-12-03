@@ -20,7 +20,7 @@ export const SCOPE_LABEL: Record<string, string> = {
   'scanning:write': 'Set up scanning',
   'scan-setup:read': 'Read scanner setups',
   'scanning:admin': 'Door credentials: pairing codes, till tokens, staff PINs',
-  'nfc:keys': 'Make and rotate NFC tag keys',
+  'nfc:keys': 'Make and rotate NFC tag keys; sees the keys of tags it programs',
   'nfc:read': 'Read NFC tags',
   'nfc:write': 'Assign, remove and report NFC tags',
   'audit:read': 'Read the audit log (Live keys)',
