@@ -557,6 +557,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/platform/invitations/:id/resend',
   // S6: the CLI kill switch ends other people's CLI tokens: a platform admin with a recent Polaris ID sign-in.
   'POST /api/v1/platform/cli-tokens/revoke',
+  // Sends a test alert out; needs a signed-in platform admin with step-up.
+  'POST /api/v1/platform/alerts/test',
   // P3: PassBook's own Apple signing identities: adding one or choosing the default decides who signs passes.
   'POST /api/v1/platform/apple/identities',
   'POST /api/v1/platform/apple/identities/:id/default',
