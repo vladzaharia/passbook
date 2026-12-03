@@ -5,6 +5,7 @@ import {
   WRITABLE_ROLES,
 } from '../../src/worker/modules/idp/types.ts';
 import type { FakeGroup } from './fake-idp-groups.ts';
+import { type FakeSignup, newFakeSignup, signupMethods } from './fake-idp-signup.ts';
 
 /** PassBook's client and SCIM connection in the fake Polaris ID. Tests seed and read it as `idp.setup`. */
 export interface FakeSetup {
@@ -28,6 +29,8 @@ export interface FakeSetup {
   alias: { exists: boolean };
   /** A recorded group was renamed or deleted in Polaris ID: every setup write refuses. */
   groupDrift: boolean;
+  /** Polaris ID's sign-up policy. */
+  signup: FakeSignup;
   scim: {
     exists: boolean;
     /** The owner pointed the provider at another endpoint. */
@@ -53,6 +56,7 @@ export const newFakeSetup = (): FakeSetup => ({
   existing: {},
   alias: { exists: false },
   groupDrift: false,
+  signup: newFakeSignup(),
   scim: { exists: false, foreign: false, token: null, lastSyncedAt: null },
 });
 
@@ -87,7 +91,7 @@ const refuse = (code: string, reason: string): never => {
   throw new Error(`${code}: ${reason}`);
 };
 
-export function setupMethods(env: SetupEnv): Methods {
+export function setupMethods(env: SetupEnv): Methods & ReturnType<typeof signupMethods> {
   const { setup, groups } = env;
   const placed = (): string[] =>
     WRITABLE_ROLES.filter((r) => {
@@ -139,6 +143,7 @@ export function setupMethods(env: SetupEnv): Methods {
   const unplaced = (): boolean => Object.values(roleStates()).some((s) => s !== 'placed');
 
   return {
+    ...signupMethods(env),
     async setupStatus(opts = {}) {
       env.enter('setupStatus');
       const c = setup.client;

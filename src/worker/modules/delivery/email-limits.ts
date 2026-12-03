@@ -5,6 +5,7 @@ import { entitlementsOf } from '../../platform/entitlements.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgSettings, getPlatformSettings } from '../settings/service.ts';
+import { orgLocalMonth } from '../usage/org-month.ts';
 import { recipientKey } from './recipient-key.ts';
 import { emailsThisMonthSql, readCounter } from './repo-email-queue.ts';
 
@@ -64,7 +65,9 @@ export async function emailRate(
     recipientWindow: now - (now % HOUR),
     orgWindow: now - (now % DAY),
     ...(await emailCaps(ctx, orgId)),
-    ...(mode === 'live' ? { monthAt: now } : {}),
+    ...(mode === 'live'
+      ? { month: { at: now, fallback: await orgLocalMonth(ctx, orgId, now) } }
+      : {}),
     platformKey,
     platformWindow,
     platformCap: PLATFORM_RECIPIENT_HOURLY_CAP,
@@ -85,12 +88,12 @@ export async function limitReached(
   const rate = await emailRate(ctx, mode, orgId, to);
   const db = ctx.env.DB;
   if ((await readCounter(db, rate.orgKey, rate.orgWindow)) >= rate.orgCap) return 'org';
-  if (rate.monthAt !== undefined) {
+  if (rate.month !== undefined) {
     const cap = planCap((await entitlementsOf(ctx, orgId))['email.perMonth']);
     const used = await first<{ n: number }>(
       db,
       `SELECT (${emailsThisMonthSql('?', "'live'")}) AS n`,
-      [orgId, orgId, rate.monthAt, rate.monthAt, rate.monthAt, orgId],
+      [orgId, orgId, rate.month.at, rate.month.at, rate.month.fallback, orgId],
     );
     if ((used?.n ?? 0) >= cap) return 'month';
   }

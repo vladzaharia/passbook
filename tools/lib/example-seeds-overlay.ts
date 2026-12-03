@@ -23,7 +23,7 @@ const TERMS = {
     namedContact: true,
   },
 };
-const OVERLAY = {
+export const OVERLAY = {
   id: IDS.pass as string,
   orgId: IDS.org as string,
   catalogVersion: 3,

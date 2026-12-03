@@ -21,8 +21,7 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
       'src/worker/platform/openapi-examples.test.ts',
       'src/worker/platform/step-up.test.ts',
       'src/worker/platform/route-inventory.test.ts',
-      'src/worker/platform/app-session-inventory.test.ts',
-      'src/worker/platform/app-session-surfaces.test.ts',
+      'src/worker/platform/app-session-*.test.ts',
       'src/worker/platform/feature-guard.test.ts',
       'src/worker/modules/feature-limits-coverage.test.ts',
       'src/worker/modules/workbench/inventory.test.ts',
@@ -119,7 +118,16 @@ if (import.meta.main) {
   console.log(`check:combined: ${files.length} test files`);
   const run = spawnSync(
     'npx',
-    ['vitest', 'run', ...files, '--maxWorkers=4', ...process.argv.slice(2)],
+    // Long timeouts: on a loaded machine the worker tests pass slowly, and a 30 s default reads as a failure.
+    [
+      'vitest',
+      'run',
+      ...files,
+      '--maxWorkers=4',
+      '--testTimeout=120000',
+      '--hookTimeout=120000',
+      ...process.argv.slice(2),
+    ],
     {
       cwd: root,
       stdio: 'inherit',

@@ -3,6 +3,7 @@ import type { PassDetailDto } from '@/shared/contracts/passes.ts';
 import type { TemplateDetailSchema } from '@/shared/contracts/templates.ts';
 import { ErrorState, SkeletonKeyValue, TabsContent } from '../../../ui/index.ts';
 import { AccessCard } from './access-card.tsx';
+import { AgreementsCard } from './agreements-card.tsx';
 import { ChannelsCard } from './channels-card.tsx';
 import { CheckInCard } from './check-in-card.tsx';
 import { ConnectionTab } from './connection-tab.tsx';
@@ -77,6 +78,7 @@ export function PassTabs({
         <ChannelsCard pass={pass} readOnly={readOnly} />
         <TagsCard pass={pass} readOnly={readOnly} />
         <CheckInCard pass={pass} readOnly={readOnly} />
+        <AgreementsCard pass={pass} />
       </TabsContent>
       <TabsContent value="devices" className="min-w-0">
         <DevicesTab

@@ -78,7 +78,9 @@ describe('file upload in the connection wizard', () => {
     expect(screen.getByLabelText(/ID column/)).toHaveTextContent('Member ID');
 
     await next(user);
-    // Mapping lists the file's columns as sources.
+    // Objects, then the mapping, which lists the file's columns as sources.
+    await next(user);
+    await next(user);
     await next(user);
     // Lifecycle has no mode to choose.
     expect(await screen.findByText('Syncs when you apply a file.')).toBeInTheDocument();

@@ -90,6 +90,23 @@ describe('kiosk input', () => {
     expect(read).toHaveBeenCalledTimes(2);
   });
 
+  it('a refusal ignores the code in flight, not the one sighted last', () => {
+    const view = render(<Probe controller={{ read }} />);
+    cam.emit?.({ method: 'camera', code: 'PASS-1' });
+    cam.emit?.({ method: 'camera', code: 'PASS-2' });
+    // PASS-1 held in view again while PASS-2 is the request in flight.
+    cam.emit?.({ method: 'camera', code: 'PASS-1' });
+    expect(read).toHaveBeenCalledTimes(2);
+    view.rerender(<Probe controller={{ read }} refused />);
+    const window = SCAN_TIMING.SAME_CODE_REFUSED_IGNORE;
+    vi.advanceTimersByTime(window - 1000);
+    cam.emit?.({ method: 'camera', code: 'PASS-2' });
+    expect(read).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(1001);
+    cam.emit?.({ method: 'camera', code: 'PASS-2' });
+    expect(read).toHaveBeenCalledTimes(3);
+  });
+
   it('holds the wake lock with input off, and releases it on unmount', async () => {
     const release = vi.fn();
     const request = vi.fn(async () => ({ released: false, release }));

@@ -162,6 +162,7 @@ async function complete(
       holderGeneration: pass.credentialGeneration,
       holderOwner: pass.ownerUserId,
       clearsLost: false,
+      lends: policy.type?.use === 'visitor',
       source: 'remote',
       actor: { type: 'user', id: row.requestedBy },
       scannerId,

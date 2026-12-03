@@ -146,6 +146,8 @@ export interface BindPlan {
   idempotency?: { key: string; hash: string } | null;
   /** The key that makes this bind, for the audit row: set by a key's route, never read from the actor id. */
   keyId?: string | null;
+  /** The binding is a new loaner binding: it needs the lending flag at commit. Restore and rebind leave it off. */
+  lends?: boolean;
   /** The caller writes its own audit row (restore). */
   audited?: boolean;
   source: 'scanner' | 'remote' | 'admin';
@@ -159,7 +161,9 @@ export interface BindPlan {
 export const tagSlot = (adding = 1): Check =>
   withinLimit(
     'nfc.tags',
-    `SELECT COUNT(*) + ${Math.max(0, Math.trunc(adding) - 1)} FROM nfc_tags nt WHERE nt.org_id = {org} AND nt.status = 'active'`,
+    `SELECT COUNT(*) FROM nfc_tags nt WHERE nt.org_id = {org} AND nt.status = 'active'`,
+    [],
+    adding,
   );
 
 /**
@@ -168,7 +172,7 @@ export const tagSlot = (adding = 1): Check =>
  */
 export const bindChecks = (
   p: Pick<BindPlan, 'passId' | 'holderGeneration' | 'holderOwner'> &
-    Partial<Pick<BindPlan, 'tagId' | 'newTag' | 'sun' | 'scope'>>,
+    Partial<Pick<BindPlan, 'tagId' | 'newTag' | 'sun' | 'scope' | 'lends'>>,
 ): Check[] => [
   // A user-scope tag opens the owner's passes of every template: a key limited to templates never makes one.
   ...(p.scope === 'user' ? [unlimitedActor] : []),
@@ -178,6 +182,7 @@ export const bindChecks = (
     owner_user_id: p.holderOwner,
   }),
   entitled('nfc', 'basic'),
+  ...(p.lends ? [entitled('nfc.lending')] : []),
   // A new tag takes a slot; a retired tag gives its slot back. Never waived in Test: tags work in Live too.
   ...(p.newTag ? [tagSlot()] : []),
   ...(p.sun

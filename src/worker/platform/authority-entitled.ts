@@ -101,7 +101,7 @@ export function entitled(
 }
 
 /**
- * One more fits under the limit `key`: `countSql` (a `tenantSql` count of what the org holds now, with
+ * `adding` more (default one) fit under the limit `key`: `countSql` (a `tenantSql` count of what the org holds now, with
  * `{org}` and `{mode}`) is below the cap. Evaluated in the grant insert, the first statement of a D1
  * batch, and D1 runs batches one at a time, so two creates at n-1 cannot both pass. Reason `limit`.
  */
@@ -109,21 +109,25 @@ export function withinLimit(
   key: EntitlementKey,
   countSql: string,
   params: readonly SqlValue[] = [],
+  adding = 1,
 ): Check {
   if (entitlementDef(key).kind !== 'limit') throw bad(`withinLimit(${key}) needs a limit.`);
+  if (!Number.isSafeInteger(adding) || adding < 1)
+    throw bad(`withinLimit(${key}) adds a whole number of at least 1.`);
   const count = tenantSql(countSql, params);
   return {
     reason: 'limit',
-    limit: { key, count },
+    limit: { key, count, adding },
     ok: (b, scope) => {
       needOrg(scope);
       // The count's binds come first in the text; lookup() binds the key after them.
       const counted = count.render(b, scope, 'a');
+      const extra = Math.max(0, Math.trunc(adding) - 1);
       return lookup(
         b,
         key,
         (v) =>
-          `CASE json_type(${v}) WHEN 'null' THEN 1 WHEN 'integer' THEN (${counted}) < CAST(${v} AS INTEGER) ELSE 0 END`,
+          `CASE json_type(${v}) WHEN 'null' THEN 1 WHEN 'integer' THEN (${counted}) + ${extra} < CAST(${v} AS INTEGER) ELSE 0 END`,
       );
     },
   };
@@ -158,7 +162,12 @@ export async function limitHitOf(
       .bind(...b.params)
       .first<{ value: string | null; used: number | null; sandbox: number | null }>();
     const max = row?.value == null ? Number.NaN : Number(row.value);
-    if (!Number.isInteger(max) || row?.used == null || row.used < max) continue;
+    if (
+      !Number.isInteger(max) ||
+      row?.used == null ||
+      row.used + Math.max(0, Math.trunc(check.limit.adding) - 1) < max
+    )
+      continue;
     return {
       key: check.limit.key,
       limit: max,

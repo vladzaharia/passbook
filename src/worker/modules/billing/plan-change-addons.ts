@@ -3,13 +3,33 @@ import type { Addon, PlanId } from '../../../shared/catalog/types.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { ChangeContext } from './plan-change-input.ts';
 
+/** An add-on the request keeps, and how many. */
+export interface KeepChoice {
+  addonId: string;
+  quantity: number;
+}
+
 export interface KeepLine {
   addonId: string;
   inUse: number;
+  /** How many the org keeps when ticked; the number it needs when not. 1 for an add-on sold once. */
+  quantity: number;
   priceMinor: number;
   /** The add-ons that must be kept with it. */
   requires: string[];
   ticked: boolean;
+}
+
+/** `keepAddons` and `keepAddonIds` as one list; an id alone is one, and the larger quantity wins. */
+export function keepChoices(want: {
+  keepAddonIds?: readonly string[] | undefined;
+  keepAddons?: readonly KeepChoice[] | undefined;
+}): KeepChoice[] {
+  const by = new Map<string, number>();
+  for (const id of want.keepAddonIds ?? []) by.set(id, Math.max(by.get(id) ?? 0, 1));
+  for (const k of want.keepAddons ?? [])
+    by.set(k.addonId, Math.max(by.get(k.addonId) ?? 0, k.quantity));
+  return [...by].map(([addonId, quantity]) => ({ addonId, quantity }));
 }
 
 const on = (v: unknown): boolean => v !== undefined && v !== null && v !== false && v !== 0;
@@ -45,7 +65,7 @@ function inUse(c: ChangeContext, addon: Addon, to: string): number {
  * Features in use that the lower plan sells as add-ons and the org does not hold yet. A held add-on the
  * target sells carries over by itself, so it is not offered again.
  */
-export function keepLines(c: ChangeContext, to: string, ticked: readonly string[]): KeepLine[] {
+export function keepLines(c: ChangeContext, to: string, ticked: readonly KeepChoice[]): KeepLine[] {
   const held = new Set(c.held.map((p) => p.addon_id));
   return c.catalog.addons.flatMap((a) => {
     const price = a.plans[to as PlanId]?.priceMinor;
@@ -55,9 +75,10 @@ export function keepLines(c: ChangeContext, to: string, ticked: readonly string[
       {
         addonId: a.id,
         inUse: used,
+        quantity: ticked.find((t) => t.addonId === a.id)?.quantity ?? (a.perUnit ? used : 1),
         priceMinor: price,
         requires: parentsOf(c, a),
-        ticked: ticked.includes(a.id),
+        ticked: ticked.some((t) => t.addonId === a.id),
       },
     ];
   });
@@ -87,14 +108,22 @@ export function checkKeep(c: ChangeContext, to: string, keep: readonly KeepLine[
     );
 }
 
-/** Ids that are not on offer are a mistake in the request. */
-export function checkKnown(keep: readonly KeepLine[], ids: readonly string[]): void {
+/** Ids that are not on offer, or a quantity above one for an add-on sold once, are a mistake in the request. */
+export function checkKnown(
+  c: ChangeContext,
+  keep: readonly KeepLine[],
+  ids: readonly KeepChoice[],
+): void {
   const offered = new Set(keep.map((k) => k.addonId));
-  const bad = ids.filter((id) => !offered.has(id));
+  const bad = ids.filter(
+    (k) =>
+      !offered.has(k.addonId) ||
+      (k.quantity > 1 && !c.catalog.addons.find((a) => a.id === k.addonId)?.perUnit),
+  );
   if (bad.length)
     throw new ValidationError(
       'Some add-ons cannot be kept on this plan.',
-      bad.map((id) => ({ path: 'keepAddonIds', message: `${id} is not offered here.` })),
+      bad.map((k) => ({ path: 'keepAddonIds', message: `${k.addonId} is not offered here.` })),
       'ADDON_NOT_KEEPABLE',
     );
 }
@@ -111,6 +140,6 @@ export function downgradeHoldings(
     ...c.held
       .filter((p) => sells(p.addon_id))
       .map((p) => ({ id: p.addon_id, quantity: p.quantity })),
-    ...keep.filter((k) => k.ticked).map((k) => ({ id: k.addonId, quantity: 1 })),
+    ...keep.filter((k) => k.ticked).map((k) => ({ id: k.addonId, quantity: k.quantity })),
   ];
 }
