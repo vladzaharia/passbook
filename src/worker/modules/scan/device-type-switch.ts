@@ -1,5 +1,4 @@
 import type { z } from 'zod';
-import type { EntitlementKey } from '../../../shared/contracts/entitlements.ts';
 import type {
   DeviceTypeSwitch,
   DeviceTypeSwitchResultSchema,
@@ -24,6 +23,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { checkKioskReferences, validateKioskSettings } from '../kiosk/settings.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { commitTypeSwitch } from './device-type-grant.ts';
+import { switchNeeds } from './device-type-needs.ts';
 import { kickScreen } from './live.ts';
 import { latestTypeStatus } from './repo-device-type.ts';
 import { getConsoleScanner } from './repo-scanners.ts';
@@ -40,11 +40,6 @@ import { loadScanningSession } from './scanning-sessions.ts';
 
 type Result = z.infer<typeof DeviceTypeSwitchResultSchema>;
 const CHANGED = 'This device changed. Reload its settings and try again.';
-const GATE: Partial<Record<DeviceType, EntitlementKey>> = {
-  operator: 'scanning.desk',
-  customer: 'scanning.display',
-  kiosk: 'scanning.selfCheckIn',
-};
 /** The staff-device class (Scanner, Operator) is one trust class; the others are their own. */
 const classOf = (t: DeviceType) => (t === 'scanner' || t === 'operator' ? 'scan' : t);
 const unsupported = (message: string, reason?: 'no-input') =>
@@ -92,18 +87,22 @@ export async function switchDeviceType(
   const same = stored.data.display?.arrangement;
   const wanted = input.arrangement ?? (to === 'scanner' || to === 'operator' ? same : undefined);
   const storedSettings = JSON.parse(device.settings) as Record<string, unknown>;
+  const storedKiosk = KioskDeviceSettingsSchema.safeParse(storedSettings.kiosk);
+  const kioskStored = storedKiosk.success ? storedKiosk.data : undefined;
+  const kioskNext = to === 'kiosk' ? (input.kiosk ?? kioskStored) : undefined;
+  const needsOf = () => switchNeeds(from, to, kioskNext, wanted);
   const refuse = async (): Promise<DeviceTypeResolved> => {
     if (device.kind === 'terminal' && to !== 'scanner' && to !== 'operator')
       throw unsupported('A terminal is a Scanner or an Operator.');
     if (scanner.ownership === 'personal' && classOf(to) !== 'scan')
       throw unsupported('A personal device stays a Scanner or an Operator.');
-    const key = GATE[to];
-    if (key && from !== to && !(await entitledIn(ctx, parent.org_id, key, parent.mode)))
-      throw new FeatureNotIncludedError(key, featureNotIncluded(key));
     if (wanted !== undefined && !isArrangementKey(wanted))
       throw unsupported('Unknown arrangement.');
     if (wanted !== undefined && wanted !== 'auto' && classOf(to) !== 'scan')
       throw unsupported('This type has one arrangement.');
+    for (const key of needsOf())
+      if (!(await entitledIn(ctx, parent.org_id, key, parent.mode)))
+        throw new FeatureNotIncludedError(key, featureNotIncluded(key));
     const caps = readStoredCapabilities(device.capabilities, (issue) =>
       ctx.log.warn('scan.device_caps_unreadable', { code: 'SCAN_DEVICE_CAPS_UNREADABLE', issue }),
     );
@@ -114,15 +113,11 @@ export async function switchDeviceType(
     return { option };
   };
   type DeviceTypeResolved = { option: ReturnType<typeof deviceTypeOptions>[number] | undefined };
-  let kioskNext: z.infer<typeof KioskDeviceSettingsSchema> | undefined;
-  let kioskStored: z.infer<typeof KioskDeviceSettingsSchema> | undefined;
   const scope = await resolveSessionScope(ctx, parent);
   const checked = async (): Promise<DeviceTypeResolved> => {
     const r = await refuse();
     if (to === 'kiosk') {
-      const parsed = KioskDeviceSettingsSchema.safeParse(storedSettings.kiosk);
-      if (parsed.success) kioskStored = parsed.data;
-      if (input.kiosk === undefined && !parsed.success)
+      if (input.kiosk === undefined && !storedKiosk.success)
         throw storedSettings.kiosk === undefined
           ? new ValidationError('Add kiosk settings first.', [], 'KIOSK_SETTINGS_REQUIRED')
           : new ValidationError(
@@ -130,7 +125,6 @@ export async function switchDeviceType(
               [],
               'KIOSK_SETTINGS_INVALID',
             );
-      kioskNext = input.kiosk ?? kioskStored;
       if (kioskNext) {
         const next = kioskNext;
         try {
@@ -146,14 +140,6 @@ export async function switchDeviceType(
         } catch (error) {
           asSettingsInvalid(error);
         }
-        if (
-          next.entries.walkIn &&
-          !(await entitledIn(ctx, parent.org_id, 'scanning.kioskWalkIn', parent.mode))
-        )
-          throw new FeatureNotIncludedError(
-            'scanning.kioskWalkIn',
-            featureNotIncluded('scanning.kioskWalkIn'),
-          );
       }
     }
     return r;
@@ -189,10 +175,7 @@ export async function switchDeviceType(
       surface: device.surface,
       name: device.name,
     },
-    gates: [
-      ...(from !== to && GATE[to] ? [GATE[to] as EntitlementKey] : []),
-      ...(kioskNext?.entries.walkIn ? (['scanning.kioskWalkIn'] as const) : []),
-    ],
+    gates: needsOf(),
     arrangement: wanted ?? null,
     write: {
       scannerId: id,
@@ -267,7 +250,7 @@ async function view(
     warnings.push({ code: reason });
   return {
     ...dto,
-    typeStatus: await latestTypeStatus(ctx.env.DB, parent.org_id, id),
+    typeStatus: await latestTypeStatus(ctx.env.DB, parent.org_id, parent.mode, id),
     resolved: {
       type: to,
       shows: resolved.option?.fallback ?? to,

@@ -13,6 +13,7 @@ import { SessionTagRulesSchema } from './nfc-tags.ts';
 import {
   ScanApprovalSchema,
   ScannerSettingsSchema,
+  ScannerSettingsWriteSchema,
   ScanReasonSchema,
   ScanRecordMethodSchema,
   TimeZoneSchema,
@@ -62,6 +63,10 @@ export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   .partial()
   .strict();
 export type ScanDeviceOverrides = z.infer<typeof ScanDeviceOverridesSchema>;
+/** What a create or an edit accepts: the layout key must be in the registry (reads keep a newer server's). */
+export const ScanDeviceOverridesWriteSchema = ScanDeviceOverridesSchema.extend({
+  display: ScannerSettingsWriteSchema.shape.display,
+});
 /** What a customer screen says. Each field is optional; the defaults are in `copy/scan-customer.ts`. */
 export const SessionCustomerSettingsSchema = z.strictObject({
   welcome: PlainLineSchema(40).optional(),
@@ -285,7 +290,7 @@ export const CreateScanningDeviceSchema = z
     /** A Staff device only. Absent: `auto`. */
     input: ScanInputPinSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
-    overrides: ScanDeviceOverridesSchema.default({}),
+    overrides: ScanDeviceOverridesWriteSchema.default({}),
   })
   .refine(staffOnly, STAFF_ONLY)
   .refine(staffDeviceFieldsValid, PERSONAL);
@@ -297,7 +302,7 @@ export const UpdateScanningDeviceSchema = z
     /** A Staff device only. Absent: unchanged. */
     input: ScanInputPinSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
-    overrides: ScanDeviceOverridesSchema.optional(),
+    overrides: ScanDeviceOverridesWriteSchema.optional(),
     revision: TimestampSchema.optional(),
   })
   // The full rule needs the stored row: the server checks the merged device.

@@ -1,9 +1,17 @@
 import type { z } from 'zod';
 import type { DeviceTypeStatusSchema } from '../../../shared/contracts/scan-device-type.ts';
-import { columnsOf, type DeviceType, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import {
+  columnsOf,
+  type DeviceType,
+  isCustomerRole,
+  isMonitorRole,
+} from '../../../shared/scan-roles.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { maxNow, type SetValue } from '../../platform/authority-expr.ts';
 import { first } from '../../platform/db.ts';
+
+/** The `display` kind is only for a Customer or Monitor screen (the 0297 CHECK); any other role is a `device`. */
+const isScreenRole = (role: string) => isCustomerRole(role) || isMonitorRole(role);
 
 /** The columns the staff device keeps while signed in; a switch out of that class ends the binding. */
 const UNBOUND = {
@@ -37,20 +45,23 @@ export interface TypeSwitchWrite {
 }
 
 /**
- * The one batch of a switch, in order: the scanner's role (and binding), the device's layout, then the
- * history row. The history insert carries the side effects (help, push, handles, feed) through its trigger
+ * The one batch of a switch, in order: the history row, the scanner's role (and binding), then the device's
+ * layout. The history insert carries the side effects (help, push, handles, feed) through its trigger
  * (0474), so they commit or fail with the role change.
  */
 export function addTypeSwitch(g: Grant, w: TypeSwitchWrite): GrantedStatement[] {
   const cols = columnsOf(w.to);
   const set: Record<string, SetValue> = {
     device_role: cols.deviceRole,
-    kind: w.kind === 'display' && isStaffDeviceRole(cols.deviceRole) ? 'device' : w.kind,
+    kind: w.kind === 'display' && !isScreenRole(cols.deviceRole) ? 'device' : w.kind,
     updated_at: maxNow(w.now),
     ...(w.unbind ? UNBOUND : {}),
     ...(w.settings === undefined ? {} : { settings: w.settings }),
   };
+  // The history row goes first: its trigger cancels the device's open help, and the feed names the
+  // requester's class from the scanner's role, which must still be the one the request was raised under.
   return [
+    ...(w.record ? [historyRow(g, w)] : []),
     g.update('scanners', { set, where: { id: w.scannerId }, require: 'one' }),
     g.update('scanning_devices', {
       set: {
@@ -61,7 +72,6 @@ export function addTypeSwitch(g: Grant, w: TypeSwitchWrite): GrantedStatement[] 
       where: { scanner_id: w.scannerId },
       require: 'one',
     }),
-    ...(w.record ? [historyRow(g, w)] : []),
   ];
 }
 
@@ -106,13 +116,14 @@ interface ChangeRow {
 export async function latestTypeStatus(
   db: D1Database,
   orgId: string,
+  mode: string,
   scannerId: string,
 ): Promise<Status | null> {
   const row = await first<ChangeRow>(
     db,
     `SELECT at, applied_at, applied_ok, applied_reason, refused_offline FROM scanner_type_changes
-     WHERE org_id = ? AND scanner_id = ? ORDER BY at DESC, id DESC LIMIT 1`,
-    [orgId, scannerId],
+     WHERE org_id = ? AND mode = ? AND scanner_id = ? ORDER BY at DESC, id DESC LIMIT 1`,
+    [orgId, mode, scannerId],
   );
   if (!row) return null;
   const reason = ['unknown-type', 'unsupported', 'error'].includes(row.applied_reason ?? '')
