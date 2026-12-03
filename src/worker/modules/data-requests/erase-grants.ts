@@ -1,4 +1,5 @@
 import { type Grant, jobGrant } from '../../platform/authority.ts';
+import { lt } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { PreparedReceipt } from '../retention/receipt-service.ts';
@@ -36,7 +37,10 @@ const audit = (
     detail,
   });
 
-/** Moves one snapshot row to the next phase; a row another run already moved stays as it is. */
+/**
+ * Moves one snapshot row to the next phase; a row another run already moved stays as it is. Returns false
+ * when the running total moved under this run, so the caller reads it again.
+ */
 export async function markPass(
   ctx: ServiceContext,
   orgId: string,
@@ -44,12 +48,21 @@ export async function markPass(
   ref: string,
   from: ErasePhase,
   to: ErasePhase,
-  extra: { purgedAt?: number; counts?: { from: string | null; to: string } } = {},
-): Promise<void> {
+  extra: {
+    purgedAt?: number;
+    counts?: { from: string | null; to: string };
+    /** The files the delete will remove, kept so a rerun finds them if the rows go first. */
+    keys?: string | null;
+  } = {},
+): Promise<boolean> {
   const g = eraseGrant(ctx, orgId, requestId, 'mark');
   g.joined('data_request_passes', {
     where: { request_id: requestId, pass_ref: ref, phase: from },
-    set: { phase: to, ...(extra.purgedAt === undefined ? {} : { purged_at: extra.purgedAt }) },
+    set: {
+      phase: to,
+      ...(extra.purgedAt === undefined ? {} : { purged_at: extra.purgedAt }),
+      ...(extra.keys === undefined ? {} : { staged_keys: extra.keys }),
+    },
   });
   // The running total moves only if nobody else changed it; a lost race undercounts files, never passes.
   if (extra.counts)
@@ -57,7 +70,66 @@ export async function markPass(
       set: { erased_counts: extra.counts.to },
       where: { id: requestId, erased_counts: extra.counts.from },
     });
+  const results = await g.commit();
+  return !extra.counts || (results[1]?.meta.changes ?? 0) === 1;
+}
+
+/** A pass that is no longer the listed person's: left alone and out of the receipt. */
+export async function releasePass(
+  ctx: ServiceContext,
+  orgId: string,
+  requestId: string,
+  ref: string,
+  from: ErasePhase,
+): Promise<void> {
+  const g = eraseGrant(ctx, orgId, requestId, 'release');
+  g.joined('data_request_passes', {
+    where: { request_id: requestId, pass_ref: ref, phase: from },
+    set: { released_at: ctx.clock.now() },
+  });
   await g.commit();
+}
+
+const LEASE_MS = 10 * 60_000;
+
+/** One run at a time: true when this run holds the request's lease. */
+export async function claimLease(
+  ctx: ServiceContext,
+  orgId: string,
+  requestId: string,
+): Promise<boolean> {
+  const now = ctx.clock.now();
+  const g = eraseGrant(ctx, orgId, requestId, 'lease');
+  const set = { erase_lease_until: now + LEASE_MS, erase_last_at: now };
+  g.update('data_requests', { set, where: { id: requestId, erase_lease_until: null } });
+  g.update('data_requests', { set, where: { id: requestId, erase_lease_until: lt(now) } });
+  const results = await g.commit();
+  return results.some((r) => (r?.meta.changes ?? 0) === 1);
+}
+
+export async function releaseLease(
+  ctx: ServiceContext,
+  orgId: string,
+  requestId: string,
+): Promise<void> {
+  const g = eraseGrant(ctx, orgId, requestId, 'lease');
+  g.update('data_requests', { set: { erase_lease_until: null }, where: { id: requestId } });
+  await g.commit();
+}
+
+/** Marks the provider wait once; true the first time. */
+export async function markProvidersSlow(
+  ctx: ServiceContext,
+  orgId: string,
+  requestId: string,
+): Promise<boolean> {
+  const g = eraseGrant(ctx, orgId, requestId, 'slow');
+  g.update('data_requests', {
+    set: { providers_slow_since: ctx.clock.now() },
+    where: { id: requestId, providers_slow_since: null },
+  });
+  const [result] = await g.commit();
+  return (result?.meta.changes ?? 0) === 1;
 }
 
 /** A held pass defers the request; the passes not under the hold went through. */

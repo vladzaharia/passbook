@@ -23,6 +23,7 @@ import {
   matchPasses,
   OPEN_STATES,
   passCounts,
+  passOwners,
   type RequestRow,
   receiptIds,
   snapshotPassIds,
@@ -51,8 +52,28 @@ const notFound = () => new NotFoundError('Request not found.', 'DATA_REQUEST_NOT
 const duplicate = () =>
   new ConflictError('A request for this person is already open.', 'DATA_REQUEST_DUPLICATE');
 
-export const passRefs = (env: object, ids: string[]): Promise<PassRef[]> =>
-  Promise.all(ids.map(async (id) => ({ id, ref: await keyedDigest(env, PASS_REF, id) })));
+const FENCE = 'data-request.fence.v1';
+
+/** Names who holds a pass, so a pass that changed hands after it was listed is told apart. */
+export const ownerFence = (
+  env: object,
+  holderEmail: string | null,
+  ownerUserId: string | null,
+): Promise<string> => keyedDigest(env, FENCE, `${holderEmail ?? ''}|${ownerUserId ?? ''}`);
+
+export async function passRefs(env: { DB: D1Database }, ids: string[]): Promise<PassRef[]> {
+  const owners = await passOwners(env.DB, ids);
+  return Promise.all(
+    ids.map(async (id) => {
+      const o = owners.get(id);
+      return {
+        id,
+        ref: await keyedDigest(env, PASS_REF, id),
+        fence: o ? await ownerFence(env, o.holder_email, o.owner_user_id) : null,
+      };
+    }),
+  );
+}
 
 /** A keyed digest names the person for dedupe; an email or pass ids never sit in the column. */
 export function subjectKeyOf(env: object, subject: string): Promise<string> {

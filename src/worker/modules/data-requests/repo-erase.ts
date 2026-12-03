@@ -1,5 +1,8 @@
-import { all, first } from '../../platform/db.ts';
+import { all, batch, first, stmt } from '../../platform/db.ts';
+import { voidedKey } from '../passes/file.ts';
+import { assetsFromResult, listAssetsStmt } from '../passes/repo-history-assets.ts';
 import { mapPass, type Pass } from '../passes/repo-map.ts';
+import { memberPhotoFromResult, memberPhotoStmt } from '../passes/repo-member-photo.ts';
 import type { RequestRow } from './repo.ts';
 
 export type ErasePhase = 'pending' | 'voided' | 'retired' | 'deleted' | 'scrubbed';
@@ -8,6 +11,8 @@ export interface ErasePassRow {
   pass_ref: string;
   pass_id: string | null;
   phase: ErasePhase;
+  fence: string | null;
+  staged_keys: string | null;
 }
 
 /** An erasure the job may work on: the request by id, whatever its org. */
@@ -18,8 +23,8 @@ export const eraseRequest = (db: D1Database, id: string) =>
 export const unfinishedPasses = (db: D1Database, requestId: string, after: string, limit: number) =>
   all<ErasePassRow>(
     db,
-    `SELECT pass_ref, pass_id, phase FROM data_request_passes
-     WHERE request_id = ? AND phase IN ('pending', 'voided', 'retired') AND pass_ref > ?
+    `SELECT pass_ref, pass_id, phase, fence, staged_keys FROM data_request_passes
+     WHERE request_id = ? AND released_at IS NULL AND phase IN ('pending', 'voided', 'retired') AND pass_ref > ?
      ORDER BY pass_ref LIMIT ?`,
     [requestId, after, limit],
   );
@@ -31,7 +36,7 @@ export async function phaseCounts(
   const row = await first<{ total: number; unfinished: number; deleted: number }>(
     db,
     `SELECT count(*) AS total,
-       coalesce(sum(phase IN ('pending', 'voided', 'retired')), 0) AS unfinished,
+       coalesce(sum(released_at IS NULL AND phase IN ('pending', 'voided', 'retired')), 0) AS unfinished,
        coalesce(sum(phase IN ('deleted', 'scrubbed')), 0) AS deleted
      FROM data_request_passes WHERE request_id = ?`,
     [requestId],
@@ -43,7 +48,7 @@ export const refsOf = async (db: D1Database, requestId: string): Promise<string[
   (
     await all<{ pass_ref: string }>(
       db,
-      'SELECT pass_ref FROM data_request_passes WHERE request_id = ? ORDER BY pass_ref',
+      'SELECT pass_ref FROM data_request_passes WHERE request_id = ? AND released_at IS NULL ORDER BY pass_ref',
       [requestId],
     )
   ).map((r) => r.pass_ref);
@@ -68,21 +73,42 @@ export async function signatureKeys(db: D1Database, passId: string): Promise<str
 }
 
 /** Requests the sweep picks up: `erasing` ones, and `on_hold` ones whose unfinished passes are all free. */
-export const sweepable = (db: D1Database, limit: number) =>
+export const sweepable = (db: D1Database, limit: number, now: number) =>
   all<{ id: string }>(
     db,
     `SELECT r.id FROM data_requests r
-     WHERE r.kind = 'erasure' AND (r.state = 'erasing' OR (r.state = 'on_hold' AND NOT EXISTS (
+     WHERE r.kind = 'erasure' AND (r.erase_lease_until IS NULL OR r.erase_lease_until < ?) AND (r.state = 'erasing' OR (r.state = 'on_hold' AND NOT EXISTS (
        SELECT 1 FROM retention_holds h WHERE h.released_at IS NULL AND h.org_id = r.org_id
          AND (h.pass_id IS NULL OR h.pass_id IN (
            SELECT p.pass_id FROM data_request_passes p
-           WHERE p.request_id = r.id AND p.phase IN ('pending', 'voided', 'retired') AND p.pass_id IS NOT NULL)))))
-     ORDER BY r.created_at LIMIT ?`,
-    [limit],
+           WHERE p.request_id = r.id AND p.released_at IS NULL AND p.phase IN ('pending', 'voided', 'retired') AND p.pass_id IS NOT NULL)))))
+     ORDER BY coalesce(r.erase_last_at, 0), r.created_at LIMIT ?`,
+    [now, limit],
   );
 
 /** The receipt lands only while no snapshot row is short of the final phase. */
 export const receiptGate = (requestId: string, finalPhase: ErasePhase) => ({
-  sql: '(SELECT count(*) FROM data_request_passes WHERE request_id = ? AND phase <> ?) = ?',
+  sql: '(SELECT count(*) FROM data_request_passes WHERE request_id = ? AND released_at IS NULL AND phase <> ?) = ?',
   params: [requestId, finalPhase, 0],
 });
+
+/** The objects the pass's rows name (file, versions, voided copies, assets, member photo), read before any row goes. */
+export async function passObjectKeys(db: D1Database, pass: Pass): Promise<string[]> {
+  const [versionRows, assetRows, photoRow] = await batch(db, [
+    stmt(db, 'SELECT object_key, version FROM pass_versions WHERE pass_id = ?', [pass.id]),
+    listAssetsStmt(db, pass.id),
+    memberPhotoStmt(db, pass.orgId, pass.id),
+  ]);
+  const keys = new Set<string>([pass.objectKey, voidedKey(pass.id, pass.version)]);
+  const photo = memberPhotoFromResult(photoRow);
+  if (photo) keys.add(photo.r2_key);
+  for (const v of (versionRows?.results ?? []) as {
+    object_key: string | null;
+    version: number;
+  }[]) {
+    if (v.object_key) keys.add(v.object_key);
+    keys.add(voidedKey(pass.id, v.version));
+  }
+  for (const a of assetsFromResult(assetRows)) keys.add(a.r2Key);
+  return [...keys];
+}

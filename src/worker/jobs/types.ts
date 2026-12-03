@@ -70,7 +70,12 @@ export const JobSchema = z.discriminatedUnion('kind', [
     from: z.number().int().nonnegative(),
   }),
   /** Erases the passes of one approved erasure request, then writes its receipt. */
-  z.object({ kind: z.literal('data_request.erase'), requestId: z.string().min(1) }),
+  z.object({
+    kind: z.literal('data_request.erase'),
+    requestId: z.string().min(1),
+    /** The pass ref a continued run starts past. */
+    after: z.string().optional(),
+  }),
   z.object({
     kind: z.literal('pass.refresh'),
     /** The holder's operation that reports this refresh; absent for an admin's. */

@@ -4,8 +4,15 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { isPassHeld } from '../retention/holds.ts';
 import { prepareReceipt, recordHead } from '../retention/receipt-service.ts';
-import { enterReceipt, finishRequest, holdRequest, resumeRequest } from './erase-grants.ts';
-import { erasePass, parseCounts, type Tally } from './erase-passes.ts';
+import {
+  claimLease,
+  enterReceipt,
+  finishRequest,
+  holdRequest,
+  releaseLease,
+  resumeRequest,
+} from './erase-grants.ts';
+import { erasePass, type Outcome, parseCounts, type Tally } from './erase-passes.ts';
 import {
   eraseRequest,
   phaseCounts,
@@ -27,17 +34,29 @@ export async function handleDataRequestErase(
   job: JobOf<'data_request.erase'>,
   ctx: ServiceContext,
 ): Promise<void> {
-  await runErase(ctx, job.requestId);
+  await runErase(ctx, job.requestId, job.after);
 }
 
 /** Every few minutes: erasing requests that stopped early, and held ones whose holds are gone. */
 export async function sweepErasures(ctx: ServiceContext): Promise<void> {
   if (new Date(ctx.clock.now()).getUTCMinutes() % 15 !== 0) return;
-  for (const { id } of await sweepable(ctx.env.DB, SWEEP))
+  for (const { id } of await sweepable(ctx.env.DB, SWEEP, ctx.clock.now()))
     await ctx.env.JOBS.send({ kind: 'data_request.erase', requestId: id });
 }
 
-export async function runErase(ctx: ServiceContext, requestId: string): Promise<void> {
+/** `after` is the pass ref a continued run starts past. */
+export async function runErase(ctx: ServiceContext, requestId: string, after = ''): Promise<void> {
+  const req = await eraseRequest(ctx.env.DB, requestId);
+  if (!req) return;
+  if (!(await claimLease(ctx, req.org_id, requestId))) return;
+  try {
+    await runLeased(ctx, requestId, after);
+  } finally {
+    await releaseLease(ctx, req.org_id, requestId);
+  }
+}
+
+async function runLeased(ctx: ServiceContext, requestId: string, after: string): Promise<void> {
   const db = ctx.env.DB;
   let req = await eraseRequest(db, requestId);
   if (!req) return;
@@ -50,48 +69,73 @@ export async function runErase(ctx: ServiceContext, requestId: string): Promise<
     if (!req) return;
   }
   if (req.state !== 'erasing') return;
-  if (req.phase === 'passes' || req.phase === null) {
-    if (!(await erasePasses(ctx, req))) return;
+  if (req.phase === 'passes') {
+    if (!(await erasePasses(ctx, req, after))) return;
     req = await eraseRequest(db, requestId);
     if (req?.state !== 'erasing') return;
   }
   if (req.phase === 'receipt') await writeReceipt(ctx, req);
 }
 
-/** True when every pass reached the final phase. A hold parks the request; a wait leaves it to the sweep. */
+const codeOf = (e: unknown): string => {
+  const code = (e as { code?: unknown } | null)?.code;
+  return typeof code === 'string' ? code : 'DATA_REQUEST_PASS';
+};
+
+/** One pass; a throw is logged with a code and counts as waiting, so the passes after it still go. */
+async function attempt(
+  ctx: ServiceContext,
+  req: NonNullable<Awaited<ReturnType<typeof eraseRequest>>>,
+  row: Parameters<typeof erasePass>[2],
+  keyset: string,
+  tally: Tally,
+): Promise<Outcome> {
+  try {
+    return await erasePass(ctx, req, row, keyset, tally);
+  } catch (e) {
+    ctx.log.error('data_request.pass_failed', {
+      orgId: req.org_id,
+      requestId: req.id,
+      code: codeOf(e),
+    });
+    return 'waiting';
+  }
+}
+
+/**
+ * True when every pass reached the final phase. A hold parks the request, but only once every other pass
+ * was tried; a wait leaves it to the sweep. A long list continues from where this run stopped.
+ */
 async function erasePasses(
   ctx: ServiceContext,
   req: NonNullable<Awaited<ReturnType<typeof eraseRequest>>>,
+  after: string,
 ): Promise<boolean> {
   const db = ctx.env.DB;
   const keyset = await requireCredentialRefKeyset(db, ctx.env);
   const tally: Tally = { raw: req.erased_counts };
-  let after = '';
+  let cursor = after;
   let taken = 0;
   let held = 0;
-  let more = false;
-  for (;;) {
-    const rows = await unfinishedPasses(db, req.id, after, PAGE);
-    if (rows.length === 0) break;
+  let end = false;
+  while (!end && taken < PER_RUN) {
+    const rows = await unfinishedPasses(db, req.id, cursor, PAGE);
+    if (rows.length === 0) end = true;
     for (const row of rows) {
-      if ((await erasePass(ctx, req, row, keyset, tally)) === 'held') held++;
-      after = row.pass_ref;
+      if ((await attempt(ctx, req, row, keyset, tally)) === 'held') held++;
+      cursor = row.pass_ref;
       taken++;
     }
-    if (taken >= PER_RUN) {
-      more = true;
-      break;
-    }
+  }
+  if (!end) {
+    await ctx.env.JOBS.send({ kind: 'data_request.erase', requestId: req.id, after: cursor });
+    return false;
   }
   if (held > 0) {
     await holdRequest(ctx, req.org_id, req.id, { held });
     return false;
   }
-  const counts = await phaseCounts(db, req.id);
-  if (counts.unfinished > 0) {
-    if (more) await ctx.env.JOBS.send({ kind: 'data_request.erase', requestId: req.id });
-    return false;
-  }
+  if ((await phaseCounts(db, req.id)).unfinished > 0) return false;
   await enterReceipt(ctx, req.org_id, req.id);
   return true;
 }

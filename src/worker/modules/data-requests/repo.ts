@@ -27,6 +27,8 @@ export interface RequestRow {
   verified_by: string | null;
   phase: string | null;
   erased_counts: string | null;
+  erase_lease_until: number | null;
+  providers_slow_since: number | null;
 }
 
 export const OPEN_STATES: readonly DataRequestState[] = ['open', 'erasing', 'on_hold'];
@@ -204,4 +206,25 @@ export function toDataRequest(
     erasedCounts: parseCounts(row.erased_counts),
     receiptId: extra.receiptId,
   };
+}
+
+/** Who holds each pass now: the inputs of its owner fence. */
+export async function passOwners(
+  db: D1Database,
+  ids: string[],
+): Promise<Map<string, { holder_email: string | null; owner_user_id: string | null }>> {
+  const out = new Map<string, { holder_email: string | null; owner_user_id: string | null }>();
+  for (const part of chunk(ids)) {
+    const rows = await all<{
+      id: string;
+      holder_email: string | null;
+      owner_user_id: string | null;
+    }>(
+      db,
+      `SELECT id, holder_email, owner_user_id FROM passes WHERE id IN (${placeholders(part.length)})`,
+      part,
+    );
+    for (const r of rows) out.set(r.id, r);
+  }
+  return out;
 }
