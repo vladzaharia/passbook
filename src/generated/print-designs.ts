@@ -1175,6 +1175,10 @@ const REGISTRY: {
       },
       "defaultFor": [],
       "rank": 42,
+      "palette": {
+        "bg": "#141414",
+        "fg": "#ffffff"
+      },
       "punch": true,
       "formats": {
         "card-portrait": {
@@ -1196,35 +1200,39 @@ const REGISTRY: {
                 "id": "block",
                 "box": {
                   "l": 0,
-                  "t": 0,
+                  "t": 17.6,
                   "w": 54,
-                  "h": 40
+                  "h": 14
                 },
                 "type": "fill",
-                "role": "bg",
+                "role": "accent",
                 "bleed": true
               },
               {
-                "id": "seam",
+                "id": "rule-a",
                 "box": {
                   "l": 0,
-                  "t": 39.2,
+                  "t": 17.6,
                   "w": 54,
-                  "h": 1.6
+                  "h": 0.5
                 },
-                "type": "fill",
-                "role": "ink"
+                "type": "rule",
+                "role": "ink",
+                "weight": 0.5,
+                "dir": "h"
               },
               {
-                "id": "top",
+                "id": "rule-b",
                 "box": {
                   "l": 0,
-                  "t": 0,
+                  "t": 31.1,
                   "w": 54,
-                  "h": 1.6
+                  "h": 0.5
                 },
-                "type": "fill",
-                "role": "ink"
+                "type": "rule",
+                "role": "ink",
+                "weight": 0.5,
+                "dir": "h"
               },
               {
                 "id": "logo",
@@ -1241,9 +1249,9 @@ const REGISTRY: {
                 "id": "title",
                 "box": {
                   "l": 4,
-                  "t": 14.4,
+                  "t": 13.2,
                   "w": 46,
-                  "h": 3.2
+                  "h": 3
                 },
                 "type": "text",
                 "bind": {
@@ -1257,15 +1265,15 @@ const REGISTRY: {
                 "lines": 1,
                 "case": "upper",
                 "ls": 0.08,
-                "colour": "fg"
+                "colour": "ink"
               },
               {
                 "id": "band",
                 "box": {
                   "l": 4,
-                  "t": 19,
+                  "t": 18,
                   "w": 46,
-                  "h": 19
+                  "h": 13.2
                 },
                 "type": "text",
                 "bind": {
@@ -1278,16 +1286,16 @@ const REGISTRY: {
                 ],
                 "lines": 2,
                 "ls": -0.02,
-                "valign": "bottom",
+                "valign": "middle",
                 "colour": "fg"
               },
               {
                 "id": "hero",
                 "box": {
                   "l": 4,
-                  "t": 43,
+                  "t": 34.5,
                   "w": 46,
-                  "h": 16
+                  "h": 24
                 },
                 "type": "text",
                 "bind": {
@@ -1310,15 +1318,15 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 61,
+                    "t": 60,
                     "w": 46,
-                    "h": 8
+                    "h": 6.5
                   },
                   {
                     "l": 4,
-                    "t": 69,
+                    "t": 67,
                     "w": 46,
-                    "h": 13.6
+                    "h": 15.4
                   }
                 ],
                 "base": 8,
@@ -1376,19 +1384,21 @@ const REGISTRY: {
                   "h": 18.4
                 },
                 "type": "fill",
-                "role": "bg",
+                "role": "accent",
                 "bleed": true
               },
               {
-                "id": "seam",
+                "id": "rule-b",
                 "box": {
                   "l": 0,
-                  "t": 17.599999999999998,
+                  "t": 17.9,
                   "w": 54,
-                  "h": 1.6
+                  "h": 0.5
                 },
-                "type": "fill",
-                "role": "ink"
+                "type": "rule",
+                "role": "ink",
+                "weight": 0.5,
+                "dir": "h"
               },
               {
                 "id": "logo",
@@ -1555,22 +1565,24 @@ const REGISTRY: {
                   "l": 0,
                   "t": 0,
                   "w": 54,
-                  "h": 26.2
+                  "h": 24.6
                 },
                 "type": "fill",
-                "role": "bg",
+                "role": "accent",
                 "bleed": true
               },
               {
-                "id": "seam",
+                "id": "rule-b",
                 "box": {
                   "l": 0,
-                  "t": 25.4,
+                  "t": 24.1,
                   "w": 54,
-                  "h": 1.6
+                  "h": 0.5
                 },
-                "type": "fill",
-                "role": "ink"
+                "type": "rule",
+                "role": "ink",
+                "weight": 0.5,
+                "dir": "h"
               },
               {
                 "id": "logo",
@@ -1587,9 +1599,9 @@ const REGISTRY: {
                 "id": "title",
                 "box": {
                   "l": 4,
-                  "t": 13.2,
+                  "t": 13.3,
                   "w": 46,
-                  "h": 3.2
+                  "h": 3
                 },
                 "type": "text",
                 "bind": {
@@ -1607,12 +1619,12 @@ const REGISTRY: {
                 "colour": "fg"
               },
               {
-                "id": "hero",
+                "id": "band",
                 "box": {
                   "l": 4,
-                  "t": 16.6,
+                  "t": 16.4,
                   "w": 46,
-                  "h": 8.8
+                  "h": 7.4
                 },
                 "type": "text",
                 "bind": {
@@ -1623,36 +1635,34 @@ const REGISTRY: {
                   22,
                   8
                 ],
-                "lines": 2,
+                "lines": 1,
                 "ls": -0.02,
                 "align": "center",
-                "valign": "bottom",
+                "valign": "middle",
                 "colour": "fg"
               },
               {
-                "id": "r-lead",
-                "type": "region",
-                "region": "lead",
-                "boxes": [
-                  {
-                    "l": 4,
-                    "t": 27.6,
-                    "w": 23,
-                    "h": 5
-                  },
-                  {
-                    "l": 27,
-                    "t": 27.6,
-                    "w": 23,
-                    "h": 5
-                  }
+                "id": "hero",
+                "box": {
+                  "l": 4,
+                  "t": 25.2,
+                  "w": 46,
+                  "h": 6.2
+                },
+                "type": "text",
+                "bind": {
+                  "role": "holder"
+                },
+                "font": "bold",
+                "size": [
+                  17,
+                  8
                 ],
-                "base": 8,
-                "max": 8,
-                "align": [
-                  "center"
-                ],
-                "gap": 2
+                "lines": 1,
+                "ls": -0.02,
+                "align": "center",
+                "valign": "top",
+                "colour": "ink"
               },
               {
                 "id": "r-details",
@@ -1661,14 +1671,14 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 32.9,
-                    "w": 23,
+                    "t": 41,
+                    "w": 16.5,
                     "h": 5
                   },
                   {
-                    "l": 27,
-                    "t": 32.9,
-                    "w": 23,
+                    "l": 4,
+                    "t": 47,
+                    "w": 16.5,
                     "h": 5
                   }
                 ],
@@ -1683,9 +1693,9 @@ const REGISTRY: {
               {
                 "id": "code",
                 "box": {
-                  "l": 4,
-                  "t": 39.4,
-                  "w": 46,
+                  "l": 22,
+                  "t": 39,
+                  "w": 28,
                   "h": 28
                 },
                 "type": "code",
@@ -1717,11 +1727,36 @@ const REGISTRY: {
                   "l": 9,
                   "t": 67.4,
                   "w": 36,
-                  "h": 9.5
+                  "h": 9.3
                 },
                 "type": "typed",
                 "lines": 2,
                 "size": 8
+              },
+              {
+                "id": "r-lead",
+                "type": "region",
+                "region": "lead",
+                "boxes": [
+                  {
+                    "l": 4,
+                    "t": 31.6,
+                    "w": 23,
+                    "h": 5
+                  },
+                  {
+                    "l": 27,
+                    "t": 31.6,
+                    "w": 23,
+                    "h": 5
+                  }
+                ],
+                "base": 8,
+                "max": 8,
+                "align": [
+                  "center"
+                ],
+                "gap": 2
               }
             ],
             "regions": {
@@ -1731,13 +1766,6 @@ const REGISTRY: {
             },
             "baseline": {
               "lead": [
-                {
-                  "id": "holder",
-                  "keep": true,
-                  "kind": "field",
-                  "label": "Name",
-                  "text": "{{holder.name}}"
-                },
                 {
                   "id": "valid",
                   "keep": true,
@@ -1775,35 +1803,39 @@ const REGISTRY: {
                 "id": "block",
                 "box": {
                   "l": 0,
-                  "t": 0,
+                  "t": 17,
                   "w": 85.6,
-                  "h": 25.6
+                  "h": 9.4
                 },
                 "type": "fill",
-                "role": "bg",
+                "role": "accent",
                 "bleed": true
               },
               {
-                "id": "seam",
+                "id": "rule-a",
                 "box": {
                   "l": 0,
-                  "t": 24.8,
+                  "t": 17,
                   "w": 85.6,
-                  "h": 1.6
+                  "h": 0.5
                 },
-                "type": "fill",
-                "role": "ink"
+                "type": "rule",
+                "role": "ink",
+                "weight": 0.5,
+                "dir": "h"
               },
               {
-                "id": "top",
+                "id": "rule-b",
                 "box": {
                   "l": 0,
-                  "t": 0,
+                  "t": 25.9,
                   "w": 85.6,
-                  "h": 1.6
+                  "h": 0.5
                 },
-                "type": "fill",
-                "role": "ink"
+                "type": "rule",
+                "role": "ink",
+                "weight": 0.5,
+                "dir": "h"
               },
               {
                 "id": "logo",
@@ -1822,7 +1854,7 @@ const REGISTRY: {
                   "l": 4,
                   "t": 13.2,
                   "w": 77.6,
-                  "h": 3.2
+                  "h": 3
                 },
                 "type": "text",
                 "bind": {
@@ -1836,15 +1868,15 @@ const REGISTRY: {
                 "lines": 1,
                 "case": "upper",
                 "ls": 0.08,
-                "colour": "fg"
+                "colour": "ink"
               },
               {
                 "id": "band",
                 "box": {
                   "l": 4,
-                  "t": 16.8,
+                  "t": 17.5,
                   "w": 77.6,
-                  "h": 7.2
+                  "h": 8.4
                 },
                 "type": "text",
                 "bind": {
@@ -1857,16 +1889,16 @@ const REGISTRY: {
                 ],
                 "lines": 1,
                 "ls": -0.02,
-                "valign": "bottom",
+                "valign": "middle",
                 "colour": "fg"
               },
               {
                 "id": "hero",
                 "box": {
                   "l": 4,
-                  "t": 27.4,
+                  "t": 28.2,
                   "w": 77.6,
-                  "h": 10.4
+                  "h": 10.2
                 },
                 "type": "text",
                 "bind": {
@@ -1889,15 +1921,15 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 39.2,
+                    "t": 39.6,
                     "w": 38,
-                    "h": 11.8
+                    "h": 11.4
                   },
                   {
                     "l": 44,
-                    "t": 39.2,
+                    "t": 39.6,
                     "w": 37.6,
-                    "h": 11.8
+                    "h": 11.4
                   }
                 ],
                 "base": 8,
@@ -1955,19 +1987,21 @@ const REGISTRY: {
                   "h": 14
                 },
                 "type": "fill",
-                "role": "bg",
+                "role": "accent",
                 "bleed": true
               },
               {
-                "id": "seam",
+                "id": "rule-b",
                 "box": {
                   "l": 0,
-                  "t": 13.2,
+                  "t": 13.5,
                   "w": 85.6,
-                  "h": 1.6
+                  "h": 0.5
                 },
-                "type": "fill",
-                "role": "ink"
+                "type": "rule",
+                "role": "ink",
+                "weight": 0.5,
+                "dir": "h"
               },
               {
                 "id": "logo",
@@ -2136,28 +2170,30 @@ const REGISTRY: {
                   "l": 0,
                   "t": 0,
                   "w": 51.6,
-                  "h": 29.8
+                  "h": 24.6
                 },
                 "type": "fill",
-                "role": "bg",
+                "role": "accent",
                 "bleed": true
               },
               {
-                "id": "seam",
+                "id": "rule-b",
                 "box": {
                   "l": 0,
-                  "t": 29,
+                  "t": 24.1,
                   "w": 51.6,
-                  "h": 1.6
+                  "h": 0.5
                 },
-                "type": "fill",
-                "role": "ink"
+                "type": "rule",
+                "role": "ink",
+                "weight": 0.5,
+                "dir": "h"
               },
               {
                 "id": "logo",
                 "box": {
                   "l": 4,
-                  "t": 4,
+                  "t": 3,
                   "w": 8,
                   "h": 8
                 },
@@ -2170,7 +2206,7 @@ const REGISTRY: {
                   "l": 4,
                   "t": 13.3,
                   "w": 44,
-                  "h": 3.2
+                  "h": 3
                 },
                 "type": "text",
                 "bind": {
@@ -2187,12 +2223,12 @@ const REGISTRY: {
                 "colour": "fg"
               },
               {
-                "id": "hero",
+                "id": "band",
                 "box": {
                   "l": 4,
-                  "t": 16.8,
+                  "t": 16.4,
                   "w": 44,
-                  "h": 12
+                  "h": 7.4
                 },
                 "type": "text",
                 "bind": {
@@ -2203,10 +2239,32 @@ const REGISTRY: {
                   22,
                   10
                 ],
-                "lines": 2,
+                "lines": 1,
                 "ls": -0.02,
-                "valign": "bottom",
+                "valign": "middle",
                 "colour": "fg"
+              },
+              {
+                "id": "hero",
+                "box": {
+                  "l": 4,
+                  "t": 25.2,
+                  "w": 46,
+                  "h": 6.2
+                },
+                "type": "text",
+                "bind": {
+                  "role": "holder"
+                },
+                "font": "bold",
+                "size": [
+                  17,
+                  8
+                ],
+                "lines": 1,
+                "ls": -0.02,
+                "valign": "top",
+                "colour": "ink"
               },
               {
                 "id": "code",
@@ -2223,38 +2281,13 @@ const REGISTRY: {
                 "id": "typed",
                 "box": {
                   "l": 4,
-                  "t": 41.5,
+                  "t": 41.7,
                   "w": 36,
-                  "h": 9.5
+                  "h": 9.3
                 },
                 "type": "typed",
                 "lines": 2,
                 "size": 8
-              },
-              {
-                "id": "r-lead",
-                "type": "region",
-                "region": "lead",
-                "boxes": [
-                  {
-                    "l": 4,
-                    "t": 31.2,
-                    "w": 22,
-                    "h": 5
-                  },
-                  {
-                    "l": 28,
-                    "t": 31.2,
-                    "w": 22,
-                    "h": 5
-                  }
-                ],
-                "base": 8,
-                "max": 8,
-                "align": [
-                  "left"
-                ],
-                "gap": 2
               },
               {
                 "id": "r-foot",
@@ -2282,13 +2315,13 @@ const REGISTRY: {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 36.4,
+                    "t": 36.7,
                     "w": 22,
                     "h": 5
                   },
                   {
                     "l": 28,
-                    "t": 36.4,
+                    "t": 36.7,
                     "w": 22,
                     "h": 5
                   }
@@ -2300,6 +2333,31 @@ const REGISTRY: {
                 ],
                 "gap": 2,
                 "overflow": "drop"
+              },
+              {
+                "id": "r-lead",
+                "type": "region",
+                "region": "lead",
+                "boxes": [
+                  {
+                    "l": 4,
+                    "t": 31.6,
+                    "w": 22,
+                    "h": 5
+                  },
+                  {
+                    "l": 28,
+                    "t": 31.6,
+                    "w": 22,
+                    "h": 5
+                  }
+                ],
+                "base": 8,
+                "max": 8,
+                "align": [
+                  "left"
+                ],
+                "gap": 2
               }
             ],
             "regions": {
@@ -2309,13 +2367,6 @@ const REGISTRY: {
             },
             "baseline": {
               "lead": [
-                {
-                  "id": "holder",
-                  "keep": true,
-                  "kind": "field",
-                  "label": "Name",
-                  "text": "{{holder.name}}"
-                },
                 {
                   "id": "valid",
                   "keep": true,
@@ -3979,4 +4030,4 @@ export const PRINT_MOTIFS = REGISTRY.motifs;
 export const PRINT_PARTS = REGISTRY.parts;
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","title","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","seam","title","top","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","title","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","title","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","title","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","title","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","seat-map","site-plan","street-map","sunburst","towers"]};
