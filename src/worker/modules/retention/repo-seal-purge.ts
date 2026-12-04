@@ -28,47 +28,23 @@ export const sealsOf = (db: D1Database, scanIds: readonly string[]): Promise<Sea
     [JSON.stringify(scanIds)],
   );
 
-/** Ids of finished test scans older than the cutoff, oldest slice first. */
-export async function testScanIdsBefore(
-  db: D1Database,
-  before: number,
-  limit: number,
-): Promise<string[]> {
-  const rows = await all<{ id: string }>(
-    db,
-    "SELECT id FROM scans WHERE mode = 'test' AND at < ? LIMIT ?",
-    [before, limit],
-  );
-  return rows.map((r) => r.id);
-}
-
-export const deleteScansByIdStmt = (db: D1Database, ids: readonly string[]): D1PreparedStatement =>
-  stmt(db, 'DELETE FROM scans WHERE id IN (SELECT value FROM json_each(?))', [JSON.stringify(ids)]);
-
 /**
  * The purge header, its per-sequence rows and the seal delete. They land only once the scans are gone (and the
  * receipt exists, for a sweep), so a lost race leaves all three unwritten.
  */
 export function purgeStmts(db: D1Database, p: PurgeWrite): D1PreparedStatement[] {
+  const header = [p.id, p.orgId, p.mode, JSON.stringify(p.seqs), p.receiptId, p.mac];
+  const gone = 'NOT EXISTS (SELECT 1 FROM scans WHERE id IN (SELECT value FROM json_each(?)))';
+  const insert =
+    'INSERT INTO scan_retention_purges (id, org_id, mode, seqs, receipt_id, mac) SELECT ?, ?, ?, ?, ?, ?';
   return [
-    stmt(
-      db,
-      `INSERT INTO scan_retention_purges (id, org_id, mode, seqs, receipt_id, mac)
-       SELECT ?, ?, ?, ?, ?, ?
-       WHERE (? = 0 OR EXISTS (SELECT 1 FROM retention_receipts WHERE id = ?))
-         AND NOT EXISTS (SELECT 1 FROM scans WHERE id IN (SELECT value FROM json_each(?)))`,
-      [
-        p.id,
-        p.orgId,
-        p.mode,
-        JSON.stringify(p.seqs),
-        p.receiptId,
-        p.mac,
-        p.needsReceipt ? 1 : 0,
-        p.receiptId,
-        JSON.stringify(p.scanIds),
-      ],
-    ),
+    p.needsReceipt
+      ? stmt(
+          db,
+          `${insert} WHERE EXISTS (SELECT 1 FROM retention_receipts WHERE id = ?) AND ${gone}`,
+          [...header, p.receiptId, JSON.stringify(p.scanIds)],
+        )
+      : stmt(db, `${insert} WHERE ${gone}`, [...header, JSON.stringify(p.scanIds)]),
     stmt(
       db,
       `INSERT INTO scan_retention_purged (seq, purge_id)

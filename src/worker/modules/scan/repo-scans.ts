@@ -281,3 +281,20 @@ export const deleteHelpBefore = (db: Db, mode: Mode, before: number) =>
     "mode = ? AND state NOT IN ('open','claimed') AND raised_at < ?",
     [mode, before],
   );
+
+/** The test window's scans older than the cutoff: the retention service deletes them with a signed purge of their seals. */
+export async function testScanIdsBefore(
+  db: D1Database,
+  before: number,
+  limit: number,
+): Promise<string[]> {
+  const rows = await all<{ id: string }>(
+    db,
+    "SELECT id FROM scans WHERE mode = 'test' AND at < ? LIMIT ?",
+    [before, limit],
+  );
+  return rows.map((r) => r.id);
+}
+
+export const deleteScansByIdStmt = (db: D1Database, ids: readonly string[]): D1PreparedStatement =>
+  stmt(db, 'DELETE FROM scans WHERE id IN (SELECT value FROM json_each(?))', [JSON.stringify(ids)]);

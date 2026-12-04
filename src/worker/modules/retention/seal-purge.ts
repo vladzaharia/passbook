@@ -1,12 +1,7 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { deleteScansByIdStmt, testScanIdsBefore } from '../scan/repo-scans.ts';
 import { signPurge } from '../scan/retention-seal.ts';
-import {
-  deleteScansByIdStmt,
-  purgeStmts,
-  type SealRow,
-  sealsOf,
-  testScanIdsBefore,
-} from './repo-seal-purge.ts';
+import { purgeStmts, type SealRow, sealsOf } from './repo-seal-purge.ts';
 
 const TEST_SLICE = 1000;
 const TEST_MAX_SLICES = 50;

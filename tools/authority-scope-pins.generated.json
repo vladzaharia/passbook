@@ -224,6 +224,7 @@
     ],
     "src/worker/modules/scan/repo-scans.ts": [
       "pass_notes:eaa253f3ccef",
+      "scans:11c0870acc76",
       "scans:4d2be8302d2d",
       "scans:4d2be8302d2d@use",
       "scans:4d2be8302d2d@use",
@@ -276,9 +277,9 @@
     "src/worker/modules/passes/repo-remove-compensate.ts": "041bd8a55d08",
     "src/worker/modules/retention/repo-receipts.ts": "24afe1d75889",
     "src/worker/modules/retention/repo-sweep.ts": "2431fbc9234d",
-    "src/worker/modules/scan/repo-act-claim.ts": "4a7beb6edc3e",
+    "src/worker/modules/scan/repo-act-claim.ts": "476f3dfc528b",
     "src/worker/modules/scan/repo-counts.ts": "b930c582b2eb",
-    "src/worker/modules/scan/repo-scans.ts": "9f4d02942f31",
+    "src/worker/modules/scan/repo-scans.ts": "fef373973436",
     "src/worker/modules/webhooks/repo-retention.ts": "497002a50ce5"
   }
 }
