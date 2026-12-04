@@ -37,7 +37,7 @@ export function ImportFileStep({
         label="Tags already here"
         idPrefix="import-mode"
         value={replace ? 'replace' : 'add'}
-        onChange={(v) => !checking && onReplace(v === 'replace')}
+        onChange={(v) => onReplace(v === 'replace')}
         sections={[
           {
             options: [
