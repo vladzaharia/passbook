@@ -84,7 +84,7 @@ export const WebhookEndpointCreatedSchema = z.object({
 
 export const WebhookVerifyResultSchema = z.object({
   verified: z.boolean(),
-  reason: z.enum(['UNREACHABLE', 'BAD_STATUS', 'BAD_RESPONSE']).nullable(),
+  reason: z.enum(['UNREACHABLE', 'BAD_STATUS', 'BAD_RESPONSE', 'URL_CHANGED']).nullable(),
 });
 
 export const WebhookTestResultSchema = z.object({

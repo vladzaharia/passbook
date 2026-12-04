@@ -9,12 +9,12 @@ export const VERIFY_EVERY_MS = 90 * 86_400_000;
 export const VERIFY_BACKOFF_MS = 3_600_000;
 export const CHALLENGE_HEADER = 'x-passbook-challenge-response';
 
-export type VerifyReason = 'UNREACHABLE' | 'BAD_STATUS' | 'BAD_RESPONSE';
+export type VerifyReason = 'UNREACHABLE' | 'BAD_STATUS' | 'BAD_RESPONSE' | 'URL_CHANGED';
 export type VerifyResult = { ok: true } | { ok: false; reason: VerifyReason };
 
 const encoder = new TextEncoder();
 
-/** The answer a receiver computes: `v1=` and the hex HMAC-SHA256 of the challenge under the secret. */
+/** The answer a receiver computes: `v1=` and the hex HMAC-SHA256 of `challenge.<challenge>` under the secret. */
 export async function challengeAnswer(secret: string, challenge: string): Promise<string> {
   const key = await crypto.subtle.importKey(
     'raw',
@@ -23,7 +23,7 @@ export async function challengeAnswer(secret: string, challenge: string): Promis
     false,
     ['sign'],
   );
-  return `v1=${toHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(challenge))))}`;
+  return `v1=${toHex(new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(`challenge.${challenge}`))))}`;
 }
 
 /**

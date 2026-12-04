@@ -5,14 +5,22 @@ import {
   type Call,
   deliverNow,
   deliveryOf,
+  endpointOf,
   endpointWithSecret,
   type Net,
   seedSecret,
   stubNet,
 } from './deliver-test-fixtures.ts';
+import type { EndpointRow } from './repo-endpoints.ts';
 import { clearResolverMemo } from './resolver-memo.ts';
-import { CHALLENGE_HEADER, challengeAnswer, VERIFY_BACKOFF_MS, VERIFY_EVERY_MS } from './verify.ts';
-import { ALL_TYPES } from './webhooks-test-fixtures.ts';
+import {
+  CHALLENGE_HEADER,
+  challengeAnswer,
+  needsVerify,
+  VERIFY_BACKOFF_MS,
+  VERIFY_EVERY_MS,
+} from './verify.ts';
+import { ALL_TYPES, seedEndpoint } from './webhooks-test-fixtures.ts';
 
 let api: Api;
 let net: Net;
@@ -113,9 +121,48 @@ describe('POST /{id}/verify', () => {
     expect(net.calls.every((c) => c.url.startsWith('https://hooks.example.com/'))).toBe(true);
   });
 
-  it('is a 404 for an endpoint that is not this tenant', async () => {
-    const res = await api.call('POST', `${BASE}/no-such-endpoint/verify`, undefined, admin);
+  it('is a 404 for an endpoint that is not this tenant, and sends nothing', async () => {
+    const foreign = await seedEndpoint(api.rig.db, {
+      orgId: await api.otherOrg(),
+      verifiedAt: null,
+    });
+    const res = await api.call('POST', `${BASE}/${foreign}/verify`, undefined, admin);
     expect(res.status).toBe(404);
+    expect(
+      (await api.call('POST', `${BASE}/no-such-endpoint/verify`, undefined, admin)).status,
+    ).toBe(404);
+    expect(net.calls).toHaveLength(0);
+  });
+
+  it('is a conflict, not a receiver failure, when the endpoint has no secret', async () => {
+    const id = await seedEndpoint(api.rig.db, { orgId, verifiedAt: null });
+    const res = await api.call('POST', `${BASE}/${id}/verify`, undefined, admin);
+    expect([res.status, res.json.code]).toEqual([409, 'SECRET_UNAVAILABLE']);
+    expect(net.calls).toHaveLength(0);
+  });
+
+  it('does not stamp a URL that changed while the old one was challenged', async () => {
+    const id = await endpoint();
+    net.respond = async (c) => {
+      await run(api.rig.db, 'UPDATE webhook_endpoints SET url = ? WHERE id = ?', [
+        'https://hooks.example.com/moved',
+        id,
+      ]);
+      return receiver(SECRET)(c);
+    };
+    const res = await api.call('POST', `${BASE}/${id}/verify`, undefined, admin);
+    expect(res.json).toEqual({ verified: false, reason: 'URL_CHANGED' });
+    expect(await verifiedAt(id)).toBeNull();
+  });
+});
+
+describe('needsVerify', () => {
+  const base = { target: 'url', ownerConnectionId: null, verifiedAt: null } as EndpointRow;
+  it('exempts capture endpoints and endpoints a connection owns, and nothing else', () => {
+    expect(needsVerify(base, 10)).toBe(true);
+    expect(needsVerify({ ...base, target: 'capture' }, 10)).toBe(false);
+    expect(needsVerify({ ...base, ownerConnectionId: 'conn-1' }, 10)).toBe(false);
+    expect(needsVerify({ ...base, verifiedAt: 10 }, 20)).toBe(false);
   });
 });
 
@@ -157,6 +204,21 @@ describe('delivery', () => {
     const d = await deliveryOf(api.rig.db, id);
     expect(d).toMatchObject({ state: 'pending', last_error: 'UNVERIFIED' });
     expect(await verifiedAt(id)).toBeNull();
+  });
+
+  it('holds the event and sends nothing when the endpoint has no secret', async () => {
+    const id = await seedEndpoint(api.rig.db, { orgId, eventTypes: ALL_TYPES, verifiedAt: null });
+    await api.rig.kit.pass();
+    await deliverNow(api.rig, id);
+    expect(net.calls).toHaveLength(0);
+    expect((await deliveryOf(api.rig.db, id))?.state).toBe('pending');
+  });
+
+  it('counts an unanswered challenge as an endpoint failure, so a dead receiver is disabled', async () => {
+    const id = await setup(null);
+    net.respond = () => new Response('ok');
+    await deliverNow(api.rig, id);
+    expect((await endpointOf(api.rig.db, id))?.consecutive_failures).toBe(1);
   });
 
   it('does not challenge again within the hour', async () => {

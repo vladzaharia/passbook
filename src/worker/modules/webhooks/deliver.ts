@@ -78,7 +78,9 @@ async function receiverVerified(
   if (secrets.length === 0) return false;
   const result = await challengeEndpoint(ctx, sender.send, endpoint, secrets);
   const lane: LaneKey = { endpointId: endpoint.id, orgId: endpoint.orgId, mode: endpoint.mode };
-  await verifyOutcomeStmt(ctx.env.DB, lane, result.ok, now).run();
+  const { meta } = await verifyOutcomeStmt(ctx.env.DB, lane, endpoint.url, result.ok, now).run();
+  // The URL changed during the challenge: the new one has not answered.
+  if (result.ok && meta.changes === 0) return false;
   if (!result.ok)
     ctx.log.warn('webhooks.verify_failed', {
       orgId: endpoint.orgId,

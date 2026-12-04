@@ -1,6 +1,6 @@
 import type { Actor } from '../../platform/context.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
-import { RateLimitedError } from '../../platform/errors.ts';
+import { ConflictError, NotFoundError, RateLimitedError } from '../../platform/errors.ts';
 import { checkRateLimit } from '../../platform/rate-limit.ts';
 import { createSafeFetch, platformHostsOf } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -22,7 +22,7 @@ export interface VerifyOutcome {
 
 /**
  * Asks the receiver to prove it holds the secret, now. A pass stamps `verified_at` and lets held
- * deliveries go; a failure is an answer, not an error. Ten an hour of this and test sends, per tenant.
+ * deliveries go; a failure is an answer, not an error. Ten a minute per tenant, apart from test sends.
  */
 export async function verify(
   ctx: ServiceContext,
@@ -33,7 +33,7 @@ export async function verify(
   const endpoint = assertUnowned(await requireEndpoint(ctx, access, endpointId));
   if (endpoint.target === 'capture') return { verified: true, reason: null };
   const { orgId, mode } = access.authority;
-  if (!(await checkRateLimit(ctx.env, 'RL_WEBHOOK_OUT', `test:${orgId}:${mode}`)))
+  if (!(await checkRateLimit(ctx.env, 'RL_WEBHOOK_OUT', `verify:${orgId}:${mode}`)))
     throw new RateLimitedError();
   if (!(await sendAllowed(ctx, endpoint, false))) throw new RateLimitedError();
   const secrets = await openActiveSecrets(ctx, await loadKekRing(ctx.env), endpoint);
@@ -43,16 +43,23 @@ export async function verify(
     discardBody: true,
     resolver: resolverFor(ctx.env, () => ctx.clock.now()),
   });
-  const result =
-    secrets.length === 0
-      ? ({ ok: false, reason: 'BAD_RESPONSE' } as const)
-      : await challengeEndpoint(ctx, send, endpoint, secrets);
+  // No secret is the platform's fault, not the receiver's.
+  if (secrets.length === 0)
+    throw new ConflictError('The endpoint has no signing secret.', 'SECRET_UNAVAILABLE');
+  const result = await challengeEndpoint(ctx, send, endpoint, secrets);
   const g = webhookGrant(ctx, access, 'endpoint.verify');
-  if (result.ok) markVerified(g, endpointId, ctx.clock.now());
+  if (result.ok) markVerified(g, endpointId, endpoint.url, ctx.clock.now());
   auditEndpoint(ctx, g, actor, access, 'webhook.endpoint.verify', endpointId, {
     host: hostOf(endpoint.url),
     ok: result.ok,
   });
-  await commitEndpoint(g);
+  try {
+    await commitEndpoint(g);
+  } catch (error) {
+    // The URL was changed while the old one was challenged: the new one has not answered.
+    if (!(error instanceof NotFoundError)) throw error;
+    await requireEndpoint(ctx, access, endpointId);
+    return { verified: false, reason: 'URL_CHANGED' };
+  }
   return { verified: result.ok, reason: result.ok ? null : result.reason };
 }

@@ -258,11 +258,11 @@ export function updateEndpoint(
   return g.update('webhook_endpoints', { where: { id }, set, require: 'one', returning: ['id'] });
 }
 
-/** The receiver passed a challenge a manager asked for. */
-export function markVerified(g: Grant, id: string, now: number): GrantedStatement {
+/** The receiver at `url` passed a challenge a manager asked for; a URL changed meanwhile matches nothing. */
+export function markVerified(g: Grant, id: string, url: string, now: number): GrantedStatement {
   assertOrgModeGrant(g);
   return g.update('webhook_endpoints', {
-    where: { id },
+    where: { id, url },
     set: { verified_at: now, verify_failed_at: null },
     require: 'one',
     returning: ['id'],
