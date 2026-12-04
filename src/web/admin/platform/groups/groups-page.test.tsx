@@ -145,7 +145,7 @@ describe('Groups page', () => {
     );
     const dialog = await screen.findByRole('dialog', { name: 'New group' });
     await user.type(within(dialog).getByLabelText(/^Name/), 'North Wing');
-    expect(within(dialog).getByLabelText(/^Key/)).toHaveValue('north_wing');
+    expect(within(dialog).getByRole('textbox', { name: /^Key/ })).toHaveValue('north_wing');
     expect(within(dialog).getByText('passbook_g_north_wing')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
     expect(await within(dialog).findByText(/No org rules/)).toBeInTheDocument();
@@ -350,7 +350,7 @@ describe('Group detail', () => {
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Add claim' }));
     const dialog = await screen.findByRole('dialog', { name: 'Add claim' });
-    const key = within(dialog).getByLabelText(/^Key/);
+    const key = within(dialog).getByRole('textbox', { name: /^Key/ });
     await user.clear(key);
     await user.type(key, 'passbook_seats');
     await user.click(within(dialog).getByRole('combobox', { name: /Type/ }));
