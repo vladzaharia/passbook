@@ -3,13 +3,16 @@ import {
   Clapperboard,
   Dumbbell,
   GraduationCap,
+  KeyRound,
   Landmark,
   Laptop,
+  LogOut,
   type LucideIcon,
-  SlidersHorizontal,
+  Search,
   Star,
   Stethoscope,
   Ticket,
+  UserPlus,
 } from 'lucide-react';
 import type { KioskPreset } from '@/shared/contracts/scan-kiosk-admin.ts';
 import { zoneLabel } from '@/web/lib/timezones.ts';
@@ -17,10 +20,8 @@ import {
   Callout,
   FormField,
   Input,
-  OptionTile,
   QueryFailed,
   SegmentedControl,
-  Select,
   SwitchRow,
   WeekGrid,
 } from '@/web/ui/index.ts';
@@ -31,6 +32,7 @@ import {
   type PresetChoice,
   withOwnHours,
 } from './kiosk-draft.ts';
+import { PresetPicker, type PresetTile } from './kiosk-preset-picker.tsx';
 import { Titled } from './kiosk-titled.tsx';
 import { hoursProblem } from './session-hours.ts';
 
@@ -63,25 +65,23 @@ const PRESET_ICON: Record<KioskPreset['id'], LucideIcon> = {
   box_office: Clapperboard,
 };
 
-const flows = (entries: Partial<Record<keyof typeof ENTRY_LABEL, boolean>>) =>
-  (Object.keys(ENTRY_LABEL) as (keyof typeof ENTRY_LABEL)[])
-    .filter((k) => entries[k])
-    .map((k) => ENTRY_LABEL[k]);
+const EXTRAS = ['code', 'walkIn', 'leaving'] as const;
+const FIND_SHORT: Record<FindMeKind, string> = {
+  name_phone: 'Name and phone',
+  email: 'Email',
+  member: 'Member no.',
+};
 
-/** The ways in as small chips. */
-function Ways({ labels }: { labels: readonly string[] }) {
-  return (
-    <span className="flex flex-wrap gap-1 pt-1">
-      {labels.map((label) => (
-        <span
-          key={label}
-          className="rounded-full border border-border bg-surface-sunken px-2 py-0.5 text-xs text-fg-muted"
-        >
-          {label}
-        </span>
-      ))}
-    </span>
-  );
+/** What a preset adds to the base (a pass and Find me), so each tile reads differently. */
+function tileOf(p: KioskPreset): PresetTile {
+  const extras = EXTRAS.filter((k) => p.settings.entries[k]).map((k) => ENTRY_LABEL[k]);
+  return {
+    value: p.id,
+    label: p.label,
+    icon: PRESET_ICON[p.id],
+    line: extras.length ? extras.join(', ') : 'Pass and find me',
+    finds: p.settings.findMeKinds.map((k) => FIND_SHORT[k]).join(' or '),
+  };
 }
 
 export function PresetStep({
@@ -96,35 +96,7 @@ export function PresetStep({
   onPick: (choice: PresetChoice) => void;
 }) {
   if (failed) return <QueryFailed error={failed} subject="presets" />;
-  return (
-    <div role="radiogroup" aria-label="Preset" className="grid gap-3 @[28rem]:grid-cols-2">
-      {(presets ?? []).map((p) => (
-        <OptionTile
-          key={p.id}
-          name="kiosk-preset"
-          value={p.id}
-          label={p.label}
-          description={<Ways labels={flows(p.settings.entries)} />}
-          icon={PRESET_ICON[p.id]}
-          className={draft.preset === p.id ? 'bg-accent-subtle' : undefined}
-          checked={draft.preset === p.id}
-          onSelect={() => onPick(p.id)}
-        />
-      ))}
-      {presets ? (
-        <OptionTile
-          name="kiosk-preset"
-          value="custom"
-          label="Custom"
-          description={<Ways labels={['Pass']} />}
-          icon={SlidersHorizontal}
-          className={draft.preset === 'custom' ? 'bg-accent-subtle' : undefined}
-          checked={draft.preset === 'custom'}
-          onSelect={() => onPick('custom')}
-        />
-      ) : null}
-    </div>
-  );
+  return <PresetPicker tiles={(presets ?? []).map(tileOf)} value={draft.preset} onPick={onPick} />;
 }
 
 export function DoorStep({
@@ -204,6 +176,14 @@ export function DoorStep({
   );
 }
 
+const ENTRY_ICON: Record<keyof typeof ENTRY_LABEL, LucideIcon> = {
+  pass: Ticket,
+  findMe: Search,
+  code: KeyRound,
+  walkIn: UserPlus,
+  leaving: LogOut,
+};
+
 export function CheckinStep({
   draft,
   set,
@@ -221,30 +201,46 @@ export function CheckinStep({
         : {}),
     });
   return (
-    <div className="grid gap-4">
-      {(Object.keys(ENTRY_LABEL) as (keyof typeof ENTRY_LABEL)[]).map((key) => (
-        <SwitchRow
-          key={key}
-          label={ENTRY_LABEL[key]}
-          checked={draft.entries[key]}
-          onCheckedChange={(on) => flip(key, on)}
-        />
-      ))}
+    <div className="grid gap-5">
+      <ul className="m-0 grid list-none divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface-raised p-0">
+        {(Object.keys(ENTRY_LABEL) as (keyof typeof ENTRY_LABEL)[]).map((key) => {
+          const Icon = ENTRY_ICON[key];
+          const on = draft.entries[key];
+          return (
+            <li key={key} className={`px-4 py-3 wl-colors ${on ? 'bg-accent-subtle/40' : ''}`}>
+              <SwitchRow
+                label={
+                  <span className="inline-flex items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className={`grid size-8 place-items-center rounded-md ${on ? 'bg-accent-subtle text-accent' : 'bg-surface-sunken text-fg-muted'}`}
+                    >
+                      <Icon className="size-4" />
+                    </span>
+                    {ENTRY_LABEL[key]}
+                  </span>
+                }
+                checked={on}
+                onCheckedChange={(v) => flip(key, v)}
+              />
+            </li>
+          );
+        })}
+      </ul>
       {errors.entries ? <Callout tone="warning">{errors.entries}</Callout> : null}
       {draft.entries.findMe ? (
-        <FormField label="Find me asks for" error={errors.findMeKinds}>
-          {(p) => (
-            <Select
-              {...p}
-              value={draft.findMeKinds[0] ?? 'name_phone'}
-              onValueChange={(v) => set({ findMeKinds: [v as FindMeKind] })}
-              options={(Object.keys(KIND_LABEL) as FindMeKind[]).map((value) => ({
-                value,
-                label: KIND_LABEL[value],
-              }))}
-            />
-          )}
-        </FormField>
+        <Titled title="Find me asks for">
+          <SegmentedControl
+            label="Find me asks for"
+            value={draft.findMeKinds[0] ?? 'name_phone'}
+            onValueChange={(v) => set({ findMeKinds: [v] })}
+            options={(Object.keys(KIND_LABEL) as FindMeKind[]).map((value) => ({
+              value,
+              label: FIND_SHORT[value],
+            }))}
+          />
+          {errors.findMeKinds ? <Callout tone="warning">{errors.findMeKinds}</Callout> : null}
+        </Titled>
       ) : null}
     </div>
   );
