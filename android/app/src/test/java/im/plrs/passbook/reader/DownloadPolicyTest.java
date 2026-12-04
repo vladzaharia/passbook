@@ -49,4 +49,28 @@ public class DownloadPolicyTest {
         assertEquals(DownloadPolicy.Kind.REFUSED_SIZE, DownloadPolicy.decide("blob:" + O + "/u", true, O, "", DownloadPolicy.MAX_BLOB_BYTES + 1));
         assertEquals(DownloadPolicy.Kind.REFUSED_ORIGIN, DownloadPolicy.decide(null, true, O, "", 1));
     }
+
+    @Test public void activeAndInstallableTypesAreBlocked() {
+        assertTrue(DownloadPolicy.blockedType("x.bin", "application/vnd.android.package-archive"));
+        assertTrue(DownloadPolicy.blockedType("x.bin", "text/html; charset=utf-8"));
+        assertTrue(DownloadPolicy.blockedType("x.bin", "image/svg+xml"));
+        assertTrue(DownloadPolicy.blockedType("page.html", "text/plain"));
+        assertTrue(DownloadPolicy.blockedType("a.aab", null));
+        assertTrue(DownloadPolicy.blockedType("a.APKM", null));
+        assertTrue(DownloadPolicy.blockedType("a.svg", "image/png"));
+        assertFalse(DownloadPolicy.blockedType("a.csv", "text/csv"));
+    }
+
+    @Test public void htmlAndSvgNamesBecomeBin() {
+        assertEquals("x.bin", DownloadPolicy.sanitizeName("x.html", null));
+        assertEquals("x.bin", DownloadPolicy.sanitizeName("x.svg", null));
+    }
+
+    @Test public void shareMimeComesFromAnAllowList() {
+        assertEquals("text/csv", DownloadPolicy.shareMime("a.csv", "application/vnd.android.package-archive"));
+        assertEquals("application/octet-stream", DownloadPolicy.shareMime("a.bin", "application/vnd.android.package-archive"));
+        assertEquals("application/octet-stream", DownloadPolicy.shareMime("a", "text/html"));
+        assertEquals("application/pdf", DownloadPolicy.shareMime("a", "application/pdf; x=y"));
+        assertEquals("image/jpeg", DownloadPolicy.shareMime("a.JPEG", null));
+    }
 }

@@ -9,7 +9,12 @@ final class DownloadPolicy {
     static final long MAX_DOWNLOAD_BYTES = 100L << 20;
     static final int MAX_NAME = 100;
     static final String FALLBACK_NAME = "download";
-    private static final Set<String> RISKY = Set.of("apk", "xapk", "apks", "exe", "bat", "cmd", "sh", "jar", "dex", "scr", "msi", "com");
+    private static final Set<String> RISKY = Set.of("apk", "xapk", "apks", "apkm", "aab", "exe", "bat", "cmd", "sh", "jar", "dex", "scr", "msi", "com",
+        "html", "htm", "xhtml", "xht", "svg", "svgz", "js", "mjs", "hta", "ps1", "vbs", "wsf", "lnk", "dmg", "pkg", "deb", "rpm");
+    private static final Set<String> BLOCKED_MIME = Set.of("application/vnd.android.package-archive", "application/x-authorware-bin",
+        "application/vnd.android.package-archive-bundle", "text/html", "application/xhtml+xml", "image/svg+xml", "text/javascript",
+        "application/javascript", "application/x-javascript", "application/x-msdownload", "application/x-sh", "application/x-shellscript",
+        "application/java-archive", "application/x-apple-diskimage");
 
     enum Kind { HTTPS, BLOB, REFUSED_ORIGIN, REFUSED_SIZE, REFUSED_SCHEME }
 
@@ -24,6 +29,37 @@ final class DownloadPolicy {
         if (!origin.equals(configuredOrigin) || !TrustedOrigin.isTrusted(origin, devOrigin)) return Kind.REFUSED_ORIGIN;
         if (contentLength > (blob ? MAX_BLOB_BYTES : MAX_DOWNLOAD_BYTES)) return Kind.REFUSED_SIZE;
         return blob ? Kind.BLOB : Kind.HTTPS;
+    }
+
+    /** True for an installable or active type, by extension or by mime. */
+    static boolean blockedType(String name, String mime) {
+        String ext = extension(name);
+        return RISKY.contains(ext) || BLOCKED_MIME.contains(cleanMime(mime));
+    }
+
+    /** The type handed to the share sheet: from a short allow-list by extension, else by mime, else octet-stream. */
+    static String shareMime(String name, String mime) {
+        String byExt = switch (extension(name)) {
+            case "csv" -> "text/csv";
+            case "pdf" -> "application/pdf";
+            case "png" -> "image/png";
+            case "jpg", "jpeg" -> "image/jpeg";
+            case "json" -> "application/json";
+            case "txt" -> "text/plain";
+            case "zip" -> "application/zip";
+            default -> "";
+        };
+        if (!byExt.isEmpty()) return byExt;
+        String clean = cleanMime(mime);
+        return switch (clean) {
+            case "text/csv", "application/pdf", "image/png", "image/jpeg", "application/json", "text/plain", "application/zip" -> clean;
+            default -> "application/octet-stream";
+        };
+    }
+
+    private static String extension(String name) {
+        int dot = name == null ? -1 : name.lastIndexOf('.');
+        return dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT);
     }
 
     /** A bare file name: no path, no control or reserved characters, no leading dot, bounded, never an installable type. */
