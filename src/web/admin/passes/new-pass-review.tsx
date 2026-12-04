@@ -7,7 +7,7 @@ import { PassChecks } from '../brand/pass-checks.tsx';
 import type { StepId } from './new-pass-types.ts';
 import { describeSchema, type FieldDef, type FormValues } from './schema-form/index.ts';
 
-const shown = (v: unknown, field?: FieldDef) => {
+export const shown = (v: unknown, field?: FieldDef) => {
   if (v === undefined || v === '') return null;
   if (typeof v === 'boolean') return v ? 'Yes' : 'No';
   if (typeof v !== 'string') return JSON.stringify(v);

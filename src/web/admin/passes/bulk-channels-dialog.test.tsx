@@ -198,7 +198,7 @@ it('shows the rail summaries, the bands and what happens for an email to holders
   const holders = await screen.findByRole('region', { name: 'Holders' });
   expect(holders).toHaveTextContent('Email');
   expect(screen.getByRole('region', { name: 'Channels' })).toHaveTextContent('Paper and card');
-  expect(screen.getByText('Holders get an email when a copy stops working.')).toBeInTheDocument();
+  expect(screen.queryByText(/when a copy stops working/)).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Turn off' }));
   expect(await screen.findByText('2 passes updated')).toBeInTheDocument();
   expect(screen.getByText('1 skipped.')).toBeInTheDocument();

@@ -150,10 +150,12 @@ export function BulkChannelsDialog({
       {w.id === 'holders' ? <StepHolders notify={notify} onNotify={setNotify} /> : null}
       {w.id === 'review' ? (
         <WizardReview
-          onEdit={w.go}
+          onEdit={(id) => {
+            if (id !== 'passes') w.go(id);
+          }}
           sections={[
             {
-              id: 'review' as const,
+              id: 'passes' as const,
               title: 'Passes',
               edit: false,
               rows: [{ icon: ENTITY.pass.icon, title: plural(ids.length) }],
@@ -192,9 +194,6 @@ export function BulkChannelsDialog({
           }
           consequences={[
             { icon: Smartphone, text: `${plural(ids.length)} update on devices.` },
-            ...(off && notify
-              ? [{ icon: Mail, text: 'Holders get an email when a copy stops working.' }]
-              : []),
             ...(off && !replacing ? [{ icon: Info, text: ask.description }] : []),
           ]}
         />
