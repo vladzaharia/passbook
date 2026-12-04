@@ -78,7 +78,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
     brand: (
       <div className="flex items-center gap-2 lg:hidden">
         <IconButton label="Menu" icon={<Menu aria-hidden />} onClick={() => setNavOpen(true)} />
-        <Wordmark to={home} surface="Console" />
+        <Wordmark to={home} surface="Console" tight />
       </div>
     ),
     nav: (

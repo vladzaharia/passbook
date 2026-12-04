@@ -25,6 +25,26 @@ export async function staffTimeZones(db: D1Database, auth: ScanReadAuthority): P
 }
 
 /**
+ * The roster's page of `scan_staff st` after its tenant check: the person filter, name search, cursor,
+ * order and limit + 1, with their binds. Shared by every read that must stay on the roster's page.
+ */
+export function staffPageSql(page: StaffPage) {
+  const name = staffNameMatch(page.q);
+  const cursor = afterCursorSql(page.cursor);
+  return {
+    sql: `${page.staffId === undefined ? '' : ' AND st.id = ?'}
+        AND ${name.sql} ${cursor.sql}
+      ORDER BY st.disabled_at IS NOT NULL, st.name COLLATE NOCASE, st.id LIMIT ?`,
+    params: [
+      ...(page.staffId === undefined ? [] : [page.staffId]),
+      ...name.params,
+      ...cursor.params,
+      page.limit + 1,
+    ],
+  };
+}
+
+/**
  * The staff page with each person's latest scan and everything its disclosure rests on, in one
  * statement under the actor's fence: the page, counts, lockouts and the scanner name's evidence
  * are one snapshot. A scanner whose time zone was not read means the zones changed: `snapshot_ok`.
@@ -39,8 +59,7 @@ export async function readStaffActivity(
   page: StaffPage,
   orgZone: string,
 ): Promise<StaffActivityRaw[]> {
-  const name = staffNameMatch(page.q);
-  const cursor = afterCursorSql(page.cursor);
+  const pageSql = staffPageSql(page);
   const mode = 'ao.mode';
   // `starts` is joined once, first in the page's FROM: a CTE reference deeper in the statement fails on workerd
   // (each costs the cursors allocated so far). The three uses read its zone list through `z`.
@@ -92,9 +111,7 @@ export async function readStaffActivity(
           ORDER BY s.at DESC, s.id DESC LIMIT 1) AS scan_id
       FROM starts z CROSS JOIN ${auth.anchor}
         LEFT JOIN scan_staff st ON ${auth.present} AND ${snapshotOk}
-        AND ${auth.tenantOnce('st', 'scan_staff')}${page.staffId === undefined ? '' : ' AND st.id = ?'}
-        AND ${name.sql} ${cursor.sql}
-      ORDER BY st.disabled_at IS NOT NULL, st.name COLLATE NOCASE, st.id LIMIT ?
+        AND ${auth.tenantOnce('st', 'scan_staff')}${pageSql.sql}
     )`;
   const params = [
     zoneStarts,
@@ -109,10 +126,7 @@ export async function readStaffActivity(
     dayWindowOf(now),
     PIN_MISSES_PER_STAFF_DAY,
     dayStartMs(orgZone, now),
-    ...(page.staffId === undefined ? [] : [page.staffId]),
-    ...name.params,
-    ...cursor.params,
-    page.limit + 1,
+    ...pageSql.params,
   ];
   const result = await scanRead(
     db,
