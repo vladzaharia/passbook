@@ -2,6 +2,7 @@ import { batch } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import { idpClient } from './client.ts';
+import type { Desired } from './desired.ts';
 import { idpCodeOf } from './errors.ts';
 import { endRuleStmt, liveRuleGroupKeys, liveRulesOfGroup } from './repo-group-rules.ts';
 import { groupByKey } from './repo-groups.ts';
@@ -58,4 +59,21 @@ export async function endUndelegatedRules(
     }
   }
   return ended;
+}
+
+/**
+ * Group targets the drain may only add once the delegable sweep has run: adopted groups wanted by live org rules
+ * alone. Custom groups and groups with a member, claim or other reason are never held.
+ */
+export async function ruleOnlyAdoptedTargets(
+  db: D1Database,
+  desired: Desired,
+): Promise<`g:${string}`[]> {
+  const held: `g:${string}`[] = [];
+  for (const [target, reasons] of desired.targets) {
+    if (!target.startsWith('g:') || !reasons.every((r) => r.kind === 'org_rule')) continue;
+    if ((await groupByKey(db, target.slice(2)))?.kind === 'adopted')
+      held.push(target as `g:${string}`);
+  }
+  return held;
 }
