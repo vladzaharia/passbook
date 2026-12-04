@@ -296,13 +296,13 @@ describe('0443 recreated guards', () => {
 describe('0443 rows through the repo', () => {
   it('reads name, support and the org back', async () => {
     const org = await makeOrg(f, { name: 'Acme' });
-    const inv = await orgInvitation(f, org.id, EMAIL, ['read_only', 'pass_operator']);
+    const inv = await orgInvitation(f, org.id, EMAIL, ['pass_operator', 'template_author']);
     const existing = await made({ name: 'Ada', support: 1, org_invitation_id: inv });
     const row = await platformById(f.env.DB, existing, now);
     expect(row && { name: row.name, support: row.support, org: platformOrg(row) }).toEqual({
       name: 'Ada',
       support: 1,
-      org: { mode: 'existing', id: org.id, name: 'Acme', roles: ['read_only', 'pass_operator'] },
+      org: { mode: 'existing', id: org.id, name: 'Acme', roles: ['pass_operator', 'template_author'] },
     });
 
     const s = slug();
