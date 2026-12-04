@@ -1,5 +1,7 @@
 package im.plrs.passbook.reader;
 
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.Set;
 
 /** What {@code openSettings} and {@code openWindow} accept, with no Android types so it can be tested on the JVM. */
@@ -44,6 +46,12 @@ final class ShellPolicy {
         if (path.startsWith("//") || path.contains("\\") || path.contains("#")) return false;
         for (int index = 0; index < path.length(); index++) if (path.charAt(index) <= 0x20 || path.charAt(index) == 0x7f) return false;
         String bare = path.split("\\?", 2)[0];
+        if (bare.indexOf('%') >= 0) {
+            try { bare = URLDecoder.decode(bare.replace("+", "%2B"), StandardCharsets.UTF_8); }
+            catch (IllegalArgumentException malformed) { return false; }
+            if (bare.isEmpty() || bare.charAt(0) != '/' || bare.startsWith("//") || bare.contains("\\")) return false;
+            for (int index = 0; index < bare.length(); index++) if (bare.charAt(index) <= 0x20 || bare.charAt(index) == 0x7f) return false;
+        }
         if (bare.equals("/auth") || bare.startsWith("/auth/")) return false;
         for (String segment : bare.split("/")) {
             if (segment.matches("(?i)(\\.|\\.\\.|%2e|%2e%2e|\\.%2e|%2e\\.)")) return false;

@@ -28,6 +28,14 @@ public class ShellPolicyTest {
         }
     }
 
+    @Test public void encodedTricksAreDecodedThenChecked() {
+        for (String path : new String[] {"/admin%2F..%2Fauth", "/admin/%2E%2E/x", "/admin/%252e%252e/x", "/admin%2F%2Fx/%2e",
+            "/admin/%5Cx", "/admin/%00", "/admin/%2Fauth/../x", "/admin/%zz"}) {
+            assertNull(path, ShellPolicy.windowUrl(O, "admin", path));
+        }
+        assertEquals(O + "/admin/a%2Fb", ShellPolicy.windowUrl(O, "admin", "/admin/a%2Fb"));
+    }
+
     @Test public void idBounds() {
         assertTrue(ShellPolicy.validId("a"));
         assertTrue(ShellPolicy.validId("a".repeat(100)));
