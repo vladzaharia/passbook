@@ -148,7 +148,6 @@ Offered when the device has NFC. Ops `tagSession`, `apdu`, `tagSessionEnd`; even
 - Reader mode belongs to the session while it lasts, and to the resumed activity: pause, a new page or a renderer loss ends it.
 - `frames`, `apdus` and `responses` are never logged or put in crash reports.
 
-<<<<<<< HEAD
 ## Tag writing (feature `tagWrite`, with `tagWriteRecord`)
 
 Offered when NFC is present and on. Needs a `tagSession` with `intent: 'write'` (hold and `expiresAt` within 5 minutes); after `expiresAt` the app answers the op and sends `tagLost`. One op at a time.
@@ -157,8 +156,7 @@ Offered when NFC is present and on. Needs a `tagSession` with `intent: 'write'` 
 - `tagWrite{id, session, ndef, lock}` (Types 3, 4, 5; not Type 2): `Ndef.writeNdefMessage` (or `NdefFormatable.format` on a blank tag), then `Ndef.makeReadOnly` for `lock:'permanent'` (refused with `UNSUPPORTED` before anything is written until the hold fetch exists), then a read-back. The earlier `NfcA`/`IsoDep` connection is closed first. Reply `tagWritten{id, session, tag}` (`tag` is the read-back: first Text or URI record only) or `tagWriteFailed{id, session, code}`: `TAG_READ_ONLY`, `TAG_TOO_SMALL`, `TAG_LOST` (also ends the session, `tagLost` follows) or `UNSUPPORTED` (Type 2, a read session, a bad record, a record over 1024 bytes). A record over 1024 bytes is refused, never truncated.
 - `B` records are TNF 5 with an empty type; the base64url value is decoded to the payload. `T` records are UTF-8 with language `en`.
 - `frames`, `responses` and records are never logged.
-||||||| 5192ab613
-=======
+
 ## External NFC readers (`nfcReaders`)
 
 Offered when the device has USB host. Contract: `src/shared/contracts/reader-bridge.ts`. Ops `readerDiscover`, `readerPair`, `readerForget`, `readerMode`, `readerArm`, `readerApdu`, `readerCardDone`; events `readers`, `readerCard`, `readerApdu`, `readerCardGone`, `readerError`, `readerModeSet`. ACS readers (USB vendor 0x072F) over CCID; the built-in NFC reader stays a peer on its own ops.
@@ -172,7 +170,6 @@ Offered when the device has USB host. Contract: `src/shared/contracts/reader-bri
 - `readerDiscover` and `readerPair` (Bluetooth) answer `readerError{id, code:'READER_UNSUPPORTED'}`. `readerMode` answers `readerModeSet{ok:false}`: the app does not switch a reader's interface mode. `readerForget` closes the reader until it is plugged in again.
 - `passThrough` is true only for an ACR1555U with firmware 1.3.1 or later. Without it the shell sends no `FF 00 00 00` frames and the chip stays `unknown`.
 - `apdus` and `responses` are never logged or put in crash reports.
->>>>>>> origin/wp/NR4
 
 ## Scan gate (v2 addendum)
 
