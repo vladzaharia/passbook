@@ -83,12 +83,45 @@ describe('my tours', () => {
 
   it('refuses an API key', async () => {
     const key = await makeApiKey(f(), { scopes: ['passes:read'] });
-    const res = await h.call('/api/v1/me/tours', { headers: key.headers });
-    expect(res.status).toBeGreaterThanOrEqual(401);
-    expect(res.status).toBeLessThan(500);
-    const w = await put(key.headers, 'console', state);
-    expect(w.status).toBeGreaterThanOrEqual(401);
-    expect(w.status).toBeLessThan(500);
+    expect((await h.call('/api/v1/me/tours', { headers: key.headers })).status).toBe(401);
+    expect((await put(key.headers, 'console', state)).status).toBe(401);
+  });
+
+  it('refuses a request with no credentials', async () => {
+    expect((await h.call('/api/v1/me/tours')).status).toBe(401);
+    expect((await put({}, 'console', state)).status).toBe(401);
+  });
+
+  it('refuses a Workbench token', async () => {
+    const headers = { authorization: 'Bearer pbtry_nottherealthing' };
+    expect((await h.call('/api/v1/me/tours', { headers })).status).toBe(401);
+    expect((await put(headers, 'console', state)).status).toBe(401);
+  });
+
+  it('refuses a cookie write without the CSRF token', async () => {
+    const s = await consoleUser();
+    const { 'x-csrf-token': _csrf, ...headers } = s.headers;
+    expect((await put(headers, 'console', state)).status).toBe(403);
+    expect(await list(s.headers)).toEqual({ items: [] });
+  });
+
+  it('bounds step and version', async () => {
+    const s = await consoleUser();
+    for (const body of [
+      { ...state, step: 51 },
+      { ...state, version: 0 },
+      { ...state, version: 10_001 },
+    ])
+      expect((await put(s.headers, 'console', body)).status).toBe(422);
+  });
+
+  it('keeps a newer version when an older client writes', async () => {
+    const s = await consoleUser();
+    await put(s.headers, 'console', { status: 'done', step: 4, version: 3 });
+    const res = await put(s.headers, 'console', { status: 'started', step: 1, version: 2 });
+    expect(await res.json()).toMatchObject({ status: 'done', step: 4, version: 3 });
+    expect((await list(s.headers)).items.map((t) => [t.status, t.step])).toEqual([['done', 4]]);
+    expect(points.map((p) => p.blobs[0])).toEqual(['tour.finished']);
   });
 
   it('refuses a holder who signed in by email link', async () => {

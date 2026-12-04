@@ -26,17 +26,41 @@ export async function toursOfUser(db: D1Database, userId: string): Promise<TourP
   return rows.map(toProgress);
 }
 
+export async function tourOfUser(
+  db: D1Database,
+  userId: string,
+  tourId: string,
+): Promise<TourProgress | null> {
+  const rows = await all<TourRow>(
+    db,
+    'SELECT tour_id, status, step, version, updated_at FROM user_tours WHERE user_id = ? AND tour_id = ?',
+    [userId, tourId],
+  );
+  return rows[0] ? toProgress(rows[0]) : null;
+}
+
+/**
+ * Writes progress unless the stored row has a newer version. Returns true when this write created the row or
+ * changed its status, so only one of two concurrent writes counts the change.
+ */
 export async function upsertTour(
   db: D1Database,
   userId: string,
   progress: TourProgress,
-): Promise<void> {
-  await run(
+): Promise<boolean> {
+  const { tourId, status, step, version, updatedAt } = progress;
+  const created = await run(
     db,
-    `INSERT INTO user_tours (user_id, tour_id, status, step, version, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?)
-     ON CONFLICT (user_id, tour_id) DO UPDATE SET
-       status = excluded.status, step = excluded.step, version = excluded.version, updated_at = excluded.updated_at`,
-    [userId, progress.tourId, progress.status, progress.step, progress.version, progress.updatedAt],
+    `INSERT OR IGNORE INTO user_tours (user_id, tour_id, status, step, version, updated_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [userId, tourId, status, step, version, updatedAt],
   );
+  if (created.changes > 0) return true;
+  const set =
+    'SET status = ?, step = ?, version = ?, updated_at = ? WHERE user_id = ? AND tour_id = ? AND version <= ?';
+  const args = [status, step, version, updatedAt, userId, tourId, version] as const;
+  const moved = await run(db, `UPDATE user_tours ${set} AND status <> ?`, [...args, status]);
+  if (moved.changes > 0) return true;
+  await run(db, `UPDATE user_tours ${set}`, args);
+  return false;
 }
