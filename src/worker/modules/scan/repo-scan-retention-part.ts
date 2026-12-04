@@ -15,16 +15,19 @@ import { proofKind } from './scan-retention-proof-data.ts';
  * daily `scan.retention_audit` is the check behind them, through the seal written beside each proof.
  */
 export function retentionProofParts(prepared: PreparedScanRetentionProof): GrantPart[] {
-  return [retentionProofPart(prepared), retentionSealPart(prepared.proof.scanId)];
+  return [
+    retentionProofPart(prepared),
+    retentionSealPart(prepared.proof.scanId, prepared.proof.mac),
+  ];
 }
 
-/** The proof's append-only seal. Its sequence rolls back with the batch, so a gap in it means a deletion. */
-function retentionSealPart(scanId: string): GrantPart {
+/** The proof's append-only seal; only the variant whose proof won (same MAC) writes one. Its sequence rolls back with the batch, so a gap means a deletion. */
+function retentionSealPart(scanId: string, mac: string): GrantPart {
   return writePart(
     `INSERT INTO scan_retention_seals (scan_id,org_id,mode,proof_mac)
     SELECT r.scan_id,{org},{mode},r.mac FROM scan_retention_proofs r
-    WHERE r.scan_id=? AND r.org_id={org} AND r.mode={mode} AND {grant}`,
-    [scanId],
+    WHERE r.scan_id=? AND r.mac=? AND r.org_id={org} AND r.mode={mode} AND {grant}`,
+    [scanId, mac],
   );
 }
 

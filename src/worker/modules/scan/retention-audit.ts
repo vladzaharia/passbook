@@ -90,8 +90,10 @@ async function checkRow(
   }
   const latched = row.excluded === 1 || row.invalidated === 1;
   const { proof, scan } = proofAndScanOf(row);
+  // The signature leaves the latches out, and verification takes a proof with both clear: a latched one is checked as signed.
   const verified =
-    (row.id as string | null) !== null && (await verifyScanRetentionProof(ctx.env, proof, scan));
+    (row.id as string | null) !== null &&
+    (await verifyScanRetentionProof(ctx.env, { ...proof, excluded: 0, invalidated: 0 }, scan));
   // A changed scan latches its proof on purpose, so a failed signature counts only on a proof still trusted.
   if (!verified) {
     if (!latched) t.forged++;
