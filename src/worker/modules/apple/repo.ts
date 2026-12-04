@@ -1,5 +1,11 @@
 import { batch, first, placeholders, stmt } from '../../platform/db.ts';
-import { type SealedPushToken, sealedColumns } from './push-token-seal.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { sealedColumns } from './push-token-seal.ts';
+import {
+  badgeDevicesToDisplace,
+  type NewRegistration,
+  registerDisplacing,
+} from './repo-badge-displace.ts';
 import {
   type AppleCredential,
   appleCredentialParams,
@@ -71,19 +77,19 @@ export function registrationCountStmt(db: D1Database, passId: string) {
  * is shared and a token written there by one pass would redirect the others.
  */
 export async function addRegistration(
-  db: D1Database,
-  r: {
-    deviceId: string;
-    pass: AppleCredential;
-    /** The token sealed for the shared device row (empty pass id) and for this registration. */
-    pushToken: { device: SealedPushToken; registration: SealedPushToken };
-    now: number;
-  },
+  ctx: ServiceContext,
+  r: NewRegistration,
 ): Promise<{ created: boolean; superseded: string[] }> {
+  const db = ctx.env.DB;
   const { pass } = r;
   const held = `EXISTS (SELECT 1 FROM scan_staff_badges b WHERE b.pass_id = ? AND b.ended_at IS NULL)`;
   const mine = `EXISTS (SELECT 1 FROM registrations n WHERE n.pass_id = ? AND n.device_id = ? AND n.identity_id = ?)`;
-  const results = await batch(db, [
+  // A badge pass is held to one device: the devices it displaces are recorded through the device's grant.
+  const { held: badge, displaced } = await badgeDevicesToDisplace(db, pass.id, r.deviceId);
+  // Only the devices recorded below are dropped; the grant refuses if a racer added another.
+  const ids = [...new Set(displaced.map((o) => o.deviceId))];
+  const scope = ids.length > 0 ? ` AND device_id IN (${placeholders(ids.length)})` : ' AND 0';
+  const statements = [
     stmt(
       db,
       `INSERT INTO devices (device_id, identity_id, push_token, kek_version, iv, wrapped_dek, ciphertext, updated_at)
@@ -134,28 +140,16 @@ export async function addRegistration(
         r.deviceId,
       ],
     ),
-    // A badge pass is held to one device. The displacement rides in the registration's own batch, guarded by
-    // the new row existing, so concurrent registrations leave exactly the last one and a failed one displaces nothing.
     stmt(
       db,
-      `INSERT OR IGNORE INTO badge_device_supersedes (pass_id, device_id, badge_id, superseded_at)
-       SELECT r.pass_id, r.device_id, b.id, ? FROM registrations r
-       JOIN scan_staff_badges b ON b.pass_id = r.pass_id AND b.ended_at IS NULL
-       WHERE r.pass_id = ? AND r.device_id != ? AND ${mine}
-       RETURNING device_id`,
-      [r.now, pass.id, r.deviceId, pass.id, r.deviceId, pass.identityId],
+      `DELETE FROM registrations WHERE pass_id = ? AND device_id != ? AND ${held} AND ${mine}${scope}`,
+      [pass.id, r.deviceId, pass.id, pass.id, r.deviceId, pass.identityId, ...ids],
     ),
-    stmt(
-      db,
-      `DELETE FROM registrations WHERE pass_id = ? AND device_id != ? AND ${held} AND ${mine}`,
-      [pass.id, r.deviceId, pass.id, pass.id, r.deviceId, pass.identityId],
-    ),
-  ]);
-  const superseded = (results[3]?.results ?? []) as { device_id: string }[];
-  return {
-    created: (results[2]?.meta.changes ?? 0) > 0,
-    superseded: superseded.map((row) => row.device_id),
-  };
+  ];
+  if (badge) return registerDisplacing(ctx, r, statements, displaced);
+  const results = await batch(db, statements);
+  // A badge linked since the read drops nothing here; the next registration records the displacement.
+  return { created: (results[2]?.meta.changes ?? 0) > 0, superseded: [] };
 }
 
 export async function removeRegistration(

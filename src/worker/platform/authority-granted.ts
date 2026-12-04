@@ -240,7 +240,7 @@ export const HOLDER_PURPOSES: Record<HolderProof['via'], readonly string[]> = {
     HOLDER_BADGE_PIN_PURPOSE,
   ],
   verified_email: ['org_mode.pass.holder_attach'],
-  device: ['org_mode.pass.personalize'],
+  device: ['org_mode.pass.personalize', 'org_mode.pass.badge_takeover'],
   link: ['org_mode.pass.holder_print'],
 };
 

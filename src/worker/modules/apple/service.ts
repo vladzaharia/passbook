@@ -151,7 +151,7 @@ export async function registerDevice(
   }
   let added: Awaited<ReturnType<typeof addRegistration>>;
   try {
-    added = await addRegistration(db, {
+    added = await addRegistration(ctx, {
       deviceId: input.deviceId,
       pass,
       pushToken,

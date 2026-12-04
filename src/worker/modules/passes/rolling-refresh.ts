@@ -37,11 +37,11 @@ export async function refreshRollingApple(ctx: ServiceContext): Promise<void> {
   const step = stepFor(now, APPLE_PERIOD_S);
   const nextAt = stepStartMs(step + 1, APPLE_PERIOD_S);
   const deps = depsOf(ctx.env);
-  const counts = { pushed: 0, failed: 0, gone: 0, errors: 0 };
+  const counts = { pushed: 0, failed: 0, gone: 0, errors: 0, paused: 0 };
   for (const pass of due) {
     try {
       if (await isPreviewOnlyOrg(db, pass.orgId)) {
-        await advanceApple(db, pass.passId, pass.nextPushAt, step, nextAt);
+        await advanceApple(ctx, pass, step, nextAt);
         continue;
       }
       const identity = await deps.identities.byId(pass.identityId);
@@ -76,7 +76,7 @@ export async function refreshRollingApple(ctx: ServiceContext): Promise<void> {
         await countFailures(db, pass.passId, failed);
         await dropGone(db, pass.passId, pass.credentialGeneration, gone);
       }
-      await advanceApple(db, pass.passId, pass.nextPushAt, step, nextAt);
+      if (!(await advanceApple(ctx, pass, step, nextAt))) counts.paused += 1;
     } catch (error) {
       counts.errors += 1;
       ctx.log.error('passes.rolling_refresh_pass', {
@@ -85,8 +85,13 @@ export async function refreshRollingApple(ctx: ServiceContext): Promise<void> {
         passId: pass.passId,
         error,
       });
-      await advanceApple(db, pass.passId, pass.nextPushAt, step - 1, now + RETRY_MS).catch(
-        () => undefined,
+      await advanceApple(ctx, pass, step - 1, now + RETRY_MS).catch((retryError) =>
+        ctx.log.error('passes.rolling_refresh_retry', {
+          code: 'ROLLING_REFRESH_RETRY_FAILED',
+          orgId: pass.orgId,
+          passId: pass.passId,
+          error: retryError,
+        }),
       );
     }
   }
