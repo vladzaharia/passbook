@@ -773,23 +773,6 @@ class PlatformCatalogResource:
         """Progress of the latest publish or retire of a version `GET /api/v1/platform/catalog/versions/{id}/publish-status`"""
         return self._core.request("GET", f"/api/v1/platform/catalog/versions/{_p(id)}/publish-status", result=m.PlatformCatalogPublishStatusResult, **opts)
 
-    def publish_version(
-        self,
-        id: int,
-        body: m.PlatformCatalogPublishVersionBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformCatalogPublishVersionResult:
-        """Publish a draft and move the plans; send it again to resume a failed run `POST /api/v1/platform/catalog/versions/{id}/publish`"""
-        return self._core.request("POST", f"/api/v1/platform/catalog/versions/{_p(id)}/publish", body=body, result=m.PlatformCatalogPublishVersionResult, **opts)
-
-    def retire_version(
-        self,
-        id: int,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformCatalogRetireVersionResult:
-        """Retire an older published version `POST /api/v1/platform/catalog/versions/{id}/retire`"""
-        return self._core.request("POST", f"/api/v1/platform/catalog/versions/{_p(id)}/retire", result=m.PlatformCatalogRetireVersionResult, **opts)
-
     def retrieve_version(
         self,
         id: int,

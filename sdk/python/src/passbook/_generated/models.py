@@ -1859,6 +1859,7 @@ __all__ = [
     "PlatformBillingQuotesUpdateResponseInputVolumes",
     "PlatformBillingQuotesUpdateResponseUpdated",
     "PlatformBillingQuotesUpdateResult",
+    "PlatformCatalogCancelPublishResponse",
     "PlatformCatalogCheckVersionResponse",
     "PlatformCatalogCheckVersionResponseViolationsItem",
     "PlatformCatalogCheckVersionResult",
@@ -1886,14 +1887,16 @@ __all__ = [
     "PlatformCatalogListVersionsResponse",
     "PlatformCatalogListVersionsResponseItemsItem",
     "PlatformCatalogListVersionsResult",
+    "PlatformCatalogPublishHoldResponse",
     "PlatformCatalogPublishStatusResponse",
     "PlatformCatalogPublishStatusResult",
-    "PlatformCatalogPublishVersionBody",
     "PlatformCatalogPublishVersionParams",
     "PlatformCatalogPublishVersionResponse",
-    "PlatformCatalogPublishVersionResult",
+    "PlatformCatalogPublishVersionResponse1",
+    "PlatformCatalogPublishVersionResponse2",
     "PlatformCatalogRetireVersionResponse",
-    "PlatformCatalogRetireVersionResult",
+    "PlatformCatalogRetrieveImpactResponse",
+    "PlatformCatalogRetrieveImpactResponseChangesItem",
     "PlatformCatalogRetrieveVersionResponse",
     "PlatformCatalogRetrieveVersionResponseAddonsItem",
     "PlatformCatalogRetrieveVersionResponseAddonsItemGrantsItem1",
@@ -14725,6 +14728,18 @@ class PlatformBillingQuotesUpdateResponseUpdated(_Model):
     at: int
     by: str
 
+class PlatformCatalogCancelPublishResponse(_Model):
+    held: _Literal[True]
+    holdId: str
+    version: int
+    movePrices: _Literal["none", "next_period"] | str
+    noticeDays: int
+    raises: _List[str]
+    scheduledFor: int
+    createdAt: int
+    cancelledAt: int | None
+    startedAt: int | None
+
 class PlatformCatalogCheckVersionResponse(_Model):
     version: int
     valid: bool
@@ -14874,6 +14889,18 @@ class PlatformCatalogListVersionsResponseItemsItem(_Model):
     createdAt: int
     publishedAt: int | None
 
+class PlatformCatalogPublishHoldResponse(_Model):
+    held: _Literal[True]
+    holdId: str
+    version: int
+    movePrices: _Literal["none", "next_period"] | str
+    noticeDays: int
+    raises: _List[str]
+    scheduledFor: int
+    createdAt: int
+    cancelledAt: int | None
+    startedAt: int | None
+
 class PlatformCatalogPublishStatusResponse(_Model):
     runId: str
     version: int
@@ -14894,7 +14921,7 @@ class PlatformCatalogPublishVersionParams(_Model):
     movePrices: _Literal["none", "next_period"] | str
     noticeDays: int
 
-class PlatformCatalogPublishVersionResponse(_Model):
+class PlatformCatalogPublishVersionResponse1(_Model):
     runId: str
     version: int
     kind: _Literal["publish", "retire"] | str
@@ -14909,6 +14936,18 @@ class PlatformCatalogPublishVersionResponse(_Model):
     errorCode: str | None
     startedAt: int
     finishedAt: int | None
+
+class PlatformCatalogPublishVersionResponse2(_Model):
+    held: _Literal[True]
+    holdId: str
+    version: int
+    movePrices: _Literal["none", "next_period"] | str
+    noticeDays: int
+    raises: _List[str]
+    scheduledFor: int
+    createdAt: int
+    cancelledAt: int | None
+    startedAt: int | None
 
 class PlatformCatalogRetireVersionResponse(_Model):
     runId: str
@@ -14925,6 +14964,18 @@ class PlatformCatalogRetireVersionResponse(_Model):
     errorCode: str | None
     startedAt: int
     finishedAt: int | None
+
+class PlatformCatalogRetrieveImpactResponse(_Model):
+    version: int
+    raises: int
+    holdHours: int
+    changes: _List[PlatformCatalogRetrieveImpactResponseChangesItem]
+
+class PlatformCatalogRetrieveImpactResponseChangesItem(_Model):
+    key: str
+    preset: str
+    kind: _Literal["off", "down", "on", "up", "changed"] | str
+    orgs: int
 
 class PlatformCatalogRetrieveVersionResponse(_Model):
     version: int
@@ -26353,11 +26404,7 @@ PlatformCatalogListVersionsResult = PlatformCatalogListVersionsResponse
 
 PlatformCatalogPublishStatusResult = PlatformCatalogPublishStatusResponse
 
-PlatformCatalogPublishVersionBody = PlatformCatalogPublishVersionParams
-
-PlatformCatalogPublishVersionResult = PlatformCatalogPublishVersionResponse
-
-PlatformCatalogRetireVersionResult = PlatformCatalogRetireVersionResponse
+PlatformCatalogPublishVersionResponse = PlatformCatalogPublishVersionResponse1 | PlatformCatalogPublishVersionResponse2
 
 PlatformCatalogRetrieveVersionResult = PlatformCatalogRetrieveVersionResponse
 
