@@ -56,15 +56,15 @@ describe('offline roster delta: codes taken back', () => {
     const tpl = await ticketTemplate();
     const { headers } = await kit.scanner({ templateIds: [tpl], settings: LIST });
     const pass = await kit.scanPass(tpl);
-    const old = await hashOf(pass.scanCode ?? '');
+    const old = await hashOf('the code before the rotation');
     kit.clock.advance(60_000);
     const since = kit.clock.now();
     kit.clock.advance(1000);
     await run(
       kit.env.DB,
       `INSERT INTO scan_code_rotations (pass_id, org_id, mode, old_code_hash, new_version, rotated_at, actor_type, old_roster_hash)
-       VALUES (?, ?, ?, ?, 99, ?, 'system', ?)`,
-      [pass.id, kit.org.id, 'live', await sha256Hex('old'), kit.clock.now(), old],
+       VALUES (?, ?, ?, ?, (SELECT version + 1 FROM passes WHERE id = ?), ?, 'system', ?)`,
+      [pass.id, kit.org.id, 'live', await sha256Hex('old'), pass.id, kit.clock.now(), old],
     );
     await run(kit.env.DB, 'UPDATE passes SET modified_at = ? WHERE id = ?', [
       kit.clock.now(),
