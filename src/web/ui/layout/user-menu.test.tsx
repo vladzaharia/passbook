@@ -124,7 +124,14 @@ describe('account menu', () => {
     const user = userEvent.setup();
     await renderApp('/', { session: 'admin', amr: 'breakglass' });
     const menu = await openMenu(user);
-    expect(items(menu)).toEqual(['My passes', 'Account', 'Console', 'Terms', 'Privacy', 'Sign out']);
+    expect(items(menu)).toEqual([
+      'My passes',
+      'Account',
+      'Console',
+      'Terms',
+      'Privacy',
+      'Sign out',
+    ]);
   });
 
   it('offers Sign in in place of the avatar when signed out', async () => {

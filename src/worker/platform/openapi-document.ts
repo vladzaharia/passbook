@@ -1,7 +1,7 @@
 import type { OpenAPIHono } from '@hono/zod-openapi';
 import { CLI_LOGOUT_ROUTE, CLI_ROUTES } from '../../shared/contracts/cli.ts';
-import { LEGAL_ORIGIN } from '../../shared/copy/legal-links.ts';
 import { WORKBENCH_ROUTES } from '../../shared/contracts/workbench.ts';
+import { LEGAL_ORIGIN } from '../../shared/copy/legal-links.ts';
 import { NEWEST_VERSION } from './api-version.ts';
 import type { AppBindings } from './context.ts';
 import { sunsetLabel } from './deprecation.ts';
