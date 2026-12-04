@@ -20,7 +20,7 @@ export function lookupAuditDetail(q: string, email: string | null, hits: number)
       : /^\S{8,}$/.test(q) && /\d/.test(q)
         ? 'code'
         : 'name';
-  return { count: hits, kind, prefixLen: Array.from(q).length, hits };
+  return { count: hits, kind, len: Array.from(q).length };
 }
 
 /**
@@ -36,7 +36,7 @@ export async function finalizeLookup(
   actor: ScanActor,
   entries: readonly LookupEntry[],
   refs: readonly string[],
-  audit?: { orgId: string; count: number; detail: object; written?: boolean },
+  audit?: { orgId: string; detail: object; written?: boolean },
 ): Promise<LookupEntry[] | null> {
   const db = ctx.env.DB;
   const now = ctx.clock.now();

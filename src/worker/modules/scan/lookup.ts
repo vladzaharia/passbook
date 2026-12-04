@@ -241,7 +241,6 @@ export async function lookup(
       const audit = audited
         ? {
             orgId: actor.orgId,
-            count: Math.min(entries.length, 10),
             detail: lookupAuditDetail(q, email, Math.min(entries.length, 10)),
             written: false,
           }

@@ -40,11 +40,11 @@ const SignedInStaffSchema = SessionStaffSchema.extend({
   assurance: StaffAssuranceSchema.optional(),
 });
 
+/** Before sign-in only a role that can approve is named (manager, desk); anyone else's duties stay hidden. */
+const RosterStaffSchema = SessionStaffSchema.extend({ role: ScanRoleSchema.optional() });
+
 /** `GET /scan/staff?q=`: people matching a name, when the sign-in roster was cut. */
-/** The role is left out before sign-in: a name search lists no one's duties. */
-export const ScanStaffSearchSchema = pageOf(
-  SessionStaffSchema.extend({ role: ScanRoleSchema.optional() }),
-);
+export const ScanStaffSearchSchema = pageOf(RosterStaffSchema);
 
 export const ScanBrandingSchema = z.strictObject({
   accent: OrgBrandingSchema.shape.accent.unwrap().nullable(),
@@ -100,7 +100,7 @@ export const ScanSessionSchema = z.object({
   /** Set while nobody is signed in after a remote sign-out: the first name of who ended it, and when. */
   staffEnded: z.object({ by: z.string(), at: TimestampSchema }).nullable().optional(),
   /** Only when staff sign-in is on. */
-  staffList: z.array(SessionStaffSchema).nullable(),
+  staffList: z.array(RosterStaffSchema).nullable(),
   /** The roster was cut: search it with `GET /scan/staff?q=`. */
   staffTruncated: z.boolean().optional(),
   approvals: z.boolean(),

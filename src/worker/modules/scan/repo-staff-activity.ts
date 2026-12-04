@@ -73,8 +73,8 @@ export async function readStaffActivity(
             ))
         )`)} AS m_locked,
         ${ofPerson(`EXISTS (
-          SELECT 1 FROM counters d, (SELECT 'live' AS m UNION ALL SELECT 'test') md
-          WHERE md.m = ${mode} AND d.key = 'scan:pinday:' || md.m || ':' || st.id
+          SELECT 1 FROM counters d
+          WHERE d.key = 'scan:pinday:' || ${mode} || ':' || st.id
             AND d.window_start = ? AND d.count >= ?
         )`)} AS m_day_locked,
         ${ofPerson(`(SELECT count(*) FROM scans s
