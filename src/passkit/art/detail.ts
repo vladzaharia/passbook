@@ -47,3 +47,57 @@ export function lineDetail(
   }
   return out;
 }
+
+/**
+ * The base artwork under a layer with its line art and its 8-bit gradient steps averaged away: two box
+ * passes of `radius` in each direction. Three floats per pixel, row-major within `[x0,x1) x [y0,y1)`.
+ * The art's gradients are quantised into visible horizontal bands; showing the base through a photo's
+ * glow through this keeps the glow smooth, and `lineDetail` redraws the lines.
+ */
+export function smoothBase(
+  base: Rgba,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  radius: number,
+): Float32Array {
+  const w = x1 - x0;
+  const h = y1 - y0;
+  const cur = new Float32Array(w * h * 3);
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++)
+      for (let c = 0; c < 3; c++)
+        cur[(y * w + x) * 3 + c] = base.data[((y0 + y) * base.width + x0 + x) * 4 + c] as number;
+  const line = new Float32Array(Math.max(w, h));
+  const blurLine = (n: number, get: (i: number) => number, put: (i: number, v: number) => void) => {
+    const win = 2 * radius + 1;
+    let sum = 0;
+    for (let i = -radius; i <= radius; i++) sum += get(Math.min(Math.max(i, 0), n - 1));
+    for (let i = 0; i < n; i++) {
+      line[i] = sum / win;
+      sum += get(Math.min(i + radius + 1, n - 1)) - get(Math.max(i - radius, 0));
+    }
+    for (let i = 0; i < n; i++) put(i, line[i] as number);
+  };
+  for (let pass = 0; pass < 2; pass++)
+    for (let c = 0; c < 3; c++) {
+      for (let y = 0; y < h; y++)
+        blurLine(
+          w,
+          (x) => cur[(y * w + x) * 3 + c] as number,
+          (x, v) => {
+            cur[(y * w + x) * 3 + c] = v;
+          },
+        );
+      for (let x = 0; x < w; x++)
+        blurLine(
+          h,
+          (y) => cur[(y * w + x) * 3 + c] as number,
+          (y, v) => {
+            cur[(y * w + x) * 3 + c] = v;
+          },
+        );
+    }
+  return cur;
+}

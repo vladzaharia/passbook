@@ -2,7 +2,7 @@
 // artwork. Plain arithmetic only (no randomness), so the same input gives the same bytes anywhere.
 import type { Rgba } from '../stamps/png.ts';
 import { type ArtColors, blend, clamp, inkOf, luma, mix, type Rgb, WHITE } from './color.ts';
-import { lineDetail } from './detail.ts';
+import { lineDetail, smoothBase } from './detail.ts';
 import { fallbackField } from './fallback.ts';
 import { layerMask } from './mask.ts';
 import { photoSampler } from './photo.ts';
@@ -11,7 +11,7 @@ import { drawScrim } from './scrim.ts';
 
 export { type ArtColors, parseColor, type Rgb } from './color.ts';
 
-export const ART_COMPOSITOR_VERSION = 2;
+export const ART_COMPOSITOR_VERSION = 3;
 
 export interface ArtInput {
   base: Rgba;
@@ -61,7 +61,14 @@ export function composeArtwork(input: ArtInput): Rgba {
   const dark = colors.background;
   const inverted = baseLuma(base, x0, y0, x1, y1) > 0.55; // light art: the photo becomes ink on paper
   const levels = layer.levels ?? 10;
-  const step = (t: number) => Math.round(clamp(t) * (levels - 1)) / (levels - 1);
+  // Posterised, but with soft risers: a tone stays flat over most of a level and eases to the next
+  // over the rest, so levels read as shading and not as stair-steps.
+  const step = (t: number) => {
+    const pos = clamp(t) * (levels - 1);
+    const k = Math.min(Math.floor(pos), levels - 2);
+    const f = clamp((pos - k - 0.2) / 0.6);
+    return (k + f * f * (3 - 2 * f)) / (levels - 1);
+  };
   const peak = mix(light, WHITE, 0.3);
   // On dark art tones climb from the shadows to the brand colour; on light art they run from a deep
   // brand shade down to a tint that is always darker than the paper, so a face never turns into a hole.
@@ -76,6 +83,7 @@ export function composeArtwork(input: ArtInput): Rgba {
       : t < 0.6
         ? mix(dark, light, t / 0.6)
         : mix(light, peak, (t - 0.6) / 0.4);
+  const smooth = lines ? smoothBase(base, x0, y0, x1, y1, Math.max(8, Math.round(s * 20))) : null;
   const sampled = photo ? photoSampler(photo, layer, s) : null;
   const field = photo ? null : fallbackField(layer, s, input.initials);
   const markInk = mix(dark, light, 0.72);
@@ -85,6 +93,12 @@ export function composeArtwork(input: ArtInput): Rgba {
       const cover = mask(px + 0.5, py + 0.5);
       if (cover <= 0) continue;
       const i = (py * out.width + px) * 4;
+      const at0 = ((py - y0) * (x1 - x0) + (px - x0)) * 3;
+      if (smooth)
+        for (let k = 0; k < 3; k++)
+          out.data[i + k] = Math.round(
+            (base.data[i + k] as number) * (1 - cover) + (smooth[at0 + k] as number) * cover,
+          );
       let shown = 0;
       if (sampled) {
         const raw = sampled.sample(px, py);
@@ -98,10 +112,10 @@ export function composeArtwork(input: ArtInput): Rgba {
               ? mix(dark, colors.foreground, inverted ? 1 - t : t)
               : duo(t);
         shown = cover * opacity;
-        blend(out.data, i, c, shown, 48);
+        blend(out.data, i, c, shown, 255);
       } else if (field) {
         const glow = field.glow(px + 0.5, py + 0.5) * 0.34 * cover;
-        blend(out.data, i, light, glow, 96);
+        blend(out.data, i, light, glow, 255);
         const mark = field.mark(px + 0.5, py + 0.5) * cover * opacity;
         blend(out.data, i, markInk, mark);
         shown = glow * 2; // lines run behind the monogram, so its letters stay readable

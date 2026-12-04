@@ -24,7 +24,7 @@ export function drawScrim(
     for (let x = 0; x < img.width; x++) {
       const side = 0.5 + 0.5 * ease((x - sideFrom) / (sideTo - sideFrom));
       const a = 1 - (1 - 0.8 * head * side) * (1 - 0.92 * foot);
-      blend(img.data, (y * img.width + x) * 4, color, a, 20);
+      blend(img.data, (y * img.width + x) * 4, color, a, 255);
     }
   }
 }
