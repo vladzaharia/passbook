@@ -104,8 +104,39 @@ describe('device mode op policy', () => {
     }
   });
 
+  it('lets a locked scanner page send every scan op it uses', () => {
+    // The ops `input/native-reader.ts` and `native-settle.ts` send (`scanSettle` is a feature, not an op).
+    const scanOps = [
+      'start',
+      'stop',
+      'result',
+      'haptic',
+      'scanAck',
+      'revise',
+      'dropped',
+      'nfcRead',
+      'tagRead',
+      'tagCancel',
+    ];
+    for (const op of scanOps)
+      expect(isOpAllowed(DEVICE_MODE_PROFILES.kiosk, { op }), op).toBe(true);
+    expect(isOpAllowed(DEVICE_MODE_PROFILES.kiosk, { op: 'scanSettle' })).toBe(false);
+  });
+
   it('lists only ops that exist or are legacy scan ops', () => {
-    const legacy = ['hello', 'start', 'stop', 'result', 'haptic', 'scanAck', 'scanSettle'];
+    const legacy = [
+      'hello',
+      'start',
+      'stop',
+      'result',
+      'haptic',
+      'scanAck',
+      'revise',
+      'dropped',
+      'nfcRead',
+      'tagRead',
+      'tagCancel',
+    ];
     const known = new Set([...contractOps, ...legacy]);
     for (const entry of LOCKED_PROFILE_ALLOWED_OPS) {
       expect(known.has(entry.split(':')[0] as string)).toBe(true);
