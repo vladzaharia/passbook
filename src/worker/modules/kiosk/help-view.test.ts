@@ -15,7 +15,7 @@ import { answererSignedIn } from './repo-help-route.ts';
 beforeAll(setupActionFixture);
 
 /** The session's desk handheld has not been seen lately: nobody can answer. */
-const quiet = async (s: { first: { id: string } }) => {
+const quiet = async <T extends { first: { id: string } }>(s: T) => {
   await run(kit.env.DB, 'UPDATE scanners SET last_seen_at = 0 WHERE id = ?', [s.first.id]);
   return s;
 };
