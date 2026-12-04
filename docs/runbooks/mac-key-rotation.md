@@ -50,7 +50,7 @@ When `TOKEN_REMAC_DONE` has logged and the PIN count is 0, remove `MAC_KEY_VERSI
 Print codes verify under every root still in env, and a new print takes `MAC_KEY_VERSION`. Root 1 also anchors the evidence, so it stays in env; the floor `PRINT_CODE_MIN_VERSION` is what retires it for print codes. Order matters: a code under a version below the floor stops resolving at the door, in claims, badges and the offline list at once.
 
 1. Make the new root current: steps 1 to 4 above (`KEK_V2`, `MAC_KEY_VERSION=2`, `MAC_KEY_VERSION_PREVIOUS=1`). New prints are minted under 2; earlier prints still verify.
-2. Move the live prints to the new root. Reopening a print or a bulk print of its passes re-mints one under an older version. Count what is left; Status, Key rotation, shows it as `printsOnOldVersion`.
+2. Move the live prints to the new root. Bulk print with `"oldKey": true` (`POST /api/v1/passes/bulk-print`, up to 50 passes per call) re-mints exactly the prints under an older version and skips the rest (`PRINT_CURRENT`); the old code of each re-minted print stops resolving. Repeat for the remaining passes. This step is finished when Status, Key rotation, shows `printsOnOldVersion` at 0; the query below gives the same count by version.
 
 ```sh name=count-prints-by-version confirm=no
 npx wrangler d1 execute wallet-platform --remote --command "SELECT code_key_version, count(*) AS active FROM pass_prints WHERE status = 'active' GROUP BY code_key_version"

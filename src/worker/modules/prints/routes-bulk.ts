@@ -50,7 +50,10 @@ export function registerBulkPrintRoutes(passesRoutes: Router): void {
       const authority = await tenantAuthorityOf(ctx, auth, body.orgId, 'passes:operate');
       const scope = { ...passScopeOf(c), orgId: authority.orgId };
       const caller = { authority, userId: callerIdOf(auth), mode: scope.mode, actor: actorFor(c) };
-      return c.json(await startBulkPrint(ctx, caller, scope, body.ids, body.face), 202);
+      return c.json(
+        await startBulkPrint(ctx, caller, scope, body.ids, body.face, body.oldKey),
+        202,
+      );
     },
   );
 

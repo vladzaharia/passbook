@@ -280,6 +280,42 @@ describe('reopening a retired print', () => {
   });
 });
 
+describe('bulk print with oldKey', () => {
+  it('re-mints only the prints under an older key version, and the old code stops resolving', async () => {
+    const s = await kit.scanner({ templateIds: [tpl] });
+    const a = await printable();
+    const oldA = await mint(a.id);
+    addRoot(2);
+    const b = await printable();
+    const newB = await mint(b.id);
+    expect(await versionOf(newB.id)).toBe(2);
+    const res = await call('POST', '/passes/bulk-print', {
+      ids: [a.id, b.id],
+      orgId: kit.org.id,
+      oldKey: true,
+    });
+    expect(res.status).toBe(202);
+    const started = (await res.json()) as {
+      count: number;
+      skipped: { id: string; code: string }[];
+    };
+    expect(started.count).toBe(1);
+    expect(started.skipped).toEqual([{ id: b.id, code: 'PRINT_CURRENT' }]);
+    const active = (id: string) =>
+      all<{ id: string; code_key_version: number }>(
+        kit.env.DB,
+        "SELECT id, code_key_version FROM pass_prints WHERE pass_id = ? AND status = 'active'",
+        [id],
+      );
+    const [aNow] = await active(a.id);
+    expect(aNow?.code_key_version).toBe(2);
+    expect(aNow?.id).not.toBe(oldA.id);
+    expect((await active(b.id))[0]?.id).toBe(newB.id);
+    expect(await resolve(s, oldA.code)).toMatchObject({ kind: 'refused' });
+    expect((await resolve(s, newB.code)).kind).not.toBe('refused');
+  });
+});
+
 describe('the offline roster and the floor', () => {
   const rosterOf = async (door: { headers: Record<string, string> }, since?: number) =>
     (await (

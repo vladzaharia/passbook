@@ -2,60 +2,12 @@
   "date": "2026-12-04",
   "changes": [
     {
-      "key": "GET /api/v1/me/sessions 200.items[].revocable: field removed",
-      "class": "breaking",
-      "operationId": "me.getMeSessions",
-      "op": "GET /api/v1/me/sessions",
-      "change": "200.items[].revocable: field removed",
-      "note": ""
-    },
-    {
-      "key": "GET /api/v1/scan/device/type 200.deviceId: field removed",
-      "class": "breaking",
-      "operationId": "scan.getScanDeviceType",
-      "op": "GET /api/v1/scan/device/type",
-      "change": "200.deviceId: field removed",
-      "note": ""
-    },
-    {
-      "key": "GET /api/v1/scan/device/type 200.orgId: field removed",
-      "class": "breaking",
-      "operationId": "scan.getScanDeviceType",
-      "op": "GET /api/v1/scan/device/type",
-      "change": "200.orgId: field removed",
-      "note": ""
-    },
-    {
-      "key": "POST /api/v1/me/badges/{staffId}/not-me operation removed",
-      "class": "breaking",
-      "operationId": "me.postMeBadgesByStaffIdNotMe",
-      "op": "POST /api/v1/me/badges/{staffId}/not-me",
-      "change": "operation removed",
-      "note": ""
-    },
-    {
-      "key": "POST /api/v1/scan-staff/{id}/badges/{badgeId}/invite operation removed",
-      "class": "breaking",
-      "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite",
-      "op": "POST /api/v1/scan-staff/{id}/badges/{badgeId}/invite",
-      "change": "operation removed",
-      "note": ""
-    },
-    {
-      "key": "POST /api/v1/scan-staff/{id}/badges/{badgeId}/review/dismiss operation removed",
-      "class": "breaking",
-      "operationId": "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss",
-      "op": "POST /api/v1/scan-staff/{id}/badges/{badgeId}/review/dismiss",
-      "change": "operation removed",
-      "note": ""
-    },
-    {
-      "key": "PUT /api/v1/me/badges/{staffId}/pin 200.dryRun: field removed",
-      "class": "breaking",
-      "operationId": "me.putMeBadgesByStaffIdPin",
-      "op": "PUT /api/v1/me/badges/{staffId}/pin",
-      "change": "200.dryRun: field removed",
-      "note": ""
+      "key": "POST /api/v1/passes/bulk-print body.oldKey: optional input field added",
+      "class": "additive",
+      "operationId": "passes.postPassesBulkPrint",
+      "op": "POST /api/v1/passes/bulk-print",
+      "change": "body.oldKey: optional input field added",
+      "note": "Bulk print can re-mint only the prints made under an older key version, for MAC key rotation."
     }
   ]
 }

@@ -16007,6 +16007,7 @@ export type PrintJobsCreateParams = {
   ids: Array<string>;
   orgId: string;
   face?: "front" | "back" | "all";
+  oldKey?: boolean;
 };
 
 export type PrintJobsCreateResponse = {
