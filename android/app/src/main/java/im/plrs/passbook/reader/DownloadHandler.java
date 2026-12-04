@@ -99,7 +99,8 @@ final class DownloadHandler implements BridgeHandler {
             try (FileOutputStream out = new FileOutputStream(file)) { out.write(blob.bytes()); }
             Uri uri = FileProvider.getUriForFile(ctx.activity, ctx.activity.getPackageName() + ".files", file);
             Intent send = new Intent(Intent.ACTION_SEND).setType(blob.mime()).putExtra(Intent.EXTRA_STREAM, uri)
-                .setClipData(ClipData.newRawUri(blob.name(), uri)).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            send.setClipData(ClipData.newRawUri(blob.name(), uri));
             ctx.activity.runOnUiThread(() -> {
                 try { ctx.activity.startActivity(Intent.createChooser(send, blob.name())); }
                 catch (RuntimeException exception) { ctx.notice("No app can take that file."); }
