@@ -67,15 +67,7 @@ export function HoldersStep({
         <SectionHead icon={MessageSquare} title={C.holders.section.message} id="change-message">
           {showMessage ? (
             <div className="flex flex-col gap-2">
-              <FormField
-                label={
-                  <>
-                    {C.holders.message}
-                    <InfoTip label="About the message">{C.holders.tokens}</InfoTip>
-                  </>
-                }
-                error={error}
-              >
+              <FormField label={C.holders.message} error={error}>
                 {(control) => (
                   <Textarea
                     {...control}
@@ -98,6 +90,7 @@ export function HoldersStep({
                     {`{${label}}`}
                   </button>
                 ))}
+                <InfoTip label="About the message">{C.holders.tokens}</InfoTip>
                 <span className="ml-auto text-xs tabular-nums text-fg-muted">
                   {w.message.length}/{MESSAGE_MAX}
                 </span>

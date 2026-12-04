@@ -87,7 +87,7 @@ export const CHANGE_COPY = {
     startNow: 'Now',
     change: 'Change',
     holders: 'Holders',
-    undoLine: 'You can undo it for 24 hours.',
+    undoLine: 'You can undo it for 24 hours. Restores silently.',
     updates: (kind: 'fields' | 'design' | 'void', c: number) =>
       kind === 'void'
         ? `${n(c, 'pass is', 'passes are')} voided.`
@@ -127,12 +127,14 @@ export const CHANGE_COPY = {
   run: {
     title: 'Change run',
     step: 'Run',
+    locked: 'Already done.',
     running: (done: number, total: number) => `${formatCount(done)} of ${formatCount(total)}`,
     leave: 'You can leave this page.',
     stop: 'Stop',
     stopping: 'Stopping after this batch',
     stopped: 'Stopped',
-    doneTitle: (c: number) => `${n(c, 'pass', 'passes')} changed`,
+    doneTitle: (c: number, void_ = false) =>
+      `${n(c, 'pass', 'passes')} ${void_ ? 'voided' : 'changed'}`,
     devices: 'Devices refresh.',
     undoFromHere: 'Undo from the change’s page.',
     failedTitle: 'The run failed',
