@@ -244,13 +244,8 @@ export function createFakeIdp(options: FakeIdpOptions = {}): FakeIdp {
         mode: idp.mode,
         frozen: idp.frozen,
         budget: {},
-        features: { protectedMembers: true },
         ...signupHealth(setup),
       };
-    },
-    async setProtectedMember() {
-      enter('setProtectedMember', true);
-      return { result: 'already', dryRun: false };
     },
     async createSignup(spec, ctx) {
       enter('createSignup', true);

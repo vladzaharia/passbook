@@ -22,9 +22,16 @@ export interface AccountEnv extends GroupEnv {
 
 export function accountMethods(
   env: AccountEnv,
-): Pick<IdpRpc, 'findByVerifiedEmail' | 'lookup' | 'apply' | 'setDisabled' | 'snapshot'> {
+): Pick<
+  IdpRpc,
+  'findByVerifiedEmail' | 'lookup' | 'apply' | 'setDisabled' | 'snapshot' | 'setProtectedMember'
+> {
   const { accounts, refuse, account, protect, lease } = env;
   return {
+    async setProtectedMember() {
+      env.enter('setProtectedMember', true);
+      return { result: 'already', dryRun: false };
+    },
     async findByVerifiedEmail(email) {
       env.enter('findByVerifiedEmail');
       const hits = [...accounts].filter(
