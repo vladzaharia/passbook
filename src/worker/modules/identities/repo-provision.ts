@@ -234,19 +234,24 @@ export function autoIdentitiesExpiring(db: D1Database, before: number): Promise<
 /**
  * Active platform admins that can receive mail (the break-glass account has a reserved address). `last_roles` moves
  * only at sign-in, so an admin Polaris ID has demoted or disabled (an open drift row) is left out until it resolves.
+ * When that leaves no one (a feed fault files drift for every admin), the unfiltered list answers: an alert reaches
+ * someone.
  */
 export async function platformAdminEmails(db: D1Database): Promise<string[]> {
-  const rows = await all<{ primary_email: string }>(
-    db,
-    `SELECT primary_email FROM users
-     WHERE status = 'active' AND primary_email IS NOT NULL AND primary_email NOT LIKE '%.invalid'
-       AND EXISTS (SELECT 1 FROM json_each(last_roles) r WHERE r.type = 'text' AND r.value = 'admin')
-       AND NOT EXISTS (SELECT 1 FROM idp_drift d
-         WHERE d.kind IN ('admin_changed', 'disabled_in_idp') AND d.resolved_at IS NULL
-           AND (d.user_id = users.id OR d.subject IN (SELECT subject FROM auth_identities WHERE user_id = users.id)))
-     ORDER BY primary_email`,
-  );
-  return rows.map((r) => r.primary_email);
+  const query = (skipDrifted: boolean) =>
+    all<{ primary_email: string }>(
+      db,
+      `SELECT primary_email FROM users
+       WHERE status = 'active' AND primary_email IS NOT NULL AND primary_email NOT LIKE '%.invalid'
+         AND EXISTS (SELECT 1 FROM json_each(last_roles) r WHERE r.type = 'text' AND r.value = 'admin')
+         AND (? = 0 OR NOT EXISTS (SELECT 1 FROM idp_drift d
+           WHERE d.kind IN ('admin_changed', 'disabled_in_idp') AND d.resolved_at IS NULL
+             AND (d.user_id = users.id OR d.subject IN (SELECT subject FROM auth_identities WHERE user_id = users.id))))
+       ORDER BY primary_email`,
+      [skipDrifted ? 1 : 0],
+    );
+  const filtered = await query(true);
+  return (filtered.length > 0 ? filtered : await query(false)).map((r) => r.primary_email);
 }
 
 /**
