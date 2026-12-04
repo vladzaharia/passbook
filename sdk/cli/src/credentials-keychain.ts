@@ -15,7 +15,7 @@ const decode = (text: string) => Buffer.from(text.trim(), 'base64url').toString(
 
 /**
  * The OS keychain through its own command: macOS `security` (the secret goes in on stdin through `security -i`, never
- * in the argument list) and libsecret's `secret-tool`. Null on any other system: the caller uses the 0600 file.
+ * in the argument list; `-T ""` trusts no program, so every read other than ours prompts) and libsecret's `secret-tool`. Null on any other system: the caller uses the 0600 file.
  */
 export function keychainStore(platform: string, exec: Exec): CredentialStore | null {
   if (platform === 'darwin') {
@@ -32,7 +32,7 @@ export function keychainStore(platform: string, exec: Exec): CredentialStore | n
         return r.code === 0 ? parseProfile(decode(r.stdout), origin) : null;
       },
       set: async (p) => {
-        const line = `add-generic-password -U -s ${SERVICE} -a "${p.origin}" -w ${encode(p)}\n`;
+        const line = `add-generic-password -U -T "" -s ${SERVICE} -a "${p.origin}" -w ${encode(p)}\n`;
         const r = await exec('security', ['-i'], line);
         if (r.code !== 0) throw new Error('The keychain refused the sign-in.');
       },

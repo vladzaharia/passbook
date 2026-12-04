@@ -35,8 +35,8 @@ export const WORKBENCH_KEY_SCOPES: readonly string[] = [
   'webhooks:manage',
   'scans:read',
 ];
-/** A key made under a token must expire, at most this long after it is made (30 days). */
-export const WORKBENCH_KEY_MAX_MS = 30 * 86_400_000;
+/** A key made under a token must expire, at most this long after it is made (24 hours). */
+export const WORKBENCH_KEY_MAX_MS = 86_400_000;
 
 /**
  * The operations a member token may call (`x-workbench: test` in the OpenAPI document): each one's effect

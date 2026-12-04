@@ -241,6 +241,14 @@ Arm a row with `arm-now` in section 5.
 
 Only when row `platform` is dormant or expired and no pass is registered on it: [[Platform Identity Retire]].
 
+## 10. Sign out
+
+The profile holds a live platform-admin cookie and CSRF token. End the session, then clear `PASSBOOK_SESSION` and `PASSBOOK_CSRF` from profile `passbook-owner`.
+
+```sh name=sign-out confirm="Sign out the platform-admin session held in profile passbook-owner?"
+api -X POST "$BASE_URL/auth/logout" -o /dev/null && unset PASSBOOK_SESSION PASSBOOK_CSRF
+```
+
 ## Not part of this procedure (O6)
 
 Revoking the connector's ASC key, creating a new ASC key, or revoking a platform certificate for compromise stay manual. Do them in App Store Connect or the developer portal, never through this note.

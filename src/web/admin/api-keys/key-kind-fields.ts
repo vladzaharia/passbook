@@ -6,6 +6,8 @@ import {
 import { LEVEL_LABEL_API } from '@/shared/copy/entitlements/area-api.ts';
 
 /** A personal or platform key lives at most 90 days. */
+/** Only a capped key (a Workbench token's) is offered this. */
+export const ONE_DAY_EXPIRY = { value: '1', label: '1 day' };
 export const SHORT_EXPIRY = [
   { value: '7', label: '7 days' },
   { value: '30', label: '30 days' },
