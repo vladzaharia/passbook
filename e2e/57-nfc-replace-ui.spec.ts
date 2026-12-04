@@ -96,25 +96,27 @@ test('the console replaces tag keys: dry run, confirm, step-up, re-key, then the
       mimeType: 'text/csv',
       buffer: Buffer.from(CSV),
     });
-    await dialog
-      .getByRole('checkbox', { name: 'Replace keys for tags already on this keyset' })
-      .click();
+    await dialog.getByRole('radio', { name: /Replace keys/ }).click();
     const next = dialog.getByRole('button', { name: 'Next', exact: true });
     await expect(next).not.toHaveAttribute('aria-disabled', 'true');
     await next.click();
     await expect(dialog.getByText('2 of 2 rows will re-key a tag')).toBeVisible();
+    await next.click();
+    await expect(dialog.getByRole('heading', { name: 'Check and re-key' })).toBeVisible();
     return dialog;
   }
 
   // A stale session: the confirm goes through, the server asks for a recent sign-in.
   let dialog = await openReplace();
+  // The review step fades in: axe reads a blended colour until it has settled.
+  await page.waitForTimeout(400);
   await shots(page, 'nfc-replace-dialog');
   await axeBothThemes(page);
   await expect(dialog.getByText(/Taps with the old keys stop working/)).toBeVisible();
   await page.waitForTimeout(400);
   await shots(page, 'nfc-replace-confirm');
   await axeBothThemes(page);
-  await dialog.getByRole('button', { name: 'Re-key 2 tags' }).click();
+  await dialog.getByRole('button', { name: 'Re-key tags' }).click();
   const stepUp = page.getByRole('alertdialog', { name: "Confirm it's you" });
   await expect(stepUp).toBeVisible();
   await page.waitForTimeout(400);
@@ -125,7 +127,7 @@ test('the console replaces tag keys: dry run, confirm, step-up, re-key, then the
   await startOidcAs(page, 'admin', '/admin', 'prompt=login&max_age=0&');
   await page.waitForURL(/\/admin/);
   dialog = await openReplace();
-  await dialog.getByRole('button', { name: 'Re-key 2 tags' }).click();
+  await dialog.getByRole('button', { name: 'Re-key tags' }).click();
   await expect(page.getByText('2 tags re-keyed')).toBeVisible();
 
   // The audit entry lists the re-keyed tags, never a key.

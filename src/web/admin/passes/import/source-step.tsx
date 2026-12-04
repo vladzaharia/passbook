@@ -23,7 +23,7 @@ import {
 import { rememberImportLink } from '../../connections/import-handoff.ts';
 import { useCreateImport, useImportTemplates } from './api.ts';
 import { markFresh } from './fresh.ts';
-import { ImportWizard } from './import-wizard.tsx';
+import { ImportBar, ImportWizard, useImportBlocked } from './import-wizard.tsx';
 import { SampleCsv } from './sample-csv.tsx';
 import { STEP } from './steps.ts';
 
@@ -98,7 +98,7 @@ export function SourceStep({ orgId, children }: { orgId: string; children?: Reac
   }
 
   function start() {
-    if (!chosen || !source) return false;
+    if (!chosen || !source) return;
     create.mutate(
       { templateId: chosen, source, mapping: 'auto' },
       {
@@ -112,156 +112,167 @@ export function SourceStep({ orgId, children }: { orgId: string; children?: Reac
         },
       },
     );
-    return undefined;
   }
 
+  const cancel = () => void navigate({ href: orgPath(orgId, '/passes') });
+  const blocked = useImportBlocked();
   return (
-    <ImportWizard
-      current={STEP.source}
-      onStep={() => undefined}
-      onCancel={() => void navigate({ href: orgPath(orgId, '/passes') })}
-      onNext={start}
-      nextLabel={create.isPending ? C.starting : C.start}
-      nextDisabled={!ready}
-      nextHint={C.needInput}
-      busy={create.isPending}
-    >
-      {mode === 'test' ? <Callout tone="info">{C.testNote}</Callout> : null}
-      {templates.isPending ? (
-        <Skeleton className="h-9 sm:max-w-sm" />
-      ) : (
-        <FormField
-          label={C.template}
-          error={templates.isError ? errorMessage(templates.error) : undefined}
-          help={items.length === 0 && !templates.isError ? C.noTemplates : undefined}
-        >
-          {(c) => (
-            <Select
-              {...c}
-              className="sm:max-w-sm"
-              value={chosen}
-              onValueChange={setTemplateId}
-              disabled={items.length === 0}
-              placeholder={C.chooseTemplate}
-              options={items.map((t) => ({ value: t.templateId, label: t.name }))}
-            />
-          )}
-        </FormField>
-      )}
-      <div
-        role="radiogroup"
-        aria-label={C.source.way}
-        className="wl-deal grid gap-3 md:grid-cols-3"
+    <>
+      <ImportWizard
+        index={STEP.source}
+        onStep={() => undefined}
+        onCancel={cancel}
+        busy={create.isPending}
+        blocked={blocked}
+        bar={
+          <ImportBar
+            label={create.isPending ? C.starting : C.start}
+            blocked={!ready}
+            hint={C.needInput}
+            onBlocked={() => blocked.block(C.needInput)}
+            working={create.isPending}
+            onCancel={cancel}
+            onNext={start}
+          />
+        }
       >
-        {(
-          [
-            ['file', FileText, C.source.file],
-            ['connection', Plug, C.source.connection],
-            ['api', Code2, C.source.api],
-          ] as const
-        ).map(([value, icon, label]) => (
-          <OptionTile
-            key={value}
-            name="source-way"
-            value={value}
-            label={label}
-            icon={icon}
-            checked={way === value}
-            onSelect={(v) => setWay(v as Way)}
-          />
-        ))}
-      </div>
-      {way === 'connection' ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface-raised p-4">
-          <Button asChild variant="outline">
-            <Link to={orgPath(orgId, '/connections/new')}>{C.source.connectionGo}</Link>
-          </Button>
-        </div>
-      ) : null}
-      {way === 'api' ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface-raised p-4">
-          <code className="font-mono text-sm text-fg-strong">POST /api/v1/pass-imports</code>
-          <Button asChild variant="outline">
-            <a href="/developers">{C.source.apiGo}</a>
-          </Button>
-        </div>
-      ) : null}
-      {way === 'file' ? (
-        <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface-raised p-4">
-          <SegmentedControl
-            label="Source"
-            options={KINDS}
-            value={kind}
-            onValueChange={(next) => {
-              setKind(next);
-              setProblem(undefined);
-            }}
-          />
-          {kind === 'file' ? (
-            file ? (
-              <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-sunken px-4 py-3">
-                <p className="flex min-w-0 flex-wrap items-baseline gap-x-3 text-sm">
-                  <span className="truncate font-semibold text-fg-strong">{file.name}</span>
-                  <span className="text-xs text-fg-muted">{shape(file.csv)}</span>
-                </p>
-                <IconButton
-                  label={C.source.remove}
-                  icon={<X aria-hidden />}
-                  onClick={() => setFile(undefined)}
-                />
-              </div>
-            ) : (
-              <FileDrop
-                label={
-                  <>
-                    {C.dropLead} <span className="text-accent-fg underline">{C.dropChoose}</span>
-                  </>
-                }
-                art="mapping"
-                invalid={Boolean(problem)}
-                onFiles={take}
+        {mode === 'test' ? <Callout tone="info">{C.testNote}</Callout> : null}
+        {templates.isPending ? (
+          <Skeleton className="h-9 sm:max-w-sm" />
+        ) : (
+          <FormField
+            label={C.template}
+            error={templates.isError ? errorMessage(templates.error) : undefined}
+            help={items.length === 0 && !templates.isError ? C.noTemplates : undefined}
+          >
+            {(c) => (
+              <Select
+                {...c}
+                className="sm:max-w-sm"
+                value={chosen}
+                onValueChange={setTemplateId}
+                disabled={items.length === 0}
+                placeholder={C.chooseTemplate}
+                options={items.map((t) => ({ value: t.templateId, label: t.name }))}
               />
-            )
-          ) : kind === 'paste' ? (
-            <FormField label={C.pasteLabel}>
-              {(c) => (
-                <Textarea
-                  {...c}
-                  rows={8}
-                  className="font-mono text-xs"
-                  value={pasted}
-                  placeholder={C.pastePlaceholder}
-                  onChange={(e) => setPasted(e.target.value)}
-                />
-              )}
-            </FormField>
-          ) : (
-            <FormField label={C.linkLabel}>
-              {(c) => (
-                <Input
-                  {...c}
-                  type="url"
-                  inputMode="url"
-                  className="sm:max-w-lg"
-                  value={url}
-                  placeholder="https://docs.google.com/spreadsheets/…"
-                  onChange={(e) => setUrl(e.target.value)}
-                />
-              )}
-            </FormField>
-          )}
-          {problem || (kind === 'paste' && pastedTooBig) ? (
-            <Callout tone="danger">{problem ?? C.tooBig}</Callout>
-          ) : null}
-          {chosen ? (
-            <div>
-              <SampleCsv templateId={chosen} orgId={orgId} />
-            </div>
-          ) : null}
+            )}
+          </FormField>
+        )}
+        <div
+          role="radiogroup"
+          aria-label={C.source.way}
+          className="wl-deal grid gap-3 md:grid-cols-3"
+        >
+          {(
+            [
+              ['file', FileText, C.source.file],
+              ['connection', Plug, C.source.connection],
+              ['api', Code2, C.source.api],
+            ] as const
+          ).map(([value, icon, label]) => (
+            <OptionTile
+              key={value}
+              name="source-way"
+              value={value}
+              label={label}
+              icon={icon}
+              checked={way === value}
+              onSelect={(v) => setWay(v as Way)}
+            />
+          ))}
         </div>
-      ) : null}
-      {create.isError ? <Callout tone="danger">{errorMessage(create.error)}</Callout> : null}
+        {way === 'connection' ? (
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface-raised p-4">
+            <Button asChild variant="outline">
+              <Link to={orgPath(orgId, '/connections/new')}>{C.source.connectionGo}</Link>
+            </Button>
+          </div>
+        ) : null}
+        {way === 'api' ? (
+          <div className="flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface-raised p-4">
+            <code className="font-mono text-sm text-fg-strong">POST /api/v1/pass-imports</code>
+            <Button asChild variant="outline">
+              <a href="/developers">{C.source.apiGo}</a>
+            </Button>
+          </div>
+        ) : null}
+        {way === 'file' ? (
+          <div className="flex flex-col gap-4 rounded-lg border border-border bg-surface-raised p-4">
+            <SegmentedControl
+              label="Source"
+              options={KINDS}
+              value={kind}
+              onValueChange={(next) => {
+                setKind(next);
+                setProblem(undefined);
+              }}
+            />
+            {kind === 'file' ? (
+              file ? (
+                <div className="flex items-center justify-between gap-3 rounded-md border border-border bg-surface-sunken px-4 py-3">
+                  <p className="flex min-w-0 flex-wrap items-baseline gap-x-3 text-sm">
+                    <span className="truncate font-semibold text-fg-strong">{file.name}</span>
+                    <span className="text-xs text-fg-muted">{shape(file.csv)}</span>
+                  </p>
+                  <IconButton
+                    label={C.source.remove}
+                    icon={<X aria-hidden />}
+                    onClick={() => setFile(undefined)}
+                  />
+                </div>
+              ) : (
+                <FileDrop
+                  label={
+                    <>
+                      {C.dropLead} <span className="text-accent-fg underline">{C.dropChoose}</span>
+                    </>
+                  }
+                  art="mapping"
+                  invalid={Boolean(problem)}
+                  onFiles={take}
+                />
+              )
+            ) : kind === 'paste' ? (
+              <FormField label={C.pasteLabel}>
+                {(c) => (
+                  <Textarea
+                    {...c}
+                    rows={8}
+                    className="font-mono text-xs"
+                    value={pasted}
+                    placeholder={C.pastePlaceholder}
+                    onChange={(e) => setPasted(e.target.value)}
+                  />
+                )}
+              </FormField>
+            ) : (
+              <FormField label={C.linkLabel}>
+                {(c) => (
+                  <Input
+                    {...c}
+                    type="url"
+                    inputMode="url"
+                    className="sm:max-w-lg"
+                    value={url}
+                    placeholder="https://docs.google.com/spreadsheets/…"
+                    onChange={(e) => setUrl(e.target.value)}
+                  />
+                )}
+              </FormField>
+            )}
+            {problem || (kind === 'paste' && pastedTooBig) ? (
+              <Callout tone="danger">{problem ?? C.tooBig}</Callout>
+            ) : null}
+            {chosen ? (
+              <div>
+                <SampleCsv templateId={chosen} orgId={orgId} />
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+        {create.isError ? <Callout tone="danger">{errorMessage(create.error)}</Callout> : null}
+      </ImportWizard>
       {children}
-    </ImportWizard>
+    </>
   );
 }

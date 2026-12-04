@@ -6,23 +6,22 @@ import { PageHeader, StateView } from '../../../ui/index.ts';
 import { RecentImports } from './recent.tsx';
 import { SourceStep } from './source-step.tsx';
 
-const CRUMBS = [{ label: 'Passes', to: '/admin/passes' }, { label: 'Import' }];
-
 /** Start an import and see the recent ones. */
 export function ImportPage() {
   const { orgId, membership } = useOrgScope();
   const canOperate = membership?.capabilities.includes('passes:operate') ?? false;
   if (!orgId) return <OrgChooser title={C.chooseOrg} />;
-  return (
-    <>
-      <PageHeader title={C.title} breadcrumbs={CRUMBS} />
-      {!canOperate ? (
+  // The source step wears the wizard frame, whose h1 is the page title; only the refusal needs a header.
+  if (!canOperate)
+    return (
+      <>
+        <PageHeader title={C.title} />
         <StateView state="no-access" art="lock" title={STATE_COPY.forbidden} />
-      ) : (
-        <SourceStep orgId={orgId}>
-          <RecentImports orgId={orgId} />
-        </SourceStep>
-      )}
-    </>
+      </>
+    );
+  return (
+    <SourceStep orgId={orgId}>
+      <RecentImports orgId={orgId} />
+    </SourceStep>
   );
 }

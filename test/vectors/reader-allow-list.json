@@ -1892,6 +1892,27 @@
       ]
     },
     {
+      "name": "a short-file-id read resets the state",
+      "steps": [
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00B081000F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "", "allowed": false }
+      ]
+    },
+    {
+      "name": "a CC read at a non-zero offset is not parsed",
+      "steps": [
+        { "apdu": "00A4040007D276000085010100", "resp": "9000", "allowed": true },
+        { "apdu": "00A4000C02E103", "resp": "9000", "allowed": true },
+        { "apdu": "00B000010F", "resp": "000F20003B00340406E104080000009000", "allowed": true },
+        { "apdu": "00A4000C02E104", "resp": "9000", "allowed": true },
+        { "apdu": "00D600000401020304", "resp": "", "allowed": false }
+      ]
+    },
+    {
       "name": "AID select failed",
       "steps": [
         { "apdu": "00A4040007D276000085010100", "resp": "6A82", "allowed": true },

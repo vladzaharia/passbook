@@ -10,10 +10,13 @@ import {
   CLIENT_TS_SLACK_MS,
   offlineModeOf,
 } from '../../../shared/scan-offline.ts';
+import { AppError } from '../../platform/errors.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
+import { loadTypeWindow } from './batch-type-window.ts';
+import { recordRefused } from './device-type-applied.ts';
 import { deepFreeze } from './freeze.ts';
 import { requireOfflineQueue } from './offline-policy.ts';
 import { unknownOutcome } from './outcome.ts';
@@ -196,6 +199,13 @@ export async function syncBatch(
   const floor = actor.scanner
     ? Math.max(await rosterAtOf(ctx.env.DB, actor.scanner.id), contactFloorOf(actor.scanner, now))
     : 0;
+  const typeWindow = await loadTypeWindow(
+    ctx.env.DB,
+    actor,
+    order[0]?.item.clientTs ?? now,
+    ONLINE_SLACK_MS,
+    floor,
+  );
   for (const { item, index } of order) {
     const { door, expired } = await doorOf(ctx, actor, item, request.roster);
     // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
@@ -209,20 +219,26 @@ export async function syncBatch(
     const clientTs = late || item.clientTs > now + CLIENT_TS_SLACK_MS ? now : item.clientTs;
     let outcome: ScanOutcome;
     let scanId: string | null = null;
+    // A read made under a type the device has since been switched out of, outside the rule for its change.
+    // A replay of a read acted before the switch answers its first run, not `ended`.
+    const replay =
+      door === 'refused'
+        ? null
+        : await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey);
+    const crossed = door === 'refused' || replay !== null ? null : typeWindow(item.clientTs);
     const taken =
-      door === 'refused' ||
-      sessionAcceptsAt(actor, clientTs, changes) ||
-      (await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey)) !== null;
+      door === 'refused' || sessionAcceptsAt(actor, clientTs, changes) || replay !== null;
     if (door === 'refused') outcome = bare(unknownOutcome().outcome);
     else if (
       rolled.kind === 'rolling' &&
+      !crossed &&
       !expired &&
       taken &&
       !(await rollingHoldsAt(ctx, actor, rolled, clientTs))
     )
       // The value does not hold at the time it was read: recorded, never acted on.
       outcome = { ...bare(unknownOutcome().outcome), reason: 'rolling_failed', at: clientTs };
-    else if (expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
+    else if (crossed || expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
       outcome = endedOutcome(item.clientTs);
     else {
       // The daily gate is the day the door read the code, not the day it synced.
@@ -258,7 +274,7 @@ export async function syncBatch(
         gapMs: floor - item.clientTs,
       });
     const conflict = door !== 'refused' && outcome.kind !== 'ok';
-    await recordOfflineRead(ctx.env.DB, {
+    const { changes: inserted } = await recordOfflineRead(ctx.env.DB, {
       id: ctx.ids.id(),
       actorKey: actor.actorKey,
       idempotencyKey: item.idempotencyKey,
@@ -269,13 +285,21 @@ export async function syncBatch(
       door,
       scanId,
       outcome: outcome.kind === 'ok' || outcome.kind === 'heads_up' ? outcome.kind : 'refused',
-      reason: outcome.reason,
+      reason: crossed ? 'DEVICE_TYPE_CHANGED' : outcome.reason,
       conflict,
       late,
       clientTs: item.clientTs,
       recordedTs: outcome.at ?? clientTs,
       syncedAt: now,
     });
+    // The count is best effort: a paused or ended session refuses the grant, and the upload still answers.
+    if (crossed && inserted > 0)
+      await recordRefused(ctx, actor, crossed.id).catch((error) =>
+        ctx.log.warn('scan.batch.refused_not_counted', {
+          orgId: actor.orgId,
+          code: error instanceof AppError ? error.code : 'REFUSED_COUNT_FAILED',
+        }),
+      );
     results[index] = { idempotencyKey: item.idempotencyKey, outcome, conflict };
   }
   return { items: results };

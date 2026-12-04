@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import type { BadgePinSchema, BadgeSignInSchema } from '../../../shared/contracts/scan-badges.ts';
 import { KioskHostResultSchema } from '../../../shared/contracts/scan-hosts.ts';
 import {
   type KioskCodeSchema,
@@ -27,6 +28,7 @@ import {
   type KioskStaffLookupSchema,
 } from '../../../shared/contracts/scan-kiosk-api.ts';
 import type { ScanApi } from '../api/scan-api.ts';
+import { badgeSend } from '../api/scan-api-badge.ts';
 import { type Call, rosterQuery } from '../api/scan-api-support.ts';
 
 type Body<S extends z.ZodType> = z.input<S>;
@@ -39,6 +41,7 @@ const seg = encodeURIComponent;
  */
 export function createKioskApi(api: Pick<ScanApi, 'request'>) {
   const { request } = api;
+  const badge = badgeSend(request);
   return {
     config: (call?: Call) => request('GET', '/kiosk/config', KioskConfigSchema, undefined, call),
     heartbeat: (body: Body<typeof KioskHeartbeatSchema>, call?: Call) =>
@@ -51,7 +54,11 @@ export function createKioskApi(api: Pick<ScanApi, 'request'>) {
       request('POST', '/kiosk/code', KioskViewSchema, body, { ...call, retry: false }),
     confirm: (body: Body<typeof KioskConfirmSchema>, call?: Call) =>
       request('POST', '/kiosk/confirm', KioskViewSchema, body, { ...call, retry: false }),
-    hosts: (call?: Call) => request('GET', '/kiosk/hosts', KioskHostResultSchema, undefined, call),
+    hosts: (q: string, call?: Call) =>
+      request('GET', `/kiosk/hosts?q=${seg(q)}`, KioskHostResultSchema, undefined, {
+        ...call,
+        retry: false,
+      }),
     walkIn: (body: Body<typeof KioskWalkInSchema>, call?: Call) =>
       request('POST', '/kiosk/walk-in', KioskViewSchema, body, call),
     revokeHandoff: (id: string, call?: Call) =>
@@ -83,6 +90,11 @@ export function createKioskApi(api: Pick<ScanApi, 'request'>) {
     /** The staff PIN session on the shared route: a kiosk is answered with who is in and when it ends, never the session. */
     staffSignIn: (body: { pin: string }, call?: Call) =>
       request('POST', '/staff', KioskStaffSessionSchema, body, { ...call, retry: false }),
+    /** The badge on the same route family; a kiosk is answered with the projection too. `BadgePinRequired` carries the PIN step. */
+    staffBadge: (body: z.input<typeof BadgeSignInSchema>, call?: Call) =>
+      badge('/staff/badge', KioskStaffSessionSchema, body, call),
+    staffBadgePin: (body: z.input<typeof BadgePinSchema>, call?: Call) =>
+      badge('/staff/badge/pin', KioskStaffSessionSchema, body, call),
     staffSignOut: (call?: Call) =>
       request('DELETE', '/staff', KioskStaffSessionSchema, undefined, call),
     staffLookup: (body: Body<typeof KioskStaffLookupSchema>, call?: Call) =>

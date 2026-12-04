@@ -103,7 +103,7 @@ describe('enrolment source and enable', () => {
     expect(on).toMatchObject({
       state: 'on',
       enrolmentRevision: 2,
-      prerequisites: { check: true, roundTrip: null },
+      prerequisites: { check: true },
     });
     const before = await first(env.DB, 'SELECT * FROM wallet_provider_accounts WHERE id = ?', [
       on.accountId,

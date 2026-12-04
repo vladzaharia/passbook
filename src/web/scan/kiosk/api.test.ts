@@ -33,7 +33,7 @@ describe('kiosk api', () => {
     });
     const a = s.api;
     await a.config();
-    await a.hosts();
+    await a.hosts('ad');
     await a.walkIn({
       details: { firstName: 'A', lastName: 'B', email: 'a@b.co' },
       acceptances: [],
@@ -51,6 +51,8 @@ describe('kiosk api', () => {
     await a.roster();
     await a.live('c1');
     await a.staffSignIn({ pin: '123456' });
+    await a.staffBadge({ read: { code: 'B1', method: 'wedge' } });
+    await a.staffBadgePin({ challenge: 'ch1', pin: '246810' });
     await a.staffSignOut();
     await a.staffLookup({ q: 'ad' });
     await a.staffAdmit({ lastRefusal: true });

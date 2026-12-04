@@ -195,9 +195,8 @@ export function ProviderWizard({
   const guideSteps = setup.steps.filter(
     (s) => s.id !== setup.secret.whereStep && !['test', 'send'].includes(s.id),
   );
-  const labelsMayDiffer =
-    setup.steps.some((s) => s.verified === false) ||
-    setup.subscriptions.topics.some((t) => t.verified === false);
+  // An unconfirmed step says so itself; the foot speaks for the topics.
+  const labelsMayDiffer = setup.subscriptions.topics.some((t) => t.verified === false);
   const connectGuide = (
     <div className="flex min-w-0 flex-col gap-6">
       <SetupSteps

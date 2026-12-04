@@ -65,6 +65,7 @@ export function RotateDialog({
           ? {
               title: 'Copy the new key',
               icon: <RefreshCw />,
+              kind: 'reveal',
               body: (
                 <>
                   <p className="text-sm text-fg">

@@ -249,6 +249,7 @@ export const APP_STEP_UP_ROUTES: readonly string[] = [
   'POST /api/v1/scanners',
   'POST /api/v1/scanning-sessions/:id/devices',
   'POST /api/v1/scanning-sessions/:id/devices/:deviceId/type',
+  'POST /api/v1/scanning-sessions/:id/devices/type',
   'POST /api/v1/scanning-sessions/setup',
   'POST /api/v1/nfc/tags/:id/restore',
 ];

@@ -117,6 +117,7 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
     note: ['Logo and colors match the brand guide.'],
     text: ['Make a day pass with a stamp for each visit.', 'Added the stamp card.'],
     'rollback.reason': ['The new logo is cropped on older iPhones.'],
+    reason: ['The approved logo was withdrawn after review.'],
   },
   rollouts: {
     // templates/rollout.ts and the rebuild's recorded errors.
