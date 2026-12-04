@@ -227,6 +227,49 @@ describe('a merge with no change', () => {
   });
 });
 
+describe('blueprint family identity', () => {
+  const family = { id: 'pass-fam', label: 'Pass family' };
+  const noFamily = (manifest: unknown) => {
+    const display = (manifest as { display?: Record<string, unknown> }).display ?? {};
+    expect(display).not.toHaveProperty('family');
+    expect(display).not.toHaveProperty('variant');
+  };
+
+  it('offers nothing when the blueprint only adds a family and variant', async () => {
+    const { s, id } = await started();
+    const before = (await k.versions(id)).length;
+    await k.publish(s, { family, variant: 'Plain' });
+    await k.tick();
+    const [row] = await k.updates(id);
+    expect(row).toMatchObject({ status: 'noop', merged_version: row?.ours_version });
+    expect(await k.versions(id)).toHaveLength(before);
+  });
+
+  it('merges a real change without the family or variant', async () => {
+    const { s, id } = await started();
+    await k.publish(s, { family, variant: 'Plain', description: 'Newer' });
+    await k.tick();
+    const [row] = await k.updates(id);
+    expect(row).toMatchObject({ status: 'clean' });
+    const got = (await (await k.kit.call(`/${id}/versions/${row?.merged_version}`)).json()) as {
+      passJson: { description: string };
+      manifest: unknown;
+    };
+    expect(got.passJson.description).toBe('Newer');
+    noFamily(got.manifest);
+  });
+
+  it('does not conflict when the blueprint renames its family', async () => {
+    const s = slug();
+    await k.publish(s, { family });
+    const id = await k.fork(s, `Copy of ${s}`);
+    await k.publish(s, { family: { id: 'pass-fam', label: 'Renamed' } });
+    await k.tick();
+    const [row] = await k.updates(id);
+    expect(row).toMatchObject({ status: 'noop' });
+  });
+});
+
 describe('reruns', () => {
   it('are idempotent: no second offer, version, candidate or audit row', async () => {
     const { s, id } = await started();

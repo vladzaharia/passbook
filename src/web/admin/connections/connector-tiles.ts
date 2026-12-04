@@ -49,6 +49,8 @@ export interface ConnectorTile {
   keywords: string;
   /** One badge per declared capability, in the picker's fixed order. */
   badges: CapabilityBadge[];
+  /** The plan does not include it: picking it opens `Included from {plan}`. */
+  locked?: boolean;
 }
 
 export type CapabilityBadge =
@@ -71,8 +73,11 @@ export function capabilityBadges(caps: Connector['capabilities']): CapabilityBad
   if (caps.read?.upload || caps.upload) out.push('Upload');
   if (caps.inbound?.webhook === 'manual') out.push('Webhook');
   if (caps.inbound?.webhook === 'managed') out.push('Managed webhook');
-  const writes = Object.values(caps.write?.objects ?? {}).some((ops) => ops.length > 0);
-  if (writes && (caps.read?.list || caps.read?.fetch || caps.read?.delta)) out.push('Two-way');
+  const read = new Set(caps.read?.objects ?? []);
+  const twoWay = Object.entries(caps.write?.objects ?? {}).some(
+    ([object, ops]) => ops.length > 0 && read.has(object),
+  );
+  if (twoWay) out.push('Two-way');
   if ((caps.outbound?.events ?? []).length > 0) out.push('Outbound');
   if (caps.auth === 'oauth2') out.push('OAuth');
   return out;
@@ -111,7 +116,7 @@ export const tileKey = (type: string | undefined, recipe: string | undefined): s
 export function buildTiles(connectors: readonly Connector[]): ConnectorTile[] {
   const out: (ConnectorTile & { order: number })[] = [];
   for (const c of connectors) {
-    if (c.entitled !== false) {
+    if (c.entitled !== false || c.recipes.length === 0) {
       out.push({
         key: c.type,
         type: c.type,
@@ -122,6 +127,7 @@ export function buildTiles(connectors: readonly Connector[]): ConnectorTile[] {
         icon: ICON[c.type] ?? connectorIcon(c.type),
         keywords: KEYWORDS[c.type] ?? '',
         badges: capabilityBadges(c.capabilities),
+        ...(c.entitled === false ? { locked: true } : {}),
       });
     }
     if (c.type !== 'webhook-push') continue;

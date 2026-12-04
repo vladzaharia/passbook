@@ -6,6 +6,7 @@ import type { PrintNeed } from '../print/roles.ts';
 import { roleKind } from '../print/roles.ts';
 import type { PrintDesign } from '../print/schema.ts';
 import { formatOf, isCard } from '../print/schema-base.ts';
+import { DECOR_SLOTS, SERIAL, slotEditRefusal } from '../print/slot-rules.ts';
 import type { Expr } from '../types.ts';
 import { checkExpr, recodingFilter } from './expr.ts';
 import { blockIssues } from './paper-block-issues.ts';
@@ -32,26 +33,34 @@ export interface DesignCheck {
   has?: readonly PrintNeed[];
   /** Image slots the template ships; absent skips the art check. */
   images?: readonly string[];
+  /** The org's site: undefined when no org is known (skips the check), null when it has none. */
+  orgSite?: string | null;
   error: Report;
   warn: Report;
   checkExprAt: (value: Expr, path: string) => void;
   /** Whether a field or an expression can yield a door credential. */
   fieldCarries: (key: string) => Carries;
   exprCarries: (value: Expr) => Carries;
+  /** The pass's field keys; absent when the pass is not known. */
+  knownFields?: ReadonlySet<string>;
+  /** How many template fields `paper.fields` prints. */
+  printedFields?: number;
 }
 
-const LOCKED = new Set(['code', 'typed']);
-const SERIAL = /\bpass\.serial\w*\b/;
 const MIN_CONTRAST = 4.5;
 
-/** Every slot of a design by id, parts expanded. */
-function slotsOf(design: PrintDesign): Map<string, string> {
+/** Every slot of a design by id, parts expanded. An id a face draws as decor and another as content is content: the editor lists it, so the save accepts it. */
+export function slotsOf(design: PrintDesign): Map<string, string> {
   const { parts } = printContext();
   const out = new Map<string, string>();
+  const put = (s: { id: string; type: string }) => {
+    const had = out.get(s.id);
+    if (had !== undefined && DECOR_SLOTS.has(s.type) && !DECOR_SLOTS.has(had)) return;
+    out.set(s.id, s.type);
+  };
   for (const { frame } of facesOf(design)) {
-    for (const s of frame.slots ?? []) out.set(s.id, s.type);
-    for (const use of frame.parts ?? [])
-      for (const s of parts.get(use.part)?.slots ?? []) out.set(s.id, s.type);
+    for (const s of frame.slots ?? []) put(s);
+    for (const use of frame.parts ?? []) for (const s of parts.get(use.part)?.slots ?? []) put(s);
   }
   return out;
 }
@@ -102,8 +111,15 @@ export function designIssues(c: DesignCheck): void {
     const type = slots?.get(id);
     if (!slots)
       error('PAPER_SLOT', 'There is no print design to edit this slot of.', path, { name: id });
-    else if (type === undefined || LOCKED.has(type))
+    else if (type === undefined)
       error('PAPER_SLOT', 'This slot is not editable.', path, { name: id });
+    else {
+      const refusal = slotEditRefusal(type, edit);
+      if (refusal === 'PAPER_SLOT_LOCKED')
+        error(refusal, 'The code and footer are locked and cannot be edited.', path, { name: id });
+      else if (refusal === 'PAPER_SLOT_DECOR')
+        error(refusal, 'This part of the design has nothing to edit.', path, { name: id });
+    }
     if (edit.role !== undefined && roleKind(edit.role) === undefined)
       error('PAPER_BIND', 'Unknown content role.', path, { name: edit.role });
     const second = type === 'barcode';

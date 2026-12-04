@@ -158,7 +158,6 @@ describe('the nav and the bar', () => {
         .map((a) => a.textContent),
     ).toEqual(['Quickstart', 'Design']);
     expect(within(nav()).getByText('Logs')).not.toHaveAttribute('href');
-    expect(screen.queryByRole('link', { name: 'Sign in' })).not.toBeInTheDocument();
     expect(screen.getAllByRole('link', { name: /^Sign in/ })).toHaveLength(1);
   });
 

@@ -70,7 +70,7 @@ jobs:
 
       - name: Install
         if: steps.order.outputs.run == 'true'
-        run: npm ci
+        run: timeout 180 npm ci || timeout 420 npm ci
 
       # typecheck, biome and check:rules are not repeated here (3.5 min of a 5 min deploy): the ci run that triggered
       # this deploy ran them on exactly this commit. Prove that from its jobs, then re-run only the cheap gen drift check.
@@ -204,6 +204,14 @@ jobs:
           set -o pipefail
           # shellcheck disable=SC2086
           npm run deploy -- --apply $FLAG 2>&1 | tee "$RUNNER_TEMP/deploy.log"
+
+      # `wrangler versions deploy` reapplies tail_consumers; a producer without them logs to nobody, so read the live script settings. Runs before the deploy tag moves.
+      - name: Alerts tail check
+        if: steps.deploy.outcome == 'success' && always()
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node tools/deploy-workers.ts tails wallet polaris-binding apple-provisioner
 
       - name: Mark deployed
         if: steps.deploy.outcome == 'success'

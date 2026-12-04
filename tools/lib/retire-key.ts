@@ -9,6 +9,9 @@ import { secretNames } from './deploy-plan.ts';
 
 const FRESH_MS = 15 * 60_000;
 
+/** The one-minute session envelope of NFC tag programming: counted here, never rewrapped (it expires). */
+const PROGRAM_SESSIONS = 'nfc_tag_programs.sess';
+
 /** What the tool reads from production; the CLI wires these to `wrangler ... --remote`. */
 export interface RetireDeps {
   /** `wrangler secret list --format json`. */
@@ -129,19 +132,31 @@ function check(n: number, deps: RetireDeps): string[] {
     problems.push(
       'keys.macRoots is older than 15 minutes: the cron has not checked MAC_ROOT recently.',
     );
-  const counts = ENVELOPE_TABLES.map((table) =>
-    table === CAPTURE_TABLE
-      ? `SELECT '${table}' AS t, count(*) AS n FROM ${table} WHERE html GLOB 'enc1:${n}.*' OR text GLOB 'enc1:${n}.*'`
-      : `SELECT '${table}' AS t, count(*) AS n FROM ${table} WHERE ${kekColumn(table)} = ${n}`,
-  ).join(' UNION ALL ');
+  const counts = [...ENVELOPE_TABLES, PROGRAM_SESSIONS]
+    .map((table) =>
+      table === CAPTURE_TABLE
+        ? `SELECT '${table}' AS t, count(*) AS n FROM ${table} WHERE html GLOB 'enc1:${n}.*' OR text GLOB 'enc1:${n}.*'`
+        : table === PROGRAM_SESSIONS
+          ? `SELECT '${table}' AS t, count(*) AS n FROM nfc_tag_programs WHERE sess_kek_version = ${n}`
+          : `SELECT '${table}' AS t, count(*) AS n FROM ${table} WHERE ${kekColumn(table)} = ${n}`,
+    )
+    .join(' UNION ALL ');
   const rows = rowsOf(deps.query(counts));
   const seen = new Set(rows.map((r) => String(r.t)));
-  if (rows.length !== ENVELOPE_TABLES.length || ENVELOPE_TABLES.some((t) => !seen.has(t)))
+  if (
+    rows.length !== ENVELOPE_TABLES.length + 1 ||
+    [...ENVELOPE_TABLES, PROGRAM_SESSIONS].some((t) => !seen.has(t))
+  )
     throw new Error('unexpected row count');
   for (const row of rows) {
     const found = count(row.n);
     if (found === null) throw new Error('unexpected count');
-    if (found > 0) problems.push(`${found} rows in ${String(row.t)} still use KEK_V${n}.`);
+    if (found > 0)
+      problems.push(
+        row.t === PROGRAM_SESSIONS
+          ? `${found} tag programming sessions still use KEK_V${n}: wait for them to end (the daily sweep clears lapsed ones).`
+          : `${found} rows in ${String(row.t)} still use KEK_V${n}.`,
+      );
   }
   const rolling = rowsOf(
     deps.query(`SELECT count(*) AS n FROM pass_rolling WHERE key_version = ${n}`),

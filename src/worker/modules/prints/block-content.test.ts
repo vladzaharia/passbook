@@ -3,7 +3,10 @@ import { Block } from '../../../passkit/print/blocks/schema.ts';
 import { layoutScene } from '../../../passkit/print/layout.ts';
 import { CAP_URL, CODE, EXTRAS, inputFor } from '../../../passkit/print/layout-fixtures.ts';
 import type { SceneItem, SceneText } from '../../../passkit/print/scene.ts';
-import type { PaperContent } from '../../../passkit/template/paper-content.ts';
+import { resolvePaper } from '../../../passkit/template/paper.ts';
+import { blockListsOf } from '../../../passkit/template/paper-blocks.ts';
+import { type PaperContent, paperContent } from '../../../passkit/template/paper-content.ts';
+import { EVENT_MANIFEST, EVENT_PASS } from '../../../passkit/template/paper-fixtures.ts';
 import { layoutContent } from './pdf-spec-input.ts';
 
 const words = (items: SceneItem[]): string[] =>
@@ -21,6 +24,7 @@ const content = {
   venue: 'Hall',
   holder: 'Ada Lovelace',
   seat: { seat: '12' },
+  bound: { 'role:holder': 'Ada Lovelace', 'role:venue': 'Hall', 'role:seat': '12' },
   zone: 'UTC',
 } as unknown as PaperContent;
 
@@ -35,7 +39,7 @@ const draw = (text: string) => {
 };
 
 describe('block text through layoutContent', () => {
-  it('reads holder, event and pass values no slot binds', () => {
+  it('reads the holder, event and pass values the binder kept', () => {
     const { text } = draw('{{holder.name}} at {{event.venue}}, seat {{pass.seat}}');
     expect(text).toContain('Ada Lovelace at Hall, seat 12');
   });
@@ -46,5 +50,45 @@ describe('block text through layoutContent', () => {
       expect(text).not.toContain(CAP_URL);
       expect(scene.blanked?.length).toBeGreaterThan(0);
     }
+  });
+});
+
+/** The production path: the template and pass through `paperContent`, no content injected by hand. */
+describe('data-reading kinds through paperContent', () => {
+  const drawn = (blocks: unknown[], fields: string[] = []) => {
+    const design = resolvePaper({
+      schema: 1,
+      size: 'a4',
+      barcode: 'qr',
+      fields,
+      blocks: { regions: { details: { blocks } } },
+    });
+    const c = paperContent({
+      passJson: EVENT_PASS,
+      manifest: EVENT_MANIFEST as never,
+      personalization: {},
+      design,
+      scanCode: 'SECRET-SCAN-CODE',
+    });
+    const scene = layoutScene({
+      ...inputFor(EXTRAS, 'cr80'),
+      content: { ...layoutContent(c, 'UTC'), brand: 'Northwind' },
+      blocks: blockListsOf(design),
+    });
+    return scene.pages.flatMap((p) => words(p.items)).join('|');
+  };
+  it('columns from the template fields print their label and value', () => {
+    const text = drawn([{ id: 'c', kind: 'columns', source: 'fields' }], ['level', 'order']);
+    expect(text).toContain('LEVEL|Balcony');
+    expect(text).toContain('ORDER|A-1042');
+  });
+  it('a list by role prints the content it names', () => {
+    const line = 'This page or your phone ticket';
+    const count = (t: string) => t.split(line).length - 1;
+    const without = count(drawn([{ id: 'n', kind: 'note', text: 'x' }]));
+    expect(count(drawn([{ id: 'l', kind: 'list', role: 'bring' }]))).toBeGreaterThan(without);
+  });
+  it('terms print the template terms', () => {
+    expect(drawn([{ id: 't', kind: 'terms' }])).toContain('No refunds.');
   });
 });

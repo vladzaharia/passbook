@@ -95,8 +95,16 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
     calls: { encryptSecret: 1 },
     tables: ['pass_personalizations'],
   },
+  'modules/apple/push-token-seal.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['devices', 'registrations'],
+  },
   'modules/bundles/repo-writes.ts': { calls: { sealPart: 2 }, tables: ['bundle_token_seals'] },
   'modules/bundles/service.ts': { calls: { issueToken: 2 }, tables: ['bundle_token_seals'] },
+  'modules/connections/file-crypto.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['connection_file_keys'],
+  },
   'modules/connections/legacy-duplicate.ts': {
     calls: { encryptSecret: 1 },
     tables: ['connection_webhook_retention'],

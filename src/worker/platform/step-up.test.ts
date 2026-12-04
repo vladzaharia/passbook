@@ -8,7 +8,7 @@ import { type AppBindings, requestContext } from './context.ts';
 import type { AppEnv } from './env.ts';
 import { handleError } from './error-handler.ts';
 import { buildOpenApiDocument } from './openapi-document.ts';
-import { stepUpOf } from './sign-in-guard.ts';
+import { stepUpOf, stepUpStartFor } from './sign-in-guard.ts';
 
 const ORIGIN = 'https://wallet.test';
 const MIN = 60_000;
@@ -300,6 +300,7 @@ describe('step-up route inventory', () => {
   it('lists every route that asks', () => {
     expect(declared).toMatchInlineSnapshot(`
       [
+        "DELETE /api/v1/connections/:id/zapier-hooks/:hookId",
         "DELETE /api/v1/developer/sandbox",
         "DELETE /api/v1/identities/:id/push-key",
         "DELETE /api/v1/orgs/:id",
@@ -375,8 +376,11 @@ describe('step-up route inventory', () => {
         "POST /api/v1/orgs/:orgId/wallet-accounts/google/:credentialId/retire",
         "POST /api/v1/orgs/:orgId/wallet-accounts/google/managed",
         "POST /api/v1/orgs/:orgId/wallet-enrolments/:provider/revoke",
+        "POST /api/v1/passes/:id/resend-email",
+        "POST /api/v1/passes/:id/rotate-link",
         "POST /api/v1/passes/bulk",
         "POST /api/v1/passes/bulk-runs",
+        "POST /api/v1/platform/alerts/test",
         "POST /api/v1/platform/apple/identities",
         "POST /api/v1/platform/apple/identities/:id/default",
         "POST /api/v1/platform/apple/identity-moves",
@@ -400,6 +404,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/platform/idp/groups/ensure",
         "POST /api/v1/platform/idp/reconcile",
         "POST /api/v1/platform/idp/scim-breaker/clear",
+        "POST /api/v1/platform/idp/scim-token/revoke",
         "POST /api/v1/platform/idp/scim-token/rotate",
         "POST /api/v1/platform/idp/setup",
         "POST /api/v1/platform/invitations",
@@ -408,6 +413,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start",
         "POST /api/v1/platform/orgs/:id/billing/overlay",
         "POST /api/v1/platform/orgs/:id/billing/plan",
+        "POST /api/v1/platform/orgs/:id/security-notice",
         "POST /api/v1/platform/wallet-credentials/:id/rotate-key",
         "POST /api/v1/platform/wallet-release/:provider/:mode/enable-ready",
         "POST /api/v1/scan-staff/:id/badge-pin/reset",
@@ -465,5 +471,26 @@ describe('step-up route inventory', () => {
         if (!op['x-step-up'] && !(key in EXEMPT)) missing.push(key);
       }
     expect(missing).toEqual([]);
+  });
+});
+
+describe('stepUpStartFor', () => {
+  it('asks Polaris ID again, same origin only', () => {
+    expect(stepUpStartFor({ amr: 'oidc' })).toBe('/auth/oidc/start?prompt=login&max_age=0');
+    expect(stepUpStartFor({ amr: 'oidc' }, '/admin/x?a=1')).toBe(
+      `/auth/oidc/start?prompt=login&max_age=0&next=${encodeURIComponent('/admin/x?a=1')}`,
+    );
+  });
+
+  it('sends a break-glass session to the token page', () => {
+    expect(stepUpStartFor({ amr: 'breakglass' }, '/admin')).toBe('/auth/breakglass?next=%2Fadmin');
+    expect(stepUpStartFor({ amr: 'breakglass' })).toBe('/auth/breakglass');
+  });
+
+  it('drops a next that is not a same-origin path', () => {
+    for (const bad of ['https://evil.test/', '//evil.test', '/\\evil.test', 'javascript:1'])
+      expect(stepUpStartFor({ amr: 'oidc' }, bad), bad).toBe(
+        '/auth/oidc/start?prompt=login&max_age=0',
+      );
   });
 });

@@ -28,7 +28,31 @@ const RULES: Rule[] = [
   [/^print-designs\./, /(^|\.)slots\[\d+\]\.bind$/, { role: 'title' }],
   [/^print-designs\./, /(^|\.)(designs\[\d+\]\.)?id$/, 'daypass-bold'],
   [/^print-designs\./, /(^|\.)design$/, 'daypass-bold'],
+  // A block's `fromHash` is the 16-hex digest of its baseline copy (passkit/print/blocks/baseline.ts).
+  [/^print-designs\./, /(^|\.)fromHash$/, '0123456789abcdef'],
   [/^print-designs\./, /(^|\.)options\.\w+$/, 'thin'],
+  // A fit event names a block and a slot of the design, and what fitting did (passkit/print/blocks/fit-face.ts).
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.block$/, 'notes'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.event$/, 'shrunk'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.face$/, 'front'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.size$/, 'cr80'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.(to|region|rows)$/, OMIT],
+  // A save-time block issue carries a PAPER_BLOCK_* code (passkit/template/paper-block-issues.ts).
+  [
+    /^print-designs\.postOrgsByOrgIdPrintDesignsFit$/,
+    /(^|\.)issues\[\d+\]\.code$/,
+    'PAPER_BLOCK_KEEP',
+  ],
+  [
+    /^print-designs\.postOrgsByOrgIdPrintDesignsFit$/,
+    /(^|\.)issues\[\d+\]\.message$/,
+    'Terms did not fit and cannot be cut.',
+  ],
+  [
+    /^print-designs\.postOrgsByOrgIdPrintDesignsFit$/,
+    /(^|\.)issues\[\d+\]\.path$/,
+    'paper.blocks.regions.details.blocks[0]',
+  ],
   [/^print-designs\./, /(^|\.)blueprints\[\d+\]$/, 'starter-day-pass'],
   // A bulk print part names its paper size by id (contracts/prints.ts).
   [/^passes\.getPassesBulkPrintByJobId$/, /(^|\.)parts\[\d+\]\.size$/, 'cr80'],
@@ -68,6 +92,14 @@ const RULES: Rule[] = [
   [/^scans?\./, /\.members\[\d+\]\.refusedReason$/, OMIT],
   // A help request carries a request hash and a scan reason only when it answers a refused or locked act (scan/help-raise-facts.ts).
   [/^scan(ners)?\.\w+ScanHelp/, /(^|\.)(requestHash|reasonCode)$/, null],
+  // An override summary names a reason only for a held scan; its challenge is the override's id.
+  [/^scan\.postScanApprovalsOverride$/, /^\.summary\.reason$/, null],
+  [/^scan\.postScanApprovalsOverride$/, /^\.challenge$/, IDS.zone],
+  // An approval the holder sees: what was approved, who asked (scan/approvals-list.ts).
+  [/^me\.getMeApprovals$/, /\.items\[\d+\]\.summary$/, 'Refund approved'],
+  [/^me\.getMeApprovals$/, /\.items\[\d+\]\.requester$/, 'Sam K.'],
+  [/^me\.getMeApprovalsById$/, /^\.summary$/, 'Refund approved'],
+  [/^me\.getMeApprovalsById$/, /^\.requester$/, 'Sam K.'],
   // A check-in moves no value: a scan record's `value` is for value actions (add, take, set).
   [/^scans?\./, /\.items\[\d+\]\.value$/, null],
   [ANY, /\.byReason\[\d+\]\.reason$/, nth(['already_done', 'expired', 'no_balance'])],

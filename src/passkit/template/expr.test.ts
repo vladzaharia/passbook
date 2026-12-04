@@ -108,3 +108,16 @@ describe('pass scope', () => {
     expect(exprReferences('{{pass.scanCode}} {{name}}').inputs).toEqual(['name']);
   });
 });
+
+describe('escapeHtml with filters', () => {
+  const sc: ExprScope = { input: { u: `<b>'x'</b>` }, lookups: {} };
+  const esc = (e: string) => evaluate(e, sc, { escapeHtml: true });
+  it('escapes after |str and |url', () => {
+    expect(esc('{{u|str}}')).toBe('&lt;b&gt;&#39;x&#39;&lt;/b&gt;');
+    expect(esc('a {{u|url}}')).not.toContain("'");
+  });
+  it('|html is not double-escaped and |raw is untouched', () => {
+    expect(esc('{{u|html}}')).toBe('&lt;b&gt;&#39;x&#39;&lt;/b&gt;');
+    expect(esc('{{u|raw}}')).toBe(`<b>'x'</b>`);
+  });
+});

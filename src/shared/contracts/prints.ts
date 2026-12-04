@@ -79,6 +79,17 @@ export const BulkPrintStartedSchema = z.object({
 });
 export type BulkPrintStarted = z.infer<typeof BulkPrintStartedSchema>;
 
+/** What fitting did to blocks across a part: counts, and up to 20 passes that lost one. */
+export const BulkPrintFitSchema = z.object({
+  dropped: z.number().int(),
+  ellipsized: z.number().int(),
+  /** A block left undrawn for want of room. */
+  overflow: z.number().int(),
+  moved: z.number().int(),
+  passes: z.array(z.string()).max(20),
+});
+export type BulkPrintFit = z.infer<typeof BulkPrintFitSchema>;
+
 /** One PDF of a finished job: the tickets of one size and face, split so each stays inside the image budget. */
 export const BulkPrintPartSchema = z.object({
   part: z.number().int().min(1),
@@ -88,6 +99,8 @@ export const BulkPrintPartSchema = z.object({
   face: z.enum(PRINT_FACES),
   count: z.number().int(),
   pages: z.number().int(),
+  /** Present only when fitting dropped, ellipsized, left undrawn or moved a block on some ticket. */
+  fit: BulkPrintFitSchema.optional(),
 });
 export type BulkPrintPart = z.infer<typeof BulkPrintPartSchema>;
 

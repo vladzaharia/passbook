@@ -14,6 +14,8 @@ Deletes `KEK_V1` from the production Worker after [[KEK Rotation]] moved every e
 - Every condition in [[KEK Rotation]] step 6 holds.
 - Profile `passbook-keys` defines `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
+Tag programming sessions (`nfc_tag_programs.sess`) have no rewrap: the dry run refuses until they end. Lapsed ones clear in the daily `nfc.programs` sweep.
+
 ## 1. Dry run
 
 Refuses and says why unless it is safe.

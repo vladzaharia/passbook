@@ -951,7 +951,7 @@ func (r *PlatformIdpSetupResource) Retrieve(ctx context.Context, opts ...Request
 	return &out, nil
 }
 
-// Start Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`
+// Start Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`; it never renames a group, so the `groups` step is left to a person while a rename is planned. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`
 func (r *PlatformIdpSetupResource) Start(ctx context.Context, body *PlatformIdpSetupStartBody, opts ...RequestOption) (*PlatformIdpSetupStartResult, error) {
 	var out PlatformIdpSetupStartResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/idp/setup", body: body}, &out, opts); err != nil {
@@ -2118,6 +2118,21 @@ func (r *ConnectionsWebhookFailuresResource) Resolve(ctx context.Context, id str
 	return &out, nil
 }
 
+type ConnectionsZapierHooksResource struct {
+	c *core
+}
+
+func newConnectionsZapierHooksResource(c *core) *ConnectionsZapierHooksResource {
+	return &ConnectionsZapierHooksResource{
+		c: c,
+	}
+}
+
+// Delete Remove one hook of a Zapier connection; its Zap stops getting events `DELETE /api/v1/connections/{id}/zapier-hooks/{hookId}`
+func (r *ConnectionsZapierHooksResource) Delete(ctx context.Context, id string, hookId string, opts ...RequestOption) error {
+	return r.c.do(ctx, call{method: "DELETE", path: "/api/v1/connections/" + pathEscape(id) + "/zapier-hooks/" + pathEscape(hookId)}, nil, opts)
+}
+
 type ConnectionsResource struct {
 	c               *core
 	Uploads         *ConnectionsUploadsResource
@@ -2130,6 +2145,7 @@ type ConnectionsResource struct {
 	Setup           *ConnectionsSetupResource
 	WebhookArrivals *ConnectionsWebhookArrivalsResource
 	WebhookFailures *ConnectionsWebhookFailuresResource
+	ZapierHooks     *ConnectionsZapierHooksResource
 }
 
 func newConnectionsResource(c *core) *ConnectionsResource {
@@ -2145,6 +2161,7 @@ func newConnectionsResource(c *core) *ConnectionsResource {
 		Setup:           newConnectionsSetupResource(c),
 		WebhookArrivals: newConnectionsWebhookArrivalsResource(c),
 		WebhookFailures: newConnectionsWebhookFailuresResource(c),
+		ZapierHooks:     newConnectionsZapierHooksResource(c),
 	}
 }
 
@@ -2238,6 +2255,15 @@ func (r *ConnectionsResource) Retrieve(ctx context.Context, id string, opts ...R
 func (r *ConnectionsResource) RetrieveSummary(ctx context.Context, opts ...RequestOption) (*ConnectionsRetrieveSummaryResult, error) {
 	var out ConnectionsRetrieveSummaryResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connections/summary"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveZapierKey A Zapier connection's key in the caller's mode, never its secret `GET /api/v1/connections/{id}/zapier-key`
+func (r *ConnectionsResource) RetrieveZapierKey(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsRetrieveZapierKeyResult, error) {
+	var out ConnectionsRetrieveZapierKeyResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connections/" + pathEscape(id) + "/zapier-key"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -2629,6 +2655,15 @@ func newScanningSessionsDevicesResource(c *core) *ScanningSessionsDevicesResourc
 	return &ScanningSessionsDevicesResource{
 		c: c,
 	}
+}
+
+// ClearPINLock Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`
+func (r *ScanningSessionsDevicesResource) ClearPINLock(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesClearPinLockResult, error) {
+	var out ScanningSessionsDevicesClearPinLockResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/clear-pin-lock"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // Create Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`
@@ -3694,6 +3729,15 @@ func newPrintDesignsResource(c *core) *PrintDesignsResource {
 	}
 }
 
+// CheckFit What fitting and the save checks say about blocks on a design, without saving `POST /api/v1/orgs/{orgId}/print-designs/fit`
+func (r *PrintDesignsResource) CheckFit(ctx context.Context, orgId string, body *PrintDesignsCheckFitBody, opts ...RequestOption) (*PrintDesignsCheckFitResult, error) {
+	var out PrintDesignsCheckFitResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/fit", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // DownloadCalibrationPDF The card printer calibration card as a PDF `GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf`
 func (r *PrintDesignsResource) DownloadCalibrationPDF(ctx context.Context, orgId string, query *PrintDesignsDownloadCalibrationPdfQuery, opts ...RequestOption) (*http.Response, error) {
 	return r.c.download(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/calibration.pdf", query: queryValues(query)}, opts)
@@ -4443,7 +4487,7 @@ func (r *PassesResource) RotateGuestCode(ctx context.Context, id string, opts ..
 	return &out, nil
 }
 
-// RotateLink Rotate the download link `POST /api/v1/passes/{id}/rotate-link`
+// RotateLink Rotate the download link and email it to the holder `POST /api/v1/passes/{id}/rotate-link`
 func (r *PassesResource) RotateLink(ctx context.Context, id string, opts ...RequestOption) (*PassesRotateLinkResult, error) {
 	var out PassesRotateLinkResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/" + pathEscape(id) + "/rotate-link"}, &out, opts); err != nil {
@@ -5371,6 +5415,15 @@ func newTemplatesResource(c *core) *TemplatesResource {
 	}
 }
 
+// ApplyOps Apply designer ops to the newest version; dryRun only validates and builds `POST /api/v1/templates/{id}/ops`
+func (r *TemplatesResource) ApplyOps(ctx context.Context, id string, body *TemplatesApplyOpsBody, query *TemplatesApplyOpsQuery, opts ...RequestOption) (*TemplatesApplyOpsResult, error) {
+	var out TemplatesApplyOpsResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/templates/" + pathEscape(id) + "/ops", query: queryValues(query), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // DownloadPackage The active version or unpublished draft as an uploadable zip `GET /api/v1/templates/{id}/package`
 func (r *TemplatesResource) DownloadPackage(ctx context.Context, id string, opts ...RequestOption) (*http.Response, error) {
 	return r.c.download(ctx, call{method: "GET", path: "/api/v1/templates/" + pathEscape(id) + "/package"}, opts)
@@ -5727,6 +5780,70 @@ func (r *WebhookEndpointsResource) Update(ctx context.Context, id string, body *
 	return &out, nil
 }
 
+type ZapierHooksResource struct {
+	c *core
+}
+
+func newZapierHooksResource(c *core) *ZapierHooksResource {
+	return &ZapierHooksResource{
+		c: c,
+	}
+}
+
+// Create Subscribe a Zap: an endpoint this connection owns `POST /api/v1/zapier/hooks`
+func (r *ZapierHooksResource) Create(ctx context.Context, body *ZapierHooksCreateBody, opts ...RequestOption) (*ZapierHooksCreateResult, error) {
+	var out ZapierHooksCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/zapier/hooks", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Delete Unsubscribe a Zap (204 for an id this connection does not own) `DELETE /api/v1/zapier/hooks/{id}`
+func (r *ZapierHooksResource) Delete(ctx context.Context, id string, opts ...RequestOption) error {
+	return r.c.do(ctx, call{method: "DELETE", path: "/api/v1/zapier/hooks/" + pathEscape(id)}, nil, opts)
+}
+
+type ZapierSamplesResource struct {
+	c *core
+}
+
+func newZapierSamplesResource(c *core) *ZapierSamplesResource {
+	return &ZapierSamplesResource{
+		c: c,
+	}
+}
+
+// Retrieve A sample event, as the Zap trigger reads it (perform-list and sample data) `GET /api/v1/zapier/samples/{event}`
+func (r *ZapierSamplesResource) Retrieve(ctx context.Context, event string, opts ...RequestOption) (ZapierSamplesRetrieveResult, error) {
+	var out ZapierSamplesRetrieveResult
+	err := r.c.do(ctx, call{method: "GET", path: "/api/v1/zapier/samples/" + pathEscape(event)}, &out, opts)
+	return out, err
+}
+
+type ZapierResource struct {
+	c       *core
+	Hooks   *ZapierHooksResource
+	Samples *ZapierSamplesResource
+}
+
+func newZapierResource(c *core) *ZapierResource {
+	return &ZapierResource{
+		c:       c,
+		Hooks:   newZapierHooksResource(c),
+		Samples: newZapierSamplesResource(c),
+	}
+}
+
+// RetrieveCurrent The organization, mode and connection of this Zapier key `GET /api/v1/zapier/me`
+func (r *ZapierResource) RetrieveCurrent(ctx context.Context, opts ...RequestOption) (*ZapierRetrieveCurrentResult, error) {
+	var out ZapierRetrieveCurrentResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/zapier/me"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Resources are every resource, named as in docs/api/sdk-names.json.
 type Resources struct {
 	APIKeys              *ApiKeysResource
@@ -5782,6 +5899,7 @@ type Resources struct {
 	Blueprints           *BlueprintsResource
 	TestEmails           *TestEmailsResource
 	WebhookEndpoints     *WebhookEndpointsResource
+	Zapier               *ZapierResource
 }
 
 func newResources(c *core) Resources {
@@ -5839,5 +5957,6 @@ func newResources(c *core) Resources {
 		Blueprints:           newBlueprintsResource(c),
 		TestEmails:           newTestEmailsResource(c),
 		WebhookEndpoints:     newWebhookEndpointsResource(c),
+		Zapier:               newZapierResource(c),
 	}
 }

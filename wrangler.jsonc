@@ -171,7 +171,10 @@
     { "name": "wallet-org-purge", "binding": "ORG_PURGE", "class_name": "OrgPurge" }
   ],
 
+  // Every Worker's log lines reach the alerts Worker, which mails the codes in src/shared/alert-codes.ts.
+  "tail_consumers": [{ "service": "alerts" }],
   "services": [
+    { "binding": "ALERTS", "service": "alerts", "entrypoint": "Alerts" },
     { "binding": "APPLE", "service": "apple-provisioner", "entrypoint": "AppleProvisioner" },
     { "binding": "IDP", "service": "polaris-binding", "entrypoint": "PolarisBinding" }
   ],
@@ -299,7 +302,9 @@
     // Pass assistant runs: keys user:<id> and org:<id>.
     { "name": "RL_AI_RUN", "namespace_id": "1036", "simple": { "limit": 10, "period": 60 } },
     // Add-to-phone claims by printed code (key: client address; 120 a minute fits one venue's Wi-Fi).
-    { "name": "RL_PRINT_CLAIM", "namespace_id": "1047", "simple": { "limit": 120, "period": 60 } }
+    { "name": "RL_PRINT_CLAIM", "namespace_id": "1047", "simple": { "limit": 120, "period": 60 } },
+    // Polaris ID operation starts and retries, per actor: Check, dry run and Preview in one sitting.
+    { "name": "RL_IDP_OPS", "namespace_id": "1048", "simple": { "limit": 20, "period": 60 } }
   ],
 
   "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "wallet_events" }],

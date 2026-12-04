@@ -6,6 +6,7 @@ import { ForbiddenError } from '../../platform/errors.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { credentialKeyOf } from './key-credentials.ts';
 import { RACE_PAIR_CODE, RACE_PAIR_CREDENTIAL } from './race-tags.ts';
+import { CLEAR_STAFF_BINDING } from './staff-binding-clear.ts';
 
 type Db = D1Database;
 
@@ -41,9 +42,7 @@ const TOKEN_CLEARED = {
   paired_at: null,
   paired_label: null,
   expires_at: null,
-  staff_id: null,
-  staff_since: null,
-  staff_seen_at: null,
+  ...CLEAR_STAFF_BINDING,
 } as const;
 
 /**
@@ -67,7 +66,7 @@ export const addPairCode = (
       pair_expires_at: expiresAt,
       pair_created_by: createdBy,
       updated_at: maxNow(now),
-      ...(restart ? { ...TOKEN_CLEARED, revoked_at: null } : {}),
+      ...(restart ? { ...TOKEN_CLEARED, revoked_at: null, revoked_reason: null } : {}),
     },
     where: { id, kind: inList(['device', 'display']) },
     require: 'one',
@@ -95,10 +94,9 @@ const installed = (c: Credential): Record<string, SetValue> => ({
   contact_prev_at: null,
   online_since: null,
   revoked_at: null,
+  revoked_reason: null,
   updated_at: maxNow(c.now),
-  staff_id: null,
-  staff_since: null,
-  staff_seen_at: null,
+  ...CLEAR_STAFF_BINDING,
   pair_code_hash: null,
 });
 

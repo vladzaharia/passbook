@@ -2,7 +2,7 @@ import type { ScanRole } from '../../../shared/contracts/scan.ts';
 
 export const MANAGE_HREF = '/admin/scanning';
 /** A Manager PIN holder without a Polaris ID session signs in first, then lands on Manage. */
-export const MANAGE_SIGN_IN_HREF = `/auth/oidc/start?next=${MANAGE_HREF}`;
+export const MANAGE_SIGN_IN_HREF = `/login?next=${MANAGE_HREF}`;
 
 /**
  * Manage: an admin principal or a Manager PIN holder; it needs a Polaris ID session, so without

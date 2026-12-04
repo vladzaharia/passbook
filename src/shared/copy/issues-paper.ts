@@ -1,6 +1,10 @@
 import type { WarningCode } from '@/passkit/warning-codes.ts';
 import { named, type Words } from './issues-named.ts';
 
+/** A kept block that cannot print: the server's message and the designer's banner. */
+export const keepNoFit = (name: string) =>
+  `${name} does not fit. Shorten it, move it, or turn off Keep.`;
+
 export const PAPER_WORDS = {
   PAPER_ART_RES: 'The print image is under 300 dpi at its largest use. It prints soft.',
   PAPER_FIELD: named(
@@ -25,6 +29,26 @@ export const PAPER_WORDS = {
     'A printed block cannot print.',
     ['name'],
     (p) => `Block ${p.name} cannot print. Check its text and size.`,
+  ),
+  PAPER_BLOCK_IMAGE: named(
+    'A printed image block names art the template does not have.',
+    ['name'],
+    (p) => `${p.name} is not an image of this template. The block draws nothing.`,
+  ),
+  PAPER_BLOCK_FIT: named(
+    'A printed block loses room on the longest data.',
+    ['name', 'size', 'what', 'fix'],
+    (p) => `Block ${p.name} is ${p.what} at ${p.size} on long text. ${p.fix}`,
+  ),
+  PAPER_BLOCK_REGION: named(
+    'A printed block is in a region that does not take it.',
+    ['name'],
+    (p) => `Block ${p.name} does not fit this region. It draws nothing.`,
+  ),
+  PAPER_BLOCK_CODE: named(
+    'A printed code links to the org site, and the org has none.',
+    ['name'],
+    (p) => `The org has no site, so code ${p.name} prints blank.`,
   ),
   PAPER_SHEET: 'A home sheet applies to card and strip sizes only.',
   PAPER_INPUT: named(

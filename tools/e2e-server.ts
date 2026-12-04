@@ -45,11 +45,15 @@ writeDevVars(varsFile, {
   PUBLIC_BASE_URL: e2eOrigin,
   // Cloudflare's always-pass Turnstile test secret (paired with the always-pass test site key).
   TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
+  // Siteverify answers from the mock (test/mock-oidc/turnstile.ts), so e2e never reaches Cloudflare.
+  TURNSTILE_VERIFY_URL: `${oidcIssuer}/turnstile/v0/siteverify`,
   SIGNER_PLATFORM_CERTIFICATE: fixture.certificate,
   SIGNER_PLATFORM_PRIVATE_KEY: fixture.privateKey,
   SIGNER_PLATFORM_INTERMEDIATE: fixture.intermediate,
   // A short admin sync window, so e2e/05-connections.spec.ts need not wait out 30 s.
   ADMIN_SYNC_BUCKET_MS: '2000',
+  // One address signs in far more than ten times an hour in a long run; past the cap discovery answers "check your email" (auth/discover.ts).
+  SIGN_IN_DISCOVER_CAP: '100000',
   // Token used by e2e/11-breakglass.spec.ts.
   BREAKGLASS_TOKEN_SHA256: createHash('sha256').update('wbg_e2e-breakglass-token').digest('hex'),
   // The webhook and connection URL checks answer these hosts without DNS (loopback PUBLIC_BASE_URL only, see resolver-memo.ts).
@@ -75,6 +79,7 @@ const env = {
   OIDC_CLIENT_ID: 'wallet-e2e',
   PUBLIC_BASE_URL: e2eOrigin,
   TURNSTILE_SECRET: '1x0000000000000000000000000000000AA',
+  TURNSTILE_VERIFY_URL: `${oidcIssuer}/turnstile/v0/siteverify`,
   WALLET_MOCK_PROVIDERS_URL: walletsUrl,
   // The mock Polaris ID shares the OIDC mock's server; the aux binding Worker calls it (vite.config.ts).
   MOCK_POLARIS_URL: oidcIssuer,

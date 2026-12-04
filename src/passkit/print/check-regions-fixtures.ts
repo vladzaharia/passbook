@@ -15,26 +15,17 @@ export type Edit = (
 ) => void;
 
 /** The fixture with one change; `codes` are the region checks it raises, in report order. */
-export function run(edit: Edit, late = false) {
+export function run(edit: Edit) {
   const d = structuredClone(signature) as unknown as { formats: Record<string, unknown> };
   const find = (format: string, face: string) =>
     (d.formats[format] as Record<string, FrameJson>)[face] as FrameJson;
-  if (!late) edit(find, d.formats);
+  edit(find, d.formats);
   const design = PrintDesignSchema.parse(d as unknown as PrintDesignInput);
-  // `late` edits what the schema would refuse: the kinds R1b adds are not in the union yet
-  if (late)
-    edit(
-      (format, face) =>
-        (design.formats[format as 'half'] as unknown as Record<string, FrameJson>)[
-          face
-        ] as FrameJson,
-      design.formats,
-    );
   return checkDesign(design, { motifs: new Set(['rosette']), parts: PARTS }).filter(
     (i) => i.code.startsWith('PRINT_REGION_') || i.code === 'PRINT_FIXED_TEXT',
   );
 }
-export const codes = (edit: Edit, late = false) => run(edit, late).map((i) => i.code);
+export const codes = (edit: Edit) => run(edit).map((i) => i.code);
 export const region = (id: string, name: string, box: object, more: object = {}) => ({
   id,
   type: 'region',

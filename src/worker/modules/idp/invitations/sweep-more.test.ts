@@ -13,6 +13,7 @@ import {
   rowsOf,
   teardown,
 } from './invitations-test-fixtures.ts';
+import { customGroup, platformInvite } from './platform-test-fixtures.ts';
 
 let r: Rig;
 beforeEach(async () => {
@@ -113,3 +114,24 @@ const first_row = async (id: string) =>
   (await rowsOf(r, 'SELECT expires_at FROM org_invitations WHERE id = ?', [id]))[0] as {
     expires_at: number;
   };
+
+describe('the setup sweep, platform', () => {
+  it('leaves an org invitation to the signed-in accept: no console group, nothing accepted', async () => {
+    const key = await customGroup(r);
+    const invite = await platformInvite(r, 'guest@agency.test', {
+      groups: [key],
+      newOrg: { name: 'Rain City Fit', slug: 'rain-city-fit', preset: 'standard' },
+    });
+    await post(r, '/setup', challenge(invite.secret));
+    const id = [...r.idp.signups.keys()].at(-1) as string;
+    r.idp.completeSignup(id, 'sub-org', { email: invite.email, emailVerified: true });
+    r.h.clock.advance(3 * HOUR);
+    await drain();
+    expect(holds('sub-org')).toBe(false);
+    expect(
+      (
+        await rowsOf(r, 'SELECT accepted_at FROM platform_invitations WHERE id = ?', [invite.id])
+      )[0],
+    ).toMatchObject({ accepted_at: null });
+  });
+});

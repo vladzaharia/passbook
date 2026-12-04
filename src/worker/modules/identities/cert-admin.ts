@@ -14,12 +14,11 @@ import {
   getCertificateRow,
   listCertificateRows,
 } from './repo-certificates.ts';
-import { reissueDrained } from './repo-provision.ts';
 import { startRevocation } from './run-start.ts';
 import { requireRun, toRunDto } from './runs-service.ts';
 
-/** A superseded certificate may be revoked after this long even if no reissue was run (design 5.1). */
-export const REVOKE_WAIT_MS = 72 * 3_600_000;
+/** The provisioner refuses a revoke until the replacement certificate is this old, so PassBook waits the same. */
+export const REVOKE_WAIT_MS = 7 * 86_400_000;
 
 const toDto = (r: CertificateRow): IdentityCertificateDto => ({
   id: r.id,
@@ -45,7 +44,7 @@ export async function listIdentityCertificates(
 /**
  * Starts the revocation of a certificate Apple issued for the identity and a newer one has replaced.
  * Installed passes signed with it stop validating, so: the admin types the pass type ID, platform
- * identities are never touched, and it waits until the reissue has drained or 72 hours have passed.
+ * identities are never touched, and it waits 7 days after the renewal.
  * Apple is called by the `revoke` run, never from here.
  */
 export async function requestCertificateRevoke(
@@ -76,12 +75,9 @@ export async function requestCertificateRevoke(
       'IDENTITY_CERT_NOT_REVOCABLE',
     );
   const endedAt = cert.ended_at ?? cert.created_at;
-  if (
-    ctx.clock.now() - endedAt < REVOKE_WAIT_MS &&
-    !(await reissueDrained(ctx.env.DB, identityId, endedAt))
-  )
+  if (ctx.clock.now() - endedAt < REVOKE_WAIT_MS)
     throw new ConflictError(
-      'Reissue the identity passes first, or wait 72 hours after the renewal.',
+      'Wait 7 days after the renewal, then revoke.',
       'IDENTITY_REISSUE_PENDING',
     );
   const started = await startRevocation(ctx, {

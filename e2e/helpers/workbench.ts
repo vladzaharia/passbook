@@ -1,6 +1,37 @@
 import { expect, type Page } from '@playwright/test';
+import { type Role, startOidcAs } from './auth.ts';
+import { continueWithEmail } from './holder.ts';
+import { signInLinkAs } from './polaris.ts';
 import { sandboxOrgId } from './sandbox.ts';
 import { stubTurnstile } from './turnstile.ts';
+
+/** The mock accounts a spec signs in as through the card (test/mock-oidc/server.ts). */
+const ACCOUNT = {
+  builder: { sub: 'e2e-builder', email: 'builder@example.test' },
+  admin: { sub: 'e2e-admin', email: 'admin@example.test' },
+} as const;
+
+/**
+ * Signs in through the email-first card, as a person does: the Sign in link when the page shows one,
+ * the address, Continue, and the mock Polaris ID. The card sends only an address that already has a
+ * Polaris ID account to its provider, so an account no earlier spec signed in as gets one first,
+ * in a context of its own.
+ */
+export async function signInThroughCard(page: Page, role: keyof typeof ACCOUNT = 'builder') {
+  const { sub, email } = ACCOUNT[role];
+  await stubTurnstile(page);
+  if (role === 'builder') {
+    const first = await page.context().browser()?.newContext();
+    if (first) {
+      await startOidcAs(await first.newPage(), role as Role);
+      await first.close();
+    }
+  }
+  await signInLinkAs(page, sub);
+  if (new URL(page.url()).pathname !== '/login')
+    await page.locator('main').getByRole('link', { name: 'Sign in', exact: true }).click();
+  await continueWithEmail(page, email);
+}
 
 interface SignInOptions {
   /** Wait for the sandbox and make sure it has a key, which the Workbench token needs. */
@@ -14,21 +45,9 @@ export async function signInToWorkbench(
   page: Page,
   { key = false, desktop = true }: SignInOptions = {},
 ) {
-  await stubTurnstile(page);
-  await page.route('**/auth/oidc/start*', async (route) => {
-    const response = await route.fetch({ maxRedirects: 0 });
-    const target = response.headers().location;
-    if (!target) return route.fulfill({ response });
-    const location = new URL(target);
-    location.searchParams.set('login_hint', 'e2e-builder');
-    return route.fulfill({
-      response,
-      headers: { ...response.headers(), location: location.toString() },
-    });
-  });
   await page.goto('/workbench/quickstart');
-  await page.locator('main').getByRole('link', { name: 'Sign in with Polaris ID' }).click();
-  await page.waitForURL((u) => u.pathname === '/workbench/quickstart');
+  await signInThroughCard(page);
+  await expect(page).toHaveURL((u) => u.pathname === '/workbench/quickstart');
   if (desktop) await page.setViewportSize({ width: 1440, height: 900 });
   const create = page.getByRole('button', { name: 'Create sandbox' });
   // A track already done (an earlier spec's pass) opens on the Done page, with neither.

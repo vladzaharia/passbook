@@ -26,8 +26,9 @@ import {
 import { RotateLink } from './rotated-link-dialog.tsx';
 
 export interface PassLinks {
-  publicUrl: string;
-  downloadUrl: string;
+  /** Null for a linked badge pass: its links go out only through an admin. */
+  publicUrl: string | null;
+  downloadUrl: string | null;
 }
 
 export interface PassActionRunner {
@@ -105,7 +106,7 @@ export function usePassActionRunner(
   }
 
   async function copy() {
-    if (links && (await copyText(absoluteUrl(links.publicUrl), 'link'))) bump('copy');
+    if (links?.publicUrl && (await copyText(absoluteUrl(links.publicUrl), 'link'))) bump('copy');
   }
 
   function run(id: PassActionId) {
@@ -114,8 +115,9 @@ export function usePassActionRunner(
     else if (id === 'unvoid') void unvoid();
     else if (id === 'restore') void restore();
     else if (id === 'copy') void copy();
-    else if (id === 'open' && links) window.open(links.publicUrl, '_blank', 'noopener,noreferrer');
-    else if (id === 'download' && links && !defs.find((d) => d.id === id)?.disabled)
+    else if (id === 'open' && links?.publicUrl)
+      window.open(links.publicUrl, '_blank', 'noopener,noreferrer');
+    else if (id === 'download' && links?.downloadUrl && !defs.find((d) => d.id === id)?.disabled)
       window.location.assign(links.downloadUrl);
     else if (
       id === 'void' ||
@@ -190,6 +192,7 @@ export function usePassActionRunner(
           return next.publicUrl;
         }}
         holderEmail={pass.holderEmail}
+        mailed
         mode={pass.mode}
         sendEmail={(key) => actions.resendEmail.mutateAsync({ key })}
       />

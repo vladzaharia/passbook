@@ -44,7 +44,7 @@
     }
   },
   "print-designs.getOrgsByOrgIdPrintDesignsById": {
-    "description": "One print design by id or retired alias. With `size` it lists the slots each face draws there, the ids `paper-slot` edits.",
+    "description": "One print design by id or retired alias. With `size` it lists the content slots each face draws there in reading order, each with a `label`; `locked` ones (code, pass code, footer) take no edit. Decor is not listed.",
     "response": {
       "id": "daypass-bold",
       "aliases": ["daypass"],
@@ -79,6 +79,10 @@
           "bind": {
             "role": "title"
           },
+          "label": "Day pass, bold",
+          "order": 15,
+          "locked": false,
+          "hideable": false,
           "editable": true
         }
       ],
@@ -87,6 +91,7 @@
           {
             "id": "daypass-bold",
             "from": "northwind",
+            "fromHash": "0123456789abcdef",
             "keep": true,
             "kind": "heading",
             "text": "Northwind Climbing",
@@ -98,6 +103,7 @@
           {
             "id": "daypass-bold",
             "from": "northwind",
+            "fromHash": "0123456789abcdef",
             "keep": true,
             "kind": "heading",
             "text": "Northwind Climbing",
@@ -109,6 +115,7 @@
           {
             "id": "daypass-bold",
             "from": "northwind",
+            "fromHash": "0123456789abcdef",
             "keep": true,
             "kind": "heading",
             "text": "Northwind Climbing",
@@ -120,6 +127,7 @@
           {
             "id": "daypass-bold",
             "from": "northwind",
+            "fromHash": "0123456789abcdef",
             "keep": true,
             "kind": "heading",
             "text": "Northwind Climbing",
@@ -131,6 +139,7 @@
           {
             "id": "daypass-bold",
             "from": "northwind",
+            "fromHash": "0123456789abcdef",
             "keep": true,
             "kind": "heading",
             "text": "Northwind Climbing",
@@ -142,6 +151,7 @@
           {
             "id": "daypass-bold",
             "from": "northwind",
+            "fromHash": "0123456789abcdef",
             "keep": true,
             "kind": "heading",
             "text": "Northwind Climbing",
@@ -149,7 +159,78 @@
             "align": "left"
           }
         ]
+      },
+      "regionFaces": {
+        "lead": "front",
+        "details": "front",
+        "stub": "front",
+        "info": "front",
+        "cutout": "front",
+        "foot": "front"
+      },
+      "regionRules": {
+        "lead": {
+          "allow": ["heading"],
+          "cap": 37
+        },
+        "details": {
+          "allow": ["heading"],
+          "cap": 37
+        },
+        "stub": {
+          "allow": ["heading"],
+          "cap": 37
+        },
+        "info": {
+          "allow": ["heading"],
+          "cap": 37
+        },
+        "cutout": {
+          "allow": ["heading"],
+          "cap": 37
+        },
+        "foot": {
+          "allow": ["heading"],
+          "cap": 37
+        }
       }
+    }
+  },
+  "print-designs.postOrgsByOrgIdPrintDesignsFit": {
+    "description": "What fitting and the save checks say about a design's blocks on sample content, without saving. Nothing is printed.",
+    "request": {
+      "design": "daypass-bold",
+      "size": "letter",
+      "faces": "both",
+      "face": "all",
+      "options": {
+        "tier": "thin"
+      }
+    },
+    "response": {
+      "faces": [
+        {
+          "face": "front",
+          "fit": [
+            {
+              "slot": "logo",
+              "block": "notes",
+              "event": "shrunk",
+              "face": "front",
+              "size": "cr80",
+              "pt": 13
+            }
+          ]
+        }
+      ],
+      "issues": [
+        {
+          "severity": "error",
+          "code": "PAPER_BLOCK_KEEP",
+          "message": "Terms did not fit and cannot be cut.",
+          "path": "paper.blocks.regions.details.blocks[0]"
+        }
+      ]
     }
   }
 }

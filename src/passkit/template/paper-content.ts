@@ -126,10 +126,8 @@ const text = (v: RoleValue | undefined): string | undefined => {
   return undefined;
 };
 
-const plain = (v: unknown): string | undefined => {
-  if (typeof v === 'string' || typeof v === 'number') return String(v).trim() || undefined;
-  return undefined;
-};
+const plain = (v: unknown): string | undefined =>
+  typeof v === 'string' || typeof v === 'number' ? String(v).trim() || undefined : undefined;
 
 const MAX_HELP = 3;
 const MAX_BRING = 4;
@@ -240,9 +238,8 @@ export function paperContent(input: PaperContentInput): PaperContent {
     const key = ref.split('.').at(-1);
     const f = fields.find((x) => x.path === ref || x.key === key);
     const value = f?.text.trim();
-    // Never a second door credential: a field equal to the lookup value, a barcode message, its
-    // alt text, the scan code or the serial.
-    if (!f || !value || credentials.has(value)) return [];
+    // Never a second door credential, bare or inside longer text (blocks draw these raw).
+    if (!f || !value || isCredential(value)) return [];
     return [{ ...(f.label ? { label: f.label } : {}), text: value }];
   });
   const mono = design.ink === 'mono';

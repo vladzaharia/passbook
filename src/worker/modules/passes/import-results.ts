@@ -1,5 +1,4 @@
 import { BOM, toCsv } from '../../../shared/csv/write.ts';
-import { revealToken } from '../../platform/capability-token.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -7,6 +6,7 @@ import { recordAudit } from '../audit/service.ts';
 import { isPreviewOnlyOrg, testPreviewUrl } from '../developer/fence.ts';
 import type { TenantPassWrite } from './http.ts';
 import { problemsOf } from './import-read.ts';
+import { passLinkToken } from './pass-links.ts';
 import { passLinkRows, type ResultRow, resultRows } from './repo-import-results.ts';
 import type { ImportRow } from './repo-imports.ts';
 
@@ -60,7 +60,12 @@ export async function resultsCsv(
       const pass = r.pass_id && r.action !== 'error' ? passes.get(r.pass_id) : undefined;
       const token =
         pass && pass.removed_at === null
-          ? await revealToken(ctx.env, 'pass', pass.id, pass.org_id, pass.download_token)
+          ? // Null for a linked badge pass: its link is for the admin's resend only.
+            await passLinkToken(
+              ctx,
+              { id: pass.id, orgId: pass.org_id, downloadToken: pass.download_token },
+              'view',
+            )
           : null;
       const problem =
         problemsOf(ctx, imp.id, r.problems)

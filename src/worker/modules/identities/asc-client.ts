@@ -21,6 +21,11 @@ export function mapAscError(error: unknown): AppError {
       return new ForbiddenError(text || 'Apple provisioner refused the request.', 'ASC_REFUSED');
     case 'ASC_BUDGET':
       return new RateLimitedError(60, 'Apple provisioner budget reached. Try again later.');
+    case 'ASC_FROZEN':
+      return new ConflictError(
+        'Certificate revoking is frozen. The owner must thaw the provisioner.',
+        'ASC_FROZEN',
+      );
     case 'ASC_NOT_FOUND':
       return new NotFoundError(text || 'Apple has no such resource.', 'ASC_NOT_FOUND');
     case 'ASC_CONFLICT':

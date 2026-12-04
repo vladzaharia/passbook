@@ -49,7 +49,7 @@ import {
   restoreObservedScanningSession,
 } from './scanning-workspace-observation.ts';
 import { rawScopeOf, resolveAdminScope } from './scope.ts';
-import { bindingExpired, boundStaff } from './staff-binding.ts';
+import { bindingExpired, boundStaff, markGuestRoute, nextStamping } from './staff-binding.ts';
 
 export type { ScanActor } from './actor.ts';
 export type { GuardOptions } from './guard-credential.ts';
@@ -78,7 +78,14 @@ const unauthenticated = () =>
 export function requireScanActor(options: GuardOptions = {}): MiddlewareHandler<AppBindings> {
   return createMiddleware(async (c, next) => {
     await establishActor(c, options);
-    await next();
+    // Establishing is read-only (a redo re-runs it); the step-up idle stamp is written here, on hits and misses alike.
+    await nextStamping(
+      c,
+      next,
+      serviceContext(c),
+      scanActorOf(c).scanner ?? null,
+      options.keepIdle,
+    );
   });
 }
 
@@ -124,7 +131,7 @@ async function establish(
           cacheEvict(cached.hash);
           return establishActor(c, options, true);
         });
-        assertScannerUsable(freshReads.scanner, ctx.clock.now());
+        await assertScannerUsable(ctx.env.DB, freshReads.scanner, ctx.clock.now());
         if (scannerAuth && freshReads !== cached.entry.reads) {
           replaceResolved(scannerAuth, freshReads);
           // The proof and the CSRF check use the row's secret as of this request, never the entry's.
@@ -249,6 +256,7 @@ async function establish(
       c.set('auth', sessionAuth);
       actor.platformSessionId = session.sessionId;
       actor.authTime = session.authTime ?? null;
+      actor.amr = session.amr;
       actor.role = role;
       actor.tenantAuthority = await captureScanTenantAuthority(ctx, session, authority);
       await admit(
@@ -280,6 +288,7 @@ async function establish(
         const boundBefore = scanner.staffId;
         const previousWorkspace = captureObservedScanningSession(actor);
         const touch = !options.keepIdle && !gate?.guestOnly;
+        if (gate?.guestOnly) markGuestRoute(c);
         if (!actor.terminal) withRole(actor, await boundStaff(ctx, scanner, pendingStaff, touch));
         if (!actor.settings.staffSignIn && scanner.staffId) await unbindStaff(ctx, scanner);
         if (scanner.staffId !== boundBefore) {

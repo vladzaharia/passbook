@@ -7,7 +7,7 @@ import { getUser } from '../users/repo.ts';
 import { idpClient } from './client.ts';
 import { drainSubject } from './drain.ts';
 import { openGate } from './jobs.ts';
-import { adminStill, held, notReady, takeSync } from './ops-runs.ts';
+import { adminStill, gateStop, held, notReady, takeSync } from './ops-runs.ts';
 import { clearDirty, dirtyOf, failDirty, markDirty } from './repo-dirty.ts';
 import { dropLease, renewLease, SYNC_LEASE } from './repo-lease.ts';
 import { activePlatformGrants } from './repo-role-grants.ts';
@@ -53,7 +53,7 @@ export async function offboardRun(
   try {
     const rpc = idpClient(ctx.env, ctx.log);
     const gate = await openGate(ctx, rpc, 'idp.offboard');
-    if (!gate) throw notReady();
+    if (!gate.ok) throw gateStop(gate);
     if (gate.dry) {
       await progress.step('sync').skip();
       await progress.step('confirm').skip();

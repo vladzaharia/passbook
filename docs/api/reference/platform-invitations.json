@@ -1,17 +1,25 @@
 {
   "platform-invitations.postPlatformInvitations": {
     "request": {
-      "email": "ada@example.com",
+      "email": "priya@example.com",
+      "name": "Priya Nair",
       "groups": ["northwind"],
-      "developer": false,
-      "personal": false
+      "developer": false
     },
     "response": {
       "id": "0193a1b2-7c00-7000-8000-3b86ce635676",
-      "email": "ada@example.com",
+      "email": "priya@example.com",
+      "name": "Priya Nair",
       "groups": ["Access"],
       "developer": false,
+      "support": false,
       "personal": false,
+      "org": {
+        "mode": "existing",
+        "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "name": "Northwind Climbing",
+        "roles": ["org_admin"]
+      },
       "state": "accepted",
       "createdAt": 1794362400000,
       "expiresAt": 1798790399999,
@@ -21,8 +29,7 @@
         "kind": "user",
         "id": "0193a1b2-7c00-7000-8000-000000000011",
         "name": null
-      },
-      "link": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+      }
     }
   },
   "platform-invitations.getPlatformInvitations": {
@@ -30,10 +37,18 @@
       "items": [
         {
           "id": "0193a1b2-7c00-7000-8000-6497f7759aeb",
-          "email": "ada@example.com",
+          "email": "priya@example.com",
+          "name": "Priya Nair",
           "groups": ["Access"],
           "developer": false,
+          "support": false,
           "personal": false,
+          "org": {
+            "mode": "existing",
+            "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+            "name": "Northwind Climbing",
+            "roles": ["org_admin"]
+          },
           "state": "accepted",
           "createdAt": 1794362400000,
           "expiresAt": 1798790399999,
@@ -57,10 +72,18 @@
   "platform-invitations.postPlatformInvitationsByIdResend": {
     "response": {
       "id": "0193a1b2-7c00-7000-8000-613edac7b152",
-      "email": "ada@example.com",
+      "email": "priya@example.com",
+      "name": "Priya Nair",
       "groups": ["Access"],
       "developer": false,
+      "support": false,
       "personal": false,
+      "org": {
+        "mode": "existing",
+        "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+        "name": "Northwind Climbing",
+        "roles": ["org_admin"]
+      },
       "state": "accepted",
       "createdAt": 1794362400000,
       "expiresAt": 1798790399999,
@@ -70,8 +93,7 @@
         "kind": "user",
         "id": "0193a1b2-7c00-7000-8000-000000000011",
         "name": null
-      },
-      "link": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+      }
     }
   }
 }
