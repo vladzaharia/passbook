@@ -171,6 +171,8 @@ export async function syncBatch(
   ctx: ServiceContext,
   actor: ScanActor,
   request: Request,
+  /** A kiosk's batch records its reads as kiosk scans. */
+  via?: 'kiosk_scan',
 ): Promise<{ items: Result[] }> {
   requireOfflineQueue(actor);
   const now = ctx.clock.now();
@@ -215,6 +217,7 @@ export async function syncBatch(
           input: { code: item.code, method: item.method },
           clientTs,
           actionId: 'auto',
+          ...(via ? { via } : {}),
           ...(item.direction ? { direction: item.direction } : {}),
         },
       );
