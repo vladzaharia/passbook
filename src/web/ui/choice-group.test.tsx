@@ -31,11 +31,13 @@ const sections: ChoiceSection<'a' | 'b' | 'c'>[] = [
   },
 ];
 
+const flat: ChoiceSection<'a' | 'b' | 'c'>[] = [{ options: sections.flatMap((s) => s.options) }];
+
 describe('ChoiceGroup single', () => {
   it('is a named radio group with one tab stop and a gated option aria-disabled', async () => {
     const onChange = vi.fn();
     const { container } = render(
-      <ChoiceGroup label="Pick" idPrefix="p" sections={sections} value="b" onChange={onChange} />,
+      <ChoiceGroup label="Pick" idPrefix="p" sections={flat} value="b" onChange={onChange} />,
     );
     expect(screen.getByRole('radiogroup', { name: 'Pick' })).toBeTruthy();
     expect(screen.getByRole('radio', { name: /Beta/ })).toHaveAttribute('aria-checked', 'true');
@@ -128,7 +130,7 @@ describe('ChoiceGroup single', () => {
       <ChoiceGroup
         label="Pick"
         idPrefix="p"
-        sections={sections}
+        sections={flat}
         value={undefined}
         onChange={() => {}}
         error="Choose one."
@@ -171,10 +173,70 @@ describe('ChoiceGroup single', () => {
         error="Choose one."
       />,
     );
-    expect(screen.getByRole('group', { name: 'Works in' })).toContainElement(
+    expect(screen.getByRole('radiogroup', { name: 'Works in' })).toContainElement(
       screen.getByRole('radio', { name: /Alpha/ }),
     );
     expect(screen.getByRole('alert').querySelector('svg.size-3')).not.toBeNull();
+  });
+
+  it('makes each labelled section its own radiogroup and keeps arrows moving across them', async () => {
+    const onChange = vi.fn();
+    render(
+      <ChoiceGroup
+        label="Pick"
+        idPrefix="p"
+        sections={[
+          { label: 'One', options: [{ value: 'a', label: 'Alpha' }] },
+          { label: 'Two', options: [{ value: 'b', label: 'Beta' }] },
+        ]}
+        value="a"
+        onChange={onChange}
+      />,
+    );
+    expect(screen.getByRole('radiogroup', { name: 'One' })).toContainElement(
+      screen.getByRole('radio', { name: 'Alpha' }),
+    );
+    expect(screen.getByRole('radiogroup', { name: 'Two' })).toContainElement(
+      screen.getByRole('radio', { name: 'Beta' }),
+    );
+    expect(screen.getByRole('group', { name: 'Pick' }).tagName).toBe('FIELDSET');
+    screen.getByRole('radio', { name: 'Alpha' }).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(onChange).toHaveBeenCalledWith('b');
+  });
+
+  it('describes every option by the error and a gated one by its reason too', () => {
+    render(
+      <ChoiceGroup
+        label="Pick"
+        idPrefix="p"
+        sections={sections}
+        value={undefined}
+        onChange={() => {}}
+        error="Choose one."
+      />,
+    );
+    const gated = screen.getByRole('radio', { name: /Gamma/ });
+    expect(gated).toHaveAttribute('aria-disabled', 'true');
+    expect(gated).toHaveAccessibleDescription('Included from Season Pass Choose one.');
+    expect(screen.getByRole('radio', { name: /Beta/ })).toHaveAccessibleDescription('Choose one.');
+  });
+
+  it('commits on Enter', async () => {
+    const onCommit = vi.fn();
+    render(
+      <ChoiceGroup
+        label="Pick"
+        idPrefix="p"
+        sections={flat}
+        value="b"
+        onChange={() => {}}
+        onCommit={onCommit}
+      />,
+    );
+    screen.getByRole('radio', { name: /Beta/ }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onCommit).toHaveBeenCalledOnce();
   });
 
   it('marks a single choice with a dot and a multiple one with a tick', () => {
@@ -208,7 +270,7 @@ describe('ChoiceGroup multiple', () => {
         multiple
         label="Pick"
         idPrefix="p"
-        sections={sections}
+        sections={flat}
         value={['a']}
         exclusive={[['a', 'b']]}
         onChange={onChange}
