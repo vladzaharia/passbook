@@ -26,6 +26,7 @@ import {
   selectChunk,
   selectRollCalls,
 } from './repo-sweep.ts';
+import { sealPurgeStmts } from './seal-purge.ts';
 
 export const SWEEP_LIMITS = { platformChunks: 50, orgChunks: 50, orgBudgetMs: 15_000 };
 
@@ -75,9 +76,12 @@ async function sweepChunk(
       receiptGate(t.table, t.scope, cutoffs, ids),
     );
     const keys = cls === 'photos' ? await photoKeys(ctx.env.DB, ids) : [];
+    // The seals of the scans, purged by signed receipt in the same batch (`scan.retention_audit` reads them).
+    const seals = t.table === 'scans' ? await sealPurgeStmts(ctx, ids, prepared.receipt.id) : [];
     const [receipt] = await ctx.env.DB.batch([
       prepared.stmt,
       deleteChunkStmt(ctx.env.DB, t.table, t.scope, cutoffs, ids, prepared.receipt.id),
+      ...seals,
       ...(cls === 'photos'
         ? photoRetireStmts(ctx.env.DB, ids, prepared.receipt.id, ctx.clock.now())
         : []),

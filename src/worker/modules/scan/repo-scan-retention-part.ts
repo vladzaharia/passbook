@@ -11,9 +11,24 @@ import { proofKind } from './scan-retention-proof-data.ts';
  * those two rows (the batch's own writes): the event is this scan's, unique, and the scan closed with
  * the outcome the proof was signed for. The pass the reference was signed over, the event's stored
  * fields and the scan's actors are compared too: verification recomputes the scan digest but not the
- * event digest or the pass reference, and some readers trust a proof row without verifying it.
+ * event digest or the pass reference, and the count readers trust a proof row without verifying it: the
+ * daily `scan.retention_audit` is the check behind them, through the seal written beside each proof.
  */
-export function retentionProofPart(prepared: PreparedScanRetentionProof): GrantPart {
+export function retentionProofParts(prepared: PreparedScanRetentionProof): GrantPart[] {
+  return [retentionProofPart(prepared), retentionSealPart(prepared.proof.scanId)];
+}
+
+/** The proof's append-only seal. Its sequence rolls back with the batch, so a gap in it means a deletion. */
+function retentionSealPart(scanId: string): GrantPart {
+  return writePart(
+    `INSERT INTO scan_retention_seals (scan_id,org_id,mode,proof_mac)
+    SELECT r.scan_id,{org},{mode},r.mac FROM scan_retention_proofs r
+    WHERE r.scan_id=? AND r.org_id={org} AND r.mode={mode} AND {grant}`,
+    [scanId],
+  );
+}
+
+function retentionProofPart(prepared: PreparedScanRetentionProof): GrantPart {
   const { proof, scan, event } = prepared;
   // The kinds without a scanner action are bound to every fact that decides the kind or feeds the digest.
   const system = proofKind(scan) !== null;
@@ -93,7 +108,7 @@ export function includeSystemRetentionProof(
   prepared: PreparedScanRetentionProof,
   when: GrantCond[] = [],
 ): void {
-  g.include(retentionProofPart(prepared));
+  g.include(...retentionProofParts(prepared));
   g.assert(
     'proof',
     [

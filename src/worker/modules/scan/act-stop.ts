@@ -15,7 +15,7 @@ import { type PreparedPhotoGrant, photoGrantUrl } from './member-photo.ts';
 import { grantMiss } from './misses.ts';
 import { stopOutcome } from './outcome.ts';
 import { candidateTemplateFenceStmt, templateFenceHolds } from './repo-resolve-outcome-current.ts';
-import { retentionProofPart } from './repo-scan-retention-part.ts';
+import { retentionProofParts } from './repo-scan-retention-part.ts';
 import type { Claim } from './repo-scans.ts';
 import type { Stop } from './resolve.ts';
 import { afterReads } from './scan-capture.ts';
@@ -124,7 +124,7 @@ export async function finishStop(
   const miss = s.countMiss ? grantMiss(g, finalized, ctx, authority.actor, ctx.clock.now()) : null;
   if (ledger && retention) {
     ledgerEvent(g, ledger, s.scanId, stop.kind, stop.reason);
-    g.include(retentionProofPart(retention));
+    g.include(...retentionProofParts(retention));
   }
   g.assert('stale', [scanIs(s.scanId, { state: 'done' })]);
   const dayCounts: CountsPlan | null = s.suppressCounts

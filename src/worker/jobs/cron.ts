@@ -58,6 +58,7 @@ import { sweepHelp } from '../modules/scan/help-expire.ts';
 import { backfillScanLookups, dailyScans, reconcileScans } from '../modules/scan/jobs.ts';
 import { minuteScanRetention } from '../modules/scan/jobs-epochs.ts';
 import { autoTapOut } from '../modules/scan/occupancy/jobs.ts';
+import { dailyRetentionAudit } from '../modules/scan/retention-audit.ts';
 import { sweepSessionHours } from '../modules/scan/session-hours-job.ts';
 import { hourlyAlertSync } from '../modules/status/alerts.ts';
 import { recordCronRun } from '../modules/status/cron.ts';
@@ -184,6 +185,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'wallet.google_keys', run: dailyGoogleKeys },
     { name: 'wallet.credential_checks', run: enqueueCredentialChecks },
     { name: 'scan.purge', run: dailyScans },
+    { name: 'scan.retention_audit', run: dailyRetentionAudit },
     { name: 'join.retention', run: dailyJoin },
     { name: 'channels.retention', run: dailyChannels },
     { name: 'orgs.branding_gc', run: sweepBrandingGc },

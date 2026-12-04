@@ -45,6 +45,9 @@ export function estimateQueries(job: Job): number {
     // One page read and a batch per pass of the page (`PAGE` in the kiosk module's jobs.ts).
     case 'kiosk.lookup_backfill':
       return 105;
+    // A chunk of seals (seals, purges, proofs): 3 reads; the last message adds the closing reads and a write.
+    case 'scan.retention_audit':
+      return 20;
     default:
       return 15;
   }
