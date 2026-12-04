@@ -102,7 +102,7 @@ export async function resultOf(
   p: Prepared,
   refusal: Result['refusal'],
 ): Promise<Result> {
-  const warnings = switchWarnings(p, await lastIpPrefix(ctx.env.DB, id));
+  const warnings = switchWarnings(p, await lastIpPrefix(ctx.env.DB, parent.org_id, id));
   return view(ctx, parent, id, p.to, p.option, refusal, warnings);
 }
 

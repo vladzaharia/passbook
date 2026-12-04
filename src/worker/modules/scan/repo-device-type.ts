@@ -49,12 +49,23 @@ export interface TypeSwitchWrite {
  * layout. The history insert carries the side effects (help, push, handles, feed) through its trigger
  * (0490), so they commit or fail with the role change.
  */
+export function addTypeSwitch(g: Grant, w: TypeSwitchWrite): GrantedStatement[] {
+  return switchStatements(g, w, { require: 'one' });
+}
+
 /**
- * `fenced` drops the per-row lineage checks: a batch that fences every row in one check of its own cannot carry
- * two lineage checks per device through the grant insert's bind budget.
+ * The bulk switch's variant: no per-row lineage checks. A batch that fences every row in one check of its own
+ * cannot carry two lineage checks per device through the grant insert's bind budget.
  */
-export function addTypeSwitch(g: Grant, w: TypeSwitchWrite, fenced = false): GrantedStatement[] {
-  const one = fenced ? {} : ({ require: 'one' } as const);
+export function addFencedTypeSwitch(g: Grant, w: TypeSwitchWrite): GrantedStatement[] {
+  return switchStatements(g, w, {});
+}
+
+function switchStatements(
+  g: Grant,
+  w: TypeSwitchWrite,
+  one: { require?: 'one' },
+): GrantedStatement[] {
   const cols = columnsOf(w.to);
   const set: Record<string, SetValue> = {
     device_role: cols.deviceRole,
@@ -144,11 +155,15 @@ export async function latestTypeStatus(
 }
 
 /** The network (/24 or /64 prefix) the device last called from, when it has. */
-export async function lastIpPrefix(db: D1Database, scannerId: string): Promise<string | null> {
+export async function lastIpPrefix(
+  db: D1Database,
+  orgId: string,
+  scannerId: string,
+): Promise<string | null> {
   const row = await first<{ p: string | null }>(
     db,
-    'SELECT last_ip_prefix AS p FROM scanners WHERE id = ?',
-    [scannerId],
+    'SELECT last_ip_prefix AS p FROM scanners WHERE id = ? AND org_id = ?',
+    [scannerId, orgId],
   );
   return row?.p ?? null;
 }

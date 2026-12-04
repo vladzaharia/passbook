@@ -7,7 +7,7 @@ import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { adminActorOf, adminGrant, audited, sessionEpoch } from './repo-admin-grant.ts';
-import { addTypeSwitch, type TypeSwitchWrite } from './repo-device-type.ts';
+import { addFencedTypeSwitch, type TypeSwitchWrite } from './repo-device-type.ts';
 
 const CODES = { config: 'SCANNING_DEVICE_CHANGED', lineage: 'SCANNING_DEVICE_CHANGED' } as const;
 const TABLES = ['scanners', 'scanning_devices', 'scanner_type_changes'] as const;
@@ -75,7 +75,7 @@ export async function commitTypeSwitchBatch(ctx: ServiceContext, p: TypeBulkPlan
     TABLES,
   );
   for (const d of p.devices) {
-    for (const statement of addTypeSwitch(g, d.write, true)) g.add(statement);
+    for (const statement of addFencedTypeSwitch(g, d.write)) g.add(statement);
     g.add(
       audited(g, ctx, {
         orgId: p.orgId,
