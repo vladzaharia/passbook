@@ -2,8 +2,7 @@ import type { OpaqueEntry } from './authority-scope-opaque.ts';
 
 /**
  * Pinned raw writes with an interpolation the fingerprint cannot expand (tools/authority-scope-opaque.ts).
- * `exprs` are the reviewed texts; `hash` covers the file, the files it imports, and `via` (fragment builders it does not import).
- * `node tools/authority-scope.ts --opaque` prints the current hashes.
+ * `exprs` are the reviewed texts; the hash (generated into authority-scope-pins.generated.json by `npm run gen`) covers the file, the files it imports, and `via` (fragment builders it does not import).
  */
 export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
   'src/worker/modules/idp/invitations/repo-provision-accept.ts': {
@@ -19,7 +18,6 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/platform/authority-entitled.ts',
       'src/worker/platform/repo-entitlements.ts',
     ],
-    hash: '7fbc0a7a3c9a',
   },
   'src/worker/modules/scan/repo-scans.ts': {
     reason:
@@ -30,7 +28,6 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/platform/authority-insert.ts',
       'src/worker/modules/scan/race-tags.ts',
     ],
-    hash: '73f61c681eb8',
   },
   'src/worker/modules/scan/repo-act-claim.ts': {
     reason:
@@ -42,7 +39,6 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/modules/scan/repo-read-fences.ts',
       'src/worker/modules/scan/repo-read-authority.ts',
     ],
-    hash: '042772fcfa47',
   },
   'src/worker/modules/scan/repo-counts.ts': {
     reason:
@@ -63,38 +59,32 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/modules/scan/outcome-bucket.ts',
       'src/worker/platform/race-tag.ts',
     ],
-    hash: 'b8d9f0020249',
   },
   'src/worker/modules/events/repo.ts': {
     reason:
       'caller-supplied pass-read guard from wallet-providers/repo-holder-events.ts, parenthesized; org_id and the fence are literal in the statement',
     exprs: ['guard.sql'],
     via: ['src/worker/modules/wallet-providers/repo-holder-events.ts'],
-    hash: 'f1be1ee511c1',
   },
   'src/worker/modules/passes/repo-remove-compensate.ts': {
     reason: 'removal proof SQL from repo-remove-snapshot.ts',
     exprs: ['proof.sql'],
-    hash: '041bd8a55d08',
   },
   'src/worker/modules/passes/repo-connection-state.ts': {
     reason:
       'tightening-only optional fences from connectionPassFences, and the caller-supplied release fence',
     exprs: ['fences', 'fence.sql'],
     via: ['src/worker/modules/templates/repo-release-heads.ts'],
-    hash: 'b1d5f4260a65',
   },
   'src/worker/modules/passes/repo-history-assets.ts': {
     reason: 'pass, upload and candidate guards built in repo-history-image.ts',
     exprs: ['passWhere', 'uploadWhere', 'candidateWhere'],
     via: ['src/worker/modules/passes/repo-authority.ts'],
-    hash: 'f794a8c86ec3',
   },
   'src/worker/modules/passes/repo-member-photo.ts': {
     reason: 'pass, upload and candidate guards built in repo-history-image.ts',
     exprs: ['passWhere', 'uploadWhere', 'candidateWhere'],
     via: ['src/worker/modules/passes/repo-authority.ts'],
-    hash: '926ac2322c1b',
   },
   'src/worker/modules/passes/repo-ops-retention.ts': {
     reason:
@@ -105,23 +95,21 @@ export const OPAQUE_ALLOWLIST: Record<string, OpaqueEntry> = {
       'src/worker/modules/passes/repo-history-image.ts',
       'src/worker/modules/scan/scan-conjunction.ts',
       'src/worker/platform/race-tag.ts',
+      'src/worker/modules/kiosk/repo-signature-held.ts',
+      'src/worker/platform/crypto.ts',
     ],
-    hash: 'b183cf4c6e82',
   },
   'src/worker/modules/webhooks/repo-retention.ts': {
     reason:
       'org scope and eligibility SQL built in this file; the scope type comes from retention/repo-sweep.ts',
     exprs: ['e.sql'],
-    hash: '497002a50ce5',
   },
   'src/worker/modules/retention/repo-sweep.ts': {
     reason: 'org scope, eligibility and legal-hold SQL built in this file',
     exprs: ['e.sql'],
-    hash: '2431fbc9234d',
   },
   'src/worker/modules/retention/repo-receipts.ts': {
     reason: 'receipt gate: a read-only count, vetted by assertSqlText',
     exprs: ['gate.sql'],
-    hash: '24afe1d75889',
   },
 };

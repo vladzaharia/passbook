@@ -8,7 +8,7 @@ import {
   resolvePaper,
 } from '../../passkit/template/paper.ts';
 import { blueprintPass, SCAN_CODE } from '../../passkit/template/paper-blueprint-fixtures.ts';
-import { paperContent } from '../../passkit/template/paper-content.ts';
+import { paperContent } from '../../passkit/template/paper-content-static.ts';
 import { overlaps, paperBoxes, TICKET_SHAPE } from '../../passkit/template/paper-geometry.ts';
 import type { BrandMark } from '../../shared/contracts/orgs.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
