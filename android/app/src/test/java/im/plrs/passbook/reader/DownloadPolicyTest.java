@@ -6,7 +6,6 @@ import org.junit.Test;
 
 public class DownloadPolicyTest {
     private static final String O = "https://passbook.mobile";
-    private static final String PAGE = O + "/admin";
 
     @Test public void namesAreBare() {
         assertEquals("a.pdf", DownloadPolicy.sanitizeName("../../etc/a.pdf", null));
@@ -39,15 +38,15 @@ public class DownloadPolicyTest {
     }
 
     @Test public void decide() {
-        assertEquals(DownloadPolicy.Kind.HTTPS, DownloadPolicy.decide(O + "/f.pdf", PAGE, O, "", 10));
-        assertEquals(DownloadPolicy.Kind.BLOB, DownloadPolicy.decide("blob:" + O + "/uuid", PAGE, O, "", -1));
-        assertEquals(DownloadPolicy.Kind.REFUSED_ORIGIN, DownloadPolicy.decide("https://evil.com/f", PAGE, O, "", 1));
-        assertEquals(DownloadPolicy.Kind.REFUSED_ORIGIN, DownloadPolicy.decide(O + "/f", "https://evil.com/", O, "", 1));
-        assertEquals(DownloadPolicy.Kind.REFUSED_ORIGIN, DownloadPolicy.decide("blob:https://evil.com/u", PAGE, O, "", 1));
-        assertEquals(DownloadPolicy.Kind.REFUSED_SCHEME, DownloadPolicy.decide("data:text/plain;base64,AA==", PAGE, O, "", 1));
-        assertEquals(DownloadPolicy.Kind.REFUSED_SCHEME, DownloadPolicy.decide("http://passbook.mobile/f", PAGE, O, "", 1));
-        assertEquals(DownloadPolicy.Kind.REFUSED_SIZE, DownloadPolicy.decide(O + "/f", PAGE, O, "", DownloadPolicy.MAX_DOWNLOAD_BYTES + 1));
-        assertEquals(DownloadPolicy.Kind.REFUSED_SIZE, DownloadPolicy.decide("blob:" + O + "/u", PAGE, O, "", DownloadPolicy.MAX_BLOB_BYTES + 1));
-        assertEquals(DownloadPolicy.Kind.REFUSED_ORIGIN, DownloadPolicy.decide(null, PAGE, O, "", 1));
+        assertEquals(DownloadPolicy.Kind.HTTPS, DownloadPolicy.decide(O + "/f.pdf", true, O, "", 10));
+        assertEquals(DownloadPolicy.Kind.BLOB, DownloadPolicy.decide("blob:" + O + "/uuid", true, O, "", -1));
+        assertEquals(DownloadPolicy.Kind.REFUSED_ORIGIN, DownloadPolicy.decide("https://evil.com/f", true, O, "", 1));
+        assertEquals(DownloadPolicy.Kind.REFUSED_ORIGIN, DownloadPolicy.decide(O + "/f", false, O, "", 1));
+        assertEquals(DownloadPolicy.Kind.REFUSED_ORIGIN, DownloadPolicy.decide("blob:https://evil.com/u", true, O, "", 1));
+        assertEquals(DownloadPolicy.Kind.REFUSED_SCHEME, DownloadPolicy.decide("data:text/plain;base64,AA==", true, O, "", 1));
+        assertEquals(DownloadPolicy.Kind.REFUSED_SCHEME, DownloadPolicy.decide("http://passbook.mobile/f", true, O, "", 1));
+        assertEquals(DownloadPolicy.Kind.REFUSED_SIZE, DownloadPolicy.decide(O + "/f", true, O, "", DownloadPolicy.MAX_DOWNLOAD_BYTES + 1));
+        assertEquals(DownloadPolicy.Kind.REFUSED_SIZE, DownloadPolicy.decide("blob:" + O + "/u", true, O, "", DownloadPolicy.MAX_BLOB_BYTES + 1));
+        assertEquals(DownloadPolicy.Kind.REFUSED_ORIGIN, DownloadPolicy.decide(null, true, O, "", 1));
     }
 }

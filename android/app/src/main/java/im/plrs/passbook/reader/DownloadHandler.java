@@ -44,8 +44,8 @@ final class DownloadHandler implements BridgeHandler {
 
     /** Entry point for a page download. */
     void onDownload(String url, String userAgent, String disposition, String mime, long length) {
-        if (!ctx.foreground || ctx.web == null || ctx.config == null) return;
-        DownloadPolicy.Kind kind = DownloadPolicy.decide(url, ctx.web.view.getUrl(), ctx.config.origin(), BuildConfig.DEV_ORIGIN, length);
+        if (ctx.web == null || ctx.config == null) return;
+        DownloadPolicy.Kind kind = DownloadPolicy.decide(url, ctx.trustedPage(), ctx.config.origin(), BuildConfig.DEV_ORIGIN, length);
         switch (kind) {
             case HTTPS -> enqueue(url, userAgent, disposition, mime);
             case BLOB -> ctx.web.view.evaluateJavascript(PageHelper.readScript(url, mime, DownloadPolicy.MAX_BLOB_BYTES), null);

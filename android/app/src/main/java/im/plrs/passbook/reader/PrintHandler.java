@@ -14,7 +14,7 @@ final class PrintHandler {
     /** Entry point for page printing. Only a trusted page in the foreground prints. */
     void print() {
         ctx.activity.runOnUiThread(() -> {
-            if (!PageGate.trusted(ctx)) return;
+            if (!ctx.trustedPage() || ctx.web == null) return;
             WebView view = ctx.web.view;
             PrintManager manager = (PrintManager) ctx.activity.getSystemService(Context.PRINT_SERVICE);
             if (manager == null) { ctx.notice("Printing is not available."); return; }

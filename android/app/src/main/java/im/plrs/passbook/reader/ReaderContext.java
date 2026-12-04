@@ -102,6 +102,9 @@ final class ReaderContext implements BridgeEmitter {
         auxLauncher.launch(new Intent(activity, AuxActivity.class).putExtra(extraName, extraValue));
     }
 
+    /** The foreground activity shows a document on the configured trusted origin: the gate for admin plumbing (any path). */
+    boolean trustedPage() { return foreground && config != null && page.trustedPage(config.origin()); }
+
     void notice(String text) { ui.notice(text); }
 
     JSONObject message(String event) {

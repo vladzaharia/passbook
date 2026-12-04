@@ -42,7 +42,7 @@ final class PageHelper {
         if (!WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) return;
         WebViewCompat.removeWebMessageListener(view, NAME);
         WebViewCompat.addWebMessageListener(view, NAME, Set.of(origin), (web, message, source, mainFrame, proxy) -> {
-            if (!mainFrame || !ctx.foreground || !PageGate.trusted(source.toString(), origin, BuildConfig.DEV_ORIGIN)) return;
+            if (!mainFrame || !ctx.trustedPage()) return;
             if (message.getType() != WebMessageCompat.TYPE_STRING) return;
             String data = message.getData();
             if (data == null || data.length() > MAX_MESSAGE_CHARS) return;

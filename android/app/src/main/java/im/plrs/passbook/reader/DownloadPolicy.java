@@ -16,8 +16,8 @@ final class DownloadPolicy {
     private DownloadPolicy() {}
 
     /** {@code contentLength} is the server's claim; 0 or less means unknown. */
-    static Kind decide(String url, String pageUrl, String configuredOrigin, String devOrigin, long contentLength) {
-        if (url == null || !PageGate.trusted(pageUrl, configuredOrigin, devOrigin)) return Kind.REFUSED_ORIGIN;
+    static Kind decide(String url, boolean pageTrusted, String configuredOrigin, String devOrigin, long contentLength) {
+        if (url == null || !pageTrusted) return Kind.REFUSED_ORIGIN;
         boolean blob = url.startsWith("blob:");
         String origin = ReaderConfig.originOf(blob ? url.substring("blob:".length()) : url);
         if (origin.isEmpty()) return Kind.REFUSED_SCHEME;

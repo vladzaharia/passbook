@@ -50,14 +50,10 @@ final class WebChromeHandler implements BridgeHandler {
         if (callback != null) callback.onReceiveValue(null);
     }
 
-    private boolean trustedPage(String url) {
-        return ctx.foreground && ctx.config != null && PageGate.trusted(url, ctx.config.origin(), BuildConfig.DEV_ORIGIN);
-    }
-
     /** Entry point for the file chooser. */
     boolean chooseFile(WebView web, ValueCallback<Uri[]> callback, WebChromeClient.FileChooserParams params) {
         cancelChooser();
-        if (launcher == null || !trustedPage(web.getUrl())) { callback.onReceiveValue(null); return true; }
+        if (launcher == null || !ctx.trustedPage()) { callback.onReceiveValue(null); return true; }
         pending = callback;
         try { launcher.launch(params.createIntent()); }
         catch (ActivityNotFoundException | SecurityException exception) { cancelChooser(); }
@@ -77,7 +73,7 @@ final class WebChromeHandler implements BridgeHandler {
     };
 
     private boolean show(String url, String message, String promptDefault, JsResult result, boolean cancellable) {
-        if (!trustedPage(url) || ctx.activity.isFinishing()) { result.cancel(); return true; }
+        if (!ctx.trustedPage() || ctx.activity.isFinishing()) { result.cancel(); return true; }
         if (dialog != null) dialog.cancel();
         String text = message == null ? "" : message.length() > MAX_MESSAGE ? message.substring(0, MAX_MESSAGE) + "..." : message;
         AlertDialog.Builder builder = new AlertDialog.Builder(ctx.activity).setTitle(ReaderConfig.originOf(url).replace("https://", "")).setMessage(text);

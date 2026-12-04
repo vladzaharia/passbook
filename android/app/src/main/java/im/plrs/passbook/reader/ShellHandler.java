@@ -28,7 +28,7 @@ final class ShellHandler implements BridgeHandler {
     private final BooleanSupplier pageTrusted;
     private final String devOrigin;
 
-    ShellHandler(ReaderContext ctx) { this(ctx, new AndroidPlatform(ctx), () -> PageGate.trusted(ctx), BuildConfig.DEV_ORIGIN); }
+    ShellHandler(ReaderContext ctx) { this(ctx, new AndroidPlatform(ctx), ctx::trustedPage, BuildConfig.DEV_ORIGIN); }
 
     ShellHandler(ReaderContext ctx, Platform platform, BooleanSupplier pageTrusted, String devOrigin) {
         this.ctx = ctx; this.platform = platform; this.pageTrusted = pageTrusted; this.devOrigin = devOrigin;
