@@ -162,7 +162,6 @@ const RETIRED: readonly Retired[] = [
       'admin/connections/create-wizard.tsx',
       'admin/connections/provider-wizard.tsx',
       'admin/connections/webhooks/outbound-flow.tsx',
-      'admin/passes/import/import-wizard.tsx',
       'admin/passes/new-pass-wizard-view.tsx',
       'admin/scanning/setup/setup-wizard.tsx',
       'ui/index.ts',

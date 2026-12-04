@@ -1,5 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
+import type { PassImportDto } from '@/shared/contracts/pass-imports.ts';
 import { IMPORT_COPY as C } from '@/shared/copy/imports.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
@@ -13,7 +14,6 @@ import {
   PageHeader,
   Skeleton,
   StateView,
-  Stepper,
 } from '../../../ui/index.ts';
 import {
   type LocalOperationDef,
@@ -25,10 +25,11 @@ import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { useImport } from './api.ts';
 import { CheckStep } from './check-step.tsx';
 import { takeFresh } from './fresh.ts';
+import { ImportBar, ImportWizard, useImportSummary } from './import-wizard.tsx';
 import { MatchStep } from './match-step.tsx';
 import { ImportResults } from './results.tsx';
 import { stateBadge } from './state-tone.ts';
-import { IMPORT_STEPS, STEP } from './steps.ts';
+import { STEP } from './steps.ts';
 
 const CHECK_DEF: LocalOperationDef = {
   kind: 'import.check',
@@ -37,22 +38,39 @@ const CHECK_DEF: LocalOperationDef = {
 };
 
 /** The check is one request with no status of its own: one running step until the state moves on. */
-function Checking({ onStep, orgId }: { onStep: (step: number) => void; orgId: string }) {
+function Checking({
+  imp,
+  onStep,
+  orgId,
+}: {
+  imp: PassImportDto;
+  onStep: (step: number) => void;
+  orgId: string;
+}) {
   const { operation, driver } = useLocalOperation(CHECK_DEF, useOrgTimeZone(orgId));
+  const summary = useImportSummary(imp, orgId);
   useEffect(() => driver.step('check'), [driver]);
+  const cancel = () => onStep(STEP.source);
   return (
-    <div className="flex flex-col gap-6">
-      <Stepper steps={IMPORT_STEPS} current={STEP.check} onStep={onStep} />
+    <ImportWizard
+      index={STEP.check}
+      summary={summary}
+      onStep={onStep}
+      onCancel={cancel}
+      locked
+      imp={imp}
+      bar={<ImportBar label="Next" blocked onCancel={cancel} onNext={undefined} />}
+    >
       <Card>
         <CardBody>
           <OperationProgress operation={operation} />
         </CardBody>
       </Card>
-    </div>
+    </ImportWizard>
   );
 }
 
-/** One import, by state: match, check, run and results, under one stepper. */
+/** One import, by state: match, check, issue and results, on one wizard frame. */
 export function ImportDetailPage({ importId }: { importId: string }) {
   const navigate = useNavigate();
   const { orgId, membership } = useOrgScope();
@@ -69,6 +87,8 @@ export function ImportDetailPage({ importId }: { importId: string }) {
 
   if (!orgId) return <OrgChooser title={C.chooseOrg} />;
   let body = <Skeleton className="h-64" />;
+  // Each step brings the wizard frame, whose h1 is the page title; the rest wear the page header.
+  let framed = false;
   if (query.isError)
     body = <QueryFailed subject="import" error={query.error} onRetry={() => query.refetch()} />;
   else if (imp) {
@@ -84,21 +104,17 @@ export function ImportDetailPage({ importId }: { importId: string }) {
           }
         />
       );
-    else if (imp.state === 'checking') body = <Checking onStep={goto} orgId={orgId} />;
-    else if (
+    else if (imp.state === 'checking') {
+      framed = true;
+      body = <Checking imp={imp} onStep={goto} orgId={orgId} />;
+    } else if (
       imp.state === 'committing' ||
       ((imp.state === 'done' || imp.state === 'failed') && imp.progress)
-    )
-      body = (
-        <ImportResults
-          imp={imp}
-          orgId={orgId}
-          canSync={canSync}
-          canOperate={canOperate}
-          onSource={source}
-        />
-      );
-    else if ((imp.state === 'ready' || imp.state === 'stale') && !editing)
+    ) {
+      framed = true;
+      body = <ImportResults imp={imp} orgId={orgId} canSync={canSync} canOperate={canOperate} />;
+    } else if ((imp.state === 'ready' || imp.state === 'stale') && !editing) {
+      framed = true;
       body = (
         <CheckStep
           imp={imp}
@@ -108,9 +124,10 @@ export function ImportDetailPage({ importId }: { importId: string }) {
           onDiscarded={source}
         />
       );
-    else if (!canOperate)
+    } else if (!canOperate)
       body = <StateView state="no-access" art="lock" title={STATE_COPY.forbidden} />;
-    else
+    else {
+      framed = true;
       body = (
         <MatchStep
           key={editing ? 'edit' : imp.state}
@@ -120,8 +137,10 @@ export function ImportDetailPage({ importId }: { importId: string }) {
           onStep={goto}
         />
       );
+    }
   }
 
+  if (framed) return body;
   return (
     <>
       <PageHeader
