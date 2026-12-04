@@ -1,18 +1,23 @@
-import { Loader2, RotateCw, Smartphone } from 'lucide-react';
+import { RotateCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { z } from 'zod';
 import type { Mode } from '@/shared/contracts/common.ts';
 import type { ScannerPairingSchema } from '@/shared/contracts/scanners.ts';
-import { Scan } from '@/web/portal/add/scan.tsx';
-import { Buddy, Button, CopyButton, toast, useNow } from '@/web/ui/index.ts';
+import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
+import { Button, DoneView, Instructions, RevealPanel, toast, useNow } from '@/web/ui/index.ts';
 import { ModePill } from '@/web/ui/layout/mode-pill.tsx';
-import './pairing.css';
 import { PAIRING_POLL_MS, useNewPairing, usePairHere, usePairingState } from './scanner-api.ts';
-import { formatCode, formatCountdown, pairingUrl } from './scanners/labels.ts';
+import { formatCode, pairingUrl } from './scanners/labels.ts';
 
 type Issued = z.infer<typeof ScannerPairingSchema>;
 /** A pairing with its code: what the call that made it returns. */
 export type Pairing = { [K in keyof Issued]: NonNullable<Issued[K]> };
+
+/** The device that took the code. */
+export interface PairedDevice {
+  label: string;
+  at: number;
+}
 
 export interface PairingFaceProps {
   scanner: { id: string; name: string; mode: Mode };
@@ -20,35 +25,43 @@ export interface PairingFaceProps {
   pairing: Pairing;
   onClose: () => void;
   pollMs?: number;
+  /** The org's zone, for the expiry. */
+  zone?: string | undefined;
+  /** Called once when a device takes the code. */
+  onPaired?: ((device: PairedDevice) => void) | undefined;
+  /** The host's own Done closes it: no Close button and no paired view of its own. */
+  embedded?: boolean;
+  /** Who takes the code: `kiosk` words the steps for a tablet ("Open the kiosk link"). Default `scanner`. */
+  wording?: 'scanner' | 'kiosk';
 }
 
-/**
- * The code as a QR on the buddy's sign and typed, a countdown, and a poll for the scanner. Paired,
- * the buddy waves once; spent, it droops and the QR dims.
- */
-export function PairingFace({
+/** The code, its poll and what a spent code does. */
+export function usePairingFace({
   scanner,
   pairing: first,
-  onClose,
   pollMs = PAIRING_POLL_MS,
-}: PairingFaceProps) {
+  onPaired,
+}: Pick<PairingFaceProps, 'scanner' | 'pairing' | 'pollMs' | 'onPaired'>) {
   const [pairing, setPairing] = useState(first);
   const newCode = useNewPairing(scanner.id);
   const pairHere = usePairHere(scanner.id);
-  const [paired, setPaired] = useState<{ label: string; at: number }>();
+  const [paired, setPaired] = useState<PairedDevice>();
   const [spent, setSpent] = useState(false);
   const now = useNow(1000, !paired && !spent);
-  const left = pairing.expiresAt - now;
   const state = usePairingState(scanner.id, !paired && !spent, pollMs);
 
   useEffect(() => {
     const s = state.data;
-    if (s?.state === 'paired') setPaired(s.device ?? { label: 'A device', at: Date.now() });
+    if (s?.state === 'paired' && !paired) {
+      const device = s.device ?? { label: 'A device', at: Date.now() };
+      setPaired(device);
+      onPaired?.(device);
+    }
     if (s?.state === 'expired') setSpent(true);
-  }, [state.data]);
+  }, [state.data, paired, onPaired]);
   useEffect(() => {
-    if (!paired && left <= 0) setSpent(true);
-  }, [left, paired]);
+    if (!paired && pairing.expiresAt - now <= 0) setSpent(true);
+  }, [now, pairing.expiresAt, paired]);
 
   const fresh = async () => {
     try {
@@ -65,99 +78,132 @@ export function PairingFace({
         window.open(`${window.location.origin}/scan`, '_blank', 'noopener');
       })
       .catch((cause: unknown) => toast.error(cause, 'Could not pair this browser'));
+  return {
+    pairing,
+    paired,
+    spent,
+    fresh,
+    here,
+    making: newCode.isPending,
+    pairingHere: pairHere.isPending,
+  };
+}
 
-  if (paired) {
+/**
+ * The pairing code as a QR and typed, with the steps to take it and a live check. Paired, the check
+ * turns green; spent, the QR dims and a new code is one button away.
+ */
+export function PairingFace(props: PairingFaceProps) {
+  const {
+    scanner,
+    onClose,
+    zone = DEFAULT_TIME_ZONE,
+    embedded = false,
+    wording = 'scanner',
+  } = props;
+  const kiosk = wording === 'kiosk';
+  const where = kiosk ? 'On the tablet' : 'On the device';
+  const f = usePairingFace(props);
+
+  if (f.paired && !embedded) {
     return (
-      <div className="flex flex-col gap-4" data-phase="paired">
-        <Scan
-          url={pairingUrl(pairing.code)}
-          label={`Pairing code for ${scanner.name}`}
-          dim
-          buddy={(p) => <Buddy {...p} mood="happy" scene="wave" />}
-          lead={
-            <div className="wl-way">
-              <p className="wl-way-label">
-                <Smartphone aria-hidden />
-                {scanner.name} is paired
-              </p>
-              <p className="text-sm text-fg-muted">{paired.label} · Paired just now</p>
-            </div>
-          }
-        />
-        <div className="flex justify-end">
-          <Button onClick={onClose}>Done</Button>
-        </div>
-      </div>
+      <DoneView
+        title={`${scanner.name} is paired`}
+        line={f.paired.label}
+        showTitle={false}
+        onDone={onClose}
+      />
     );
   }
 
-  const host = window.location.host;
   return (
-    <div className="flex flex-col gap-4" data-phase={spent ? 'expired' : 'waiting'}>
-      <Scan
-        url={pairingUrl(pairing.code)}
-        label={`Pairing code for ${scanner.name}`}
-        dim={spent}
-        buddy={(p) =>
-          spent ? <Buddy {...p} mood="sad" state="expired" scene="beat" /> : <Buddy {...p} />
-        }
-        lead={
-          <div className="wl-way">
-            <p className="wl-way-label">
-              <Smartphone aria-hidden />
-              On the scanner
-            </p>
-            <p className="text-sm text-fg-muted">
-              Open {host}/scan and scan this code, or type it.
-            </p>
-          </div>
-        }
+    <div
+      className="flex min-w-0 flex-col gap-4"
+      data-phase={f.paired ? 'paired' : f.spent ? 'expired' : 'waiting'}
+    >
+      <RevealPanel
+        zone={zone}
+        expiresAt={f.spent || f.paired ? undefined : f.pairing.expiresAt}
+        className={f.spent ? '[&_figure]:opacity-35 [&_figure]:transition-opacity' : undefined}
+        values={[
+          {
+            kind: 'qr',
+            label: `Pairing code for ${scanner.name}`,
+            value: pairingUrl(f.pairing.code),
+          },
+          {
+            kind: 'code',
+            label: 'Code',
+            value: formatCode(f.pairing.code).replace(/[^0-9A-Z]/g, ''),
+          },
+        ]}
       >
-        <div className="flex min-w-0 flex-col gap-2">
-          <div className="flex items-center gap-2">
-            <code className="font-mono text-base tracking-[0.12em] text-fg-strong">
-              {formatCode(pairing.code)}
-            </code>
-            <CopyButton value={formatCode(pairing.code)} label="Copy code" />
-          </div>
-          {spent ? (
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-sm text-fg-muted">Code expired.</p>
+        <Instructions
+          label="Pair the device"
+          zone={zone}
+          steps={[
+            {
+              id: 'open',
+              title: kiosk ? 'Open the kiosk link' : 'Open PassBook Scan',
+              where,
+              parts: [
+                { t: 'copy', label: 'Address', value: `${window.location.origin}/scan` },
+                {
+                  t: 'node',
+                  node: (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-fit"
+                      loading={f.pairingHere}
+                      onClick={() => void f.here()}
+                    >
+                      Pair this browser
+                    </Button>
+                  ),
+                },
+              ],
+            },
+            {
+              id: 'scan',
+              title: 'Scan the QR or type the code',
+              where,
+              parts: [{ t: 'text', text: 'Tap Pair first.' }],
+            },
+            {
+              id: 'wait',
+              title: 'Wait for it here',
+              parts: [],
+              check: f.paired
+                ? { state: 'ok', label: 'Paired', at: f.paired.at }
+                : f.spent
+                  ? { state: 'failed', label: 'Code expired' }
+                  : { state: 'waiting', label: 'Waiting for the device' },
+            },
+          ]}
+        />
+      </RevealPanel>
+      {embedded && !f.spent ? null : (
+        <div className="flex flex-wrap items-center justify-between gap-2 max-sm:flex-col-reverse max-sm:items-stretch">
+          {embedded ? <span /> : <ModePill mode={scanner.mode} />}
+          <div className="flex gap-2 max-sm:flex-col-reverse">
+            {embedded ? null : (
+              <Button variant="outline" onClick={onClose}>
+                Close
+              </Button>
+            )}
+            {f.spent ? (
               <Button
-                variant="outline"
-                size="sm"
-                loading={newCode.isPending}
+                loading={f.making}
                 iconStart={<RotateCw aria-hidden />}
-                onClick={() => void fresh()}
+                onClick={() => void f.fresh()}
               >
                 New code
               </Button>
-            </div>
-          ) : (
-            <p className="text-sm text-fg-muted tabular-nums">Expires in {formatCountdown(left)}</p>
-          )}
-          <p className="text-xs text-fg-muted">Using the Home Screen app? Pair inside it.</p>
+            ) : null}
+          </div>
         </div>
-      </Scan>
-      <p role="status" className="flex items-center gap-2 text-sm text-fg-muted">
-        {spent ? null : (
-          <>
-            <Loader2 aria-hidden className="size-4 wl-spin wl-essential" />
-            Waiting for the scanner…
-          </>
-        )}
-      </p>
-      <div className="flex flex-wrap items-center justify-between gap-2 max-sm:flex-col-reverse max-sm:items-stretch">
-        <ModePill mode={scanner.mode} />
-        <div className="flex gap-2 max-sm:flex-col-reverse">
-          <Button variant="outline" onClick={onClose}>
-            Close
-          </Button>
-          <Button variant="outline" loading={pairHere.isPending} onClick={() => void here()}>
-            Pair this browser
-          </Button>
-        </div>
-      </div>
+      )}
     </div>
   );
 }
