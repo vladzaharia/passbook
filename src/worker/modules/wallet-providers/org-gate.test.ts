@@ -11,6 +11,7 @@ import {
   walletEnrolmentIsOff,
   walletEnrolmentIssuesSql,
   walletProviderDisabledReason,
+  walletProviderGate,
 } from './provider-policy.ts';
 import { addCheck } from './repo-wallet-credentials-test-fixtures.ts';
 import { type Kit, kit, type Mode } from './wallet-wa1b-test-fixtures.ts';
@@ -22,6 +23,9 @@ beforeAll(async () => {
 
 const reason = (orgId: string, mode: Mode, provider: 'google' | 'samsung' = 'google') =>
   walletProviderDisabledReason(env.DB, provider, orgId, mode);
+
+const gate = (orgId: string, mode: Mode = 'test') =>
+  walletProviderGate(env.DB, 'google', orgId, mode);
 
 const sqlOpen = async (orgId: string, mode: Mode) =>
   (await first<{ ok: number }>(
@@ -116,7 +120,6 @@ describe('the org layer', () => {
       expect((await sqlOpen(e.org.id, 'test'))?.ok).toBe(0);
     });
 
-    // Fails until the trigger migration drops wallet_enrolments_enable_round_trip.
     it('turns Live on with a checked source and no Test round trip', async () => {
       const e = await source('live');
       await expect(
@@ -137,9 +140,20 @@ describe('the org layer', () => {
 
     it('tells an Off enrolment with a source from no enrolment at all', async () => {
       const none = await k.org();
-      expect(await walletEnrolmentIsOff(env.DB, 'google', none.id, 'test')).toBe(false);
+      expect((await gate(none.id)).off).toBe(false);
       const e = await source('test');
-      expect(await walletEnrolmentIsOff(env.DB, 'google', e.org.id, 'test')).toBe(true);
+      expect(await gate(e.org.id)).toEqual({ reason: 'not_enrolled', off: true });
+    });
+
+    it('reads a held enrolment as Off, a revoked one or one with no source as needing an account', () => {
+      const row = { credential_id: 'c', credential_source_id: 's', revoked_at: null };
+      expect(walletEnrolmentIsOff({ ...row, enabled_at: null, platform_hold_at: null })).toBe(true);
+      expect(walletEnrolmentIsOff({ ...row, enabled_at: 1, platform_hold_at: 2 })).toBe(true);
+      expect(walletEnrolmentIsOff({ ...row, revoked_at: 3, enabled_at: null })).toBe(false);
+      expect(
+        walletEnrolmentIsOff({ credential_id: null, credential_source_id: null, revoked_at: null }),
+      ).toBe(false);
+      expect(walletEnrolmentIsOff(null)).toBe(false);
     });
 
     // 0229: the legacy branch is gone. An envelope with no enrolment On never issues.

@@ -144,5 +144,14 @@ describe('Google save callback for a new-model Test enrolment', () => {
     await addCheck(liveSource.id, liveSource.versionId);
     await enableEnrolment(kit.ctx, live.auth, orgId, 'google', { expectedRevision: 1 });
     expect(await walletProviderDisabledReason(env.DB, 'google', orgId, 'live')).toBeNull();
+    // The Test round trip that exists is recorded on the enable event.
+    const enabled = await all<{ round_trip_kind: string | null; round_trip_id: string | null }>(
+      env.DB,
+      "SELECT round_trip_kind, round_trip_id FROM wallet_enrolment_events WHERE account_id = ? AND kind = 'enable'",
+      [live.accountId],
+    );
+    expect(enabled).toEqual([
+      { round_trip_kind: 'google_save', round_trip_id: expect.any(String) },
+    ]);
   });
 });
