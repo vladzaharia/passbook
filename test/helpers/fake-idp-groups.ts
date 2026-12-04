@@ -38,6 +38,8 @@ export interface FakeGroup {
   renamed?: boolean;
   /** Allowed clients other than PassBook's. */
   otherClients: number;
+  /** Adopted only: the owner listed it with `delegable: true`. */
+  delegable?: boolean;
   otherClaims?: Record<string, string>;
   claims?: Record<string, ClaimValue>;
 }
@@ -99,6 +101,7 @@ export function groupMethods(env: GroupEnv): Methods & {
   const view = (key: string, g: FakeGroup): ManagedGroup => ({
     key,
     kind: g.kind,
+    ...(g.delegable === undefined ? {} : { delegable: g.delegable }),
     name: g.name,
     friendlyName: g.friendlyName,
     members: membersOf(g.kind === 'role' ? key : `g:${key}`),

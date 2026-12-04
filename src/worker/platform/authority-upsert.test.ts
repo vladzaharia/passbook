@@ -65,6 +65,7 @@ describe('C: upsert insert path (7)', () => {
         expect(up({ [key]: [col] }), `${key} ${col}`).toBe('GRANT_SCOPE_OVERRIDE');
     for (const col of ['org_id', 'mode', 'pass_id'])
       expect(up({ copy: { [col]: 'state' } }), `copy ${col}`).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(up({ update: ['state'] }, [...GATE, GATE[0] as string])).toBe('GRANT_BAD_PURPOSE');
     expect(up({ set: { org_id: 'x' } })).toBe('GRANT_SCOPE_OVERRIDE');
     expect(up({ set: { mode: 'test' } })).toBe('GRANT_SCOPE_OVERRIDE');
     expect(up({ copy: { prev_state: 'org_id' } })).toBe('GRANT_SCOPE_OVERRIDE');

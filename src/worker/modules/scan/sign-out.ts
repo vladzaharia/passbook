@@ -149,7 +149,7 @@ export async function signOut(
         principal: actor.scanner ? `scanner:${actor.scanner.id}` : `user:${actor.actor.id}`,
         operation: 'POST /scan/sign-out',
         key: idempotencyKey,
-        request: { method: 'POST', path: '/scan/sign-out', body },
+        request: { method: 'POST', path: '/scan/sign-out', query: '', body },
       },
       async () => ({ status: 200, body: await run(ctx, actor, req) }),
     );

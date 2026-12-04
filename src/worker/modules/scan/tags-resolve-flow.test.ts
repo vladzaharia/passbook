@@ -75,7 +75,10 @@ describe('tag round trips (design §4.3)', () => {
     (await tripsFrom(kit.env, /FROM scans|nfc_tags/, work)).trips;
 
   it('a pass-bound tag takes four trips; each further pass at most two', async () => {
-    const scanner = await kit.scanner({ templateIds: [tpl] });
+    const scanner = await kit.scanner({
+      templateIds: [tpl],
+      settings: { tags: { confirmBasic: 'none' } },
+    });
     const byCode = await kit.scanPass(tpl);
     const byTag = await kit.scanPass(tpl);
     const uid = nextUid();

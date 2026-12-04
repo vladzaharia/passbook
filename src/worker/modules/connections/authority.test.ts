@@ -509,7 +509,11 @@ describe('API-key authority at the final D1 write', () => {
   it.each(keyInvalidations)(
     'cleans an encrypted credential if the key is %s before create commits',
     async (reason) => {
-      const key = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:write'] });
+      const key = await makeApiKey(kit, {
+        orgId: kit.org.id,
+        scopes: ['connections:write', 'connections:credentials'],
+        expiresAt: kit.clock.now() + 30 * 86_400_000,
+      });
       const before = await state();
       const seam = atWrite(kit.sctx, credentialInsert, 'after', () =>
         invalidateKey(key.id, reason),
@@ -522,7 +526,11 @@ describe('API-key authority at the final D1 write', () => {
   );
 
   it('cleans the new credential when a key expires naturally before connection insertion', async () => {
-    const key = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:write'] });
+    const key = await makeApiKey(kit, {
+      orgId: kit.org.id,
+      scopes: ['connections:write', 'connections:credentials'],
+      expiresAt: kit.clock.now() + 30 * 86_400_000,
+    });
     await editApiKeyIdentity(kit.env.DB, 'UPDATE api_keys SET expires_at = ? WHERE id = ?', [
       kit.clock.now() + 1000,
       key.id,
@@ -540,7 +548,11 @@ describe('API-key authority at the final D1 write', () => {
   it.each(keyInvalidations)(
     'preserves the old secret if the key is %s before update commits',
     async (reason) => {
-      const key = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:write'] });
+      const key = await makeApiKey(kit, {
+        orgId: kit.org.id,
+        scopes: ['connections:write', 'connections:credentials'],
+        expiresAt: kit.clock.now() + 30 * 86_400_000,
+      });
       const connection = await service.create(kit.sctx, kit.actor, httpInput());
       const before = await state();
       const seam = atWrite(kit.sctx, credentialInsert, 'after', () =>
@@ -568,7 +580,11 @@ describe('API-key authority at the final D1 write', () => {
   it.each(keyInvalidations)(
     'preserves connection, credentials and pass if the key is %s before delete',
     async (reason) => {
-      const key = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:write'] });
+      const key = await makeApiKey(kit, {
+        orgId: kit.org.id,
+        scopes: ['connections:write', 'connections:credentials'],
+        expiresAt: kit.clock.now() + 30 * 86_400_000,
+      });
       const connection = await service.create(kit.sctx, kit.actor, httpInput());
       const pass = await linkedPass(kit, connection.id, 'm-001');
       const passBefore = await first(kit.env.DB, 'SELECT * FROM passes WHERE id = ?', [pass.id]);
@@ -594,7 +610,11 @@ describe('API-key authority at the final D1 write', () => {
   it.each(keyInvalidations)(
     'does not rotate a webhook secret if the key is %s before update',
     async (reason) => {
-      const key = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:write'] });
+      const key = await makeApiKey(kit, {
+        orgId: kit.org.id,
+        scopes: ['connections:write', 'connections:credentials'],
+        expiresAt: kit.clock.now() + 30 * 86_400_000,
+      });
       const connection = await createDemo(kit, {
         connectorType: 'webhook-push',
         config: {},
@@ -622,7 +642,11 @@ describe('API-key authority at the final D1 write', () => {
   it.each(keyInvalidations)(
     'writes no test run if the key is %s before the final write',
     async (reason) => {
-      const key = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:write'] });
+      const key = await makeApiKey(kit, {
+        orgId: kit.org.id,
+        scopes: ['connections:write', 'connections:credentials'],
+        expiresAt: kit.clock.now() + 30 * 86_400_000,
+      });
       const connection = await createDemo(kit, { config: { count: 1 } });
       const before = await state();
       const seam = atWrite(
@@ -646,7 +670,11 @@ describe('API-key authority at the final D1 write', () => {
   it.each(keyInvalidations)(
     'does not audit or return an unsaved test if the key is %s before audit',
     async (reason) => {
-      const key = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:write'] });
+      const key = await makeApiKey(kit, {
+        orgId: kit.org.id,
+        scopes: ['connections:write', 'connections:credentials'],
+        expiresAt: kit.clock.now() + 30 * 86_400_000,
+      });
       const before = await state();
       const seam = atWrite(
         kit.sctx,
@@ -668,7 +696,11 @@ describe('API-key authority at the final D1 write', () => {
   it.each(['org_id', 'mode', 'scopes'] as const)(
     'cannot change a key %s under a captured grant: it is immutable',
     async (column) => {
-      const key = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:write'] });
+      const key = await makeApiKey(kit, {
+        orgId: kit.org.id,
+        scopes: ['connections:write', 'connections:credentials'],
+        expiresAt: kit.clock.now() + 30 * 86_400_000,
+      });
       const other = await makeOrg(kit);
       const value = { org_id: other.id, mode: 'test', scopes: '["connections:read"]' }[column];
       await expect(
@@ -678,7 +710,11 @@ describe('API-key authority at the final D1 write', () => {
   );
 
   it('lets a valid null-org key update the named org, still bound by its scopes', async () => {
-    const key = await makeApiKey(kit, { orgId: null, scopes: ['connections:write'] });
+    const key = await makeApiKey(kit, {
+      orgId: null,
+      scopes: ['connections:write', 'connections:credentials'],
+      expiresAt: kit.clock.now() + 30 * 86_400_000,
+    });
     const readOnly = await makeApiKey(kit, { orgId: null, scopes: ['connections:read'] });
     const connection = await createDemo(kit);
     const path = `/api/v1/connections/${connection.id}`;
@@ -693,7 +729,11 @@ describe('API-key authority at the final D1 write', () => {
   it.each(keyInvalidations)(
     'fences a platform key that is %s before updating an explicitly named org',
     async (reason) => {
-      const key = await makeApiKey(kit, { orgId: null, scopes: ['connections:write'] });
+      const key = await makeApiKey(kit, {
+        orgId: null,
+        scopes: ['connections:write', 'connections:credentials'],
+        expiresAt: kit.clock.now() + 30 * 86_400_000,
+      });
       const connection = await createDemo(kit);
       const before = await state();
       const seam = atWrite(kit.sctx, connectionUpdate, 'before', () =>
@@ -1116,7 +1156,11 @@ describe('manual workflow enqueue authority', () => {
   it.each(keyInvalidations)(
     'does not enqueue if the key is %s before the atomic batch',
     async (reason) => {
-      const key = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:write'] });
+      const key = await makeApiKey(kit, {
+        orgId: kit.org.id,
+        scopes: ['connections:write', 'connections:credentials'],
+        expiresAt: kit.clock.now() + 30 * 86_400_000,
+      });
       const connection = await createDemo(kit);
       const workflow = withWorkflow(kit);
       const before = await state();
@@ -1137,7 +1181,11 @@ describe('manual workflow enqueue authority', () => {
   it.each(keyInvalidations)(
     'runs an authorized enqueue as the connection when the key is %s after commit',
     async (reason) => {
-      const key = await makeApiKey(kit, { orgId: kit.org.id, scopes: ['connections:write'] });
+      const key = await makeApiKey(kit, {
+        orgId: kit.org.id,
+        scopes: ['connections:write', 'connections:credentials'],
+        expiresAt: kit.clock.now() + 30 * 86_400_000,
+      });
       const connection = await createDemo(kit, { config: { count: 1 } });
       await linkedPass(kit, connection.id, 'm-001');
       const workflow = withWorkflow(kit);

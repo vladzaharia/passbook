@@ -67,6 +67,11 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/passes/{id}/agreements',
   // A staff member's badges: at most 3 active plus a history capped at 50, not a page.
   '/api/v1/scan-staff/{id}/badges',
+  // A holder's own data requests (one open per kind and org) and the orgs where they hold a pass: bounded by the person, not a page.
+  '/api/v1/me/data-requests',
+  // An org's data requests: the newest page of a bounded queue, no cursor.
+  '/api/v1/data-requests',
+  '/api/v1/me/data-requests/orgs',
   // The holder's own approvals: the newest 100, not a page.
   '/api/v1/me/approvals',
   // The holder's own badges: one per staff link, a handful at most, not a page.

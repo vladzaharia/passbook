@@ -7,7 +7,6 @@ import { toast } from '../../ui/toaster.tsx';
 import { DeliveryList } from '../../ui/webhooks/delivery-list.tsx';
 import { CaptureView } from './capture-view.tsx';
 import { captureRow } from './model.ts';
-import { useHere } from './use-address.ts';
 import { useCaptures, useDeliveryHost, useEventsApi } from './use-events.ts';
 
 /** What a capture endpoint stored, in the shared list; one opens in place. */
@@ -21,7 +20,6 @@ export function StoredRequests({
   onOpen: (id: string | undefined) => void;
 }) {
   const api = useEventsApi();
-  const here = useHere();
   const qc = useQueryClient();
   const host = useDeliveryHost();
   const list = useCaptures(endpoint.id);
@@ -59,7 +57,6 @@ export function StoredRequests({
           key={shown.id}
           capture={shown}
           loadSecret={() => api.captureSecret(endpoint.id)}
-          next={here}
           replaying={replaying}
           onReplay={() => {
             setReplaying(true);

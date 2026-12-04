@@ -1,12 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
-import { apiAs, createPass, uid } from './helpers/api.ts';
+import { createPass, recentAdminApi, uid } from './helpers/api.ts';
 import { stateFile } from './helpers/auth.ts';
 import { pairScanner } from './helpers/pair.ts';
 import { readSeed } from './helpers/seed.ts';
 
 test('a customer screen follows only the door it is bound to', async ({ browser }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const contexts: BrowserContext[] = [];
   try {
     const orgId = readSeed().org.id;
@@ -82,7 +82,7 @@ test('a customer screen follows only the door it is bound to', async ({ browser 
 });
 
 test('the admin picks the scanners a customer screen follows', async ({ browser }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const context = await browser.newContext({
     storageState: stateFile('admin'),
     reducedMotion: 'reduce',
