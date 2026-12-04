@@ -192,8 +192,67 @@ final class DisplayModel {
     /** The JSON text to hand the secondary page, or null when the message must be dropped. */
     String route(String region, Object message) {
         if (!Boolean.TRUE.equals(open.get(region)) || message == null || message == JSONObject.NULL) return null;
-        String text = message instanceof String s ? JSONObject.quote(s) : message.toString();
-        return text.getBytes(StandardCharsets.UTF_8).length > POST_MAX_BYTES ? null : text;
+        if (jsonBytes(message) > POST_MAX_BYTES) return null;
+        return message instanceof String s ? JSONObject.quote(s) : message.toString();
+    }
+
+    /** UTF-8 bytes of JSON.stringify(value), which the contract counts: a slash is not escaped. */
+    static int jsonBytes(Object value) {
+        return jsonText(value, new StringBuilder()).toString().getBytes(StandardCharsets.UTF_8).length;
+    }
+
+    private static StringBuilder jsonText(Object value, StringBuilder out) {
+        if (value == null || value == JSONObject.NULL) return out.append("null");
+        if (value instanceof JSONObject object) {
+            out.append('{');
+            boolean first = true;
+            for (Iterator<String> keys = object.keys(); keys.hasNext();) {
+                String key = keys.next();
+                if (!first) out.append(',');
+                first = false;
+                jsonString(key, out).append(':');
+                jsonText(object.opt(key), out);
+            }
+            return out.append('}');
+        }
+        if (value instanceof JSONArray array) {
+            out.append('[');
+            for (int i = 0; i < array.length(); i++) {
+                if (i > 0) out.append(',');
+                jsonText(array.opt(i), out);
+            }
+            return out.append(']');
+        }
+        if (value instanceof String s) return jsonString(s, out);
+        if (value instanceof Double || value instanceof Float) {
+            double d = ((Number) value).doubleValue();
+            if (Double.isNaN(d) || Double.isInfinite(d)) return out.append("null");
+            return d == Math.rint(d) && Math.abs(d) < 1e21 ? out.append((long) d) : out.append(d);
+        }
+        return out.append(value);
+    }
+
+    private static StringBuilder jsonString(String s, StringBuilder out) {
+        out.append('"');
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            switch (c) {
+                case '"' -> out.append("\\\"");
+                case '\\' -> out.append("\\\\");
+                case '\b' -> out.append("\\b");
+                case '\f' -> out.append("\\f");
+                case '\n' -> out.append("\\n");
+                case '\r' -> out.append("\\r");
+                case '\t' -> out.append("\\t");
+                default -> {
+                    boolean lone = Character.isHighSurrogate(c) ? !(i + 1 < s.length() && Character.isLowSurrogate(s.charAt(i + 1)))
+                        : Character.isLowSurrogate(c) && !(i > 0 && Character.isHighSurrogate(s.charAt(i - 1)));
+                    if (c < 0x20 || lone) out.append(String.format("\\u%04x", (int) c));
+                    else out.append(c);
+                }
+            }
+        }
+        return out.append('"');
     }
 
     /**

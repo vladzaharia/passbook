@@ -288,4 +288,23 @@ public final class DisplayModelTest {
         model.reconcile();
         assertFalse(listed.equals(model.signature()));
     }
+
+    @Test public void bytesAreCountedLikeJsonStringify() throws Exception {
+        // JSON.stringify leaves "/" alone; org.json writes "\\/".
+        assertEquals("{\"u\":\"a/b\"}".length(), DisplayModel.jsonBytes(json("{\"u\":\"a/b\"}")));
+        assertEquals(2 + 3 * 2, DisplayModel.jsonBytes("\u00e9\u00e9\u00e9"));
+        assertEquals(2 + 3 + 3 + 1, DisplayModel.jsonBytes("\u2028\u2029x"));
+    }
+
+    @Test public void aMessageAtTheLimitPassesAndOneByteOverIsDropped() throws Exception {
+        DisplayModel model = new DisplayModel();
+        model.setExternal(size(HDMI));
+        model.assign(json("{\"external\":\"customer\"}"));
+        model.reconcile();
+        model.loaded("external", true);
+        // 8192 bytes serialized: two quotes plus 8190 slashes, which org.json would count as 16380.
+        String atLimit = "/".repeat(DisplayModel.POST_MAX_BYTES - 2);
+        assertNotNull(model.route("external", atLimit));
+        assertNull(model.route("external", atLimit + "/"));
+    }
 }
