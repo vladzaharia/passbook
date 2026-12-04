@@ -40,6 +40,9 @@ export interface MyPassRow {
   brand_id: string | null;
   org_status: string;
   pass_json: string | null;
+  scan_code: string | null;
+  /** 1 when the pass carries a rolling seed: its holder views never show the static scan code. */
+  rolling: number;
   /** The input; only a stamp card's count is read from it, to pick the strip. */
   personalization: string;
   /** 1 when a device registered the pass. */
@@ -55,7 +58,7 @@ const SELECT = `
   SELECT p.id, p.org_id, p.identity_id, p.template_id, p.template_version, p.display_title, p.display_subtitle, p.status, p.mode, p.modified_at, p.removed_at, p.removal_message, p.last_refreshed_at,
          p.version, p.revision, p.row_version, p.release_id, p.link_generation, p.credential_generation, p.lifecycle_generation,
          p.holder_email, p.connection_id, p.external_ref, p.test_data_quarantined, p.deleted_at,
-         p.refresh_requested_at, p.download_token, p.personalization, p.brand_id, t.name AS template_name, o.name AS org_name, o.status AS org_status,
+         p.refresh_requested_at, p.download_token, p.personalization, p.brand_id, p.scan_code, EXISTS (SELECT 1 FROM pass_rolling pr WHERE pr.pass_id = p.id) AS rolling, t.name AS template_name, o.name AS org_name, o.status AS org_status,
          COALESCE((SELECT pv.pass_json FROM pass_versions pv
                    WHERE pv.pass_id = p.id AND pv.version <= p.version AND pv.pass_json IS NOT NULL
                    ORDER BY pv.version DESC LIMIT 1), p.pending_pass_json) AS pass_json,

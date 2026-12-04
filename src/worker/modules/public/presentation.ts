@@ -9,6 +9,7 @@ import { holderOrgName } from '../passes/brand-layer.ts';
 import { parseStoredPassJson } from '../passes/detail.ts';
 import type { Pass } from '../passes/repo.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
+import { holderProjection, isRollingPass } from '../passes/rolling-holder.ts';
 import { passJsonAtVersion } from './repo.ts';
 import { assertPassSnapshot, capturePassSnapshot } from './snapshot.ts';
 
@@ -106,8 +107,13 @@ export async function presentationForPass(ctx: ServiceContext, pass: Pass) {
     throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
   }
   const orgName = await holderOrgName(ctx.env.DB, pass.orgId, org?.name, pass.brandId);
+  const rolling = (await isRollingPass(ctx.env.DB, [pass.id])).has(pass.id);
   const model = {
-    barcode: json ? barcodeOf(json, pass.scanCode) : null,
+    // A rolling pass never falls back to the static scan code (D11).
+    barcode: json
+      ? barcodeOf(holderProjection(json, pass.scanCode, rolling), rolling ? null : pass.scanCode)
+      : null,
+    rolling,
     orgName,
     brand,
     passTitle: pass.displayTitle ?? json?.description ?? orgName,
