@@ -66,6 +66,6 @@ describe('choose design wizard, size step', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }));
     await user.click(await screen.findByRole('button', { name: 'Next' }));
     expect(await screen.findByRole('heading', { name: 'Check and apply' })).toBeInTheDocument();
-    expect(screen.getByText('Prints from now use this design.')).toBeInTheDocument();
+    expect(screen.getByText('Used for prints once you save a version.')).toBeInTheDocument();
   });
 });

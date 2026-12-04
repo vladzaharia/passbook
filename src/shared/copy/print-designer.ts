@@ -16,7 +16,7 @@ export const PRINT_DESIGNER_COPY = {
   sizeGroup: { paper: 'Paper', card: 'Card', metric: 'A sizes' },
   sizeDefault: 'Default',
   facesCount: (n: 1 | 2) => `${n} ${n === 1 ? 'face' : 'faces'}`,
-  usesDesign: 'Prints from now use this design.',
+  usesDesign: 'Used for prints once you save a version.',
   preview: 'Preview',
   step: { design: 'Design', size: 'Size', review: 'Review' },
   heading: { design: 'Pick a design', size: 'Size and faces', review: 'Check and apply' },

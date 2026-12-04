@@ -6,23 +6,16 @@ import {
   stockOf,
 } from '@/passkit/template/paper-sizes.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
-import { printLabel } from '@/shared/copy/print-stock.ts';
 import { ChoiceGroup, type ChoiceOption, type ChoiceSection } from '../../../ui/choice-group.tsx';
-import { paperSizeLabel } from './paper-size-label.ts';
+import { isMetric, paperSizeDimensions } from './paper-size-label.ts';
 
 const DEFAULT_SIZE: PaperSize = 'letter';
-/** The A sizes come last; the cards, then the rest of the inch sizes, sit between. */
-const METRIC = new Set<PaperSize>(['a4', 'half', 'a6', 'dl']);
-
-/** "Letter, 8.5 x 11 in" gives its dimensions: the label is the row title. */
-const dimensions = (size: PaperSize) =>
-  paperSizeLabel(size).slice(PAPER_SPECS[size].label.length + 2);
 
 function option(size: PaperSize): ChoiceOption<PaperSize> {
   return {
     value: size,
     label: PAPER_SPECS[size].label,
-    line: dimensions(size),
+    line: paperSizeDimensions(size),
     icon: stockOf(size) === 'card' ? Wallet : Ruler,
     ...(size === DEFAULT_SIZE ? { tag: { text: COPY.sizeDefault } } : {}),
   };
@@ -31,9 +24,9 @@ function option(size: PaperSize): ChoiceOption<PaperSize> {
 const bySize = (keep: (s: PaperSize) => boolean) => PAPER_SIZES.filter(keep).map(option);
 
 const SECTIONS: ChoiceSection<PaperSize>[] = [
-  { label: COPY.sizeGroup.paper, options: bySize((s) => stockOf(s) === 'paper' && !METRIC.has(s)) },
+  { label: COPY.sizeGroup.paper, options: bySize((s) => stockOf(s) === 'paper' && !isMetric(s)) },
   { label: COPY.sizeGroup.card, options: bySize((s) => stockOf(s) === 'card') },
-  { label: COPY.sizeGroup.metric, options: bySize((s) => METRIC.has(s)) },
+  { label: COPY.sizeGroup.metric, options: bySize((s) => stockOf(s) === 'paper' && isMetric(s)) },
 ];
 
 const FACES: ChoiceSection<'both' | 'front'>[] = [
@@ -63,7 +56,8 @@ export function PrintSizeStep({
     <div className="flex flex-col gap-5">
       <ChoiceGroup
         idPrefix="print-size"
-        label={printLabel(size)}
+        label={COPY.size}
+        hideLabel
         sections={SECTIONS}
         value={size}
         onChange={onSize}

@@ -56,7 +56,14 @@ export function PrintCustomiseReview({
       title: COPY.step.size,
       items: [
         { label: COPY.size, value: paperSizeLabel(size) },
-        ...(card ? [{ label: COPY.faces, value: COPY.facesCount(faceCount(card, look)) }] : []),
+        ...(card
+          ? [
+              {
+                label: COPY.faces,
+                value: faceCount(card, look) === 2 ? COPY.facesBoth : COPY.facesFront,
+              },
+            ]
+          : []),
       ],
     },
   ];
