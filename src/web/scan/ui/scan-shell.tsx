@@ -8,6 +8,7 @@ import '../display/display-rows.css';
 import './scan.css';
 import './scan-capsule.css';
 import './scan-dock.css';
+import './scan-dock-tail.css';
 import './scan-duo.css';
 import './scan-phone.css';
 import './scan-landscape.css';
