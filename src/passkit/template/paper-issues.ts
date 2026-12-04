@@ -90,19 +90,18 @@ export function paperManifestIssues(
   manifest: TemplateManifest,
   options: {
     passJson?: unknown;
-    /** The designs the manifest can name: required when the manifest has a print block. */
-    designs?: readonly PrintDesign[];
+    /** The designs the manifest can name. */
+    designs: readonly PrintDesign[];
     has?: readonly PrintNeed[];
     images?: readonly string[];
     orgSite?: string | null;
-  } = {},
+  },
 ): ValidationIssue[] {
   const raw: unknown = (manifest as { paper?: unknown }).paper;
   if (raw === undefined) return [];
   const parsed = PaperManifestSchema.safeParse(raw);
   if (!parsed.success) return shapeIssues(parsed.error);
-  const designs = options.designs;
-  if (!designs) throw new Error('paperManifestIssues needs the print designs');
+  const { designs } = options;
 
   const issues: ValidationIssue[] = [];
   const add =

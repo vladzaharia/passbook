@@ -20,7 +20,8 @@ import type { ImageSource } from './pdf-images-types.ts';
 import { renderScene } from './pdf-scene.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
 import { imageRefs, type SpecSheet } from './pdf-spec-input.ts';
-import { specDesignOf, specScene } from './pdf-spec-scene.ts';
+import { specDesignOf } from './pdf-spec-design.ts';
+import { specScene } from './pdf-spec-scene.ts';
 import { logSpecFallback } from './pdf-spec-sheet.ts';
 
 export type { SpecSheet } from './pdf-spec-input.ts';

@@ -120,7 +120,7 @@ export interface PaperContentInput {
    */
   slots?: Iterable<{ id: string; bind?: Binding }>;
   /** Where the slots come from when `slots` is absent. */
-  designs?: readonly PrintDesign[];
+  designs: readonly PrintDesign[];
 }
 
 const text = (v: RoleValue | undefined): string | undefined => {
@@ -324,7 +324,7 @@ export function paperContent(input: PaperContentInput): PaperContent {
     evalExpr: evalPaper,
     credentials,
     orgZone: input.orgTimeZone,
-    slots: input.slots ?? designSlots(design, kind, input.designs ?? []),
+    slots: input.slots ?? designSlots(design, kind, input.designs),
     design,
   });
 }

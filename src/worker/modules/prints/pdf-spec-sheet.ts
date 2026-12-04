@@ -10,7 +10,7 @@ import { claimEligible } from './claim-eligible.ts';
 import { claimsEnabled } from './claims-switch.ts';
 import { brandColours, orgSiteOf } from './pdf-spec-brand.ts';
 import type { SpecSheet } from './pdf-spec-input.ts';
-import { specDesignOf } from './pdf-spec-scene.ts';
+import { specDesignOf } from './pdf-spec-design.ts';
 import { doorSecrets } from './pdf-spec-secrets.ts';
 
 export const SPEC_FALLBACK = 'PRINT_SPEC_FALLBACK';
