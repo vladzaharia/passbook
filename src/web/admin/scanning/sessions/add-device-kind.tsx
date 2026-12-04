@@ -1,87 +1,67 @@
-import { Check, Smartphone, Store, Tv } from 'lucide-react';
-import { type ComponentType, type KeyboardEvent, useRef } from 'react';
-import { cn } from '@/web/lib/cn.ts';
-import type { DeviceKind } from './add-device-draft.ts';
+import { Monitor, MonitorCheck, Smartphone, Tablet, UserRound } from 'lucide-react';
+import { ChoiceGroup, LimitMeter } from '@/web/ui/index.ts';
+import { TileFace } from '@/web/ui/tile-face.tsx';
+import { type DeviceTile, TILE_LABEL } from './add-device-draft.ts';
 
-const TILES: {
-  id: DeviceKind;
-  label: string;
-  Icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
-}[] = [
-  { id: 'staff', label: 'Staff device', Icon: Smartphone },
-  { id: 'screen', label: 'Screen', Icon: Tv },
-];
+export interface DeviceLimit {
+  used: number;
+  limit: number;
+  plan?: { id: string; name: string } | undefined;
+}
 
-const TILE =
-  'flex min-w-0 cursor-pointer items-center gap-3 rounded-lg border p-4 text-left wl-colors sm:flex-col sm:items-start sm:gap-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-const IDLE = 'border-border-strong bg-surface-raised hover:bg-state-hover-tint';
-
-/** Staff device and Screen are radios; Kiosk is a button that opens its own wizard. */
-export function KindTiles({
+/** Two staff layouts and two screens as tiles, the device count, and Kiosk, which has its own wizard. */
+export function KindStep({
   value,
   onChange,
   onKiosk,
+  limit,
 }: {
-  value: DeviceKind;
-  onChange: (kind: DeviceKind) => void;
+  value: DeviceTile;
+  onChange: (tile: DeviceTile) => void;
   onKiosk: () => void;
+  limit?: DeviceLimit | undefined;
 }) {
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const move = (e: KeyboardEvent, at: number) => {
-    const step =
-      e.key === 'ArrowRight' || e.key === 'ArrowDown'
-        ? 1
-        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
-          ? -1
-          : 0;
-    if (!step) return;
-    e.preventDefault();
-    const to = (at + step + TILES.length) % TILES.length;
-    const tile = TILES[to];
-    if (!tile) return;
-    onChange(tile.id);
-    refs.current[to]?.focus();
-  };
   return (
-    <div className="grid min-w-0 gap-3 sm:grid-cols-3">
-      <div
-        role="radiogroup"
-        aria-label="Kind"
-        className="grid min-w-0 gap-3 sm:col-span-2 sm:grid-cols-2"
+    <div className="flex min-w-0 flex-col gap-4">
+      {limit ? (
+        <LimitMeter
+          used={limit.used}
+          limit={limit.limit}
+          plan={limit.plan}
+          noun={{ one: 'device', other: 'devices' }}
+        />
+      ) : null}
+      <ChoiceGroup<DeviceTile>
+        label="Kind"
+        hideLabel
+        idPrefix="add-kind"
+        layout="tiles"
+        columns={2}
+        value={value}
+        onChange={onChange}
+        sections={[
+          {
+            label: 'Staff device',
+            options: [
+              { value: 'phone', label: TILE_LABEL.phone, icon: Smartphone },
+              { value: 'operator', label: TILE_LABEL.operator, icon: MonitorCheck },
+            ],
+          },
+          {
+            label: 'Screen',
+            options: [
+              { value: 'customer', label: TILE_LABEL.customer, icon: UserRound },
+              { value: 'monitor', label: TILE_LABEL.monitor, icon: Monitor },
+            ],
+          },
+        ]}
+      />
+      <button
+        type="button"
+        onClick={onKiosk}
+        className="group w-full min-w-0 cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
       >
-        {TILES.map(({ id, label, Icon }, at) => {
-          const selected = id === value;
-          return (
-            // biome-ignore lint/a11y/useSemanticElements: a radio tile with roving focus, as the segmented control
-            <button
-              key={id}
-              ref={(el) => {
-                refs.current[at] = el;
-              }}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => onChange(id)}
-              onKeyDown={(e) => move(e, at)}
-              className={cn(TILE, selected ? 'border-accent bg-accent-subtle' : IDLE)}
-            >
-              <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-surface-sunken">
-                <Icon aria-hidden className="size-5 text-fg-muted" />
-              </span>
-              <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-fg-strong">
-                {label}
-                {selected ? <Check aria-hidden className="size-4 text-accent-fg" /> : null}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-      <button type="button" onClick={onKiosk} className={cn(TILE, IDLE)}>
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-surface-sunken">
-          <Store aria-hidden className="size-5 text-fg-muted" />
-        </span>
-        <span className="text-sm font-semibold text-fg-strong">Kiosk</span>
+        <TileFace label="Kiosk" icon={Tablet} checked={false} mark={false} />
       </button>
     </div>
   );

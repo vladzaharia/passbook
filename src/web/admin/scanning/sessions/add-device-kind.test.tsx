@@ -2,40 +2,41 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import type { DeviceKind } from './add-device-draft.ts';
-import { KindTiles } from './add-device-kind.tsx';
+import type { DeviceTile } from './add-device-draft.ts';
+import { KindStep } from './add-device-kind.tsx';
 
 const onKiosk = vi.fn();
-function Harness() {
-  const [kind, setKind] = useState<DeviceKind>('staff');
-  return <KindTiles value={kind} onChange={setKind} onKiosk={onKiosk} />;
+function Harness({ limit }: { limit?: { used: number; limit: number } }) {
+  const [tile, setTile] = useState<DeviceTile>('phone');
+  return <KindStep value={tile} onChange={setTile} onKiosk={onKiosk} limit={limit} />;
 }
 
-describe('KindTiles', () => {
-  it('is a radio group with one checked tile', () => {
+describe('KindStep', () => {
+  it('is two groups of tiles with one checked', () => {
     render(<Harness />);
-    expect(screen.getByRole('radiogroup', { name: 'Kind' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Staff device' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Screen' })).not.toBeChecked();
-    expect(screen.queryByRole('radio', { name: 'Kiosk' })).toBeNull();
-    expect(screen.getByRole('button', { name: 'Kiosk' })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: 'Staff device' })).toBeInTheDocument();
+    expect(screen.getByRole('radiogroup', { name: 'Screen' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /^Handheld/ })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Console/ })).not.toBeChecked();
+    expect(screen.queryByRole('radio', { name: /^Kiosk/ })).toBeNull();
   });
-  it('moves the choice with the arrow keys', async () => {
+  it('picks a tile on click', async () => {
     const user = userEvent.setup();
-    onKiosk.mockClear();
     render(<Harness />);
-    screen.getByRole('radio', { name: 'Staff device' }).focus();
-    await user.keyboard('{ArrowRight}');
-    expect(screen.getByRole('radio', { name: 'Screen' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Screen' })).toHaveFocus();
+    await user.click(screen.getByRole('radio', { name: /^Monitor/ }));
+    expect(screen.getByRole('radio', { name: /^Monitor/ })).toBeChecked();
     expect(onKiosk).not.toHaveBeenCalled();
   });
-  it('opens the kiosk wizard on click without choosing it', async () => {
+  it('opens the kiosk wizard on click without choosing a tile', async () => {
     const user = userEvent.setup();
     onKiosk.mockClear();
     render(<Harness />);
-    await user.click(screen.getByRole('button', { name: 'Kiosk' }));
+    await user.click(screen.getByRole('button', { name: /^Kiosk/ }));
     expect(onKiosk).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole('radio', { name: 'Staff device' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Handheld/ })).toBeChecked();
+  });
+  it('shows how many devices the plan allows', () => {
+    render(<Harness limit={{ used: 4, limit: 10 }} />);
+    expect(screen.getByText(/4 of 10 devices/)).toBeInTheDocument();
   });
 });
