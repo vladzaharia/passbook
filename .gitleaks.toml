@@ -1,6 +1,7 @@
 # Secret scanning for the whole tree (CI runs `gitleaks dir .`). The default rules stay on.
 # The allowlist matches the finding's own text, and every pattern is anchored (^...$), so a real token that merely
-# contains one of these shapes is still reported. There are no path rules and no per-finding ignores.
+# contains one of these shapes is still reported. The one path rule (generated icon SVG data) applies to the print-code
+# rule only; there are no per-finding ignores.
 # What is allowed, and why:
 #  - the demo values our API examples use (tools/lib/example-world.ts): they cannot authenticate (the example key's
 #    tail is 42 characters, the real one 43);
@@ -50,13 +51,16 @@ regex = '''(?i)(?:^|[^A-Za-z0-9_-]|\\[nrt])([2-9CFHJKMPRTVWX]{32}|(?:[2-9CFHJKMP
 secretGroup = 1
 keywords = []
 
-[allowlist]
-description = "Demo shapes, identifiers and public keys, each anchored"
-# Generated icon sets: SVG path data (dotted numbers) reads like a dotted print code.
+# Generated icon sets: SVG path data (dotted numbers) reads like a dotted print code. Scoped to this rule only,
+# so every other rule still scans these files.
+[[rules.allowlists]]
 paths = [
   '''^assets/icons/rows/glyphs-[^/]*\.json$''',
   '''^src/generated/plan-icons\.ts$''',
 ]
+
+[allowlist]
+description = "Demo shapes, identifiers and public keys, each anchored"
 regexes = [
   # The demo print code (DEMO_PRINT_CODE, src/shared/print-code.ts), flat and grouped, and the mint vector in
   # prints/codes.test.ts (derived from a test key).
