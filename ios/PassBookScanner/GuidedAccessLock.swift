@@ -45,7 +45,8 @@ final class GuidedAccessLock: DeviceLocking {
     func end() async {
         guard asamEntered else { return }
         // The flag outlives the call until the OS answers, so a kill in between still relaunches knowing it.
-        _ = await withCheckedContinuation { continuation in session(false) { continuation.resume(returning: $0) } }
-        asamEntered = false
+        let ended = await withCheckedContinuation { continuation in session(false) { continuation.resume(returning: $0) } }
+        // A refused end keeps the flag, so the next start or release tries again instead of reading as staff Guided Access.
+        if ended || !isOn() { asamEntered = false } else { Log.bridge.error("guidedAccess.endRefused") }
     }
 }

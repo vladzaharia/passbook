@@ -97,7 +97,12 @@ final class DeviceModeController {
     /// After the page is loading: ask the OS for the lock a persisted profile calls for, then read the type.
     func start() async {
         // An unmanaged profile with the OS still in our ASAM session: a release was cut short. End it.
-        if !profile.locks, store.identity == nil, lock.state.lock == .asam { await lock.end() }
+        if !profile.locks, store.identity == nil, lock.state.lock == .asam {
+            let ending = Task { @MainActor in await self.lock.end() }
+            self.ending = ending
+            await ending.value
+            self.ending = nil
+        }
         await enterLockIfNeeded()
         await refresh()
     }
@@ -259,7 +264,11 @@ final class DeviceModeController {
     }
     private var credentialWiped = false
 
+    /// `start()`'s end of a leftover session. A lock decision waits for it, so the end cannot land under a fresh lock.
+    private var ending: Task<Void, Never>?
+
     private func enterLockIfNeeded() async {
+        await ending?.value
         // Also when Guided Access is already on: the OS decides whether that session is ours to end.
         guard profile.locks, lock.state.lock != .asam else { return }
         _ = await lock.request()

@@ -15,6 +15,7 @@ final class BlankWaiter {
     var isWaiting: Bool { pending != nil }
 
     func wait(grace: UInt64, start: () -> Void) async {
+        finish()  // an earlier wait ends here, so its continuation is never left hanging
         counter += 1
         let id = counter
         let sleep = sleep

@@ -42,4 +42,23 @@ final class BlankWaiterTests: XCTestCase {
         await task.value
         XCTAssertFalse(waiter.isWaiting)
     }
+
+    func testASecondWaitResumesTheFirstInsteadOfLeakingIt() async {
+        var firstDone = false
+        let timers = Timers()
+        let w2 = BlankWaiter(sleep: { await timers.sleep($0) })
+        let a = Task { @MainActor in await w2.wait(grace: 1) {}; firstDone = true }
+        await settle()
+        var secondDone = false
+        let b = Task { @MainActor in await w2.wait(grace: 1) {}; secondDone = true }
+        await settle()
+        XCTAssertTrue(firstDone)
+        XCTAssertFalse(secondDone)
+        XCTAssertTrue(w2.isWaiting)
+        w2.finish()
+        await a.value
+        await b.value
+        XCTAssertTrue(secondDone)
+        XCTAssertFalse(w2.isWaiting)
+    }
 }
