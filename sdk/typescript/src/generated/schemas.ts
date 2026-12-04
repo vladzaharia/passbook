@@ -17925,6 +17925,7 @@ export type ScanSession = {
         pin: "personal" | "staff" | null;
       };
       stepLevel?: "low" | "medium" | "high" | "top";
+      stepUntil?: number;
     };
   } | null;
   levels?: {

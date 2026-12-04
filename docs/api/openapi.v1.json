@@ -16128,6 +16128,10 @@
                       "high",
                       "top"
                     ]
+                  },
+                  "stepUntil": {
+                    "type": "integer",
+                    "minimum": 0
                   }
                 },
                 "required": [
@@ -234422,6 +234426,19 @@
                         "responders": {
                           "type": "integer",
                           "minimum": 0
+                        },
+                        "needsLevel": {
+                          "type": "string",
+                          "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "top"
+                          ]
+                        },
+                        "reachable": {
+                          "type": "integer",
+                          "minimum": 0
                         }
                       },
                       "required": [
@@ -235426,6 +235443,78 @@
                             "passLabel",
                             "photoUrl"
                           ]
+                        },
+                        "requesterName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "deviceName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "needsLevel": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "top",
+                            null
+                          ]
+                        },
+                        "summary": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "action": {
+                              "type": "string"
+                            },
+                            "amount": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "max": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "holder": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "device": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "action",
+                            "amount",
+                            "max",
+                            "reason",
+                            "holder",
+                            "device"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [

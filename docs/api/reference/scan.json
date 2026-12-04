@@ -1179,7 +1179,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -1544,7 +1545,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -1930,7 +1932,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -2295,7 +2298,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -2662,7 +2666,8 @@
               "factor": "static",
               "pin": "personal"
             },
-            "stepLevel": "low"
+            "stepLevel": "low",
+            "stepUntil": 1798790399999
           }
         },
         "levels": {
@@ -4734,7 +4739,9 @@
         "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
         "version": 3
       },
-      "responders": 20
+      "responders": 20,
+      "needsLevel": "low",
+      "reachable": 21
     }
   },
   "scan.getScanHelp": {
@@ -4826,6 +4833,17 @@
         "holder": "Ada Example",
         "passLabel": "Day pass",
         "photoUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+      },
+      "requesterName": "MISSING",
+      "deviceName": "Front desk tablet",
+      "needsLevel": "low",
+      "summary": {
+        "action": "issue",
+        "amount": 14,
+        "max": 2,
+        "reason": "MISSING",
+        "holder": "Ada Example",
+        "device": "iPhone 15"
       }
     }
   },
@@ -5322,7 +5340,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -6248,7 +6267,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -6617,7 +6637,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -6985,7 +7006,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
