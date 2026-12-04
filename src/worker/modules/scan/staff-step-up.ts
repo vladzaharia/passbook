@@ -25,6 +25,7 @@ import { verifyBadgePin } from './staff-badge-pin.ts';
 import {
   auditBadgeRefusal,
   type BadgePinRequired,
+  badgeRefusal,
   commitOfChallenge,
   issueBadgeChallenge,
   limitBadgeReads,
@@ -160,7 +161,7 @@ export async function stepUp(
     );
     if (!resolved.ok) {
       await auditBadgeRefusal(ctx, actor, 'scan.badge_step_up_refused', resolved);
-      throw notAccepted();
+      throw badgeRefusal(resolved);
     }
     if (resolved.staffId !== staffId) {
       await auditBadgeRefusal(ctx, actor, 'scan.badge_step_up_refused', {

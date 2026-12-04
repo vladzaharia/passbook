@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import type { SessionResponse } from '../../../shared/contracts/index.ts';
 import { knownEmail } from '../../../shared/email.ts';
+import { isStrongAmr } from '../../../shared/sign-in.ts';
 import { SESSION_COOKIE } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { csrfGuard } from '../../platform/csrf.ts';
@@ -18,7 +19,7 @@ import { discover } from './oidc-client.ts';
 import { oidcConfig } from './oidc-handlers.ts';
 import { leavingPage } from './pages.ts';
 import { findUser } from './service.ts';
-import { revokeAllForUser, revokeOne } from './sessions.ts';
+import { revokeOne, revokeSessionsFor } from './sessions.ts';
 
 /** GET /api/v1/session. Never 401: signed-out callers get what the login page needs. */
 export async function getSession(c: Context<AppBindings>): Promise<SessionResponse> {
@@ -69,8 +70,9 @@ async function endSessionUrl(c: Context<AppBindings>): Promise<string | null> {
 
 /**
  * POST /auth/logout[?all=1][&next=]. Revokes this session, or with all=1 every session of the
- * account (CSRF token required, as for any account change), then leaves via Pocket ID when it
- * supports it, a safe next kept in a short-lived cookie (its end-session drops query strings).
+ * account (only the email-link ones for a caller who signed in by email; CSRF token required, as for any
+ * account change), then leaves via Pocket ID when it supports it, a safe next kept in a short-lived cookie
+ * (its end-session drops query strings).
  * Without Pocket ID the sign-in URL carries next.
  */
 export async function logout(c: Context<AppBindings>) {
@@ -82,10 +84,12 @@ export async function logout(c: Context<AppBindings>) {
     const everywhere = c.req.query('all') === '1';
     if (everywhere) await csrfGuard(c, auth);
     const count = everywhere
-      ? await revokeAllForUser(ctx, auth.userId)
+      ? await revokeSessionsFor(ctx, auth.userId, isStrongAmr(auth.amr))
       : await revokeOne(ctx, auth.sessionId);
-    // Signing out everywhere ends the person's CLI tokens too (a plain sign-out does not).
-    if (everywhere) await endCliTokensOf(ctx, { userId: auth.userId }, 'sign_out_everywhere');
+    // Signing out everywhere ends the person's CLI tokens too (a plain sign-out does not). They come from
+    // Polaris ID sessions, so an email-only caller leaves them.
+    if (everywhere && isStrongAmr(auth.amr))
+      await endCliTokensOf(ctx, { userId: auth.userId }, 'sign_out_everywhere');
     await recordAudit(ctx, {
       actorType: 'user',
       actorId: auth.userId,

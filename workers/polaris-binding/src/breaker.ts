@@ -1,11 +1,13 @@
 import { writeFreeze } from './freeze.ts';
-import { alert, type Meta, noteCall } from './ledger.ts';
+import { alert, liveStarts, type Meta, noteCall } from './ledger.ts';
 import { IdpError } from './types.ts';
 
 /** One run (`ref`: a drain or reconcile run) may remove this many roles and disable this many accounts. */
 export const MAX_REMOVALS = 25;
 export const MAX_DISABLES = 5;
 export const MAX_DELETES = 1;
+/** The adds within a sliding window that trip the admin breaker: the third, not the fourth. */
+export const DEFAULT_ADMIN_BURST = 3;
 const WINDOW = 600_000;
 const HOUR = 3_600_000;
 type Use = { removals: number; disables: number; deletes: number };
@@ -34,8 +36,14 @@ const KEEP = 24 * HOUR;
 export interface SharedCaps {
   burst: Limits;
   hourly: Limits;
+  /** Platform admin adds in a sliding 10 minutes that trip `breaker_admin`. */
+  adminBurst: number;
 }
-export const DEFAULT_CAPS: SharedCaps = { burst: BURST, hourly: HOURLY };
+export const DEFAULT_CAPS: SharedCaps = {
+  burst: BURST,
+  hourly: HOURLY,
+  adminBurst: DEFAULT_ADMIN_BURST,
+};
 
 const CAP_VARS = [
   ['burst', 'removals', 'BREAKER_BURST_REMOVALS'],
@@ -46,15 +54,32 @@ const CAP_VARS = [
   ['hourly', 'deletes', 'BREAKER_HOURLY_DELETES'],
 ] as const;
 
+let warnedAdminBurst = false;
+
 /** Unset keeps the default. A value that is not a whole number from 1 to 100000 is unsafe config, never "no limit". */
 export function parseCaps(env: Record<string, unknown>, reasons: Set<string>): SharedCaps {
-  const caps: SharedCaps = { burst: { ...BURST }, hourly: { ...HOURLY } };
+  const caps: SharedCaps = {
+    burst: { ...BURST },
+    hourly: { ...HOURLY },
+    adminBurst: DEFAULT_ADMIN_BURST,
+  };
   for (const [tier, kind, name] of CAP_VARS) {
     const raw = env[name];
     if (raw === undefined) continue;
     const n = typeof raw === 'string' && /^[0-9]{1,6}$/.test(raw.trim()) ? Number(raw) : Number.NaN;
     if (!Number.isInteger(n) || n < 1 || n > 100_000) reasons.add('env_breaker');
     else caps[tier][kind] = n;
+  }
+  // One would freeze on every add: below 2 or unparsable keeps the default, and says so.
+  const raw = env.BREAKER_BURST_ADMIN_CHANGES;
+  if (raw !== undefined) {
+    const n = typeof raw === 'string' && /^[0-9]{1,6}$/.test(raw.trim()) ? Number(raw) : Number.NaN;
+    if (Number.isInteger(n) && n >= 2 && n <= 100_000) caps.adminBurst = n;
+    else if (!warnedAdminBurst) {
+      // Registry parsing runs on every request: say it once per isolate.
+      warnedAdminBurst = true;
+      alert('warn', 'binding.config_ignored', { name: 'BREAKER_BURST_ADMIN_CHANGES' });
+    }
   }
   return caps;
 }
@@ -104,17 +129,21 @@ export async function claim(
   use: { removals?: number; disables?: number; deletes?: number },
   at: number,
   opts: { caps: SharedCaps; dry: boolean },
-): Promise<void> {
+): Promise<() => Promise<void>> {
   const u: Use = {
     removals: use.removals ?? 0,
     disables: use.disables ?? 0,
     deletes: use.deletes ?? 0,
   };
-  if (u.removals === 0 && u.disables === 0 && u.deletes === 0) return;
+  if (u.removals === 0 && u.disables === 0 && u.deletes === 0) return async () => {};
   const window = Math.floor(at / WINDOW);
   // `ref` is mandatory at the RPC edge; a missing one (defense in depth) still gets a budget per method and window.
   const key = meta.ref ?? `window:${meta.method}:${window}`;
-  const perRun = { removals: MAX_REMOVALS, disables: MAX_DISABLES, deletes: MAX_DELETES };
+  const perRun = {
+    removals: MAX_REMOVALS,
+    disables: MAX_DISABLES,
+    deletes: MAX_DELETES,
+  };
   const shared: [string, Limits][] = [
     [`all:${window}`, opts.caps.burst],
     [`all:h:${Math.floor(at / HOUR)}`, opts.caps.hourly],
@@ -142,6 +171,38 @@ export async function claim(
     await refund();
     return trip(db, meta, at, 'run');
   }
+  taken.push(key);
+  return refund;
+}
+
+/**
+ * Admin changes, counted from live (not refunded) ledger rows. One run (`ref`) makes one change: the same subject,
+ * role and direction may retry, anything else under that ref is refused. Adds also trip `breaker_admin` and freeze
+ * when `adminBurst` live adds fall in a sliding 10 minutes. Removals never trip or count toward it. A dry run
+ * checks without freezing, and is not counted anywhere.
+ */
+export async function claimAdmin(
+  db: D1Database,
+  meta: Meta,
+  callId: string,
+  add: boolean,
+  at: number,
+  opts: { caps: SharedCaps; dry: boolean },
+): Promise<void> {
+  const other = await db
+    .prepare(
+      `SELECT count(*) AS n FROM idp_calls WHERE phase = 'start' AND bucket IN ('admin_change', 'admin_remove')
+       AND caller = ?1 AND call_id != ?2 AND NOT (target IS ?3 AND role IS ?4 AND delta IS ?5)
+       AND NOT EXISTS (SELECT 1 FROM idp_calls r WHERE r.call_id = idp_calls.call_id AND r.phase = 'end' AND r.status = 'REFUNDED')`,
+    )
+    .bind(meta.ref, callId, meta.target, meta.role, meta.delta)
+    .first<{ n: number }>();
+  if ((other?.n ?? 0) > 0) return trip(db, meta, at, 'run');
+  if (!add) return;
+  const prior = await liveStarts(db, 'admin_change', at, WINDOW, callId);
+  if (prior + 1 < opts.caps.adminBurst) return;
+  if (!opts.dry) await writeFreeze(db, 'breaker_admin', meta.actor ?? 'system:binding', at);
+  return trip(db, meta, at, 'frozen', opts.dry);
 }
 
 async function trip(

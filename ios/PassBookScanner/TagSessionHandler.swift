@@ -84,13 +84,13 @@ final class TagSessionHandler: BridgeHandler {
         machine.reset()
     }
 
-    private static func id(_ value: Any?) -> String? {
+    static func id(_ value: Any?) -> String? {
         guard let id = value as? String, (1...100).contains(id.count) else { return nil }
         return id
     }
 
     /// 1 to 32 hex strings, each even in length and at most 520 characters.
-    private static func hexList(_ value: Any?) -> [String]? {
+    static func hexList(_ value: Any?) -> [String]? {
         guard let list = value as? [String], (1...32).contains(list.count),
               list.allSatisfy({ ApduAllowList.bytes($0) != nil }) else { return nil }
         return list

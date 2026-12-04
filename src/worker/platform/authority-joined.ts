@@ -96,6 +96,25 @@ export interface InsertJoinedOptions extends Omit<InsertOptions, 'from'> {
   values?: SqlValue[];
   /** Several rows, one statement: every row must have a value per column. */
   rows?: SqlValue[][];
+  /**
+   * On a key clash, set `update` from the new row only while its `raise` column is strictly above the stored one.
+   * The target is the declared edges plus `key`; none of them may be updated.
+   */
+  raise?: { key: string[]; update: string[]; raise: string };
+}
+
+function raiseSql(table: string, edges: Edge[], o: InsertJoinedOptions): string {
+  const r = o.raise;
+  if (!r) return '';
+  const target = [...edges.map((e) => e.column), ...r.key].map(identifier);
+  const frozen = new Set(target);
+  const update = r.update.map(identifier);
+  const column = identifier(r.raise);
+  if (update.length === 0 || update.some((c) => frozen.has(c)) || !update.includes(column))
+    throw new AuthorityError('GRANT_BAD_PURPOSE', 'raise updates its own columns, never the key.');
+  if (!o.columns.includes(column) || update.some((c) => !o.columns.includes(c)))
+    throw new AuthorityError('GRANT_BAD_PURPOSE', 'raise updates only inserted columns.');
+  return ` ON CONFLICT (${target.join(', ')}) DO UPDATE SET ${update.map((c) => `${c} = excluded.${c}`).join(', ')} WHERE excluded.${column} > ${table}.${column}`;
 }
 
 /** `INSERT ... SELECT <parent keys>, ? FROM <parents> WHERE key = ? AND <parent in tenant>`. */
@@ -154,7 +173,11 @@ export function buildInsertJoined(
     gate = ` AND EXISTS (SELECT 1 FROM authority_grants g WHERE g.id = ?${whenSql(o.when, scope, params)})`;
   }
   return {
-    sql: `INSERT INTO ${table} (${all.join(', ')}) SELECT ${select.join(', ')} FROM ${from} WHERE ${where.join(' AND ')}${gate}${returningSql(o.returning)}`,
+    sql: `INSERT INTO ${table} (${all.join(', ')}) SELECT ${select.join(', ')} FROM ${from} WHERE ${where.join(' AND ')}${gate}${raiseSql(table, edges, o)}${returningSql(o.returning)}`,
     params,
+    // The upsert half is a change: a limited key cannot re-point a reference column through it.
+    ...(keyed && o.raise && setRestriction(table, { update: o.raise.update }).refuse
+      ? { limitRefused: true as const }
+      : {}),
   };
 }

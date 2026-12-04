@@ -35,9 +35,9 @@ export const WB_DESIGN = {
   head: { template: 'Template' },
   states: {
     notFound: 'Template not found',
-    shared: 'A shared template. Open it in admin to change it.',
+    shared: 'A shared template. Open it in console to change it.',
     locked: 'This template is read only here.',
-    openAdmin: 'Open in admin',
+    openAdmin: 'Open in console',
     noVersions: 'No versions yet',
     draftOlder: 'You have an unsaved draft from an older version of this template.',
     restore: 'Restore',

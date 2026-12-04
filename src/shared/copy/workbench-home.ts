@@ -1,6 +1,6 @@
 /** Home's words (design §1.7, §3.1, §6). Shared states live in workbench-states.ts. */
 export const WB_HOME_COPY = {
-  menu: { newKey: 'New key', reset: 'Reset sandbox', admin: 'Open in admin' },
+  menu: { newKey: 'New key', reset: 'Reset sandbox', admin: 'Open in console' },
   next: {
     label: 'Next step',
     progress: (done: number, total: number) => `${done} of ${total} done`,

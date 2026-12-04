@@ -1,0 +1,14 @@
+{
+  "vendor": "sunmi",
+  "verified": true,
+  "sender": "com.sunmi.scanner",
+  "action": "com.sunmi.scanner.ACTION_DATA_CODE_RECEIVED",
+  "extras": {
+    "data": "PB0012345678\r\n"
+  },
+  "expect": {
+    "value": "PB0012345678",
+    "symbology": null
+  },
+  "note": "trailing CR LF is stripped"
+}
