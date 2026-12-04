@@ -1,10 +1,10 @@
-import type { TemplateManifest } from '../../../../passkit/template/manifest.ts';
 import { isPrivateName } from '../../../../passkit/template/scan-display/privacy.ts';
 import {
   type InputSchema,
   isFormatSecret,
   secretInputs,
 } from '../../../../passkit/template/scan-display/scope.ts';
+import type { TemplateManifest } from '../../../../passkit/types.ts';
 
 type Schema = Record<string, unknown>;
 const asSchema = (v: unknown): Schema =>
