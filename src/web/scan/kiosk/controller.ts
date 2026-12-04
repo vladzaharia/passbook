@@ -9,7 +9,7 @@ import { type EffectEnv, runEffect } from './effects.ts';
 import { guardKioskApi } from './guard.ts';
 import { heartbeatBody, type KioskCameraState, type KioskHeartbeat } from './heartbeat.ts';
 import { createKioskOffline, rosterQualifies } from './offline.ts';
-import { initialState, nextDeadline } from './reduce.ts';
+import { cleanupOf, initialState, nextDeadline } from './reduce.ts';
 import { reduce } from './reduce-flow.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 import type { KioskInput, KioskInputMethod } from './types.ts';
@@ -279,6 +279,8 @@ export function createKioskController(deps: KioskDeps) {
     },
     stop() {
       stopped = true;
+      // What the screen on show had opened on the server (a handoff, a help request, a staff sign-in) ends with it.
+      for (const fx of cleanupOf(state.screen)) void runEffect(fx, env);
       abort.abort();
       for (const t of [deadline, beat, poll]) if (t !== null) clock.clearTimeout(t);
       watch.flush = undefined;
