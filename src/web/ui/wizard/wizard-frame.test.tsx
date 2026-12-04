@@ -20,7 +20,10 @@ function Harness({
 }: {
   reveal?: boolean;
   onCancel?: () => void;
-  extra?: Partial<Pick<ComponentProps<typeof WizardFrame<Id>>, 'aside' | 'asideLabel' | 'barMenu'>>;
+  extra?: Partial<Pick<
+      ComponentProps<typeof WizardFrame<Id>>,
+      'aside' | 'asideLabel' | 'barMenu' | 'breadcrumbs' | 'badge'
+    >>;
 }) {
   const [done, setDone] = useState(false);
   const w = useWizard<Id>({
@@ -69,6 +72,28 @@ describe('WizardFrame', () => {
     expect(nav.firstElementChild?.className).toContain('@[43.5rem]:hidden');
     await userEvent.setup().click(screen.getByRole('button', { name: 'Cancel' }));
     expect(onCancel).toHaveBeenCalled();
+  });
+
+  it('leads with breadcrumbs and keeps a state badge beside the h1', () => {
+    render(
+      <Harness
+        extra={{
+          breadcrumbs: [{ label: 'Passes' }, { label: 'New' }],
+          badge: <span data-testid="badge">Running</span>,
+        }}
+      />,
+    );
+    const trail = screen.getByRole('navigation', { name: 'Breadcrumb' });
+    expect(within(trail).getByText('Passes')).toBeInTheDocument();
+    expect(within(trail).getByText('New')).toHaveAttribute('aria-current', 'page');
+    const h1 = screen.getByRole('heading', { level: 1, name: 'New thing' });
+    expect(h1.parentElement).toContainElement(screen.getByTestId('badge'));
+    expect(trail.compareDocumentPosition(h1) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('shows no breadcrumb trail when none is given', () => {
+    render(<Harness />);
+    expect(screen.queryByRole('navigation', { name: 'Breadcrumb' })).toBeNull();
   });
 
   it('shows WizardReview on the review step, with Edit going back', async () => {
