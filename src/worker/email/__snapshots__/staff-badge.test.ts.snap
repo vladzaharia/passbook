@@ -267,6 +267,7 @@ exports[`staff badge mail > renders the invite admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -325,6 +326,7 @@ exports[`staff badge mail > renders the invite holder mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -385,6 +387,7 @@ exports[`staff badge mail > renders the linked admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -441,6 +444,7 @@ exports[`staff badge mail > renders the linked holder mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -497,6 +501,7 @@ exports[`staff badge mail > renders the override_not_me admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -553,6 +558,7 @@ exports[`staff badge mail > renders the override_not_me holder mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -610,6 +616,7 @@ exports[`staff badge mail > renders the pin_not_me admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -668,6 +675,7 @@ exports[`staff badge mail > renders the pin_reset admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -726,6 +734,7 @@ exports[`staff badge mail > renders the pin_reset holder mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -786,6 +795,7 @@ exports[`staff badge mail > renders the pin_set admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -842,6 +852,7 @@ exports[`staff badge mail > renders the pin_set holder mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -899,6 +910,7 @@ exports[`staff badge mail > renders the ready admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -957,6 +969,7 @@ exports[`staff badge mail > renders the unlinked admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -1013,6 +1026,7 @@ exports[`staff badge mail > renders the unlinked holder mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>

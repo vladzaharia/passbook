@@ -59,6 +59,8 @@ describe('account menu', () => {
       'Console',
       'Workbench',
       'Developers',
+      'Terms',
+      'Privacy',
       'Sign out',
     ]);
     expect(within(menu).getByText('test@example.com')).toBeInTheDocument();
@@ -75,14 +77,14 @@ describe('account menu', () => {
       '/developers',
     );
     expect(within(menu).getAllByRole('menuitemradio')).toHaveLength(3);
-    expect(within(menu).getAllByRole('separator')).toHaveLength(3);
+    expect(within(menu).getAllByRole('separator')).toHaveLength(4);
   });
 
   it('gives a holder the holder spaces and the theme', async () => {
     const user = userEvent.setup();
     await renderApp('/', { session: 'user' });
     const menu = await openMenu(user);
-    expect(items(menu)).toEqual(['My passes', 'Account', 'Sign out']);
+    expect(items(menu)).toEqual(['My passes', 'Account', 'Terms', 'Privacy', 'Sign out']);
     expect(within(menu).getByRole('menuitem', { name: 'My passes' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -95,7 +97,15 @@ describe('account menu', () => {
     await renderApp('/', { session: 'user', memberships: [membershipFixture('o1')] });
     await waitFor(async () => {
       const menu = await openMenu(user);
-      expect(items(menu)).toEqual(['My passes', 'Account', 'Console', 'Workbench', 'Sign out']);
+      expect(items(menu)).toEqual([
+        'My passes',
+        'Account',
+        'Console',
+        'Workbench',
+        'Terms',
+        'Privacy',
+        'Sign out',
+      ]);
     });
   });
 
@@ -107,14 +117,14 @@ describe('account menu', () => {
       memberships: [membershipFixture('o1')],
     });
     const menu = await openMenu(user);
-    expect(items(menu)).toEqual(['My passes', 'Account', 'Sign out']);
+    expect(items(menu)).toEqual(['My passes', 'Account', 'Terms', 'Privacy', 'Sign out']);
   });
 
   it('gives a break-glass session Admin and not Developers', async () => {
     const user = userEvent.setup();
     await renderApp('/', { session: 'admin', amr: 'breakglass' });
     const menu = await openMenu(user);
-    expect(items(menu)).toEqual(['My passes', 'Account', 'Console', 'Sign out']);
+    expect(items(menu)).toEqual(['My passes', 'Account', 'Console', 'Terms', 'Privacy', 'Sign out']);
   });
 
   it('offers Sign in in place of the avatar when signed out', async () => {
