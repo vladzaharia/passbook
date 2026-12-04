@@ -45,6 +45,22 @@ export interface TypeSwitchWrite {
  * (0490), so they commit or fail with the role change.
  */
 export function addTypeSwitch(g: Grant, w: TypeSwitchWrite): GrantedStatement[] {
+  return switchStatements(g, w, { require: 'one' });
+}
+
+/**
+ * The bulk switch's variant: no per-row lineage checks. A batch that fences every row in one check of its own
+ * cannot carry two lineage checks per device through the grant insert's bind budget.
+ */
+export function addFencedTypeSwitch(g: Grant, w: TypeSwitchWrite): GrantedStatement[] {
+  return switchStatements(g, w, {});
+}
+
+function switchStatements(
+  g: Grant,
+  w: TypeSwitchWrite,
+  one: { require?: 'one' },
+): GrantedStatement[] {
   const cols = columnsOf(w.to);
   const set: Record<string, SetValue> = {
     device_role: cols.deviceRole,
@@ -57,7 +73,7 @@ export function addTypeSwitch(g: Grant, w: TypeSwitchWrite): GrantedStatement[] 
   // requester's class from the scanner's role, which must still be the one the request was raised under.
   return [
     ...(w.record ? [historyRow(g, w)] : []),
-    g.update('scanners', { set, where: { id: w.scannerId }, require: 'one' }),
+    g.update('scanners', { set, where: { id: w.scannerId }, ...one }),
     g.update('scanning_devices', {
       set: {
         surface: cols.surface,
@@ -65,7 +81,7 @@ export function addTypeSwitch(g: Grant, w: TypeSwitchWrite): GrantedStatement[] 
         overrides: JSON.stringify(w.overrides),
       },
       where: { scanner_id: w.scannerId },
-      require: 'one',
+      ...one,
     }),
   ];
 }
@@ -219,3 +235,32 @@ export const addRefused = (g: Grant, scannerId: string, changeId: string): Grant
     inc: ['refused_offline'],
     where: { id: changeId, scanner_id: scannerId },
   });
+
+/** The network (/24 or /64 prefix) the device last called from, when it has. */
+export async function lastIpPrefix(
+  db: D1Database,
+  orgId: string,
+  scannerId: string,
+): Promise<string | null> {
+  const row = await first<{ p: string | null }>(
+    db,
+    'SELECT last_ip_prefix AS p FROM scanners WHERE id = ? AND org_id = ?',
+    [scannerId, orgId],
+  );
+  return row?.p ?? null;
+}
+
+/** `lastIpPrefix` for many devices of one org in one read; a device with no prefix is absent. */
+export async function lastIpPrefixes(
+  db: D1Database,
+  orgId: string,
+  scannerIds: string[],
+): Promise<Map<string, string>> {
+  const rows = await all<{ id: string; p: string }>(
+    db,
+    `SELECT id, last_ip_prefix AS p FROM scanners
+      WHERE org_id = ? AND last_ip_prefix IS NOT NULL AND id IN (SELECT value FROM json_each(?))`,
+    [orgId, JSON.stringify(scannerIds)],
+  );
+  return new Map(rows.map((r) => [r.id, r.p]));
+}

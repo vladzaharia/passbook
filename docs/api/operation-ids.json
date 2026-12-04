@@ -707,6 +707,7 @@
   "scanners.postScanningSessionsByIdDevicesByDeviceIdReload",
   "scanners.postScanningSessionsByIdDevicesByDeviceIdResume",
   "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
+  "scanners.postScanningSessionsByIdDevicesType",
   "scanners.postScanningSessionsByIdHold",
   "scanners.postScanningSessionsJoin",
   "scanners.postScanningSessionsSetup",

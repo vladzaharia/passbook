@@ -2739,6 +2739,15 @@ func newScanningSessionsDevicesResource(c *core) *ScanningSessionsDevicesResourc
 	}
 }
 
+// BulkSetType Switch several devices to another type (Idempotency-Key) `POST /api/v1/scanning-sessions/{id}/devices/type`
+func (r *ScanningSessionsDevicesResource) BulkSetType(ctx context.Context, id string, body *ScanningSessionsDevicesBulkSetTypeBody, opts ...RequestOption) (*ScanningSessionsDevicesBulkSetTypeResult, error) {
+	var out ScanningSessionsDevicesBulkSetTypeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/type", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // ClearPINLock Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`
 func (r *ScanningSessionsDevicesResource) ClearPINLock(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesClearPinLockResult, error) {
 	var out ScanningSessionsDevicesClearPinLockResult
