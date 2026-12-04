@@ -9,5 +9,6 @@ export const ACCESS_COPY = {
   invalid: 'Check the form and try again.',
   tooLarge: 'That request is too long. Shorten it and try again.',
   tooMany: 'Too many requests. Try again in a minute.',
+  verify: 'We could not verify this browser. Email support@passbook.mobile.',
   unavailable: 'Your request was not sent. Email support@passbook.mobile.',
 } as const;

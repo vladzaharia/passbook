@@ -1,5 +1,6 @@
 import type { ScanEventDto } from '@/shared/contracts/scanners.ts';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
+import { formatShortDateIn, formatTime } from '@/web/lib/format.ts';
 import type { DateTimeValue } from '@/web/ui/date-time-field.tsx';
 import { isoToLocal, localToIso } from '../../passes/schema-form/datetime.ts';
 
@@ -106,5 +107,28 @@ export function eventBody(d: EventDraft, orgId: string, zone: string) {
     note: d.note.trim() || null,
     reentry: d.reentry,
     match: d.matchInput.trim() ? { input: d.matchInput.trim(), values } : null,
+  };
+}
+
+const ms = (v: DateTimeValue) => Date.parse(localToIso(v.local, v.zone) ?? '');
+const day = (v: DateTimeValue) => formatShortDateIn(ms(v), v.zone);
+const clock = (v: DateTimeValue) => formatTime(ms(v), v.zone);
+
+/** "Dec 4, 6:00 PM\u20139:00 PM", or the two days when it runs past one. */
+export function scheduleSummary(opens: DateTimeValue | null, closes: DateTimeValue | null) {
+  if (!opens?.local || !closes?.local) return undefined;
+  if (!Number.isFinite(ms(opens)) || !Number.isFinite(ms(closes))) return undefined;
+  if (day(opens) === day(closes)) return `${day(opens)}, ${clock(opens)}\u2013${clock(closes)}`;
+  return `${day(opens)} \u2013 ${day(closes)}`;
+}
+
+/** The rail's value for each step. */
+export function eventSummaries(d: EventDraft) {
+  const n = d.templateIds.length;
+  return {
+    event: d.name.trim() || undefined,
+    passes: n ? `${n} ${n === 1 ? 'template' : 'templates'}` : undefined,
+    schedule: scheduleSummary(d.opens, d.closes),
+    limits: d.capacity ? `Cap ${d.capacity}` : 'No cap',
   };
 }

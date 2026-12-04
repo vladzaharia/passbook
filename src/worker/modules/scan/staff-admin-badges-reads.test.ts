@@ -115,7 +115,7 @@ describe('BL7 re-check: what a link reads back and who a PIN reset tells', () =>
     const notice = (orgId: string) =>
       mailBadgeNotice(b.kit.ctx, {
         orgId,
-        mode: 'test',
+        mode: 'live',
         kind: 'linked',
         staffName: 'S',
         passIds: [],

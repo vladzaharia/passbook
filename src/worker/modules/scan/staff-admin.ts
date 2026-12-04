@@ -12,6 +12,7 @@ import {
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsActive } from '../orgs/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { orgStaffBadgeStates } from './badge-onboarding.ts';
 import { adminGrant } from './repo-admin-grant.ts';
 import { pinOnlyOff } from './repo-pin-only.ts';
 import { getStaff, getStaffBase, type ScanStaffRow, staffSlot } from './repo-staff.ts';
@@ -131,12 +132,16 @@ export async function listStaff(
   };
   // Read before the roster: the roster read is pinned to be followed by only a few statements.
   const off = await pinOnlyOff(ctx.env.DB, orgId);
-  const result = await staffViews(ctx, session, authority, page);
+  // Badge states ride the zones' trip: nothing is added after the roster.
+  const result = await staffViews(ctx, session, authority, page, () =>
+    orgStaffBadgeStates(ctx.env.DB, orgId, mode, ctx.clock.now()),
+  );
   // `hasMore` and `nextCursor` are present only when there is more.
   const last = result.items.at(-1);
+  const states = result.beside;
   return result.authorized
     ? {
-        items: result.items,
+        items: result.items.map((i) => ({ ...i, badgeState: states?.get(i.id) ?? 'none' })),
         ...(off ? { pinOnlyOff: true } : {}),
         ...(result.hasMore && last ? { hasMore: true, nextCursor: encodeStaffCursor(last) } : {}),
       }
@@ -191,7 +196,8 @@ export async function resetStaffPin(
   session: SessionAuth,
   authority: StaffAuthority,
   staff: ScanStaffRow,
+  holdsOrgManage = false,
 ) {
   assertAuthority(authority, session, staff.orgId, authority.mode, 'scanning:manage');
-  return { pin: await commitPinReset(ctx, authority.userId, authority, staff) };
+  return { pin: await commitPinReset(ctx, authority.userId, authority, staff, holdsOrgManage) };
 }

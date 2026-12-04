@@ -17,7 +17,6 @@ beforeAll(async () => {
 
 const STYLE_OF: Record<string, string> = {
   'starter-generic': 'posterGeneric',
-  'starter-poster-generic': 'posterGeneric',
   'starter-store-card': 'storeCard',
   'starter-stamp-card': 'storeCard',
   'starter-coupon': 'coupon',
@@ -65,7 +64,6 @@ const SCAN_CODED = new Set([
   // PS-28: every blueprint's barcode is the scan code.
   'starter-event-ticket',
   'starter-boarding-pass',
-  'starter-poster-generic',
   'starter-stamp-card',
   'starter-store-card',
 ]);
@@ -207,13 +205,12 @@ describe.each(Object.entries(STYLE_OF))('%s', (slug, style) => {
 });
 
 describe('field coverage', () => {
-  it('generic and poster use every group their style allows', async () => {
+  it('membership uses every group its classic and poster layouts allow', async () => {
     const generic = (await build('starter-generic', material)).passJson;
     expect(groups(generic, 'generic')).toEqual(
       expect.arrayContaining(['headerFields', 'primaryFields', 'secondaryFields', 'backFields']),
     );
-    const poster = (await build('starter-poster-generic', material)).passJson;
-    expect(groups(poster, 'posterGeneric')).toEqual(
+    expect(groups(generic, 'posterGeneric')).toEqual(
       expect.arrayContaining([
         'headerFields',
         'primaryFields',
@@ -222,8 +219,7 @@ describe('field coverage', () => {
         'backFields',
       ]),
     );
-    expect(poster.preferredStyleSchemes).toBeUndefined();
-    expect(groups(poster, 'generic').length).toBeGreaterThan(0);
+    expect(generic.preferredStyleSchemes).toBeUndefined();
   });
 
   it.each(['starter-monthly-pass', 'starter-day-pass', 'starter-hotel-stay'])(
@@ -335,7 +331,6 @@ describe('relevance locations', () => {
     ['starter-coupon', 'storeLat', 'storeLng'],
     ['starter-store-card', 'storeLat', 'storeLng'],
     ['starter-generic', 'officeLat', 'officeLng'],
-    ['starter-poster-generic', 'officeLat', 'officeLng'],
     ['starter-event-ticket', 'venueLat', 'venueLng'],
   ];
 

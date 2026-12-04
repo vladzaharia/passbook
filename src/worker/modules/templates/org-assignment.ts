@@ -1,8 +1,8 @@
 import type { AuthContext } from '../../platform/auth.ts';
+import { actorOf } from '../../platform/context.ts';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { assertTemplateAuthority, authorizeTemplateWrite } from './access.ts';
-import { audit } from './mutations.ts';
 import { clearTemplateCache } from './registry.ts';
 import { findTemplateBySlug, getOrgName, hasPassesOutsideOrg } from './repo.ts';
 import { assignTemplateOrg, hasAssignmentHistory, hasScanReferences } from './repo-assignment.ts';
@@ -59,7 +59,7 @@ export async function assignOrg(
         'TEMPLATE_EXISTS',
       );
     const now = ctx.clock.now();
-    const updated = await assignTemplateOrg(ctx, id, row, orgId, authority, now);
+    const updated = await assignTemplateOrg(ctx, id, row, orgId, authority, now, actorOf(auth));
     if (!updated) {
       const current = await loadTemplate(ctx, auth, id, row.orgId ?? undefined);
       if (current.orgId !== row.orgId)
@@ -76,10 +76,6 @@ export async function assignOrg(
       throw new ConflictError('The template changed. Reload and retry.', 'TEMPLATE_CONFLICT');
     }
     clearTemplateCache(ctx.env, id);
-    await audit(ctx, auth, { id, orgId: orgId ?? row.orgId }, 'template.assign_org', {
-      from: row.orgId,
-      to: orgId,
-    });
   }
   try {
     return await detail(ctx, auth, id);

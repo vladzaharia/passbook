@@ -78,6 +78,12 @@
 .wl-check {
   animation: wl-check 300ms var(--wl-ease-bounce) backwards;
 }
+.wl-done-check {
+  animation: wl-check 500ms var(--wl-ease-hop) backwards;
+}
+.wl-choice-pop {
+  animation: wl-check 280ms var(--wl-ease-hop) backwards;
+}
 /* Ticks draw: each stroke grows from where a pen starts it, short then long (checkbox.tsx Tick).
    Only after a change: callers key the tick by the change count. */
 .wl-tick path {
@@ -231,6 +237,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wl-check,
+  .wl-done-check,
+  .wl-choice-pop,
   .wl-tick path,
   .wl-tick path + path,
   .wl-step-done,

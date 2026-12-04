@@ -43,8 +43,9 @@ export async function claimOutbox(
     db,
     `UPDATE outbox SET state = 'processing', attempts = attempts + 1, lease = ?, available_at = ?,
        coalesce_key = NULL
-     WHERE id = ? AND attempts < max_attempts AND state IN ('pending', 'enqueued') RETURNING *`,
-    [lease, now + leaseMs, id],
+     WHERE id = ? AND attempts < max_attempts AND state IN ('pending', 'enqueued')
+       AND available_at <= ? RETURNING *`,
+    [lease, now + leaseMs, id, now],
   );
   return row ? mapOutbox(row) : null;
 }
@@ -59,9 +60,9 @@ export async function releaseOutbox(
 ): Promise<void> {
   await run(
     db,
-    `UPDATE outbox SET state = 'enqueued', lease = NULL, enqueued_at = ?, error_code = ?
+    `UPDATE outbox SET state = 'enqueued', lease = NULL, enqueued_at = ?, available_at = ?, error_code = ?
      WHERE id = ? AND lease = ?`,
-    [retryAt, errorCode, id, lease],
+    [retryAt, retryAt, errorCode, id, lease],
   );
 }
 

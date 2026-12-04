@@ -1,0 +1,16 @@
+{
+  "vendor": "zebra",
+  "verified": true,
+  "sender": "com.symbol.datawedge",
+  "action": "im.plrs.passbook.reader.action.SCAN",
+  "extras": {
+    "com.symbol.datawedge.data_string": "PBPDF417|20261204|ADMIT1",
+    "com.symbol.datawedge.label_type": "LABEL-TYPE-PDF417",
+    "com.symbol.datawedge.source": "scanner",
+    "com.symbol.datawedge.decode_data": "(list, not read)"
+  },
+  "expect": {
+    "value": "PBPDF417|20261204|ADMIT1",
+    "symbology": "pdf417"
+  }
+}

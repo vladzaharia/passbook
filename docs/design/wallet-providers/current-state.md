@@ -18,7 +18,7 @@ A minute cron job (`wallet.enrolment_default`) enrols each entitled org in a rel
 
 - **Creates:** an org-level Test and Live enrolment per released provider and mode, on the platform source, each with its own callback key. Needs an active platform credential with a check passed in the last 24 h. Personal orgs are included. Developer, suspended, deleted and channel-blocked orgs are skipped.
 - **Test:** On at once.
-- **Live:** created Off. Turns On within about a minute of the org's first Test save for that provider. A shared save does not count.
+- **Live:** created Off. Stays Off until an admin turns it On; the job never enables a Live row.
 - **Samsung:** enrolled once its platform credential is added and checked.
 - **Never overrides:** any existing enrolment row (legacy, org-sourced, revoked, held, or switched Off). A row the org touches leaves the job's scope for good.
 - **Runs:** every minute. At most 50 candidates and 10 commits per provider and mode. Steady state writes nothing.

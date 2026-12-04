@@ -3,7 +3,7 @@ import { AppError, ConflictError } from '../../platform/errors.ts';
 
 const conflict = (message: string, code: string) => new ConflictError(message, code);
 
-export type Prerequisite = 'check' | 'round_trip' | 'source' | 'verified';
+export type Prerequisite = 'check' | 'source' | 'verified';
 
 /** An enable (or a source) that lacks something the caller can supply; `missing` names each. */
 export const prerequisite = (missing: Prerequisite[]) =>
@@ -22,11 +22,7 @@ export function mapWalletWriteError(error: unknown): unknown {
     return conflict('The platform holds this enrolment.', 'WALLET_ENROLMENT_HELD');
   if (/credential is in use|enrolment is in use|identity change needs retired/.test(text))
     return conflict('Retire the provider instances first.', 'WALLET_CREDENTIAL_IN_USE');
-  if (
-    /needs a fresh credential check|needs a Test round trip|needs a verified source|needs an active source/.test(
-      text,
-    )
-  )
+  if (/needs a fresh credential check|needs a verified source|needs an active source/.test(text))
     return prerequisite([]);
   if (/belongs to the platform|identity_hash/.test(text))
     return conflict('That provider identity is already in use.', 'WALLET_IDENTITY_TAKEN');

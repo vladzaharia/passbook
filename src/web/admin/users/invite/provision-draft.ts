@@ -2,28 +2,19 @@ import { useState } from 'react';
 import type { OrgRole } from '@/shared/contracts/org-membership.ts';
 import { InvitationEmailSchema } from '@/shared/contracts/org-membership.ts';
 import { CreateOrgSchema } from '@/shared/contracts/orgs.ts';
-import {
-  type CreatePlatformInvitation,
-  PLATFORM_INVITATION_MAX_GROUPS,
-} from '@/shared/contracts/platform-invitations.ts';
-import { PROVISION_COPY } from '@/shared/copy/platform-invite.ts';
+import type { CreatePlatformInvitation } from '@/shared/contracts/platform-invitations.ts';
+import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { slugify } from '../../orgs/create-org-dialog.tsx';
+import type { RoleKey } from './provision-roles.ts';
 import { stashedDraft } from './provision-stash.ts';
-
-export type OrgMode = 'none' | 'existing' | 'new';
 
 const PRESET = CreateOrgSchema.shape.preset;
 const SLUG = /^[a-z0-9][a-z0-9-]{1,63}$/;
 
-export interface ProvisionDraft {
-  email: string;
-  name: string;
-  developer: boolean;
-  support: boolean;
-  /** Wanted; it only counts with developer access or an organization. */
-  personalWanted: boolean;
-  groups: string[];
-  orgMode: OrgMode;
+export const DEFAULT_PRESET = 'standard';
+
+export interface OrgRow {
+  mode: 'existing' | 'new';
   orgId: string | undefined;
   orgLabel: string | undefined;
   roles: OrgRole[];
@@ -33,100 +24,132 @@ export interface ProvisionDraft {
   preset: string;
 }
 
-export const emptyDraft = (org?: { id: string; name: string }): ProvisionDraft => ({
-  email: '',
-  name: '',
-  developer: false,
-  support: false,
-  personalWanted: true,
-  groups: [],
-  orgMode: org ? 'existing' : 'none',
+export interface ProvisionDraft {
+  email: string;
+  name: string;
+  roles: Record<RoleKey, boolean>;
+  /** One row today: the contract takes one organization per invitation. */
+  orgs: OrgRow[];
+}
+
+export const emptyRow = (org?: { id: string; name: string }): OrgRow => ({
+  mode: 'existing',
   orgId: org?.id,
   orgLabel: org?.name,
   roles: org ? ['pass_operator'] : [],
   newName: '',
   newSlug: '',
   slugEdited: false,
-  preset: 'standard',
+  preset: DEFAULT_PRESET,
 });
 
-/** The draft and its setters; `patch` merges, `setNewName` keeps the slug following the name until it is typed. */
+export const emptyDraft = (org?: { id: string; name: string }): ProvisionDraft => ({
+  email: '',
+  name: '',
+  roles: { developer: false, console: Boolean(org), personal: false },
+  orgs: [emptyRow(org)],
+});
+
+/** What the org step still needs from the plan of the chosen organization. */
+export interface SeatState {
+  full: boolean;
+  loading: boolean;
+}
+
+/** The draft and its setters; `setNewName` keeps the slug following the name until it is typed. */
 export function useProvisionDraft(org?: { id: string; name: string }) {
-  const [draft, setDraft] = useState(() => stashedDraft() ?? emptyDraft(org));
+  const [draft, setDraft] = useState(() => {
+    const saved = stashedDraft();
+    return saved && Array.isArray(saved.orgs) && saved.roles ? saved : emptyDraft(org);
+  });
   const patch = (next: Partial<ProvisionDraft>) => setDraft((d) => ({ ...d, ...next }));
+  const setRole = (key: RoleKey, on: boolean) =>
+    setDraft((d) => ({ ...d, roles: { ...d.roles, [key]: on } }));
+  const setRoleOn = (key: RoleKey, on: boolean) => {
+    setRole(key, on);
+    // Console Access off drops the organization row with it.
+    if (key === 'console' && !on) setDraft((d) => ({ ...d, orgs: [emptyRow()] }));
+  };
+  const patchRow = (index: number, next: Partial<OrgRow>) =>
+    setDraft((d) => ({ ...d, orgs: d.orgs.map((o, i) => (i === index ? { ...o, ...next } : o)) }));
   return {
     draft,
     patch,
+    setRole: setRoleOn,
+    patchRow,
     reset: () => setDraft(emptyDraft(org)),
-    setNewName: (newName: string) =>
-      setDraft((d) => ({ ...d, newName, ...(d.slugEdited ? {} : { newSlug: slugify(newName) }) })),
+    setNewName: (index: number, newName: string) =>
+      setDraft((d) => ({
+        ...d,
+        orgs: d.orgs.map((o, i) =>
+          i === index
+            ? { ...o, newName, ...(o.slugEdited ? {} : { newSlug: slugify(newName) }) }
+            : o,
+        ),
+      })),
   };
 }
 
-export const hasOrg = (d: ProvisionDraft) => d.orgMode !== 'none';
-/** Personal org needs developer access or an organization. */
-export const personalOn = (d: ProvisionDraft) => d.personalWanted && (d.developer || hasOrg(d));
-export const nothingChosen = (d: ProvisionDraft) =>
-  !d.developer && !d.support && d.groups.length === 0 && !hasOrg(d);
-
-/** Support alone cannot sign in: it needs developer access or an organization. */
-export const supportAlone = (d: ProvisionDraft) => d.support && !d.developer && !hasOrg(d);
+export const needsOrg = (d: ProvisionDraft) => d.roles.console;
+export const anyRole = (d: ProvisionDraft) =>
+  d.roles.developer || d.roles.console || d.roles.personal;
 
 /** Blocking problems per step, a pure function of the draft. */
-export function provisionErrors(d: ProvisionDraft) {
+export function provisionErrors(d: ProvisionDraft, seat: SeatState, plansLoading: boolean) {
   const clean = (o: Record<string, string | undefined>) =>
     Object.fromEntries(Object.entries(o).filter(([, v]) => v));
+  const row = d.orgs[0];
+  const existing = row?.mode === 'existing';
+  const fresh = row?.mode === 'new';
   return {
     person: clean({
-      email: InvitationEmailSchema.safeParse(d.email).success ? undefined : PROVISION_COPY.email,
+      email: InvitationEmailSchema.safeParse(d.email).success ? undefined : COPY.email,
     }),
-    access: clean({
-      groups:
-        d.groups.length > PLATFORM_INVITATION_MAX_GROUPS
-          ? `Choose at most ${PLATFORM_INVITATION_MAX_GROUPS} groups.`
-          : undefined,
-    }),
-    org: clean({
-      none: nothingChosen(d)
-        ? PROVISION_COPY.nothing
-        : supportAlone(d)
-          ? PROVISION_COPY.supportAlone
-          : undefined,
-      orgId: d.orgMode === 'existing' && !d.orgId ? 'Choose an organization.' : undefined,
-      roles: d.orgMode === 'existing' && d.roles.length === 0 ? 'Choose a role.' : undefined,
-      name: d.orgMode === 'new' && !d.newName.trim() ? 'Required.' : undefined,
-      slug:
-        d.orgMode === 'new' && !SLUG.test(d.newSlug)
-          ? 'Use 2 to 64 lowercase letters, digits or hyphens.'
-          : undefined,
-      preset:
-        d.orgMode === 'new' && !PRESET.safeParse(d.preset).success ? 'Choose a plan.' : undefined,
-    }),
+    access: clean({ access: anyRole(d) ? undefined : COPY.noRole }),
+    org: needsOrg(d)
+      ? clean({
+          orgId: existing
+            ? row.orgId
+              ? seat.full
+                ? COPY.seatsFull
+                : undefined
+              : COPY.chooseOrg
+            : undefined,
+          wait:
+            (existing && row.orgId && seat.loading) || (fresh && plansLoading) ? 'wait' : undefined,
+          roles: existing && row.roles.length === 0 ? COPY.noRole : undefined,
+          name: fresh && !row.newName.trim() ? COPY.required : undefined,
+          slug: fresh && !SLUG.test(row.newSlug) ? COPY.slugFormat : undefined,
+        })
+      : {},
   };
 }
 
-/** The request body; `personal` is sent as the effective value. */
+/** The request body; `personal` and `developer` are sent explicitly. */
 export function provisionBody(d: ProvisionDraft): Record<string, unknown> {
-  const preset = PRESET.safeParse(d.preset);
+  const row = d.orgs[0];
+  const preset = PRESET.safeParse(row?.preset);
   const org: CreatePlatformInvitation['org'] =
-    d.orgMode === 'existing' && d.orgId
-      ? { mode: 'existing', orgId: d.orgId, roles: d.roles }
-      : d.orgMode === 'new'
-        ? {
-            mode: 'new',
-            name: d.newName.trim(),
-            slug: d.newSlug,
-            ...(preset.success && preset.data ? { preset: preset.data } : {}),
-          }
-        : undefined;
+    !needsOrg(d) || !row
+      ? undefined
+      : row.mode === 'existing' && row.orgId
+        ? { mode: 'existing', orgId: row.orgId, roles: row.roles }
+        : row.mode === 'new'
+          ? {
+              mode: 'new',
+              name: row.newName.trim(),
+              slug: row.newSlug,
+              ...(preset.success && preset.data ? { preset: preset.data } : {}),
+            }
+          : undefined;
   const name = d.name.trim();
   return {
     email: d.email.trim(),
     ...(name ? { name } : {}),
-    groups: d.groups,
-    developer: d.developer,
-    support: d.support,
-    personal: personalOn(d),
+    groups: [],
+    developer: d.roles.developer,
+    support: false,
+    personal: d.roles.personal,
     ...(org ? { org } : {}),
   };
 }
