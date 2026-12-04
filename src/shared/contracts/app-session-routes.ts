@@ -243,6 +243,7 @@ export const APP_STEP_UP_ROUTES: readonly string[] = [
   'POST /api/v1/scan-staff/:id/reset-pin',
   'POST /api/v1/scan-staff/:id/badges',
   'POST /api/v1/scan-staff/:id/badge-pin/reset',
+  'POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code',
   'POST /api/v1/scan-staff/reset-untagged',
   'POST /api/v1/scanners',
   'POST /api/v1/scanning-sessions/:id/devices',

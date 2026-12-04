@@ -1,3 +1,4 @@
+import { AuthorityError } from './authority-error.ts';
 import { billingAccountsRestricted } from './authority-restricted/billing-accounts.ts';
 import { billingCatalogRestricted } from './authority-restricted/billing-catalog.ts';
 import { billingLinkageRestricted } from './authority-restricted/billing-linkage.ts';
@@ -104,3 +105,15 @@ export function upsertColumnRefusal(
     ...(options.inc ?? []),
   ]);
 }
+
+const refuse = (refused: string | null): void => {
+  if (refused) throw new AuthorityError('GRANT_SCOPE_OVERRIDE', refused);
+};
+
+/** Throws when an update sets a column only another purpose may set (`RESTRICTED_COLUMNS`). */
+export const assertUpdateColumns = (...a: Parameters<typeof updateColumnRefusal>): void =>
+  refuse(updateColumnRefusal(...a));
+
+/** The same for an upsert's conflict update. */
+export const assertUpsertColumns = (...a: Parameters<typeof upsertColumnRefusal>): void =>
+  refuse(upsertColumnRefusal(...a));
