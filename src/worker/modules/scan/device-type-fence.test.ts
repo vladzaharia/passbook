@@ -1,0 +1,114 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { run } from '../../platform/db.ts';
+import { typeSwitchFixture } from './device-type-switch-test-fixtures.ts';
+
+const t = typeSwitchFixture();
+const { fx, switchTo, setPlan } = t;
+beforeAll(() => t.setup('Fence'));
+
+async function paired(name: string, type?: 'operator' | 'kiosk') {
+  const made = await fx.device(t.sessionId, name);
+  const headers = await fx.pair(made.pairing?.code ?? '');
+  if (type) expect((await switchTo(made.id, type)).status).toBe(200);
+  const call = (method: string, path: string, scanType?: string, body?: unknown) =>
+    fx.call(method, path, body, { ...headers, ...(scanType ? { 'x-scan-type': scanType } : {}) });
+  return { id: made.id, call };
+}
+
+describe('the type fence', () => {
+  it('refuses the old header on a warm cache and on a cold one, and passes a missing header', async () => {
+    const warm = await paired('warm');
+    const cold = await paired('cold');
+    expect((await warm.call('GET', '/scan/session', 'scanner')).status).toBe(200);
+    expect((await warm.call('GET', '/scan/session', 'scanner')).status).toBe(200);
+    expect((await switchTo(warm.id, 'customer')).status).toBe(200);
+    expect((await switchTo(cold.id, 'customer')).status).toBe(200);
+    for (const d of [warm, cold]) {
+      await expectProblem(
+        await d.call('GET', '/scan/session', 'scanner'),
+        409,
+        'DEVICE_TYPE_CHANGED',
+      );
+      expect((await d.call('GET', '/scan/session', 'customer')).status).toBe(200);
+      expect((await d.call('GET', '/scan/session')).status).toBe(200);
+    }
+  });
+
+  it('refuses act and resolve, and a header of no type', async () => {
+    const d = await paired('acts');
+    expect((await switchTo(d.id, 'operator')).status).toBe(200);
+    for (const path of ['/scan/actions', '/scan/resolve'])
+      await expectProblem(await d.call('POST', path, 'scanner', {}), 409, 'DEVICE_TYPE_CHANGED');
+    await expectProblem(await d.call('GET', '/scan/session', 'bogus'), 409, 'DEVICE_TYPE_CHANGED');
+  });
+
+  it('tells an Operator from a Scanner by the layout', async () => {
+    const d = await paired('layout', 'operator');
+    expect((await d.call('GET', '/scan/session', 'operator')).status).toBe(200);
+    await expectProblem(
+      await d.call('GET', '/scan/session', 'scanner'),
+      409,
+      'DEVICE_TYPE_CHANGED',
+    );
+  });
+
+  it('never fences POST /scan/device or the type read', async () => {
+    const d = await paired('exempt');
+    expect((await switchTo(d.id, 'customer')).status).toBe(200);
+    expect((await d.call('GET', '/scan/device/type', 'scanner')).status).toBe(200);
+    const report = await d.call('POST', '/scan/device', 'scanner', { capabilities: {} });
+    expect(report.status).not.toBe(409);
+  });
+});
+
+describe('GET /scan/device/type', () => {
+  it('answers the stored type and epoch for every type', async () => {
+    const d = await paired('read');
+    const read = async () =>
+      (await (await d.call('GET', '/scan/device/type')).json()) as {
+        type: string;
+        configEpoch: number;
+        suspended: boolean;
+      };
+    const first = await read();
+    expect(first).toMatchObject({ type: 'scanner', suspended: false });
+    for (const type of ['operator', 'customer', 'kiosk'] as const) {
+      expect((await switchTo(d.id, type)).status).toBe(200);
+      const next = await read();
+      expect(next.type).toBe(type);
+      expect(next.configEpoch).toBeGreaterThan(first.configEpoch);
+    }
+  });
+
+  it('answers a paused Kiosk, and a lapsed one with suspended and the stored type', async () => {
+    const d = await paired('lapsed', 'kiosk');
+    await run(fx.kit.env.DB, 'UPDATE scanners SET paused_at = ? WHERE id = ?', [
+      fx.kit.clock.now(),
+      d.id,
+    ]);
+    await setPlan('starter');
+    const res = await d.call('GET', '/scan/device/type');
+    await setPlan('business');
+    expect(res.status, await res.clone().text()).toBe(200);
+    expect(await res.json()).toMatchObject({ type: 'kiosk', suspended: true });
+  });
+
+  it('refuses an admin session and a missing credential', async () => {
+    expect((await fx.call('GET', '/scan/device/type')).status).toBeGreaterThanOrEqual(400);
+    const res = await fx.call('GET', '/scan/device/type', undefined, {});
+    expect(res.status).toBe(401);
+  });
+
+  it.each(['unpaired', 'removed'] as const)('401 with reason %s once revoked', async (reason) => {
+    const d = await paired(`gone-${reason}`);
+    await run(
+      fx.kit.env.DB,
+      'UPDATE scanners SET revoked_at = ?, revoked_reason = ? WHERE id = ?',
+      [fx.kit.clock.now(), reason === 'unpaired' ? 'unpaired' : null, d.id],
+    );
+    const res = await d.call('GET', '/scan/device/type');
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({ reason });
+  });
+});

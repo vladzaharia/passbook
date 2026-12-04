@@ -2354,6 +2354,15 @@
       ]
     },
     {
+      "code": "DEVICE_TYPE_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "DEVICE_TYPE_UNSUPPORTED",
       "statuses": [
         422
