@@ -347,6 +347,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/developer/sandbox/reopen",
         "POST /api/v1/developer/sandbox/reset",
         "POST /api/v1/identities",
+        "POST /api/v1/identities/:id/renew",
         "POST /api/v1/identities/:id/retire",
         "POST /api/v1/identities/:id/revoke-certificate",
         "POST /api/v1/identities/:id/rotate",
