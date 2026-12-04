@@ -79,15 +79,21 @@ export async function fetchListPage(
   }
 }
 
-/** `instanceId` is in the key: hand-off children share a runId and restart at page 0. */
+/** The chain seq is in the key: hand-off children share a runId and instanceId and restart at page 0. */
 export const pageScope = (
-  p: { orgId: string; connectionId: string; runId: string; instanceId: string },
+  p: {
+    orgId: string;
+    connectionId: string;
+    runId: string;
+    instanceId: string;
+    chain?: { seq: number };
+  },
   page: number,
 ): PageScope => ({
   orgId: p.orgId,
   connectionId: p.connectionId,
   runId: p.runId,
-  instanceId: p.instanceId,
+  instanceId: `${p.instanceId}-c${p.chain?.seq ?? 0}`,
   page,
 });
 

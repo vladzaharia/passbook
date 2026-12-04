@@ -4,6 +4,7 @@ import { resetDeps, setDeps } from './deps.ts';
 import { getConnection } from './repo.ts';
 import { seedConnectionWorkflow } from './runtime-fixtures.ts';
 import * as service from './service.ts';
+import { pageScope } from './sync-page.ts';
 import { putSyncPage, readSyncPage, sweepSyncPages } from './sync-page-store.ts';
 import { executeSync, type StepLike, type SyncRunParams } from './sync-runner.ts';
 import { type Kit, makeKit, publicResolver } from './test-kit.ts';
@@ -25,6 +26,13 @@ const keys = async () =>
   (await kit.env.BUCKET.list({ prefix: `uploads/connection-sync/${kit.org.id}/` })).objects;
 
 describe('sync page store', () => {
+  it('keys hand-off instances apart by chain seq', () => {
+    const base = { orgId: 'o', connectionId: 'c1', runId: 'r1', instanceId: 'r1' };
+    const a = pageScope({ ...base, chain: { seq: 1 } }, 0);
+    const b = pageScope({ ...base, chain: { seq: 2 } }, 0);
+    expect(a.instanceId).not.toBe(b.instanceId);
+  });
+
   it('seals the page and opens it only under its own scope', async () => {
     const changes = [{ ref: 'secret-ref-1', record: { name: 'Ada Lovelace' } }] as never;
     const key = await putSyncPage(kit.sctx, scope(), changes);
@@ -157,5 +165,7 @@ describe('a sync run', () => {
     );
     await executeSync(kit.sctx, step, t.params);
     expect(t.names).not.toContain('page-0-apply-0');
+    expect(t.names).not.toContain('page-0-cursor');
+    expect((await t.runRow())?.outcome).toBe('skipped');
   });
 });
