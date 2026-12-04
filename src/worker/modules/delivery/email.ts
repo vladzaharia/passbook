@@ -12,19 +12,17 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { openEmailPersonalizationWindow } from '../apple/repo-personalize-window.ts';
 import { deliverBundleEmail } from '../bundles/deliver.ts';
 import { holderChannels, recordCopy } from '../channels/gate.ts';
-import { assertSignedObject, isPreviewOnlyOrg, testPreviewUrl } from '../developer/fence.ts';
+import { isPreviewOnlyOrg, testPreviewUrl } from '../developer/fence.ts';
 import { isJoinCard } from '../join/repo-issues.ts';
 import { isOrgActive } from '../orgs/active.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { holderOrgName } from '../passes/brand-layer.ts';
 import { depsOf } from '../passes/deps.ts';
 import { parseStoredPassJson } from '../passes/detail.ts';
-import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { passLinkToken } from '../passes/pass-links.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { holderPassJson } from '../passes/rolling-holder.ts';
-import { currentPassBytes } from '../passes/timed-variant.ts';
 import { passImages } from '../public/service.ts';
 import { captureEmail } from '../sandbox/capture.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
@@ -34,14 +32,10 @@ import { listWalletOffers } from '../wallet-providers/offers.ts';
 import { deliverBadgeNotice } from './badge-notice.ts';
 import { BadgeNoticePayloadSchema } from './badge-notice-payload.ts';
 import { matchesPass, PassEmailIntentSchema } from './binding.ts';
+import { passAttachment } from './email-attachment.ts';
 import { finishSent } from './email-finish.ts';
 import { orgFromName, passEmailOrgName } from './email-from.ts';
-import {
-  failEmail,
-  PermanentEmailError,
-  recordEmailOutcome,
-  uncertainEmail,
-} from './email-outcome.ts';
+import { failEmail, recordEmailOutcome, uncertainEmail } from './email-outcome.ts';
 import { emailSupport } from './email-support.ts';
 import { cancelIfSuppressed, SUPPRESSED_CODE, unsubscribeFor } from './email-suppressed.ts';
 import { holderNoticeCopy } from './notice-copy.ts';
@@ -255,15 +249,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
   };
   let attachments: { filename: string; type: string; content: Uint8Array }[] | undefined;
   try {
-    if (attachApple) {
-      assertSignedObject(pass.objectKey);
-      if ((await guardLinkedOutlet(ctx, pass, 'withhold')).linked)
-        throw new PermanentEmailError('A badge pass goes out as a link only.');
-      // The pass as its last event boundary left it (docs/design/event-boundaries.md).
-      const content = await currentPassBytes(ctx, pass);
-      if (!content) throw new PermanentEmailError('Pass object is missing.');
-      attachments = [{ filename: 'pass.pkpass', type: 'application/vnd.apple.pkpass', content }];
-    }
+    if (attachApple) attachments = await passAttachment(ctx, pass);
     if (!(await stillCurrent())) return;
   } catch (error) {
     await failEmail(ctx, claimed, target, error);
