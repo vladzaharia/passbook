@@ -46,6 +46,8 @@ const SCOPES = [
   'nfc:write',
   'wallet:read',
   'billing:read',
+  'data-requests:read',
+  'data-requests:write',
 ];
 
 /** A sandbox key holds no key minting, terminal scope or scanning setup (SANDBOX_KEY_SCOPES). */

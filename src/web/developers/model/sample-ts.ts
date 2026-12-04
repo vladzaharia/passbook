@@ -72,7 +72,7 @@ export function tsSample(op: SampleOp): string {
   ];
   if (options.length > 0) args.push(`{ ${options.join(', ')} }`);
   const call = `pb.${op.sdkCall.slice(3)}(${args.join(', ')})`;
-  const use = op.paged
+  const use = op.paged && op.cursorList
     ? [`for await (const item of ${call}) console.log(item);`]
     : op.download
       ? [`await ${call};`]
