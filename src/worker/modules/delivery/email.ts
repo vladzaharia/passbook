@@ -23,6 +23,7 @@ import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { passLinkToken } from '../passes/pass-links.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
+import { holderProjection, isRollingPass } from '../passes/rolling-holder.ts';
 import { currentPassBytes } from '../passes/timed-variant.ts';
 import { passImages } from '../public/service.ts';
 import { captureEmail } from '../sandbox/capture.ts';
@@ -138,7 +139,14 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     await finishOutbox(db, row.id, lease, 'cancelled', ctx.clock.now(), 'DELIVERY_ARTIFACT_GONE');
     return;
   }
-  const passJson = parseStoredPassJson(artifact.pass_json);
+  const storedJson = parseStoredPassJson(artifact.pass_json);
+  // A rolling pass's mail never carries the static scan code (D11).
+  const passJson = holderProjection(
+    storedJson,
+    pass.scanCode,
+    (await isRollingPass(db, [pass.id])).has(pass.id),
+    { log: ctx.log, orgId: pass.orgId },
+  );
   let plainToken: string | null;
   try {
     // A linked badge pass's link goes out only in the stepped-up admin resend.

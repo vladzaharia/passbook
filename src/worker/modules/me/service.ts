@@ -89,7 +89,10 @@ async function toPass(
   });
   const base = plainToken === null ? null : `${baseUrl(ctx.env)}/p/${plainToken}`;
   const brand = row.brand_id ? await brandOf(row.org_id, row.brand_id) : null;
-  const passJson = holderProjection(parsePassJson(ctx, row), row.scan_code, row.rolling === 1);
+  const passJson = holderProjection(parsePassJson(ctx, row), row.scan_code, row.rolling === 1, {
+    log: ctx.log,
+    orgId: row.org_id,
+  });
   const readOnly = row.read_only === 1;
   const { linked } = await guardLinkedOutlet(
     ctx,

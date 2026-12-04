@@ -155,7 +155,10 @@ export async function pageModel(ctx: ServiceContext, pass: Pass): Promise<Public
   }
   const rolling = (await isRollingPass(ctx.env.DB, [pass.id])).has(pass.id);
   return {
-    passJson: holderProjection(passJson, pass.scanCode, rolling),
+    passJson: holderProjection(passJson, pass.scanCode, rolling, {
+      log: ctx.log,
+      orgId: pass.orgId,
+    }),
     assets,
     orgName: await holderOrgName(ctx.env.DB, pass.orgId, org?.name, pass.brandId),
     removal: pass.removedAt !== null ? { message: removal?.message?.trim() || null } : null,

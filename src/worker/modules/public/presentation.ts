@@ -108,15 +108,16 @@ export async function presentationForPass(ctx: ServiceContext, pass: Pass) {
   }
   const orgName = await holderOrgName(ctx.env.DB, pass.orgId, org?.name, pass.brandId);
   const rolling = (await isRollingPass(ctx.env.DB, [pass.id])).has(pass.id);
+  const shown = json
+    ? holderProjection(json, pass.scanCode, rolling, { log: ctx.log, orgId: pass.orgId })
+    : null;
   const model = {
     // A rolling pass never falls back to the static scan code (D11).
-    barcode: json
-      ? barcodeOf(holderProjection(json, pass.scanCode, rolling), rolling ? null : pass.scanCode)
-      : null,
+    barcode: shown ? barcodeOf(shown, rolling ? null : pass.scanCode) : null,
     rolling,
     orgName,
     brand,
-    passTitle: pass.displayTitle ?? json?.description ?? orgName,
+    passTitle: pass.displayTitle ?? shown?.description ?? orgName,
     mode: pass.mode,
     /** The pass's own expiry, so a saved copy is never shown past it. */
     expiresAt: json ? validityOf(json, ctx.clock.now()).validUntil : null,
