@@ -259435,6 +259435,7 @@
           "resource": "scanStaff.badges",
           "method": "sendInvite"
         },
+        "description": "Sends the staff member their badge invite email again.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

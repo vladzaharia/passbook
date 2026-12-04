@@ -306,6 +306,7 @@
     }
   },
   "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite": {
+    "description": "Sends the staff member their badge invite email again.",
     "response": {
       "invitedAt": 1795570500000
     }
