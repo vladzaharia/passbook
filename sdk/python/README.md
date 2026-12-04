@@ -77,3 +77,7 @@ Pass the body exactly as received. The signature is HMAC-SHA256 over `<timestamp
 ## Maintaining
 
 `passbook/_generated` and `tests/ops.json` are generated: `node tools/gen-sdk-py.ts` at the repository root rewrites them from `docs/api/openapi.v1.json` and `docs/api/sdk-names.json`, and `--check` fails on drift. Test with `pip install -e '.[test]' && pytest`. Publishing is the owner's step.
+
+## Tag station
+
+`pip install "passbook-sdk[station]"` adds `passbook station program`, which keys factory NTAG 424 tags on a USB PC/SC reader through the program relay. The key comes from `PASSBOOK_KEY` or the OS keychain (`passbook station key`), never an argument, and needs `nfc:program`. See the [tag station guide](https://passbook.mobile/developers/guides/tag-station).

@@ -1,0 +1,290 @@
+{
+  "name": "program-tear",
+  "uid": "04518dfaa96180",
+  "hint": "6180",
+  "events": [
+    {
+      "t": "card",
+      "apdu": "00a4040c07d276000085010100",
+      "response": "9000"
+    },
+    {
+      "t": "card",
+      "apdu": "9060000000",
+      "response": "0404083000110591af"
+    },
+    {
+      "t": "card",
+      "apdu": "90af000000",
+      "response": "0404020101110591af"
+    },
+    {
+      "t": "card",
+      "apdu": "90af000000",
+      "response": "04518dfaa96180cd65935d4021189100"
+    },
+    {
+      "t": "card",
+      "apdu": "903c0000010000",
+      "response": "23d428857db99e26f3ebef600dd968240d1ccb92ff1c5154b6816bd3203ec4545b1d1e6107f46b8de05e008a2dedcade2cff29abcc2630629100"
+    },
+    {
+      "t": "card",
+      "apdu": "9071000002000000",
+      "response": "0390602b00116fa97e48aafcf2e5060991af"
+    },
+    {
+      "t": "server",
+      "op": "start",
+      "request": {
+        "uid": "04518dfaa96180",
+        "version": "040408300011050404020101110504518dfaa96180cd65935d402118",
+        "sig": "23d428857db99e26f3ebef600dd968240d1ccb92ff1c5154b6816bd3203ec4545b1d1e6107f46b8de05e008a2dedcade2cff29abcc263062",
+        "auth1": "0390602b00116fa97e48aafcf2e50609",
+        "purpose": "blank",
+        "idem": "hold-0002"
+      },
+      "response": {
+        "id": "program-1",
+        "resume": false,
+        "apdus": [
+          "90af0000200390602b00116fa97e48aafcf2e5060965a340173d1c99a17da7247e2624afea00"
+        ],
+        "expiresAt": 1800000000000
+      }
+    },
+    {
+      "t": "card",
+      "apdu": "90af0000200390602b00116fa97e48aafcf2e5060965a340173d1c99a17da7247e2624afea00",
+      "response": "21bfa482fbfaf38a4a3739242283a97e9f6af78e3dff8114cdfa8871ba7eaa9d9100"
+    },
+    {
+      "t": "server",
+      "op": "auth",
+      "request": {
+        "responses": [
+          "21bfa482fbfaf38a4a3739242283a97e9f6af78e3dff8114cdfa8871ba7eaa9d9100"
+        ]
+      },
+      "response": {
+        "next": "script",
+        "apdus": [
+          "908d00005e020000005700000055d10151550470617373626f6f6b2e6d6f62696c652f742f6b303030303030313f703d3030303030303030303030303030303030303030303030303030303030303030266d3d3030303030303030303030303030303000",
+          "905f000019027d6b4613f2645df9d2ce77bde24b1cb1cdb7785f4c9ba7f600",
+          "90c40000290164e12ff36bc976049d5fc8db16ab16fee7d2d31c7da4a491eb6f860d844cd72d85366488007afe3a00",
+          "90c40000290210b4b804d50f6b828bd31ae133dd7174916004606db888f21807d07136b2aae819a9fe5ca3c9407300",
+          "90c400002903a43c8182ad19bb5ae6ebefd13db4e118eb2d50b42b38caf53effa10982ccc9b3c0065aa7a7105d0400",
+          "90c400002904fae41a9d00c2bfc2fb284e8b6787f97aca5891f3d819d25034f7624ab63f85e8d7e94a40498df5ee00",
+          "90c400002900a226443a86c3cb4a4fb117dbb1cf7059d5e2dc6de5e92d331d52e91e3f2de58eebea56360c71ccd800"
+        ],
+        "stopOn": "9100"
+      }
+    },
+    {
+      "t": "card",
+      "apdu": "908d00005e020000005700000055d10151550470617373626f6f6b2e6d6f62696c652f742f6b303030303030313f703d3030303030303030303030303030303030303030303030303030303030303030266d3d3030303030303030303030303030303000",
+      "response": "9100"
+    },
+    {
+      "t": "card",
+      "apdu": "905f000019027d6b4613f2645df9d2ce77bde24b1cb1cdb7785f4c9ba7f600",
+      "response": "981ac514701b43a69100"
+    },
+    {
+      "t": "lost",
+      "apdu": "90c40000290164e12ff36bc976049d5fc8db16ab16fee7d2d31c7da4a491eb6f860d844cd72d85366488007afe3a00"
+    },
+    {
+      "t": "reattach"
+    },
+    {
+      "t": "card",
+      "apdu": "00a4040c07d276000085010100",
+      "response": "9000"
+    },
+    {
+      "t": "card",
+      "apdu": "9060000000",
+      "response": "0404083000110591af"
+    },
+    {
+      "t": "card",
+      "apdu": "90af000000",
+      "response": "0404020101110591af"
+    },
+    {
+      "t": "card",
+      "apdu": "90af000000",
+      "response": "04518dfaa96180cd65935d4021189100"
+    },
+    {
+      "t": "card",
+      "apdu": "903c0000010000",
+      "response": "23d428857db99e26f3ebef600dd968240d1ccb92ff1c5154b6816bd3203ec4545b1d1e6107f46b8de05e008a2dedcade2cff29abcc2630629100"
+    },
+    {
+      "t": "card",
+      "apdu": "9071000002000000",
+      "response": "477f61ea1f0b1ccb12a6d2fcc6171ed091af"
+    },
+    {
+      "t": "server",
+      "op": "start",
+      "request": {
+        "uid": "04518dfaa96180",
+        "version": "040408300011050404020101110504518dfaa96180cd65935d402118",
+        "sig": "23d428857db99e26f3ebef600dd968240d1ccb92ff1c5154b6816bd3203ec4545b1d1e6107f46b8de05e008a2dedcade2cff29abcc263062",
+        "auth1": "477f61ea1f0b1ccb12a6d2fcc6171ed0",
+        "purpose": "blank",
+        "idem": "hold-0003"
+      },
+      "response": {
+        "id": "program-1",
+        "resume": true,
+        "apdus": [
+          "90af0000200390602b00116fa97e48aafcf2e5060938abf7512437e88da73f1d2e3104349500"
+        ],
+        "expiresAt": 1800000000000
+      }
+    },
+    {
+      "t": "card",
+      "apdu": "90af0000200390602b00116fa97e48aafcf2e5060938abf7512437e88da73f1d2e3104349500",
+      "response": "fbf33dd07c356ee411b8c00d8391a8f5ea6c91821e98ba60a2520acba0dcdbb69100"
+    },
+    {
+      "t": "server",
+      "op": "auth",
+      "request": {
+        "responses": [
+          "fbf33dd07c356ee411b8c00d8391a8f5ea6c91821e98ba60a2520acba0dcdbb69100"
+        ]
+      },
+      "response": {
+        "next": "probe",
+        "apdus": [
+          "906400000901d181be583fc834b500",
+          "906400000902fb1749b5dad66e7400",
+          "90640000090389caa0a8aed6f59500",
+          "906400000904f61c8e1ac1b0926f00"
+        ],
+        "stopOn": "9100"
+      }
+    },
+    {
+      "t": "card",
+      "apdu": "906400000901d181be583fc834b500",
+      "response": "03839ed2d6a7a0772e9100"
+    },
+    {
+      "t": "card",
+      "apdu": "906400000902fb1749b5dad66e7400",
+      "response": "003af32e90582e8b7f9100"
+    },
+    {
+      "t": "card",
+      "apdu": "90640000090389caa0a8aed6f59500",
+      "response": "000ca2f24867b826f59100"
+    },
+    {
+      "t": "card",
+      "apdu": "906400000904f61c8e1ac1b0926f00",
+      "response": "005ea5b34e377102769100"
+    },
+    {
+      "t": "server",
+      "op": "probe",
+      "request": {
+        "responses": [
+          "03839ed2d6a7a0772e9100",
+          "003af32e90582e8b7f9100",
+          "000ca2f24867b826f59100",
+          "005ea5b34e377102769100"
+        ]
+      },
+      "response": {
+        "next": "script",
+        "apdus": [
+          "908d00005e020000005700000055d10151550470617373626f6f6b2e6d6f62696c652f742f6b303030303030313f703d3030303030303030303030303030303030303030303030303030303030303030266d3d3030303030303030303030303030303000",
+          "905f00001902254edaed923701f28cbad574acaab4bce4751c2aed3dddef00",
+          "90c400002901a2d83aac06e5dd2ac11ad7e934fe1d708e76fb26fc5788621433bad42549a3eff57d655b5f23d7e100",
+          "90c4000029025aeb9ded6dd3c5086e6800526f9db255a60a74983344d5b9e5899ad4800c2ea76012fe09d436ecb700",
+          "90c400002903e16be2fea70026960b4e240bd1602e5bbaff43c3fb1ed2909d905dc236a258aff1fc533c7bfe5bcb00",
+          "90c40000290469d5ace8c2ada1ae8a94ab28a8b04706f32fcbaa8746634731f1d245ae7929c4801450c4105e0a3000",
+          "90c400002900562ff5a072456a2f8aa15ae82d8409f0f17691c3765fd8fa154994c8cdb941353bdb117c78b3db6a00"
+        ],
+        "stopOn": "9100"
+      }
+    },
+    {
+      "t": "card",
+      "apdu": "908d00005e020000005700000055d10151550470617373626f6f6b2e6d6f62696c652f742f6b303030303030313f703d3030303030303030303030303030303030303030303030303030303030303030266d3d3030303030303030303030303030303000",
+      "response": "9100"
+    },
+    {
+      "t": "card",
+      "apdu": "905f00001902254edaed923701f28cbad574acaab4bce4751c2aed3dddef00",
+      "response": "1f4c5b04fa8569389100"
+    },
+    {
+      "t": "card",
+      "apdu": "90c400002901a2d83aac06e5dd2ac11ad7e934fe1d708e76fb26fc5788621433bad42549a3eff57d655b5f23d7e100",
+      "response": "1e3dae70e3fa5eb39100"
+    },
+    {
+      "t": "card",
+      "apdu": "90c4000029025aeb9ded6dd3c5086e6800526f9db255a60a74983344d5b9e5899ad4800c2ea76012fe09d436ecb700",
+      "response": "5cecec6f84cdcced9100"
+    },
+    {
+      "t": "card",
+      "apdu": "90c400002903e16be2fea70026960b4e240bd1602e5bbaff43c3fb1ed2909d905dc236a258aff1fc533c7bfe5bcb00",
+      "response": "86f3866ba737e16b9100"
+    },
+    {
+      "t": "card",
+      "apdu": "90c40000290469d5ace8c2ada1ae8a94ab28a8b04706f32fcbaa8746634731f1d245ae7929c4801450c4105e0a3000",
+      "response": "db5b0d2c62d272279100"
+    },
+    {
+      "t": "card",
+      "apdu": "90c400002900562ff5a072456a2f8aa15ae82d8409f0f17691c3765fd8fa154994c8cdb941353bdb117c78b3db6a00",
+      "response": "9100"
+    },
+    {
+      "t": "card",
+      "apdu": "00a4000c02e10400",
+      "response": "9000"
+    },
+    {
+      "t": "card",
+      "apdu": "00b0000000",
+      "response": "0055d10151550470617373626f6f6b2e6d6f62696c652f742f6b303030303030313f703d3146434634334443363636453937383342324637434330393338313432463746266d3d31343545434544383733413736463639000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000009000"
+    },
+    {
+      "t": "server",
+      "op": "result",
+      "request": {
+        "responses": [
+          "9100",
+          "1f4c5b04fa8569389100",
+          "1e3dae70e3fa5eb39100",
+          "5cecec6f84cdcced9100",
+          "86f3866ba737e16b9100",
+          "db5b0d2c62d272279100",
+          "9100"
+        ],
+        "url": "https://passbook.mobile/t/k0000001?p=1FCF43DC666E9783B2F7CC0938142F7F&m=145ECED873A76F69"
+      },
+      "response": {
+        "state": "programmed",
+        "tag": {
+          "id": "tag-1",
+          "hint": "6180"
+        },
+        "binding": null,
+        "refusal": null
+      }
+    }
+  ]
+}
