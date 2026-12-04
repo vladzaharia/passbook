@@ -73,7 +73,10 @@ export type ScanRequest = <S extends z.ZodType>(
   call?: Call,
 ) => Promise<z.infer<S>>;
 
-/** Adds the believed type to every request and reports a `DEVICE_TYPE_CHANGED` answer. Never retried. */
+/**
+ * Adds the believed type to every request and reports a `DEVICE_TYPE_CHANGED` answer. Never retried.
+ * The live WebSocket and the pass preview send none; a missing header passes the fence.
+ */
 export function typedFetch(deps: ScanApiDeps) {
   const base = deps.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
   return (async (input, init) => {
