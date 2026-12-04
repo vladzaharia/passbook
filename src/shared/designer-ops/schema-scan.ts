@@ -51,6 +51,10 @@ const PlanKind = z.enum(['always', 'timed', 'guest']);
 
 export const ScanSchemas = {
   'scan-lookup': z.strictObject({ op: z.literal('scan-lookup'), input: z.string() }),
+  'scan-rolling': z.strictObject({
+    op: z.literal('scan-rolling'),
+    interval: z.union([z.literal(60), z.literal(300), z.literal(600), z.literal(1800)]).nullable(),
+  }),
   'scan-display': z.strictObject({ op: z.literal('scan-display'), display: ScanDisplayDocSchema }),
   'scan-enable': z.strictObject({ op: z.literal('scan-enable') }),
   'scan-action-add': z.strictObject({

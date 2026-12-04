@@ -7,6 +7,7 @@ import type { BarcodeSettings, ListKey } from '@/shared/designer-ops/apply-more.
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import type { ActionsOp } from '@/shared/designer-ops/apply-scan-actions.ts';
 import type { ScanOp } from '@/shared/designer-ops/apply-scan-display.ts';
+import type { RollingInterval } from '@/shared/designer-ops/apply-scan-rolling.ts';
 import type { ArtSlot } from '@/shared/designer-ops/apply-stamps.ts';
 import type { WalletsOp } from '@/shared/designer-ops/apply-wallets.ts';
 import type { Source } from '@/shared/designer-ops/bindings.ts';
@@ -41,6 +42,8 @@ export type Op =
   | { op: 'display'; part: 'title' | 'subtitle'; expr: string }
   | { op: 'barcode'; settings: BarcodeSettings }
   | { op: 'scan-lookup'; input: string }
+  /** Sets the rolling code interval in seconds; null turns rolling off. */
+  | { op: 'scan-rolling'; interval: RollingInterval | null }
   | { op: 'list'; key: ListKey; items: Record<string, unknown>[] }
   | { op: 'paper'; patch: PaperPatch }
   | { op: 'paper-slot'; slot: string; edit: SlotEdit | null }

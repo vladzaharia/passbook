@@ -43,6 +43,7 @@ import {
 import { applyActionsOp } from '@/shared/designer-ops/apply-scan-actions.ts';
 import { applyScanOp } from '@/shared/designer-ops/apply-scan-display.ts';
 import { setLookupInput } from '@/shared/designer-ops/apply-scan-lookup.ts';
+import { setRolling } from '@/shared/designer-ops/apply-scan-rolling.ts';
 import {
   addStamps,
   renameStampsInput,
@@ -151,6 +152,8 @@ export function applyOpWith(doc: DesignDoc, o: Op, ctx?: OpContext): DesignDoc {
       return setBarcode(doc, o.settings);
     case 'scan-lookup':
       return setLookupInput(doc, o.input);
+    case 'scan-rolling':
+      return setRolling(doc, o.interval);
     case 'list':
       return setList(doc, o.key, o.items);
     case 'paper': {
