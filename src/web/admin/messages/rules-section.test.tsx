@@ -109,6 +109,8 @@ describe('Automatic messages', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
     await waitFor(() => expect(previews.length).toBeGreaterThan(0));
     expect(previews.at(-1)).toMatchObject({ match: [{ input: 'tier', values: ['gold'] }] });
+    expect(await within(dialog).findByText('4 passes due in 14 days')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Show' }));
     expect(await within(dialog).findByText('Next 14 days: 4 passes')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Create message' }));
     await waitFor(() => expect(saved).toHaveLength(1));

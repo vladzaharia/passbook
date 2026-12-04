@@ -995,13 +995,6 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"identities.renew", "POST", "/api/v1/identities/id1/renew", false,
-		"", `{"id":"x","orgId":"x","kind":"provision","targetType":"identity","targetId":"x","state":"queued","step":"x","attempt":0,"waitingFor":"x","errorCode":"x","createdAt":0,"updatedAt":0,"finishedAt":0}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Identities.Renew(ctx, "id1")
-		},
-	},
-	{
 		"identities.retire", "POST", "/api/v1/identities/id1/retire", false,
 		`{"confirm":"x"}`, `{"id":"x","orgId":"x","label":"x","passTypeIdentifier":"x","teamIdentifier":"x","source":"env","certSha256":"x","certSubject":"x","certSerial":"x","notBefore":0,"notAfter":0,"daysRemaining":0,"apnsBinding":"x","apnsAvailable":false,"apnsHealth":"unknown","nfcEnabled":false,"isDefault":false,"createdAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -1870,7 +1863,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"walletHealth.list", "GET", "/api/v1/orgs/id1/wallet-health", false,
-		"", `{"items":[{"provider":"google","mode":"live","tone":"ok","lastSuccessAt":0,"queued":0,"failed24h":0,"uncertain":0,"uncertainWaiting":0,"callbackAt":0}]}`,
+		"", `{"items":[{"provider":"google","mode":"live","tone":"ok","lastSuccessAt":0,"queued":0,"failed24h":0,"uncertain":0,"uncertainWaiting":0,"unconfirmedClosed":0,"callbackAt":0}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.WalletHealth.List(ctx, "id1")
 		},

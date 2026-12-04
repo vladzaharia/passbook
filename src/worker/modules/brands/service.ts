@@ -15,6 +15,7 @@ import { getOrgRow } from '../orgs/repo.ts';
 import {
   archiveBrand,
   type BrandRow,
+  brandHasLiveIdentity,
   countActiveBrands,
   getBrand,
   insertBrand,
@@ -156,6 +157,18 @@ export async function createBrand(
   return readBrand(ctx, orgId, id);
 }
 
+/** A rename of a brand that holds a live managed identity: the name sits in what Apple and Google show for it. */
+export async function renameNeedsStepUp(
+  ctx: ServiceContext,
+  orgId: string,
+  id: string,
+  name: string | undefined,
+): Promise<boolean> {
+  if (name === undefined) return false;
+  const row = await getBrand(ctx.env.DB, orgId, id);
+  return !!row && row.name !== name && (await brandHasLiveIdentity(ctx.env.DB, orgId, id));
+}
+
 export async function patchBrand(
   ctx: ServiceContext,
   actor: Actor,
@@ -180,10 +193,14 @@ export async function patchBrand(
     audit: {
       ...auditActor(actor),
       orgId,
-      action: 'brand.updated',
+      action: name === row.name ? 'brand.updated' : 'brand.renamed',
       targetType: 'brand',
       targetId: id,
-      detail: { name, fields: Object.keys(input).filter((k) => k !== 'expectedRevision') },
+      detail: {
+        name,
+        ...(name === row.name ? {} : { from: row.name, to: name }),
+        fields: Object.keys(input).filter((k) => k !== 'expectedRevision'),
+      },
     },
   });
   if (!ok) throw new ConflictError('The brand changed. Reload and retry.', 'BRAND_CHANGED');

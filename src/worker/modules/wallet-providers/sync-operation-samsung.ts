@@ -7,11 +7,12 @@ import {
   ensureSamsungSyncTargets,
   finishSamsungSyncTarget,
   listSamsungSyncTargets,
+  requeueFailedSamsungTargets,
 } from './repo-sync-targets.ts';
 import { sendSamsungRuntimeUpdate, type WalletRetirementClaim } from './runtime.ts';
 import { SamsungNotificationError } from './samsung.ts';
 import { ensureSamsungCardState } from './samsung-verification.ts';
-import { classifyWalletSyncFailure } from './sync-errors.ts';
+import { classifyWalletSyncFailure, MAX_SAMSUNG_SYNC_ATTEMPTS } from './sync-errors.ts';
 import type {
   WalletSyncOperationBinding,
   WalletSyncOperationExecution,
@@ -20,6 +21,8 @@ import type {
 import { completeWalletSyncOperation as complete } from './sync-operation-retirement.ts';
 import { recordSamsungMessageOutcome } from './sync-samsung-message.ts';
 import { samsungOperationState } from './sync-samsung-state.ts';
+
+const FAILED_TARGET_RETRY_MS = 60_000;
 
 /** The card of the release being sent, not of the identity: read now, or from its row within five minutes. */
 async function samsungUpdateReady(
@@ -181,6 +184,23 @@ export async function runSamsungWalletProviderOperation(
     });
   }
   if (results.some((target) => target.state === 'failed')) {
+    // Some markets took the update and others did not: try the failed ones again, since a
+    // partial result must not end the operation with the other markets stale.
+    if (results.some((target) => target.state === 'succeeded')) {
+      const requeued = await requeueFailedSamsungTargets(
+        ctx,
+        claim,
+        ctx.clock.now() + FAILED_TARGET_RETRY_MS,
+        MAX_SAMSUNG_SYNC_ATTEMPTS,
+      );
+      if (requeued > 0)
+        return complete(ctx, claim, op, {
+          kind: 'failure',
+          reason: 'unavailable',
+          retryable: true,
+          retryAfterMs: FAILED_TARGET_RETRY_MS,
+        });
+    }
     return complete(ctx, claim, op, { kind: 'failure', reason: 'rejected', retryable: false });
   }
   const done = await complete(ctx, claim, op, { kind: 'success' });

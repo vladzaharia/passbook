@@ -39,6 +39,24 @@ export function getBrand(db: D1Database, orgId: string, id: string): Promise<Bra
   ]);
 }
 
+/** A live managed Apple identity or Google issuer is issued under the brand's name. */
+export async function brandHasLiveIdentity(
+  db: D1Database,
+  orgId: string,
+  brandId: string,
+): Promise<boolean> {
+  const row = await first<{ n: number }>(
+    db,
+    `SELECT (SELECT COUNT(*) FROM signing_identities
+        WHERE org_id = ? AND brand_id = ? AND provenance = 'managed' AND retired_at IS NULL)
+      + (SELECT COUNT(*) FROM wallet_credentials
+        WHERE scope = 'org' AND org_id = ? AND brand_id = ? AND provenance = 'managed'
+          AND revoked_at IS NULL AND retired_at IS NULL) AS n`,
+    [orgId, brandId, orgId, brandId],
+  );
+  return (row?.n ?? 0) > 0;
+}
+
 export async function countActiveBrands(db: D1Database, orgId: string): Promise<number> {
   const row = await first<{ n: number }>(
     db,

@@ -5457,6 +5457,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -5561,17 +5562,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -5707,6 +5701,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -5811,17 +5806,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -5957,6 +5945,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -6061,17 +6050,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -6207,6 +6189,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -6311,17 +6294,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -6457,6 +6433,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -6561,17 +6538,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -6707,6 +6677,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -6811,17 +6782,10 @@
                         "properties": {
                           "check": {
                             "type": "boolean"
-                          },
-                          "roundTrip": {
-                            "type": [
-                              "boolean",
-                              "null"
-                            ]
                           }
                         },
                         "required": [
-                          "check",
-                          "roundTrip"
+                          "check"
                         ],
                         "additionalProperties": false
                       },
@@ -7257,6 +7221,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -7304,6 +7269,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -7351,6 +7317,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -7398,6 +7365,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -7445,6 +7413,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -7492,6 +7461,7 @@
                             "printing_off",
                             "not_included",
                             "blocked",
+                            "off",
                             "never",
                             "template_off",
                             "pass_off"
@@ -11443,6 +11413,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -11490,6 +11461,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -11537,6 +11509,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -11584,6 +11557,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -11631,6 +11605,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -11678,6 +11653,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -32086,6 +32062,10 @@
                   "type": "integer",
                   "minimum": 0
                 },
+                "unconfirmedClosed": {
+                  "type": "integer",
+                  "minimum": 0
+                },
                 "callbackAt": {
                   "type": [
                     "integer",
@@ -32103,6 +32083,7 @@
                 "failed24h",
                 "uncertain",
                 "uncertainWaiting",
+                "unconfirmedClosed",
                 "callbackAt"
               ],
               "additionalProperties": false
@@ -46656,17 +46637,10 @@
                   "properties": {
                     "check": {
                       "type": "boolean"
-                    },
-                    "roundTrip": {
-                      "type": [
-                        "boolean",
-                        "null"
-                      ]
                     }
                   },
                   "required": [
-                    "check",
-                    "roundTrip"
+                    "check"
                   ],
                   "additionalProperties": false
                 },
@@ -46838,17 +46812,10 @@
             "properties": {
               "check": {
                 "type": "boolean"
-              },
-              "roundTrip": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
               }
             },
             "required": [
-              "check",
-              "roundTrip"
+              "check"
             ],
             "additionalProperties": false
           },
@@ -46999,17 +46966,10 @@
             "properties": {
               "check": {
                 "type": "boolean"
-              },
-              "roundTrip": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
               }
             },
             "required": [
-              "check",
-              "roundTrip"
+              "check"
             ],
             "additionalProperties": false
           },
@@ -47160,17 +47120,10 @@
             "properties": {
               "check": {
                 "type": "boolean"
-              },
-              "roundTrip": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
               }
             },
             "required": [
-              "check",
-              "roundTrip"
+              "check"
             ],
             "additionalProperties": false
           },
@@ -47321,17 +47274,10 @@
             "properties": {
               "check": {
                 "type": "boolean"
-              },
-              "roundTrip": {
-                "type": [
-                  "boolean",
-                  "null"
-                ]
               }
             },
             "required": [
-              "check",
-              "roundTrip"
+              "check"
             ],
             "additionalProperties": false
           },
@@ -64927,7 +64873,6 @@
                             "source",
                             "verified",
                             "check",
-                            "round_trip",
                             "hold",
                             "revoked",
                             "legacy",
@@ -69938,6 +69883,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -69985,6 +69931,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70032,6 +69979,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70079,6 +70027,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70126,6 +70075,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70173,6 +70123,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70236,6 +70187,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -70290,6 +70242,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -70344,6 +70297,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -70398,6 +70352,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -70452,6 +70407,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -70506,6 +70462,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -70791,6 +70748,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70838,6 +70796,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70885,6 +70844,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70932,6 +70892,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -70979,6 +70940,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -71026,6 +70988,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -71089,6 +71052,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -71143,6 +71107,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -71197,6 +71162,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -71251,6 +71217,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -71305,6 +71272,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -71359,6 +71327,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -74840,6 +74809,67 @@
           "approvalId"
         ]
       },
+      "TemplatesReleasesRevokeParams": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "apple",
+              "google",
+              "samsung"
+            ]
+          },
+          "releaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "orgId",
+          "mode",
+          "provider",
+          "releaseId",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "TemplatesReleasesRevokeResponse": {
+        "type": "object",
+        "properties": {
+          "releaseId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "revokedAt": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "releaseId",
+          "revokedAt"
+        ],
+        "additionalProperties": false
+      },
       "OperationsRetrieveResponse": {
         "type": "object",
         "properties": {
@@ -77844,6 +77874,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -77891,6 +77922,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -77938,6 +77970,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -77985,6 +78018,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78032,6 +78066,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78079,6 +78114,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78142,6 +78178,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -78196,6 +78233,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -78250,6 +78288,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -78304,6 +78343,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -78358,6 +78398,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -78412,6 +78453,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -78716,6 +78758,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78763,6 +78806,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78810,6 +78854,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78857,6 +78902,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78904,6 +78950,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -78951,6 +78998,7 @@
                       "printing_off",
                       "not_included",
                       "blocked",
+                      "off",
                       "never",
                       "template_off",
                       "pass_off"
@@ -79014,6 +79062,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -79068,6 +79117,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -79122,6 +79172,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -79176,6 +79227,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -79230,6 +79282,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -79284,6 +79337,7 @@
                         "printing_off",
                         "not_included",
                         "blocked",
+                        "off",
                         "never",
                         "template_off",
                         "pass_off"
@@ -137525,6 +137579,7 @@
                                       "printing_off",
                                       "not_included",
                                       "blocked",
+                                      "off",
                                       "never",
                                       "template_off",
                                       "pass_off"
@@ -137572,6 +137627,7 @@
                                       "printing_off",
                                       "not_included",
                                       "blocked",
+                                      "off",
                                       "never",
                                       "template_off",
                                       "pass_off"
@@ -137619,6 +137675,7 @@
                                       "printing_off",
                                       "not_included",
                                       "blocked",
+                                      "off",
                                       "never",
                                       "template_off",
                                       "pass_off"
@@ -137666,6 +137723,7 @@
                                       "printing_off",
                                       "not_included",
                                       "blocked",
+                                      "off",
                                       "never",
                                       "template_off",
                                       "pass_off"
@@ -137713,6 +137771,7 @@
                                       "printing_off",
                                       "not_included",
                                       "blocked",
+                                      "off",
                                       "never",
                                       "template_off",
                                       "pass_off"
@@ -137760,6 +137819,7 @@
                                       "printing_off",
                                       "not_included",
                                       "blocked",
+                                      "off",
                                       "never",
                                       "template_off",
                                       "pass_off"
@@ -138537,6 +138597,7 @@
                                 "printing_off",
                                 "not_included",
                                 "blocked",
+                                "off",
                                 "never",
                                 "template_off",
                                 "pass_off"
@@ -138584,6 +138645,7 @@
                                 "printing_off",
                                 "not_included",
                                 "blocked",
+                                "off",
                                 "never",
                                 "template_off",
                                 "pass_off"
@@ -138631,6 +138693,7 @@
                                 "printing_off",
                                 "not_included",
                                 "blocked",
+                                "off",
                                 "never",
                                 "template_off",
                                 "pass_off"
@@ -138678,6 +138741,7 @@
                                 "printing_off",
                                 "not_included",
                                 "blocked",
+                                "off",
                                 "never",
                                 "template_off",
                                 "pass_off"
@@ -138725,6 +138789,7 @@
                                 "printing_off",
                                 "not_included",
                                 "blocked",
+                                "off",
                                 "never",
                                 "template_off",
                                 "pass_off"
@@ -138772,6 +138837,7 @@
                                 "printing_off",
                                 "not_included",
                                 "blocked",
+                                "off",
                                 "never",
                                 "template_off",
                                 "pass_off"
@@ -139974,6 +140040,265 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/me/tours": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "My console tours",
+        "tags": [
+          "me"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "tourId": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "offered",
+                              "started",
+                              "done",
+                              "dismissed"
+                            ]
+                          },
+                          "step": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 50
+                          },
+                          "version": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 10000
+                          },
+                          "updatedAt": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "tourId",
+                          "status",
+                          "step",
+                          "version",
+                          "updatedAt"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 100
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "tourId": "northwind",
+                      "status": "done",
+                      "step": 39,
+                      "version": 3,
+                      "updatedAt": 1795399200000
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.getMeTours",
+        "x-sdk": {
+          "resource": "me.tours",
+          "method": "list",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/me/tours/{tourId}": {
+      "put": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Record my progress in a console tour",
+        "tags": [
+          "me"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,39}$"
+            },
+            "required": true,
+            "name": "tourId",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "offered",
+                      "started",
+                      "done",
+                      "dismissed"
+                    ]
+                  },
+                  "step": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 50
+                  },
+                  "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10000
+                  }
+                },
+                "required": [
+                  "status",
+                  "step",
+                  "version"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "status": "done",
+                "step": 39,
+                "version": 3
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "tourId": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "offered",
+                        "started",
+                        "done",
+                        "dismissed"
+                      ]
+                    },
+                    "step": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 50
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10000
+                    },
+                    "updatedAt": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "tourId",
+                    "status",
+                    "step",
+                    "version",
+                    "updatedAt"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "tourId": "northwind",
+                  "status": "done",
+                  "step": 39,
+                  "version": 3,
+                  "updatedAt": 1795399200000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.putMeToursByTourId",
+        "x-sdk": {
+          "resource": "me.tours",
+          "method": "set",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "TOUR_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -151485,6 +151810,7 @@
                       "failed24h": 0,
                       "uncertain": 4,
                       "uncertainWaiting": 1,
+                      "unconfirmedClosed": 0,
                       "callbackAt": 1795568400000
                     }
                   ]
@@ -154069,8 +154395,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -154104,8 +154429,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -154139,8 +154463,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -154174,8 +154497,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -154209,8 +154531,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -154244,8 +154565,7 @@
                         "state": "off",
                         "enrolmentRevision": 3,
                         "prerequisites": {
-                          "check": false,
-                          "roundTrip": false
+                          "check": false
                         },
                         "hold": null,
                         "issuance": {
@@ -154595,8 +154915,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -154630,8 +154949,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -154665,8 +154983,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -154700,8 +155017,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -154735,8 +155051,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -154770,8 +155085,7 @@
                           "state": "off",
                           "enrolmentRevision": 3,
                           "prerequisites": {
-                            "check": false,
-                            "roundTrip": false
+                            "check": false
                           },
                           "hold": null,
                           "issuance": {
@@ -155664,6 +155978,10 @@
         },
         "description": "Changes the name or the look overrides. Send the revision you read as expectedRevision; a stale one answers 409 BRAND_CHANGED. Needs brand:manage.",
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "BRAND_CHANGED",
@@ -155677,6 +155995,7 @@
           "ORG_FORBIDDEN",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -160241,8 +160560,7 @@
                       "state": "off",
                       "enrolmentRevision": 2,
                       "prerequisites": {
-                        "check": true,
-                        "roundTrip": false
+                        "check": true
                       },
                       "hold": null,
                       "issuance": {
@@ -160359,8 +160677,7 @@
                   "state": "off",
                   "enrolmentRevision": 3,
                   "prerequisites": {
-                    "check": true,
-                    "roundTrip": false
+                    "check": true
                   },
                   "hold": null,
                   "issuance": {
@@ -160471,8 +160788,7 @@
                   "state": "on",
                   "enrolmentRevision": 3,
                   "prerequisites": {
-                    "check": true,
-                    "roundTrip": false
+                    "check": true
                   },
                   "hold": null,
                   "issuance": {
@@ -160620,8 +160936,7 @@
                   "state": "off",
                   "enrolmentRevision": 4,
                   "prerequisites": {
-                    "check": true,
-                    "roundTrip": false
+                    "check": true
                   },
                   "hold": null,
                   "issuance": {
@@ -160775,8 +161090,7 @@
                   "state": "revoked",
                   "enrolmentRevision": 5,
                   "prerequisites": {
-                    "check": true,
-                    "roundTrip": false
+                    "check": true
                   },
                   "hold": null,
                   "issuance": {
@@ -181330,6 +181644,107 @@
           "WALLET_PROJECTION_NOT_FOUND",
           "WALLET_PROJECTION_SCHEMA",
           "WALLET_PROJECTION_UNSUPPORTED",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/templates/{id}/releases/revoke": {
+      "post": {
+        "summary": "Withdraw a template release as a rollback target",
+        "tags": [
+          "templates"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TemplatesReleasesRevokeParams"
+              },
+              "example": {
+                "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                "mode": "live",
+                "provider": "apple",
+                "releaseId": "0193a1b2-7c00-7000-8000-000000000013",
+                "reason": "The approved logo was withdrawn after review."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TemplatesReleasesRevokeResponse"
+                },
+                "example": {
+                  "releaseId": "0193a1b2-7c00-7000-8000-000000000013",
+                  "revokedAt": 1795570500000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "templates.postTemplatesByIdReleasesRevoke",
+        "x-sdk": {
+          "resource": "templates.releases",
+          "method": "revoke"
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "KEY_CREATOR_GONE",
+          "KEY_CREATOR_NOT_MEMBER",
+          "KEY_TEST_ONLY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_PERSONAL",
+          "ORG_REQUIRED",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TEMPLATE_ARCHIVED",
+          "TEMPLATE_BAKED",
+          "TEMPLATE_MODE_MISMATCH",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_ORG_REQUIRED",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CONFLICT",
+          "TEMPLATE_RELEASE_NOT_FOUND",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "UNAUTHENTICATED",
+          "VALIDATION",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -211408,14 +211823,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:identities"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:identities",
         "summary": "Get a new certificate now (managed identities)",
         "tags": [
@@ -211476,17 +211887,19 @@
           "method": "renew"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDENTITY_NOT_FOUND",
           "IDENTITY_NOT_ROTATABLE",
           "IDENTITY_RUN_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
-          "MISSING_SCOPE",
           "NOT_FOUND",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]

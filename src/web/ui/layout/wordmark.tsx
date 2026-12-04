@@ -50,8 +50,8 @@ export function Wordmark({
   size = 'md',
   reload = false,
   surface,
-  textClassName,
-  surfaceClassName,
+  tight = false,
+  crowdedClassName,
 }: {
   to?: string;
   hello?: boolean;
@@ -60,10 +60,10 @@ export function Wordmark({
   reload?: boolean;
   /** The surface this lockup sits on (CONSOLE, WORKBENCH, DEVELOPERS): a rule, then the name. */
   surface?: string;
-  /** On the name alone: the bar drops it to the mark on a crowded phone (it stays the link's name for screen readers). */
-  textClassName?: string;
-  /** On the rule and the surface name: the bar hides them on a crowded phone. */
-  surfaceClassName?: string;
+  /** In the phone top bar: the rule and the surface name drop below 26 rem, where the bar has no room. */
+  tight?: boolean;
+  /** On the name: the bar drops it to the mark on a crowded phone (it stays the link's name for screen readers). */
+  crowdedClassName?: string;
 }) {
   // Latched per instance, so a re-render mid-hello does not cut it short.
   const [play] = useState(() => hello && helloThisLoad && !shown);
@@ -79,15 +79,19 @@ export function Wordmark({
   const body = (
     <>
       <BrandMark hello={play} className={cn('text-accent-fg', SIZES[size].icon)} />
-      <span className={textClassName}>PassBook</span>
+      <span className={crowdedClassName}>PassBook</span>
       {surface ? (
         <>
-          <span aria-hidden className={cn('h-4 w-px shrink-0 bg-border', surfaceClassName)} />
+          {/* The space keeps the visible text inside the link's accessible name ("PassBook Console"). */}{' '}
+          <span
+            aria-hidden
+            className={cn('h-4 w-px shrink-0 bg-border', tight && 'max-[26rem]:hidden')}
+          />
           <span
             aria-hidden
             className={cn(
               '-ml-0.5 text-xs font-medium uppercase leading-none tracking-[0.04em] text-fg-muted',
-              surfaceClassName,
+              tight && 'max-[26rem]:hidden',
             )}
           >
             {surface}

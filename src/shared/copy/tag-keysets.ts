@@ -63,9 +63,7 @@ export const KEYSET_COPY = {
     stepUp: { label: 'Importing tags', retry: 'Import' },
     couldNot: 'Could not import',
     added: '{tags} imported',
-    replace: 'Replace keys for tags already on this keyset',
     replaceReady: '{ok} of {rows} will re-key a tag',
-    replaceGo: 'Re-key {tags}',
     replaced: '{tags} re-keyed',
   },
 } as const;
