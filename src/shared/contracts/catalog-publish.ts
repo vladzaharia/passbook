@@ -27,6 +27,9 @@ export const CatalogPublishStatusSchema = z.object({
 export type PublishCatalog = z.infer<typeof PublishCatalogSchema>;
 export type CatalogPublishStatus = z.infer<typeof CatalogPublishStatusSchema>;
 
+/** Hours a publish that raises a gate waits before it applies. */
+export const CATALOG_HOLD_HOURS = 24;
+
 export const CatalogImpactChangeSchema = z.object({
   key: z.string(),
   preset: z.string(),
@@ -37,7 +40,7 @@ export const CatalogImpactChangeSchema = z.object({
 
 export const CatalogImpactSchema = z.object({
   version: z.number().int(),
-  /** Changes that turn a gate on or up: any of these holds the publish. */
+  /** Changes that are not strictly off or down: any of these holds the publish. */
   raises: z.number().int(),
   holdHours: z.number().int(),
   changes: z.array(CatalogImpactChangeSchema),

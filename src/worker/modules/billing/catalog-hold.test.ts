@@ -8,7 +8,7 @@ import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
-import { startDueHolds } from './catalog-hold.ts';
+import { startDueHolds } from './catalog-hold-due.ts';
 
 const fake = fakeAuth();
 const HOUR = 3_600_000;

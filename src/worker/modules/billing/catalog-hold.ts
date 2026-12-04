@@ -1,9 +1,9 @@
-import type {
-  CatalogImpact,
-  CatalogPublishHold,
-  PublishCatalog,
+import {
+  CATALOG_HOLD_HOURS,
+  type CatalogImpact,
+  type CatalogPublishHold,
+  type PublishCatalog,
 } from '../../../shared/contracts/catalog-publish.ts';
-import { CATALOG_HOLD_HOURS } from '../../../shared/copy/catalog-hold.ts';
 import { entitlementImpact } from '../../../shared/entitlement-impact.ts';
 import type { Actor } from '../../platform/actor.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -17,20 +17,17 @@ import { sendHoldMail } from './catalog-hold-mail.ts';
 import { desiredValues } from './jobs-catalog-publish.ts';
 import { getVersionRow } from './repo-catalog.ts';
 import {
-  dueHolds,
   type HoldRow,
   latestHold,
   openHoldOf,
   writeCancel,
   writeHold,
-  writeHoldStart,
 } from './repo-catalog-hold.ts';
-import type { RunStart } from './repo-catalog-publish.ts';
 import { presetIds } from './repo-catalog-publish-reads.ts';
 
 const HOUR = 3_600_000;
 
-const audit = (
+export const audit = (
   actorType: AuditEntry['actorType'],
   actorId: string | undefined,
   action: string,
@@ -45,6 +42,9 @@ const audit = (
   detail,
 });
 
+/** Only a strict `off` or `down` is safe to apply at once: `changed` may widen access and counts as a raise. */
+export const raises = (c: { kind: string }) => c.kind !== 'off' && c.kind !== 'down';
+
 /** Every change the version makes to a plan's gates, against what the plan's preset holds now. */
 export async function impactOf(ctx: ServiceContext, version: number): Promise<CatalogImpact> {
   if (!(await getVersionRow(ctx.env.DB, version)))
@@ -57,8 +57,7 @@ export async function impactOf(ctx: ServiceContext, version: number): Promise<Ca
     for (const c of entitlementImpact(current.get(preset) ?? {}, next).changes)
       changes.push({ key: c.key, preset, kind: c.kind, orgs });
   }
-  const raises = changes.filter((c) => c.kind === 'on' || c.kind === 'up').length;
-  return { version, raises, holdHours: CATALOG_HOLD_HOURS, changes };
+  return { version, raises: changes.filter(raises).length, holdHours: CATALOG_HOLD_HOURS, changes };
 }
 
 export const holdDto = (h: HoldRow): CatalogPublishHold => ({
@@ -78,16 +77,21 @@ export const holdDto = (h: HoldRow): CatalogPublishHold => ({
 export const isHeld = async (db: D1Database, version: number): Promise<boolean> =>
   (await openHoldOf(db, version)) !== null;
 
+/** Organizations on the plans the changes touch, each plan counted once. */
+const orgsOf = (changes: CatalogImpact['changes']): number =>
+  [...new Map(changes.map((c) => [c.preset, c.orgs]))].reduce((n, [, orgs]) => n + orgs, 0);
+
 /** Holds a publish that raises a gate for 24 h and mails every platform admin. Null when nothing raises. */
 export async function holdIfRaising(
   ctx: ServiceContext,
   admin: Actor,
   version: number,
   input: PublishCatalog,
+  docJson: string,
 ): Promise<CatalogPublishHold | null> {
   const impact = await impactOf(ctx, version);
   if (impact.raises === 0) return null;
-  const raised = impact.changes.filter((c) => c.kind === 'on' || c.kind === 'up');
+  const raised = impact.changes.filter(raises);
   const keys = [...new Set(raised.map((c) => c.key))];
   const now = ctx.clock.now();
   const hold = {
@@ -99,6 +103,7 @@ export async function holdIfRaising(
     scheduledFor: now + CATALOG_HOLD_HOURS * HOUR,
     by: await byUserOf(ctx.env.DB, admin),
     now,
+    docJson,
   };
   try {
     await writeHold(
@@ -123,7 +128,7 @@ export async function holdIfRaising(
   await sendHoldMail(ctx, {
     version,
     keys,
-    orgs: raised.reduce((n, c) => n + c.orgs, 0),
+    orgs: orgsOf(raised),
     at: hold.scheduledFor,
   });
   return holdDto((await openHoldOf(ctx.env.DB, version)) as HoldRow);
@@ -159,48 +164,4 @@ export async function cancelHold(
   );
   ctx.log.info('catalog.publish_hold_cancelled', { version, holdId: hold.id });
   return holdStatus(ctx, version);
-}
-
-/** Cron `billing.catalog_hold_due`: publishes each due, uncancelled hold once and queues its run. */
-export async function startDueHolds(ctx: ServiceContext): Promise<void> {
-  const db = ctx.env.DB;
-  for (const hold of await dueHolds(db, ctx.clock.now())) {
-    const run: RunStart = {
-      id: ctx.ids.id(),
-      version: hold.version,
-      kind: 'publish',
-      movePrices: hold.move_prices,
-      noticeDays: hold.notice_days,
-      presetsTotal: (await presetIds(db, hold.version)).length,
-      by: hold.created_by,
-      now: ctx.clock.now(),
-    };
-    try {
-      await writeHoldStart(
-        ctx,
-        hold,
-        run,
-        audit('system', undefined, 'platform.catalog.publish', hold.version, {
-          movePrices: hold.move_prices,
-          noticeDays: hold.notice_days,
-          presets: run.presetsTotal,
-          holdId: hold.id,
-        }),
-      );
-    } catch (error) {
-      // A cancel, a running publish or a version that moved on: the claim did not land, so the next tick looks again.
-      ctx.log.warn('billing.catalog_hold_due', {
-        code: 'CATALOG_HOLD_NOT_STARTED',
-        holdId: hold.id,
-        error,
-      });
-      continue;
-    }
-    await ctx.env.JOBS.send({ kind: 'catalog.publish_move', runId: run.id });
-    ctx.log.info('billing.catalog_hold_due', {
-      version: hold.version,
-      holdId: hold.id,
-      runId: run.id,
-    });
-  }
 }

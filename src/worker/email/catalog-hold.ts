@@ -15,3 +15,18 @@ export const catalogHoldEmail = (
     COPY.title,
     { href: link, label: COPY.action },
   );
+
+/** To every platform admin when a hold is cancelled because a preset edit raised more than was announced. */
+export const catalogHoldGrewEmail = (
+  base: string,
+  v: { version: number; keys: string[] },
+  link: string,
+) =>
+  notice(
+    base,
+    COPY.grewSubject(v.version),
+    COPY.grewBody(v.version, v.keys),
+    undefined,
+    COPY.grewTitle,
+    { href: link, label: COPY.action },
+  );

@@ -95,7 +95,7 @@ export async function publishVersion(
         .map((v) => ({ path: 'version', message: v.message })),
       'CATALOG_INVALID',
     );
-  const held = await holdIfRaising(ctx, admin, version, input);
+  const held = await holdIfRaising(ctx, admin, version, input, row.doc_json);
   if (held) return held;
   const start: RunStart = {
     id: ctx.ids.id(),
@@ -116,6 +116,7 @@ export async function publishVersion(
         ...input,
         presets: start.presetsTotal,
       }),
+      row.doc_json,
     );
   } catch (e) {
     if (classifyD1Error(e)?.kind === 'unique') throw running();

@@ -4,7 +4,7 @@ import { dailyAssistantRetention } from '../modules/assistant/retention.ts';
 import { minuteAudit } from '../modules/audit/jobs.ts';
 import { sweepBreakglassEpoch } from '../modules/auth/breakglass-live.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
-import { startDueHolds } from '../modules/billing/catalog-hold.ts';
+import { startDueHolds } from '../modules/billing/catalog-hold-due.ts';
 import { inboundRetention, sweepInbound } from '../modules/billing/jobs-inbound.ts';
 import { sweepOutbox } from '../modules/billing/jobs-outbox.ts';
 import { overageTick } from '../modules/billing/overage.ts';
