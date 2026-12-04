@@ -1,6 +1,7 @@
 // The data-request requester: a signed-in person filing or withdrawing their own request in one org.
 import { exists, type GrantCond, tenantSql } from './authority-cond.ts';
 import { AuthorityError } from './authority-error.ts';
+import { Cond } from './authority-expr.ts';
 import type { InsertJoinedOptions } from './authority-joined.ts';
 import type { GrantScope, Principal } from './authority-principal.ts';
 import type { SqlValue } from './db.ts';
@@ -49,30 +50,112 @@ export function requesterGuard(p: Principal, verb: string | null, table: string)
     throw override(`A requester grant only files or withdraws its own request, not ${verb}.`);
 }
 
-/** The columns a write names must be the grant's request and the principal's own user. */
+/** What `requesterBind` also reads: an insert's `from`, an update's `set` and `inc`. */
+export interface BindExtra {
+  from?: unknown;
+  set?: Record<string, unknown> | undefined;
+  inc?: string[] | undefined;
+}
+
+const FILE_COLUMNS = [
+  'id',
+  'user_id',
+  'kind',
+  'state',
+  'phase',
+  'note',
+  'created_at',
+  'due_at',
+  'row_version',
+  'subject_key',
+  'erase_lease_until',
+];
+/** The caller read its clock before it made the grant. */
+const CLOCK_SLACK_MS = 60_000;
+
+/**
+ * The columns a write names must be the grant's request and the principal's own user. A filing returns the
+ * person-holds-a-pass condition for the grant to assert.
+ */
 export function requesterBind(
   { principal: p, target }: { principal: Principal; target?: string | undefined },
   table: string,
   named: Record<string, unknown>,
-  set?: Record<string, unknown>,
-  inc: string[] = [],
-): void {
-  if (p.kind !== 'requester') return;
+  now: number,
+  { from, set, inc = [] }: BindExtra = {},
+): GrantCond[] {
+  if (p.kind !== 'requester') return [];
   const t = table.toLowerCase();
   if (t === 'data_request_passes') {
     if (named.request_id !== target) throw override("A requester writes its own request's passes.");
-    return;
+    return [];
   }
   if (t !== 'data_requests' || named.id !== target || named.user_id !== p.userId)
     throw override('A requester writes its own request: id is the target and user_id is the user.');
-  if (set === undefined) return;
+  if (set === undefined) {
+    requesterFiling(named, now, from);
+    return [requesterHoldsPass(p.userId)];
+  }
   // An update is a withdraw: those columns only, so state, phase and the erase lease stay the service's.
   const changed = [...Object.keys(set), ...inc];
   if (set.state !== 'withdrawn' || changed.some((c) => !WITHDRAW_COLUMNS.includes(c)))
     throw override(
       `A requester withdraw sets state to withdrawn and only ${WITHDRAW_COLUMNS.join(', ')}.`,
     );
+  if (
+    Object.keys(set).includes('row_version') ||
+    inc.some((c) => c !== 'row_version') ||
+    (set.closed_by !== undefined && set.closed_by !== `u:${p.userId}`) ||
+    (set.contact_email ?? null) !== null ||
+    (set.note ?? null) !== null
+  )
+    throw override('A requester withdraw closes as the user and clears the email and note.');
+  requesterWithdrawable(named, now);
+  return [];
 }
+
+/** A new request: the filing columns, open, or an erasure still inside its grace. Never a copied row. */
+function requesterFiling(named: Record<string, unknown>, now: number, from: unknown): void {
+  if (from !== undefined) throw override('A requester files its own values; it copies no row.');
+  const bad = Object.keys(named).filter((c) => !FILE_COLUMNS.includes(c));
+  if (bad.length > 0) throw override(`A requester files only ${FILE_COLUMNS.join(', ')}.`);
+  const lease = named.erase_lease_until;
+  const open = named.state === 'open' && named.phase == null && lease == null;
+  const grace =
+    named.state === 'erasing' &&
+    named.phase === 'passes' &&
+    typeof lease === 'number' &&
+    lease > now;
+  if (!open && !grace)
+    throw override('A requester files an open request or an erasure inside its grace.');
+}
+
+/** A withdraw reaches an open request, or an erasure inside its grace that has erased nothing. */
+function requesterWithdrawable(where: Record<string, unknown>, now: number): void {
+  const keys = Object.keys(where).sort().join();
+  if (where.state === 'open' && keys === 'id,state,user_id') return;
+  const lease = where.erase_lease_until;
+  if (
+    where.state === 'erasing' &&
+    where.phase === 'passes' &&
+    where.erase_last_at === null &&
+    keys === 'erase_last_at,erase_lease_until,id,phase,state,user_id' &&
+    lease instanceof Cond &&
+    lease.kind === 'gt' &&
+    typeof lease.value === 'number' &&
+    lease.value >= now - CLOCK_SLACK_MS
+  )
+    return;
+  throw override('A requester withdraws an open request or an erasure inside its grace.');
+}
+
+/** The person owns, or holds at a verified email, at least one pass in the grant's org. */
+export const requesterHoldsPass = (userId: string): GrantCond =>
+  tenantSql(
+    `(SELECT COUNT(*) FROM passes x WHERE x.org_id = {org}
+      AND (x.owner_user_id = ? OR x.holder_email IN (SELECT email FROM user_emails WHERE user_id = ?))) > 0`,
+    [userId, userId],
+  );
 
 const WITHDRAW_COLUMNS = [
   'state',
@@ -96,10 +179,14 @@ export function requesterPassConds(
 ): GrantCond[] {
   const p = input.principal;
   if (p.kind !== 'requester') return [];
-  requesterBind(input, table, options.parents);
+  requesterBind(input, table, options.parents, 0);
   if (options.columns.some((c) => !PASS_COLUMNS.includes(c)))
     throw override(`A requester's pass rows set only ${PASS_COLUMNS.join(', ')}.`);
   const rows = options.rows ?? [options.values ?? []];
+  // The erase job skips its change-of-hands check on a null fence.
+  const at = options.columns.indexOf('fence');
+  if (at < 0 || rows.some((r) => typeof r[at] !== 'string' || r[at] === ''))
+    throw override('A requester names a fence for every pass row.');
   const ids = new Set<string>();
   for (const [i, c] of options.columns.entries())
     if (c === 'pass_id' || c === 'scrub_id')

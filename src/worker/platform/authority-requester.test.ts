@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { makeOrg, makePass, makeSession, makeUser } from '../../../test/helpers/index.ts';
 import { grant } from './authority.ts';
+import { exists } from './authority-cond.ts';
+import { limitHitOf } from './authority-entitled.ts';
+import { gt } from './authority-expr.ts';
 import { codeOf, db, refusal } from './authority-ext-fixtures.ts';
 import { scopeOf } from './authority-granted.ts';
 import type { Principal } from './authority-principal.ts';
 import { authorityPredicate } from './authority-read.ts';
 import { REQUESTER_PURPOSE, REQUESTER_TABLES } from './authority-requester.ts';
 import { setupGrant } from './authority-test-fixtures.ts';
-import { all, first, run } from './db.ts';
+import { all, first, run, type SqlValue } from './db.ts';
 import { sha256Hex } from './ids.ts';
 
 async function seed(label: string) {
@@ -67,8 +70,8 @@ describe('requester grant', () => {
     file(g, id);
     g.insertJoined('data_request_passes', {
       parents: { request_id: id },
-      columns: ['pass_ref', 'pass_id', 'scrub_id'],
-      rows: [['ref', own, own]],
+      columns: ['pass_ref', 'pass_id', 'scrub_id', 'fence'],
+      rows: [['ref', own, own, 'f']],
     });
     await g.commit();
     expect(await row(id)).toEqual({ org_id: x.s.org.id, user_id: x.s.user.id, state: 'open' });
@@ -197,7 +200,10 @@ describe('requester grant', () => {
       [id, x.s.org.id, victim.id, `sk-${id}`],
     );
     const g = mine(id);
-    g.update('data_requests', { set: { state: 'withdrawn' }, where: { id, user_id: x.s.user.id } });
+    g.update('data_requests', {
+      set: { state: 'withdrawn' },
+      where: { id, user_id: x.s.user.id, state: 'open' },
+    });
     await g.commit();
     expect((await row(id))?.state).toBe('open');
   });
@@ -222,8 +228,8 @@ describe('requester grant', () => {
     const elsewhere = await makeOrg(x.s.f);
     const g = mine(id, requester({ sessionIdHash: hash, orgId: elsewhere.id }));
     file(g, id);
-    await g.commit();
-    expect((await row(id))?.org_id).toBe(elsewhere.id);
+    expect((await refusal(g.commit()))?.code).toBe('LINEAGE_CHANGED');
+    expect(await row(id)).toBeNull();
   });
 
   const fileWith = (g: ReturnType<typeof grant>, id: string, passes: string[]) =>
@@ -296,7 +302,7 @@ describe('requester grant', () => {
         }),
       ),
     ).toBe('GRANT_SCOPE_OVERRIDE');
-    const where = { id, user_id: x.s.user.id };
+    const where = { id, user_id: x.s.user.id, state: 'open' };
     const bad = (opts: Omit<Parameters<typeof g.update>[1], 'where'>) =>
       codeOf(() => g.update('data_requests', { where, ...opts }));
     expect(bad({ set: { state: 'erasing' } })).toBe('GRANT_SCOPE_OVERRIDE');
@@ -305,6 +311,104 @@ describe('requester grant', () => {
     expect(bad({ set: { state: 'withdrawn' }, inc: ['user_id'] })).toBe('GRANT_SCOPE_OVERRIDE');
     expect(bad({ set: { state: 'withdrawn' }, inc: ['id'] })).toBe('GRANT_SCOPE_OVERRIDE');
     expect(bad({ set: { state: 'withdrawn' }, inc: ['row_version'] })).toBeNull();
+  });
+
+  it('files only its own open request, or an erasure inside the grace', async () => {
+    const { x, mine, own } = await seed('rq-filing');
+    const id = x.s.f.ids.id();
+    const base = [
+      'id',
+      'user_id',
+      'kind',
+      'state',
+      'created_at',
+      'due_at',
+      'row_version',
+      'subject_key',
+    ];
+    const vals = (state = 'open'): SqlValue[] => [id, x.s.user.id, 'export', state, 1, 2, 0, 'sk'];
+    const put = (extra: string[] = [], more: SqlValue[] = [], state?: string, opts?: object) =>
+      codeOf(() =>
+        mine(id).insertSelect(
+          'data_requests',
+          [...base, ...extra],
+          [...vals(state), ...more],
+          opts,
+        ),
+      );
+    expect(put(['export_key'], ['exports/o/x.json'])).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(put(['closed_at'], [1])).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(put([], [], 'done')).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(put([], [], 'erasing')).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(put(['phase', 'erase_lease_until'], ['passes', 1], 'erasing')).toBe(
+      'GRANT_SCOPE_OVERRIDE',
+    );
+    expect(put(['phase'], ['passes'])).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(
+      put([], [], undefined, {
+        from: { table: 'data_requests', where: { id: 'v' }, copy: { export_key: 'export_key' } },
+      }),
+    ).toBe('GRANT_SCOPE_OVERRIDE');
+    const g = mine(id);
+    g.insertSelect(
+      'data_requests',
+      [...base, 'phase', 'erase_lease_until'],
+      [...vals('erasing'), 'passes', x.s.f.clock.now() + 60_000],
+    );
+    fileWith(g, id, [own]);
+    await g.commit();
+    expect((await row(id))?.state).toBe('erasing');
+  });
+
+  it('names a fence in every pass row', async () => {
+    const { x, mine, own } = await seed('rq-fence');
+    const id = x.s.f.ids.id();
+    const put = (columns: string[], rows: SqlValue[][]) =>
+      codeOf(() =>
+        mine(id).insertJoined('data_request_passes', {
+          parents: { request_id: id },
+          columns,
+          rows,
+        }),
+      );
+    expect(put(['pass_ref', 'pass_id', 'scrub_id'], [['r', own, own]])).toBe(
+      'GRANT_SCOPE_OVERRIDE',
+    );
+    expect(put(['pass_ref', 'pass_id', 'scrub_id', 'fence'], [['r', own, own, null]])).toBe(
+      'GRANT_SCOPE_OVERRIDE',
+    );
+    expect(put(['pass_ref', 'pass_id', 'scrub_id', 'fence'], [['r', own, own, '']])).toBe(
+      'GRANT_SCOPE_OVERRIDE',
+    );
+  });
+
+  it('withdraws only an open request or an erasure inside the grace, as the user, clearing text', async () => {
+    const { x, mine } = await seed('rq-withdraw');
+    const id = x.s.f.ids.id();
+    const g = mine(id);
+    const own = { id, user_id: x.s.user.id };
+    const put = (set: Record<string, SqlValue>, where: Record<string, unknown>, inc?: string[]) =>
+      codeOf(() =>
+        g.update('data_requests', { set, where: where as never, ...(inc ? { inc } : {}) }),
+      );
+    const w = { state: 'withdrawn' };
+    expect(put(w, own)).toBe('GRANT_SCOPE_OVERRIDE');
+    for (const state of ['done', 'declined', 'erasing'])
+      expect(put(w, { ...own, state })).toBe('GRANT_SCOPE_OVERRIDE');
+    const mid = { ...own, state: 'erasing', phase: 'passes', erase_last_at: null };
+    expect(put(w, { ...mid, erase_lease_until: gt(0) })).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(put(w, { ...mid, erase_lease_until: gt(x.s.f.clock.now()) })).toBeNull();
+    expect(put(w, { ...mid, erase_last_at: 5, erase_lease_until: gt(x.s.f.clock.now()) })).toBe(
+      'GRANT_SCOPE_OVERRIDE',
+    );
+    const open = { ...own, state: 'open' };
+    expect(put({ ...w, closed_by: 'u:someone' }, open)).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(put({ ...w, closed_by: `u:${x.s.user.id}` }, open)).toBeNull();
+    expect(put({ ...w, contact_email: 'a@b.c' }, open)).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(put({ ...w, note: 'x' }, open)).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(put({ ...w, contact_email: null, note: null }, open)).toBeNull();
+    expect(put({ ...w, row_version: 9 }, open)).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(put(w, open, ['row_version'])).toBeNull();
   });
 
   it('refuses an inactive user, a deleted org, and the parts it does not hold', async () => {
@@ -318,7 +422,7 @@ describe('requester grant', () => {
     await run(db, "UPDATE orgs SET status = 'deleted' WHERE id = ?", [x.s.org.id]);
     const gone = mine(id);
     file(gone, id);
-    expect(await refusal(gone.commit())).not.toBeNull();
+    expect((await refusal(gone.commit()))?.code).toBe('ORG_ACCESS_CHANGED');
     expect(await row(id)).toBeNull();
 
     const g = mine(id);
@@ -333,5 +437,14 @@ describe('requester grant', () => {
   it('is never a read fence', async () => {
     const { requester } = await seed('rq-read');
     expect(() => authorityPredicate(requester(), { scope: 'org', now: 1 })).toThrow(/requester/);
+    await expect(
+      limitHitOf(db, 'org', requester(), 1, [
+        {
+          reason: 'LIMIT_HIT',
+          ok: () => '1',
+          limit: { key: 'passes.max', count: exists('passes', { id: 'x' }), adding: 1 },
+        } as never,
+      ]),
+    ).rejects.toThrow(/requester/);
   });
 });
