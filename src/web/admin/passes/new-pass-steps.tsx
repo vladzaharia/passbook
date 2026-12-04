@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { Mail, MailX, Plus } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { type CSSProperties, type ReactNode, useId } from 'react';
 import { cn } from '../../lib/cn.ts';
 import { ENTITY } from '../../lib/entities.ts';
@@ -7,10 +7,7 @@ import { useMediaQuery } from '../../lib/media.ts';
 import { useArrival } from '../../lib/motion.ts';
 import {
   Button,
-  ChoiceGroup as Choices,
   EntityAvatar,
-  FormField,
-  Input,
   OptionTile,
   Skeleton,
   SkeletonRows,
@@ -263,59 +260,5 @@ export function TemplateStep({
         </Link>
       </div>
     </TileGrid>
-  );
-}
-
-/** Holder: an optional email, and whether to send the pass there now. */
-export function HolderStep({
-  email,
-  onEmail,
-  error,
-  valid,
-  send,
-  onSend,
-}: {
-  email: string;
-  onEmail: (email: string) => void;
-  error: string | undefined;
-  valid: boolean;
-  send: boolean;
-  onSend: (send: boolean) => void;
-}) {
-  return (
-    <div className="flex flex-col gap-5">
-      <FormField label="Holder email" error={error}>
-        {(c) => (
-          <Input
-            {...c}
-            type="email"
-            autoComplete="off"
-            value={email}
-            onChange={(e) => onEmail(e.target.value)}
-          />
-        )}
-      </FormField>
-      <Choices
-        label="Send"
-        idPrefix="holder-send"
-        value={send && valid ? 'email' : 'none'}
-        onChange={(v) => onSend(v === 'email')}
-        sections={[
-          {
-            options: [
-              {
-                value: 'email',
-                label: 'Email it now',
-                icon: Mail,
-                ...(valid
-                  ? {}
-                  : { tag: { icon: MailX, text: 'Needs a holder email', tone: 'warn' as const } }),
-              },
-              { value: 'none', label: 'Do not send', icon: MailX },
-            ],
-          },
-        ]}
-      />
-    </div>
   );
 }

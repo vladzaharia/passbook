@@ -1,8 +1,9 @@
 import { Callout, SkeletonRows, UnsavedChangesDialog, WizardFrame } from '../../ui/index.ts';
+import { HolderStep } from './new-pass-holder-step.tsx';
 import { ShowPassRow, StagePreview } from './new-pass-preview.tsx';
 import { ReviewTop, reviewConsequences, reviewSections } from './new-pass-review.tsx';
 import { DetailsBody, TemplateBody } from './new-pass-step-bodies.tsx';
-import { HolderStep, OrgStep } from './new-pass-steps.tsx';
+import { OrgStep } from './new-pass-steps.tsx';
 import type { NewPassWizardModel } from './new-pass-types.ts';
 
 export function NewPassWizardView({ model }: { model: NewPassWizardModel }) {
