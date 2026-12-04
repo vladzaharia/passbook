@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { MARKETING_PATHS, SITEMAP_PATHS } from '../../../shared/marketing.ts';
 import type { AppBindings } from '../../platform/context.ts';
+import { legalPage } from './legal.ts';
 import { accessSentPage, homePage, marketingPage } from './pages.ts';
 
 /** The public site's pages (GET and HEAD), the sitemap, and the one-URL-per-page redirects. */
@@ -14,6 +15,14 @@ marketingPageRoutes.get(MARKETING_PATHS.blueprints, (c) =>
 marketingPageRoutes.get(MARKETING_PATHS.build, (c) => marketingPage(c, MARKETING_PATHS.build));
 marketingPageRoutes.get(MARKETING_PATHS.access, (c) => marketingPage(c, MARKETING_PATHS.access));
 marketingPageRoutes.get(MARKETING_PATHS.accessSent, accessSentPage);
+marketingPageRoutes.get(MARKETING_PATHS.terms, (c) => legalPage(c, 'terms'));
+marketingPageRoutes.get(`${MARKETING_PATHS.terms}/:date`, (c) =>
+  legalPage(c, 'terms', c.req.param('date')),
+);
+marketingPageRoutes.get(MARKETING_PATHS.privacy, (c) => legalPage(c, 'privacy'));
+marketingPageRoutes.get(`${MARKETING_PATHS.privacy}/:date`, (c) =>
+  legalPage(c, 'privacy', c.req.param('date')),
+);
 
 // A trailing slash is the page without it.
 for (const path of [
@@ -22,6 +31,8 @@ for (const path of [
   MARKETING_PATHS.build,
   MARKETING_PATHS.access,
   MARKETING_PATHS.accessSent,
+  MARKETING_PATHS.terms,
+  MARKETING_PATHS.privacy,
 ]) {
   marketingPageRoutes.get(`${path}/`, (c) =>
     c.redirect(`${path}${new URL(c.req.url).search}`, 308),

@@ -3188,11 +3188,17 @@ GET /blueprints
 GET /build
 GET /access
 GET /access/sent
+GET /terms
+GET /terms/:date
+GET /privacy
+GET /privacy/:date
 GET /door/
 GET /blueprints/
 GET /build/
 GET /access/
 GET /access/sent/
+GET /terms/
+GET /privacy/
 GET /sitemap.xml
 GET /api/v1/openapi.json
 GET /api/v1/docs

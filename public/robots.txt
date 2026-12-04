@@ -11,6 +11,8 @@ Allow: /blueprints$
 Allow: /build$
 Allow: /pricing$
 Allow: /access$
+Allow: /terms
+Allow: /privacy
 Allow: /sitemap.xml$
 Allow: /favicon
 Allow: /apple-touch-icon.png
@@ -29,6 +31,8 @@ Allow: /blueprints$
 Allow: /build$
 Allow: /pricing$
 Allow: /access$
+Allow: /terms
+Allow: /privacy
 Allow: /sitemap.xml$
 Allow: /favicon
 Allow: /apple-touch-icon.png
