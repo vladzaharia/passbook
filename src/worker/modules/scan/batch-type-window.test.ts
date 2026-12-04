@@ -4,6 +4,7 @@ import type { DeviceType } from '../../../shared/scan-roles.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { act, kit, setupActionFixture } from './act-test-fixtures.ts';
 import { batch, batchOf, item, LIST, ticketTemplate } from './offline-test-fixtures.ts';
+import { seedTypeChange } from './type-change-test-fixtures.ts';
 
 beforeAll(setupActionFixture);
 afterEach(() => kit.clock.set(TEST_NOW));
@@ -14,14 +15,10 @@ void act;
 async function switched(from: DeviceType, to: DeviceType, at: number, contactBefore: number) {
   const tpl = await ticketTemplate();
   const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
-  // Seeded straight into the history; the tenant trigger would need a session and device row.
-  await run(kit.env.DB, 'DROP TRIGGER IF EXISTS scanner_type_changes_tenant');
-  const id = `chg-${scanner.id}`;
-  await run(
+  const id = await seedTypeChange(
     kit.env.DB,
-    `INSERT INTO scanner_type_changes (id, org_id, mode, scanner_id, session_id, from_type, to_type, epoch_before, contact_before, at)
-     VALUES (?, ?, 'live', ?, 's', ?, ?, 0, ?, ?)`,
-    [id, kit.org.id, scanner.id, from, to, contactBefore, at],
+    { id: scanner.id, orgId: kit.org.id },
+    { from, to, at, contactBefore },
   );
   return { tpl, scanner, id };
 }

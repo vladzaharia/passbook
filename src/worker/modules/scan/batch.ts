@@ -14,12 +14,12 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { loadTypeWindow } from './batch-type-window.ts';
+import { recordRefused } from './device-type-applied.ts';
 import { deepFreeze } from './freeze.ts';
 import { requireOfflineQueue } from './offline-policy.ts';
 import { unknownOutcome } from './outcome.ts';
 import { markScanOffline } from './repo-act-claim.ts';
 import { contactFloorOf } from './repo-device.ts';
-import { addRefused } from './repo-device-type.ts';
 import {
   offlineReadRecorded,
   offlineReadScan,
@@ -270,7 +270,7 @@ export async function syncBatch(
       recordedTs: outcome.at ?? clientTs,
       syncedAt: now,
     });
-    if (crossed && !recorded) await addRefused(ctx.env.DB, crossed.id, 1);
+    if (crossed && !recorded) await recordRefused(ctx, actor, crossed.id);
     results[index] = { idempotencyKey: item.idempotencyKey, outcome, conflict };
   }
   return { items: results };

@@ -1,57 +1,15 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { fakeAuth } from '../../../../test/helpers/index.ts';
+import { beforeAll, describe, expect, it } from 'vitest';
 import type { DeviceType } from '../../../shared/scan-roles.ts';
-import { createApp } from '../../app.ts';
-import { first, run } from '../../platform/db.ts';
-import { createScannerStore } from '../scan/auth-store.ts';
-import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
-import { pairKiosk } from './lookup-test-fixtures.ts';
+import { first } from '../../platform/db.ts';
+import { HISTORY, typeSwitchFixture } from '../scan/device-type-switch-test-fixtures.ts';
 
-let kit: ScanKit;
-let app: ReturnType<typeof createApp>;
-let k: Awaited<ReturnType<typeof pairKiosk>>;
-
-let CHANGE = '';
-beforeEach(async () => {
-  kit = await setupScanKit();
-  const fake = fakeAuth(ORIGIN);
-  fake.bindSessions(kit.env.DB, kit.clock);
-  app = createApp({
-    stores: { ...fake.stores, scanners: createScannerStore(kit.env, kit.clock) },
-    clock: kit.clock,
-  });
-  await run(kit.env.DB, 'DROP TRIGGER IF EXISTS scanner_type_changes_tenant');
-  const templateId = await kit.scanTemplate('Gym', {
-    actions: [{ id: 'enter', label: 'Check in', kind: 'check_in' }],
-  });
-  k = await pairKiosk(kit, templateId);
-  CHANGE = `chg-${k.id}`;
-  await run(
-    kit.env.DB,
-    `INSERT INTO scanner_type_changes (id, org_id, mode, scanner_id, session_id, from_type, to_type, epoch_before, contact_before, at)
-     VALUES (?, ?, 'live', ?, 's', 'scanner', 'kiosk', 3, NULL, ?)`,
-    [CHANGE, kit.org.id, k.id, kit.clock.now()],
-  );
+const t = typeSwitchFixture();
+const { fx } = t;
+beforeAll(async () => {
+  await t.setup('Applied');
+  await t.setPlan('enterprise');
 });
 
-const post = (path: string, body: unknown) =>
-  Promise.resolve(
-    app.request(
-      `${ORIGIN}/api/v1/scan${path}`,
-      {
-        method: 'POST',
-        headers: { ...k.headers, 'content-type': 'application/json' },
-        body: JSON.stringify(body),
-      },
-      kit.env,
-      {
-        waitUntil: () => undefined,
-        passThroughOnException: () => undefined,
-      } as unknown as ExecutionContext,
-    ),
-  );
-const beat = (applied: unknown) =>
-  post('/kiosk/heartbeat', { screen: 'home', camera: 'available', applied });
 const caps = {
   width: 1024,
   height: 768,
@@ -62,66 +20,77 @@ const caps = {
   surfaces: ['phone'],
   preferred: 'phone',
 };
-const device = async (applied: unknown) => {
-  const r = await post('/device', { capabilities: caps, applied });
-  expect(r.status, await r.clone().text()).toBe(200);
-  return r;
-};
-const row = () =>
-  first<Record<string, unknown>>(
-    kit.env.DB,
-    'SELECT applied_at, applied_ok, applied_reason, fallback FROM scanner_type_changes WHERE id = ?',
-    [CHANGE],
+const beat = (headers: Record<string, string>, applied: unknown) =>
+  fx.call(
+    'POST',
+    '/scan/kiosk/heartbeat',
+    { screen: 'home', camera: 'available', applied },
+    headers,
   );
-const a = (over: Record<string, unknown> = {}) => ({
-  type: 'kiosk' as DeviceType,
-  configEpoch: 4,
-  ok: true,
-  ...over,
-});
+const device = (headers: Record<string, string>, applied: unknown) =>
+  fx.call('POST', '/scan/device', { capabilities: caps, applied }, headers);
+
+/** A paired device switched through the real route; its newest change is the row under test. */
+async function switched(to: DeviceType, name: string) {
+  const made = await fx.device(t.sessionId, name);
+  const headers = await fx.pair(made.pairing?.code ?? '');
+  const res = await t.switchTo(made.id, to);
+  expect(res.status, await res.clone().text()).toBe(200);
+  const row = () =>
+    first<Record<string, unknown>>(
+      fx.kit.env.DB,
+      `SELECT id, epoch_before, applied_at, applied_ok, applied_reason, fallback FROM ${HISTORY}
+       WHERE scanner_id = ? ORDER BY at DESC, id DESC LIMIT 1`,
+      [made.id],
+    );
+  const epoch = Number((await row())?.epoch_before) + 1;
+  return { id: made.id, headers, row, epoch };
+}
 
 describe.each([
-  ['heartbeat', beat],
-  ['POST /scan/device', device],
-])('applied through %s', (_n, send) => {
+  ['heartbeat', 'kiosk', beat],
+  ['POST /scan/device', 'operator', device],
+] as const)('applied through %s', (_n, to, send) => {
+  const a = (epoch: number, over: Record<string, unknown> = {}) => ({
+    type: to,
+    configEpoch: epoch,
+    ok: true,
+    ...over,
+  });
+
   it('stores ok', async () => {
-    await send(a());
-    expect(await row()).toMatchObject({ applied_at: kit.clock.now(), applied_ok: 1 });
+    const d = await switched(to, `ok-${to}`);
+    const res = await send(d.headers, a(d.epoch));
+    expect(res.status, await res.clone().text()).toBe(200);
+    expect(await d.row()).toMatchObject({ applied_at: fx.kit.clock.now(), applied_ok: 1 });
   });
+
   it('stores a failure with its reason', async () => {
-    await send(a({ ok: false, reason: 'unsupported' }));
-    expect(await row()).toMatchObject({ applied_ok: 0, applied_reason: 'unsupported' });
+    const d = await switched(to, `fail-${to}`);
+    await send(d.headers, a(d.epoch, { ok: false, reason: 'unsupported' }));
+    expect(await d.row()).toMatchObject({ applied_ok: 0, applied_reason: 'unsupported' });
   });
+
   it('ignores a stale epoch and another type', async () => {
-    await send(a({ configEpoch: 3 }));
-    await send(a({ type: 'customer' }));
-    expect(await row()).toMatchObject({ applied_at: null, applied_ok: null });
+    const d = await switched(to, `stale-${to}`);
+    await send(d.headers, a(d.epoch - 1));
+    await send(d.headers, a(d.epoch, { type: 'customer' }));
+    expect(await d.row()).toMatchObject({ applied_at: null, applied_ok: null });
   });
-  it('counts a narrow operator as applied and keeps the first answer', async () => {
-    await send({
-      type: 'operator',
-      configEpoch: 4,
-      ok: true,
-      fallback: 'scanner',
-      reason: 'operator-too-small',
-    });
-    expect(await row()).toMatchObject({ applied_ok: null });
-    await run(kit.env.DB, "UPDATE scanner_type_changes SET to_type = 'operator' WHERE id = ?", [
-      CHANGE,
-    ]);
-    await send({
-      type: 'operator',
-      configEpoch: 4,
-      ok: true,
-      fallback: 'scanner',
-      reason: 'operator-too-small',
-    });
-    kit.clock.advance(1000);
-    await send({ type: 'operator', configEpoch: 5, ok: false, reason: 'error' });
-    expect(await row()).toMatchObject({
-      applied_ok: 1,
-      fallback: 'scanner',
-      applied_reason: 'operator-too-small',
-    });
+
+  it('keeps the first answer', async () => {
+    const d = await switched(to, `first-${to}`);
+    await send(d.headers, a(d.epoch));
+    fx.kit.clock.advance(1000);
+    await send(d.headers, a(d.epoch + 1, { ok: false, reason: 'error' }));
+    expect(await d.row()).toMatchObject({ applied_ok: 1, applied_reason: null });
+  });
+
+  it('an unauthenticated request writes nothing', async () => {
+    const d = await switched(to, `anon-${to}`);
+    const res = await send({}, a(d.epoch));
+    expect(res.status).toBeGreaterThanOrEqual(401);
+    expect(res.status).toBeLessThan(404);
+    expect(await d.row()).toMatchObject({ applied_at: null });
   });
 });

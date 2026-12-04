@@ -8,10 +8,10 @@ import { entitlementsOf } from '../../platform/entitlements.ts';
 import { AppError } from '../../platform/errors.ts';
 import { ipRatePrefix } from '../../platform/ip.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { recordApplied } from '../scan/device-type-applied.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { scannerEpochsOf } from '../scan/repo-device.ts';
 import { pausedAtOf } from '../scan/repo-device-pause.ts';
-import { markApplied } from '../scan/repo-device-type.ts';
 import { upsertKioskStatus } from './repo-status-write.ts';
 import { kioskBeat } from './status-events.ts';
 
@@ -40,7 +40,7 @@ export async function kioskHeartbeat(
     ipPrefix: ipRatePrefix(ip),
     at: now,
   });
-  if (body.applied) await markApplied(ctx.env.DB, scanner, body.applied, now);
+  if (body.applied) await recordApplied(ctx, actor, body.applied);
   await kioskBeat(ctx, { scannerId: scanner.id, orgId: scanner.orgId, mode: scanner.mode });
   const [paused, entitlements] = await Promise.all([
     pausedAtOf(ctx.env.DB, scanner.orgId, scanner.mode, scanner.id),

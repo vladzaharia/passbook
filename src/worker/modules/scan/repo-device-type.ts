@@ -10,8 +10,9 @@ import {
   isMonitorRole,
 } from '../../../shared/scan-roles.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
-import { maxNow, type SetValue } from '../../platform/authority-expr.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { rawCheck } from '../../platform/authority-checks.ts';
+import { lt, maxNow, type SetValue } from '../../platform/authority-expr.ts';
+import { all, first } from '../../platform/db.ts';
 
 /** The `display` kind is only for a Customer or Monitor screen (the 0297 CHECK); any other role is a `device`. */
 const isScreenRole = (role: string) => isCustomerRole(role) || isMonitorRole(role);
@@ -143,31 +144,59 @@ export async function latestTypeStatus(
 
 type Scope = { id: string; orgId: string; mode: string };
 
+export interface LatestChange {
+  id: string;
+  at: number;
+  to_type: string;
+  epoch_before: number;
+  applied_at: number | null;
+}
+
+/** The device's newest change; the row an answer or a refused read may touch. */
+export const latestChange = (db: D1Database, s: Scope) =>
+  first<LatestChange>(
+    db,
+    `SELECT id, at, to_type, epoch_before, applied_at FROM scanner_type_changes
+     WHERE org_id = ? AND mode = ? AND scanner_id = ? ORDER BY at DESC, id DESC LIMIT 1`,
+    [s.orgId, s.mode, s.id],
+  );
+
+/** Holds only while `c` is still the scanner's newest change (evaluated in the grant, so a switch in between refuses). */
+export const stillLatest = (scannerId: string, c: LatestChange) =>
+  rawCheck(
+    'lineage',
+    `NOT EXISTS (SELECT 1 FROM scanner_type_changes n WHERE n.scanner_id = ?
+       AND (n.at > ? OR (n.at = ? AND n.id > ?)))`,
+    [scannerId, c.at, c.at, c.id],
+  );
+
 /**
  * The device's answer to its newest change: it counts only for that row, only for the type it moved to, and
  * only from an epoch past the one before the switch (a stale report from before it is ignored). The first
  * answer stands.
  */
-export const markApplied = (db: D1Database, s: Scope, a: AppliedType, now: number) =>
-  run(
-    db,
-    `UPDATE scanner_type_changes
-     SET applied_at = ?, applied_ok = ?, applied_reason = ?, fallback = ?
-     WHERE applied_at IS NULL AND to_type = ? AND epoch_before < ?
-       AND id = (SELECT id FROM scanner_type_changes WHERE org_id = ? AND mode = ? AND scanner_id = ?
-                 ORDER BY at DESC, id DESC LIMIT 1)`,
-    [
-      now,
-      a.ok ? 1 : 0,
-      a.reason ?? null,
-      a.fallback ?? null,
-      a.type,
-      a.configEpoch,
-      s.orgId,
-      s.mode,
-      s.id,
-    ],
-  );
+export const addApplied = (
+  g: Grant,
+  scannerId: string,
+  c: LatestChange,
+  a: AppliedType,
+  now: number,
+): GrantedStatement =>
+  g.update('scanner_type_changes', {
+    set: {
+      applied_at: now,
+      applied_ok: a.ok ? 1 : 0,
+      applied_reason: a.reason ?? null,
+      fallback: a.fallback ?? null,
+    },
+    where: {
+      id: c.id,
+      scanner_id: scannerId,
+      applied_at: null,
+      to_type: a.type,
+      epoch_before: lt(a.configEpoch),
+    },
+  });
 
 export interface OpenTypeChange {
   id: string;
@@ -188,9 +217,9 @@ export const openTypeChanges = (db: D1Database, s: Scope, since: number) =>
     [s.orgId, s.mode, s.id, since],
   );
 
-/** Queued reads of one change that were refused for crossing it. */
-export const addRefused = (db: D1Database, changeId: string, n: number) =>
-  run(db, 'UPDATE scanner_type_changes SET refused_offline = refused_offline + ? WHERE id = ?', [
-    n,
-    changeId,
-  ]);
+/** One queued read refused for crossing the change. */
+export const addRefused = (g: Grant, scannerId: string, changeId: string): GrantedStatement =>
+  g.update('scanner_type_changes', {
+    inc: ['refused_offline'],
+    where: { id: changeId, scanner_id: scannerId },
+  });
