@@ -15,10 +15,7 @@ beforeEach(async () => {
   t = await bo7Kit();
   const linked = await t.k.link();
   a = { id: linked.body.id, passId: linked.passId };
-  const pass = await t.k.b.pass({});
-  b = { id: `lb-${t.k.b.kit.fx.ids.id()}`, passId: pass.id };
-  const res = await t.k.b.link(t.k.staffId, pass.id, { id: b.id });
-  if (!res.ok) throw new Error('Second Live link refused.');
+  b = await t.liveBadge();
 });
 
 const read = async () => {
