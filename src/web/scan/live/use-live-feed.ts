@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ScanPlaceRev } from '../../../shared/contracts/scan-occupancy.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { ScanLiveMessageSchema, type ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
-import { requestTypeCheck, typeHeaders } from '../type-switch/state.ts';
+import { requestTypeCheck, watch } from '../type-switch/state.ts';
 import { type Drafts, nextDrafts, settledDrafts } from './customer-draft.ts';
 import { mergePlaces } from './monitor-model.ts';
 
@@ -123,7 +123,7 @@ export function useLiveFeed(session: ScanSession, refetch: () => Promise<void>) 
           {
             credentials: 'same-origin',
             cache: 'no-store',
-            headers: typeHeaders(),
+            headers: watch.headers,
             signal: controller.signal,
           },
         );

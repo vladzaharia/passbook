@@ -13,12 +13,8 @@ export function useTypeWatch(
   refetch: () => Promise<void>,
 ): ReactElement | null {
   const [slate, setSlate] = useState<ReactElement | null>(null);
-  const type = session?.scanner?.type;
-  // An admin principal has no device type: the server refuses it, so nothing is watched.
-  const admin = session ? session.principal === 'admin' : undefined;
   useEffect(() => {
-    if (admin === false)
-      void api.typeSwitch({ revoked: refetch, onUnknown: setSlate }, type, failed);
-  }, [api, type, admin, failed, refetch]);
+    void api.typeSwitch({ revoked: refetch, onUnknown: setSlate }, session, failed);
+  }, [api, session, failed, refetch]);
   return slate;
 }

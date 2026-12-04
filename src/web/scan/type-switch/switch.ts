@@ -1,7 +1,7 @@
 import type { ReactElement } from 'react';
 import { z } from 'zod';
 import type { AppliedType } from '../../../shared/contracts/scan-device-type.ts';
-import { ScanBatchResultSchema } from '../../../shared/contracts/scan-session.ts';
+import { ScanBatchResultSchema, type ScanSession } from '../../../shared/contracts/scan-session.ts';
 import type { ScanDeviceCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
 import { type DeviceType, isDeviceType } from '../../../shared/scan-roles.ts';
 import { CONSOLE_MIN_HEIGHT, CONSOLE_MIN_WIDTH } from '../../../shared/scan-surfaces.ts';
@@ -54,7 +54,9 @@ export interface TypeSwitchDeps {
 }
 export const believedType = (): string | undefined => watch.type;
 export function believe(type: string | undefined): void {
-  if (!watch.frozen) watch.type = type;
+  if (watch.frozen) return;
+  watch.type = type;
+  watch.headers = type ? { 'x-scan-type': type } : undefined;
 }
 export function bindTypeCheck(fn: (res?: Response) => void): () => void {
   watch.check = fn;
@@ -283,11 +285,13 @@ export function typeCalls(request: ScanRequest) {
     /** One switch per client: later calls return it, whatever their deps. */
     typeSwitch: async (
       deps: Omit<TypeSwitchDeps, 'api'>,
-      type: string | undefined,
+      session: ScanSession | null,
       failed: boolean,
     ) => {
+      // An admin principal has no device type: the server refuses it, so nothing is watched.
+      if (!session || session.principal === 'admin') return;
       made ??= createTypeSwitch({ ...deps, api: { request } });
-      return made.observe(type, failed);
+      return made.observe(session.scanner?.type, failed);
     },
   };
 }
