@@ -1,5 +1,5 @@
+import { PLANS_V1 } from '../../../shared/catalog/v1.ts';
 import { ADVANCED_ORG_ROLES } from '../../../shared/contracts/entitlements/area-team.ts';
-import { ENTITLEMENT_PRESETS } from '../../../shared/contracts/entitlements/presets.ts';
 import { entitledValue, entitlementDef } from '../../../shared/contracts/entitlements/registry.ts';
 import {
   ORG_ADD_ONS,
@@ -8,18 +8,20 @@ import {
   type OrgRoleCatalog,
   type OrgRoleInfo,
 } from '../../../shared/contracts/index.ts';
-import { PRESET_LABEL } from '../../../shared/copy/entitlements/text.ts';
 import { ROLE_BLURBS, ROLE_LABELS } from '../../../shared/copy/org-roles.ts';
 import { entitlementsOf, isEntitled } from '../../platform/entitlements.ts';
 import { ROLE_GRANTS } from '../../platform/org-role-grants.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 
-/** The first plan on the ladder that sets `roles.advanced`; legacy, developer and personal are not sold plans. */
+/** The first sold plan (on the catalog ladder, lowest first) that sets `roles.advanced`. */
 function firstAdvancedPlan(): { id: string; name: string } | null {
   const def = entitlementDef('roles.advanced');
-  for (const id of ENTITLEMENT_PRESETS) {
-    if (id === 'legacy' || id === 'developer' || id === 'personal') continue;
-    if (entitledValue('roles.advanced', def.presets[id])) return { id, name: PRESET_LABEL[id] };
+  const sold = PLANS_V1.filter((plan) => plan.rank !== null).sort(
+    (a, b) => (a.rank ?? 0) - (b.rank ?? 0),
+  );
+  for (const plan of sold) {
+    const value = def.presets[plan.id];
+    if (entitledValue('roles.advanced', value)) return { id: plan.id, name: plan.name };
   }
   return null;
 }
