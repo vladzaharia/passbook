@@ -34,7 +34,7 @@ export const KEY_PRESETS = [
   },
   {
     id: 'sync',
-    label: 'Import and sync',
+    label: 'Import and sync (no secrets)',
     scopes: [
       'connections:read',
       'connections:write',
@@ -45,7 +45,7 @@ export const KEY_PRESETS = [
   },
   {
     id: 'integrations',
-    label: 'Integrations',
+    label: 'Integrations (no secrets)',
     scopes: ['connections:read', 'connections:write', 'webhooks:manage'],
   },
   { id: 'templates', label: 'Template authoring', scopes: ['templates:read', 'templates:write'] },
@@ -121,6 +121,8 @@ export const MINTABLE_SCOPE_CAPABILITY: Record<
   'scans:write': 'passes:operate',
   'connections:read': 'integrations:read',
   'connections:write': 'integrations:manage',
+  'connections:credentials': 'integrations:manage',
+  'webhooks:read': 'integrations:read',
   'webhooks:manage': 'integrations:manage',
   'zapier:hooks': 'integrations:manage',
   'brand:manage': 'org:manage',

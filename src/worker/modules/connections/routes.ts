@@ -24,7 +24,6 @@ import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { declareKeyAccess } from '../../platform/openapi-security.ts';
 import { clientIp, rateLimit } from '../../platform/rate-limit.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
-import { peekBody, requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requireTenantSessionOrApiKey } from '../passes/http.ts';
 import {
   assertLive,
@@ -43,6 +42,7 @@ import { registerConnectionLinkRoutes, registerConnectionOpRoutes } from './rout
 import * as service from './service.ts';
 import { registerConnectionSetupRoute } from './setup-routes.ts';
 import { testConfig } from './test-config.ts';
+import { registerConnectionTrustGuards } from './trust-guard.ts';
 import { registerWebhookArrivalRoutes } from './webhook-arrivals-routes.ts';
 import { registerConnectionWebhookRoutes } from './webhook-ingress-routes.ts';
 import { registerWebhookRetentionRoutes } from './webhook-retention-routes.ts';
@@ -79,17 +79,7 @@ guard(
     { read: ['connections:read'], write: ['connections:write'], only: /^(?!.*\/preview$)/ },
   ),
 );
-// A new webhook secret is a credential: a recent sign-in, for a person (not a key).
-connectionsRoutes.post('/:id/webhook-secret', requireStepUp(STEP_UP_SECONDS));
-// Credentials, the webhook secret, the upstream config and the mode (webhook mode generates a secret) change
-// what a connection trusts and reaches; a name, mapping or schedule edit does not ask.
-const TRUST_FIELDS = ['secrets', 'webhookSecret', 'overlapSeconds', 'config', 'mode'];
-const touchesTrust = async (c: Parameters<typeof peekBody>[0]) => {
-  const body = await peekBody(c);
-  return TRUST_FIELDS.some((field) => field in body);
-};
-connectionsRoutes.post('/', requireStepUp(STEP_UP_SECONDS, touchesTrust));
-connectionsRoutes.patch('/:id', requireStepUp(STEP_UP_SECONDS, touchesTrust));
+registerConnectionTrustGuards(connectionsRoutes);
 registerWebhookRetentionRoutes(connectionsRoutes);
 registerWebhookArrivalRoutes(connectionsRoutes);
 registerConnectionListRoutes(connectionsRoutes);
@@ -98,8 +88,6 @@ registerConnectionOAuthRoutes(connectionsRoutes);
 registerConnectionFileRoutes(connectionsRoutes);
 registerConnectionLinkRoutes(connectionsRoutes);
 registerConnectionOpRoutes(connectionsRoutes);
-// A probe that brings its own config or secrets reads through the stored credential: it asks what PATCH asks.
-connectionsRoutes.post('/:id/probe', requireStepUp(STEP_UP_SECONDS, touchesTrust));
 registerConnectionProbeRoutes(connectionsRoutes);
 register(
   connectionsRoutes,

@@ -1644,8 +1644,13 @@ POST /api/v1/connections/:id/preview
 POST /api/v1/connections/:id/preview
 ALL /api/v1/connections/*
 POST /api/v1/connections/:id/webhook-secret
+POST /api/v1/connections/:id/webhook-secret
+POST /api/v1/connections
 POST /api/v1/connections
 PATCH /api/v1/connections/:id
+PATCH /api/v1/connections/:id
+POST /api/v1/connections/:id/probe
+POST /api/v1/connections/:id/probe
 GET /api/v1/connections/:id/webhook-failures
 GET /api/v1/connections/:id/webhook-failures
 GET /api/v1/connections/:id/webhook-failures
@@ -1679,6 +1684,7 @@ POST /api/v1/connections/:id/hooks/:action
 ALL /api/v1/connections/:id/oauth/start
 POST /api/v1/connections/:id/oauth/start
 POST /api/v1/connections/:id/oauth/revoke
+POST /api/v1/connections/:id/oauth/revoke
 POST /api/v1/connections/:id/oauth/start
 POST /api/v1/connections/:id/oauth/start
 POST /api/v1/connections/:id/oauth/revoke
@@ -1739,7 +1745,6 @@ POST /api/v1/connections/:id/conflicts/:cid/resolve
 POST /api/v1/connections/:id/conflicts/:cid/resolve
 POST /api/v1/connections/:id/conflicts/:cid/resolve
 POST /api/v1/connections/:id/conflicts/:cid/resolve
-POST /api/v1/connections/:id/probe
 POST /api/v1/connections/probe
 POST /api/v1/connections/probe
 POST /api/v1/connections/probe

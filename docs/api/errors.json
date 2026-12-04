@@ -1931,6 +1931,15 @@
       ]
     },
     {
+      "code": "CONNECTION_CREDENTIAL_SCOPE_REQUIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
       "code": "CONNECTION_DISABLED",
       "statuses": [
         409

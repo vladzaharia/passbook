@@ -22,6 +22,7 @@ import { registerConnectionHookRoutes } from './hooks-routes.ts';
 import { finishOAuth, startOAuth } from './oauth-flow.ts';
 import { revokeOAuth } from './oauth-tokens.ts';
 import { getConnection } from './repo.ts';
+import { requireCredentialScope } from './trust-guard.ts';
 
 const TypeParamSchema = z.object({ type: z.string().regex(/^[a-z][a-z0-9-]{0,63}$/) });
 const notFound = () => new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
@@ -51,6 +52,10 @@ export function registerConnectionOAuthRoutes(router: OpenAPIHono<AppBindings>):
   );
   router.post('/:id/oauth/start', requireStepUp(STEP_UP_SECONDS));
   router.post('/:id/oauth/revoke', requireStepUp(STEP_UP_SECONDS));
+  router.post(
+    '/:id/oauth/revoke',
+    requireCredentialScope(async () => true),
+  );
   register(
     router,
     'connections',

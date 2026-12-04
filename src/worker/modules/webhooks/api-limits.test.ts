@@ -57,8 +57,21 @@ describe('test sends and the org share', () => {
     });
     expect((await api.call('POST', `${BASE}/${a}/test`, undefined, o.admin)).status).toBe(200);
     expect((await api.call('POST', `${BASE}/${a}/test`, undefined, o.admin)).status).toBe(429);
-    // The refused one never reached the global key.
-    expect([...host.counts.values()]).toEqual([1]);
+    // The refused one never reached the org or host keys: each counted the one send.
+    expect([...host.counts.values()]).toEqual([1, 1]);
+  });
+});
+
+describe('test sends and the org outbound cap', () => {
+  it('wait on the org total across hosts, and never charge the host key', async () => {
+    const o = await org();
+    const a = await o.create('https://one.example.com/a');
+    const host = fakeRateLimiter({ limit: 100 });
+    host.counts.set(`org:${o.orgId}`, 100);
+    Object.assign(api.rig.kit.env, { RL_WEBHOOK_HOST: host });
+    expect((await api.call('POST', `${BASE}/${a}/test`, undefined, o.admin)).status).toBe(429);
+    expect(host.counts.has('host:one.example.com')).toBe(false);
+    expect(net.calls).toHaveLength(0);
   });
 });
 

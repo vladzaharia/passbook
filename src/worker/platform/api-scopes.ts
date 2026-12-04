@@ -46,6 +46,8 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'nfc:write': 'passes:operate',
   'connections:read': 'integrations:read',
   'connections:write': 'integrations:manage',
+  'connections:credentials': 'integrations:manage',
+  'webhooks:read': 'integrations:read',
   'webhooks:manage': 'integrations:manage',
   'zapier:hooks': 'integrations:manage',
   'wallet:read': 'integrations:read',

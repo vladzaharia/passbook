@@ -12,6 +12,8 @@ export const SCOPE_LABEL: Record<string, string> = {
   'scans:write': 'Scan as a terminal',
   'connections:read': 'Read connections',
   'connections:write': 'Create and update connections',
+  'connections:credentials': 'Change connection secrets and trust settings',
+  'webhooks:read': 'Read webhooks and deliveries',
   'webhooks:manage': 'Manage webhooks',
   'brand:manage': 'Manage brand kit',
   'org:read': 'Read organization setup',

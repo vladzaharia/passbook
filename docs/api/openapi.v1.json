@@ -13132,6 +13132,8 @@
                 "scans:write",
                 "connections:read",
                 "connections:write",
+                "connections:credentials",
+                "webhooks:read",
                 "webhooks:manage",
                 "zapier:hooks",
                 "templates:write",
@@ -14353,6 +14355,8 @@
                 "scans:write",
                 "connections:read",
                 "connections:write",
+                "connections:credentials",
+                "webhooks:read",
                 "webhooks:manage",
                 "zapier:hooks",
                 "templates:write",
@@ -14512,6 +14516,8 @@
                         "scans:write",
                         "connections:read",
                         "connections:write",
+                        "connections:credentials",
+                        "webhooks:read",
                         "webhooks:manage",
                         "zapier:hooks",
                         "templates:write",
@@ -14767,6 +14773,8 @@
                         "scans:write",
                         "connections:read",
                         "connections:write",
+                        "connections:credentials",
+                        "webhooks:read",
                         "webhooks:manage",
                         "zapier:hooks",
                         "templates:write",
@@ -15020,6 +15028,8 @@
                     "scans:write",
                     "connections:read",
                     "connections:write",
+                    "connections:credentials",
+                    "webhooks:read",
                     "webhooks:manage",
                     "zapier:hooks",
                     "templates:write",
@@ -15277,6 +15287,8 @@
                 "scans:write",
                 "connections:read",
                 "connections:write",
+                "connections:credentials",
+                "webhooks:read",
                 "webhooks:manage",
                 "zapier:hooks",
                 "templates:write",
@@ -109658,6 +109670,8 @@
                       "scans:write",
                       "connections:read",
                       "connections:write",
+                      "connections:credentials",
+                      "webhooks:read",
                       "webhooks:manage",
                       "zapier:hooks",
                       "templates:write",
@@ -109931,6 +109945,8 @@
                 "connections:write",
                 "webhooks:manage",
                 "zapier:hooks",
+                "connections:credentials",
+                "webhooks:read",
                 "brand:manage",
                 "identities:write",
                 "org:read",
@@ -139927,6 +139943,8 @@
                           "scans:write",
                           "connections:read",
                           "connections:write",
+                          "connections:credentials",
+                          "webhooks:read",
                           "webhooks:manage",
                           "zapier:hooks",
                           "templates:write",
@@ -143889,6 +143907,8 @@
                                 "scans:write",
                                 "connections:read",
                                 "connections:write",
+                                "connections:credentials",
+                                "webhooks:read",
                                 "webhooks:manage",
                                 "zapier:hooks",
                                 "templates:write",
@@ -179772,6 +179792,11 @@
           },
           {
             "apiKey": [
+              "webhooks:read"
+            ]
+          },
+          {
+            "apiKey": [
               "webhooks:manage"
             ]
           },
@@ -179966,6 +179991,11 @@
           {
             "apiKey": [
               "connections:read"
+            ]
+          },
+          {
+            "apiKey": [
+              "webhooks:read"
             ]
           },
           {
@@ -180232,6 +180262,11 @@
           },
           {
             "apiKey": [
+              "connections:credentials"
+            ]
+          },
+          {
+            "apiKey": [
               "webhooks:manage"
             ]
           },
@@ -180453,6 +180488,11 @@
           {
             "apiKey": [
               "connections:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "connections:credentials"
             ]
           },
           {
@@ -204106,6 +204146,11 @@
             ]
           },
           {
+            "apiKey": [
+              "webhooks:read"
+            ]
+          },
+          {
             "session": []
           }
         ],
@@ -204381,6 +204426,11 @@
             ]
           },
           {
+            "apiKey": [
+              "webhooks:read"
+            ]
+          },
+          {
             "session": []
           }
         ],
@@ -204481,6 +204531,11 @@
           {
             "apiKey": [
               "webhooks:manage"
+            ]
+          },
+          {
+            "apiKey": [
+              "webhooks:read"
             ]
           },
           {
@@ -205251,6 +205306,11 @@
             ]
           },
           {
+            "apiKey": [
+              "webhooks:read"
+            ]
+          },
+          {
             "session": []
           }
         ],
@@ -205354,6 +205414,11 @@
           {
             "apiKey": [
               "webhooks:manage"
+            ]
+          },
+          {
+            "apiKey": [
+              "webhooks:read"
             ]
           },
           {
@@ -205771,6 +205836,11 @@
             ]
           },
           {
+            "apiKey": [
+              "webhooks:read"
+            ]
+          },
+          {
             "session": []
           }
         ],
@@ -205858,6 +205928,11 @@
           {
             "apiKey": [
               "webhooks:manage"
+            ]
+          },
+          {
+            "apiKey": [
+              "webhooks:read"
             ]
           },
           {
@@ -205985,6 +206060,11 @@
           {
             "apiKey": [
               "webhooks:manage"
+            ]
+          },
+          {
+            "apiKey": [
+              "webhooks:read"
             ]
           },
           {
