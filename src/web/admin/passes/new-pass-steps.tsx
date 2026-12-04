@@ -249,7 +249,7 @@ export function TemplateStep({
       {/* Enters with the rows, so it does not sit alone while they rise. */}
       <div className={cn(arrived && 'wl-stagger')}>
         <Link
-          to="/admin/templates/new"
+          to="/admin/blueprints"
           style={{ '--i': i } as CSSProperties}
           className="flex min-h-14 items-center gap-3 rounded-lg border border-dashed border-border-strong p-3 text-sm font-medium text-fg-muted wl-colors hover:border-accent hover:text-accent-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus pointer-coarse:min-h-11"
         >
