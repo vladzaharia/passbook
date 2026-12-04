@@ -595,6 +595,87 @@ export const PRINT_PARTS = REGISTRY.parts;
 /** Per design, without its body. */
 export const PRINT_DESIGN_INDEX: readonly PrintDesignEntry[] = [
   {
+    "id": "banner",
+    "aliases": [],
+    "name": "Banner",
+    "fits": {
+      "kinds": [
+        "admission",
+        "journey",
+        "booking",
+        "stay",
+        "permit",
+        "membership",
+        "coupon",
+        "pickup"
+      ],
+      "blueprints": [],
+      "only": false,
+      "needs": []
+    },
+    "defaultFor": [],
+    "rank": 35,
+    "mono": "native",
+    "punch": true,
+    "sizes": [
+      "letter",
+      "legal",
+      "tabloid",
+      "ledger",
+      "half-letter",
+      "third-letter",
+      "postcard",
+      "cr80",
+      "stub",
+      "atb",
+      "a4",
+      "half",
+      "a6",
+      "dl"
+    ],
+    "formats": {
+      "page": {
+        "faces": [
+          "front"
+        ],
+        "sizes": [
+          "legal",
+          "tabloid",
+          "ledger",
+          "a4"
+        ]
+      },
+      "half": {
+        "faces": [
+          "front"
+        ],
+        "sizes": [
+          "half"
+        ]
+      },
+      "strip": {
+        "faces": [
+          "front"
+        ],
+        "sizes": [
+          "third-letter",
+          "postcard",
+          "stub",
+          "a6",
+          "dl"
+        ]
+      },
+      "card-landscape": {
+        "faces": [
+          "front",
+          "back",
+          "solo"
+        ],
+        "sizes": []
+      }
+    }
+  },
+  {
     "id": "big-name",
     "aliases": [],
     "name": "Big name",
@@ -1159,6 +1240,7 @@ export const PRINT_DESIGN_INDEX: readonly PrintDesignEntry[] = [
 export const PRINT_DESIGN_LOADERS: Readonly<
   Record<string, () => Promise<{ design: PrintDesign }>>
 > = {
+  'banner': () => import('./print-designs/banner.ts'),
   'big-name': () => import('./print-designs/big-name.ts'),
   'crew-stub': () => import('./print-designs/crew-stub.ts'),
   'data-page': () => import('./print-designs/data-page.ts'),
@@ -1177,4 +1259,4 @@ export const PRINT_DESIGN_LOADERS: Readonly<
 export { PRINT_DESIGNS } from './print-designs-all.ts';
 
 /** Read by tools/check-print-ids.ts from the base ref: one line. */
-export const PRINT_IDS = {"designs":{"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","typed"]},"crew-stub":{"aliases":[],"slots":["band","bg","block","chip","code","hero","kicker","logo","main","perf","r-details","r-foot","r-info","r-lead","rule-b","typed"]},"data-page":{"aliases":[],"slots":["band","bg","code","hero","kicker","logo","mono-rule-a","mono-rule-foot","mono-rule-left","mono-rule-right","r-details","r-foot","r-info","r-lead","rule-a","rule-foot","rule-left","rule-right","rule-tile","strip","title","typed"]},"ledger":{"aliases":[],"slots":["bg","bot-rule","brand","cb","chip","code","code-rule","col-1","col-2","credit","cv","extras","fold","foot-rule","hair","head-hair","head-rule","hero","info-rule","kicker","kind","logo","meta","r-details","r-foot","r-info","r-lead","r0","r3","row-1","rule","table","top-rule","typed"]},"pass-twin":{"aliases":[],"slots":["bg","card","code","ground","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rim","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","chip","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","chip","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","typed"]},"scan-first":{"aliases":[],"slots":["band","bg","code","frame","hero","hseam","kicker","logo","panel","r-details","r-foot","r-info","r-lead","seam","slab","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]},"tear-stub":{"aliases":[],"slots":["band","band-text","brand","chip","code","head-rule","hero","logo","perf","r-details","r-foot","r-info","r-lead","r-stub","table","ticket","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","ruled","ruled-dot","ruled-paper","seat-map","site-plan","street-map","sunburst","towers"]};
+export const PRINT_IDS = {"designs":{"banner":{"aliases":[],"slots":["admission","band","band-edge","bg","code","credit","cv","event","facts-table","fold","foot-rule","hero","logo","low-rule","meta","org-name","panel","r-details","r-foot","r-info","r-lead","rule","typed"]},"big-name":{"aliases":[],"slots":["bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","seam","typed"]},"crew-stub":{"aliases":[],"slots":["band","bg","block","chip","code","hero","kicker","logo","main","perf","r-details","r-foot","r-info","r-lead","rule-b","typed"]},"data-page":{"aliases":[],"slots":["band","bg","code","hero","kicker","logo","mono-rule-a","mono-rule-foot","mono-rule-left","mono-rule-right","r-details","r-foot","r-info","r-lead","rule-a","rule-foot","rule-left","rule-right","rule-tile","strip","title","typed"]},"ledger":{"aliases":[],"slots":["bg","bot-rule","brand","cb","chip","code","code-rule","col-1","col-2","credit","cv","extras","fold","foot-rule","hair","head-hair","head-rule","hero","info-rule","kicker","kind","logo","meta","r-details","r-foot","r-info","r-lead","r0","r3","row-1","rule","table","top-rule","typed"]},"pass-twin":{"aliases":[],"slots":["bg","card","code","ground","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rim","typed"]},"plain-k":{"aliases":[],"slots":["bg","cell-1","cell-2","cell-3","cell-4","cell-5","cell-6","cell-7","cell-8","cell-9","chip","code","hero","kicker","logo","r-details","r-foot","r-lead","typed"]},"portrait-frame":{"aliases":[],"slots":["bg","chip","code","frame","ground","hero","kicker","logo","photo","r-details","r-foot","r-info","r-lead","ring","typed","who-body","who-head"]},"rail":{"aliases":[],"slots":["bg","code","hero","inline","keyline","kicker","logo","r-details","r-foot","r-info","r-lead","rail","typed"]},"role-band":{"aliases":[],"slots":["band","bg","block","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule-a","rule-b","typed"]},"scan-first":{"aliases":[],"slots":["band","bg","code","frame","hero","hseam","kicker","logo","panel","r-details","r-foot","r-info","r-lead","seam","slab","typed"]},"swiss":{"aliases":[],"slots":["bg","code","hero","kicker","logo","r-details","r-foot","r-info","r-lead","rule","tab","typed"]},"tear-stub":{"aliases":[],"slots":["band","band-text","brand","chip","code","head-rule","hero","logo","perf","r-details","r-foot","r-info","r-lead","r-stub","table","ticket","typed"]}},"motifs":["aurora","bar","beams","calendar-rings","entrance-plan","guilloche","linked-rings","phone-frame","rosette","route-arc","ruled","ruled-dot","ruled-paper","seat-map","site-plan","street-map","sunburst","towers"]};
