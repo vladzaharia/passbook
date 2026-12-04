@@ -173,12 +173,12 @@ describe("a pass's agreement acceptances", () => {
     expect(((await inTest.json()) as { items: unknown[] }).items).toHaveLength(1);
   });
 
-  it('refuses a member without the scanning read capability', async () => {
+  it('hides the pass from a member without the scanning read capability', async () => {
     const pass = await kit.scanPass(templateId);
     const author = await makeUser(kit.fx);
     await grantScanMembership(kit.fx, orgId, author.id, ['template_author']);
     const headers = fx.fake.session({ userId: author.id, roles: ['user'] });
-    await expectProblem(await read(pass.id, headers), 403, 'FORBIDDEN');
+    await expectProblem(await read(pass.id, headers), 404, 'PASS_NOT_FOUND');
   });
 
   const keyRead = async (passId: string, scopes: string[]) => {
