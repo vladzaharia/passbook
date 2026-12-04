@@ -15,6 +15,7 @@ import {
   Step,
   When,
 } from './schema-base.ts';
+import { FactsRuleFields } from './schema-facts-rules.ts';
 
 const head = {
   id: Id,
@@ -25,7 +26,6 @@ const head = {
   when: When.optional(),
 };
 const base = { ...head, box: Box };
-
 const Mm = z.number().positive().max(300);
 const Unit = z.number().min(0).max(1);
 
@@ -124,6 +124,7 @@ const Facts = z.strictObject({
   max: z.number().int().min(1).max(8).optional(),
   columns: z.number().int().min(1).max(6).optional(),
   size: Step.optional(),
+  ...FactsRuleFields,
 });
 
 const Seat = z.strictObject({

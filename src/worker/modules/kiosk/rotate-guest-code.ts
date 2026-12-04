@@ -10,6 +10,7 @@ import type { ScopeArg } from '../passes/scope.ts';
 import type { Actor } from '../passes/service.ts';
 import { resolveTemplate } from '../passes/template-resolve.ts';
 import { guestCodeDigest, guestCodeSlot, reserveGuestCode } from './guest-code.ts';
+import { countGuestCodeRotate } from './guest-code-limits.ts';
 import { deleteOtherGuestCodes, insertGuestCodeIfMissing } from './repo-guest-codes.ts';
 
 const causeOf = (actor: Actor) => (actor.type === 'api_key' ? 'api' : 'admin');
@@ -69,6 +70,7 @@ export async function rotateGuestCode(
     createdAt: pass.createdAt,
   });
   if (!slot) throw new ConflictError('This pass has no guest code.', 'GUEST_CODE_NOT_ENABLED');
+  await countGuestCodeRotate(ctx, pass.orgId, actor);
   const reserved = await reserveGuestCode(ctx, {
     orgId: pass.orgId,
     mode: pass.mode,
@@ -109,6 +111,7 @@ export async function rotateGuestCode(
     action: 'pass.guest_code_rotate',
     targetType: 'pass',
     targetId: pass.id,
+    detail: { expiresAt: slot.expiresAt },
   });
   return { code: held ?? reserved.code, expiresAt: slot.expiresAt };
 }

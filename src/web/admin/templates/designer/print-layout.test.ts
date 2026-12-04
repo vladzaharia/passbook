@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { cardWith } from '@/passkit/print/layout-drawn-fixtures.ts';
+import { SAMPLE_CODE } from '@/passkit/print/sample-content.ts';
 import type { SceneCode } from '@/passkit/print/scene.ts';
+import { PrintDesignSchema } from '@/passkit/print/schema.ts';
 import { toSvg } from '@/shared/pass-view/barcode-svg.ts';
-import { SAMPLE_CODE } from '../../../../worker/modules/print-designs/preview-sample.ts';
 import { drawPaperCode } from '../../../paper/drawing.ts';
 import type { SceneCodeDrawing } from '../../../paper/scene-svg.tsx';
 import { layoutPrint } from './print-layout.ts';
@@ -45,5 +46,28 @@ describe('layoutPrint', () => {
       expect(w).toBe(drawn.symbol);
       expect(w).toBeLessThan(drawn.whole);
     }
+  });
+
+  it('shows a sheet the paper wording, not the card wording', () => {
+    const slots = [
+      {
+        id: 'terms',
+        type: 'text',
+        bind: { role: 'terms' },
+        font: 'regular',
+        size: [8, 7],
+        colour: 'fg',
+        box: { l: 5, t: 5, w: 80, h: 30 },
+      },
+    ];
+    const design = PrintDesignSchema.parse({
+      id: 'terms-sheet',
+      name: 'Terms',
+      fits: { kinds: ['admission'] },
+      formats: { half: { front: { slots } } },
+    });
+    const out = layoutPrint({ designId: design.id, size: 'half-letter', look, design }, false);
+    if (!out || out instanceof Error) throw out ?? new Error('no design');
+    expect(JSON.stringify(out)).not.toMatch(/card/i);
   });
 });

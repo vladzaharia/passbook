@@ -13,9 +13,9 @@ import type { AppEnv } from '../../platform/env.ts';
 import { nullLogger } from '../../platform/log.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { checkIdentityById, runDailyIdentityChecks } from './check.ts';
-import { clearIdentityKeyCache } from './db-resolver.ts';
+import { clearIdentityKeyCache, loadIdentityKey } from './db-resolver.ts';
 import { LEGACY_P12, P12_PASSWORD } from './p12-fixtures.ts';
-import { ensurePlatformIdentity } from './repo.ts';
+import { ensurePlatformIdentity, getIdentityRow } from './repo.ts';
 import { createIdentityResolver } from './resolver.ts';
 
 const fake = fakeAuth();
@@ -626,6 +626,24 @@ describe('db identity resolver', () => {
     const ctx = createServiceContext(appEnv);
     expect(await checkIdentityById(ctx, dto.id)).toMatchObject({
       ok: false,
+      code: 'IDENTITY_KEY_UNREADABLE',
+    });
+  });
+
+  it('drops a cached key after ten minutes', async () => {
+    const f = await acme();
+    const dto = (await (await upload(f)).json()) as Dto;
+    const row = await getIdentityRow(env.DB, dto.id);
+    if (!row) throw new Error('no identity row');
+    clearIdentityKeyCache();
+    const pem = await loadIdentityKey(appEnv, row, () => 1_000);
+    await run(
+      env.DB,
+      'UPDATE credentials SET ciphertext = zeroblob(64) WHERE id = (SELECT credential_id FROM signing_identities WHERE id = ?)',
+      [dto.id],
+    );
+    expect(await loadIdentityKey(appEnv, row, () => 1_000 + 599_000)).toBe(pem);
+    await expect(loadIdentityKey(appEnv, row, () => 1_000 + 601_000)).rejects.toMatchObject({
       code: 'IDENTITY_KEY_UNREADABLE',
     });
   });

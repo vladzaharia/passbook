@@ -128,10 +128,12 @@ export async function createDevicePass(
   if (await isBlocked(ctx.env.DB, auth.userId))
     throw new ForbiddenError(DEVICE_PASS_BLOCKED_COPY, 'DEVICE_PASS_BLOCKED');
   const now = ctx.clock.now();
-  if ((await countCreatedSince(ctx.env.DB, auth.userId, now - HOUR)) >= DEVICE_PASS_PER_HOUR)
-    throw new AppError('DEVICE_PASS_RATE_LIMITED', 429, DEVICE_PASS_RATE_COPY, {
+  const rateLimited = () =>
+    new AppError('DEVICE_PASS_RATE_LIMITED', 429, DEVICE_PASS_RATE_COPY, {
       headers: { 'retry-after': '3600' },
     });
+  if ((await countCreatedSince(ctx.env.DB, auth.userId, now - HOUR)) >= DEVICE_PASS_PER_HOUR)
+    throw rateLimited();
   await deviceTestIdentity(ctx);
   const code = await newCode(ctx);
   const id = ctx.ids.id();
@@ -148,8 +150,14 @@ export async function createDevicePass(
     now,
     expiresAt: now + DEVICE_PASS_TTL_MS,
     cap: DEVICE_PASS_MAX_ACTIVE,
+    hourSince: now - HOUR,
+    hourCap: DEVICE_PASS_PER_HOUR,
   });
-  if (!made) throw new ConflictError(DEVICE_PASS_LIMIT_COPY, 'DEVICE_PASS_LIMIT');
+  if (!made) {
+    if ((await countCreatedSince(ctx.env.DB, auth.userId, now - HOUR)) >= DEVICE_PASS_PER_HOUR)
+      throw rateLimited();
+    throw new ConflictError(DEVICE_PASS_LIMIT_COPY, 'DEVICE_PASS_LIMIT');
+  }
   const row = await getDevicePass(ctx.env.DB, id);
   if (!row) throw notFound();
   const actor = { type: 'user', id: auth.userId } as const;

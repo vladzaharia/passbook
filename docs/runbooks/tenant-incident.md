@@ -180,6 +180,7 @@ Place a legal hold on the org so a close or purge cannot delete evidence. Only a
 
 ## Gaps
 
+- Polaris ID effects with no linked user are audited as `target_type = 'idp_subject'` with a keyed 32-hex digest of the subject (label `audit.idp-subject.v1`, never rotated, or older rows stop matching). Find one by recomputing the digest in Worker code.
 - The audit API has no filter by IP prefix or request id; filter by actor, action and target, and match `requestId` in the output.
 - No command exports Worker logs; they are read and saved from the Cloudflare dashboard.
 - No restore procedure exists for deleted R2 objects (`wallet-passes`).

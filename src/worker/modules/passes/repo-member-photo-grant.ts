@@ -1,10 +1,12 @@
 import { grant } from '../../platform/authority.ts';
 import { type Check, passRow, rawCheck, rowIs } from '../../platform/authority-checks.ts';
-import { notExists } from '../../platform/authority-cond.ts';
+import { exists, notExists } from '../../platform/authority-cond.ts';
 import type { Principal } from '../../platform/authority-principal.ts';
 import { first } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
+import type { AuditEntry } from '../audit/types.ts';
 import type { TenantPassWrite } from './http.ts';
 import { capabilityChecks, tenantPrincipal } from './repo-authority.ts';
 import type { ImageMutationResult } from './repo-history-image.ts';
@@ -36,9 +38,11 @@ export async function replaceMemberPhotoGranted(
     authority?: TenantPassWrite;
     writer?: GrantedWriter;
     uploadKey?: string;
+    /** Commits with the photo change, so the record and the write stand or fall together. */
+    audit?: AuditEntry;
   },
 ): Promise<ImageMutationResult> {
-  const { pass, authority, writer, imageGeneration, uploadKey } = guard;
+  const { pass, authority, writer, imageGeneration, uploadKey, audit } = guard;
   if (!authority === !writer) return LOST;
   if (
     (next && (next.pass_id !== pass.id || next.org_id !== pass.orgId)) ||
@@ -151,6 +155,18 @@ export async function replaceMemberPhotoGranted(
     },
     returning: ['image_generation'],
   });
+  // Audited only when the photo change and the generation advance both took effect.
+  if (audit)
+    grantedAudit(g, ctx, audit, [
+      next
+        ? exists('member_photos', { pass_id: pass.id, version: next.version })
+        : notExists('member_photos', { pass_id: pass.id }),
+      exists('passes', {
+        id: pass.id,
+        image_generation: imageGeneration + 1,
+        link_generation: pass.linkGeneration + 1,
+      }),
+    ]);
   let results: D1Result[];
   try {
     results = await g.commit();

@@ -284,5 +284,37 @@
         }
       ]
     }
+  },
+  "me.postMeApprovalsByIdNotMe": {
+    "request": {
+      "note": "I was not at the door at that time."
+    },
+    "response": {
+      "ok": true
+    }
+  },
+  "me.getMeApprovals": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-a4cb1d596b86",
+          "summary": "Refund approved",
+          "device": "iPhone 15",
+          "at": 1795570500000,
+          "requester": "Sam K.",
+          "state": "granted"
+        }
+      ]
+    }
+  },
+  "me.getMeApprovalsById": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-046256f4685a",
+      "summary": "Refund approved",
+      "device": "iPhone 15",
+      "at": 1795570500000,
+      "requester": "Sam K.",
+      "state": "granted"
+    }
   }
 }

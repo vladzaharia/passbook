@@ -1013,6 +1013,18 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMeApprovals": {
+    "resource": "me.approvals",
+    "method": "list",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.getMeApprovalsById": {
+    "resource": "me.approvals",
+    "method": "retrieve",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.getMeEmails": {
     "resource": "me.emails",
     "method": "list",
@@ -1060,6 +1072,12 @@
     "method": "list",
     "sdk": false,
     "reason": "Signed-in people only; API keys are refused."
+  },
+  "me.postMeApprovalsByIdNotMe": {
+    "resource": "me.approvals",
+    "method": "revoke",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
   "me.postMeEmails": {
     "resource": "me.emails",
@@ -1875,6 +1893,10 @@
     "resource": "platform.idp.setup",
     "method": "retrieve"
   },
+  "polaris-setup.postPlatformIdpScimTokenRevoke": {
+    "resource": "platform.idp.scimToken",
+    "method": "revoke"
+  },
   "polaris-setup.postPlatformIdpScimTokenRotate": {
     "resource": "platform.idp.scimToken",
     "method": "rotate"
@@ -2497,6 +2519,18 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanApprovalsOverride": {
+    "resource": "terminal.overrides",
+    "method": "openOverride",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanApprovalsOverrideById": {
+    "resource": "terminal.overrides",
+    "method": "confirmOverride",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanHelp": {
     "resource": "terminal.help",
     "method": "requestHelp",
@@ -2898,6 +2932,10 @@
   "status.getStatusWorkflows": {
     "resource": "platform.status",
     "method": "listWorkflowRuns"
+  },
+  "status.postPlatformAlertsTest": {
+    "resource": "platform.alerts",
+    "method": "sendTest"
   },
   "status.postStatusIncidents": {
     "resource": "platform.status",

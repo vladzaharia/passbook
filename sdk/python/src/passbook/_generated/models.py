@@ -1561,6 +1561,7 @@ __all__ = [
     "PassesVersionsDiffResult",
     "PassesVersionsRetrieveResult",
     "PassesVoidResult",
+    "PlatformAlertsSendTestResponse",
     "PlatformAppleCallsListResponse",
     "PlatformAppleCallsListResponseItemsItem",
     "PlatformAppleCallsListResult",
@@ -1980,6 +1981,7 @@ __all__ = [
     "PlatformIdpScimBreakerClearResponseOperation",
     "PlatformIdpScimBreakerClearResponseOperationStartedBy",
     "PlatformIdpScimBreakerClearResponseOperationStepsItem",
+    "PlatformIdpScimTokenRevokeResponse",
     "PlatformIdpScimTokenRotateBody",
     "PlatformIdpScimTokenRotateParams",
     "PlatformIdpScimTokenRotateResponse",
@@ -3374,6 +3376,7 @@ __all__ = [
     "TerminalActParamsApproval1",
     "TerminalActParamsApproval2",
     "TerminalActParamsApproval3",
+    "TerminalActParamsApproval4",
     "TerminalActParamsInput1",
     "TerminalActParamsInput2",
     "TerminalActParamsInput3",
@@ -3395,6 +3398,7 @@ __all__ = [
     "TerminalScansUndoParamsApproval1",
     "TerminalScansUndoParamsApproval2",
     "TerminalScansUndoParamsApproval3",
+    "TerminalScansUndoParamsApproval4",
     "TerminalScansUndoParamsScope",
     "TerminalScansUndoResult",
     "TerminalSignOutEverywhereBody",
@@ -12856,6 +12860,9 @@ class PassesVersionsDiffResponseChangesItem(_Model):
     from_: _Any | None = _Field(default=None, alias="from")
     to: _Any | None = None
 
+class PlatformAlertsSendTestResponse(_Model):
+    ok: _Literal[True]
+
 class PlatformAppleCallsListResponse(_Model):
     items: _List[PlatformAppleCallsListResponseItemsItem]
     available: bool
@@ -15254,6 +15261,9 @@ class PlatformIdpScimBreakerClearResponseOperationStepsItem(_Model):
     group: str | None
     startedAt: int | None
     finishedAt: int | None
+
+class PlatformIdpScimTokenRevokeResponse(_Model):
+    revoked: bool
 
 class PlatformIdpScimTokenRotateParams(_Model):
     dryRun: bool | None = None
@@ -24089,7 +24099,7 @@ class TerminalActParams(_Model):
     confirmed: bool | None = None
     expectedVersion: int | None = None
     group: _Literal["bundle"] | str | None = None
-    approval: TerminalActParamsApproval1 | TerminalActParamsApproval2 | TerminalActParamsApproval3 | None = None
+    approval: TerminalActParamsApproval1 | TerminalActParamsApproval2 | TerminalActParamsApproval3 | TerminalActParamsApproval4 | None = None
 
 class TerminalActParamsApproval1(_Model):
     staffId: str | None = None
@@ -24100,6 +24110,9 @@ class TerminalActParamsApproval2(_Model):
     requestId: str
 
 class TerminalActParamsApproval3(_Model):
+    overrideId: str
+
+class TerminalActParamsApproval4(_Model):
     approveAs: str
 
 class TerminalActParamsInput1(_Model):
@@ -24192,7 +24205,7 @@ class TerminalResolveParamsScope(_Model):
 class TerminalScansUndoParams(_Model):
     idempotencyKey: str
     scope: TerminalScansUndoParamsScope | None = None
-    approval: TerminalScansUndoParamsApproval1 | TerminalScansUndoParamsApproval2 | TerminalScansUndoParamsApproval3 | None = None
+    approval: TerminalScansUndoParamsApproval1 | TerminalScansUndoParamsApproval2 | TerminalScansUndoParamsApproval3 | TerminalScansUndoParamsApproval4 | None = None
 
 class TerminalScansUndoParamsApproval1(_Model):
     staffId: str | None = None
@@ -24202,6 +24215,9 @@ class TerminalScansUndoParamsApproval2(_Model):
     requestId: str
 
 class TerminalScansUndoParamsApproval3(_Model):
+    overrideId: str
+
+class TerminalScansUndoParamsApproval4(_Model):
     approveAs: str
 
 class TerminalScansUndoParamsScope(_Model):

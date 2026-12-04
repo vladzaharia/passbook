@@ -67,6 +67,8 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/passes/{id}/agreements',
   // A staff member's badges: at most 3 active plus a history capped at 50, not a page.
   '/api/v1/scan-staff/{id}/badges',
+  // The holder's own approvals: the newest 100, not a page.
+  '/api/v1/me/approvals',
 ]);
 /** Streams keep `after`: a position in an ordered log, not a page. */
 const STREAMS = new Set(['/api/v1/events', '/api/v1/scan/live']);

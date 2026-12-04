@@ -16,6 +16,7 @@ import {
 import { instanceCheck, revokeKindCheck, walletOpCurrentCheck } from './repo-instance-current.ts';
 import { pinnedKeysetSql } from './repo-keyset-pin.ts';
 import { commitWalletGrant, walletQueueGrant } from './repo-queue-grant.ts';
+import { breakerOpenSql } from './repo-rate-breaker.ts';
 
 export { finishOperation } from './repo-instance-finish.ts';
 
@@ -46,9 +47,10 @@ export async function claimOperation(ctx: ServiceContext, p: Claim): Promise<Wal
         AND NOT EXISTS (SELECT 1 FROM wallet_provider_instance_operations busy
           WHERE busy.instance_id = op.instance_id AND busy.state IN ('claimed', 'uncertain'))
         AND EXISTS (SELECT 1 FROM wallet_provider_instances i WHERE ${PART_SCOPE} AND ${PART_CURRENT})
+        AND NOT ${breakerOpenSql('op.instance_id')}
         AND {grant}
       RETURNING id`,
-      [p.hash, p.now + 120_000, p.now, p.instanceId, p.version, p.now, ...partScope(p)],
+      [p.hash, p.now + 120_000, p.now, p.instanceId, p.version, p.now, ...partScope(p), p.now],
     ),
   );
   const committed = await commitWalletGrant(g);

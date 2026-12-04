@@ -77,7 +77,7 @@ const baseOf = (v: V, r: string): V => {
 
 /** Every block of a print by id, with its region as a field. */
 function byId(v: V): Obj {
-  const out: Obj = {};
+  const out: Obj = Object.create(null);
   for (const r of Object.keys(regionsOf(v)))
     for (const b of listOf(v, r))
       if (isObj(b) && typeof b.id === 'string') out[b.id] = { ...b, region: r };

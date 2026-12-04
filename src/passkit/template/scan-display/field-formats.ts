@@ -19,7 +19,7 @@ export function passFieldFormats(
   only?: Iterable<string>,
 ): Record<string, Json> {
   const keep = only ? new Set(only) : null;
-  const out: Record<string, Json> = {};
+  const out: Record<string, Json> = Object.create(null);
   if (!passJson) return out;
   for (const style of PASS_STYLES) {
     const block = (passJson as Record<string, unknown>)[style];

@@ -130,6 +130,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'pass.create': a('Pass created', ENTITY.pass.icon, 'success'),
   'pass.delete': a('Pass deleted', I.delete, 'danger'),
   'pass.photo.put': a('Member photo saved', ImagePlus, 'info'),
+  'pass.photo.restore': a('Member photo restored', ImagePlus, 'warning'),
   'pass.photo.delete': a('Member photo removed', ImageMinus, 'warning'),
   'pass.check_in.put': a('Check-in rules changed', Settings, 'info'),
   'visitor.create': a('Visitor invited', ENTITY.visitor.icon, 'success'),
@@ -323,7 +324,6 @@ export const humanize = (code: string) =>
 export function actionLabel(action: string): string {
   return ACTIONS[action]?.label ?? humanize(action);
 }
-
 /** Label, glyph and tone; unknown codes get the audit glyph in neutral. */
 export function actionOf(action: string): ActionEntry {
   return ACTIONS[action] ?? a(humanize(action), ENTITY.audit.icon, 'neutral');

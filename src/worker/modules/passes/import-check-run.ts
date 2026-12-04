@@ -1,5 +1,6 @@
 import type { TemplateManifest } from '../../../passkit/types.ts';
 import type { MappingSuggestion } from '../../../shared/contracts/issuing.ts';
+import { PASS_IMPORT_MAX_BYTES } from '../../../shared/contracts/pass-imports.ts';
 import { suggestMapping } from '../../../shared/issuing/matcher.ts';
 import { AppError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -25,6 +26,8 @@ import { beginCheck, beginRecheck, finishCheck, type ImportRow } from './repo-im
 export async function loadFile(ctx: ServiceContext, imp: ImportRow) {
   const object = imp.object_key ? await ctx.env.BUCKET.get(imp.object_key) : null;
   if (!object) throw new AppError('IMPORT_FILE_GONE', 410, 'The file is gone. Upload it again.');
+  if (object.size > PASS_IMPORT_MAX_BYTES)
+    throw new ValidationError('The file is too large.', [], 'IMPORT_FILE_TOO_LARGE');
   return parseImport(new Uint8Array(await object.arrayBuffer()));
 }
 

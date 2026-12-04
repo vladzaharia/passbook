@@ -160,5 +160,10 @@
       "startedAt": 1795570500000,
       "resolvedAt": 1795572000000
     }
+  },
+  "status.postPlatformAlertsTest": {
+    "response": {
+      "ok": true
+    }
   }
 }

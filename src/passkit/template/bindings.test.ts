@@ -115,6 +115,20 @@ describe('bindings', () => {
     expect(pass.generic?.primaryFields).toEqual([]);
   });
 
+  it('escapes interpolated values into attributedValue unless |raw', () => {
+    const { pass } = bind(
+      [
+        { to: { field: 'link', prop: 'attributedValue' }, value: '<a href="{{u}}">{{u|raw}}</a>' },
+        { to: { field: 'name', prop: 'attributedValue' }, value: '{{u}}' },
+      ],
+      { u: '"><script>' },
+    );
+    expect(pass.generic?.backFields?.[0]?.attributedValue).toBe(
+      '<a href="&quot;&gt;&lt;script&gt;">"><script></a>',
+    );
+    expect(pass.generic?.primaryFields?.[0]?.attributedValue).toBe('&quot;&gt;&lt;script&gt;');
+  });
+
   it('honors when and remove', () => {
     const { pass } = bind(
       [

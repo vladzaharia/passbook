@@ -47,7 +47,9 @@ export async function verifyTurnstile(
       action?: unknown;
     };
     if (result.success !== true) return false;
-    if (env.TURNSTILE_SECRET === TEST_SECRET) return true;
+    // The test secret skips the hostname and action checks on a loopback origin only; elsewhere it fails them below.
+    if (env.TURNSTILE_SECRET === TEST_SECRET && loopbackHttp(envString(env, 'PUBLIC_BASE_URL')))
+      return true;
     // A token solved on another site that shares this widget must not pass here.
     const expected = new URL(env.PUBLIC_BASE_URL).hostname.toLowerCase();
     if (typeof result.hostname !== 'string' || result.hostname.toLowerCase() !== expected) {
