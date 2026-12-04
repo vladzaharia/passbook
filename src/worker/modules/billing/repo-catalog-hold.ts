@@ -32,13 +32,6 @@ export interface HoldStart {
   now: number;
 }
 
-/** The hold that still waits, if any: one at a time (unique index). */
-export const openHold = (db: D1Database) =>
-  first<HoldRow>(
-    db,
-    'SELECT * FROM catalog_publish_holds WHERE cancelled_at IS NULL AND started_at IS NULL',
-  );
-
 export const openHoldOf = (db: D1Database, version: number) =>
   first<HoldRow>(
     db,
