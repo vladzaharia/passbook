@@ -15,12 +15,18 @@ import {
   reserveKioskMiss,
   settleKioskMiss,
 } from './device-lock.ts';
-import { issueHandles } from './handles.ts';
+import { cancelAdmitOnAct, issueHandles } from './handles.ts';
 import { admissible } from './lookup-eligible.ts';
 import { withFloor } from './lookup-floor.ts';
 import { findMeOffered, kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
 import { firstNameOf, inputKey } from './lookup-keys.ts';
-import { type KioskPassRow, keyedPassIds, memberPassIds, passRowsByIds } from './repo-lookup.ts';
+import {
+  guardianPassIds,
+  type KioskPassRow,
+  keyedPassIds,
+  memberPassIds,
+  passRowsByIds,
+} from './repo-lookup.ts';
 import { refundSharedMiss, reserveSharedMiss } from './shared-miss.ts';
 
 type View = z.infer<typeof KioskViewSchema>;
@@ -105,6 +111,7 @@ export async function admissibleOrNot(
 export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): Promise<View> {
   return withFloor(ctx, async () => {
     await requireSelfCheckIn(ctx, actor);
+    await cancelAdmitOnAct(ctx, actor);
     if (!findMeOffered(kioskSettingsOf(actor), body.kind, body.direction === 'out'))
       return SEE_DESK;
     if ((await kioskLockState(ctx, actor)).state !== 'open') return { screen: 'locked' };
@@ -123,9 +130,12 @@ export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): 
     const found = new Map(
       (await passRowsByIds(ctx.env.DB, actor.orgId, actor.mode, ids)).map((p) => [p.id, p]),
     );
+    const minors = await guardianPassIds(ctx.env.DB, actor.orgId, actor.mode, [...found.keys()]);
     const candidates = ids.flatMap((id) => {
       const pass = found.get(id);
-      return pass && pass.status === 'active' && pass.removedAt === null ? [pass] : [];
+      return pass && pass.status === 'active' && pass.removedAt === null && !minors.has(id)
+        ? [pass]
+        : [];
     });
     const verdicts = await Promise.all(
       candidates.map((pass) => admissibleOrNot(ctx, actor, pass.id, out)),

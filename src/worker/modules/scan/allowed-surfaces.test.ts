@@ -30,7 +30,7 @@ async function setDesk(value: 0 | 1) {
 
 describe('workspace device allowedSurfaces', () => {
   it.each([
-    { name: 'staff device', surface: 'auto' },
+    { name: 'staff device', surface: 'phone' },
     { name: 'customer screen', surface: 'customer' },
     { name: 'monitor', surface: 'desk' },
   ])('lists both layouts for a $name when the plan has the desk console', async ({ surface }) => {
@@ -46,7 +46,7 @@ describe('workspace device allowedSurfaces', () => {
   });
 
   it.each([
-    { name: 'staff device', surface: 'auto' },
+    { name: 'staff device', surface: 'phone' },
     { name: 'customer screen', surface: 'customer' },
     { name: 'monitor', surface: 'desk' },
   ])(

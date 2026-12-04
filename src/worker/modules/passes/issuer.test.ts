@@ -5,6 +5,7 @@ import { PLATFORM_NAME } from '../../../shared/email-from-name.ts';
 import { first, run } from '../../platform/db.ts';
 import { signInOidc } from '../auth/oidc-sign-in.ts';
 import { resolveSession } from '../auth/sessions.ts';
+import { grantPlatformAdmin } from '../auth/test-support.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { passEmailOrgName } from '../delivery/email-from.ts';
 import { getHolderPass } from '../holders/repo.ts';
@@ -84,6 +85,7 @@ describe('personal org journey', () => {
        VALUES ('pocketid', ?, ?, ?, 1, '[]', 1)`,
       [`sub-${user.id}`, user.id, user.primaryEmail],
     );
+    await grantPlatformAdmin(kit.env.DB, user.id);
     const signed = await signInOidc(
       kit.ctx,
       {

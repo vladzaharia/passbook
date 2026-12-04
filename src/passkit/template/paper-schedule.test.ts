@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AccessManifest, AccessPlan } from '../types.ts';
 import { resolvePaper } from './paper.ts';
 import { blueprintPass, SCAN_CODE } from './paper-blueprint-fixtures.ts';
-import { paperContent } from './paper-content.ts';
+import { paperContent } from './paper-content-static.ts';
 import { planOf, scheduleOf } from './paper-schedule.ts';
 
 const plan = (over: Partial<AccessPlan>): AccessPlan => ({

@@ -26,7 +26,7 @@ export class ZapierSamplesResource {
   }
 
   /** A sample event, as the Zap trigger reads it (perform-list and sample data) `GET /api/v1/zapier/samples/{event}` */
-  retrieve(event: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed", options?: RequestOptions): Promise<ZapierSamplesRetrieveResult> {
+  retrieve(event: "pass.issued" | "pass.updated" | "pass.voided" | "pass.unvoided" | "pass.removed" | "pass.restored" | "pass.replaced" | "pass.installed" | "pass.uninstalled" | "pass.scanned" | "pass.scan_refused" | "pass.scan_undone" | "pass.channels_changed" | "pass.printed" | "pass.print_voided" | "push.failed" | "email.failed" | "connection.run_failed" | "connection.health_changed" | "connection.conflict" | "connection.op_failed" | "help_request.opened" | "help_request.escalated" | "help_request.resolved" | "help_request.expired" | "scanner.status_changed" | "scanner.type_changed", options?: RequestOptions): Promise<ZapierSamplesRetrieveResult> {
     return this.core.request({ method: 'GET', path: `/api/v1/zapier/samples/${encodeURIComponent(event)}` }, options);
   }
 }

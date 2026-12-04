@@ -13,6 +13,7 @@ import { ipPrefix } from '../../platform/ip.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { clientIp } from '../../platform/rate-limit.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { getOrgAccess } from '../orgs/access.ts';
 import { authOf, type C, type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import { credentialOnce } from './credential-once.ts';
@@ -95,6 +96,8 @@ const BADGE_PIN_RESET_COPY =
   'Resetting the PIN of staff with a badge needs the organization manager role.';
 
 const ADMIN = { scope: 'scanning:admin', capability: 'scanning:manage' } as const;
+/** A PIN is revealed: a session signed in within ten minutes; a key is exempt as before. */
+const REVEAL = { ...ADMIN, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
 
 function sessionOf(auth: AuthContext) {
   if (auth.kind !== 'session') throw new ForbiddenError();
@@ -176,7 +179,7 @@ export function registerStaffAdmin(router: Router): void {
       method: 'post',
       path: '/',
       summary: 'Create a staff member and reveal their PIN once',
-      auth: ADMIN,
+      auth: REVEAL,
       body: CreateScanStaffSchema.strict(),
       response: CreatedStaff,
       status: 201,
@@ -216,7 +219,14 @@ export function registerStaffAdmin(router: Router): void {
       method: 'patch',
       path: '/{id}',
       summary: 'Update or disable a staff member',
-      auth: ADMIN,
+      // Making someone a Manager hands them the Manager role's reach: a recent sign-in.
+      auth: {
+        ...ADMIN,
+        stepUp: {
+          maxAgeSec: STEP_UP_SECONDS,
+          when: async (c) => (await c.req.json().catch(() => null))?.role === 'manager',
+        },
+      },
       params: IdParamSchema,
       query: KeyOrgQuery,
       body: UpdateScanStaffSchema.strict(),
@@ -253,7 +263,7 @@ export function registerStaffAdmin(router: Router): void {
       method: 'post',
       path: '/{id}/reset-pin',
       summary: 'Replace a staff PIN and reveal it once',
-      auth: ADMIN,
+      auth: REVEAL,
       params: IdParamSchema,
       query: KeyOrgQuery,
       response: StaffPinSchema,

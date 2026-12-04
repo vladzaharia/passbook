@@ -140,29 +140,48 @@ export interface PageReport {
   /** Whether a code was expected on the page. */
   hasCode: boolean;
   dots: number | null;
+  /** The code's ground as drawn (`well` also stands for `none`: both draw no plate), null with no code. */
+  ground: 'plate' | 'well' | 'none' | null;
+  /** The ground the design declares for the code; a drawn ground that differs is a silent fallback. */
+  declared?: 'plate' | 'well' | 'none';
   quiet: number | null;
   dropped: number;
   moved: number;
   /** Block ids dropped or moved, for the table. */
   changes?: string[];
+  /** Block ids of a region this size omits (6E5): not a drop, never fails the run. */
+  omitted?: string[];
   /** Things drawn past the page edge or a block left without room. */
   clipped: string[];
 }
 
 export function reportRows(pages: readonly PageReport[]): string[][] {
-  const head = ['face', 'qr', 'dots', 'quiet', 'dropped', 'moved', 'clipped', 'changes'];
+  const head = [
+    'face',
+    'qr',
+    'ground',
+    'dots',
+    'quiet',
+    'dropped',
+    'moved',
+    'clipped',
+    'changes',
+    'omitted',
+  ];
   const fmt = (n: number | null) => (n === null ? '-' : String(Math.round(n * 100) / 100));
   return [
     head,
     ...pages.map((p) => [
       p.name,
       p.hasCode ? (p.decoded ?? 'FAIL') : '-',
+      p.ground ?? '-',
       fmt(p.dots),
       fmt(p.quiet),
       String(p.dropped),
       String(p.moved),
       p.clipped.length ? p.clipped.join('; ') : '-',
       p.changes?.length ? p.changes.join(' ') : '-',
+      p.omitted?.length ? p.omitted.join(' ') : '-',
     ]),
   ];
 }
@@ -179,9 +198,17 @@ export function formatTable(rows: readonly string[][]): string {
     .join('\n');
 }
 
-/** Exit code: 1 on any decode failure or clipped box. */
+/** A face whose code was drawn on a different ground than the design declares (a silent fallback). */
+export const groundFell = (p: PageReport): boolean =>
+  p.hasCode &&
+  p.declared !== undefined &&
+  (p.declared === 'plate' ? p.ground !== 'plate' : p.ground === 'plate');
+
+/** Exit code: 1 on any decode failure, clipped box or ground fallback. */
 export const exitCode = (pages: readonly PageReport[]): 0 | 1 =>
-  pages.some((p) => (p.hasCode && p.decoded === null) || p.clipped.length > 0) ? 1 : 0;
+  pages.some((p) => (p.hasCode && p.decoded === null) || p.clipped.length > 0 || groundFell(p))
+    ? 1
+    : 0;
 
 const PHOTO_TYPES: Record<string, string> = {
   png: 'image/png',

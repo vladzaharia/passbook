@@ -40,7 +40,6 @@ export const KEYS_COPY = {
     needName: 'Required.',
     needScopes: 'Pick at least one scope.',
   },
-  stepUp: { title: "Confirm it's you", line: 'This needs a recent sign-in.', go: 'Continue' },
   reveal: {
     shownOnce: 'Shown once',
     env: '.env',

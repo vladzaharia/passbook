@@ -1,4 +1,5 @@
 /** The door code and the typed print code (01 2.7, 02 1.4). */
+
 import { PRINT_LABELS, printCodeRows } from '../../shared/copy/print.ts';
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
 import { PRINT_CODE_GAP, pickCodePerRow } from '../../shared/print-code-layout.ts';
@@ -16,6 +17,7 @@ import {
 } from './check-types.ts';
 import type { Placed } from './frames.ts';
 import { guard } from './guard.ts';
+import { groundIssuesAt } from './layout-ground.ts';
 import { LABEL_GAP, LABEL_PT, setLabel } from './layout-text.ts';
 import { ASCENT, type Draw, type FaceCtx, PT } from './layout-types.ts';
 import { fontRuns, textWidth } from './measure.ts';
@@ -60,7 +62,31 @@ export function codeGeometry(ctx: FaceCtx, p: Placed, modules: number): CodeGeom
   };
 }
 
-/** The door code: a plain paper tile with the symbol on it, drawn above everything on the face. */
+/**
+ * The tile of the door code when its ground is the design's own (`well`, `none`), else undefined.
+ * Falls back to the plate, and says why, when the shared ground rule finds a problem on the
+ * laid-out face (custom colours, hidden cover, Code 128 included).
+ */
+export function groundTile(ctx: FaceCtx, only?: Placed): Rect | undefined {
+  for (const p of only ? [only] : ctx.slots.values()) {
+    const s = p.slot;
+    if (s.type !== 'code' || !s.ground || s.ground === 'plate') continue;
+    if (guard(ctx.input.code.value, ctx.input.credentials, 'code') === undefined) return undefined;
+    const g = codeGeometry(ctx, p, ctx.input.code.draw(s.symbology).modules);
+    const problems = groundIssuesAt(ctx, p, g.tile, g.module);
+    if (problems.length > 0) {
+      ctx.fallback(s.id, problems);
+      return undefined;
+    }
+    return g.tile;
+  }
+  return undefined;
+}
+
+/**
+ * The door code: a plain paper tile with the symbol on it, drawn above everything on the face. With
+ * `ground` `well` or `none` there is no tile: only the dark modules draw, on the design's ground.
+ */
 export const drawCode: Draw = (ctx, p) => {
   const s = p.slot as SlotOf<'code'>;
   if (guard(ctx.input.code.value, ctx.input.credentials, 'code') === undefined) {
@@ -69,6 +95,12 @@ export const drawCode: Draw = (ctx, p) => {
   }
   const { drawing, modules } = ctx.input.code.draw(s.symbology);
   const g = codeGeometry(ctx, p, modules);
+  if (groundTile(ctx, p))
+    return {
+      items: [],
+      h: p.rect.h,
+      top: [{ type: 'code', ...g.symbol, drawing, module: g.module, role: 'door', clear: true }],
+    };
   return {
     items: [],
     h: p.rect.h,

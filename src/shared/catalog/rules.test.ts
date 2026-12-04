@@ -140,7 +140,7 @@ describe('catalog rules', () => {
   });
 
   it('catches trial, enterprise and unbilled plans in autoUp', () => {
-    for (const id of ['trial', 'enterprise', 'legacy', 'developer'] as const) {
+    for (const id of ['trial', 'enterprise', 'legacy', 'developer', 'personal'] as const) {
       expect(broken((c) => (c.switches.autoUp.plans = [id]))).toEqual(['auto-up-plans']);
     }
   });
