@@ -254,4 +254,17 @@ public final class DisplayModelTest {
         assertNull(DisplayModel.branding(brandingOp("{\"name\":\"A\",\"accent\":null,\"logoSha\":null}", ",\"sound\":\"yes\"")));
         assertNull(DisplayModel.branding(brandingOp("{\"name\":5,\"accent\":null,\"logoSha\":null}", "")));
     }
+
+    @Test public void subframeDocumentsOnAnotherOriginAreBlocked() {
+        String o = "https://wallet.example";
+        java.util.Map<String, String> html = java.util.Map.of("Accept", "text/html,application/xhtml+xml");
+        java.util.Map<String, String> image = java.util.Map.of("Accept", "image/png,*/*;q=0.8");
+        assertFalse(DisplayModel.blocked(o, o, true, java.util.Map.of()));
+        assertFalse(DisplayModel.blocked(o, o, false, html));
+        assertTrue(DisplayModel.blocked("https://wallet.example", "https://evil.example", true, image));
+        assertTrue(DisplayModel.blocked(o, "https://evil.example", false, html));
+        assertTrue(DisplayModel.blocked(o, "https://evil.example", false, java.util.Map.of("accept", "TEXT/HTML")));
+        assertFalse(DisplayModel.blocked(o, "https://cdn.example", false, image));
+        assertFalse(DisplayModel.blocked(o, "https://cdn.example", false, null));
+    }
 }

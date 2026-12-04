@@ -303,7 +303,7 @@ final class SecondaryDisplayHandler implements BridgeHandler {
                 return !origin.equals(ReaderConfig.originOf(request.getUrl().toString()));
             }
             @Override public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
-                if (request.isForMainFrame() && !origin.equals(ReaderConfig.originOf(request.getUrl().toString()))) {
+                if (DisplayModel.blocked(origin, ReaderConfig.originOf(request.getUrl().toString()), request.isForMainFrame(), request.getRequestHeaders())) {
                     return new WebResourceResponse("text/plain", "utf-8", 204, "No Content", Map.of(),
                         new java.io.ByteArrayInputStream(new byte[0]));
                 }

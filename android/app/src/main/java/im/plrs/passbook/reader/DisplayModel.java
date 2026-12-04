@@ -189,6 +189,21 @@ final class DisplayModel {
     }
 
     /**
+     * Whether a role-page request is refused: any cross-origin main-frame load, and any cross-origin load of a document
+     * (an {@code Accept} that asks for HTML) in a subframe. Cross-origin images, fonts and scripts pass.
+     */
+    static boolean blocked(String origin, String requestOrigin, boolean mainFrame, Map<String, String> headers) {
+        if (origin.equals(requestOrigin)) return false;
+        if (mainFrame) return true;
+        if (headers == null) return false;
+        for (Map.Entry<String, String> header : headers.entrySet()) {
+            if (header.getKey().equalsIgnoreCase("accept") && header.getValue() != null
+                && header.getValue().toLowerCase(java.util.Locale.ROOT).contains("text/html")) return true;
+        }
+        return false;
+    }
+
+    /**
      * The validated {@code customerBranding} relay, or null when the op must be dropped. The shape is the contract's:
      * exactly {@code name} (trimmed, 1 to 120 characters), {@code accent} ({@code #rrggbb} or null) and
      * {@code logoSha} (64 lowercase hex or null); {@code sound}, when present, is a boolean.
