@@ -3,7 +3,7 @@ import { type ReactNode, useId, useState } from 'react';
 import { DEFAULT_TIME_ZONE } from '../../shared/time-zone.ts';
 import { cn } from '../lib/cn.ts';
 import { formatTime } from '../lib/format.ts';
-import { QrTile } from '../portal/holder-qr.tsx';
+import { QrTile } from './qr-tile.tsx';
 import { Button } from './button.tsx';
 import { CopyButton } from './copy-button.tsx';
 
