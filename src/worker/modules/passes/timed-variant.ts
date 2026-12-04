@@ -40,10 +40,11 @@ export async function currentFile(
   const row = (await currentRenders(ctx.env.DB, [pass])).get(pass.id);
   const collides = !!row && row.stampedAt > 0 && second(row.stampedAt) === second(pass.modifiedAt);
   const served = collides ? { ...pass, modifiedCollision: true } : pass;
-  const keys = row?.render ?? null;
-  if (!live(pass)) return { pass: served, variant: undefined };
-  // A rolling pass is signed per fetch with the code of the step at fetch: its name, tag and date follow the step.
+  const isLive = live(pass);
+  // A rolling pass is signed per fetch with the code of the step at fetch: its name, tag and date follow the
+  // step. A voided one too: the stored file carries the static code, which must never leave.
   const rolling = await rollingEmit(ctx, pass);
+  const keys = isLive ? (row?.render ?? null) : null;
   if (keys === null && !rolling) return { pass: served, variant: undefined };
   const stamped = row?.stampedAt ?? 0;
   return {

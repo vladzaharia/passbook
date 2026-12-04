@@ -15,6 +15,7 @@ import {
 import { rollingKeyMaterial } from './rolling-keys.ts';
 import { rotateRollingNow } from './rolling-rotate.ts';
 import { startRolling } from './rolling-test-fixtures.ts';
+import { currentFile } from './timed-variant.ts';
 
 let kit: Kit;
 beforeAll(async () => {
@@ -58,6 +59,26 @@ describe('rolling emit', () => {
     expect(() =>
       withRollingCode({ barcodes: [] }, { code: 'R', step: 1, startedAt: 0, scanCode: 'X' }),
     ).toThrow('rolling code');
+  });
+
+  it('refuses a pass that still carries the static code elsewhere', () => {
+    const json: Record<string, unknown> = {
+      barcodes: [{ message: 'SCAN1' }],
+      backFields: [{ key: 'c', value: 'https://x.test/SCAN1' }],
+    };
+    expect(() =>
+      withRollingCode(json, { code: 'ROLL', step: 1, startedAt: 0, scanCode: 'SCAN1' }),
+    ).toThrow('rolling code');
+  });
+
+  it('still splices the code into a voided pass', async () => {
+    const pass = await kit.pass();
+    await startRolling(kit, pass);
+    await kit.env.DB.prepare("UPDATE passes SET status = 'voided' WHERE id = ?")
+      .bind(pass.id)
+      .run();
+    const voided = { ...pass, status: 'voided' as const };
+    expect((await currentFile(kit.ctx, voided)).variant).toBeDefined();
   });
 
   it('hands out the Google key only, in hex', async () => {

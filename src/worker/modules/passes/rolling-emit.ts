@@ -120,4 +120,7 @@ export function withRollingCode(json: Record<string, unknown>, emit: RollingEmit
     throw new AppError('ROLLING_CODE_MISSING', 500, 'The pass cannot show its rolling code.');
   const all = barcodesOf(json);
   for (const b of all) if (b.message === emit.scanCode) b.message = emit.code;
+  // Fails closed: the static code bound anywhere else (a field, nfc.message, a URL) must not leave either.
+  if (JSON.stringify(json).includes(emit.scanCode))
+    throw new AppError('ROLLING_CODE_MISSING', 500, 'The pass cannot show its rolling code.');
 }
