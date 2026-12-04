@@ -17,7 +17,7 @@ import {
   CREDENTIAL, HOTEL, MULTI, STAFF, VISITOR,
   credentialThumb, hotelThumb, multiArt, multiBackground, multiThumb, staffThumb, visitorThumb,
 } from './painters-blueprints2.ts';
-import { eventArt, eventBackground, eventThumb, posterArt } from './painters-scenes.ts';
+import { eventArt, eventBackground, eventThumb } from './painters-scenes.ts';
 import { idCardArt } from './painters-id-card.ts';
 import { credentialArt, membershipArt, permitArt } from './painters-poster-prove.ts';
 import { dayArt, hotelArt, monthlyArt } from './painters-stays.ts';
@@ -46,12 +46,6 @@ export const BLUEPRINTS: Record<string, Slot[]> = {
     { file: 'primaryLogo', w: 30, h: 30, paint: logo(WHITE) },
     { file: 'artwork', w: 358, h: 448, paint: accessPoster },
     { file: 'thumbnail', w: 90, h: 90, paint: accessThumb },
-  ],
-  'starter-poster-generic': [
-    { file: 'icon', w: 38, h: 38, paint: icon(PALETTE.violet.bg) },
-    { file: 'logo', w: 50, h: 50, paint: logo(WHITE) },
-    { file: 'primaryLogo', w: 30, h: 30, paint: logo(WHITE) },
-    { file: 'artwork', w: 358, h: 448, paint: posterArt },
   ],
   'starter-event-ticket': [
     { file: 'icon', w: 38, h: 38, paint: icon(PALETTE.berry.bg) },

@@ -40,6 +40,28 @@ android {
     testOptions { unitTests.returnDefaultValues = true }
 }
 
+// Ships NOTICE and the upstream Apache-2.0 text, shown under Reader settings > Licenses.
+abstract class CopyNotices extends DefaultTask {
+    @InputFile abstract RegularFileProperty getNotice()
+    @InputFile abstract RegularFileProperty getUpstream()
+    @OutputDirectory abstract DirectoryProperty getOutputDir()
+    @TaskAction void copy() {
+        def out = outputDir.get().asFile
+        out.mkdirs()
+        new File(out, 'NOTICE.txt').bytes = notice.get().asFile.bytes
+        new File(out, 'kormax-LICENSE.txt').bytes = upstream.get().asFile.bytes
+    }
+}
+def copyNotices = tasks.register('copyNotices', CopyNotices) {
+    notice = rootProject.file('NOTICE')
+    upstream = rootProject.file('third-party/kormax-LICENSE')
+}
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(copyNotices) { it.outputDir }
+    }
+}
+
 dependencies {
     coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs:2.1.5'
     implementation 'androidx.core:core:1.15.0'

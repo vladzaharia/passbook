@@ -27,6 +27,7 @@ import { Wordmark } from './wordmark.tsx';
 
 /** The name collapses to the mark below 26 rem once the bar carries a back link or the activity button: 360 px with 44 px touch targets has no room for both. */
 const CROWDED_NAME = 'group-has-[[data-bar-extra],[data-operation-tray]]/bar:max-[26rem]:sr-only';
+const CROWDED_SURFACE = 'group-has-[[data-bar-extra],[data-operation-tray]]/bar:max-[26rem]:hidden';
 
 export function AdminLayout({ children }: { children?: ReactNode }) {
   const scope = useAdminScope();
@@ -65,7 +66,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
         data-tone={tone}
         className="flex h-14 shrink-0 items-center border-b border-border px-4"
       >
-        <Wordmark to={home} />
+        <Wordmark to={home} surface="Console" />
       </div>
       <div className="shrink-0 px-4 py-3">
         <ScopeSwitcher />
@@ -81,7 +82,12 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
     brand: (
       <div className="flex items-center gap-2 lg:hidden">
         <IconButton label="Menu" icon={<Menu aria-hidden />} onClick={() => setNavOpen(true)} />
-        <Wordmark to={home} textClassName={CROWDED_NAME} />
+        <Wordmark
+          to={home}
+          surface="Console"
+          textClassName={CROWDED_NAME}
+          surfaceClassName={CROWDED_SURFACE}
+        />
       </div>
     ),
     nav: (
@@ -118,7 +124,7 @@ export function AdminLayout({ children }: { children?: ReactNode }) {
           <SheetContent
             side="left"
             title="Navigation"
-            header={<Wordmark to={home} hello={false} />}
+            header={<Wordmark to={home} hello={false} surface="Console" />}
           >
             <div className="px-5 pb-2">
               <ScopeSwitcher onNavigate={() => setNavOpen(false)} />

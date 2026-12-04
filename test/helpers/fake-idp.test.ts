@@ -275,4 +275,23 @@ describe('fake IDP', () => {
       /^IDP_REFUSED/,
     );
   });
+
+  it('keeps protected membership state and honours the refusal hook', async () => {
+    const idp = createFakeIdp();
+    idp.addAccount('u', { class: 'created' });
+    expect(await idp.setProtectedMember('u', 'users', true, ctx)).toMatchObject({
+      result: 'added',
+    });
+    expect(await idp.setProtectedMember('u', 'users', true, ctx)).toMatchObject({
+      result: 'already',
+    });
+    expect(
+      await idp.setProtectedMember('u', 'users', true, { ...ctx, dryRun: true }),
+    ).toMatchObject({ result: 'already' });
+    expect(await idp.setProtectedMember('u', 'users', false, ctx)).toMatchObject({
+      result: 'removed',
+    });
+    idp.failNext('IDP_BREAKER', 'setProtectedMember');
+    await expect(idp.setProtectedMember('u', 'users', true, ctx)).rejects.toThrow('IDP_BREAKER');
+  });
 });

@@ -1,0 +1,15 @@
+{
+  "vendor": "datalogic",
+  "verified": false,
+  "sender": "(system service)",
+  "action": "com.datalogic.decodewedge.decode_action",
+  "extras": {
+    "com.datalogic.decode.intentwedge.barcode_string": "PBPDF417|20261204|ADMIT1",
+    "com.datalogic.decode.intentwedge.barcode_type": "PDF417"
+  },
+  "expect": {
+    "value": "PBPDF417|20261204|ADMIT1",
+    "symbology": "pdf417"
+  },
+  "category": "com.datalogic.decodewedge.decode_category"
+}

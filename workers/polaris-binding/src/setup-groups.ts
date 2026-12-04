@@ -215,7 +215,16 @@ export function setupGroupsApi(s: Shared): Pick<SetupRpc, 'placeRoleGroups'> {
           }
           // The records below are D1 writes the request-level freeze check does not see.
           await assertNotFrozen(db, m, deps.now());
-          for (const p of plan.rename) await applyRename(s, req, p, { registry, m, ref });
+          for (const p of plan.rename) {
+            await applyRename(s, req, p, { registry, m, ref });
+            await noteCall(
+              db,
+              'end',
+              { ...m, target: p.role, delta: `rename ${p.from}->${p.to}` },
+              deps.now(),
+              'renamed',
+            );
+          }
           for (const g of plan.record)
             await recordRoleGroup(db, {
               key: g.protected ? `${g.role}:${g.name}` : g.role,

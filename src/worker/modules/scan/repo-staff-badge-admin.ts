@@ -102,13 +102,14 @@ export async function badgePassNotice(
   db: D1Database,
   orgId: string,
   passId: string,
+  mode: 'live' | 'test',
 ): Promise<{ holderEmail: string | null; templateName: string | null } | null> {
   const row = await first<{ holder_email: string | null; template_name: string | null }>(
     db,
     `SELECT p.holder_email, t.name AS template_name FROM passes p
      LEFT JOIN templates t ON t.id = p.template_id
-     WHERE p.org_id = ? AND p.id = ? AND p.deleted_at IS NULL`,
-    [orgId, passId],
+     WHERE p.org_id = ? AND p.id = ? AND p.mode = ? AND p.deleted_at IS NULL`,
+    [orgId, passId, mode],
   );
   return row ? { holderEmail: row.holder_email, templateName: row.template_name } : null;
 }

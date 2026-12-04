@@ -106,7 +106,7 @@ describe('Keys in the Workbench', () => {
     expect([...(call?.headers.keys() ?? [])].some((h) => /mode/i.test(h))).toBe(false);
   });
 
-  it('makes a capped key: Test-data scopes, a service key, 30 days at most', async () => {
+  it('makes a capped key: Test-data scopes, a service key, 24 hours at most', async () => {
     let body: Record<string, unknown> = {};
     let headers = new Headers();
     await renderApp('/workbench/o/nw/keys', {
