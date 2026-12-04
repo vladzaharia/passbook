@@ -159,7 +159,7 @@ const done = async () => undefined;
 const controller = {
   dispatch: noop,
   read: noop,
-  askAdmit: done,
+  askAdmit: () => true,
   staff: { lookup: done, admit: done, pause: done, resume: done, exit: done } as never,
 };
 
