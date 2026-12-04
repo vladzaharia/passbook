@@ -289,7 +289,12 @@ describe('ChoiceGroup disabled option', () => {
     {
       options: [
         { value: 'keep', label: 'Keep', tag: { text: 'Default' } },
-        { value: 'replace', label: 'Replace', tag: { text: 'Hidden' }, disabled: 'Checking the file' },
+        {
+          value: 'replace',
+          label: 'Replace',
+          tag: { text: 'Hidden' },
+          disabled: 'Checking the file',
+        },
       ],
     },
   ];
@@ -324,7 +329,14 @@ describe('ChoiceGroup disabled option', () => {
   it('cannot be toggled in a multiple group', async () => {
     const onChange = vi.fn();
     render(
-      <ChoiceGroup multiple label="Pick" idPrefix="m" sections={opts} value={[]} onChange={onChange} />,
+      <ChoiceGroup
+        multiple
+        label="Pick"
+        idPrefix="m"
+        sections={opts}
+        value={[]}
+        onChange={onChange}
+      />,
     );
     await userEvent.click(screen.getByRole('checkbox', { name: /Replace/ }));
     expect(onChange).not.toHaveBeenCalled();

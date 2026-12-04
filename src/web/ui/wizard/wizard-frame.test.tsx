@@ -20,10 +20,12 @@ function Harness({
 }: {
   reveal?: boolean;
   onCancel?: () => void;
-  extra?: Partial<Pick<
+  extra?: Partial<
+    Pick<
       ComponentProps<typeof WizardFrame<Id>>,
       'aside' | 'asideLabel' | 'barMenu' | 'breadcrumbs' | 'badge'
-    >>;
+    >
+  >;
 }) {
   const [done, setDone] = useState(false);
   const w = useWizard<Id>({

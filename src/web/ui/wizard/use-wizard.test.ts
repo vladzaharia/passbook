@@ -418,6 +418,7 @@ describe('useWizard locked steps', () => {
         const w = useWizard<Id>({
           steps: STEPS,
           errors: { a: picked ? undefined : { pick: 'Pick one.' } },
+          fieldStep: { pick: 'a' },
           onFinish: () => undefined,
         });
         return { w, pick: () => setPicked(true) };

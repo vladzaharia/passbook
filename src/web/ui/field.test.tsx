@@ -7,7 +7,11 @@ import { Input } from './input.tsx';
 
 describe('FormField', () => {
   it('marks a required field for assistive tech only, with no asterisk', () => {
-    render(<FormField label="Name" required>{(p) => <Input {...p} />}</FormField>);
+    render(
+      <FormField label="Name" required>
+        {(p) => <Input {...p} />}
+      </FormField>,
+    );
     const input = screen.getByRole('textbox', { name: 'Name' });
     expect(input).toHaveAttribute('aria-required', 'true');
     expect(document.querySelector('[data-field]')?.textContent).not.toContain('*');
@@ -15,14 +19,21 @@ describe('FormField', () => {
   });
 
   it('says Optional beside the label, outside the control name', () => {
-    render(<FormField label="Email" optional>{(p) => <Input {...p} />}</FormField>);
+    render(
+      <FormField label="Email" optional>
+        {(p) => <Input {...p} />}
+      </FormField>,
+    );
     expect(screen.getByText('Optional')).toBeTruthy();
     expect(screen.getByRole('textbox', { name: 'Email' })).not.toHaveAttribute('aria-required');
   });
 
   it('puts an InfoTip beside the label, so the control keeps its plain name', () => {
     render(
-      <FormField label="Message" info={<InfoTip label="About the message">Shown on the pass.</InfoTip>}>
+      <FormField
+        label="Message"
+        info={<InfoTip label="About the message">Shown on the pass.</InfoTip>}
+      >
         {(p) => <Input {...p} />}
       </FormField>,
     );
