@@ -1,4 +1,16 @@
 import type { SetupRpc } from './setup-types.ts';
+import type { ClaimChange, ClaimOwner, ClaimView, ManagedGroup } from './types-claims.ts';
+import type { ClientFacts, SignupFacts } from './types-facts.ts';
+
+export type {
+  ClaimChange,
+  ClaimOwner,
+  ClaimType,
+  ClaimValue,
+  ClaimView,
+  ManagedGroup,
+} from './types-claims.ts';
+export type { ClientFacts, SignupFacts } from './types-facts.ts';
 
 /** Codes carried as the `CODE: ` prefix of an RPC error message (custom error fields do not cross RPC). */
 export const IDP_CODES = [
@@ -139,27 +151,6 @@ export const BUCKETS = [
 ] as const;
 export type Bucket = (typeof BUCKETS)[number];
 
-/** The sign-up policy keys and counts Polaris ID reports. Never a mail host, address or password. */
-export interface SignupFacts {
-  allowUserSignups: 'disabled' | 'withToken' | 'open';
-  emailVerification: 'disabled' | 'optional' | 'required';
-  requireUserEmail: boolean;
-  emailsVerified: boolean;
-  defaultGroups: number;
-  /** Mail is set up: a host and a from address are present. */
-  mail: boolean;
-}
-/** The PassBook client as the page shows it. */
-export interface ClientFacts {
-  name: string;
-  id: string;
-  restricted: boolean;
-  /** Registry roles whose group the client allows. */
-  allowedRoles: string[];
-  logo: boolean;
-  callbacks: number;
-}
-
 export interface Health {
   /** True when config is safe and changes are not frozen. */
   ok: boolean;
@@ -247,35 +238,6 @@ export interface Snapshot {
   ended: { subject: string; role: Target }[];
 }
 
-export type ClaimType = 'text' | 'number' | 'boolean' | 'json';
-/** One managed claim value, typed. `null` in a change removes the key. */
-export interface ClaimValue {
-  type: ClaimType;
-  value: unknown;
-}
-export type ClaimChange = ClaimValue | null;
-export type ClaimOwner = { subject: string } | { group: Target };
-export interface ClaimView {
-  /** Managed keys only. */
-  claims: Record<string, ClaimValue>;
-  /** Keys other apps or the owner set, which the binding may not touch. Never listed. */
-  otherKeys: number;
-}
-export interface ManagedGroup {
-  /** The role name, or the group key. */
-  key: string;
-  kind: 'role' | 'custom' | 'adopted';
-  /** Adopted groups only: org rules may feed it. Absent means not delegable. */
-  delegable?: boolean;
-  name: string;
-  friendlyName: string | null;
-  members: number | null;
-  claims: string[];
-  /** Allowed OIDC clients other than PassBook's. */
-  otherClients: number | null;
-  /** Why this group blocks writes, such as `group_name_mismatch`. */
-  flags: string[];
-}
 export interface CallRow {
   id: number;
   callId: string;
