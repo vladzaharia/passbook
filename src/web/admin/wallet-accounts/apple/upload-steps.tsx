@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ENTITY } from '@/web/lib/entities.ts';
 import { Combobox, FormField, Input, SwitchRow, WizardReview } from '@/web/ui/index.ts';
 import { WARN_DAYS } from './expiry.tsx';
+import { InfoTip } from './info-tip.tsx';
 import type { UploadDraft } from './upload-input.ts';
 
 export const PLATFORM = 'platform';
@@ -58,7 +59,7 @@ export function IdentityStep({
 }) {
   return (
     <>
-      <FormField label="Label" error={errors.label}>
+      <FormField label="Label" required error={errors.label}>
         {(p) => (
           <Input
             {...p}
@@ -69,7 +70,7 @@ export function IdentityStep({
           />
         )}
       </FormField>
-      <FormField label="Owner" error={errors.orgId}>
+      <FormField label="Owner" required error={errors.orgId}>
         {(p) => (
           <Combobox
             {...p}
@@ -80,7 +81,16 @@ export function IdentityStep({
           />
         )}
       </FormField>
-      <SwitchRow label="NFC" checked={nfc} onCheckedChange={onNfc} />
+      <SwitchRow
+        label={
+          <span className="inline-flex items-center gap-1.5">
+            NFC
+            <InfoTip label="About NFC">Lets passes signed with it carry NFC tags.</InfoTip>
+          </span>
+        }
+        checked={nfc}
+        onCheckedChange={onNfc}
+      />
     </>
   );
 }
@@ -132,8 +142,8 @@ export function UploadReview({
         },
       ]}
       consequences={[
-        { icon: PenLine, text: 'Passes for its pass type ID sign with it.' },
-        { icon: Clock, text: `We remind you ${WARN_DAYS} days before it expires.` },
+        { icon: PenLine, text: 'Passes sign with it once an organization picks it.' },
+        { icon: Clock, text: `It shows as expiring ${WARN_DAYS} days before.` },
       ]}
     />
   );
