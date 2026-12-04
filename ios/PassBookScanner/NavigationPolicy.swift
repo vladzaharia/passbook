@@ -60,8 +60,9 @@ enum NavigationPolicy {
     static func acceptsBridgeMessage(name: String, isMainFrame: Bool, pageURL: URL?,
                                      frameOrigin: URL? = nil, debugOrigin: WebOrigin? = DebugStartURL.origin) -> Bool {
         guard name == "passbookNative", isMainFrame, isBridgeURL(pageURL, debugOrigin: debugOrigin) else { return false }
-        // The frame's own security origin must be a bridge origin too, not only the URL the web view reports.
-        guard let frameOrigin else { return true }
+        // The frame's own security origin must be a bridge origin too, not only the URL the web view reports;
+        // an opaque or missing origin is refused.
+        guard let frameOrigin else { return false }
         return isBridgeURL(frameOrigin, debugOrigin: debugOrigin)
     }
 

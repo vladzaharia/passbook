@@ -36,7 +36,14 @@ private final class FakeLock: DeviceLocking {
         if accepts { current = (.asam, .auto) }
         return accepts
     }
-    func end() async { ends += 1; current = (.none, .manual) }
+    var endGate = false
+    private var endWaiting: [CheckedContinuation<Void, Never>] = []
+    func openEnd() { endGate = false; endWaiting.forEach { $0.resume() }; endWaiting = [] }
+    func end() async {
+        ends += 1
+        if endGate { await withCheckedContinuation { endWaiting.append($0) } }
+        current = (.none, .manual)
+    }
 }
 
 @MainActor
@@ -363,6 +370,43 @@ final class DeviceModeControllerTests: XCTestCase {
 
     // MARK: review fixes
 
+    func testAnUnmanagedLaunchWithOurSessionStillOnEndsIt() async {
+        let (handler, _, _, lock, _, _) = make(identity: nil)
+        lock.current = (.asam, .auto)
+        await handler.controller.start()
+        XCTAssertEqual(lock.ends, 1)
+        XCTAssertEqual(lock.state.lock, .none)
+    }
+
+    func testALockedReadDuringTheStaleEndStillLeavesTheDeviceLocked() async {
+        let (handler, _, _, lock, _, _) = make(identity: nil, read: .type(deviceId: "dev-1", orgId: "org-1", type: .kiosk,
+                                                                              configEpoch: 1, suspended: false))
+        lock.current = (.asam, .auto)
+        lock.endGate = true
+        let start = Task { @MainActor in await handler.controller.start() }
+        for _ in 0..<20 { await Task.yield() }
+        XCTAssertEqual(lock.ends, 1)
+        let read = Task { @MainActor in await handler.controller.refresh() }
+        for _ in 0..<20 { await Task.yield() }
+        XCTAssertEqual(lock.requests, 0)  // the lock decision waits for the end
+        lock.openEnd()
+        await start.value
+        await read.value
+        XCTAssertEqual(lock.state.lock, .asam)
+        XCTAssertGreaterThanOrEqual(lock.requests, 1)
+    }
+
+    func testALockedLaunchAndStaffGuidedAccessAreNotEnded() async {
+        let (handler, _, _, lock, _, _) = make()
+        lock.current = (.asam, .auto)
+        await handler.controller.start()
+        XCTAssertEqual(lock.ends, 0)
+        let (other, _, _, guided, _, _) = make(identity: nil)
+        guided.current = (.guided, .manual)
+        await other.controller.start()
+        XCTAssertEqual(guided.ends, 0)
+    }
+
     func testReleaseOrderBlanksThenWipesThenForgetsThenEndsTheLock() async {
         let (handler, store, _, lock, log, _) = make(read: .unauthorized(reason: .unpaired, deviceId: "dev-1", orgId: "org-1"))
         var seen: [(identity: Bool, ends: Int)] = []
@@ -592,6 +636,36 @@ final class GuidedAccessLockTests: XCTestCase {
         XCTAssertEqual(os.requests, [true, false])
         XCTAssertFalse(os.on)
         XCTAssertEqual(relaunched.state.lock, .none)
+    }
+
+    func testTheFlagClearsOnlyAfterTheOSAnswersTheEnd() async {
+        let os = OS()
+        let key = "mobile.passbook.deviceMode.asamEntered"
+        var duringEnd: Bool?
+        let l = GuidedAccessLock(defaults: defaults, isOn: { os.on }, session: { enabled, done in
+            if !enabled { duringEnd = self.defaults.bool(forKey: key) }
+            os.on = enabled
+            done(true)
+        })
+        _ = await l.request()
+        await l.end()
+        XCTAssertEqual(duringEnd, true)
+        XCTAssertFalse(defaults.bool(forKey: key))
+    }
+
+    func testARefusedEndKeepsTheFlagAndTheNextEndTriesAgain() async {
+        let os = OS()
+        let l = lock(os)
+        _ = await l.request()
+        os.accepts = false
+        await l.end()
+        XCTAssertTrue(defaults.bool(forKey: "mobile.passbook.deviceMode.asamEntered"))
+        XCTAssertEqual(l.state.lock, .asam)
+        os.accepts = true
+        await l.end()
+        XCTAssertEqual(os.requests, [true, false, false])
+        XCTAssertFalse(os.on)
+        XCTAssertFalse(defaults.bool(forKey: "mobile.passbook.deviceMode.asamEntered"))
     }
 
     func testGuidedAccessStaffStartedIsAskedForAsamButNeverEnded() async {
