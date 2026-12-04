@@ -2,7 +2,12 @@ import { existsSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { resolveTheme } from '../../../tools/lib/css-tokens.ts';
 import { readSources, tokenSheet } from '../../../tools/lib/ssr-tokens.ts';
-import { LUCIDE_PICTOGRAMS, LUCIDE_SMALL, PICTOGRAMS } from '../../generated/pictograms.ts';
+import {
+  LUCIDE_PICTOGRAMS,
+  LUCIDE_SMALL,
+  PICTOGRAMS,
+  type PictogramName,
+} from '../../generated/pictograms.ts';
 
 /** staff-training §5.3: every name the set lists, custom or lucide. */
 const SET = {
@@ -47,7 +52,7 @@ const FILLS = /^(verdict-|this-way-)/;
 
 describe('pictogram set', () => {
   it('has a drawing for every custom name and no stray files', () => {
-    for (const n of SET.custom) expect(PICTOGRAMS, n).toHaveProperty(n);
+    for (const n of SET.custom as PictogramName[]) expect(PICTOGRAMS, n).toHaveProperty(n);
     const extra = Object.keys(PICTOGRAMS).filter(
       (n) => !SET.custom.includes(n) && !/^verdict-(in|decide|no|hold)-print$/.test(n),
     );
