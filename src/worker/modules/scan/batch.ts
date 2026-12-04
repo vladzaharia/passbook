@@ -10,6 +10,7 @@ import {
   offlineModeOf,
 } from '../../../shared/scan-offline.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
+import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
@@ -188,7 +189,9 @@ export async function syncBatch(
   const floor = actor.scanner
     ? Math.max(await rosterAtOf(ctx.env.DB, actor.scanner.id), contactFloorOf(actor.scanner, now))
     : 0;
-  for (const { item, index } of order) {
+  for (const [position, { item, index }] of order.entries()) {
+    // The guard charged the request as one read; each further item is a read of its own, so one hit cannot carry 50 acts. A refusal answers 429 and the rest stays queued.
+    if (position > 0) await enforceRateLimit(ctx.env, 'RL_SCAN', actor.actorKey);
     const { door, expired } = await doorOf(ctx, actor, item, request.roster);
     // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
     // and only after the floor the server keeps (last online contact, last list download). Any other
@@ -256,6 +259,7 @@ export async function syncBatch(
       clientTs: item.clientTs,
       recordedTs: outcome.at ?? clientTs,
       syncedAt: now,
+      claimedStaffId: item.staffId ?? null,
     });
     results[index] = { idempotencyKey: item.idempotencyKey, outcome, conflict };
   }

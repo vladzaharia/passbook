@@ -6,6 +6,8 @@ import type { RollingSeedPlan } from './rolling-keys.ts';
 /** The mark a new scan code writes: the keyed hash of the code rotated out, and who rotated it. */
 export interface ScanCodeRotation {
   oldCodeHash: string;
+  /** The roster hash (32 hex) of the same code, for the offline delta; absent when unknown. */
+  oldRosterHash?: string | undefined;
   rotatedAt: number;
   actorType: string;
   actorId: string | null;
@@ -26,8 +28,24 @@ export function addRotationMark(
 ): void {
   g.insertSelect(
     'scan_code_rotations',
-    ['pass_id', 'old_code_hash', 'new_version', 'rotated_at', 'actor_type', 'actor_id'],
-    [passId, r.oldCodeHash, expectedVersion + 1, r.rotatedAt, r.actorType, r.actorId],
+    [
+      'pass_id',
+      'old_code_hash',
+      'new_version',
+      'rotated_at',
+      'actor_type',
+      'actor_id',
+      'old_roster_hash',
+    ],
+    [
+      passId,
+      r.oldCodeHash,
+      expectedVersion + 1,
+      r.rotatedAt,
+      r.actorType,
+      r.actorId,
+      r.oldRosterHash ?? null,
+    ],
     { when: [exists('passes', { id: passId, version: expectedVersion })] },
   );
   if (r.rolling) rotateRollingSeed(g, r.rolling, { expectedVersion, now: r.rotatedAt });

@@ -11,7 +11,7 @@ import { type ScanActor, scopeSessionId } from './actor.ts';
 import { type AdmitsPass, matchesEvent } from './admits.ts';
 import { localDay } from './counts.ts';
 import { requireOfflineList } from './offline-policy.ts';
-import { type RosterRow, rosterPage, voidedPrintsSince } from './repo-roster.ts';
+import { type RosterRow, rosterPage, rotatedCodesSince, voidedPrintsSince } from './repo-roster.ts';
 import { configEpochOf, credentialEpochOfActor } from './scan-epochs.ts';
 
 type Roster = z.infer<typeof ScanRosterSchema>;
@@ -120,13 +120,14 @@ export async function rosterFor(
   );
   const entries: Entry[] = [];
   const ended = new Map<string, string[]>();
-  if (since !== null)
-    for (const v of await voidedPrintsSince(
-      ctx.env.DB,
-      rows.map((r) => r.id),
-      since,
-    ))
-      ended.set(v.pass_id, [...(ended.get(v.pass_id) ?? []), v.roster_hash]);
+  if (since !== null) {
+    const ids = rows.map((r) => r.id);
+    const dropped = [
+      ...(await voidedPrintsSince(ctx.env.DB, ids, since)),
+      ...(await rotatedCodesSince(ctx.env.DB, ids, since)),
+    ];
+    for (const v of dropped) ended.set(v.pass_id, [...(ended.get(v.pass_id) ?? []), v.roster_hash]);
+  }
   const inScope = rows.filter((row) =>
     matchesEvent(actor, {
       templateId: row.template_id,
@@ -145,6 +146,12 @@ export async function rosterFor(
     })),
   );
   let ordinal = 0;
+  // A pass that left the event filter is taken off a door that still holds it.
+  if (since !== null)
+    for (const row of rows.filter((r) => !inScope.includes(r))) {
+      const hashes = [row.scan_code ? short(await sha256Hex(row.scan_code)) : null, row.print_hash];
+      for (const h of hashes) if (h) entries.push({ h, status: 'voided', state: null });
+    }
   for (const row of inScope) {
     const inputs = loaded.get(row.id)?.inputs;
     const paper = inputs ? effectiveChannels({ ...inputs, entitlement: {} }).paper.on : false;

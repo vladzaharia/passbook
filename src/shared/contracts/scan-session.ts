@@ -291,6 +291,8 @@ export const ScanBatchRequestSchema = z.object({
           method: ScanMethodSchema,
           clientTs: TimestampSchema,
           direction: ScanDirectionSchema.optional(),
+          /** The staff signed in at the door when it read the code. A claim, kept on the record; the server attributes by the live session. */
+          staffId: IdSchema.optional(),
           /** An offline heads-up never reached the server, so a queued override carries this, not `overrideOf`. */
           override: z.boolean().optional(),
           /** How the door decided: `listed` on the roster, `unverified` by staff with no list, `refused` turned away. */
