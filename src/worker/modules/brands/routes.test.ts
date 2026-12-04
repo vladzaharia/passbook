@@ -136,16 +136,57 @@ describe('brand lifecycle', () => {
       [orgA, brand.id],
     );
     const stale = (await makeSession(fx, { userId: ownerA.userId, authTime: null })).headers;
-    const res = await call(path, stale, {
-      method: 'PATCH',
-      body: { name: 'Renamed', expectedRevision: brand.revision },
-    });
-    expect(res.status).toBe(403);
+    await expectProblem(
+      await call(path, stale, {
+        method: 'PATCH',
+        body: { name: 'Renamed', expectedRevision: brand.revision },
+      }),
+      403,
+      'STEP_UP_REQUIRED',
+    );
     const same = await call(path, stale, {
       method: 'PATCH',
       body: { branding: { accent: '#112233' }, expectedRevision: brand.revision },
     });
     expect(same.status).toBe(200);
+
+    // A fresh sign-in renames it, and the audit row keeps both names.
+    const fresh = (await makeSession(fx, { userId: ownerA.userId })).headers;
+    const renamed = await call(path, fresh, {
+      method: 'PATCH',
+      body: { name: 'Renamed', expectedRevision: brand.revision + 1 },
+    });
+    expect(renamed.status).toBe(200);
+    const audit = await env.DB.prepare(
+      "SELECT detail FROM audit_log WHERE org_id = ? AND target_id = ? AND action = 'brand.renamed'",
+    )
+      .bind(orgA, brand.id)
+      .first<{ detail: string }>();
+    expect(JSON.parse(audit?.detail ?? '{}')).toMatchObject({
+      from: expect.any(String),
+      to: 'Renamed',
+    });
+
+    // A key is never asked to step up: it needs the identity grant on top of brand:manage.
+    const plain = await makeApiKey(fx, { orgId: orgA, scopes: ['brand:manage'] });
+    await expectProblem(
+      await call(path, plain.headers, {
+        method: 'PATCH',
+        body: { name: 'By key', expectedRevision: brand.revision + 2 },
+      }),
+      403,
+      'MISSING_SCOPE',
+    );
+    const granted = await makeApiKey(fx, {
+      orgId: orgA,
+      scopes: ['brand:manage', 'identities:write'],
+      expiresAt: fx.clock.now() + 30 * 86_400_000,
+    });
+    const byKey = await call(path, granted.headers, {
+      method: 'PATCH',
+      body: { name: 'By key', expectedRevision: brand.revision + 2 },
+    });
+    expect(byKey.status, await byKey.clone().text()).toBe(200);
   });
 
   it('edits with a revision and refuses a stale one', async () => {

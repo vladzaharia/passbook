@@ -1,3 +1,4 @@
+import type { Context } from 'hono';
 import {
   BrandImageDownloadParamSchema,
   BrandImageParamSchema,
@@ -10,11 +11,12 @@ import {
 } from '../../../shared/contracts/brands.ts';
 import { OrgIdParamSchema } from '../../../shared/contracts/identities.ts';
 import { UploadBrandingImageSchema } from '../../../shared/contracts/orgs.ts';
-import { PersonRequiredError } from '../../platform/errors-denial.ts';
+import type { AppBindings } from '../../platform/context.ts';
+import { ForbiddenError } from '../../platform/errors.ts';
 import { idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { assertStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
+import { peekBody, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requestActor } from '../audit/http.ts';
 import { assertOrgBoundKey } from '../orgs/pass-setup-write.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
@@ -33,6 +35,31 @@ export const brandsRoutes = createRouter();
 
 const READ = { scope: ['org:read', 'brand:manage'], capability: 'org:read' } as const;
 const WRITE = { scope: ['brand:manage'], capability: 'org:manage' } as const;
+/** Renaming a brand that has a live identity changes what Apple and Google show: a person steps up. */
+const WRITE_RENAME = {
+  ...WRITE,
+  stepUp: {
+    maxAgeSec: STEP_UP_SECONDS,
+    when: async (c: Context<AppBindings>) => {
+      const orgId = c.req.param('orgId') ?? '';
+      const ctx = serviceContext(c);
+      try {
+        // Only a manager of the org learns anything from whether this asks.
+        await tenantAuthorityOf(ctx, authOf(c), orgId, 'org:manage');
+      } catch (error) {
+        if (error instanceof ForbiddenError) return false;
+        throw error;
+      }
+      const { name } = await peekBody(c);
+      return renameNeedsStepUp(
+        ctx,
+        orgId,
+        c.req.param('brandId') ?? '',
+        typeof name === 'string' ? name : undefined,
+      );
+    },
+  },
+} as const;
 
 register(
   brandsRoutes,
@@ -117,7 +144,7 @@ register(
     params: BrandParamSchema,
     body: UpdateBrandSchema,
     response: BrandSchema,
-    auth: WRITE,
+    auth: WRITE_RENAME,
   },
   async (c) => {
     const { orgId, brandId } = c.req.valid('param');
@@ -125,11 +152,13 @@ register(
     const auth = authOf(c);
     assertOrgBoundKey(await tenantAuthorityOf(ctx, auth, orgId, 'org:manage'));
     const body = c.req.valid('json');
-    // Renaming a brand that has a live identity changes what Apple and Google show: a fresh sign-in, by a person.
-    if (await renameNeedsStepUp(ctx, orgId, brandId, body.name)) {
-      if (auth.kind !== 'session') throw new PersonRequiredError();
-      assertStepUp(c, auth, STEP_UP_SECONDS);
-    }
+    // A session was asked to step up by the route; a key is never asked, so it must hold the identity grant.
+    if (
+      auth.kind === 'api_key' &&
+      !auth.scopes.includes('identities:write') &&
+      (await renameNeedsStepUp(ctx, orgId, brandId, body.name))
+    )
+      throw new ForbiddenError('The API key lacks the identities:write scope.', 'MISSING_SCOPE');
     return c.json(await patchBrand(ctx, requestActor(c), orgId, brandId, body));
   },
 );
