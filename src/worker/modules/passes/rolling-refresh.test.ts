@@ -45,6 +45,30 @@ describe('passes.rolling_refresh', () => {
     expect(kit.apns.sent.filter((s) => s.target.collapseId === pass.id)).toHaveLength(2);
   });
 
+  it('keeps a rotate that lands during the refresh due at once', async () => {
+    const pass = await rollingPass(tok('9'));
+    await run(
+      kit.env.DB,
+      "UPDATE pass_rolling_state SET next_push_at = ? WHERE pass_id = ? AND channel = 'A'",
+      [kit.ctx.clock.now() - 1, pass.id],
+    );
+    const send = kit.apns.send;
+    kit.apns.send = async (target, tokens, now) => {
+      await run(
+        kit.env.DB,
+        "UPDATE pass_rolling_state SET next_push_at = 0 WHERE pass_id = ? AND channel = 'A'",
+        [pass.id],
+      );
+      return send(target, tokens, now);
+    };
+    try {
+      await refreshRollingApple(kit.ctx);
+    } finally {
+      kit.apns.send = send;
+    }
+    expect((await state(pass.id))?.next_push_at).toBe(0);
+  });
+
   it('writes no history, event, outbox or version row for a step', async () => {
     const pass = await rollingPass(tok('3'));
     const count = async () =>
