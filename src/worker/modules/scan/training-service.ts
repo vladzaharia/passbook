@@ -1,0 +1,179 @@
+import type {
+  PracticeProgress,
+  PracticeProgressUpdate,
+  PracticeRound,
+} from '../../../shared/contracts/scan-practice.ts';
+import { AppError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { auditStmt } from '../audit/repo.ts';
+import type { TenantPassWrite } from '../passes/http.ts';
+import type { ScanActor } from './guard.ts';
+import { decodeStaffCursor, encodeStaffCursor, STAFF_PAGE_LIMIT } from './repo-staff-page.ts';
+import {
+  getProgress,
+  listProgress,
+  listProgressFor,
+  listSignOffs,
+  resetProgressStatement,
+  type SignOffRow,
+  saveProgress,
+  signOffStatements,
+  type TrainingStaffRaw,
+  trainingStaffPage,
+  undoSignOffStatement,
+} from './repo-training.ts';
+import type { TrainingDetail, TrainingFilter, TrainingStaffRow } from './training-dto.ts';
+import { applyUpdate, emptyProgress, neededRounds } from './training-progress.ts';
+
+type StaffAuthority = Extract<TenantPassWrite, { kind: 'session' }>;
+
+const ROUND_ORDER: readonly PracticeRound[] = ['scanner', 'desk', 'approval', 'kiosk'];
+
+/** The signed-in person on this device writes their own progress; no key, admin or terminal does. */
+export async function recordProgress(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  update: PracticeProgressUpdate,
+): Promise<PracticeProgress> {
+  const staff = actor.staff;
+  if (!staff || actor.principal !== 'scanner' || actor.apiKeyId || actor.terminal)
+    throw new AppError('STAFF_NOT_BOUND', 403, 'Sign in to practise.');
+  const now = ctx.clock.now();
+  const prev =
+    (await getProgress(ctx.env.DB, staff.id, update.round)) ??
+    emptyProgress(staff.id, update.round, now);
+  const next = applyUpdate(prev, update, now);
+  await saveProgress(ctx.env.DB, next);
+  return next;
+}
+
+export async function ownProgress(ctx: ServiceContext, actor: ScanActor) {
+  if (!actor.staff || actor.principal !== 'scanner' || actor.apiKeyId || actor.terminal)
+    throw new AppError('STAFF_NOT_BOUND', 403, 'Sign in to practise.');
+  return { items: await listProgress(ctx.env.DB, actor.staff.id) };
+}
+
+function rowFor(
+  staff: TrainingStaffRaw,
+  progress: readonly PracticeProgress[],
+  signOffs: readonly SignOffRow[],
+): TrainingStaffRow {
+  const needed = neededRounds(staff.role);
+  const rounds = ROUND_ORDER.flatMap((round) => {
+    const p = progress.find((x) => x.staffId === staff.id && x.round === round);
+    const s = signOffs.find((x) => x.staffId === staff.id && x.round === round);
+    const isNeeded = needed.includes(round);
+    if (!isNeeded && !p && !s) return [];
+    return [
+      {
+        round,
+        needed: isNeeded,
+        state: p?.state ?? ('not_started' as const),
+        practisedAt: p?.practisedAt ?? null,
+        signedOff: s ? { by: s.signedOffBy, byName: s.byName, at: s.signedOffAt } : null,
+      },
+    ];
+  });
+  return {
+    staffId: staff.id,
+    name: staff.name,
+    role: staff.role,
+    disabledAt: staff.disabled_at,
+    rounds,
+  };
+}
+
+export async function listTraining(
+  ctx: ServiceContext,
+  orgId: string,
+  query: {
+    q?: string | undefined;
+    limit?: number | undefined;
+    cursor?: string | undefined;
+    filter?: TrainingFilter | undefined;
+  },
+) {
+  const limit = query.limit ?? STAFF_PAGE_LIMIT;
+  const found = await trainingStaffPage(ctx.env.DB, orgId, {
+    q: query.q,
+    limit,
+    filter: query.filter,
+    cursor: decodeStaffCursor(query.cursor),
+  });
+  const hasMore = found.length > limit;
+  const page = found.slice(0, limit);
+  const ids = page.map((s) => s.id);
+  const [progress, signOffs] = await Promise.all([
+    listProgressFor(ctx.env.DB, ids),
+    listSignOffs(ctx.env.DB, ids),
+  ]);
+  const last = page[page.length - 1];
+  return {
+    items: page.map((s) => rowFor(s, progress, signOffs)),
+    ...(hasMore && last
+      ? {
+          hasMore: true as const,
+          nextCursor: encodeStaffCursor({
+            disabledAt: last.disabled_at,
+            name: last.name,
+            id: last.id,
+          }),
+        }
+      : {}),
+  };
+}
+
+export async function trainingDetail(
+  ctx: ServiceContext,
+  staff: TrainingStaffRaw,
+): Promise<TrainingDetail> {
+  const [progress, signOffs] = await Promise.all([
+    listProgress(ctx.env.DB, staff.id),
+    listSignOffs(ctx.env.DB, [staff.id]),
+  ]);
+  return {
+    ...rowFor(staff, progress, signOffs),
+    progress,
+    signOffs: signOffs.map(({ byName: _name, ...s }) => s),
+  };
+}
+
+export type TrainingAction = 'signoff' | 'signoff_undo' | 'reset';
+const ACTIONS: Record<TrainingAction, string> = {
+  signoff: 'scan_staff.training_signoff',
+  signoff_undo: 'scan_staff.training_signoff_undo',
+  reset: 'scan_staff.training_reset',
+};
+
+/** Sign off, undo a sign-off or reset practice on rounds, with the audit row in the same batch. */
+export async function changeTraining(
+  ctx: ServiceContext,
+  authority: StaffAuthority,
+  staff: TrainingStaffRaw & { orgId: string },
+  action: TrainingAction,
+  rounds: readonly PracticeRound[],
+): Promise<TrainingDetail> {
+  const db = ctx.env.DB;
+  const unique = [...new Set(rounds)];
+  const writes =
+    action === 'signoff'
+      ? signOffStatements(db, staff.id, unique, authority.userId, ctx.clock.now())
+      : [
+          action === 'signoff_undo'
+            ? undoSignOffStatement(db, staff.id, unique)
+            : resetProgressStatement(db, staff.id, unique),
+        ];
+  await db.batch([
+    ...writes,
+    auditStmt(db, ctx, {
+      orgId: staff.orgId,
+      actorType: 'user',
+      actorId: authority.userId,
+      action: ACTIONS[action],
+      targetType: 'scan_staff',
+      targetId: staff.id,
+      detail: { rounds: unique },
+    }),
+  ]);
+  return trainingDetail(ctx, staff);
+}

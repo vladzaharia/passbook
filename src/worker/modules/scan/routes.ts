@@ -40,6 +40,7 @@ import { assertPickAllowed } from './pick-lookup.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { actTag, resolveTag } from './resolve-tag.ts';
 import { registerScanApproverRoutes } from './routes-approvers.ts';
+import { registerScanTrainingRoutes } from './routes-training.ts';
 import { registerScanAssetRoute } from './routes-assets.ts';
 import { registerScanBrandingRoute } from './routes-branding.ts';
 import { registerScanDeviceRoutes } from './routes-devices.ts';
@@ -116,6 +117,7 @@ registerScanOverrideRoutes(scanRoutes);
 registerKioskLookupRoutes(scanRoutes);
 registerScanDeviceRoutes(scanRoutes);
 registerScanApproverRoutes(scanRoutes);
+registerScanTrainingRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
 register(
   scanRoutes,
