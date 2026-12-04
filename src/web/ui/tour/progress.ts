@@ -7,7 +7,6 @@ import {
   TourProgressSchema,
 } from '../../../shared/contracts/tours.ts';
 import { api } from '../../lib/api.ts';
-import { ApiError } from '../../lib/errors.ts';
 import { personKey } from '../../lib/person.ts';
 
 /** A person's progress by tour id. */
@@ -41,32 +40,37 @@ export function writeLocal(map: ProgressMap): void {
   }
 }
 
-/** Server rows and the browser's copy, the newer row winning per tour. */
+const RANK = { offered: 0, started: 1, dismissed: 2, done: 3 } as const;
+
+/** Whether `a` is further along than `b`: a later version, then status, then step, then time. */
+function ahead(a: TourProgress, b: TourProgress): boolean {
+  if (a.version !== b.version) return a.version > b.version;
+  if (a.status !== b.status) return RANK[a.status] > RANK[b.status];
+  if (a.step !== b.step) return a.step > b.step;
+  return a.updatedAt >= b.updatedAt;
+}
+
+/** Server rows and the browser's copy, the row further along winning per tour (the two clocks differ). */
 export function mergeProgress(server: readonly TourProgress[], local: ProgressMap): ProgressMap {
   const out: Record<string, TourProgress> = { ...local };
   for (const row of server) {
     const mine = out[row.tourId];
-    if (!mine || row.updatedAt >= mine.updatedAt) out[row.tourId] = row;
+    if (!mine || ahead(row, mine)) out[row.tourId] = row;
   }
   return out;
 }
 
 async function fetchProgress(signal: AbortSignal): Promise<ProgressMap> {
-  let rows: TourProgress[] = [];
-  try {
-    rows = (await api.get(PATH, MyToursSchema, { signal })).items;
-  } catch (err) {
-    // Before the route ships the browser's copy is the record.
-    if (!(err instanceof ApiError && err.status === 404)) throw err;
-  }
-  const merged = mergeProgress(rows, readLocal());
+  const { items } = await api.get(PATH, MyToursSchema, { signal });
+  const merged = mergeProgress(items, readLocal());
   writeLocal(merged);
   return merged;
 }
 
 /**
  * The person's progress. `progress` is the browser's copy until the server answers; `settled` turns
- * true once it has (or failed), so a welcome waits for it unless the copy already decides.
+ * true once it has, so a welcome waits for it; a failed read never settles, so it cannot offer the
+ * welcome over a finished tour.
  */
 export function useTourProgress(enabled = true): { progress: ProgressMap; settled: boolean } {
   const q = useQuery({
@@ -76,15 +80,23 @@ export function useTourProgress(enabled = true): { progress: ProgressMap; settle
     retry: false,
     staleTime: Number.POSITIVE_INFINITY,
   });
-  return { progress: q.data ?? readLocal(), settled: q.isFetched || q.isError };
+  return { progress: q.data ?? readLocal(), settled: q.isSuccess };
 }
 
 /** Records a step, an end or a finish at once; the server write follows. */
 export function useSetTourProgress(): (tourId: string, next: SetTourProgress) => void {
   const qc = useQueryClient();
   const { mutate } = useMutation({
+    // One write at a time, in the order made, so a late step cannot land after the end.
+    scope: { id: 'tours' },
     mutationFn: ({ tourId, next }: { tourId: string; next: SetTourProgress }) =>
       api.put(`${PATH}/${encodeURIComponent(tourId)}`, TourProgressSchema, next),
+    onSuccess: (row) => {
+      const map = mergeProgress([row], qc.getQueryData<ProgressMap>(TOURS_KEY) ?? readLocal());
+      qc.setQueryData(TOURS_KEY, map);
+      writeLocal(map);
+    },
+    onError: (err) => console.warn('tours.save_failed', err),
   });
   return useCallback(
     (tourId, next) => {

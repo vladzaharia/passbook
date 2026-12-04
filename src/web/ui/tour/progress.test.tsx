@@ -3,7 +3,6 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TourProgress } from '../../../shared/contracts/tours.ts';
-import { ApiError } from '../../lib/errors.ts';
 import { setPerson } from '../../lib/person.ts';
 import { mergeProgress, readLocal, useSetTourProgress, useTourProgress } from './progress.ts';
 
@@ -47,6 +46,20 @@ describe('mergeProgress', () => {
   });
 });
 
+describe('mergeProgress rank', () => {
+  it('a done row beats a started one whatever the clock says', () => {
+    const local = { console: row({ status: 'started', updatedAt: 999 }) };
+    expect(mergeProgress([row({ status: 'done', updatedAt: 1 })], local).console?.status).toBe(
+      'done',
+    );
+    expect(
+      mergeProgress([row({ status: 'started', updatedAt: 1000 })], {
+        console: row({ status: 'done', updatedAt: 1 }),
+      }).console?.status,
+    ).toBe('done');
+  });
+});
+
 describe('useTourProgress', () => {
   it('answers from the browser copy before the server and settles after it', async () => {
     localStorage.setItem('wl-tours:u1', JSON.stringify({ console: row({ status: 'dismissed' }) }));
@@ -65,11 +78,12 @@ describe('useTourProgress', () => {
     expect(readLocal()).toEqual({});
   });
 
-  it('treats a missing route as no rows', async () => {
-    get.mockRejectedValue(new ApiError({ status: 404, code: 'not_found', title: 'Not found' }));
+  it('does not settle when the read fails', async () => {
+    get.mockRejectedValue(new Error('boom'));
     const { result } = renderHook(() => useTourProgress(), { wrapper: wrapper() });
-    await waitFor(() => expect(result.current.settled).toBe(true));
-    expect(result.current.progress).toEqual({});
+    await waitFor(() => expect(get).toHaveBeenCalled());
+    await new Promise((r) => setTimeout(r, 10));
+    expect(result.current.settled).toBe(false);
   });
 });
 
