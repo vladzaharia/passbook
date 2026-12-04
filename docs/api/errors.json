@@ -3719,6 +3719,15 @@
       ]
     },
     {
+      "code": "IDP_GROUP_NOT_DELEGABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_HOLD_NOT_FOUND",
       "statuses": [
         404

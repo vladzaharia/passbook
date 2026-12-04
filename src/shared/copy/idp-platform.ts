@@ -87,7 +87,7 @@ export const ISSUE_COPY: Record<string, string> = {
   group_protected: `A protected group is misconfigured.${DEPLOY}`,
   env_custom_prefix: `The custom group prefix is invalid.${DEPLOY}`,
   env_custom_limit: `The custom group limit is invalid.${DEPLOY}`,
-  env_adopt: `The adopt setting is invalid.${DEPLOY}`,
+  env_adopt: `The adopt setting is invalid. Each entry is an id or { id, delegable }.${DEPLOY}`,
   env_claim_keys: `The claim keys are invalid.${DEPLOY}`,
   env_breaker: `A breaker cap is invalid.${DEPLOY}`,
 };
