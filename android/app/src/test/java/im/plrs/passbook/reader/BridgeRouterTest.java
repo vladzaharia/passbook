@@ -157,7 +157,7 @@ public final class BridgeRouterTest {
 
     @Test public void stubsAdvertiseAndClaimNothing() {
         ReaderContext ctx = new ReaderContext(null, null, null);
-        List<BridgeHandler> stubs = List.of(new LinkRouter(ctx, null), new ShellHandler(ctx),
+        List<BridgeHandler> stubs = List.of(new LinkRouter(ctx, null),
             new TagWriteHandler(ctx), new WebChromeHandler(ctx), new DownloadHandler(ctx),
             new LockTaskHandler(ctx), new ScanEngineHandler(ctx, null));
         for (BridgeHandler stub : stubs) {

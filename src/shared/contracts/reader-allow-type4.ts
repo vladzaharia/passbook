@@ -40,8 +40,9 @@ export function type4Observe(g: Type4Gate, apdu: string, resp: string): Type4Gat
   const [cla, ins, p1] = a as [number, number, number];
   if (cla !== 0x00 || (ins !== 0xa4 && ins !== 0xb0 && ins !== 0xd6)) return g;
   if (ins === 0xb0) {
-    if (!ok) return type4GateNew();
-    if (g.selected === 'cc' && r) return { ...g, cc: parseCc(r.slice(0, -2)) ?? g.cc };
+    if (!ok || (p1 & 0x80) !== 0) return type4GateNew();
+    if (g.selected === 'cc' && r && p1 === 0 && (a[3] ?? 0) === 0)
+      return { ...g, cc: parseCc(r.slice(0, -2)) ?? g.cc };
     return g;
   }
   if (!ok || ins === 0xd6) return ok ? g : type4GateNew();

@@ -10,7 +10,10 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.json.JSONException;
@@ -41,6 +44,8 @@ final class ReaderContext implements BridgeEmitter {
     BridgeEmitter out = NONE;
     /** Extension points for the WebView; they survive a rebuilt surface. */
     final WebSurface.Hooks webHooks = new WebSurface.Hooks();
+    /** Which document may use the privileged ops; fed by the surface. */
+    final PageGate page = new PageGate(BuildConfig.DEV_ORIGIN);
     private ActivityResultLauncher<Intent> auxLauncher;
     private Consumer<ActivityResult> auxDone;
     /** The current surface; null in tests. */
@@ -64,8 +69,12 @@ final class ReaderContext implements BridgeEmitter {
     /** Feature names the router advertises; set once the router exists. */
     Supplier<List<String>> features = List::of;
 
+    /** Who may hold a windowed ({@code write} or {@code program}) arm, each answering whether it holds one now. */
+    private final Map<String, BooleanSupplier> windows = new HashMap<>();
+
     ReaderContext(Activity activity, Handler handler, Ui ui) {
         this.activity = activity; this.handler = handler; this.ui = ui;
+        webHooks.pageStarted = page;
     }
 
     @Override public boolean send(JSONObject message) { return out.send(message); }
@@ -73,7 +82,10 @@ final class ReaderContext implements BridgeEmitter {
     @Override public boolean feature(String name) { return out.feature(name); }
     @Override public boolean isReady() { return out.isReady(); }
 
-    void setWeb(WebSurface surface) { web = surface; out = surface; }
+    /** Runs when a WebView surface is attached, before it loads: set up listeners and scripts that must see the first page. */
+    volatile Runnable webAttached = () -> { };
+
+    void setWeb(WebSurface surface) { web = surface; out = surface; webAttached.run(); }
 
     /** Registers the launcher behind {@link #startAux}. Call from {@code onCreate}, before the activity is STARTED. */
     void bindActivity(ComponentActivity host) {
@@ -91,6 +103,20 @@ final class ReaderContext implements BridgeEmitter {
         auxDone = done;
         auxLauncher.launch(new Intent(activity, AuxActivity.class).putExtra(extraName, extraValue));
     }
+
+    /** Registers a source of windowed arms under {@code owner}; {@code open} says whether it holds one. */
+    void windowSource(String owner, BooleanSupplier open) { windows.put(owner, open); }
+
+    /** True when a source other than {@code requester} holds a windowed arm: built-in NFC and USB readers never write at once. */
+    boolean windowBusy(String requester) {
+        for (Map.Entry<String, BooleanSupplier> source : windows.entrySet()) {
+            if (!source.getKey().equals(requester) && source.getValue().getAsBoolean()) return true;
+        }
+        return false;
+    }
+
+    /** The foreground activity shows a document on the configured trusted origin: the gate for admin plumbing (any path). */
+    boolean trustedPage() { return foreground && config != null && page.trustedPage(config.origin()); }
 
     void notice(String text) { ui.notice(text); }
 
