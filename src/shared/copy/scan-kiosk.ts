@@ -101,6 +101,8 @@ export const KIOSK_COPY = {
   staff: {
     staff: 'Staff',
     pinTitle: 'Staff PIN',
+    badgeScan: 'Or scan your badge',
+    badgePinTitle: 'Your PIN',
     pinBad: 'Wrong PIN. {n} tries left.',
     pinLocked: 'Too many wrong PINs. Try again later or use a staff device.',
     signInOff: 'Staff sign-in is off on this kiosk. Use a staff device.',

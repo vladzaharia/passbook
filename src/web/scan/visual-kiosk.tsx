@@ -87,6 +87,7 @@ const staff = (over: Partial<Extract<KioskState['screen'], { s: 'staff' }>> = {}
     refusals: 0,
     error: null,
     who: null,
+    challenge: null,
     touchedAt: T0,
     ...over,
   },

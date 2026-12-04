@@ -76,6 +76,8 @@ export type KioskScreen =
       error: string | null;
       /** "{name} · {role}", the one place a staff name shows. */
       who: { name: string; role: string } | null;
+      /** A badge read that needs the personal PIN: the pad answers it. */
+      challenge: string | null;
       touchedAt: number;
     };
 
@@ -142,6 +144,7 @@ export type KioskEvent = { now: number } & (
   | { type: 'staffPin'; pin: string }
   | { type: 'staffIn'; epoch: number; who: { name: string; role: string } }
   | { type: 'staffFail'; epoch: number; error: string }
+  | { type: 'staffChallenge'; epoch: number; challenge: string }
   | { type: 'opened' }
   | { type: 'done' }
 );
@@ -157,7 +160,8 @@ export type KioskEffect =
   | { t: 'helpRaise'; epoch: number; topic: 'kiosk_help' | 'kiosk_admit'; scanId?: string }
   | { t: 'helpCancel'; id: string }
   | { t: 'handoffRevoke'; id: string }
-  | { t: 'staffSignIn'; epoch: number; pin: string }
+  | { t: 'staffSignIn'; epoch: number; pin: string; challenge?: string }
+  | { t: 'staffBadge'; epoch: number; code: string; method: KioskInputMethod }
   | { t: 'staffSignOut' };
 
 /** An event as a caller sends it: the controller stamps `now` from its clock. */

@@ -1,5 +1,6 @@
 import type { KioskView } from '../../../shared/contracts/scan-kiosk.ts';
 import { entriesOf, HOME, type Step, startsFlow, tick, toHome } from './reduce.ts';
+import { onStaff, onStaffRead } from './reduce-badge.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 import type {
   KioskEffect,
@@ -126,6 +127,7 @@ function onOpen(s: KioskState, e: Ev<'open'>): Step {
         refusals: 0,
         error: null,
         who: null,
+        challenge: null,
         touchedAt: e.now,
       });
   }
@@ -147,25 +149,6 @@ function onHelpView(s: KioskState, e: Ev<'helpView'>): Step {
     return to(s, { ...sc, phase: 'waiting', onTheWay: v.onTheWay });
   // Denied, expired, cancelled, handled: nothing left to wait for. The request is over, so no cancel.
   return toHome({ ...s, screen: { ...sc, requestId: null } }, e.now);
-}
-
-function onStaff(s: KioskState, e: KioskEvent): Step {
-  const sc = s.screen;
-  // A sign-in answered after the screen moved on, or the guest wiped it: the server still holds it.
-  if (e.type === 'staffIn' && (sc.s !== 'staff' || sc.phase !== 'pin' || e.epoch !== s.epoch))
-    return { state: s, effects: [{ t: 'staffSignOut' }] };
-  if (sc.s !== 'staff') return { state: s, effects: [] };
-  if (e.type === 'staffPin' && sc.phase === 'pin' && !sc.busy)
-    return to(
-      { ...s, idle: { lastInputAt: e.now, warning: false } },
-      { ...sc, busy: true, error: null },
-      [{ t: 'staffSignIn', epoch: s.epoch, pin: e.pin }],
-    );
-  if (e.type === 'staffIn' && e.epoch === s.epoch)
-    return to(s, { ...sc, phase: 'menu', busy: false, who: e.who, touchedAt: e.now });
-  if (e.type === 'staffFail' && e.epoch === s.epoch)
-    return to(s, { ...sc, busy: false, refusals: sc.refusals + 1, error: e.error });
-  return { state: s, effects: [] };
 }
 
 /** Pure: `(state, event) -> state and effects`. Time arrives only on `event.now`. */
@@ -206,6 +189,7 @@ export function reduce(state: KioskState, e: KioskEvent): Step {
     case 'staffPin':
     case 'staffIn':
     case 'staffFail':
+    case 'staffChallenge':
       return onStaff(s, e);
     case 'opened':
       return sc.s === 'view' && sc.view.handoff
@@ -230,6 +214,7 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
     case 'done':
       return sc.s === 'home' ? keep : toHome(s, e.now);
     case 'scan': {
+      if (sc.s === 'staff') return onStaffRead(s, sc, e);
       if (s.halt === 'paused' || !s.config?.entries.pass) return keep;
       const { state: home, effects } = toHome(s, e.now);
       const checking: KioskScreen = { s: 'checking', source: 'pass', since: e.now, visible: false };

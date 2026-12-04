@@ -4,11 +4,14 @@ import {
   BadgeSignInSchema,
   StaffStepUpSchema,
 } from '../../../shared/contracts/scan-badges.ts';
+import { ScanSessionOrKioskSchema } from '../../../shared/contracts/scan-kiosk-views.ts';
 import { type ScanSession, ScanSessionSchema } from '../../../shared/contracts/scan-session.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import type { AuthContext } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { kioskStaffSession } from '../kiosk/staff-session-view.ts';
 import { scanActorOf } from './guard.ts';
 import { signInWithBadge, signInWithBadgePin } from './staff-badge-sign-in.ts';
 import { stepUp } from './staff-step-up.ts';
@@ -28,7 +31,7 @@ export function registerScanStaffBadgeRoutes(scanRoutes: OpenAPIHono<AppBindings
       path: '/staff/badge',
       summary: 'Sign in staff with a badge read',
       body: BadgeSignInSchema,
-      response: ScanSessionSchema,
+      response: ScanSessionOrKioskSchema,
       codes: [
         'BADGE_PIN_REQUIRED',
         'BADGE_NOT_ACCEPTED',
@@ -39,13 +42,14 @@ export function registerScanStaffBadgeRoutes(scanRoutes: OpenAPIHono<AppBindings
       ],
     },
     async (c) => {
-      const done = await signInWithBadge(
-        serviceContext(c),
-        scanActorOf(c),
-        c.req.valid('json').read,
-      );
+      const ctx = serviceContext(c);
+      const actor = scanActorOf(c);
+      const done = await signInWithBadge(ctx, actor, c.req.valid('json').read);
       c.header('cache-control', 'no-store');
       if (done.kind === 'pin') return c.json(done.body, 401) as never;
+      // A kiosk is told who is in and when it ends, never the session or the workspace.
+      if (isKioskRole(actor.scanner?.deviceRole))
+        return c.json(await kioskStaffSession(ctx, actor));
       return c.json(withCsrf(c.var.auth, done.session));
     },
   );
@@ -58,16 +62,16 @@ export function registerScanStaffBadgeRoutes(scanRoutes: OpenAPIHono<AppBindings
       path: '/staff/badge/pin',
       summary: 'Finish a badge sign-in with the personal PIN',
       body: BadgePinSchema,
-      response: ScanSessionSchema,
+      response: ScanSessionOrKioskSchema,
       codes: ['BADGE_CHALLENGE_INVALID', 'BADGE_NOT_ACCEPTED', 'PIN_INVALID', 'PIN_LOCKED'],
     },
     async (c) => {
-      const session = await signInWithBadgePin(
-        serviceContext(c),
-        scanActorOf(c),
-        c.req.valid('json'),
-      );
+      const ctx = serviceContext(c);
+      const actor = scanActorOf(c);
+      const session = await signInWithBadgePin(ctx, actor, c.req.valid('json'));
       c.header('cache-control', 'no-store');
+      if (isKioskRole(actor.scanner?.deviceRole))
+        return c.json(await kioskStaffSession(ctx, actor));
       return c.json(withCsrf(c.var.auth, session));
     },
   );
