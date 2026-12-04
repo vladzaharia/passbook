@@ -88,9 +88,8 @@ export async function printDelivered(
   const row = await first<{ id: string }>(
     db,
     `SELECT g.id FROM print_claim_grants g JOIN pass_prints x ON x.id = g.print_id
-     WHERE x.org_id = ? AND g.print_id = ? AND g.delivered_at IS NOT NULL
-       AND (? IS NULL OR x.pass_id = ?)`,
-    [orgId, printId, passId ?? null, passId ?? null],
+     WHERE x.org_id = ? AND g.print_id = ? AND g.delivered_at IS NOT NULL${passId === undefined ? '' : ' AND x.pass_id = ?'}`,
+    passId === undefined ? [orgId, printId] : [orgId, printId, passId],
   );
   return row !== null;
 }
