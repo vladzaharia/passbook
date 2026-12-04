@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import { TimestampSchema } from './common.ts';
 import { TagReadSchema } from './nfc-tag-read.ts';
-import { TagHoldFailureSchema, TagLockSchema } from './nfc-tag-writes.ts';
+import {
+  HoldIdSchema,
+  RelayRefusalSchema,
+  TagHoldFailureSchema,
+  TagLockSchema,
+} from './nfc-tag-writes.ts';
 import { TagRecordBytesSchema } from './tag-records.ts';
 
 /**
@@ -13,7 +18,12 @@ import { TagRecordBytesSchema } from './tag-records.ts';
 /**
  * On `tagSession` and `tagSessionHold`, `hold` is the page's claim: it is not a control. The shell fetches the
  * hold itself (`GET /scan/tags/writes/{id}/hold`, the scanner session from its cookie store, its pinned origin) and
- * applies `verifyTagHold` (`nfc-tag-writes.ts`) before any write or program step. `frames`, `apdus` and `responses` can
+ * applies `parseTagHold` and `verifyTagHold` (`nfc-tag-writes.ts`) before any write or program step; the hold id in
+ * every op is a UUIDv7 (`HoldIdSchema`). A shell lists `TAG_HOLD_FEATURE` in `features`; the page sends `tagSessionHold` only then.
+ * The shell takes the Type 2 level from `effectiveLock(page lock, verdict.lock)` (`reader-allow-write.ts`), the
+ * chip from its own `GET_VERSION` (never the hold's `chip`), and enforces the window on a monotonic deadline. Residual risk
+ * (G-1): the UID check binds a hold to a tag, not to the card; a magic card with a cloned UID passes it, which
+ * needs a physical clone and only lets its holder write that clone. `frames`, `apdus` and `responses` can
  * carry a tag password, so shells never log them or put them in crash reports (`BRIDGE_NEVER_LOG`).
  */
 export const TAG_PROGRAM_FEATURE = 'tagProgram';
@@ -36,6 +46,7 @@ export const TAG_WRITE_FAILURES = [
   'TAG_TOO_SMALL',
   'TAG_LOST',
   'UNSUPPORTED',
+  'HOLD_EXPIRED',
 ] as const;
 export const TagWriteFailureSchema = z.enum(TAG_WRITE_FAILURES);
 
@@ -43,8 +54,10 @@ export const TagWriteFailureSchema = z.enum(TAG_WRITE_FAILURES);
 export const TagProgramOpSchema = z.discriminatedUnion('op', [
   /**
    * Opens the sheet and holds the first tag, of any type, until `tagSessionEnd` or loss. `write` and
-   * `program` need the server's hold id and an expiry the app checks (`programArmWindowOk`); the app
-   * refuses them without both. `read` ignores both.
+   * `program` need the server's hold id; `expiresAt` is the page's claim and is ignored once a hold is verified.
+   * The shell fetches and verifies the hold after the tag is held and before the first write or program step,
+   * then answers `tagSessionHold` (with the verified `lock` and capped `expiresAt`) or `tagHoldFailed`, both with
+   * this session. Until then every write step is refused. `read` ignores both.
    */
   z
     .object({
@@ -53,9 +66,9 @@ export const TagProgramOpSchema = z.discriminatedUnion('op', [
       prompt: z.string().min(1).max(200),
       timeoutMs: z.number().int().positive().max(60_000),
       intent: TagSessionIntentSchema.default('read'),
-      hold: Id.optional(),
+      hold: HoldIdSchema.optional(),
       expiresAt: TimestampSchema.optional(),
-      /** `write` only: adds the permanent lock steps (`reader-allow-write.ts`). The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server as the scanner session (`GET /scan/tags/writes/{id}/hold`, fetched natively) and seeing `lock` allowed there. */
+      /** `write` only: a request that only narrows. The shell applies `effectiveLock(lock, verdict.lock)` (`reader-allow-write.ts`): the level the fetched hold allows, `none` when this is false. */
       lock: z.boolean().optional(),
     })
     .refine(
@@ -72,7 +85,7 @@ export const TagProgramOpSchema = z.discriminatedUnion('op', [
     op: z.literal('tagSessionHold'),
     id: Id,
     session: Id,
-    hold: Id,
+    hold: HoldIdSchema,
     expiresAt: TimestampSchema,
     intent: z.enum(['write', 'program']),
   }),
@@ -101,7 +114,7 @@ export const TagProgramOpSchema = z.discriminatedUnion('op', [
       )
       .min(1)
       .max(4),
-    /** The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server as the scanner session (`GET /scan/tags/writes/{id}/hold`, fetched natively) and seeing `lock` allowed there. */
+    /** The page's `lock` flag is a request. `permanent` needs a verified hold whose `lock` is `permanent`: with a `password` or `none` hold the shell writes nothing and answers `tagWriteFailed` `UNSUPPORTED`. */
     lock: z.enum(['none', 'permanent']),
   }),
   z.object({
@@ -138,7 +151,7 @@ export const TagProgramEventSchema = z.discriminatedUnion('event', [
     id: Id,
     session: Id,
     responses: z.array(Hex).max(32),
-    refused: z.literal('APDU_REFUSED').optional(),
+    refused: RelayRefusalSchema.optional(),
   }),
   /** One response per frame sent, as far as the run got; `refused` names a frame the allow-list stopped. */
   z.object({
@@ -146,7 +159,7 @@ export const TagProgramEventSchema = z.discriminatedUnion('event', [
     id: Id,
     session: Id,
     responses: z.array(Hex).max(32),
-    refused: z.literal('APDU_REFUSED').optional(),
+    refused: RelayRefusalSchema.optional(),
   }),
   /** The records were written; `tag` is the read-back. */
   z.object({ event: z.literal('tagWritten'), id: Id, session: Id, tag: TagReadSchema }),

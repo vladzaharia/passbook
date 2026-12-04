@@ -1,20 +1,25 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
+  HoldIdSchema,
+  parseTagHold,
+  TAG_HOLD_FEATURE,
   TAG_HOLD_MAX_WINDOW_MS,
   TagHoldSchema,
   tagHoldPath,
   verifyTagHold,
 } from './nfc-tag-writes.ts';
-import { ReaderEventSchema, ReaderOpSchema } from './reader-bridge.ts';
+import { READER_HOLD_FEATURE, ReaderEventSchema, ReaderOpSchema } from './reader-bridge.ts';
 import { TagProgramEventSchema, TagProgramOpSchema } from './tag-program-bridge.ts';
 
 interface Vectors {
   cases: {
     name: string;
     now: number;
-    want: { intent: 'write' | 'program'; uid: string };
-    hold: unknown;
+    want: { id: string; intent: 'write' | 'program'; uid: string };
+    hold?: unknown;
+    body?: unknown;
+    status?: number;
     expect: unknown;
   }[];
 }
@@ -50,10 +55,26 @@ describe('TagHoldSchema', () => {
 describe('verifyTagHold vectors', () => {
   for (const c of vectors.cases) {
     it(c.name, () => {
-      const parsed = TagHoldSchema.parse(c.hold);
-      expect(verifyTagHold(parsed, c.want, c.now)).toEqual(c.expect);
+      const parsed =
+        c.status !== undefined && c.status !== 200 ? null : parseTagHold(c.hold ?? c.body);
+      const verdict = parsed
+        ? verifyTagHold(parsed, c.want, c.now)
+        : { ok: false, code: 'HOLD_UNVERIFIED' };
+      expect(verdict).toEqual(c.expect);
     });
   }
+});
+
+const HID = '0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b';
+
+describe('hold ids and features', () => {
+  it('takes only UUIDv7 hold ids and names the features', () => {
+    expect(HoldIdSchema.safeParse(HID).success).toBe(true);
+    for (const bad of ['h', '..', '0191a2b3-c4d5-4e6f-8a9b-0c1d2e3f4a5b', `${HID}/x`])
+      expect(HoldIdSchema.safeParse(bad).success).toBe(false);
+    expect(TAG_HOLD_FEATURE).toBe('tagHold');
+    expect(READER_HOLD_FEATURE).toBe('readerHold');
+  });
 });
 
 describe('tagSessionHold bridge', () => {
@@ -61,7 +82,7 @@ describe('tagSessionHold bridge', () => {
     op: 'tagSessionHold',
     id: 'a',
     session: 's',
-    hold: 'h',
+    hold: HID,
     expiresAt: 5,
     intent: 'write',
   };
@@ -106,7 +127,7 @@ describe('tagSessionHold bridge', () => {
 });
 
 describe('readerArm on the present card', () => {
-  const arm = { op: 'readerArm', reader: 'r-1', intent: 'write', hold: 'h', expiresAt: 5 };
+  const arm = { op: 'readerArm', reader: 'r-1', intent: 'write', hold: HID, expiresAt: 5 };
   it('takes an optional session on write and program', () => {
     expect(ReaderOpSchema.safeParse(arm).success).toBe(true);
     expect(ReaderOpSchema.safeParse({ ...arm, session: 'c1' }).success).toBe(true);

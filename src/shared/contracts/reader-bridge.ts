@@ -1,6 +1,12 @@
 import { z } from 'zod';
 import { TimestampSchema } from './common.ts';
-import { TagHoldFailureSchema, TagLockSchema } from './nfc-tag-writes.ts';
+import {
+  HoldIdSchema,
+  RelayRefusalSchema,
+  TagHoldFailureSchema,
+  type TagLock,
+  TagLockSchema,
+} from './nfc-tag-writes.ts';
 import { type Type4Gate, type4WriteOk } from './reader-allow-type4.ts';
 import { fastReadOk, pageUpdateOk, type Type2Chip, type2WriteOk } from './reader-allow-write.ts';
 
@@ -10,7 +16,7 @@ import { fastReadOk, pageUpdateOk, type Type2Chip, type2WriteOk } from './reader
  * Both sides list the feature in `features`; neither sends these messages otherwise.
  */
 export const NFC_READERS_FEATURE = 'nfcReaders';
-
+export const READER_HOLD_FEATURE = 'readerHold';
 /** At most this many readers on one device. */
 export const READERS_MAX = 4;
 /** The app ends a card session this long after the last page message. */
@@ -112,13 +118,12 @@ export const ReaderOpSchema = z.discriminatedUnion('op', [
     mode: z.enum(['app', 'keyboard']),
   }),
   /**
-   * Names the allow-list for a reader's next card sessions; `read` is every ready reader's default. At most one
-   * reader is armed `write` or `program`; arming another disarms it. Resets after every `hello`.
-   * A `write` or `program` arm applies at once to a card already present on the reader (one read session,
-   * `readerCard` sent and not gone) as well as to later cards: the app fetches the hold (`GET /scan/tags/writes/{id}/hold`,
-   * scanner session, pinned origin), runs `verifyTagHold` against that card's UID, and answers `readerHold` or
-   * `readerHoldFailed`. `session` names the present card the page expects; the app refuses it if the card's
-   * session differs. Without it the arm waits for the next card, as before.
+   * Names the allow-list for a reader's next card sessions; `read` is the default. At most one reader is armed
+   * `write` or `program`; arming another disarms it. Resets after every `hello`. With a card present (`session`
+   * names it) the app fetches the hold (`GET /scan/tags/writes/{id}/hold`, scanner session), runs `parseTagHold`
+   * and `verifyTagHold` against that UID, answers `readerHold` or `readerHoldFailed`. Without `session`: arm time
+   * checks intent and `programArmWindowOk`, fetches once, keeps the capped window; card time re-runs `verifyTagHold`
+   * (no refetch) and emits `readerHold{session}` or `readerHoldFailed{session}`. Ids are UUIDv7.
    */
   z.discriminatedUnion('intent', [
     z.object({ op: z.literal('readerArm'), reader: Id, intent: z.literal('read') }),
@@ -126,11 +131,11 @@ export const ReaderOpSchema = z.discriminatedUnion('op', [
       op: z.literal('readerArm'),
       reader: Id,
       intent: z.literal('write'),
-      /** The server's tag write id (`POST /scan/tags/writes`). The app cannot verify it: not a control. */
-      hold: Id,
+      /** The server's tag write id (`POST /scan/tags/writes`). The page's claim: the app fetches the real hold itself. */
+      hold: HoldIdSchema,
       expiresAt: TimestampSchema,
       session: Id.optional(),
-      /** Adds the permanent steps (`reader-allow-write.ts`). The page's `lock` flag is a request. The native layer honours it only after fetching the hold from the server as the scanner session (`GET /scan/tags/writes/{id}/hold`, fetched natively) and seeing `lock` allowed there. */
+      /** A request that only narrows: the shell applies `effectiveLock(lock, verdict.lock)` (`reader-allow-write.ts`). */
       lock: z.boolean().optional(),
     }),
     z.object({
@@ -138,7 +143,7 @@ export const ReaderOpSchema = z.discriminatedUnion('op', [
       reader: Id,
       intent: z.literal('program'),
       /** The server's program hold id (`modules/nfc/program-hold.ts`). */
-      hold: Id,
+      hold: HoldIdSchema,
       expiresAt: TimestampSchema,
       session: Id.optional(),
     }),
@@ -199,7 +204,7 @@ export const ReaderEventSchema = z.discriminatedUnion('event', [
     id: Id,
     session: Id,
     responses: z.array(Hex).max(32),
-    refused: z.literal('APDU_REFUSED').optional(),
+    refused: RelayRefusalSchema.optional(),
     code: z.enum(['CARD_LOST', 'READER_DISCONNECTED']).optional(),
   }),
 ]);
@@ -235,7 +240,7 @@ export const transportAllows = (intent: ReaderIntent, transport: string): boolea
 export function isType2FrameAllowed(
   hex: string,
   ctx: { chip: Type2Chip; ccSize?: number } = { chip: 'unknown' },
-  lock = false,
+  lock: TagLock = 'none',
 ): boolean {
   const b = toBytes(hex);
   if (!b) return false;
@@ -264,7 +269,7 @@ export interface AllowOptions {
   passThrough: boolean;
   chip?: Type2Chip;
   ccSize?: number;
-  lock?: boolean;
+  lock?: TagLock;
   type4?: Type4Gate;
 }
 const ctxOf = (o: AllowOptions) => ({ chip: o.chip ?? 'unknown', ccSize: o.ccSize });
