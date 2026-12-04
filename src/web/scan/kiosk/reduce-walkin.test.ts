@@ -248,6 +248,32 @@ describe('walk-in flow', () => {
     expect(play(s, { type: 'walkInHost', op: { is: 'search' } }).effects).toEqual([]);
   });
 
+  it('the search cap survives closing and reopening the walk-in, and lifts on the idle reset', () => {
+    let s = play(
+      fresh(WALKIN_CONFIG),
+      { type: 'open', to: 'walkin' },
+      { type: 'walkInHost', op: { is: 'open' } },
+      { type: 'walkInHost', op: { is: 'query', value: 'gra' } },
+    ).state;
+    for (let n = 0; n < 5; n++) {
+      const step = play(s, { type: 'walkInHost', op: { is: 'search' } });
+      s = play(step.state, {
+        type: 'hostsFound',
+        epoch: step.state.epoch,
+        q: 'gra',
+        results: [],
+      }).state;
+    }
+    s = play(s, { type: 'done' }, { type: 'open', to: 'walkin' }).state;
+    expect(s.hostSearches).toBe(5);
+    s = play(
+      s,
+      { type: 'walkInHost', op: { is: 'open' } },
+      { type: 'walkInHost', op: { is: 'query', value: 'gra' } },
+    ).state;
+    expect(play(s, { type: 'walkInHost', op: { is: 'search' } }).effects).toEqual([]);
+  });
+
   it('does not send offline', () => {
     const s = play(
       toReview(),

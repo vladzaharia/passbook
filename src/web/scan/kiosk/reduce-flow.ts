@@ -33,7 +33,8 @@ function onView(s: KioskState, e: Ev<'view'>): Step {
         : { misses, until: lock.until };
   }
   const lastRefusal = e.source === 'pass' && e.view.screen === 'see_desk' ? e.now : null;
-  const next = { ...s, lock, lastRefusal, halt: s.halt === 'closed' ? null : s.halt };
+  const hostSearches = e.source === 'walkin' ? 0 : s.hostSearches;
+  const next = { ...s, lock, lastRefusal, hostSearches, halt: s.halt === 'closed' ? null : s.halt };
   if (e.view.screen === 'paused' || e.view.screen === 'closed')
     return { state: { ...next, halt: e.view.screen, screen: HOME }, effects: [] };
   const sc = s.screen;

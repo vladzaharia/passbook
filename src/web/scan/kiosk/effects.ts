@@ -21,6 +21,11 @@ export interface EffectEnv {
 }
 
 const SIGN_OUT_RETRY_MS = 3000;
+/** A replay while the first request still runs: wait and send the same key again, a few times. */
+const IN_PROGRESS_RETRIES = 3;
+const IN_PROGRESS_BACKOFF_MS = 1000;
+const inProgress = (error: unknown): boolean =>
+  error instanceof ScanApiError && error.status === 409 && error.code === 'IDEMPOTENCY_IN_PROGRESS';
 
 type Failure = { kind: 'network' | 'rate' | 'server'; retryAfterMs?: number };
 
@@ -105,7 +110,18 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
       const body = KioskWalkInSchema.safeParse(fx.body);
       if (!body.success)
         return dispatch({ type: 'fail', epoch: fx.epoch, source: 'walkin', kind: 'server' });
-      return view(fx.epoch, 'walkin', api.walkIn(body.data, { signal }));
+      const send = async (): Promise<KioskView> => {
+        for (let n = 0; ; n++) {
+          try {
+            return await api.walkIn(body.data, { signal });
+          } catch (error) {
+            if (n >= IN_PROGRESS_RETRIES || signal.aborted || !inProgress(error)) throw error;
+            await env.wait(IN_PROGRESS_BACKOFF_MS * 2 ** n);
+            if (signal.aborted) throw error;
+          }
+        }
+      };
+      return view(fx.epoch, 'walkin', send());
     }
     case 'hosts':
       try {

@@ -59,7 +59,6 @@ const walkin = (over: Partial<Walkin> = {}, draft: Partial<Walkin['draft']> = {}
     i: 0,
     sending: false,
     picker: null,
-    searches: 0,
     failed: false,
     ...over,
     draft: { ...emptyDraft(), details: ADA, ...draft },

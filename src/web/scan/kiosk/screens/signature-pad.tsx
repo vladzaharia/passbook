@@ -3,6 +3,7 @@ import { type PointerEvent, useEffect, useRef } from 'react';
 import { AGREEMENT_SIGNATURE_MAX_BYTES } from '../../../../shared/contracts/scan-agreements.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { KioskButton } from './kiosk-chrome.tsx';
+import './walkin-sign.css';
 
 /** A tap or a scratch is not a signature. */
 const MIN_STROKE = 40;
@@ -60,6 +61,7 @@ export function SignaturePad({
     const ctx = ref.current?.getContext('2d');
     if (!ctx) return;
     paper(ctx);
+    length.current = value ? MIN_STROKE : 0;
     if (!value) return;
     const img = new Image();
     img.onload = () => ctx.drawImage(img, 0, 0, W, H);
@@ -77,7 +79,6 @@ export function SignaturePad({
     e.currentTarget.setPointerCapture?.(e.pointerId);
     const p = at(e);
     last.current = p;
-    length.current = 0;
     const ctx = e.currentTarget.getContext('2d');
     ctx?.beginPath();
     ctx?.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
@@ -98,15 +99,14 @@ export function SignaturePad({
   const up = (e: PointerEvent<HTMLCanvasElement>) => {
     if (!last.current) return;
     last.current = null;
-    if (length.current < MIN_STROKE) {
-      clear();
-      return;
-    }
+    // Total ink since mount or Clear: a dot or a t-cross after a real stroke keeps the signature.
+    if (length.current < MIN_STROKE) return;
     onChange(exportPng(e.currentTarget));
   };
   const clear = () => {
     const ctx = ref.current?.getContext('2d');
     if (ctx) paper(ctx);
+    length.current = 0;
     onChange(undefined);
   };
 

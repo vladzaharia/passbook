@@ -1,9 +1,9 @@
 import { Search, UserRound } from 'lucide-react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
-import { FormField } from '../../../ui/field.tsx';
 import { ScanTextField } from '../../input/wedge-field.tsx';
 import { HOST_MIN, HOST_SEARCHES } from '../reduce-walkin.ts';
 import type { WalkInPicker } from '../types.ts';
+import { KeysPortal } from './keys-portal.tsx';
 import { type Dispatch, KioskButton } from './kiosk-chrome.tsx';
 import { applyKey, KioskKeyboard } from './kiosk-keyboard.tsx';
 import { PanelNote, PRIVATE_INPUT } from './panel-shell.tsx';
@@ -16,11 +16,13 @@ export function WalkinHost({
   picker,
   searches,
   hostId,
+  keys,
   dispatch,
 }: {
   picker: WalkInPicker;
   searches: number;
   hostId: string | undefined;
+  keys: HTMLElement | null;
   dispatch: Dispatch;
 }) {
   const { query, results, busy, failed } = picker;
@@ -39,23 +41,19 @@ export function WalkinHost({
           search();
         }}
       >
-        <FormField label={KIOSK_COPY.walkIn.visiting}>
-          {(c) => (
-            <ScanTextField
-              {...c}
-              {...PRIVATE_INPUT}
-              className="kpanel-input"
-              inputMode="none"
-              type="text"
-              maxLength={40}
-              autoFocus
-              value={query}
-              disabled={busy}
-              onChange={(e) => set(e.target.value)}
-              onValueRestore={set}
-            />
-          )}
-        </FormField>
+        <ScanTextField
+          {...PRIVATE_INPUT}
+          aria-label={KIOSK_COPY.walkIn.visiting}
+          className="kpanel-input"
+          inputMode="none"
+          type="text"
+          maxLength={40}
+          autoFocus
+          value={query}
+          disabled={busy}
+          onChange={(e) => set(e.target.value)}
+          onValueRestore={set}
+        />
         <KioskButton
           testId="kiosk-walkin-search"
           icon={<Search aria-hidden />}
@@ -96,14 +94,16 @@ export function WalkinHost({
           {KIOSK_COPY.walkIn.noHost}
         </KioskButton>
       ) : null}
-      <KioskKeyboard
-        layout="letters"
-        action={KIOSK_COPY.walkIn.search}
-        actionLabel={KIOSK_COPY.walkIn.search}
-        onAction={search}
-        onKey={(k) => set(applyKey(query, k, 'letters', 40))}
-        onBack={() => set(applyKey(query, 'back', 'letters'))}
-      />
+      <KeysPortal slot={keys}>
+        <KioskKeyboard
+          layout="letters"
+          action={KIOSK_COPY.walkIn.search}
+          actionLabel={KIOSK_COPY.walkIn.search}
+          onAction={search}
+          onKey={(k) => set(applyKey(query, k, 'letters', 40))}
+          onBack={() => set(applyKey(query, 'back', 'letters'))}
+        />
+      </KeysPortal>
     </>
   );
 }

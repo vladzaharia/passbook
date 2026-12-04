@@ -28,7 +28,6 @@ export const newWalkin = (): Walkin => ({
   sending: false,
   draft: emptyDraft(),
   picker: null,
-  searches: 0,
   failed: false,
 });
 
@@ -40,7 +39,7 @@ export const lastStep = (w: WalkInSettings | null): number => texts(w).length + 
 
 export const offers = (w: WalkInSettings | null, key: Field): boolean =>
   w?.fields.some((f) => f.key === key) ?? false;
-const requires = (w: WalkInSettings | null, key: Field): boolean =>
+export const requires = (w: WalkInSettings | null, key: Field): boolean =>
   w?.fields.some((f) => f.key === key && f.required) ?? false;
 
 const key = (v: string) => v.trim().replace(/\s+/g, ' ').toLowerCase();
@@ -138,11 +137,11 @@ function onHost(s: KioskState, w: Walkin, op: Extract<KioskEvent, { type: 'walkI
         : keep(s);
     case 'search': {
       const q = p?.query.trim() ?? '';
-      if (!p || p.busy || q.length < HOST_MIN || w.searches >= HOST_SEARCHES || !s.net.online)
+      if (!p || p.busy || q.length < HOST_MIN || s.hostSearches >= HOST_SEARCHES || !s.net.online)
         return keep(s);
       return at(
-        s,
-        { ...w, searches: w.searches + 1, picker: { ...p, busy: true, failed: false } },
+        { ...s, hostSearches: s.hostSearches + 1 },
+        { ...w, picker: { ...p, busy: true, failed: false } },
         [{ t: 'hosts', epoch: s.epoch, q }],
       );
     }

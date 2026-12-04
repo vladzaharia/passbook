@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import './kiosk-panel.css';
 
@@ -11,6 +11,7 @@ export function PanelShell({
   testId,
   fixed,
   foot,
+  focusKey,
   children,
 }: {
   title: string;
@@ -21,9 +22,15 @@ export function PanelShell({
   fixed?: boolean;
   /** The primary action: a row of its own under the scrolling body, never over it. */
   foot?: ReactNode;
+  /** Moves focus to the title when this changes, so a screen reader hears each new step. */
+  focusKey?: string | number;
   children: ReactNode;
 }) {
   const id = useId();
+  const title$ = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (focusKey !== undefined) title$.current?.focus({ preventScroll: true });
+  }, [focusKey]);
   return (
     <section
       className="kpanel"
@@ -42,7 +49,9 @@ export function PanelShell({
         >
           <ArrowLeft aria-hidden />
         </button>
-        <h2 id={id}>{title}</h2>
+        <h2 id={id} ref={title$} tabIndex={-1}>
+          {title}
+        </h2>
         {aside}
       </header>
       <div className="kpanel-body">{children}</div>

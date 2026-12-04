@@ -4,6 +4,7 @@ import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { FormField } from '../../../ui/field.tsx';
 import { ScanTextField } from '../../input/wedge-field.tsx';
 import type { WalkInDraft } from '../types.ts';
+import { KeysPortal, showField } from './keys-portal.tsx';
 import type { Dispatch } from './kiosk-chrome.tsx';
 import { applyKey, KioskKeyboard } from './kiosk-keyboard.tsx';
 import { PRIVATE_INPUT } from './panel-shell.tsx';
@@ -42,10 +43,12 @@ function Check({
 export function WalkinAgreement({
   text,
   draft,
+  keys: slot,
   dispatch,
 }: {
   text: KioskAgreementText;
   draft: WalkInDraft;
+  keys: HTMLElement | null;
   dispatch: Dispatch;
 }) {
   const sign = draft.sign[text.versionId];
@@ -73,15 +76,17 @@ export function WalkinAgreement({
         ))}
       </section>
       {guardian ? (
-        <>
-          <Check
-            checked={draft.minor.on}
-            testId="kiosk-walkin-minor"
-            onChange={(on) => dispatch({ type: 'walkInMinor', patch: { on } })}
-          >
-            {KIOSK_COPY.walkIn.forMinor}
-          </Check>
-          {draft.minor.on ? (
+        <Check
+          checked={draft.minor.on}
+          testId="kiosk-walkin-minor"
+          onChange={(on) => dispatch({ type: 'walkInMinor', patch: { on } })}
+        >
+          {KIOSK_COPY.walkIn.forMinor}
+        </Check>
+      ) : null}
+      {(guardian && draft.minor.on) || waiver ? (
+        <div className="kwalk-pair">
+          {guardian && draft.minor.on ? (
             <FormField label={KIOSK_COPY.walkIn.minorName} required>
               {(c) => (
                 <ScanTextField
@@ -93,7 +98,10 @@ export function WalkinAgreement({
                   maxLength={80}
                   data-testid="kiosk-walkin-minor-name"
                   value={draft.minor.name}
-                  onFocus={() => setTyping('minor')}
+                  onFocus={(e) => {
+                    setTyping('minor');
+                    showField(e.currentTarget);
+                  }}
                   onBlur={() => setTyping(null)}
                   onChange={(e) => setMinor(e.target.value)}
                   onValueRestore={setMinor}
@@ -101,35 +109,38 @@ export function WalkinAgreement({
               )}
             </FormField>
           ) : null}
-        </>
+          {waiver ? (
+            <FormField label={KIOSK_COPY.walkIn.typedName} required>
+              {(c) => (
+                <ScanTextField
+                  {...c}
+                  {...PRIVATE_INPUT}
+                  className="kpanel-input"
+                  inputMode="none"
+                  type="text"
+                  maxLength={80}
+                  data-testid="kiosk-walkin-typed"
+                  value={typed}
+                  onFocus={(e) => {
+                    setTyping('name');
+                    showField(e.currentTarget);
+                  }}
+                  onBlur={() => setTyping(null)}
+                  onChange={(e) => setName(e.target.value)}
+                  onValueRestore={setName}
+                />
+              )}
+            </FormField>
+          ) : null}
+        </div>
       ) : null}
       {waiver ? (
-        <>
-          <FormField label={KIOSK_COPY.walkIn.typedName} required>
-            {(c) => (
-              <ScanTextField
-                {...c}
-                {...PRIVATE_INPUT}
-                className="kpanel-input"
-                inputMode="none"
-                type="text"
-                maxLength={80}
-                data-testid="kiosk-walkin-typed"
-                value={typed}
-                onFocus={() => setTyping('name')}
-                onBlur={() => setTyping(null)}
-                onChange={(e) => setName(e.target.value)}
-                onValueRestore={setName}
-              />
-            )}
-          </FormField>
-          <SignaturePad
-            key={text.versionId}
-            value={sign?.signature}
-            label={KIOSK_COPY.walkIn.signHere}
-            onChange={(signature) => patch({ signature })}
-          />
-        </>
+        <SignaturePad
+          key={text.versionId}
+          value={sign?.signature}
+          label={KIOSK_COPY.walkIn.signHere}
+          onChange={(signature) => patch({ signature })}
+        />
       ) : (
         <Check
           checked={sign?.agreed === true}
@@ -140,14 +151,16 @@ export function WalkinAgreement({
         </Check>
       )}
       {typing ? (
-        <KioskKeyboard
-          layout="letters"
-          action={KIOSK_COPY.walkIn.next}
-          actionLabel={KIOSK_COPY.walkIn.next}
-          onAction={() => setTyping(null)}
-          onKey={(k) => write(applyKey(value, k, 'letters', 80))}
-          onBack={() => write(applyKey(value, 'back', 'letters'))}
-        />
+        <KeysPortal slot={slot}>
+          <KioskKeyboard
+            layout="letters"
+            action={KIOSK_COPY.walkIn.next}
+            actionLabel={KIOSK_COPY.walkIn.next}
+            onAction={() => setTyping(null)}
+            onKey={(k) => write(applyKey(value, k, 'letters', 80))}
+            onBack={() => write(applyKey(value, 'back', 'letters'))}
+          />
+        </KeysPortal>
       ) : null}
     </>
   );

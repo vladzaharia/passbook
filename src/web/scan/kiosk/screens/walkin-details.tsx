@@ -4,8 +4,9 @@ import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { FormField } from '../../../ui/field.tsx';
 import { ScanTextField } from '../../input/wedge-field.tsx';
 import { entriesOf } from '../reduce.ts';
-import { offers } from '../reduce-walkin.ts';
+import { offers, requires } from '../reduce-walkin.ts';
 import type { KioskScreen, KioskState, WalkInDraft } from '../types.ts';
+import { KeysPortal, showField } from './keys-portal.tsx';
 import type { Dispatch } from './kiosk-chrome.tsx';
 import { applyKey, type KeyLayout, KioskKeyboard } from './kiosk-keyboard.tsx';
 import { PRIVATE_INPUT } from './panel-shell.tsx';
@@ -34,11 +35,13 @@ export function WalkinDetails({
   state,
   screen,
   cfg,
+  keys: slot,
   dispatch,
 }: {
   state: KioskState;
   screen: Extract<KioskScreen, { s: 'walkin' }>;
   cfg: WalkinSettings;
+  keys: HTMLElement | null;
   dispatch: Dispatch;
 }) {
   const { details, hostName } = screen.draft;
@@ -84,7 +87,10 @@ export function WalkinDetails({
                 type="text"
                 maxLength={MAX[k]}
                 value={value(k)}
-                onFocus={() => setActive(k)}
+                onFocus={(e) => {
+                  setActive(k);
+                  showField(e.currentTarget);
+                }}
                 onChange={(e) => set(k, e.target.value)}
                 onValueRestore={(v: string) => set(k, v)}
               />
@@ -93,7 +99,14 @@ export function WalkinDetails({
         ))}
         {host ? (
           <div data-field="" className="kwalk-wide kwalk-visit">
-            <span id="kwalk-visit-label">{KIOSK_COPY.walkIn.visiting}</span>
+            <span id="kwalk-visit-label">
+              {KIOSK_COPY.walkIn.visiting}
+              {requires(cfg, 'visiting') ? (
+                <span aria-hidden data-required-mark="">
+                  *
+                </span>
+              ) : null}
+            </span>
             <button
               type="button"
               className="kpanel-input kwalk-visit-btn"
@@ -107,14 +120,16 @@ export function WalkinDetails({
           </div>
         ) : null}
       </div>
-      <KioskKeyboard
-        layout={layoutOf(active)}
-        action={at === keys.length - 1 ? KIOSK_COPY.walkIn.next : '→'}
-        actionLabel={KIOSK_COPY.walkIn.next}
-        onAction={advance}
-        onKey={(key) => set(active, applyKey(value(active), key, layoutOf(active), MAX[active]))}
-        onBack={() => set(active, applyKey(value(active), 'back', layoutOf(active)))}
-      />
+      <KeysPortal slot={slot}>
+        <KioskKeyboard
+          layout={layoutOf(active)}
+          action={at === keys.length - 1 ? KIOSK_COPY.walkIn.next : '→'}
+          actionLabel={KIOSK_COPY.walkIn.next}
+          onAction={advance}
+          onKey={(key) => set(active, applyKey(value(active), key, layoutOf(active), MAX[active]))}
+          onBack={() => set(active, applyKey(value(active), 'back', layoutOf(active)))}
+        />
+      </KeysPortal>
     </>
   );
 }

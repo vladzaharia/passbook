@@ -8,6 +8,18 @@
   min-height: 0;
   overflow: auto;
   padding-block: 0.2em;
+  /* More below: a shade at the foot of the scroller shows until the end is reached. */
+  background:
+    linear-gradient(var(--pk-surface-raised) 30%, transparent) top / 100% 2em no-repeat local,
+    linear-gradient(transparent, var(--pk-surface-raised) 70%) bottom / 100% 2em no-repeat local,
+    linear-gradient(color-mix(in oklab, var(--pk-text-strong) 22%, transparent), transparent) top /
+    100% 0.7em no-repeat scroll,
+    linear-gradient(
+      to top,
+      color-mix(in oklab, var(--pk-text-strong) 22%, transparent),
+      transparent
+    )
+    bottom / 100% 0.7em no-repeat scroll;
 }
 .kpanel-foot-row {
   align-content: start;
@@ -167,45 +179,12 @@
   overflow-wrap: anywhere;
 }
 .kwalk-row .kpanel-link {
-  grid-row: 1 / span 2;
+  grid-row: 1;
   grid-column: 2;
   min-height: 56px;
 }
 .kwalk-row-sub {
   grid-template-columns: minmax(0, 1fr);
-}
-/* The signature: white paper and dark ink in both themes, so the record reads the same. */
-.ksign {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5em;
-  min-width: 0;
-}
-.ksign-paper {
-  position: relative;
-}
-.ksign-pad {
-  display: block;
-  width: 100%;
-  aspect-ratio: 10 / 3;
-  border: 2px solid var(--pk-border-strong);
-  border-radius: 1em;
-  background: #fff;
-  touch-action: none;
-  cursor: crosshair;
-}
-.ksign-pad:focus-visible {
-  outline: 3px solid var(--pk-focus);
-  outline-offset: 3px;
-}
-.ksign-line {
-  position: absolute;
-  inset-inline: 1em;
-  bottom: 0.5em;
-  border-top: 1px solid #9ca3af;
-  color: #6b7280;
-  font-size: 0.9em;
-  pointer-events: none;
 }
 /* The handoff: a white tile for the code, then one line. */
 .khand {
@@ -270,13 +249,21 @@
     transition: none;
   }
 }
-@media (min-aspect-ratio: 1 / 1) {
-  .ksign-pad {
-    aspect-ratio: 5 / 1;
-  }
-}
 @media (max-aspect-ratio: 999 / 1000) {
   .khand-qr {
     width: min(14em, 20dvh);
+  }
+}
+.kwalk-keys:empty {
+  display: none;
+}
+.kwalk-pair {
+  display: grid;
+  gap: 0.8em;
+  min-width: 0;
+}
+@media (min-aspect-ratio: 1 / 1) and (min-width: 1100px) {
+  .kwalk-pair {
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
   }
 }

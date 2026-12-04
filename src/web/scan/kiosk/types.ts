@@ -82,8 +82,6 @@ export type KioskScreen =
       sending: boolean;
       draft: WalkInDraft;
       picker: WalkInPicker | null;
-      /** Host searches this walk-in has spent. */
-      searches: number;
       /** The last send did not reach the server: Check in again retries under the same key. */
       failed: boolean;
     }
@@ -123,6 +121,8 @@ export interface KioskState {
   lock: { misses: number; until: number | null };
   /** Offline pass scans can run from the roster. */
   rosterQualifies: boolean;
+  /** Host searches the walk-in has spent since the last idle reset or finished walk-in; closing the panel keeps them. */
+  hostSearches: number;
   /** When the last pass scan was sent to the desk: staff may admit it for a while. */
   lastRefusal: number | null;
 }

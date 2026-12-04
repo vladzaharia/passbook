@@ -1,4 +1,5 @@
 import { ArrowRight, LogIn } from 'lucide-react';
+import { useState } from 'react';
 import type { KioskConfig } from '../../../../shared/contracts/scan-kiosk.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { lastStep, stepReady } from '../reduce-walkin.ts';
@@ -26,6 +27,7 @@ export function WalkinPanel({
   orgName: string;
   dispatch: Dispatch;
 }) {
+  const [keys, setKeys] = useState<HTMLDivElement | null>(null);
   const cfg = state.config?.walkIn;
   if (!cfg) return null;
   const { i, picker } = screen;
@@ -40,7 +42,10 @@ export function WalkinPanel({
         : KIOSK_COPY.walkIn.review;
   const ready = stepReady(state, screen);
   const online = state.net.online;
-  const footOf = picker ? null : i === last ? (
+  const slot = i === last && !picker ? null : <div ref={setKeys} className="kwalk-keys" />;
+  const footOf = picker ? (
+    slot
+  ) : i === last ? (
     <>
       {screen.failed || !online ? <PanelNote>{KIOSK_COPY.walkIn.retry}</PanelNote> : null}
       <KioskButton
@@ -54,15 +59,18 @@ export function WalkinPanel({
       </KioskButton>
     </>
   ) : (
-    <KioskButton
-      full
-      testId="kiosk-walkin-next"
-      icon={<ArrowRight aria-hidden />}
-      disabled={!ready}
-      onClick={() => dispatch({ type: 'walkInNext' })}
-    >
-      {KIOSK_COPY.walkIn.next}
-    </KioskButton>
+    <>
+      {slot}
+      <KioskButton
+        full
+        testId="kiosk-walkin-next"
+        icon={<ArrowRight aria-hidden />}
+        disabled={!ready}
+        onClick={() => dispatch({ type: 'walkInNext' })}
+      >
+        {KIOSK_COPY.walkIn.next}
+      </KioskButton>
+    </>
   );
   const back = () => dispatch(i === 0 && !picker ? { type: 'done' } : { type: 'walkInBack' });
   return (
@@ -71,6 +79,7 @@ export function WalkinPanel({
       title={title}
       fixed
       foot={footOf}
+      focusKey={picker ? 'pick' : i}
       onBack={back}
       aside={
         <p className="kwalk-step" data-testid="kiosk-walkin-step">
@@ -89,17 +98,19 @@ export function WalkinPanel({
         {picker ? (
           <WalkinHost
             picker={picker}
-            searches={screen.searches}
+            searches={state.hostSearches}
             hostId={screen.draft.hostId}
+            keys={keys}
             dispatch={dispatch}
           />
         ) : i === 0 ? (
-          <WalkinDetails state={state} screen={screen} cfg={cfg} dispatch={dispatch} />
+          <WalkinDetails state={state} screen={screen} cfg={cfg} keys={keys} dispatch={dispatch} />
         ) : text ? (
           <WalkinAgreement
             key={text.versionId}
             text={text}
             draft={screen.draft}
+            keys={keys}
             dispatch={dispatch}
           />
         ) : (

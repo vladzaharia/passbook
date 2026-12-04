@@ -59,8 +59,19 @@ describe('SignaturePad', () => {
     const pad = screen.getByTestId('kiosk-signature');
     fireEvent.pointerDown(pad, { clientX: 10, clientY: 10, pointerId: 1 });
     fireEvent.pointerUp(pad, { clientX: 10, clientY: 10, pointerId: 1 });
-    expect(onChange).toHaveBeenCalledWith(undefined);
-    expect(onChange).not.toHaveBeenCalledWith('SIGNED');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('a long stroke then a dot keeps the ink and exports', () => {
+    const onChange = vi.fn();
+    render(<SignaturePad value={undefined} onChange={onChange} label="Sign here" />);
+    const pad = screen.getByTestId('kiosk-signature');
+    stroke(pad);
+    onChange.mockClear();
+    fireEvent.pointerDown(pad, { clientX: 50, clientY: 5, pointerId: 1 });
+    fireEvent.pointerUp(pad, { clientX: 50, clientY: 5, pointerId: 1 });
+    expect(onChange).toHaveBeenCalledWith('SIGNED');
+    expect(onChange).not.toHaveBeenCalledWith(undefined);
   });
 
   it('ignores a move with no pointer down', () => {

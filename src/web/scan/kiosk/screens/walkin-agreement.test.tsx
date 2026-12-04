@@ -9,7 +9,7 @@ afterEach(cleanup);
 describe('WalkinAgreement', () => {
   it('an agreement shows its words and one I agree box', () => {
     const dispatch = vi.fn();
-    render(<WalkinAgreement text={TERMS} draft={emptyDraft()} dispatch={dispatch} />);
+    render(<WalkinAgreement text={TERMS} draft={emptyDraft()} keys={null} dispatch={dispatch} />);
     expect(screen.getByTestId('kiosk-walkin-text')).toHaveTextContent('Wear your badge.');
     expect(screen.queryByTestId('kiosk-signature')).toBeNull();
     expect(screen.queryByTestId('kiosk-walkin-minor')).toBeNull();
@@ -27,6 +27,7 @@ describe('WalkinAgreement', () => {
       <WalkinAgreement
         text={{ ...WAIVER, minors: 'none' }}
         draft={emptyDraft()}
+        keys={null}
         dispatch={dispatch}
       />,
     );
@@ -47,11 +48,12 @@ describe('WalkinAgreement', () => {
       <WalkinAgreement
         text={{ ...WAIVER, minors: 'none' }}
         draft={emptyDraft()}
+        keys={null}
         dispatch={dispatch}
       />,
     );
     const first = screen.getByTestId('kiosk-signature');
-    rerender(<WalkinAgreement text={b} draft={emptyDraft()} dispatch={dispatch} />);
+    rerender(<WalkinAgreement text={b} draft={emptyDraft()} keys={null} dispatch={dispatch} />);
     expect(screen.getByTestId('kiosk-signature')).not.toBe(first);
   });
 
@@ -59,7 +61,7 @@ describe('WalkinAgreement', () => {
     const dispatch = vi.fn();
     const draft = emptyDraft();
     const { rerender } = render(
-      <WalkinAgreement text={WAIVER} draft={draft} dispatch={dispatch} />,
+      <WalkinAgreement text={WAIVER} draft={draft} keys={null} dispatch={dispatch} />,
     );
     expect(screen.queryByTestId('kiosk-walkin-minor-name')).toBeNull();
     fireEvent.click(screen.getByTestId('kiosk-walkin-minor'));
@@ -68,6 +70,7 @@ describe('WalkinAgreement', () => {
       <WalkinAgreement
         text={WAIVER}
         draft={{ ...draft, minor: { on: true, name: '' } }}
+        keys={null}
         dispatch={dispatch}
       />,
     );
