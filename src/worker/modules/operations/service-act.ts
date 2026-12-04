@@ -7,8 +7,6 @@ import { workbenchTestOnly } from '../../platform/errors-denial.ts';
 import { principalOf } from '../../platform/idempotency.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmtWhere } from '../audit/repo.ts';
-import type { AuditEntry } from '../audit/types.ts';
 import { requireOrgCapability } from '../orgs/access.ts';
 import { parseSteps, toDto } from './dto.ts';
 import { sendOperationRun } from './jobs.ts';
@@ -20,6 +18,7 @@ import {
   markCancelStmt,
   resetForRetryStmt,
   setWorkflowInstance,
+  withAudit,
 } from './repo-write.ts';
 import { readable } from './service.ts';
 import { KEEP_MS } from './start.ts';
@@ -134,19 +133,6 @@ function stepsForRetry(steps: OperationStep[]): OperationStep[] {
         }
       : s,
   );
-}
-
-/** Runs the state change and its audit row in one batch: the row exists only when the change took (one row). */
-async function withAudit(
-  ctx: ServiceContext,
-  change: D1PreparedStatement,
-  entry: AuditEntry,
-): Promise<boolean> {
-  const [changed] = await ctx.env.DB.batch([
-    change,
-    auditStmtWhere(ctx.env.DB, ctx, entry, 'changes() = 1', []),
-  ]);
-  return (changed?.meta.changes ?? 0) === 1;
 }
 
 /**

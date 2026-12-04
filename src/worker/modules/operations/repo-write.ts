@@ -3,6 +3,9 @@ import {
   OperationResultSchema,
 } from '../../../shared/contracts/operations.ts';
 import { first, run, stmt } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
+import type { AuditEntry } from '../audit/types.ts';
 import { WORKFLOW_WRITER, type Writer } from './progress-types.ts';
 
 const ACTIVE = `status IN ('queued', 'running', 'waiting')`;
@@ -227,4 +230,17 @@ export async function setWorkflowInstance(
     id,
     attempt,
   ]);
+}
+
+/** Runs the state change and its audit row in one batch: the row exists only when the change took (one row). */
+export async function withAudit(
+  ctx: ServiceContext,
+  change: D1PreparedStatement,
+  entry: AuditEntry,
+): Promise<boolean> {
+  const [changed] = await ctx.env.DB.batch([
+    change,
+    auditStmtWhere(ctx.env.DB, ctx, entry, 'changes() = 1', []),
+  ]);
+  return (changed?.meta.changes ?? 0) === 1;
 }
