@@ -8,6 +8,7 @@
 
 import { PAPER_COPY } from '../../shared/copy/print.ts';
 import { bringLine, paperNoun } from '../../shared/copy/print-kinds.ts';
+import type { PrintDesign } from '../print/schema.ts';
 import type { Binding } from '../print/schema-base.ts';
 import type { Expr, PassJson, Personalization, TemplateManifest } from '../types.ts';
 import type { RoleValue } from '../wallets/types.ts';
@@ -118,6 +119,8 @@ export interface PaperContentInput {
    * org's edits apply to these only: an edit of an unknown slot, or of a hidden one, binds nothing.
    */
   slots?: Iterable<{ id: string; bind?: Binding }>;
+  /** Where the slots come from when `slots` is absent. */
+  designs: readonly PrintDesign[];
 }
 
 const text = (v: RoleValue | undefined): string | undefined => {
@@ -321,7 +324,7 @@ export function paperContent(input: PaperContentInput): PaperContent {
     evalExpr: evalPaper,
     credentials,
     orgZone: input.orgTimeZone,
-    slots: input.slots ?? designSlots(design, kind),
+    slots: input.slots ?? designSlots(design, kind, input.designs),
     design,
   });
 }

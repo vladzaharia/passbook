@@ -83,7 +83,9 @@ export type Req = { id: string; state: string; version: number; [k: string]: unk
 export const raised = async (h: Hdrs, over: Record<string, unknown> = {}) => {
   const res = await raise(h, over);
   if (res.status !== 200) throw new Error(`raise ${res.status} ${await res.text()}`);
-  return ((await res.json()) as { request: Req }).request;
+  const out = (await res.json()) as { request?: Req } & Req;
+  // A kiosk device is answered with its own flat view, not the staff envelope.
+  return out.request ?? out;
 };
 export const body = async <T>(res: Response) => (await res.json()) as T;
 export const code = async (res: Response) => (await body<{ code?: string }>(res)).code;

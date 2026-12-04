@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/kiosk/walk-in new operation",
+      "class": "additive",
+      "operationId": "scan.postScanKioskWalkIn",
+      "op": "POST /api/v1/scan/kiosk/walk-in",
+      "change": "new operation",
+      "note": "A kiosk issues a pass for a walk-in guest, stores their acceptances and checks them in."
+    }
+  ]
+}

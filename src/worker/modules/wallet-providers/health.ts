@@ -8,6 +8,8 @@ import { type AuthContext, modeOf } from '../../platform/auth.ts';
 import { bump } from '../../platform/counters.ts';
 import { RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { recordAudit } from '../audit/service.ts';
+import { actorOfAuth } from '../operations/start-org.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { settleWalletClaim } from './instance.ts';
 import type { WalletMode } from './instance-types.ts';
@@ -85,7 +87,7 @@ const RECHECKS_PER_HOUR = 10;
  * Queue the settling of the organization's uncertain updates that are past the grace window: the sweeper's own
  * step, started now for one wallet. An update still inside the window is left alone, since the first attempt
  * may be in flight. The job holds the write: no request grant reaches the provider queue. Permission is read
- * once, before anything is queued, so every accepted call is audited by the route.
+ * once, before anything is queued, and every accepted call is audited before the job is queued.
  */
 export async function recheckUncertain(
   ctx: ServiceContext,
@@ -108,6 +110,17 @@ export async function recheckUncertain(
     provider,
     now,
     limit: RECHECK_LIMIT,
+  });
+  // The audit row lands before the work is queued, so an accepted recheck never goes unrecorded.
+  const actor = actorOfAuth(auth);
+  await recordAudit(ctx, {
+    orgId,
+    actorType: actor.type,
+    actorId: actor.id,
+    action: 'wallet.uncertain_recheck',
+    targetType: 'org',
+    targetId: orgId,
+    detail: { provider, due: due.length },
   });
   if (due.length > 0)
     await ctx.env.JOBS.send({ kind: 'wallet.uncertain_recheck', orgId, mode, provider });

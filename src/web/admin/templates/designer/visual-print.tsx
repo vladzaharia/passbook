@@ -13,7 +13,7 @@ import './designer.css';
 import { toast } from '../../../ui/index.ts';
 import { DesignerProvider } from './context.tsx';
 import { PrintCustomise } from './print-customise.tsx';
-import { blockIssues } from './print-issues.tsx';
+import { blockIssues, useIssueDesigns } from './print-issues.tsx';
 import { layoutPrint } from './print-layout.ts';
 import { printLook } from './print-look.ts';
 import { PrintOutline } from './print-outline.tsx';
@@ -116,20 +116,21 @@ export function PrintDesignerVisual() {
     () => FIXTURES.find((d) => d.id === paper.design) ?? FIXTURE,
     [paper.design],
   );
+  const issueDesigns = useIssueDesigns(doc.manifest as never);
   const notes = useMemo<FitNote[]>(() => {
     const r = layoutPrint(
       { designId: String(paper.design), size, look: stageLook, blocks: drawn, design: stageDesign },
       true,
     );
     return [
-      ...blockIssues(doc.manifest as never, doc.passJson as never).map((i) => ({
+      ...blockIssues(doc.manifest as never, doc.passJson as never, issueDesigns).map((i) => ({
         block: String(i.params?.name),
         text: i.message,
         tone: (i.severity === 'error' ? 'danger' : 'warning') as FitNote['tone'],
       })),
       ...(r && !(r instanceof Error) ? fitNotes(r.fit, drawn) : []),
     ];
-  }, [size, stageLook, drawn, doc, paper.design, stageDesign]);
+  }, [size, stageLook, drawn, doc, paper.design, stageDesign, issueDesigns]);
   const run = useCallback(
     (op: PaperBlockOp) => {
       try {

@@ -40,5 +40,11 @@
     "operationId": "scan.getScanVisitors",
     "date": "2026-11-24",
     "reason": "owner decision 2026-11-24"
+  },
+  {
+    "op": "POST /api/v1/scan/role",
+    "operationId": "scan.postScanRole",
+    "date": "2026-12-02",
+    "reason": "owner decision 2026-12-01: device type changes only from the admin panel"
   }
 ]

@@ -234,7 +234,7 @@ describe('idp_group_members', () => {
 });
 
 describe('platform_invitations', () => {
-  it('takes only live groups, at most five, and developer or a group', async () => {
+  it('takes only live groups, at most five, and developer, personal or a group', async () => {
     const p = await person(f);
     await group(f, 'g_pi');
     const make = (groups: string, developer = 0, personal = 0) =>
@@ -259,7 +259,7 @@ describe('platform_invitations', () => {
     expect(await make('["g_pi"]')).toBeNull();
     expect(await make('[]', 1)).toBeNull();
     expect(await make('[]', 1, 1)).toBeNull();
-    expect(await make('[]', 0, 1)).toMatch(/CHECK/);
+    expect(await make('[]', 0, 1)).toBeNull();
     expect(await make('["a","b","c","d","e","f"]')).toMatch(
       /CHECK|invalid platform invitation groups/,
     );

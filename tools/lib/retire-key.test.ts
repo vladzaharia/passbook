@@ -17,6 +17,10 @@ interface World {
   /** Rows per table still on the KEK, and staff PINs on the root. */
   counts: Record<string, number>;
   staff: number;
+  /** Unexpired badge setup codes on the root. */
+  setup?: number;
+  /** `pass_rolling` rows on the version. */
+  rolling: number;
   vars: RetireDeps['vars'];
 }
 
@@ -26,6 +30,7 @@ const world = (patch: Partial<World> = {}): World => ({
   roots: { '1': 'match', at: NOW - 60_000 },
   counts: {},
   staff: 0,
+  rolling: 0,
   vars: {},
   ...patch,
 });
@@ -59,6 +64,8 @@ function deps(w: World): RetireDeps & { sql: string[] } {
             ring && { key: 'keys.ring', value: JSON.stringify(ring) },
           ].filter(Boolean),
         );
+      if (text.includes('FROM scan_staff_badges')) return out([{ n: w.setup ?? 0 }]);
+      if (text.includes('FROM pass_rolling WHERE key_version')) return out([{ n: w.rolling }]);
       if (text.includes('FROM scan_staff'))
         return w.staffRaw === undefined ? out([{ n: w.staff }]) : (w.staffRaw as string);
       return w.countsRaw === undefined
@@ -94,6 +101,12 @@ describe('keys:retire checks', () => {
   it('refuses while tag programming sessions still use the KEK', () => {
     expect(check(1, { counts: { 'nfc_tag_programs.sess': 1 } })).toEqual([
       '1 tag programming sessions still use KEK_V1: wait for them to end (the daily sweep clears lapsed ones).',
+    ]);
+  });
+
+  it('refuses while rolling pass seeds still derive from the version', () => {
+    expect(check(1, { rolling: 4 })).toEqual([
+      '4 rolling pass seeds derive from root 1: run the reseed (ROLLING_RESEED=1) first.',
     ]);
   });
 
@@ -178,6 +191,21 @@ describe('keys:retire checks', () => {
     expect(check(2, { secrets, done, staff: 4 })).toEqual([
       '4 staff PINs are on root 2: reset them in Scanning.',
     ]);
+  });
+
+  it('refuses unexpired badge setup codes on the version unless its MAC root is set', () => {
+    const secrets = ['KEK_V1', 'KEK_V2', 'KEK_V3', 'MAC_ROOT_V1'];
+    const done = {
+      stamp: '1,2>3',
+      unreadable: 0,
+      at: NOW,
+      startedAt: NOW - 30 * HOUR,
+      remaining: {},
+    };
+    expect(check(2, { secrets, done, setup: 2 })).toEqual([
+      '2 badge setup codes are on root 2: wait for expiry or issue new ones.',
+    ]);
+    expect(check(1, { setup: 2 })).toEqual([]);
   });
 
   it('judges the deployed Worker: a missing or stale record refuses', () => {

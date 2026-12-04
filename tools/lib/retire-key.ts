@@ -158,6 +158,15 @@ function check(n: number, deps: RetireDeps): string[] {
           : `${found} rows in ${String(row.t)} still use KEK_V${n}.`,
       );
   }
+  const rolling = rowsOf(
+    deps.query(`SELECT count(*) AS n FROM pass_rolling WHERE key_version = ${n}`),
+  );
+  const seeds = rolling.length === 1 ? count(rolling[0]?.n) : null;
+  if (seeds === null) throw new Error('unexpected rolling count');
+  if (seeds > 0)
+    problems.push(
+      `${seeds} rolling pass seeds derive from root ${n}: run the reseed (ROLLING_RESEED=${n}) first.`,
+    );
   if (!macRoot.includes(n)) {
     const pins = rowsOf(
       deps.query(
@@ -168,6 +177,18 @@ function check(n: number, deps: RetireDeps): string[] {
     const found = pins.length === 1 ? count(pins[0]?.n) : null;
     if (found === null) throw new Error('unexpected pin count');
     if (found > 0) problems.push(`${found} staff PINs are on root ${n}: reset them in Scanning.`);
+    const codes = rowsOf(
+      deps.query(
+        `SELECT count(*) AS n FROM scan_staff_badges
+         WHERE setup_code_hash IS NOT NULL AND setup_expires_at > ${deps.now()} AND setup_mac_version = ${n}`,
+      ),
+    );
+    const live = codes.length === 1 ? count(codes[0]?.n) : null;
+    if (live === null) throw new Error('unexpected setup code count');
+    if (live > 0)
+      problems.push(
+        `${live} badge setup codes are on root ${n}: wait for expiry or issue new ones.`,
+      );
   }
   return problems;
 }

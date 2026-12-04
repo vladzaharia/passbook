@@ -161,7 +161,7 @@ describe('add a device to a session by key', () => {
       'POST',
       `/scanning-sessions/${id}/devices`,
       headers,
-      { name: name ?? `Dev ${++n}`, surface: 'auto' },
+      { name: name ?? `Dev ${++n}`, surface: 'phone' },
       idem,
     );
   beforeAll(async () => {
@@ -237,7 +237,7 @@ describe('add a device to a session by key', () => {
     expect((await add(keys.testAdmin.headers, testSession)).status).toBe(403);
     expect([await count('scanners'), await t.auditCount()]).toEqual(before);
     // The 64 KiB cap holds on both creating routes.
-    const big = { name: 'x'.repeat(70_000), surface: 'auto' };
+    const big = { name: 'x'.repeat(70_000), surface: 'phone' };
     expect(
       (await t.send('POST', `/scanning-sessions/${session}/devices`, keys.admin.headers, big))
         .status,
@@ -267,7 +267,7 @@ describe('add a device to a session by key', () => {
   it('keeps the console answer: a session gets its code', async () => {
     const res = await t.fixture.call('POST', `/scanning-sessions/${session}/devices`, {
       name: `Console ${++n}`,
-      surface: 'auto',
+      surface: 'phone',
     });
     expect(res.status).toBe(201);
     expect(((await res.json()) as { pairing: { code: string } }).pairing.code).toMatch(FORMAT.code);

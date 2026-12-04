@@ -77,6 +77,7 @@ export function useOrgOptions(enabled = true) {
           slug: membership.orgSlug,
           status: 'active' as const,
           branding: neutralBranding,
+          personal: membership.personal,
         })),
     }),
     [userId],

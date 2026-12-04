@@ -28,6 +28,7 @@ export const EVENT_LABEL: Record<WebhookEventType, string> = {
   'help_request.resolved': 'Help resolved',
   'help_request.expired': 'Help expired',
   'scanner.status_changed': 'Device status',
+  'scanner.type_changed': 'Device type',
   'webhook.test': 'Test event',
 };
 
@@ -58,6 +59,7 @@ export const EVENT_GROUP: Record<WebhookEventType, string> = {
   'help_request.resolved': 'Help',
   'help_request.expired': 'Help',
   'scanner.status_changed': 'Devices',
+  'scanner.type_changed': 'Devices',
   'webhook.test': 'Test',
 };
 
