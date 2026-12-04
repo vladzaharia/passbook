@@ -12,7 +12,7 @@ import { treatmentOf } from './treat.ts';
 
 export { type ArtColors, parseColor, type Rgb } from './color.ts';
 
-export const ART_COMPOSITOR_VERSION = 5;
+export const ART_COMPOSITOR_VERSION = 6;
 
 export interface ArtInput {
   base: Rgba;
@@ -27,8 +27,6 @@ export interface ArtInput {
   initials: string;
 }
 
-/** How strongly the base art's lines are redrawn over a layer, per unit of detail opacity. */
-const DETAIL_GAIN = 3;
 /** Photo colours land on multiples of this: invisible in a photo's grain, and a third smaller as PNG. */
 const QUANT = 8;
 const quant = (c: Rgb): Rgb =>
@@ -45,16 +43,18 @@ export function composeArtwork(input: ArtInput): Rgba {
   const mask = layerMask(layer, s);
   const opacity = layer.opacity ?? 1;
   const detail = layer.detail ?? { order: 'over', opacity: 0.7 };
-  const lines =
-    detail.order === 'over' && detail.opacity > 0
-      ? lineDetail(base, x0, y0, x1, y1, Math.max(2, Math.round(s * 2.3)))
-      : null;
   const ink = inkOf(layer.ink, colors, 'label');
   const ground = colors.background;
   const treatment = treatmentOf(layer, ground, ink);
   const view = photo ? photoView(photo, layer, s, input.focus ?? null, treatment.blur) : null;
-  // Under the layer's soft edge the art's gradients show; smoothed, they cannot band.
-  const smooth = lines ? smoothBase(base, x0, y0, x1, y1, Math.max(8, Math.round(s * 20))) : null;
+  // Under the layer the art's gradients are smoothed so they cannot band. Under a photo its lines fade
+  // out with the mask and return below the soft edge; without one they are redrawn behind the mark.
+  const smooth =
+    detail.order === 'over' && detail.opacity > 0
+      ? smoothBase(base, x0, y0, x1, y1, Math.max(8, Math.round(s * 20)))
+      : null;
+  const lines =
+    smooth && !view ? lineDetail(base, x0, y0, x1, y1, Math.max(2, Math.round(s * 2.3))) : null;
   const mark = view ? null : fallbackField(layer, s, input.initials);
   const markInk = mix(ground, ink, 0.6);
 
@@ -64,32 +64,21 @@ export function composeArtwork(input: ArtInput): Rgba {
       if (cover <= 0) continue;
       const i = (py * out.width + px) * 4;
       const at = ((py - y0) * (x1 - x0) + (px - x0)) * 3;
-      let shown = 0;
       if (smooth)
         for (let k = 0; k < 3; k++)
           out.data[i + k] = Math.round(
-            (base.data[i + k] as number) * (1 - cover) + (smooth[at + k] as number) * cover,
+            (base.data[i + k] as number) * (1 - cover) +
+              ((smooth[at + k] as number) + (lines ? (lines[at + k] as number) : 0)) * cover,
           );
       if (view) {
-        const sub = view.subject(px, py);
-        shown = cover * opacity * view.edge(px + 0.5, py + 0.5);
         blend(
           out.data,
           i,
-          quant(treatment.color(view.sharp(px, py), view.soft(px, py), sub)),
-          shown,
+          quant(treatment.color(view.sharp(px, py), view.soft(px, py), view.subject(px, py))),
+          cover * opacity * view.edge(px + 0.5, py + 0.5),
         );
-        // The art's lines run through the surroundings but never across the holder's face.
-        shown *= 1 - sub;
       } else if (mark) {
         blend(out.data, i, markInk, mark(px + 0.5, py + 0.5) * cover * opacity);
-      }
-      if (lines && shown > 0) {
-        const g = detail.opacity * DETAIL_GAIN * Math.min(shown, 1);
-        for (let k = 0; k < 3; k++)
-          out.data[i + k] = Math.round(
-            clamp((out.data[i + k] as number) + (lines[at + k] as number) * g, 0, 255),
-          );
       }
     }
   if (input.scrim) drawScrim(out, s, colors.background);
