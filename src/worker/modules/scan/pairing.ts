@@ -1,10 +1,12 @@
 import { SCANNER_TOKEN } from '../../platform/auth.ts';
 import { grant } from '../../platform/authority.ts';
+import { grantedBatchWith } from '../../platform/authority-batch.ts';
 import { epochIs } from '../../platform/authority-checks.ts';
 import { bump, read } from '../../platform/counters.ts';
 import { derivedHmacKey } from '../../platform/crypto.ts';
 import { AppError, RateLimitedError } from '../../platform/errors.ts';
 import { safeEqual, sha256Hex, toHex } from '../../platform/ids.ts';
+import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
@@ -87,6 +89,8 @@ export async function createPairing(
   authority: TenantPassWrite,
   restore = false,
   ip: string | null = null,
+  settle?: Settle<Pairing>,
+  committed: () => void = () => undefined,
 ): Promise<Pairing> {
   requireCredentialAuthority(authority, userId, scanner.orgId);
   if (
@@ -129,8 +133,10 @@ export async function createPairing(
   );
   if (restored) addRestoreAudit(g, ctx, userId, scanner, authority, ip);
   // A restore makes the name active again; another scanner may have taken it meanwhile.
-  await g.commit().catch(nameTaken);
-  return { code, url: `${origin}/scan#pair=${code}`, expiresAt };
+  const made = { code, url: `${origin}/scan#pair=${code}`, expiresAt };
+  await grantedBatchWith(ctx.env.DB, [g], [], settle ? [settle(made)] : []).catch(nameTaken);
+  committed();
+  return made;
 }
 
 export interface PairingState {
