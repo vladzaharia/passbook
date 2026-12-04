@@ -2,10 +2,10 @@ import { Eye, EyeOff } from 'lucide-react';
 import { type ReactNode, useId, useState } from 'react';
 import { cn } from '../lib/cn.ts';
 import { Button } from './button.tsx';
-import { Callout } from './callout.tsx';
 import { CheckboxField } from './checkbox.tsx';
 import { CopyButton } from './copy-button.tsx';
 import { IconButton } from './icon-button.tsx';
+import { RevealPanel } from './reveal-panel.tsx';
 import { Tooltip } from './tooltip.tsx';
 
 export interface SecretField {
@@ -70,8 +70,8 @@ export function CopyField({ label, value, secret = true, copyLabel, sheen = true
 }
 
 /**
- * A secret shown once: a warning, labelled masked fields with Copy, and "I saved the secret"
- * gating Done. The body turns in once and each value catches one foil sheen.
+ * A secret shown once, through `RevealPanel` (an adapter for one release): masked values with Reveal
+ * and Copy, plain values as copy rows, and "I saved the secret" gating Done.
  */
 export function SecretReveal({
   fields,
@@ -91,10 +91,15 @@ export function SecretReveal({
   className?: string;
 }) {
   const [saved, setSaved] = useState(false);
+  const secrets = fields.filter((f) => f.secret !== false);
+  const plain = fields.filter((f) => f.secret === false);
   return (
-    <div className={cn('wl-turn flex flex-col gap-4', className)}>
-      <Callout tone="warning">Copy the secret now. It is not shown again.</Callout>
-      {fields.map((f) => (
+    <RevealPanel
+      onceNote
+      values={secrets.map((f) => ({ kind: 'secret', label: f.label, value: f.value }))}
+      className={className}
+    >
+      {plain.map((f) => (
         <CopyField key={f.label} {...f} />
       ))}
       {children}
@@ -108,6 +113,6 @@ export function SecretReveal({
           {doneLabel}
         </Button>
       </div>
-    </div>
+    </RevealPanel>
   );
 }

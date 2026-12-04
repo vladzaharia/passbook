@@ -116,12 +116,10 @@ describe('SecretReveal', () => {
         />,
       ),
     );
-    expect(screen.getByText('Copy the secret now. It is not shown again.')).toBeInTheDocument();
+    expect(screen.getByText('Shown once. Store it before you close this.')).toBeInTheDocument();
     expect(screen.queryByText(/wk_live/)).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Show API key' }));
-    expect(
-      screen.getByText(middle('wk_live_abcdefghijklmnopqrstuvwxyz0123456789')),
-    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Reveal API key' }));
+    expect(screen.getByText('wk_live_abcdefghijklmnopqrstuvwxyz0123456789')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy API key' })).toBeInTheDocument();
     const done = screen.getByRole('button', { name: 'Done' });
     expect(done).toBeDisabled();
