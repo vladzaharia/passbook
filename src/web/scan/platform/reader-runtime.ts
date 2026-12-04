@@ -20,6 +20,8 @@ export function createReaderRuntime(deps: {
   notice(text: string, polite?: boolean): void;
   /** The native readers' `externalReady`: a reader is ready and allowed to read. */
   externalReady(): boolean;
+  /** The kiosk's `nfcReader.use` setting. NR8 supplies it; until then a kiosk does not advertise. */
+  kioskNfcReaderUse?(): boolean;
 }) {
   const nfcRole = (): NfcReaderRole | null => {
     const role = deps.role();
@@ -28,6 +30,11 @@ export function createReaderRuntime(deps: {
   const use = () => {
     const role = nfcRole();
     return role !== null && defaultNfcReaderSettings(role).use;
+  };
+  /** Staff devices advertise readers; a kiosk only when its setting is on; customer display and monitor never. */
+  const advertise = () => {
+    const role = nfcRole();
+    return role === 'scan' || (role === 'kiosk' && deps.kioskNfcReaderUse?.() === true);
   };
   const source = createReaderSource({
     clock: deps.clock,
@@ -44,11 +51,14 @@ export function createReaderRuntime(deps: {
     native: {
       role: () => nfcRole() ?? 'scan',
       use,
+      advertise,
       attach: source.attach,
       onReaders: () => {
         for (const l of listeners) l();
       },
-    } satisfies Pick<NativeReadersDeps, 'role' | 'use' | 'attach' | 'onReaders'>,
+    } satisfies Pick<NativeReadersDeps, 'role' | 'use' | 'attach' | 'onReaders'> & {
+      advertise: () => boolean;
+    },
     /** Feeds `tagReaderOf`'s `externalReady` and the tag UI. */
     view: {
       externalReady: deps.externalReady,

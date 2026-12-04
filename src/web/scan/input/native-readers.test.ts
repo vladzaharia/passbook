@@ -280,6 +280,14 @@ describe('native readers', () => {
       expect(s.sent.at(-1)).toEqual({ op: 'readerArm', reader: 'r-0123abcd', intent: 'read' });
       expect(s.r.armed()).toBeNull();
     });
+    it('a reader that loses permission while armed is disarmed in the app too', () => {
+      const s = setup({ role: 'kiosk' });
+      ready(s, reader({ pinnedBy: 'staffMenu' }));
+      expect(s.r.armWrite('r-0123abcd', 'h', s.state.now + 30_000)).toBe(true);
+      s.ev({ event: 'readers', readers: [reader({ pinnedBy: 'device' })] });
+      expect(s.r.armed()).toBeNull();
+      expect(s.sent.at(-1)).toEqual({ op: 'readerArm', reader: 'r-0123abcd', intent: 'read' });
+    });
     it('refuses a missing hold, a past or far window, an unknown reader', () => {
       const s = setup();
       ready(s);

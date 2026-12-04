@@ -51,6 +51,8 @@ export function connectNativeReader(
     shell?: NativeShellHooks;
     /** External NFC readers (`nfcReaders`): listed in `hello` only when given. */
     readers?: Omit<NativeReadersDeps, 'send' | 'now'>;
+    /** Whether this device may use a reader; asked at each hello. Default yes. */
+    advertiseReaders?(): boolean;
   },
   bridge = (globalThis as { PassBookNative?: Bridge }).PassBookNative,
 ) {
@@ -202,7 +204,10 @@ export function connectNativeReader(
         version: 2,
         op: 'hello',
         versions: [...BRIDGE_VERSIONS],
-        features: [...BRIDGE_FEATURES, ...(readers ? [NFC_READERS_FEATURE] : [])],
+        features: [
+          ...BRIDGE_FEATURES,
+          ...(readers && (options.advertiseReaders?.() ?? true) ? [NFC_READERS_FEATURE] : []),
+        ],
       }),
     );
   };
@@ -219,6 +224,8 @@ export function connectNativeReader(
     shell,
     /** External readers, when the page wired them. */
     readers,
+    /** Sends a new hello, so a changed `advertiseReaders` answer reaches the app. */
+    rehello: hello,
     /** The app speaks v2: tags can be read. */
     tags: () => version >= 2,
     /** Continuous tag reading with `start`/`stop` (Android). Takes effect on the next `start`. */

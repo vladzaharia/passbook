@@ -39,7 +39,10 @@ interface Deps {
   tagEnded: Set<(why: 'cancelled' | 'timeout') => void>;
   fail(key: string): void;
   /** External readers: attach point and settings from the reader runtime. */
-  readers?: Pick<NativeReadersDeps, 'role' | 'use' | 'attach' | 'onReaders'>;
+  readers?: Pick<NativeReadersDeps, 'role' | 'use' | 'attach' | 'onReaders'> & {
+    /** Whether hello lists `nfcReaders` for this device. */
+    advertise?: () => boolean;
+  };
 }
 
 /** The app bridge: reads in, verdicts and customer display status out. Null outside a native shell. */
@@ -95,6 +98,7 @@ export function createNativeRuntime(d: Deps) {
       setHapticSender(mine);
     },
     readers: d.readers,
+    advertiseReaders: d.readers?.advertise,
     shell: { crashReports: (reports) => void forward(reports) },
     capabilities(value) {
       void setNativeCapabilities(value).then((snapshot) => {

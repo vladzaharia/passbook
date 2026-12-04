@@ -147,8 +147,11 @@ export function createNativeReaders(deps: NativeReadersDeps) {
     slots.delete(id);
   };
 
-  const dropReader = (id: string) => {
+  const dropSessions = (id: string) => {
     for (const [s, o] of sessions) if (o.reader === id) endSession(s, o, false);
+  };
+  const dropReader = (id: string) => {
+    dropSessions(id);
     if (armed?.reader === id) disarm(false);
   };
 
@@ -249,7 +252,10 @@ export function createNativeReaders(deps: NativeReadersDeps) {
               removeSlot(g.id);
             }
           for (const r of readers) {
-            if (!mayRead(r)) dropReader(r.id);
+            if (!mayRead(r)) {
+              dropSessions(r.id);
+              if (armed?.reader === r.id) disarm(true);
+            }
             if (!slots.has(r.id)) addSlot(r.id);
             for (const cb of slots.get(r.id)?.states ?? []) cb(r);
           }

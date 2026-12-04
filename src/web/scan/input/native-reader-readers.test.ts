@@ -17,7 +17,7 @@ const reader: ReaderState = {
   passThrough: true,
 };
 
-function setup(withReaders = true) {
+function setup(withReaders = true, advertise?: () => boolean) {
   const sent: Record<string, unknown>[] = [];
   const bridge = {
     postMessage: (s: string) => sent.push(JSON.parse(s)),
@@ -37,6 +37,7 @@ function setup(withReaders = true) {
       cancelled: () => undefined,
       unsupported: () => undefined,
       shell: { setTimeout: () => undefined },
+      ...(advertise ? { advertiseReaders: advertise } : {}),
       ...(withReaders
         ? {
             readers: {
@@ -64,6 +65,15 @@ describe('native reader wiring', () => {
       features: expect.arrayContaining(['nfcReaders']),
     });
     expect(setup(false).sent[0]?.features).not.toContain('nfcReaders');
+  });
+
+  it('omits nfcReaders from hello when the device may not use a reader, and lists it after a re-hello', () => {
+    let on = false;
+    const s = setup(true, () => on);
+    expect(s.sent[0]?.features).not.toContain('nfcReaders');
+    on = true;
+    s.client?.rehello();
+    expect(s.sent.at(-1)?.features).toContain('nfcReaders');
   });
 
   it('a reader event reaches a slot and yields a read', async () => {

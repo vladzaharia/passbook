@@ -29,6 +29,22 @@ describe('reader runtime', () => {
     expect(make('scan', false).keyboardTag().slotActive).toBe(false);
   });
 
+  it('advertises readers by role', () => {
+    expect(make('scan').native.advertise()).toBe(true);
+    expect(make('kiosk').native.advertise()).toBe(false);
+    expect(make('customer').native.advertise()).toBe(false);
+    expect(make('monitor').native.advertise()).toBe(false);
+    expect(make(undefined).native.advertise()).toBe(false);
+    const k = createReaderRuntime({
+      clock: { now: () => 0 },
+      notice: () => undefined,
+      role: () => 'kiosk',
+      externalReady: () => false,
+      kioskNfcReaderUse: () => true,
+    });
+    expect(k.native.advertise()).toBe(true);
+  });
+
   it('tells listeners when the readers change', () => {
     const r = make('scan');
     let n = 0;

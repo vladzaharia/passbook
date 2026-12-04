@@ -229,7 +229,9 @@ export async function createRuntime(
     if (!next?.scanner || current.loop.s !== 'ready' || current.overlay) return;
     pending = null;
     session = next;
+    const advertised = readers.native.advertise();
     scanner = next.scanner;
+    if (advertised !== readers.native.advertise()) native?.rehello();
     store.configure(scanner.settings, next.counts);
     syncCameraMode();
     tapOnly.turn(() => wakeLock.requestQuiet());
