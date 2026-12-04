@@ -1201,50 +1201,6 @@ exports[`fidelityReport over every starter and baked template > starter-pickup 1
 }
 `;
 
-exports[`fidelityReport over every starter and baked template > starter-poster-generic 1`] = `
-{
-  "compilerRevision": 1,
-  "hash": "7141b41be46c268fd6e429f8b4d694ddbc21f2d8bcfae0d567818d463b6875ee",
-  "items": [
-    {
-      "capability": "field.back",
-      "chosen": false,
-      "group": "holder",
-      "message": "pass-service-poster does not fit.",
-      "path": "backFields.pass-service-poster",
-      "severity": "omission",
-      "support": "omitted",
-    },
-    {
-      "capability": "sharing",
-      "chosen": false,
-      "group": "door",
-      "message": "sharing difference",
-      "path": "",
-      "severity": "difference",
-      "support": "difference",
-    },
-    {
-      "capability": "text.length",
-      "chosen": false,
-      "group": "look",
-      "message": "Shortened to 4 characters.",
-      "path": "title",
-      "severity": "difference",
-      "support": "difference",
-    },
-  ],
-  "label": "Ready with omissions (1)",
-  "schema": 1,
-  "status": {
-    "count": 1,
-    "kind": "omissions",
-  },
-  "target": "samsung",
-  "type": "loyalty",
-}
-`;
-
 exports[`fidelityReport over every starter and baked template > starter-staff-badge 1`] = `
 {
   "compilerRevision": 1,

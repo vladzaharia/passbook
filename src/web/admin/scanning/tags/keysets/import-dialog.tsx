@@ -4,7 +4,7 @@ import { KEYSET_COPY } from '@/shared/copy/tag-keysets.ts';
 import { rekeyTagsConfirm } from '@/web/lib/confirms.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { pluralize } from '@/web/lib/format.ts';
-import { isStepUp } from '@/web/lib/step-up.ts';
+import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
 import {
   Callout,
   CheckboxField,
@@ -74,6 +74,23 @@ export function ImportDialog({
   }
 
   const ok = result?.ok ?? 0;
+  // A step-up answer opens the shared dialog, whose Confirmed state offers this import again.
+  async function finish(): Promise<void> {
+    try {
+      const done = await run({ csv, dryRun: false, ...(replace ? { replace: true } : {}) });
+      toast.success(fill(replace ? C.replaced : C.added, { tags: pluralize(done.added, 'tag') }));
+      onClose();
+    } catch (cause) {
+      if (!isStepUp(cause)) throw cause;
+      requestStepUp({
+        label: C.stepUp.label,
+        retry: {
+          label: C.stepUp.retry,
+          run: () => finish().catch((e) => toast.error(e, C.couldNot)),
+        },
+      });
+    }
+  }
   const w = useWizard({
     open: true,
     steps: [
@@ -86,16 +103,7 @@ export function ImportDialog({
     },
     hints: { file: checking ? 'Checking the file.' : 'Add a file.', check: 'No rows are ready.' },
     fieldStep: {},
-    onFinish: async () => {
-      try {
-        const done = await run({ csv, dryRun: false, ...(replace ? { replace: true } : {}) });
-        toast.success(fill(replace ? C.replaced : C.added, { tags: pluralize(done.added, 'tag') }));
-        onClose();
-      } catch (cause) {
-        // The step-up prompt says it; a second "no access" line would contradict it.
-        if (!isStepUp(cause)) throw cause;
-      }
-    },
+    onFinish: finish,
   });
 
   return (

@@ -135,6 +135,22 @@ export async function revokeSessionsWithRole(
   return changes;
 }
 
+/** Ends a person's email-link sessions, keeping `exceptIdHash`: one statement, however many there are. */
+export async function revokeMagicLinkSessions(
+  db: Db,
+  userId: string,
+  now: number,
+  exceptIdHash?: string,
+): Promise<number> {
+  const { changes } = await run(
+    db,
+    `UPDATE sessions SET revoked_at = ?
+     WHERE user_id = ? AND amr = 'magic_link' AND revoked_at IS NULL AND id_hash IS NOT ?`,
+    [now, userId, exceptIdHash ?? null],
+  );
+  return changes;
+}
+
 /**
  * The admin role was taken from this person: their `access_revision` moves, so every key they made as an admin
  * (`creator_access_revision`) ends, and stays ended if they are later given the role back.

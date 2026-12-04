@@ -21,7 +21,8 @@ export const SetupCodeIssueSchema = z.strictObject({
     .string()
     .regex(/^[2-9CFHJKMPRTVWX]{4}-[2-9CFHJKMPRTVWX]{4}$/)
     .nullable(),
-  setupExpiresAt: TimestampSchema,
+  /** Null when no code is stored: the person already has a badge PIN. */
+  setupExpiresAt: TimestampSchema.nullable(),
 });
 
 /** `POST /scan-staff/{id}/badge-pin/reset`: `badgeId` asks for a fresh code for that link. */

@@ -1,18 +1,16 @@
 import type { OrgCapability } from '../../../shared/contracts/org-membership.ts';
 import { scopeExercises } from '../../platform/api-scopes.ts';
-import { type AuthContext, assertOrgAccess, isOwnOnly } from '../../platform/auth.ts';
-import { verifiedPlatformScopeOf } from '../../platform/auth-capability.ts';
+import { type AuthContext, isOwnOnly } from '../../platform/auth.ts';
+import {
+  capabilityState,
+  verifiedPlatformScopeOf,
+  verifiedScopes,
+} from '../../platform/auth-capability.ts';
 import { workbenchPinOf } from '../../platform/auth-workbench.ts';
-import type { Check } from '../../platform/authority-checks.ts';
-import type { Principal } from '../../platform/authority-principal.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { requireOrgCapability } from '../orgs/access.ts';
-import {
-  keyScope,
-  membershipCapability,
-  tenantOrgAccessRevision,
-} from '../passes/repo-authority.ts';
+import { type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
+import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import { kindOf } from './kinds.ts';
 import type { OperationRow } from './repo.ts';
 import {
@@ -22,6 +20,21 @@ import {
   platformKeyFence,
   starterFence,
 } from './repo-fence.ts';
+
+/**
+ * A key's gate verified one scope, the first it holds for the route's own capability. A kind needs another
+ * capability, so tag a copy of the key with the scope it holds for that one (none: null). Sessions pass as is.
+ */
+function proverFor(auth: AuthContext, capability: OrgCapability): AuthContext | null {
+  if (auth.kind !== 'api_key') return auth;
+  const scope = auth.scopes.find((s) => scopeExercises(s, capability));
+  if (!scope) return null;
+  const copy = { ...auth };
+  verifiedScopes.set(copy, scope);
+  const state = capabilityState.get(auth);
+  if (state) capabilityState.set(copy, state);
+  return copy;
+}
 
 /**
  * The fence that lets `auth` read org rows of `capability` in `orgId`, or null. Null is also "no such org":
@@ -37,49 +50,17 @@ export async function orgFenceFor(
   const pin = workbenchPinOf(auth);
   if (pin && (pin.orgId !== orgId || (auth.kind !== 'scanner' && auth.mode !== 'test')))
     return null;
-  const now = ctx.clock.now();
-  const revision = await tenantOrgAccessRevision(ctx.env.DB, orgId);
-  if (revision === null) return null;
-  let principal: Principal;
-  let checks: Check[];
-  if (auth.kind === 'session') {
-    try {
-      const membership = await requireOrgCapability(ctx, auth.userId, orgId, capability);
-      principal = {
-        kind: 'membership',
-        membershipId: membership.id,
-        via: 'session',
-        sessionIdHash: auth.sessionId,
-        orgAccessRevision: revision,
-        mode: auth.mode,
-      };
-      checks = [membershipCapability(membership.id, capability)];
-    } catch (error) {
-      if (error instanceof AppError) return null;
-      throw error;
-    }
-  } else if (auth.kind === 'api_key') {
-    try {
-      assertOrgAccess(auth, orgId);
-    } catch (error) {
-      if (error instanceof AppError) return null;
-      throw error;
-    }
-    // A key reads with any scope that exercises the kind's capability: its read scope.
-    const scope = auth.scopes.find((s) => scopeExercises(s, capability));
-    if (!scope) return null;
-    principal = {
-      kind: 'api_key',
-      keyId: auth.keyId,
-      scope,
-      orgAccessRevision: revision,
-      ...(auth.orgId === null ? { orgId } : {}),
-    };
-    checks = [keyScope(auth.keyId, scope)];
-  } else {
-    return null;
+  // The same proof every tenant write makes; its refusals are "no such org" here.
+  const prover = proverFor(auth, capability);
+  if (!prover) return null;
+  let authority: TenantPassWrite;
+  try {
+    authority = await tenantAuthorityOf(ctx, prover, orgId, capability);
+  } catch (error) {
+    if (error instanceof AppError) return null;
+    throw error;
   }
-  return orgFence(principal, checks, now);
+  return orgFence(tenantPrincipal(authority), capabilityChecks(authority), ctx.clock.now());
 }
 
 /** Platform rows: a live admin session. Keys never read them in v1. */

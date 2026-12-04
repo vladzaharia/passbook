@@ -17,7 +17,7 @@ export const WB_STATES = {
   notAllowed: {
     title: (org: string) => `Not available in ${org}'s Test mode`,
     nearest: (area: string) => `Go to ${area}`,
-    admin: 'Open in admin',
+    admin: 'Open in console',
   },
   notFound: {
     title: 'Not in your Workbench',
@@ -25,8 +25,8 @@ export const WB_STATES = {
   },
   chooser: { title: 'Choose a context' },
   sessionExpired: { title: 'Your session ended', action: 'Sign in again' },
-  bodiesOff: { title: 'Bodies off for this org', admin: 'Turn on in admin' },
-  live: { title: 'This is Live', action: 'Open in admin' },
+  bodiesOff: { title: 'Bodies off for this org', admin: 'Turn on in console' },
+  live: { title: 'This is Live', action: 'Open in console' },
   noSandbox: { title: 'No sandbox yet', action: 'Create sandbox' },
   sandboxClosed: { title: 'Sandbox closed', reopen: 'Reopen', create: 'Create new' },
   resetting: 'Resetting',
