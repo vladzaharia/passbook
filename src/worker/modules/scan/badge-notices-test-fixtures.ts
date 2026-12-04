@@ -2,7 +2,7 @@ import { makePass, makeSession, makeTemplate, makeUser } from '../../../../test/
 import { macKeyVersion } from '../../platform/crypto.ts';
 import { run } from '../../platform/db.ts';
 import type { TestHarness } from '../auth/test-support.ts';
-import { captureMail, setupFirstSet } from '../me/first-set-fixtures.ts';
+import { captureMail, setupFirstSet } from '../me/first-set-test-fixtures.ts';
 import { hashBadgePin } from './staff-pin-hash.ts';
 import { grantScanMembership } from './test-kit.ts';
 

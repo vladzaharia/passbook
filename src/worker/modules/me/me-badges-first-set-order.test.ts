@@ -18,7 +18,7 @@ import {
   staffRow,
   userCount,
   WRONG,
-} from './first-set-fixtures.ts';
+} from './first-set-test-fixtures.ts';
 
 let h: TestHarness;
 let mail: ReturnType<typeof captureMail>;
