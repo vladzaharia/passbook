@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { verifyChallenge } from '../../../../sdk/typescript/src/index.ts';
 import { first, run } from '../../platform/db.ts';
 import { type Api, BASE, GOOD, setupApi, wipe } from './api-test-fixtures.ts';
 import {
@@ -13,6 +14,7 @@ import {
 } from './deliver-test-fixtures.ts';
 import type { EndpointRow } from './repo-endpoints.ts';
 import { clearResolverMemo } from './resolver-memo.ts';
+import { requestHeaders } from './sign.ts';
 import {
   CHALLENGE_HEADER,
   challengeAnswer,
@@ -153,6 +155,38 @@ describe('POST /{id}/verify', () => {
     const res = await api.call('POST', `${BASE}/${id}/verify`, undefined, admin);
     expect(res.json).toEqual({ verified: false, reason: 'URL_CHANGED' });
     expect(await verifiedAt(id)).toBeNull();
+  });
+});
+
+describe('SDK verifyChallenge', () => {
+  const body = JSON.stringify({ type: 'webhook.verify', challenge: 'chal123' });
+  const headers = {
+    'x-passbook-timestamp': '1780000000',
+    'x-passbook-signature': 'v1=96b93bbcf95ad84e780aee53af4d043267b9de49378e32432f9c07e95c57667b',
+  };
+  const at = { now: 1_780_000_000 };
+
+  it('answers what the server expects, and refuses a bad signature or a plain event', async () => {
+    expect(await verifyChallenge(body, headers, SECRET, at)).toBe(
+      await challengeAnswer(SECRET, 'chal123'),
+    );
+    expect(await verifyChallenge(body, headers, SECRET, at)).toBe(
+      'v1=743bfe67157b57a6fb3c92302fa36012fda2906144972a37bf85da104e30ef0b',
+    );
+    await expect(verifyChallenge(body, headers, 'whsec_other', at)).rejects.toThrow(
+      /does not match/,
+    );
+    const event = JSON.stringify({ type: 'pass.issued' });
+    const signed = await requestHeaders({
+      eventId: 'e1',
+      eventType: 'pass.issued',
+      secrets: [SECRET],
+      nowMs: 1_780_000_000_000,
+      body: event,
+    });
+    await expect(verifyChallenge(event, signed, SECRET, at)).rejects.toThrow(
+      /not a webhook.verify/,
+    );
   });
 });
 

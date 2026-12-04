@@ -48,7 +48,7 @@ export const outboundSetup = SetupGuideSchema.parse({
         },
         {
           t: 'text',
-          text: 'Reply 2xx with the header `x-passbook-challenge-response`: `v1=` and the hex HMAC-SHA256 of the challenge string under the secret.',
+          text: 'Reply 2xx with the header `x-passbook-challenge-response`: `v1=` and the hex HMAC-SHA256 of `challenge.<challenge>` under the secret. The SDKs have `verifyChallenge` for it.',
         },
         {
           t: 'warn',
