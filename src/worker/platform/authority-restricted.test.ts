@@ -136,6 +136,9 @@ describe('restricted columns', () => {
     const publish = ['platform.catalog.publish'];
     const applied = ['org_mode.scan.device.type_applied'];
     const history = [
+      'id',
+      'scanner_id',
+      'session_id',
       'from_type',
       'to_type',
       'at',

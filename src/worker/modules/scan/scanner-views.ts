@@ -31,6 +31,12 @@ async function withToday(ctx: ServiceContext, rows: ConsoleScannerRow[]) {
   return Promise.all(
     rows.map(async (row) => {
       const dto = scannerDto(row, now, counts.get(row.id) ?? 0);
+      if (dto.settingsInvalid) {
+        ctx.log.warn('scan.settings_invalid', {
+          orgId: row.orgId,
+          code: 'SCANNER_SETTINGS_INVALID',
+        });
+      }
       const [parent, device, scannerScope] = await Promise.all([
         scanningSessionForDevice(ctx.env.DB, row.orgId, row.id),
         scanningDeviceRow(ctx.env.DB, row.orgId, row.id),
@@ -54,8 +60,9 @@ async function withToday(ctx: ServiceContext, rows: ConsoleScannerRow[]) {
             settings: { ...dto.settings, acceptAllTemplates: false },
           };
         }
+        const { settingsInvalid: _stored, ...sessionDto } = dto;
         return {
-          ...dto,
+          ...sessionDto,
           accepts: scope.accepts,
           settings: scope.restricted ? { ...settings, acceptAllTemplates: false } : settings,
         };

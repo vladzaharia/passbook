@@ -10,6 +10,8 @@ struct NavigationInfo: Equatable {
     var isTargetNil = false
     /// The frame that asked is the main frame. A subframe or a missing source is not trusted to start a sign-in.
     var sourceIsMainFrame = true
+    /// WebKit would turn this navigation into a download.
+    var shouldDownload = false
 }
 
 extension NavigationInfo {
@@ -18,6 +20,7 @@ extension NavigationInfo {
                   isLinkTap: action.navigationType == .linkActivated,
                   isMainFrameTarget: action.targetFrame?.isMainFrame == true,
                   isTargetNil: action.targetFrame == nil,
-                  sourceIsMainFrame: action.sourceFrame.isMainFrame)
+                  sourceIsMainFrame: action.sourceFrame.isMainFrame,
+                  shouldDownload: action.shouldPerformDownload)
     }
 }

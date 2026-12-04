@@ -6,7 +6,7 @@ import type { CredentialTombstoneSnapshot } from './credential-input.ts';
 import type { ReplayEvidence } from './repo-act-authority.ts';
 import { candidatesOf } from './repo-lookup.ts';
 import type { ScanRow } from './repo-scan-map.ts';
-import { type ScanEventReference, verifyScanEventProvenance } from './scan-event-proof.ts';
+import { checkScanEventShape, type ScanEventReference } from './scan-event-proof.ts';
 import { releaseClass as recordedReleaseClass } from './scan-event-proof-envelope.ts';
 import type { PasslessScan } from './scan-passless.ts';
 import {
@@ -70,8 +70,7 @@ export async function resolveReplayEvidence(
       direction: row.direction ?? null,
       presenceScope: row.presenceScope ?? null,
     };
-    if (!(await verifyScanEventProvenance(ctx.env, ledger, reference)))
-      throw new StaleScanAuthority();
+    if (!(await checkScanEventShape(ctx.env, ledger, reference))) throw new StaleScanAuthority();
     const data: unknown = JSON.parse(evidence.data);
     if (
       !data ||

@@ -6,18 +6,27 @@ import {
 
 export const ORG_CAPABILITIES: OrgCapability[] = [...OrgCapabilitySchema.options];
 
+const VIEWER_GRANTS: OrgCapability[] = [
+  'org:read',
+  'integrations:read',
+  'templates:read',
+  'passes:read',
+  'messages:read',
+  'scanning:read',
+  'audit:read',
+  'logs:read',
+  'billing:read',
+];
+
 export const ROLE_GRANTS: Record<OrgRole, OrgCapability[]> = {
   org_admin: ORG_CAPABILITIES,
-  integration_admin: [
-    'org:read',
-    'integrations:read',
-    'integrations:manage',
-    'templates:read',
-    'logs:read',
+  manager: [
+    ...VIEWER_GRANTS,
+    'passes:operate',
+    'messages:manage',
+    'scanning:manage',
+    'members:read',
   ],
-  template_author: ['org:read', 'templates:read', 'templates:author'],
-  template_reviewer: ['org:read', 'templates:read', 'templates:review'],
-  template_publisher: ['org:read', 'templates:read', 'templates:publish'],
   pass_operator: [
     'org:read',
     'templates:read',
@@ -28,17 +37,17 @@ export const ROLE_GRANTS: Record<OrgRole, OrgCapability[]> = {
     'scanning:read',
     'audit:read',
   ],
-  read_only: [
+  read_only: VIEWER_GRANTS,
+  integration_admin: [
     'org:read',
     'integrations:read',
+    'integrations:manage',
     'templates:read',
-    'passes:read',
-    'messages:read',
-    'scanning:read',
-    'audit:read',
     'logs:read',
-    'billing:read',
   ],
+  template_author: ['org:read', 'templates:read', 'templates:author'],
+  template_reviewer: ['org:read', 'templates:read', 'templates:review', 'templates:publish'],
+  billing: ['org:read', 'billing:read', 'billing:manage'],
 };
 
 /** Roles whose current membership grants a capability, for commit-time predicates. */
