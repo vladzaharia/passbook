@@ -3161,6 +3161,10 @@
     "resource": "templates.releases",
     "method": "rollback"
   },
+  "templates.postTemplatesByIdReleasesRevoke": {
+    "resource": "templates.releases",
+    "method": "revoke"
+  },
   "templates.postTemplatesByIdRestore": {
     "resource": "templates",
     "method": "restore"
