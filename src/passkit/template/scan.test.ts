@@ -232,6 +232,21 @@ describe('scanIssues', () => {
       expect(only({ actions: [CHECK_IN], lookup: { input } })).toEqual([]);
   });
 
+  it('SCAN_LOOKUP_SHORT warns on a lookup that holds 1 to 3 characters', () => {
+    const short = (schema: object, lookup: object = { input: 'tag' }) =>
+      only(
+        { actions: [CHECK_IN], lookup },
+        {
+          inputs: { ...inputs, properties: { ...inputs.properties, tag: schema } },
+        },
+      );
+    expect(short({ type: 'string', maxLength: 3 })).toContain('warning:SCAN_LOOKUP_SHORT');
+    expect(short({ type: 'integer', maximum: 999 })).toContain('warning:SCAN_LOOKUP_SHORT');
+    expect(short({ type: 'string', maxLength: 3 }, { input: 'tag', public: true })).toEqual([]);
+    expect(short({ type: 'string', maxLength: 4 })).toEqual([]);
+    expect(short({ type: 'string' })).toEqual([]);
+  });
+
   it('SCAN_LOOKUP_PUBLIC', () => {
     for (const bad of ['yes', 1, null])
       expect(only({ actions: [CHECK_IN], lookup: { input: 'memberId', public: bad } })).toContain(

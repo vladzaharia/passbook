@@ -37,6 +37,11 @@ const MAX_FLAGS = 4;
 const MAX_WINDOW_MINUTES = 1440;
 const MAX_DISPLAY_BYTES = 16 * 1024;
 
+/** Whether the input can only hold 1 to 3 characters (a text maxLength, a whole number below 1000). */
+const shortLookup = (schema: Record<string, unknown>): boolean =>
+  (typeof schema.maxLength === 'number' && schema.maxLength <= 3) ||
+  (typeof schema.maximum === 'number' && schema.maximum < 1000);
+
 /** Static checks for `manifest.scan` (SA 4.1). The display's own rules live in `scanDisplayIssues`. */
 export function scanIssues(manifest: TemplateManifest): ValidationIssue[] {
   const scan = (manifest as { scan?: unknown }).scan;
@@ -73,6 +78,12 @@ export function scanIssues(manifest: TemplateManifest): ValidationIssue[] {
       );
     if (isRecord(lookup) && lookup.public !== undefined && typeof lookup.public !== 'boolean')
       error('SCAN_LOOKUP_PUBLIC', 'lookup.public is true or false.', 'scan.lookup.public');
+    if (isRecord(lookup) && lookup.public !== true && isRecord(schema) && shortLookup(schema))
+      warn(
+        'SCAN_LOOKUP_SHORT',
+        'A lookup of 1 to 3 characters blanks any printed text that holds it. Allow 4 or more.',
+        'scan.lookup.input',
+      );
   }
 
   if (scan.window !== undefined) {

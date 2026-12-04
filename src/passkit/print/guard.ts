@@ -69,7 +69,8 @@ function hits(value: string, secret: string): boolean {
   if (s.length < SUBSTRING_MIN) return joined(fold(value).split(/[^\p{L}\p{N}]+/u), s);
   const v = normalise(value);
   // An all-digit credential inside a longer number is a different number (a phone, a room).
-  if (/^\d+$/.test(s)) return new RegExp(`(?<!\\d)${s}(?!\\d)`).test(v);
+  if (/^\d+$/.test(s))
+    return new RegExp(`(?<!\\d)${s}(?!\\d)`).test(normalise(value.replace(/[,'\u2019]/g, '')));
   return v.includes(s);
 }
 
