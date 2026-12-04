@@ -175,8 +175,8 @@ it('refuses a read_only member on every org write route', async () => {
   const reader = await api.member(['read_only']);
   const open: string[] = [];
   for (const r of orgRoutes().filter((x) => WRITES.has(x.method))) {
-    const res = await api.call(r.method, inOrg(r.path, api.rig.orgId), {}, reader);
-    if (!REFUSED.has(res.status)) open.push(`${r.key} -> ${res.status}`);
+    const st = await status(r.method, inOrg(r.path, api.rig.orgId), {}, reader);
+    if (!REFUSED.has(st)) open.push(`${r.key} -> ${st}`);
   }
   expect(open).toEqual([]);
 });
@@ -244,11 +244,11 @@ const UNKNOWN_401_GET = [
 it('answers an anonymous request to an unknown path under an auth-required prefix with 401', async () => {
   const wrong: string[] = [];
   for (const prefix of [...UNKNOWN_401, ...UNKNOWN_401_GET]) {
-    const get = await api.call('GET', `${prefix}/no-such-route-zz`);
-    if (get.status !== 401) wrong.push(`GET ${prefix} -> ${get.status}`);
+    const get = await status('GET', `${prefix}/no-such-route-zz`);
+    if (get !== 401) wrong.push(`GET ${prefix} -> ${get}`);
     if (UNKNOWN_401_GET.includes(prefix)) continue;
-    const post = await api.call('POST', `${prefix}/no-such-route-zz`, {});
-    if (post.status !== 401) wrong.push(`POST ${prefix} -> ${post.status}`);
+    const post = await status('POST', `${prefix}/no-such-route-zz`, {});
+    if (post !== 401) wrong.push(`POST ${prefix} -> ${post}`);
   }
   expect(wrong).toEqual([]);
 });
