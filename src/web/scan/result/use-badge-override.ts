@@ -61,7 +61,7 @@ const level = BADGE_REASON_COPY.level_too_low;
 
 /** The dock line a refused override leaves, after which Enter PIN and Ask a manager remain. */
 export function overrideRefusal(code: string): BadgeLine {
-  const known = refusalLine(code, 1);
+  const known = refusalLine(code);
   if (known && code !== 'PIN_INVALID') return known;
   if (LEVEL.has(code)) return { tone: 'bad', text: `${level.headline}. ${level.sub}` };
   if (code === 'PIN_LOCKED' || code === 'RATE_LIMITED')

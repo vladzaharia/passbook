@@ -31,7 +31,13 @@ export function PickRow({
 }
 
 /** Listening for a badge: three rings over the accent tile; the NFC glyph only while NFC is live. */
-export function ListenPulse({ checking = false, nfc }: { checking?: boolean; nfc: boolean }) {
+export function ListenPulse({
+  checking = false,
+  nfc = false,
+}: {
+  checking?: boolean;
+  nfc?: boolean;
+}) {
   return (
     <div className="scan-listen" data-checking={checking ? '' : undefined} aria-hidden>
       <div className="scan-listen-rings">

@@ -117,7 +117,7 @@ const badge = (over: Partial<BadgeOverride> = {}): BadgeOverride => ({
   view: 'idle',
   step: 'starting',
   summary: null,
-  at: 0,
+  until: 0,
   ms: 0,
   line: null,
   shake: 0,
