@@ -1,8 +1,15 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { first } from '../../platform/db.ts';
 import { tagRef } from '../nfc/tag-ref.ts';
-import { type SunKeyset, sunKeyset, sunTap } from './sun-test-fixtures.ts';
+import {
+  enrolledSunTag,
+  type SunKeyset,
+  sunCounter,
+  sunKeyset,
+  sunTap,
+} from './sun-test-fixtures.ts';
 import { type EnrollFixture, enrollFixture } from './tags-enroll-test-fixtures.ts';
+import { key } from './test-kit.ts';
 
 let f: EnrollFixture;
 let ks: SunKeyset;
@@ -12,8 +19,8 @@ beforeAll(async () => {
 });
 
 const json = async (res: Response) => (await res.json()) as Record<string, unknown>;
-const uid7 = () =>
-  `04${(Math.random() * 2 ** 48).toString(16).replace('.', '').padEnd(12, '0').slice(0, 12)}`;
+let uidSeq = 0;
+const uid7 = () => `04d1${(++uidSeq).toString(16).padStart(10, '0')}`;
 const row = async (uid: string) => {
   const { ref } = await tagRef(f.kit.env, f.kit.org.id, 'live', uid);
   return first<{ ctr: number; uid_fixed: number }>(
@@ -76,5 +83,32 @@ describe('a SUN read that does not name the tag it came from', () => {
       state: 'new',
       assurance: 'basic',
     });
+  });
+});
+
+describe('a fixed-ID tag at the door', () => {
+  const at = (door: { headers: Record<string, string> }, tag: unknown) =>
+    f.kit
+      .post(door.headers, '/actions', {
+        idempotencyKey: key(),
+        input: { tag, method: 'nfc' },
+        clientTs: f.kit.clock.now(),
+        actionId: 'auto',
+      })
+      .then(json);
+
+  it('is learned from a read that names the ID, and then refuses a read without one and burns it', async () => {
+    const { pass } = await f.pass();
+    const uid = uid7();
+    const { tagId } = await enrolledSunTag(f.kit, ks, uid, pass, 5);
+    expect(await row(uid)).toMatchObject({ uid_fixed: 0 });
+    const door = await f.door();
+    // A tag enrolled without the flag is not yet checked: a read with the ID is admitted and marks it.
+    expect(await at(door, await sunTap(ks, uid, 6))).toMatchObject({ kind: 'ok' });
+    expect(await row(uid)).toMatchObject({ ctr: 6, uid_fixed: 1 });
+    const relayed = await at(door, await noUid(uid, 9));
+    expect(relayed).toMatchObject({ kind: 'refused', reason: 'tag_invalid' });
+    expect(await sunCounter(f.kit, tagId)).toBe(9);
+    expect(await row(uid)).toMatchObject({ uid_fixed: 1 });
   });
 });

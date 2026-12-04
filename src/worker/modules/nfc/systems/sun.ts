@@ -112,7 +112,7 @@ export async function verifySunTap(
     if (keyset.mode !== mode)
       return refuse('TAG_SUN_MODE', mode === 'live' ? 'test_pass' : 'live_pass');
     // A relayed URL is a bearer credential: the tag the reader touched must be the one that signed it.
-    // A random-ID tag reports a fresh UID per read, so `uidRandom` is exempt; a typed UID has no URL.
+    // A random-ID tag reports a fresh UID per read, so `uidRandom` is exempt.
     const { ref, hint } = await tagRef(ctx.env, orgId, mode, verified.read.uid);
     const seen = {
       keysetId: keyset.id,
@@ -122,9 +122,10 @@ export async function verifySunTap(
     };
     const reported = read.uid !== undefined && read.uidRandom !== true;
     const mismatch = reported && read.uid?.toLowerCase() !== verified.read.uid.toLowerCase();
-    // A tag first read with its fixed ID is a fixed-ID tag for good: a read that names no ID, or a random one, is a relay (register D08-02).
+    // A tag programmed here, or first read with its fixed ID, is a fixed-ID tag for good: a read that names no ID, or a random one, is a relay (register D08-02).
+    // Not covered: a tag not yet read with its ID, inspect/preview reads (they consume nothing), a full UID clone.
     const stored = reported ? null : await sunStoredByRef(ctx.env.DB, orgId, mode, ref);
-    if (read.source !== 'keyboard' && (mismatch || stored?.uidFixed))
+    if (mismatch || stored?.uidFixed)
       return {
         ok: false,
         code: 'TAG_SUN_UID_MISMATCH',
@@ -137,7 +138,7 @@ export async function verifySunTap(
         ref,
         hint,
         ...seen,
-        uidFixed: reported && read.source !== 'keyboard',
+        uidFixed: reported,
         active: key.active,
       },
     };

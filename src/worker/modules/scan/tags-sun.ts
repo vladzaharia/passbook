@@ -121,6 +121,7 @@ export function sunUse(
     slug: sun.slug,
     keyVersion: sun.keyVersion,
     ctr: sun.ctr,
+    ...(sun.uidFixed ? { uidFixed: true } : {}),
   };
   const refusal = stored ? sunStale(ctx, orgId, sun, stored) : 'TAG_SUN_ROW';
   if (!refusal) return { seen };

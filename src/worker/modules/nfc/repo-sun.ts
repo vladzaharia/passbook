@@ -25,7 +25,7 @@ export interface SunSeen {
   slug: string;
   keyVersion: number;
   ctr: number;
-  /** The read carried the tag's fixed ID: recorded when the tag enrols. */
+  /** The read carried the tag's fixed ID: recorded when the tag enrols or is next consumed. */
   uidFixed?: boolean;
   /** A follow-up of this scan (same device, same tag, same counter) presents the read once more: nothing new is consumed. */
   followUp?: string;
@@ -204,7 +204,13 @@ export function consumeSun(g: Grant, tagId: string, seen: SunSeen, now: number):
   return g.joined('nfc_tag_sun', {
     via: 'tag_id',
     where: fresh(tagId, seen),
-    set: { ctr: seen.ctr, ctr_at: now, key_version: seen.keyVersion },
+    set: {
+      ctr: seen.ctr,
+      ctr_at: now,
+      key_version: seen.keyVersion,
+      // A verified read with the fixed ID makes the tag a fixed-ID tag; it never goes back.
+      ...(seen.uidFixed ? { uid_fixed: 1 } : {}),
+    },
     returning: ['tag_id'],
   });
 }
