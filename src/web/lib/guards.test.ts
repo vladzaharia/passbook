@@ -461,7 +461,7 @@ describe('canAccessAdminPath', () => {
       capabilities: ['templates:read', 'templates:review'],
     });
     const publisher = membershipFixture('org-a', {
-      roles: ['template_publisher'],
+      roles: ['template_reviewer'],
       capabilities: ['templates:read', 'templates:publish'],
     });
     const authorWithoutRead = membershipFixture('org-a', { capabilities: ['templates:author'] });

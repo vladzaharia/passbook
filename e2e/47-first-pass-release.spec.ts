@@ -163,7 +163,6 @@ test('a team asks for review, a reviewer approves and releases, and the author s
     const org = await createOrgWithRoles(author, { slug, name: `Team ${slug}` });
     const reviewerApi = await templateReviewer(author, org.id, [
       'template_reviewer',
-      'template_publisher',
     ]);
     await reviewerApi.dispose();
     const made = await author.send('POST', `/api/v1/templates/${GENERIC_BLUEPRINT}/use`, {

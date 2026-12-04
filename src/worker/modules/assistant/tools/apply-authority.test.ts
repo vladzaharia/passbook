@@ -16,7 +16,6 @@ beforeAll(async () => {
 const ALL = [
   'template_author',
   'template_reviewer',
-  'template_publisher',
   'pass_operator',
 ] as const;
 const draft = {

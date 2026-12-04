@@ -16,7 +16,6 @@ beforeAll(async () => {
 const ROLES = [
   'template_author',
   'template_reviewer',
-  'template_publisher',
   'pass_operator',
 ] as const;
 const EVIL = 'https://evil.example/pay';

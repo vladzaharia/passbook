@@ -564,7 +564,6 @@ describe('organization settings authorization', () => {
     'integration_admin',
     'template_author',
     'template_reviewer',
-    'template_publisher',
     'read_only',
   ] as const)('allows %s to read but not manage settings', async (role) => {
     const org = await makeOrg(fx);

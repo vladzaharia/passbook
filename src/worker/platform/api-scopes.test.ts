@@ -50,8 +50,23 @@ describe('role presets', () => {
         'logs:read',
       ],
       template_author: ['templates:read', 'templates:write', 'org:read'],
-      template_reviewer: ['templates:read', 'templates:review', 'org:read'],
-      template_publisher: ['templates:read', 'templates:publish', 'org:read'],
+      template_reviewer: ['templates:read', 'templates:review', 'templates:publish', 'org:read'],
+      billing: ['org:read', 'billing:read'],
+      manager: [
+        'passes:read',
+        'passes:write',
+        'holders:write',
+        'templates:read',
+        'messages:write',
+        'scans:read',
+        'scanning:write',
+        'scan-setup:read',
+        'connections:read',
+        'org:read',
+        'members:read',
+        'logs:read',
+        'billing:read',
+      ],
       pass_operator: [
         'passes:read',
         'passes:write',
@@ -75,9 +90,9 @@ describe('role presets', () => {
     });
   });
 
-  it('has one preset for each of the seven roles', () => {
+  it('has one preset for each of the eight roles', () => {
     expect(Object.keys(ROLE_PRESETS).sort()).toEqual([...OrgRoleSchema.options].sort());
-    expect(OrgRoleSchema.options).toHaveLength(7);
+    expect(OrgRoleSchema.options).toHaveLength(8);
   });
 
   it('never gives a role a scope whose capability the role lacks', () => {
