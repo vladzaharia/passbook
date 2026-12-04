@@ -41,8 +41,8 @@ describe('invite by API key', () => {
   });
 
   it('leaves every credential write to a person: a key cannot link, issue a code, reset or dismiss', async () => {
-    const before = await snapshot();
     const pass = await t.k.b.pass({ holderEmail: 'someone@org.test' });
+    const before = await snapshot();
     const attempts = [
       ['POST', 'badges', { passId: pass.id, acceptedTags: [] }],
       ['POST', `badges/${badge.id}/setup-code`, undefined],
@@ -101,8 +101,9 @@ describe('invite across orgs', () => {
     const unknown = await t.asSession('live', 'POST', 'badges/no-such-badge/invite');
     expect(mine.status).toBe(404);
     expect(unknown.status).toBe(404);
-    expect(await problemCode(mine)).toBe(await problemCode(unknown));
-    expect(await problemCode(mine)).toBe('BADGE_NOT_FOUND');
+    const [mineCode, unknownCode] = [await problemCode(mine), await problemCode(unknown)];
+    expect(mineCode).toBe(unknownCode);
+    expect(mineCode).toBe('BADGE_NOT_FOUND');
   });
 
   it('answers a badge of the same org but another person as an unknown id too', async () => {
