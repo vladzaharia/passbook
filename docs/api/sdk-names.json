@@ -2281,7 +2281,7 @@
   },
   "scan-staff.postScanStaffByIdBadgesByBadgeIdSetupCode": {
     "resource": "scanStaff.badges",
-    "method": "newSetupCode",
+    "method": "createSetupCode",
     "sdk": false,
     "reason": "A setup code is a sign-in credential: an org admin with a recent sign-in issues it, never a key."
   },
