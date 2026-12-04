@@ -292,6 +292,32 @@ final class DisplayArrangementTests: XCTestCase {
         XCTAssertEqual(surface.clears, 1)
     }
 
+    func testMainReloadClosesRolePagesForgetsRolesAndResendsDisplays() throws {
+        hello()
+        let surface = FakeSurface(CGSize(width: 800, height: 600))
+        source.connect(.external, surface)
+        send("assignDisplays", ["id": "r", "assign": ["external": "customer"]])
+        let before = displaysEvents().count
+        router.pageStarted()
+        XCTAssertEqual(surface.clears, 1)
+        send("displayPost", ["region": "external", "message": "late"])
+        XCTAssertTrue(surface.posts.isEmpty)
+        hello()
+        XCTAssertEqual(displaysEvents().count, before + 1, "displays goes out again after the new hello")
+        source.disconnect(.external)
+        source.connect(.external, surface)
+        XCTAssertEqual(surface.shown.count, 1, "the old wish is gone: nothing reopens")
+    }
+
+    func testMainWebContentCrashClosesRolePages() {
+        hello()
+        let surface = FakeSurface(CGSize(width: 800, height: 600))
+        source.connect(.external, surface)
+        send("assignDisplays", ["id": "r", "assign": ["external": "customer"]])
+        router.webContentTerminated()
+        XCTAssertEqual(surface.clears, 1)
+    }
+
     func testTheHandlerClaimsOnlyTheDisplayOpsAndNoMainRegionBridge() {
         XCTAssertEqual(roles.ops, ["assignDisplays", "displayPost"])
         XCTAssertEqual(roles.features, ["displays"])

@@ -68,7 +68,12 @@ final class SceneRoles: BridgeHandler {
         refresh()
     }
 
-    func pageStarted() { lastSent = nil }
+    /// A new page session or a reload: every role page closes and every wish is forgotten, as on Android. The page
+    /// assigns again after the next `displays`, which `hello` sends.
+    func pageStarted() {
+        closeAll()
+        lastSent = nil
+    }
 
     /// Applies the wanted roles to the surfaces that exist, then tells the page what the regions are now.
     func refresh() {
@@ -132,7 +137,9 @@ final class SceneRoles: BridgeHandler {
         return parts?.url
     }
 
-    func teardown() {
+    func teardown() { closeAll() }
+
+    private func closeAll() {
         for (region, surface) in shown where source.surfaces[region] === surface { surface.clear() }
         shown = [:]
         wanted = [:]
