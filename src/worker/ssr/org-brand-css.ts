@@ -2,6 +2,7 @@ import { EMAIL_TOKENS as T } from '../../generated/resolved-tokens.ts';
 import type { OrgBrand } from '../../shared/contracts/brand.ts';
 import { contrast, parseColor, type Rgb } from '../../shared/pass-view/color.ts';
 import markCss from '../../web/ui/layout/brand-mark.css?raw';
+import legalLinksCss from '../../web/ui/legal-links.css?raw';
 
 const WHITE: Rgb = { r: 255, g: 255, b: 255 };
 const BLACK: Rgb = { r: 0, g: 0, b: 0 };
@@ -50,7 +51,9 @@ function contrastOk(hex: string, page: string): boolean {
 export const ORG_SHELL_CSS = `.brand{min-width:0}
 .org-logo{display:block;height:auto;max-width:100%;object-fit:contain}
 .org-name{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:1.25rem;line-height:1.75rem;font-weight:600;letter-spacing:-.015em;color:var(--pk-text-strong)}
-.org-mark{display:flex;align-items:center;justify-content:center;gap:.375rem;padding:1rem 1rem calc(1.25rem + env(safe-area-inset-bottom));font-size:.75rem;line-height:1rem;color:var(--pk-text-muted)}
+.org-mark{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:1rem 1rem calc(1.25rem + env(safe-area-inset-bottom));font-size:.75rem;line-height:1rem;color:var(--pk-text-muted)}
+.org-credit{display:flex;align-items:center;justify-content:center;gap:.375rem}
 .org-mark svg{width:1.125rem;height:1.125rem;color:var(--pk-text-muted)}
 @media print{.org-mark{display:none}}
+${legalLinksCss}
 ${markCss}`;

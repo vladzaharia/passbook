@@ -1,4 +1,5 @@
 import { EMAIL_TOKENS as T } from '../../generated/resolved-tokens.ts';
+import { LEGAL_LINKS } from '../../shared/copy/legal-links.ts';
 import { creditWords, passbookCredit } from '../../shared/copy/passbook-credit.ts';
 import {
   EMAIL_BADGE,
@@ -165,6 +166,10 @@ const markHtml = (brand: EmailBrand | undefined) => {
   return `<tr><td class="e-muted" align="center" style="padding:16px 0 0;${type('xs')};color:${EMAIL_LIGHT.muted}">${inner}</td></tr>`;
 };
 
+/** Terms and Privacy under every email, after the credit. */
+const legalHtml = (brand: EmailBrand | undefined) =>
+  `<tr><td class="e-muted" align="center" style="padding:${passbookCredit(brand?.mark) ? 8 : 16}px 0 0;${type('xs')};color:${EMAIL_LIGHT.muted}">${LEGAL_LINKS.map((l) => `<a href="${escapeHtml(l.url)}" class="e-muted" style="color:${EMAIL_LIGHT.muted}">${escapeHtml(l.label)}</a>`).join(' | ')}</td></tr>`;
+
 export interface ShellInput {
   lang: string;
   title: string;
@@ -246,6 +251,7 @@ ${input.body}
 </table>
 </td></tr>
 ${markHtml(input.brand)}
+${legalHtml(input.brand)}
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>

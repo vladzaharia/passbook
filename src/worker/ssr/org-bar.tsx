@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { OrgBrand } from '../../shared/contracts/brand.ts';
 import { passbookCredit } from '../../shared/copy/passbook-credit.ts';
 import { BrandMark } from '../../web/ui/layout/brand-mark.tsx';
+import { LegalLinks } from '../../web/ui/legal-links.tsx';
 
 /** The logo drawn at most this big: a bar's height, and a width that leaves the page room. */
 const LOGO_MAX = { h: 32, w: 176 };
@@ -43,29 +44,43 @@ export function OrgBar({ orgName, brand }: { orgName: string; brand?: OrgBrand |
 }
 
 /**
- * The PassBook credit at the foot of an org's page: `full` "Powered by", the mark and the name,
- * `small` the mark alone (named PassBook for screen readers), `none` nothing. Legal and report links are separate
- * and never depend on it.
+ * The foot of an org's page: the PassBook credit (`full` "Powered by", the mark and the name,
+ * `small` the mark alone, named PassBook for screen readers, `none` nothing), then the Terms and
+ * Privacy links, which never depend on the org's choice.
  */
-export function OrgMark({ brand }: { brand?: OrgBrand | undefined }) {
+export function OrgMark({
+  brand,
+  legal = true,
+}: {
+  brand?: OrgBrand | undefined;
+  /** False on a screen held up at a door, where nobody reads a footer. */
+  legal?: boolean;
+}) {
   const credit = passbookCredit(brand?.mark);
-  if (!credit) return null;
+  if (!credit && !legal) return null;
   return (
     <footer className="org-mark">
-      {credit.text && <span>{credit.text}</span>}
-      {credit.mark && (
-        <span
-          {...(credit.label ? { 'aria-hidden': true } : { role: 'img', 'aria-label': credit.name })}
-        >
-          <BrandMark />
-        </span>
-      )}
-      {credit.label && <span>{credit.name}</span>}
+      {credit ? (
+        <div className="org-credit">
+          {credit.text && <span>{credit.text}</span>}
+          {credit.mark && (
+            <span
+              {...(credit.label
+                ? { 'aria-hidden': true }
+                : { role: 'img', 'aria-label': credit.name })}
+            >
+              <BrandMark />
+            </span>
+          )}
+          {credit.label && <span>{credit.name}</span>}
+        </div>
+      ) : null}
+      {legal ? <LegalLinks /> : null}
     </footer>
   );
 }
 
 export const orgLogoHtml = (brand: OrgBrand) =>
   renderToStaticMarkup(<OrgLogo brand={brand} max={{ h: 40, w: 200 }} />);
-export const orgMarkHtml = (brand: OrgBrand | undefined) =>
-  renderToStaticMarkup(<OrgMark brand={brand} />);
+export const orgMarkHtml = (brand: OrgBrand | undefined, legal = true) =>
+  renderToStaticMarkup(<OrgMark brand={brand} legal={legal} />);
