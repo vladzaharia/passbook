@@ -8,6 +8,7 @@ import {
 export type { PaperContent };
 
 type StaticInput = Omit<PaperContentInput, 'designs'> & Partial<Pick<PaperContentInput, 'designs'>>;
+
 export type { StaticInput as PaperContentInput };
 
 /** `paperContent` over every design, statically: for the Worker and tools, never the web. */
