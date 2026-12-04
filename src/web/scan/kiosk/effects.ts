@@ -102,16 +102,20 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
         ),
       );
     case 'walkIn': {
-      const body = KioskWalkInSchema.safeParse({
-        details: fx.draft.details,
-        acceptances: fx.draft.acceptances,
-        ...(fx.draft.hostId ? { hostId: fx.draft.hostId } : {}),
-        idempotencyKey: fx.draft.idempotencyKey,
-      });
+      const body = KioskWalkInSchema.safeParse(fx.body);
       if (!body.success)
         return dispatch({ type: 'fail', epoch: fx.epoch, source: 'walkin', kind: 'server' });
-      return view(fx.epoch, 'walkin', api.walkIn(body.data));
+      return view(fx.epoch, 'walkin', api.walkIn(body.data, { signal }));
     }
+    case 'hosts':
+      try {
+        const { items } = await api.hosts(fx.q, { signal });
+        dispatch({ type: 'hostsFound', epoch: fx.epoch, results: items });
+      } catch {
+        if (signal.aborted) return;
+        dispatch({ type: 'hostsFound', epoch: fx.epoch, results: null });
+      }
+      return;
     case 'helpRaise':
       try {
         const key = env.newId();

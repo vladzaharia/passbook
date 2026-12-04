@@ -33,7 +33,7 @@ describe('kiosk api', () => {
     });
     const a = s.api;
     await a.config();
-    await a.hosts();
+    await a.hosts('ad');
     await a.walkIn({
       details: { firstName: 'A', lastName: 'B', email: 'a@b.co' },
       acceptances: [],

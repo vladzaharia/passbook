@@ -51,7 +51,11 @@ export function createKioskApi(api: Pick<ScanApi, 'request'>) {
       request('POST', '/kiosk/code', KioskViewSchema, body, { ...call, retry: false }),
     confirm: (body: Body<typeof KioskConfirmSchema>, call?: Call) =>
       request('POST', '/kiosk/confirm', KioskViewSchema, body, { ...call, retry: false }),
-    hosts: (call?: Call) => request('GET', '/kiosk/hosts', KioskHostResultSchema, undefined, call),
+    hosts: (q: string, call?: Call) =>
+      request('GET', `/kiosk/hosts?q=${seg(q)}`, KioskHostResultSchema, undefined, {
+        ...call,
+        retry: false,
+      }),
     walkIn: (body: Body<typeof KioskWalkInSchema>, call?: Call) =>
       request('POST', '/kiosk/walk-in', KioskViewSchema, body, call),
     revokeHandoff: (id: string, call?: Call) =>

@@ -1,14 +1,8 @@
 import type { KioskView } from '../../../shared/contracts/scan-kiosk.ts';
 import { entriesOf, HOME, type Step, startsFlow, tick, toHome } from './reduce.ts';
+import { reduceWalkin, walkInOpen } from './reduce-walkin.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
-import type {
-  KioskEffect,
-  KioskEvent,
-  KioskHelpView,
-  KioskScreen,
-  KioskState,
-  WalkInDraft,
-} from './types.ts';
+import type { KioskEffect, KioskEvent, KioskHelpView, KioskScreen, KioskState } from './types.ts';
 
 type Ev<K extends KioskEvent['type']> = Extract<KioskEvent, { type: K }>;
 
@@ -26,8 +20,6 @@ const isMiss = (view: KioskView): boolean =>
   view.screen === 'see_desk' ||
   view.screen === 'locked' ||
   (view.screen === 'choose' && (view.rows?.length ?? 0) === 0);
-
-const emptyDraft = (): WalkInDraft => ({ details: {}, acceptances: [], idempotencyKey: null });
 
 function onView(s: KioskState, e: Ev<'view'>): Step {
   if (e.epoch !== s.epoch) return { state: s, effects: [] };
@@ -62,9 +54,9 @@ function onFail(s0: KioskState, e: Ev<'fail'>): Step {
   if (capped)
     s = { ...s, lock: { misses: 0, until: e.now + (e.retryAfterMs ?? T.LOOKUP_CAP_LOCK) } };
   const net = e.kind === 'network' && s.net.online ? { online: false, since: e.now } : s.net;
-  // A transport or server error is not a miss: lookup and code go to the desk slate, walk-in stays on its form.
-  if (e.kind === 'server' && sc.s === 'walkin')
-    return to({ ...s, net }, { ...sc, step: 'form', failed: true });
+  // A walk-in that never reached the server keeps its answers: Check in retries under the same key.
+  if (e.kind === 'network' && sc.s === 'walkin')
+    return to({ ...s, net }, { ...sc, sending: false, failed: true });
   return to(
     { ...s, net },
     {
@@ -111,9 +103,7 @@ function onOpen(s: KioskState, e: Ev<'open'>): Step {
         ? to(s, { s: 'code', value: '', busy: false, failed: false })
         : { state: s, effects: [] };
     case 'walkin':
-      return en.walkIn
-        ? to(s, { s: 'walkin', step: 'form', draft: emptyDraft(), failed: false })
-        : { state: s, effects: [] };
+      return en.walkIn ? walkInOpen(s) : { state: s, effects: [] };
     case 'help':
       return raise(s, e);
     case 'admit':
@@ -300,24 +290,15 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
         { t: 'confirm', epoch: s.epoch, handles: sc.picked },
       ]);
     case 'walkInEdit':
-      if (sc.s !== 'walkin' || sc.step === 'sending') return keep;
-      return to(s, {
-        ...sc,
-        failed: false,
-        draft: {
-          ...sc.draft,
-          details: { ...sc.draft.details, ...e.patch },
-          ...(e.hostId !== undefined ? { hostId: e.hostId } : {}),
-          ...(e.acceptances ? { acceptances: e.acceptances } : {}),
-        },
-      });
-    case 'walkInGo': {
-      if (sc.s !== 'walkin' || sc.step === 'sending') return keep;
-      const draft = { ...sc.draft, idempotencyKey: sc.draft.idempotencyKey ?? e.key };
-      return to(s, { ...sc, step: 'sending', draft, failed: false }, [
-        { t: 'walkIn', epoch: s.epoch, draft },
-      ]);
-    }
+    case 'walkInSign':
+    case 'walkInMinor':
+    case 'walkInNext':
+    case 'walkInBack':
+    case 'walkInJump':
+    case 'walkInHost':
+    case 'hostsFound':
+    case 'walkInGo':
+      return reduceWalkin(s, e);
     default:
       return keep;
   }

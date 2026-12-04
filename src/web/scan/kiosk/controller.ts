@@ -240,7 +240,7 @@ export function createKioskController(deps: KioskDeps) {
       dispatch({ type: 'open', to: 'admit', scanId: lastScanId });
       return true;
     },
-    hosts: () => api.hosts(),
+    hosts: (q: string) => api.hosts(q),
     staff: {
       lookup: (q: string) => staffCall(() => api.staffLookup({ q })),
       /** The guest sees the answer: welcome, or the desk again. */

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CONFIG, fresh, run, seeDesk, T0, welcome } from './fixtures.test-support.ts';
+import {
+  CONFIG,
+  fresh,
+  run,
+  seeDesk,
+  T0,
+  WALKIN_CONFIG,
+  welcome,
+} from './fixtures.test-support.ts';
 import { entriesOf, heartbeatScreen, nextDeadline, offlineDesk } from './reduce.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 
@@ -109,7 +117,7 @@ describe('wipe', () => {
   });
 
   it('holds no guest detail after Done', () => {
-    const s = run(fresh(), [
+    const s = run(fresh(WALKIN_CONFIG), [
       [T0, { type: 'open', to: 'walkin' }],
       [T0 + 1, { type: 'walkInEdit', patch: { firstName: 'Zed', email: 'zed@example.com' } }],
       [T0 + 2, { type: 'done' }],
