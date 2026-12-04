@@ -102,6 +102,7 @@ export async function programFixture(options: { type?: Parameters<typeof insertT
       principal: tenantPrincipal(authority),
       checks: capabilityChecks(authority),
       actor: { type: 'scanner', id: over.scannerId ?? 'scanner-1', staffId: over.staffId ?? null },
+      relay: { platform: 'api', transport: 'test' },
       manager: over.manager ?? false,
       rights: over.rights ?? { assign: true, assignAll: true },
     };

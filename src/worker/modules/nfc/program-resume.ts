@@ -174,6 +174,7 @@ export async function reauthProgram(
   }
   const state: SessionState = {
     by: actorKeyOf(a),
+    ...(session.relay ? { relay: session.relay } : {}),
     idem: session.idem,
     candidate: 1,
     auth1: answer,
