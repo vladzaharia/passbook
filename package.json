@@ -32,6 +32,8 @@
     "coverage:node": "NODE_OPTIONS=--no-experimental-webstorage vitest run --project unit --project web --coverage --coverage.include='src/{passkit,shared,web}/**/*.{ts,tsx}' --coverage.reportsDirectory=coverage/node",
     "coverage:worker": "NODE_OPTIONS=--no-experimental-webstorage vitest run --project worker --coverage --coverage.provider=istanbul --coverage.include='src/worker/**/*.{ts,tsx}' --coverage.reportsDirectory=coverage/worker",
     "test:sdk": "(cd sdk/python && pytest -q) && (cd sdk/go && go vet ./... && go test -race ./...)",
+    "test:inventories": "node tools/inventory-tests.ts",
+    "test:related": "node tools/related-tests.ts",
     "test:e2e": "playwright test",
     "test:e2e:camera": "playwright test --config playwright.camera.config.ts",
     "test:e2e:wallets": "playwright test --config playwright.wallets.config.ts",
@@ -86,6 +88,7 @@
     "react-dom": "19.3.1",
     "sonner": "2.0.8",
     "tailwind-merge": "3.7.0",
+    "tldts": "7.4.19",
     "zod": "4.6.7",
     "zxing-wasm": "3.1.6"
   },

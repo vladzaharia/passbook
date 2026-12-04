@@ -3,7 +3,8 @@ import { useState } from 'react';
 import type { SetupItem, SetupItemKey } from '@/shared/contracts/idp-setup.ts';
 import { SYNC_TAB as T } from '@/shared/copy/idp-page.ts';
 import { checkNowConfirm, clearBreakerConfirm } from '@/web/lib/confirms-idp.ts';
-import { isStepUp } from '@/web/lib/step-up.ts';
+import { errorMessage } from '@/web/lib/errors.ts';
+import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
 import {
   Button,
   Card,
@@ -50,13 +51,29 @@ export function SyncTab({
     : null;
   const sync = checkNowConfirm(status.mode === 'live', left);
   const clear = clearBreakerConfirm();
+  const failed = (cause: unknown) => toast.error(errorMessage(cause), SETUP_COPY.couldNotApply);
+  // A step-up answer opens the shared dialog, whose Confirmed state offers this run again.
   const rotateStart = async () => {
     try {
       onStarted((await rotate.mutateAsync(false)).id);
       toast.success(T.rotated);
     } catch (cause) {
       if (!isStepUp(cause)) throw cause;
-      toast.info(SETUP_COPY.stepUp);
+      requestStepUp({
+        label: SETUP_COPY.stepUp.rotate.label,
+        retry: { label: SETUP_COPY.stepUp.rotate.retry, run: () => rotateStart().catch(failed) },
+      });
+    }
+  };
+  const clearStart = async () => {
+    try {
+      onStarted((await clearBreaker.mutateAsync()).id);
+    } catch (cause) {
+      if (!isStepUp(cause)) throw cause;
+      requestStepUp({
+        label: SETUP_COPY.stepUp.clear.label,
+        retry: { label: SETUP_COPY.stepUp.clear.retry, run: () => clearStart().catch(failed) },
+      });
     }
   };
   return (
@@ -148,7 +165,7 @@ export function SyncTab({
         description={clear.description}
         confirmLabel={clear.confirmLabel}
         destructive
-        onConfirm={async () => onStarted((await clearBreaker.mutateAsync()).id)}
+        onConfirm={clearStart}
       />
     </div>
   );

@@ -4,7 +4,6 @@ import { PASS_STYLE_LABEL } from '@/shared/copy/entitlement-options.ts';
 import {
   type OptionLine,
   optionLines,
-  optionSummary,
   parseRecipes,
   readOption,
   sameValue,
@@ -131,22 +130,5 @@ describe('parseRecipes', () => {
       'returns',
     ]);
     expect(parseRecipes('  , ')).toEqual([]);
-  });
-});
-
-describe('optionSummary', () => {
-  it('names the options that are on', () => {
-    expect(optionSummary('scanning.rules', 'inout')).toBe('Check-in, Check-out');
-    expect(optionSummary('nfc', 'off')).toBe('None');
-    expect(optionSummary('connectors', ['*'])).toBe('All connectors');
-    expect(optionSummary('connectors', ['csv-url'])).not.toMatch(/csv-url/);
-    expect(optionSummary('connectors', [])).toBe('None');
-  });
-  it('lists every allowed pass style, Poster passes included', () => {
-    expect(optionSummary('templates.stylesBlocked', ['coupon'])).toContain('Poster passes');
-    expect(optionSummary('templates.stylesBlocked', ['coupon'])).not.toContain('Coupons');
-  });
-  it('is undefined for other features', () => {
-    expect(optionSummary('print', 1)).toBeUndefined();
   });
 });

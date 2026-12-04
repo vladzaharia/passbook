@@ -147,3 +147,40 @@ describe('backdatedDeprecations', () => {
     expect(backdatedDeprecations(dep('2026-01-01'), dep('2026-01-01'), '2026-11-25')).toEqual([]);
   });
 });
+
+describe('a changed default', () => {
+  const withDefault = (d?: unknown): Doc =>
+    doc({
+      type: 'object',
+      properties: { n: d === undefined ? { type: 'number' } : { type: 'number', default: d } },
+    });
+  const texts = (a: Doc, b: Doc) => changes(a, b).map((c) => [c.class, c.text]);
+
+  it('reports a changed, added or removed default as notable', () => {
+    expect(texts(withDefault(1), withDefault(2))).toEqual([
+      ['notable', '200.n: default changed from 1 to 2'],
+    ]);
+    expect(texts(withDefault(), withDefault(2))).toEqual([['notable', '200.n: default 2 added']]);
+    expect(texts(withDefault(1), withDefault())).toEqual([
+      ['notable', '200.n: default removed (was 1)'],
+    ]);
+  });
+
+  it('reports nothing for an unchanged default, and reads one on a parameter', () => {
+    expect(changes(withDefault(1), withDefault(1))).toEqual([]);
+    const param = (d: number): Doc => ({
+      paths: {
+        '/a': {
+          get: {
+            operationId: 'a.getA',
+            parameters: [{ in: 'query', name: 'n', schema: { type: 'number', default: d } }],
+            responses: {},
+          },
+        },
+      },
+    });
+    expect(texts(param(1), param(2))).toEqual([
+      ['notable', 'param query:n: default changed from 1 to 2'],
+    ]);
+  });
+});
