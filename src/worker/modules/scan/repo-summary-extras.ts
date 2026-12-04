@@ -79,7 +79,7 @@ export async function readSummaryExtras(
       scanRead(
         db,
         auth,
-        `SELECT s.action_kind AS kind, COUNT(*) AS n, COALESCE(SUM(s.amount), 0) AS amount ${from}
+        `SELECT s.action_kind AS kind, COUNT(*) AS n, COALESCE(SUM(CASE WHEN s.action_kind = 'set' THEN 0 ELSE s.amount END), 0) AS amount ${from}
         AND (s.outcome = 'ok' AND s.undone_by IS NULL
         AND s.action_kind IS NOT NULL AND s.action_kind <> 'check_in') GROUP BY s.action_kind`,
         params,
