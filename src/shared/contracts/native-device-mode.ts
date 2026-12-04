@@ -1,0 +1,178 @@
+import { z } from 'zod';
+import type { DEVICE_TYPES } from '../scan-roles.ts';
+import type { NativeLockSchema } from './scan-device.ts';
+import { DeviceTypeSchema } from './scan-device-type.ts';
+
+/**
+ * Device modes in the native shell (wire v2, features `deviceMode` and `power`). The shell, not the
+ * page, decides the mode: it reads the stored type itself (`GET /scan/device/type`, device cookie,
+ * app origin only) and applies `DEVICE_MODE_PROFILES`. No page message carries a type, a lock
+ * request or a profile, so a compromised page cannot enter or release a lock.
+ */
+
+const Id = z.string().min(1).max(100);
+const Version = z.literal(2).optional();
+
+/**
+ * How the shell holds the screen. `guided` is Guided Access started by hand (unmanaged iPad), `asam`
+ * Autonomous Single App Mode or MDM Single App Mode (supervised iPad), `pinned` Android screen
+ * pinning, `lockTask` Android lock task under a device owner.
+ */
+export const DEVICE_MODE_LOCKS = ['none', 'guided', 'asam', 'pinned', 'lockTask'] as const;
+export const DeviceModeLockSchema = z.enum(DEVICE_MODE_LOCKS);
+export type DeviceModeLock = z.infer<typeof DeviceModeLockSchema>;
+
+/**
+ * Whether the shell can lock on this device: `auto` silently (supervised or device owner), `manual`
+ * only by staff (Guided Access, pinning), `none` not at all (pinning off, no entitlement). The
+ * admin picker warns on `manual` and `none` for a locking type ("Not locked", "Cannot lock").
+ */
+export const DEVICE_MODE_LOCK_SUPPORT = ['auto', 'manual', 'none'] as const;
+export const DeviceModeLockSupportSchema = z.enum(DEVICE_MODE_LOCK_SUPPORT);
+export type DeviceModeLockSupport = z.infer<typeof DeviceModeLockSupportSchema>;
+
+/** The `lock` the device report carries (`NativeLockSchema`): none, manual, pinned or managed. */
+export function reportedLock(lock: DeviceModeLock): z.infer<typeof NativeLockSchema> {
+  if (lock === 'guided') return 'manual';
+  if (lock === 'asam' || lock === 'lockTask') return 'managed';
+  return lock;
+}
+
+/** Why a `deviceMode` event has `ok: false`. */
+export const DEVICE_MODE_CODES = [
+  'UNSUPPORTED',
+  'NO_CREDENTIAL',
+  'READ_FAILED',
+  'UNKNOWN_TYPE',
+  'LOCK_FAILED',
+] as const;
+export const DeviceModeCodeSchema = z.enum(DEVICE_MODE_CODES);
+
+/** Page to shell. A hint to re-read now; it carries nothing the shell trusts. */
+export const NativeDeviceModeOpSchema = z.strictObject({
+  version: Version,
+  op: z.literal('deviceMode'),
+  id: Id,
+});
+
+/**
+ * Shell to page. Sent after the shell's own authenticated read, at launch, on the hint, on every
+ * main-frame load, on foreground and every 5 minutes. `id` echoes the hint and is absent otherwise.
+ * `ok: false` means the profile did not apply: `type` may be absent, and an unknown type from a
+ * newer server arrives as `UNKNOWN_TYPE`. The page folds it into `applied {type, configEpoch, ok, reason}`.
+ */
+export const NativeDeviceModeEventSchema = z
+  .object({
+    version: Version,
+    event: z.literal('deviceMode'),
+    id: Id.optional(),
+    type: DeviceTypeSchema.optional(),
+    configEpoch: z.number().int().min(0).optional(),
+    suspended: z.boolean().optional(),
+    lock: DeviceModeLockSchema,
+    lockSupport: DeviceModeLockSupportSchema,
+    ok: z.boolean(),
+    code: DeviceModeCodeSchema.optional(),
+  })
+  .refine((e) => !e.ok || (e.type !== undefined && e.configEpoch !== undefined), {
+    message: 'ok needs type and configEpoch',
+  })
+  .refine((e) => e.ok === (e.code === undefined), { message: 'code only with ok false' });
+
+/** Staff toggled Guided Access or unpinned: the page reports it, never acts on it. */
+export const NativeLockChangedEventSchema = z.object({
+  version: Version,
+  event: z.literal('lockChanged'),
+  lock: DeviceModeLockSchema,
+  lockSupport: DeviceModeLockSupportSchema,
+});
+
+/** Battery, at most once a minute (the shell rate-limits; the page ignores a faster stream). */
+export const NativePowerEventSchema = z.object({
+  version: Version,
+  event: z.literal('power'),
+  pct: z.number().int().min(0).max(100),
+  charging: z.boolean(),
+});
+
+/** Ops a locking profile refuses, with `shellResult {ok:false, code:'NOT_PERMITTED'}`. */
+export const LOCKED_PROFILE_REFUSED_OPS = [
+  'signIn',
+  'openSettings',
+  'openWindow',
+  'assignDisplays',
+  'tagWrite',
+  'tagProgram',
+  'lockTask',
+] as const;
+
+export type DeviceModeProfile = {
+  /** `enter` the lock when the stored type applies; `leave` releases it. */
+  lock: 'enter' | 'leave';
+  awake: 'armed' | 'foreground' | 'always';
+  bars: 'shown' | 'hidden';
+  orientation: 'current';
+  secondaries: 'preset' | 'off';
+  refuses: readonly string[];
+};
+
+const LOCKED: DeviceModeProfile = {
+  lock: 'enter',
+  awake: 'always',
+  bars: 'hidden',
+  orientation: 'current',
+  secondaries: 'off',
+  refuses: LOCKED_PROFILE_REFUSED_OPS,
+};
+
+/**
+ * Keyed on the stored type, never the view: a lapsed Kiosk keeps its lock. A staff profile leaves
+ * the lock alone, which keeps `lockTask` usable on A7's dedicated Staff device.
+ */
+export const DEVICE_MODE_PROFILES: Record<(typeof DEVICE_TYPES)[number], DeviceModeProfile> = {
+  scanner: {
+    lock: 'leave',
+    awake: 'armed',
+    bars: 'shown',
+    orientation: 'current',
+    secondaries: 'preset',
+    refuses: [],
+  },
+  operator: {
+    lock: 'leave',
+    awake: 'foreground',
+    bars: 'shown',
+    orientation: 'current',
+    secondaries: 'preset',
+    refuses: [],
+  },
+  customer: LOCKED,
+  monitor: LOCKED,
+  kiosk: LOCKED,
+};
+
+/** The shell does these on every type change and main-frame reload, before applying the profile. */
+export const DEVICE_MODE_TEARDOWN = [
+  'disarmScan',
+  'endNfcSession',
+  'stopReaders',
+  'dismissHelpAlert',
+  'dismissAuthSheet',
+  'closeSecondaryWebViews',
+  'dropKeepAwake',
+] as const;
+
+/** What the shell's own read returned: a type, or a 401 with or without a reason. */
+export type ModeRead =
+  | { kind: 'type'; type: (typeof DEVICE_TYPES)[number] }
+  | { kind: 'unauthorized'; reason?: 'unpaired' | 'removed' }
+  | { kind: 'failed' };
+
+/**
+ * The lock releases only on an authenticated read whose stored type has a `leave` profile, or a 401
+ * with a reason. A network error, a 401 without a reason, a lapsed plan or any page message keeps it.
+ */
+export function releasesLock(read: ModeRead): boolean {
+  if (read.kind === 'type') return DEVICE_MODE_PROFILES[read.type].lock === 'leave';
+  return read.kind === 'unauthorized' && read.reason !== undefined;
+}

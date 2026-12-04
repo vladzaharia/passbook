@@ -1,0 +1,117 @@
+import { describe, expect, it } from 'vitest';
+import { DEVICE_TYPES } from '../scan-roles.ts';
+import {
+  DEVICE_MODE_PROFILES,
+  LOCKED_PROFILE_REFUSED_OPS,
+  NativeDeviceModeEventSchema,
+  releasesLock,
+  reportedLock,
+} from './native-device-mode.ts';
+import { NativeShellEventSchema, NativeShellOpSchema } from './native-shell.ts';
+import { NativeLockSchema } from './scan-device.ts';
+
+const ok = {
+  event: 'deviceMode',
+  type: 'kiosk',
+  configEpoch: 3,
+  suspended: false,
+  lock: 'guided',
+  lockSupport: 'manual',
+  ok: true,
+};
+
+describe('device mode contract', () => {
+  it('takes a hint with only an id, and no type', () => {
+    expect(NativeShellOpSchema.safeParse({ op: 'deviceMode', id: 'a' }).success).toBe(true);
+    for (const extra of [{ type: 'kiosk' }, { lock: 'asam' }, { on: true }]) {
+      expect(NativeShellOpSchema.safeParse({ op: 'deviceMode', id: 'a', ...extra }).success).toBe(
+        false,
+      );
+    }
+    expect(NativeShellOpSchema.safeParse({ op: 'deviceMode' }).success).toBe(false);
+    expect(NativeShellOpSchema.safeParse({ op: 'setDeviceMode', id: 'a' }).success).toBe(false);
+  });
+
+  it('has no page op that sets a type, a profile or a lock', () => {
+    const names = NativeShellOpSchema.options.map((o) => o.shape.op.value);
+    expect(names.filter((n) => /type|profile|mode|lock/i.test(n)).sort()).toEqual([
+      'deviceMode',
+      'lockTask',
+    ]);
+  });
+
+  it('accepts a read at boot (no id) and a failure without a type', () => {
+    expect(NativeShellEventSchema.safeParse(ok).success).toBe(true);
+    const fail = {
+      event: 'deviceMode',
+      lock: 'none',
+      lockSupport: 'none',
+      ok: false,
+      code: 'READ_FAILED',
+    };
+    expect(NativeShellEventSchema.safeParse(fail).success).toBe(true);
+    expect(NativeShellEventSchema.safeParse({ ...fail, code: 'BOOM' }).success).toBe(false);
+  });
+
+  it('ties ok to type, epoch and code', () => {
+    expect(NativeDeviceModeEventSchema.safeParse({ ...ok, type: undefined }).success).toBe(false);
+    expect(NativeDeviceModeEventSchema.safeParse({ ...ok, configEpoch: undefined }).success).toBe(
+      false,
+    );
+    expect(NativeDeviceModeEventSchema.safeParse({ ...ok, code: 'LOCK_FAILED' }).success).toBe(
+      false,
+    );
+    expect(NativeDeviceModeEventSchema.safeParse({ ...ok, ok: false }).success).toBe(false);
+  });
+
+  it('refuses unknown types, locks and negative epochs', () => {
+    expect(NativeDeviceModeEventSchema.safeParse({ ...ok, type: 'staff' }).success).toBe(false);
+    expect(NativeDeviceModeEventSchema.safeParse({ ...ok, lock: 'managed' }).success).toBe(false);
+    expect(NativeDeviceModeEventSchema.safeParse({ ...ok, configEpoch: -1 }).success).toBe(false);
+    expect(NativeDeviceModeEventSchema.safeParse({ ...ok, lockSupport: 'yes' }).success).toBe(
+      false,
+    );
+  });
+
+  it('bounds power', () => {
+    const p = { event: 'power', pct: 50, charging: false };
+    expect(NativeShellEventSchema.safeParse(p).success).toBe(true);
+    for (const bad of [{ pct: 101 }, { pct: -1 }, { pct: 1.5 }, { charging: 'yes' }]) {
+      expect(NativeShellEventSchema.safeParse({ ...p, ...bad }).success).toBe(false);
+    }
+  });
+
+  it('maps every lock onto the report lock', () => {
+    const out = (['none', 'guided', 'asam', 'pinned', 'lockTask'] as const).map(reportedLock);
+    expect(out).toEqual(['none', 'manual', 'managed', 'pinned', 'managed']);
+    for (const l of out) expect(NativeLockSchema.safeParse(l).success).toBe(true);
+  });
+
+  it('locks Kiosk, Customer screen and Monitor and leaves staff types alone', () => {
+    expect(Object.keys(DEVICE_MODE_PROFILES).sort()).toEqual([...DEVICE_TYPES].sort());
+    for (const t of ['kiosk', 'customer', 'monitor'] as const) {
+      const p = DEVICE_MODE_PROFILES[t];
+      expect([p.lock, p.awake, p.bars, p.secondaries]).toEqual([
+        'enter',
+        'always',
+        'hidden',
+        'off',
+      ]);
+      expect(p.refuses).toEqual(LOCKED_PROFILE_REFUSED_OPS);
+    }
+    expect(DEVICE_MODE_PROFILES.scanner.lock).toBe('leave');
+    expect(DEVICE_MODE_PROFILES.operator.lock).toBe('leave');
+  });
+
+  it('releases the lock only on a staff type or a 401 with a reason', () => {
+    expect(releasesLock({ kind: 'type', type: 'scanner' })).toBe(true);
+    expect(releasesLock({ kind: 'type', type: 'operator' })).toBe(true);
+    for (const t of ['kiosk', 'customer', 'monitor'] as const) {
+      expect(releasesLock({ kind: 'type', type: t })).toBe(false);
+    }
+    expect(releasesLock({ kind: 'unauthorized', reason: 'unpaired' })).toBe(true);
+    expect(releasesLock({ kind: 'unauthorized', reason: 'removed' })).toBe(true);
+    expect(releasesLock({ kind: 'unauthorized' })).toBe(false);
+    expect(releasesLock({ kind: 'failed' })).toBe(false);
+  });
+});
