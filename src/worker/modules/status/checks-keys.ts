@@ -7,6 +7,7 @@ import { retireProblems } from '../keys/retire.ts';
 import { CURSOR, type Cursor, DONE, type Done } from '../keys/rewrap.ts';
 import { stampOf } from '../keys/rewrap-tables.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
+import { countOnMaster } from '../passes/repo-rolling-reseed.ts';
 import { readSystemValue } from '../settings/repo.ts';
 import type { Draft } from './checks.ts';
 import { keysetInitialized } from './repo.ts';
@@ -49,10 +50,13 @@ export async function checkKeys(ctx: ServiceContext): Promise<Draft> {
     const finished = stamp !== null && done?.stamp === stamp;
     const state = stamp === null ? 'idle' : finished ? 'done' : 'running';
     const current = Math.max(0, ...kek);
+    const rolling = new Map<number, number>();
+    for (const n of kek) if (n < current) rolling.set(n, await countOnMaster(ctx.env.DB, n));
     const retirable = kek.filter(
       (n) =>
         n < current &&
         retireProblems({
+          rolling: rolling.get(n),
           n,
           kek,
           macRoot,
