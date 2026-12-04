@@ -120,7 +120,7 @@ test.describe('admin, Live', () => {
     // The launch params are taken out of the address once copied.
     await expect(back(page)).toBeVisible();
     await expect.poll(() => page.url()).not.toMatch(/[?&](from|return)=/);
-    await expect(back(page)).toHaveAttribute('title', 'Back to admin');
+    await expect(back(page)).toHaveAttribute('title', 'Back to console');
     await back(page).click();
     await page.waitForURL((u) => u.pathname === `/admin/o/${org}/passes`);
 
@@ -226,7 +226,7 @@ test('a sandbox pass: Open in Workbench with its Test tag, and the way back', as
   await open.click();
   await page.waitForURL((u) => u.pathname === `/workbench/o/${org}/passes`);
   expect(page.url()).toContain(`#${passId}`);
-  const chip = page.getByRole('link', { name: 'Pass, Back to admin' });
+  const chip = page.getByRole('link', { name: 'Pass, Back to console' });
   await expect(chip).toBeVisible();
   // Arrival focuses the heading; the chip is the first stop after the skip links.
   await page.waitForTimeout(800);
