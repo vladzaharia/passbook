@@ -80,6 +80,9 @@ describe('ChoiceGroup single', () => {
     onChange.mockClear();
     await userEvent.dblClick(screen.getByRole('radio', { name: /Gamma/ }));
     expect(onCommit).toHaveBeenCalledTimes(2);
+    screen.getByRole('radio', { name: /Gamma/ }).focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onCommit).toHaveBeenCalledTimes(2);
     expect(onChange).not.toHaveBeenCalled();
   });
 

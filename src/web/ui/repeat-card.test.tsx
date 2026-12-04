@@ -19,6 +19,7 @@ function Harness({ onRemove }: { onRemove?: () => void }) {
           summary={i === 0 ? ['Mon'] : []}
           emptySummary="Nothing turned on"
           open={c.open}
+          autoFocus={added.current === c.id}
           onToggle={() =>
             setCards((all) => all.map((x) => (x.id === c.id ? { ...x, open: !x.open } : x)))
           }
@@ -31,15 +32,7 @@ function Harness({ onRemove }: { onRemove?: () => void }) {
               : undefined
           }
         >
-          <input
-            aria-label={`Field ${c.id}`}
-            ref={(el) => {
-              if (el && added.current === c.id) {
-                el.focus();
-                added.current = null;
-              }
-            }}
-          />
+          <input aria-label={`Field ${c.id}`} />
         </RepeatCard>
       ))}
       <AddRow

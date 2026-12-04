@@ -69,9 +69,9 @@ export function DoneView({
             <span
               aria-hidden="true"
               data-done-check=""
-              className="wl-check absolute bottom-1 left-1/2 ml-9 inline-flex size-6 items-center justify-center rounded-full bg-accent text-accent-on"
+              className="wl-done-check absolute bottom-1 left-1/2 ml-9 inline-flex size-14 items-center justify-center rounded-full bg-accent text-accent-on"
             >
-              <Check className="size-3.5" strokeWidth={3} />
+              <Check className="size-8" strokeWidth={3} />
             </span>
           ) : null}
           {sparks ? (

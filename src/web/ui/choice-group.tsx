@@ -87,7 +87,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, o: ChoiceOption<V>) => {
-    if (props.multiple) return;
+    if (props.multiple || !open(o)) return;
     if (e.key === 'Enter') {
       e.preventDefault();
       pick(o);

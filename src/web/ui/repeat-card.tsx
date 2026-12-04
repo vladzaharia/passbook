@@ -1,5 +1,5 @@
 import { ChevronDown, Plus, X } from 'lucide-react';
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useEffect, useId, useRef } from 'react';
 import { cn } from '../lib/cn.ts';
 
 /** A repeatable block: numbered header (title, chips, chevron), Remove when there is more than one. */
@@ -13,6 +13,7 @@ export function RepeatCard({
   onToggle,
   onRemove,
   invalid,
+  autoFocus,
   children,
 }: {
   n: number;
@@ -28,10 +29,18 @@ export function RepeatCard({
   /** Omit when it is the only card. */
   onRemove?: (() => void) | undefined;
   invalid?: boolean;
+  /** Focus the first control when the card mounts open: pass it for a card just added. */
+  autoFocus?: boolean;
   children: ReactNode;
 }) {
   const body = useId();
   const name = title?.trim() || undefined;
+  const bodyRef = useRef<HTMLDivElement>(null);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only the mount matters
+  useEffect(() => {
+    if (autoFocus && open)
+      bodyRef.current?.querySelector<HTMLElement>('input, select, textarea, button')?.focus();
+  }, []);
   return (
     <div
       data-repeat-card=""
@@ -95,7 +104,7 @@ export function RepeatCard({
           </button>
         ) : null}
       </div>
-      <div id={body} hidden={!open} className="grid gap-4 px-3 pt-1 pb-4">
+      <div ref={bodyRef} id={body} hidden={!open} className="grid gap-4 px-3 pt-1 pb-4">
         {children}
       </div>
     </div>
