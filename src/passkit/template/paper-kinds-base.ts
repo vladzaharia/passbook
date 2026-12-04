@@ -87,13 +87,16 @@ export const str = (v: unknown): string | undefined =>
   typeof v === 'string' && v.trim() ? v.trim() : undefined;
 export const ISO = /^\d{4}-\d{2}-\d{2}T/;
 
-/** A role's ISO time, else the first named field that holds one. A value the pass declares date-only is a plain date. */
+/** A role's ISO time, else the first named field that holds one. */
 export const when = (c: Kinded, role: RoleValue | undefined, ...keys: string[]) => {
-  const value =
-    iso(role) ??
-    (() => {
-      const v = c.field(...keys);
-      return v && ISO.test(v) ? v : undefined;
-    })();
+  const fromRole = iso(role);
+  if (fromRole) return fromRole;
+  const value = c.field(...keys);
+  return value && ISO.test(value) ? value : undefined;
+};
+
+/** `when`, with a value the pass declares date-only cut to its plain date. */
+export const whenDay = (c: Kinded, role: RoleValue | undefined, ...keys: string[]) => {
+  const value = when(c, role, ...keys);
   return value && c.dateFields?.has(value) ? value.slice(0, 10) : value;
 };
