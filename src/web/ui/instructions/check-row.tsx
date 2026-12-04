@@ -16,7 +16,10 @@ export interface InstructionCheck {
   /** Failed: what to do, one sentence. */
   detail?: string | undefined;
   onRetry?: (() => void) | undefined;
-  /** A webhook's ListenCheck or SendCheck, drawn in place of the row. */
+  /**
+   * A webhook's ListenCheck or SendCheck, drawn in place of the row. The host lifts its state
+   * through ListenCheck's `onChange` and sets `state` from it, so the step still ticks.
+   */
   live?: ReactNode;
 }
 
@@ -33,7 +36,6 @@ export function CheckRow({
   if (live) return <div className="min-w-0">{live}</div>;
   return (
     <div
-      role="status"
       data-state={state}
       className={cn(
         'flex min-h-10 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 rounded-lg border py-1.5 pr-1.5 pl-3 text-sm',
@@ -53,22 +55,20 @@ export function CheckRow({
           <Loader2 className="wl-spin wl-essential size-4 text-accent-fg" />
         ) : null}
       </span>
-      <span className="min-w-0 flex-1">
+      <span role="status" className="min-w-0 flex-1">
         <span
           className={cn(state === 'ok' || state === 'failed' ? 'font-medium text-fg-strong' : '')}
         >
           {label}
         </span>
+        {state === 'ok' && at !== undefined ? (
+          <span className="text-xs text-fg-muted tabular-nums">
+            {' · '}
+            <time dateTime={new Date(at).toISOString()}>{formatTime(at, zone)}</time>
+          </span>
+        ) : null}
         {state === 'failed' && detail ? <span className="text-fg"> {detail}</span> : null}
       </span>
-      {state === 'ok' && at !== undefined ? (
-        <time
-          dateTime={new Date(at).toISOString()}
-          className="shrink-0 pr-1.5 text-xs text-fg-muted tabular-nums"
-        >
-          {formatTime(at, zone)}
-        </time>
-      ) : null}
       {state === 'failed' && onRetry ? (
         <Button variant="outline" size="sm" iconStart={<RotateCw aria-hidden />} onClick={onRetry}>
           Retry
