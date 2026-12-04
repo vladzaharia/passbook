@@ -146,9 +146,9 @@ export function registerScannerCredentials(router: Router): void {
         orgId: t.row.orgId,
         body: { restore },
         status: 200,
-        execute: () =>
+        execute: (settle) =>
           charged(t.ctx, t.authority, 1, () =>
-            createPairing(t.ctx, t.actorId, t.row, origin, t.authority, restore, t.ip),
+            createPairing(t.ctx, t.actorId, t.row, origin, t.authority, restore, t.ip, settle),
           ),
         redact: (p) => ({ code: null, url: null, expiresAt: p.expiresAt }),
       });
@@ -190,9 +190,9 @@ export function registerScannerCredentials(router: Router): void {
         orgId: t.row.orgId,
         body: { restore },
         status: 200,
-        execute: () =>
+        execute: (settle) =>
           charged(t.ctx, t.authority, 1, () =>
-            replaceTerminalToken(t.ctx, t.actorId, t.row, t.authority, restore, t.ip),
+            replaceTerminalToken(t.ctx, t.actorId, t.row, t.authority, restore, t.ip, settle),
           ),
         redact: (r) => ({ token: null, expiresAt: r.expiresAt }),
       });
