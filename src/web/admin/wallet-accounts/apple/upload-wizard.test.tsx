@@ -21,6 +21,10 @@ describe('certificateFault', () => {
     expect(at('CERT_EXPIRED', 'p12')).toEqual(['pkcs12Base64']);
     expect(at('P12_UNREADABLE', 'p12')).toEqual(['pkcs12Password']);
     expect(at('P12_LEGACY', 'p12')).toEqual(['pkcs12Base64']);
+    expect(at('CERT_NOT_PASS_TYPE', 'pem')).toEqual(['certificatePem']);
+    expect(at('CERT_CHAIN_INVALID', 'p12')).toEqual(['pkcs12Base64']);
+    expect(at('KEY_ENCRYPTED', 'pem')).toEqual(['privateKeyPem']);
+    expect(at('KEY_FORMAT', 'p12')).toEqual(['pkcs12Base64']);
   });
 
   it('leaves other errors and field errors as they are', () => {
@@ -54,7 +58,8 @@ describe('upload wizard', () => {
     expect(within(list).getAllByRole('listitem')).toHaveLength(4);
     expect(within(list).getByText('In Apple Developer')).toBeInTheDocument();
     await ui.click(within(dialog).getByRole('radio', { name: 'PEM certificate and key' }));
-    expect(within(dialog).queryByRole('list', { name: 'Export the certificate' })).toBeNull();
+    const pem = await within(dialog).findByRole('list', { name: 'Get the certificate' });
+    expect(within(pem).getAllByRole('listitem')).toHaveLength(3);
     await ui.click(within(dialog).getByRole('radio', { name: '.p12 file' }));
 
     await ui.upload(
