@@ -3,7 +3,12 @@ import { deviceToken } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import type { Pass } from '../passes/repo.ts';
-import { acknowledgeBadgeMove, badgeMoveAcknowledgedAt, latestBadgeMove } from './repo-takeover.ts';
+import {
+  acknowledgeBadgeMove,
+  badgeMoveAcknowledgedAt,
+  latestBadgeMove,
+  unacknowledgedBadgeMove,
+} from './repo-takeover.ts';
 import { registerDevice } from './service.ts';
 
 const TYPE = 'pass.im.plrs.wallet';
@@ -125,5 +130,20 @@ describe('badge pass takeover', () => {
     await acknowledgeBadgeMove(kit.env.DB, pass.id, 500);
     await acknowledgeBadgeMove(kit.env.DB, pass.id, 300);
     expect(await badgeMoveAcknowledgedAt(kit.env.DB, pass.id)).toBe(500);
+  });
+
+  it('shows a move until the holder acknowledges it, and a later move again', async () => {
+    const pass = await badgePass();
+    const unseen = () => unacknowledgedBadgeMove(kit.env.DB, pass.orgId, pass.id);
+    await register(pass, dev('a'));
+    expect(await unseen()).toBeNull();
+    await register(pass, dev('b'));
+    const moved = await unseen();
+    expect(moved).not.toBeNull();
+    await acknowledgeBadgeMove(kit.env.DB, pass.id, kit.ctx.clock.now());
+    expect(await unseen()).toBeNull();
+    kit.clock.advance(60_000);
+    await register(pass, dev('c'));
+    expect(await unseen()).toBeGreaterThan(moved ?? 0);
   });
 });

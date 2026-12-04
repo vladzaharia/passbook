@@ -32,6 +32,24 @@ export async function latestBadgeMove(
   return rows[0]?.at ?? null;
 }
 
+/** The latest takeover on the pass the holder has not acknowledged (`binding: 'moved'`), or null. */
+export async function unacknowledgedBadgeMove(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<number | null> {
+  const rows = await all<{ at: number }>(
+    db,
+    `SELECT e.at FROM pass_events e
+     WHERE e.pass_id = ? AND e.org_id = ? AND e.kind = 'device.unregistered'
+       AND json_extract(e.data, '$.reason') = 'badge_takeover'
+       AND e.at > COALESCE((SELECT a.acknowledged_at FROM badge_move_acks a WHERE a.pass_id = e.pass_id), -1)
+     ORDER BY e.at DESC, e.id DESC LIMIT 1`,
+    [passId, orgId],
+  );
+  return rows[0]?.at ?? null;
+}
+
 /** When the holder acknowledged the pass's takeover notice, or null. A takeover newer than this is unseen. */
 export async function badgeMoveAcknowledgedAt(
   db: D1Database,
