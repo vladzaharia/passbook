@@ -33,6 +33,7 @@ export type TagProgramState = z.infer<typeof TagProgramStateSchema>;
 export const TAG_PROGRAM_ERROR_CODES = [
   'TAG_MOVED',
   'TAG_NOT_BLANK',
+  'TAG_NOT_REKEYABLE',
   'TAG_NOT_424',
   'TAG_KNOWN',
   'TAG_NOT_GENUINE',
