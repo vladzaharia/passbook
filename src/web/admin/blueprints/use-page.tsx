@@ -1,5 +1,5 @@
 import { useCanGoBack, useNavigate, useRouter } from '@tanstack/react-router';
-import { Layers, PenTool } from 'lucide-react';
+import { PenTool } from 'lucide-react';
 import { useId, useMemo, useState } from 'react';
 import { PHONE, useMediaQuery } from '../../lib/media.ts';
 import { markMinted } from '../../lib/motion.ts';
@@ -21,7 +21,7 @@ import {
 import { Breadcrumbs } from '../../ui/page-header.tsx';
 import { usePassSetup } from '../brand/api.ts';
 import { brandingUrl } from '../orgs/queries.ts';
-import { parseColor, toHex } from '../templates/designer/contrast.ts';
+import { parseColor } from '../templates/designer/contrast.ts';
 import { useBlueprint, useBlueprintPreview, useBlueprintVersion, useUseBlueprint } from './api.ts';
 import { InfoTip } from './info-tip.tsx';
 import { saveOrgBrand, unbranded } from './org-brand.ts';

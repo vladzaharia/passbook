@@ -33,7 +33,7 @@ export function ColourTiles({
   value: Rgb | undefined;
   onPick: (colour: Rgb | undefined) => void;
 }) {
-  const root = useRef<HTMLFieldSetElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const customId = useId();
   const listed = value ? colours.some((c) => same(value, c.rgb)) : true;
   const custom = value !== undefined && !listed;
@@ -65,7 +65,7 @@ export function ColourTiles({
     );
   };
   return (
-    <fieldset
+    <div
       ref={root}
       role="radiogroup"
       aria-label="Card colour"
@@ -94,6 +94,6 @@ export function ColourTiles({
           />
         </label>
       </div>
-    </fieldset>
+    </div>
   );
 }
