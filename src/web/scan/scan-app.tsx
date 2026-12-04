@@ -163,7 +163,9 @@ function ScanBoot() {
         </Suspense>
       );
     if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
-      return <LiveScreen session={session.session} refetch={session.refetch} heartbeat={screenBeat} />;
+      return (
+        <LiveScreen session={session.session} refetch={session.refetch} heartbeat={screenBeat} />
+      );
     if (session.session.state === 'staff_required')
       return (
         <ScanShell
