@@ -582,6 +582,23 @@ describe('publish hold', () => {
     expect(await screen.findByRole('button', { name: 'Cancel publish' })).toBeInTheDocument();
   });
 
+  it('names gates and plans, with the plan icon, never a raw key', async () => {
+    const odd = impact({
+      raises: 0,
+      changes: [
+        { key: 'scan_door', preset: 'starter', kind: 'on', orgs: 2 },
+        { key: 'webhooks', preset: 'pro', kind: 'off', orgs: 1 },
+      ],
+    });
+    const user = await open({ [`${BASE}/2/impact`]: () => json(odd) });
+    const dialog = await openDialog(user);
+    await next(user);
+    expect(await within(dialog).findByText('Webhooks, Pro')).toBeInTheDocument();
+    expect(within(dialog).getByText('Scan door, Admit One')).toBeInTheDocument();
+    expect(dialog.textContent).not.toMatch(/scan_door|, pro\b/);
+    expect(dialog.querySelector('li [data-plan-icon="starter"]')).not.toBeNull();
+  });
+
   it('lists a changed gate and holds the publish for it', async () => {
     const changed = impact({
       raises: 1,
