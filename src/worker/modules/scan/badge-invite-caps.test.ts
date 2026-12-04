@@ -21,11 +21,16 @@ const invite = (id = badge.id, mode: 'live' | 'test' = 'live') =>
 const counters = () =>
   all<{ key: string; count: number }>(
     t.db,
-    "SELECT key, count FROM counters WHERE key LIKE 'scan:binvite:%'",
+    "SELECT key, count FROM counters WHERE key LIKE 'scan:binvite:' || ? || ':%'",
+    [t.orgId],
   );
 const inviteAudits = async () =>
   (
-    await all(t.db, "SELECT id FROM audit_log WHERE action = 'scan_staff.badge_invite'")
+    await all(
+      t.db,
+      "SELECT id FROM audit_log WHERE action = 'scan_staff.badge_invite' AND org_id = ?",
+      [t.orgId],
+    )
   ).length;
 
 describe('invite cap', () => {
