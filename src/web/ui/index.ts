@@ -64,7 +64,6 @@ export * from './radio-group.tsx';
 export * from './rel-time.tsx';
 export * from './repeat-card.tsx';
 export * from './reveal-panel.tsx';
-export * from './rich-picker.tsx';
 export * from './row-link.tsx';
 export * from './save-bar.tsx';
 export * from './save-bar-group.tsx';
