@@ -186,7 +186,6 @@ export const IMPORT_COPY = {
   run: {
     leave: 'You can leave this page.',
     left: (mins: number) => `About ${mins} min left`,
-    done: (n: number) => `${n} done`,
   },
   undo: {
     button: 'Undo import',
