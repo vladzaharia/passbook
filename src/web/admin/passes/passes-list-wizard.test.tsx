@@ -527,14 +527,13 @@ describe('new pass wizard', () => {
     await user.type(screen.getByLabelText(/Member name/), 'Sam Jones');
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
     await user.type(screen.getByLabelText('Holder email'), 'sam@example.com');
-    // A valid address checks the box by itself.
-    expect(
-      screen.getByRole('checkbox', { name: 'Email the pass to sam@example.com' }),
-    ).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Email it now/ })).toBeChecked();
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
-    expect(screen.getByText('Mode', { selector: 'dt' }).parentElement).toHaveTextContent('Live');
+    expect(
+      within(screen.getByRole('region', { name: 'Organization' })).getByText('Live mode'),
+    ).toBeInTheDocument();
     expect(screen.queryByText('a1b2c3d4e5f6a7b8')).toBeNull();
-    expect(screen.getByText('Requested for sam@example.com')).toBeInTheDocument();
+    expect(screen.getByText('sam@example.com gets the pass by email.')).toBeInTheDocument();
     expect(screen.queryByText(/this review does not lock it/i)).toBeNull();
     // Review: rows are a valid dl; an Edit link per row keeps the state.
     expect((await axe(container)).violations).toEqual([]);
@@ -652,7 +651,7 @@ describe('new pass wizard', () => {
     await user.type(screen.getByLabelText(/Member name/), 'Sam');
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
     await user.type(screen.getByLabelText('Holder email'), 'nope');
-    expect(screen.getByRole('checkbox', { name: 'Email the pass' })).toBeDisabled();
+    expect(screen.getByRole('radio', { name: /^Email it now/ })).not.toBeChecked();
     // Nothing while typing: the error waits for Next.
     expect(screen.queryByText('Enter a valid email address.')).toBeNull();
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
