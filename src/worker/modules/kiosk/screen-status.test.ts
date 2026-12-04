@@ -87,10 +87,11 @@ describe('screen heartbeat and offline sweep', () => {
       kit.clock.now(),
       gone.id,
     ]);
-    await screen('customer');
+    const idle = await screen('customer');
     kit.clock.advance(200_000);
     await sweep();
-    expect(await events()).toHaveLength(0);
+    // Other tests' screens share the database; only these two must stay silent.
+    expect((await events()).filter((e) => [gone.id, idle.id].includes(e.scanner_id))).toEqual([]);
   });
 
   it('refuses a Staff device', async () => {

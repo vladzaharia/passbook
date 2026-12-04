@@ -28,7 +28,7 @@ describe('PUT …/devices/{deviceId}/network', () => {
     expect((await settingsOf(id)).network).toEqual({ cidrs: LAN });
     const audit = await all(
       fx.kit.env.DB,
-      "SELECT id FROM audit_events WHERE action = 'scan.screen.network_update' AND target_id = ?",
+      "SELECT id FROM audit_log WHERE action = 'scan.screen.network_update' AND target_id = ?",
       [id],
     );
     expect(audit).toHaveLength(1);
@@ -38,7 +38,7 @@ describe('PUT …/devices/{deviceId}/network', () => {
 
   it('refuses a broad or malformed list and a Staff device', async () => {
     const id = await deviceAs('customer', 'lock-customer');
-    const broad = await put(id, { cidrs: ['10.0.0.0/4'] });
+    const broad = await put(id, { cidrs: ['0.0.0.0/4'] });
     expect(broad.status).toBe(422);
     expect(((await broad.json()) as { code?: string }).code).toBe('KIOSK_CIDR_TOO_BROAD');
     expect((await put(id, { cidrs: ['not-a-range'] })).status).toBe(422);

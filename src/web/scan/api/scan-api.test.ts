@@ -310,6 +310,7 @@ describe('createScanApi', () => {
         'rollCall',
         'rollCallMarks',
         'roster',
+        'screenBeat',
         'session',
         'signOut',
         'signOutPerson',
