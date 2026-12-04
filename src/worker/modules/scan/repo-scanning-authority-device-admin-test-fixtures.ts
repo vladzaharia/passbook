@@ -91,10 +91,7 @@ export function registerScanningAuthorityDeviceAdmin() {
           membershipId,
         ]);
       if (state === 'roles')
-        membershipId = await grantScanMembership(kit.fx, kit.org.id, user.id, [
-          'org_admin',
-          'read_only',
-        ]);
+        membershipId = await grantScanMembership(kit.fx, kit.org.id, user.id, ['manager']);
       for (const width of [390, 1200])
         await expect(
           reportScanDevice(kit.ctx, refreshed, { ...capabilities, width }),
