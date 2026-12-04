@@ -8,11 +8,14 @@ import {
   DependentSettings,
   FormField,
   Input,
+  Label,
   NumberField,
+  SegmentedControl,
   Select,
   SwitchRow,
 } from '../../ui/index.ts';
 import type { FieldDef } from '../passes/schema-form/index.ts';
+import { InfoTip } from './info-tip.tsx';
 import {
   keyLabel,
   LAST_SCAN,
@@ -99,19 +102,23 @@ export function RuleWhen({
             />
           )}
         </FormField>
-        <FormField label="Unit">
-          {(c) => (
-            <Select
-              {...c}
-              options={[
-                { value: 'day', label: 'days' },
-                { value: 'hour', label: 'hours', disabled: !hoursOk || lastScan },
-              ]}
-              value={state.unit}
-              onValueChange={(unit) => onChange({ unit: unit as RuleState['unit'] })}
-            />
-          )}
-        </FormField>
+        <div className="flex flex-col">
+          <Label className="mb-2">
+            Unit
+            {state.anchor && !hoursOk && !lastScan ? (
+              <InfoTip text={RULE_COPY.hoursNeedDateTime} />
+            ) : null}
+          </Label>
+          <SegmentedControl
+            label="Unit"
+            options={[
+              { value: 'day', label: 'days' },
+              { value: 'hour', label: 'hours', disabled: !hoursOk || lastScan },
+            ]}
+            value={state.unit}
+            onValueChange={(unit) => onChange({ unit })}
+          />
+        </div>
         {lastScan ? null : (
           <FormField label="Counting from" error={errors.anchor}>
             {(c) => (
@@ -126,9 +133,6 @@ export function RuleWhen({
           </FormField>
         )}
       </div>
-      {state.anchor && !hoursOk && !lastScan ? (
-        <p className="-mt-2 text-xs text-fg-muted">{RULE_COPY.hoursNeedDateTime}</p>
-      ) : null}
       {lastScan ? null : (
         <SwitchRow
           label="Every year"

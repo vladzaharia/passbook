@@ -3,6 +3,7 @@ import type { TemplateSummaryDto } from '@/shared/contracts/templates.ts';
 import { ruleSummary } from '@/shared/copy/message-rules.ts';
 import { FormField, Input, Select, Textarea } from '../../ui/index.ts';
 import type { FieldDef } from '../passes/schema-form/index.ts';
+import { InfoTip } from './info-tip.tsx';
 import { CLEAR_CHOICES } from './labels.ts';
 import { LockScreenNotice } from './lock-screen.tsx';
 import { MatchEditor } from './match-editor.tsx';
@@ -138,7 +139,12 @@ export function StepMessage({
   return (
     <div className="flex flex-col gap-4">
       <FormField
-        label="Text"
+        label={
+          <>
+            Text
+            <InfoTip text="Keep private details out." />
+          </>
+        }
         required
         error={errors.message}
         help={`${state.message.length} of ${BROADCAST_MESSAGE_MAX}`}
