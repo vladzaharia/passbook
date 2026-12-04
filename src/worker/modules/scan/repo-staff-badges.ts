@@ -194,7 +194,10 @@ export async function countBadgesEver(
   return row?.n ?? 0;
 }
 
-/** The staff member has never had a badge, in any mode; a link that lands first refuses the batch. */
+/**
+ * The staff member has never had a badge, in any mode; a link that lands first refuses the batch.
+ * It borrows the `limit` reason: the PIN reset grant has no other limit check, so the caller maps that code alone.
+ */
 export const neverHadBadge = (staffId: string): Check =>
   tenantCheck(
     'limit',
