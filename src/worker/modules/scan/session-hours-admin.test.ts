@@ -99,7 +99,8 @@ describe('session hours in the console', () => {
 
   it('edits hours over a stored schedule that no longer parses, and audits it', async () => {
     const s = await session();
-    await run(fixture.kit.env.DB, "UPDATE scanning_sessions SET hours = '{bad' WHERE id = ?", [
+    await run(fixture.kit.env.DB, 'UPDATE scanning_sessions SET hours = ? WHERE id = ?', [
+      '{"mon":"x"}',
       s.id,
     ]);
     const res = await fixture.call('PATCH', `/scanning-sessions/${s.id}`, {
