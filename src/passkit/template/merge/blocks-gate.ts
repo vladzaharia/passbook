@@ -8,7 +8,7 @@
  */
 import type { PrintDesign } from '../../print/schema.ts';
 import type { Json, TemplateManifest } from '../../types.ts';
-import { paperManifestIssues } from '../paper-issues.ts';
+import { paperManifestIssues } from '../paper-static.ts';
 import { conflictId, eq, isObj, type V } from './map.ts';
 import type { Cx } from './types.ts';
 

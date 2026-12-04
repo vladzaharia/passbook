@@ -61,9 +61,11 @@ if (cmd === 'list') {
     problems.push(
       ...configProblems(folder, config, mainFacts).map((p) => `workers/${folder}: ${p}`),
     );
-    if (process.argv.includes('--secrets') && problems.length === 0) {
+    const required = config.secrets?.required ?? [];
+    // A Worker with no required secret has nothing to list, and one not deployed yet cannot be asked.
+    if (process.argv.includes('--secrets') && problems.length === 0 && required.length > 0) {
       const listed = wrangler('secret', 'list', '--format', 'json', '--config', configArg(folder));
-      const missing = missingSecrets(config.secrets?.required ?? [], listed);
+      const missing = missingSecrets(required, listed);
       if (missing.length > 0)
         problems.push(
           `workers/${folder}: missing secret(s) ${missing.join(', ')}. Set each with: npx wrangler secret put <NAME> --config ${configArg(folder)}. Every production deploy stops until then; see docs/operations.md, Automatic deploys, "Adding an auxiliary Worker".`,

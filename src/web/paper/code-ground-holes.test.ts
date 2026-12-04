@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { inset } from '../../passkit/print/box.ts';
 import { fillFact, groundProblems } from '../../passkit/print/ground-rule.ts';
 import { PrintDesignSchema } from '../../passkit/print/schema.ts';
-import { paperManifestIssues } from '../../passkit/template/paper.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../passkit/template/paper-fixtures.ts';
+import { paperManifestIssues } from '../../passkit/template/paper-static.ts';
 import { build, issues, type Setup, sceneOf, WORST_CODE } from './code-ground-fixtures.ts';
 
 const well: Setup = {
