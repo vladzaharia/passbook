@@ -20,6 +20,7 @@ import { LazyOperatorPanel } from './operator/lazy-operator-panel.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
+import { usePracticeLayer } from './practice-ui/practice-layer.tsx';
 import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { CameraLayer } from './ui/camera-layer.tsx';
@@ -113,6 +114,7 @@ export function ScanLoop({
     hosts: !workspace,
   });
   const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
+  const practice = usePracticeLayer({ api, session, s, now: Date.now });
   const lastUndo = last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > now;
   const menu = (
     <LoopMenu
@@ -144,8 +146,11 @@ export function ScanLoop({
       {sync ? <SyncChip state={sync} /> : null}
       {access.chips}
       {tags.chip}
+      {practice.chip}
     </>
   );
+  const screen = loopScreen(session, s.started || auto);
+  const screenOf = screen.s === 'start' ? { ...screen, extra: practice.startExtra } : screen;
   const appView = (
     <ScanAppView
       branding={branding}
@@ -154,7 +159,7 @@ export function ScanLoop({
       sidebar={
         operatorPane ? <LazyOperatorPanel api={api} runtime={runtime} session={session} /> : null
       }
-      screen={loopScreen(session, s.started || auto)}
+      screen={screenOf}
       capsule={{
         logoUrl,
         orgName: scanner?.orgName ?? session.admin?.orgs[0]?.name ?? '',
@@ -210,20 +215,23 @@ export function ScanLoop({
         />
       }
       dockRow={
-        tags.dock ?? (
-          <DoorDock
-            outcome={result}
-            runtime={runtime}
-            open={open}
-            onError={setCameraError}
-            inside={access.inside}
-            tags={tags}
-            approval={handheld ? desk : undefined}
-            approving={approving !== null}
-            handheld={handheld}
-            direction={access.direction}
-          />
-        )
+        <>
+          {practice.coach}
+          {tags.dock ?? (
+            <DoorDock
+              outcome={result}
+              runtime={runtime}
+              open={open}
+              onError={setCameraError}
+              inside={access.inside}
+              tags={tags}
+              approval={handheld ? desk : undefined}
+              approving={approving !== null}
+              handheld={handheld}
+              direction={access.direction}
+            />
+          )}
+        </>
       }
       strip={
         tags.strip ??
@@ -267,6 +275,7 @@ export function ScanLoop({
         appView
       )}
       {access.layer}
+      {practice.layer}
       {tags.layer}
       <ScanOverlays
         allowPeople={scanner?.settings.lookup ?? true}

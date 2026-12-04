@@ -21,6 +21,7 @@ import { KioskVisual } from './visual-kiosk.tsx';
 import { VisualLookup } from './visual-lookup.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OPERATOR_CASES, OperatorVisual } from './visual-operator.tsx';
+import { PRACTICE_CASES, PracticeVisual } from './visual-practice.tsx';
 import { PinResetVisual, StaffVisual } from './visual-staff.tsx';
 import { STAGE_KINDS, StageVisual } from './visual-stage.tsx';
 import { TAG_SCENARIOS, TagVisual } from './visual-tags.tsx';
@@ -271,6 +272,10 @@ export function ScanVisualGallery() {
   if (surface === 'duo') return <DuoVisual status={status} />;
   if (surface === 'tray')
     return <TrayVisual tray={TRAY_CASES.find((c) => c === params.get('case')) ?? 'enter'} />;
+  if (surface === 'practice')
+    return (
+      <PracticeVisual scenario={PRACTICE_CASES.find((c) => c === params.get('case')) ?? 'start'} />
+    );
   if (surface === 'access')
     return (
       <AccessVisual scenario={ACCESS_SCENARIOS.find((c) => c === params.get('case')) ?? 'grant'} />
