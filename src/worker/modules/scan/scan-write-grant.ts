@@ -187,7 +187,12 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
 }
 
 /** Every table a scan write grant may name; each purpose lists what it writes. */
-export const SCAN_STOP_TABLES = ['scans', 'pass_events', 'scan_retention_proofs'];
+export const SCAN_STOP_TABLES = [
+  'scans',
+  'pass_events',
+  'scan_retention_proofs',
+  'scan_retention_seals',
+];
 /** A held or committed scan also returns its verified PIN's attempt (`counters`). */
 export const SCAN_HELD_TABLES = [...SCAN_STOP_TABLES, 'counters'];
 export const SCAN_COMMIT_TABLES = [
