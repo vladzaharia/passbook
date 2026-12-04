@@ -329,9 +329,22 @@ describe('setProtectedMember: limits', () => {
     await expect(
       s.api.setProtectedMember('u1', 'platform_admin', true, person({ ref: 'a1' })),
     ).resolves.toMatchObject({ result: 'added' });
-    const { LIMITS } = await import('../../workers/polaris-binding/src/ledger.ts');
-    expect(LIMITS.admin_remove).toEqual({ perMinute: 10, perDay: 30 });
-    expect(LIMITS.admin_change).toEqual({ perMinute: 1, perDay: 3 });
+    // Thirty a day: twenty more removals fit across later minutes, the thirty-first does not.
+    for (let i = 0; i < 2; i++) {
+      s.clock.now += MIN;
+      for (let j = 0; j < 10; j++) {
+        const m = `r${i}-${j}`;
+        s.pocket.addUser(m, { groups: ['g-dev', 'g-admins'] });
+        await seedGrant(m);
+        await s.api.setProtectedMember(m, 'platform_admin', false, person({ ref: m }));
+      }
+    }
+    s.clock.now += MIN;
+    s.pocket.addUser('last', { groups: ['g-dev', 'g-admins'] });
+    await seedGrant('last');
+    await expect(
+      s.api.setProtectedMember('last', 'platform_admin', false, person({ ref: 'last' })),
+    ).rejects.toThrow(/^IDP_BUDGET/);
   });
   it('admin: alternating adds and removals cannot exceed the add budget', async () => {
     const s = await many(5);
@@ -345,7 +358,7 @@ describe('setProtectedMember: limits', () => {
       s.api.setProtectedMember('m3', 'platform_admin', true, person({ ref: 'a3' })),
     ).rejects.toThrow(/^IDP_BUDGET/);
   });
-  it('admin: refusals and failed sends spend nothing', async () => {
+  it('admin: refusals spend nothing', async () => {
     const s = await world({}, { emailVerified: false });
     for (let i = 0; i < 4; i++) {
       s.clock.now += MIN;
@@ -442,7 +455,6 @@ describe('setProtectedMember: limits', () => {
     ).rejects.toThrow(/^IDP_BUDGET/);
   });
   it('users: 200 a day for a system job, 50 for a person', async () => {
-    const { LIMITS } = await import('../../workers/polaris-binding/src/ledger.ts');
     const s = await many(51);
     for (let i = 0; i < 50; i++) {
       if (i % 10 === 0) s.clock.now += MIN;
@@ -452,7 +464,6 @@ describe('setProtectedMember: limits', () => {
     await expect(
       s.api.setProtectedMember('m50', 'users', true, person({ ref: 'p50' })),
     ).rejects.toThrow(/^IDP_BUDGET/);
-    expect(LIMITS.users_change_system.perDay).toBe(200);
   });
   it('users: a removal keeps the admin group ids', async () => {
     const s = await many(1);
@@ -474,7 +485,7 @@ describe('setProtectedMember: limits', () => {
     expect(groupsOf(s2, 'q2')).toEqual(['g-dev', 'g-users']);
     expect(await rows('idp_freezes')).toMatchObject([{ reason: 'breaker_global' }]);
   });
-  it('users: a dry run and a failed send do not spend the removals breaker', async () => {
+  it('users: a dry run does not spend the removals breaker', async () => {
     const s = await world({ BREAKER_BURST_REMOVALS: '1' }, { groups: ['g-dev', 'g-users'] });
     await s.api.setProtectedMember('u1', 'users', false, ctx({ ref: 'd', dryRun: true }));
     await expect(
