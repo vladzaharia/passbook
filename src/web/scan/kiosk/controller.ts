@@ -38,12 +38,8 @@ const unreachable = (error: unknown): boolean =>
  */
 export function createKioskController(deps: KioskDeps) {
   const { clock } = deps;
-  let exited = false;
-  const api = guardKioskApi(deps.api, () => {
-    if (exited) return;
-    exited = true;
-    deps.onExit?.();
-  });
+  // The guard tells once per run of failures and re-arms after a call succeeds.
+  const api = guardKioskApi(deps.api, () => deps.onExit?.());
   const newId = deps.newId ?? scanId;
   let state = initialState(null, clock.now());
   let listFresh = false;

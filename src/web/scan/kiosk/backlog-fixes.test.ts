@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { KIOSK_COPY } from '../../../shared/copy/scan-kiosk.ts';
+import { ScanApiError } from '../api/scan-api.ts';
 import { createKioskController } from './controller.ts';
 import { CONFIG, fresh, run, T0 } from './fixtures.test-support.ts';
 import { nextDeadline } from './reduce.ts';
@@ -49,13 +50,9 @@ function setup() {
       sig: 's',
     }),
   });
-  const controller = createKioskController({
-    api: server.api,
-    clock,
-    scannerId: 'sc1',
-    onExit: vi.fn(),
-  });
-  return { clock, server, controller };
+  const onExit = vi.fn();
+  const controller = createKioskController({ api: server.api, clock, scannerId: 'sc1', onExit });
+  return { clock, server, controller, onExit };
 }
 
 describe('stop', () => {
@@ -73,5 +70,28 @@ describe('stop', () => {
     s.controller.stop();
     await s.clock.advance(10);
     expect(s.server.staff.staffSignOut).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('device gone', () => {
+  it('tells the owner again after a call succeeded in between', async () => {
+    const s = setup();
+    const gone = new ScanApiError({ status: 401, code: 'SCANNER_REVOKED', detail: 'x' });
+    const ok = { staff: { name: 'Dana', role: 'desk' }, expiresAt: T0 + 120_000 };
+    s.server.staff.staffSignIn.mockRejectedValueOnce(gone);
+    await s.controller.start();
+    s.controller.dispatch({ type: 'open', to: 'staff' });
+    s.controller.dispatch({ type: 'staffPin', pin: '123456' });
+    await s.clock.advance(10);
+    expect(s.onExit).toHaveBeenCalledTimes(1);
+    s.server.staff.staffSignIn.mockResolvedValueOnce(ok);
+    s.controller.dispatch({ type: 'staffPin', pin: '123456' });
+    await s.clock.advance(10);
+    s.controller.dispatch({ type: 'done' });
+    s.server.staff.staffSignIn.mockRejectedValueOnce(gone);
+    s.controller.dispatch({ type: 'open', to: 'staff' });
+    s.controller.dispatch({ type: 'staffPin', pin: '123456' });
+    await s.clock.advance(10);
+    expect(s.onExit).toHaveBeenCalledTimes(2);
   });
 });
