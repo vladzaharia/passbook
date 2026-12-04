@@ -28,14 +28,18 @@ final class ExitReasons {
         }
     }
 
-    /** Reports for failure exits newer than {@code since}, oldest first. {@code seen} gets the newest timestamp read. */
-    static List<CrashReport> reports(List<? extends Exit> exits, long since, String appVersion, String os, long[] seen) {
+    /** Reports for failure exits newer than {@code since}, oldest first; a {@code CRASH} within seconds of {@code uncaughtAt} (-1 for none) is skipped. {@code seen} gets the newest timestamp read. */
+    static List<CrashReport> reports(List<? extends Exit> exits, long since, String appVersion, String os, long[] seen,
+                                      long uncaughtAt) {
         List<CrashReport> out = new ArrayList<>();
         for (Exit exit : exits) {
             if (exit.timestamp() <= since) continue;
             if (exit.timestamp() > seen[0]) seen[0] = exit.timestamp();
             String kind = kind(exit.reason());
             if (kind == null) continue;
+            // The uncaught record of the same Java crash carries the frames; this exit is its duplicate.
+            if (exit.reason() == ApplicationExitInfo.REASON_CRASH && uncaughtAt >= 0
+                && exit.timestamp() >= uncaughtAt - 1000 && exit.timestamp() <= uncaughtAt + 10000) continue;
             String detail = "exit:" + kind + " imp:" + exit.importance() + " status:" + exit.status();
             out.add(new CrashReport("x" + exit.timestamp(), kind, exit.timestamp(), appVersion, os, detail));
         }

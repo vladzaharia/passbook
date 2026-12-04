@@ -35,7 +35,7 @@ final class DiagnosticsHandler implements BridgeHandler {
         try {
             CrashReport last = UncaughtRecorder.take(record, version, os);
             if (last != null) queue.add(last);
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) collectExits(activity, version, os);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) collectExits(activity, version, os, last == null ? -1 : last.at);
         } catch (RuntimeException failure) {
             Log.w("PassBook", "diagnostics.collect_failed");
         }
@@ -44,7 +44,7 @@ final class DiagnosticsHandler implements BridgeHandler {
     }
 
     @RequiresApi(Build.VERSION_CODES.R)
-    private void collectExits(ComponentActivity activity, String version, String os) {
+    private void collectExits(ComponentActivity activity, String version, String os, long uncaughtAt) {
         ActivityManager manager = activity.getSystemService(ActivityManager.class);
         if (manager == null) return;
         List<ExitReasons.Exit> exits = new ArrayList<>();
@@ -56,7 +56,7 @@ final class DiagnosticsHandler implements BridgeHandler {
         });
         long[] seen = { queue.lastExit() };
         long since = queue.lastExit();
-        for (CrashReport report : ExitReasons.reports(exits, since, version, os, seen)) queue.add(report);
+        for (CrashReport report : ExitReasons.reports(exits, since, version, os, seen, uncaughtAt)) queue.add(report);
         queue.seenExit(seen[0]);
     }
 

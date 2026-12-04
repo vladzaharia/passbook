@@ -107,7 +107,7 @@ public final class CrashDiagnosticsTest {
             new FakeExit(ApplicationExitInfo.REASON_CRASH_NATIVE, 300), new FakeExit(ApplicationExitInfo.REASON_CRASH, 200),
             new FakeExit(ApplicationExitInfo.REASON_LOW_MEMORY, 150), new FakeExit(ApplicationExitInfo.REASON_CRASH, 100));
         long[] seen = { 100 };
-        List<CrashReport> reports = ExitReasons.reports(exits, 100, "1.0", "android-34", seen);
+        List<CrashReport> reports = ExitReasons.reports(exits, 100, "1.0", "android-34", seen, -1);
         assertEquals(4, reports.size());
         assertEquals("oom", reports.get(0).kind);
         assertEquals("crash", reports.get(1).kind);
@@ -117,5 +117,19 @@ public final class CrashDiagnosticsTest {
         assertEquals(400L, seen[0]);
         for (CrashReport r : reports) assertTrue(CODE.matcher(r.detail).matches() && r.detail.length() <= 200);
         assertNull(ExitReasons.kind(ApplicationExitInfo.REASON_SIGNALED));
+    }
+
+    @Test public void javaCrashWithUncaughtRecordIsReportedOnce() {
+        List<ExitReasons.Exit> exits = List.of(
+            new FakeExit(ApplicationExitInfo.REASON_ANR, 5000), new FakeExit(ApplicationExitInfo.REASON_CRASH_NATIVE, 1500),
+            new FakeExit(ApplicationExitInfo.REASON_CRASH, 1200));
+        long[] seen = { 0 };
+        List<CrashReport> reports = ExitReasons.reports(exits, 0, "1.0", "android-34", seen, 1000);
+        assertEquals(2, reports.size());
+        assertEquals("native", reports.get(0).kind);
+        assertEquals("anr", reports.get(1).kind);
+        assertEquals(5000L, seen[0]);
+        long[] again = { 0 };
+        assertEquals(1, ExitReasons.reports(List.of(new FakeExit(ApplicationExitInfo.REASON_CRASH, 90000)), 0, "1.0", "android-34", again, 1000).size());
     }
 }
