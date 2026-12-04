@@ -47,11 +47,11 @@ function parseCc(b: number[]): Type4Gate['cc'] {
 
 /**
  * The gate after the card start GetVersion probe. `resp` is the card's answer with its status word, or empty when
- * the exchange threw or timed out. Vendor 04 (any type) or no usable answer is `secure`; any other answer clears it.
+ * the exchange threw or timed out. Vendor 04 (any type), a status-only 91xx answer or no usable answer is `secure`; any other answer clears it.
  */
 export function type4Probe(g: Type4Gate, resp: string): Type4Gate {
   const r = bytes(resp);
-  const secure = r === null || r.length < 2 || (r.length >= 3 && r[0] === 0x04);
+  const secure = r === null || r.length < 2 || (r.length >= 3 && r[0] === 0x04) || (r.length === 2 && r[0] === 0x91);
   return { ...g, secure };
 }
 
