@@ -307,7 +307,7 @@ describe('L28: a stored token goes only where it was issued', () => {
     expect(calls[0]?.args).toEqual(['-i']);
     expect(calls[0]?.args.join(' ')).not.toContain(TOKEN);
     expect(calls[0]?.stdin).toMatch(
-      /^add-generic-password -U -s passbook-cli -a "https:\/\/passbook\.mobile" -w [\w-]+\n$/,
+      /^add-generic-password -U -T "" -s passbook-cli -a "https:\/\/passbook\.mobile" -w [\w-]+\n$/,
     );
     expect(keychainStore('win32', exec)).toBeNull();
   });

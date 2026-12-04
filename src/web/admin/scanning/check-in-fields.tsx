@@ -14,6 +14,7 @@ export function CheckInFields({
   disabled = false,
   timeZone,
   resourceMode,
+  hideType = false,
 }: {
   rules: CheckInPolicy;
   defaults?: CheckInPolicy;
@@ -22,6 +23,8 @@ export function CheckInFields({
   disabled?: boolean;
   timeZone?: string;
   resourceMode?: Mode;
+  /** The caller shows the check-in type as tiles. */
+  hideType?: boolean;
 }) {
   const orgZone = useOrgTimeZone(orgId);
   const zone = timeZone ?? orgZone;
@@ -34,27 +37,29 @@ export function CheckInFields({
   const effective = { ...defaults, ...rules };
   return (
     <fieldset disabled={disabled} className="grid min-w-0 gap-4 @[36rem]:grid-cols-2">
-      <FormField label="Check-in type">
-        {(p) => (
-          <Select
-            {...p}
-            value={rules.mode ?? 'inherit'}
-            onValueChange={(mode) => {
-              const next = { ...rules };
-              if (mode === 'inherit') delete next.mode;
-              else next.mode = mode as CheckInPolicy['mode'];
-              onChange(next);
-            }}
-            options={[
-              { value: 'inherit', label: 'Use pass or template rules' },
-              { value: 'single', label: 'One scan; no check-out' },
-              { value: 'daily', label: 'Once per day' },
-              { value: 'unlimited', label: 'Unlimited scans' },
-              { value: 'in_out', label: 'Track in / out' },
-            ]}
-          />
-        )}
-      </FormField>
+      {hideType ? null : (
+        <FormField label="Check-in type">
+          {(p) => (
+            <Select
+              {...p}
+              value={rules.mode ?? 'inherit'}
+              onValueChange={(mode) => {
+                const next = { ...rules };
+                if (mode === 'inherit') delete next.mode;
+                else next.mode = mode as CheckInPolicy['mode'];
+                onChange(next);
+              }}
+              options={[
+                { value: 'inherit', label: 'Use pass or template rules' },
+                { value: 'single', label: 'One scan; no check-out' },
+                { value: 'daily', label: 'Once per day' },
+                { value: 'unlimited', label: 'Unlimited scans' },
+                { value: 'in_out', label: 'Track in / out' },
+              ]}
+            />
+          )}
+        </FormField>
+      )}
       <FormField label="Event restriction">
         {(p) => (
           <Select

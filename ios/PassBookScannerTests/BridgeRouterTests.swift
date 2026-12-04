@@ -118,7 +118,7 @@ final class BridgeRouterTests: XCTestCase {
     func testAppFeaturesAreScanAckScanSettleAndNativeSignIn() {
         let emitter = RecordingEmitter()
         let kit = BridgeFactory.make(hardware: ScannerHardware(), state: BridgeState(), context: BridgeContext(emitter: emitter))
-        XCTAssertEqual(kit.router.features, ["scanAck", "scanSettle", "nativeSignIn"])
+        XCTAssertEqual(kit.router.features, ["scanAck", "scanSettle", "nativeSignIn", "displays"])
         XCTAssertEqual(kit.router.handlers.count, 15)
     }
 
@@ -163,7 +163,7 @@ final class BridgeRouterTests: XCTestCase {
     func testPlaceholdersClaimNoOpAndAdvertiseNothing() {
         let (router, emitter) = make()
         router.registerPlaceholders()
-        XCTAssertEqual(router.handlers.count, 6)
+        XCTAssertEqual(router.handlers.count, 4)
         XCTAssertTrue(router.handlers.allSatisfy { $0.ops.isEmpty && $0.features.isEmpty })
         hello(router)
         router.dispatch(["version": 2, "op": "signIn", "id": "x"])

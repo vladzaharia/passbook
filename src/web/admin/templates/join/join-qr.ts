@@ -4,7 +4,7 @@ import {
   loadBarcodeEngine,
   type ToSvg,
 } from '../../../pass-card/barcode-engine.ts';
-import { qrDataUri } from '../../../portal/holder-qr.tsx';
+import { qrDataUri } from '../../../ui/qr-tile.tsx';
 
 /** The link's QR as a data: image; null until the encoder loads, `failed` when it cannot. */
 export function useJoinQr(value: string | null): { src: string | null; failed: boolean } {

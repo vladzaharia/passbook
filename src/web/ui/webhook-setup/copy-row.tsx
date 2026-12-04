@@ -5,7 +5,7 @@ import { cn } from '../../lib/cn.ts';
 import { Button } from '../button.tsx';
 
 /** "Endpoint URL" reads "endpoint URL" in a sentence; an acronym on its own stays. */
-const lower = (s: string) =>
+export const inSentence = (s: string) =>
   /^[A-Z][a-z]/.test(s) ? `${s.charAt(0).toLowerCase()}${s.slice(1)}` : s;
 
 // "Copied" holds on a row until the next copy anywhere: one value is current at a time.
@@ -51,9 +51,11 @@ export function CopyRow({ label, value, what, showLabel = true, className }: Cop
       <Button
         variant="outline"
         size="sm"
-        aria-label={copied ? `${label} copied` : `Copy ${lower(label)}`}
+        aria-label={copied ? `${label} copied` : `Copy ${inSentence(label)}`}
         iconStart={copied ? <Check aria-hidden className="wl-check" /> : <Copy aria-hidden />}
-        onClick={() => void copyText(value, what ?? lower(label)).then((ok) => ok && mark(key))}
+        onClick={() =>
+          void copyText(value, what ?? inSentence(label)).then((ok) => ok && mark(key))
+        }
       >
         {copied ? 'Copied' : 'Copy'}
       </Button>

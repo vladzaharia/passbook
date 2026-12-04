@@ -1,8 +1,10 @@
 import { grant, grantedBatch } from '../../platform/authority.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
+import type { Actor } from '../../platform/context.ts';
 import { first } from '../../platform/db.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
 import { RACE_TEMPLATE_ASSIGN } from '../scan/race-tags.ts';
 import type { PlatformSessionAuthority } from './access.ts';
 import type { TemplateRow } from './repo.ts';
@@ -50,6 +52,7 @@ export async function assignTemplateOrg(
   orgId: string | null,
   authority: PlatformSessionAuthority,
   now: number,
+  auditActor: Actor,
 ): Promise<boolean> {
   const principal = (target: string) =>
     ({
@@ -84,6 +87,16 @@ export async function assignTemplateOrg(
     require: 'one',
     returning: ['id'],
     tag: RACE_TEMPLATE_ASSIGN,
+  });
+  // Commits in the same batch, so the move and its audit row stand or fall together.
+  grantedAudit(writer, ctx, {
+    orgId: orgId ?? row.orgId,
+    actorType: auditActor.type,
+    actorId: auditActor.id,
+    action: 'template.assign_org',
+    targetType: 'template',
+    targetId: id,
+    detail: { from: row.orgId, to: orgId },
   });
   try {
     const results = await grantedBatch(ctx.env.DB, [...touched, writer]);

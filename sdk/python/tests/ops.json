@@ -4670,40 +4670,6 @@
   }
  },
  {
-  "id": "identities.postIdentitiesByIdRenew",
-  "call": "identities.renew",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/identities/{id}/renew",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "id": "x",
-   "orgId": "x",
-   "kind": "provision",
-   "targetType": "identity",
-   "targetId": "x",
-   "state": "queued",
-   "step": "x",
-   "attempt": 0,
-   "waitingFor": "x",
-   "errorCode": "x",
-   "createdAt": 0,
-   "updatedAt": 0,
-   "finishedAt": 0
-  }
- },
- {
   "id": "identities.postIdentitiesByIdRetire",
   "call": "identities.retire",
   "published": true,
@@ -9344,6 +9310,7 @@
      "failed24h": 0,
      "uncertain": 0,
      "uncertainWaiting": 0,
+     "unconfirmedClosed": 0,
      "callbackAt": 0
     }
    ]
@@ -17809,6 +17776,33 @@
     "at": 0,
     "scannerName": "x"
    }
+  }
+ },
+ {
+  "id": "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite",
+  "call": "scan_staff.badges.send_invite",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scan-staff/{id}/badges/{badgeId}/invite",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "badgeId",
+    "py": "badge_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "invitedAt": 0
   }
  },
  {

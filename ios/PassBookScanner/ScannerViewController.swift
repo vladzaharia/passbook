@@ -147,7 +147,10 @@ final class ScannerViewController: UIViewController, WKScriptMessageHandler {
         if Self.primary === self { Self.primary = nil }
     }
 
-    func refreshCapabilities() { capabilities.refresh() }
+    func refreshCapabilities() {
+        capabilities.refresh()
+        kit.displays.refresh()
+    }
 
     func pump() { scan.pump() }
 

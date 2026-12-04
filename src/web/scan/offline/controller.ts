@@ -11,7 +11,7 @@ import { localOutcome } from '../machine/outcome.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { Counts, ScanInput, ScanOutcome } from '../machine/types.ts';
 import { decide } from './decide.ts';
-import { rosterHash } from './hash.ts';
+import { rollingRosterForm, rosterHash } from './hash.ts';
 import { pendingOf, type QueueStore } from './queue-store.ts';
 import { type QueueView, queueView } from './queue-view.ts';
 import type { RosterApi, RosterStore } from './roster.ts';
@@ -53,6 +53,8 @@ export interface OfflineDeps {
 /** The hashes a read could be on the list as: the code as read, and its scan-code form. */
 async function hashesOf(code: string): Promise<string[]> {
   const read = code.trim();
+  const rolling = rollingRosterForm(read);
+  if (rolling) return [await rosterHash(rolling)];
   const printed = normalisePrintCode(read);
   const upper = read.toUpperCase().replace(/[\s-]/g, '');
   const canonical = 'code' in printed ? printed.code : SCAN_CODE.test(upper) ? upper : read;
