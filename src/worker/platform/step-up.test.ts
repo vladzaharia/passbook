@@ -423,6 +423,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/platform/billing/quotes/:id/send",
         "POST /api/v1/platform/billing/quotes/estimate",
         "POST /api/v1/platform/catalog/versions/:id/publish",
+        "POST /api/v1/platform/catalog/versions/:id/publish/cancel",
         "POST /api/v1/platform/catalog/versions/:id/retire",
         "POST /api/v1/platform/cli-tokens/revoke",
         "POST /api/v1/platform/device-passes/unblock",
