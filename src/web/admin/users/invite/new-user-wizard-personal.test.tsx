@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { dismissStepUp } from '@/web/lib/step-up.ts';
 import { membershipFixture, renderApp } from '@/web/lib/test-utils.tsx';
-import { handlers, next, open } from './provision-test-kit.tsx';
+import { handlers, open, pickRoles, toAccess } from './provision-test-kit.tsx';
 
 afterEach(() => {
   dismissStepUp();
@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 describe('New user wizard organization picker', () => {
-  it('never offers a personal org', async () => {
+  it('never offers a personal org to a member either', async () => {
     await renderApp('/admin/users', {
       ...handlers(true),
       memberships: [
@@ -19,10 +19,8 @@ describe('New user wizard organization picker', () => {
       ],
     });
     const { ui, dialog } = await open();
-    await ui.type(within(dialog).getByLabelText(/Email/), 'new@example.com');
-    await next(ui, dialog);
-    await next(ui, dialog);
-    await ui.click(within(dialog).getByRole('radio', { name: 'Existing' }));
+    await toAccess(ui, dialog);
+    await pickRoles(ui, dialog, 'Console Access');
     await ui.click(within(dialog).getByRole('combobox', { name: /Organization/ }));
     expect(await screen.findByRole('option', { name: 'Acme' })).toBeInTheDocument();
     expect(screen.queryByRole('option', { name: 'Personal' })).not.toBeInTheDocument();
