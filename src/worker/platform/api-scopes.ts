@@ -63,6 +63,8 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'identities:write': 'org:manage',
   'billing:read': 'billing:read',
   'billing:write': 'billing:manage',
+  'data-requests:read': 'org:read',
+  'data-requests:write': 'org:manage',
   'assistant:run': 'templates:author',
 };
 
@@ -94,6 +96,9 @@ const presetScope = (scope: TenantScope) =>
   !NOT_TENANT_AUTHORITY.includes(scope) &&
   // Reading the org's audit log is named on a key, never carried by a role.
   scope !== 'audit:read' &&
+  // Holder data requests carry erasure: named on a key, never carried by a role.
+  scope !== 'data-requests:read' &&
+  scope !== 'data-requests:write' &&
   // Changing what the org pays: named on a key, never carried by a role (the money-route flag).
   scope !== 'billing:write' &&
   // Tags open doors: named on a key, never carried by a role.

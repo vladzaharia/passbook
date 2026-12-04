@@ -31,6 +31,8 @@ export const SCOPE_LABEL: Record<string, string> = {
   'members:read': 'Read members and developers',
   'billing:read': 'Read the billing summary',
   'billing:write': 'Change what the org pays or gets',
+  'data-requests:read': 'Read holder data requests',
+  'data-requests:write': 'File and work holder data requests',
   'members:write': 'Invite and remove members and developers (Live keys)',
   'api-keys:write': 'Manage its own child keys',
   'platform:read': 'Read the platform, claim values and invitation addresses',

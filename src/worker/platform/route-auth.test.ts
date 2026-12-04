@@ -347,6 +347,8 @@ describe('mintable scopes', () => {
       'members:write',
       'billing:read',
       'billing:write',
+      'data-requests:read',
+      'data-requests:write',
       'assistant:run',
       // A Platform key's scopes join as routes accept them (platform-keys L2); route-inventory.test.ts pins the list.
       ...MINTABLE_PLATFORM_SCOPES,
