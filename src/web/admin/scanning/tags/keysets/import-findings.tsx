@@ -30,7 +30,7 @@ function SkippedDownload({ result }: { result: ImportResult }) {
       <Download aria-hidden />
       {result.moreProblems > 0
         ? `Download the first ${result.problems.length} skipped rows`
-        : "Download skipped rows"}
+        : 'Download skipped rows'}
     </a>
   );
 }
