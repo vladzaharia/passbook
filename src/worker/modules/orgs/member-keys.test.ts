@@ -192,7 +192,18 @@ describe('memberships by key', () => {
   });
 
   it('lets a narrow key revoke or demote a pass_operator it could not give', async () => {
-    const k = await key(['members:write', 'org:read']);
+    const k = await key([
+      'members:write',
+      'org:read',
+      'templates:read',
+      'passes:read',
+      'messages:read',
+      'scans:read',
+      'audit:read',
+      'logs:read',
+      'connections:read',
+      'billing:read',
+    ]);
     const gone = await member('pass_operator');
     const demoted = await member('pass_operator');
     expect((await patch(k.headers, demoted.membershipId, ['read_only'])).status).toBe(200);
