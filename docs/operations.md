@@ -141,6 +141,7 @@ Breaker: more than 20 session endings in ten minutes latches it for 24 hours: no
 The `alerts` Worker (`workers/alerts`) is a tail consumer of the main Worker, `polaris-binding` and `apple-provisioner` (`tail_consumers` in each `wrangler.jsonc`). It matches log lines against `src/shared/alert-codes.ts` and mails the platform admins, plus `ALERT_TO` and `ALERT_WEBHOOK_URL` when set. It has no route, no traces and no invocation logs, and never reads the tail event's request.
 
 - **Add a code**: add it to `ALERT_CODES` and log it at warn or error with a literal `code` (`alert('error', '<code>')` in an auxiliary Worker), then add a row below. `node tools/check-log-codes.ts` fails when the list, the code and this table disagree, or when a `fields` entry could carry a secret.
+- **Quiet provisioner**: `apple-provisioner` has no cron, so `identities.provisioner_beat` (daily) calls its read-only `calls` RPC. "No tail events from apple-provisioner" therefore means the tail consumer or the provisioner is broken.
 - **Deploy**: `alerts` deploys before every Worker that names it (`deployOrder` in `tools/lib/aux-workers.ts`). The first main deploy with `tail_consumers` uses `--first`. After the main deploy the `Alerts tail check` step reads each live script's settings (`node tools/deploy-workers.ts tails wallet polaris-binding apple-provisioner`) and fails when one lacks `alerts`.
 - **Config guard**: `node tools/deploy-workers.ts check` fails when a Worker or the main config lacks the `alerts` tail consumer, or `alerts` itself has traces, invocation logs or a tail of its own.
 
@@ -753,7 +754,7 @@ Owner setup: [Play Console Setup](runbooks/play-console-setup.md) and [TestFligh
 ## Native sign-in and app links
 
 - `vars.APP_LINK_IOS_APP_IDS` (comma list of `TEAMID.bundle.id`) feeds `/.well-known/apple-app-site-association`; empty or malformed answers 404.
-- `vars.APP_LINK_ANDROID` (comma list of SHA-256 signing fingerprints) feeds `/.well-known/assetlinks.json`; it ships empty, so the file 404s. The owner supplies the fingerprints (Play app signing key and the release key). `deploy:check` rejects malformed entries.
+- `vars.APP_LINK_ANDROID` (comma list of SHA-256 signing fingerprints) feeds `/.well-known/assetlinks.json`; empty answers 404. It holds the release key's certificate fingerprint (the `certificate SHA-256 digest` in each `android-v*` release's `signature.txt`), which signs the GitHub release, Obtainium and F-Droid builds (the F-Droid feed copies the release APKs unchanged). If Play distribution starts, Play App Signing re-signs with Google's key: add its fingerprint from Play Console, Test and release, App integrity. `deploy:check` rejects malformed entries.
 - `vars.OIDC_NATIVE_REQUIRE_AMR` (ships `phr`) is the `amr` a native sign-in must carry, falling back to `OIDC_REQUIRE_AMR`; `/auth/native/start` answers 503 only when both are empty. A token with no `amr` fails app sign-in with `PASSKEY_REQUIRED`.
 
 ## Runtime decisions

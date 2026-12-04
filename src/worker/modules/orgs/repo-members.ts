@@ -1,5 +1,5 @@
 import type { Check } from '../../platform/authority-checks.ts';
-import type { Principal } from '../../platform/authority-principal.ts';
+import { Binds, type Principal } from '../../platform/authority-principal.ts';
 import { authorityPredicate } from '../../platform/authority-read.ts';
 import { assertActorOnce } from '../../platform/authority-read-once.ts';
 import { all, first, type SqlValue } from '../../platform/db.ts';
@@ -35,19 +35,27 @@ export interface InvitationRow {
 const membershipSelect = `SELECT m.*, o.name AS org_name, o.slug AS org_slug, o.personal_user_id, o.kind AS org_kind, u.name AS user_name, ${knownEmailSql('u.primary_email')} AS user_email FROM org_memberships m
  JOIN orgs o ON o.id = m.org_id JOIN users u ON u.id = m.user_id`;
 /**
- * SQL for "this principal may bypass membership as a platform admin". The service passes
- * platformAdminSessionSql (passes/repo-authority.ts); it cannot be imported here without a cycle.
+ * "This principal may bypass membership as a platform admin": the `rawCheck` the service builds from
+ * platformAdminSessionSql (passes/repo-authority.ts), which cannot be imported here without a cycle. It is
+ * compiled to bare SQL here, outside the grant engine, so it must not name the actor row `a`.
  * A bare boolean is accepted for callers with no session to re-verify and grants nothing extra.
  */
-export interface AdminFence {
+export type AdminFence = Check | null;
+interface AdminSql {
   sql: string;
   params: SqlValue[];
 }
-const noAdmin: AdminFence = { sql: '0', params: [] };
-const adminFence = (admin: AdminFence | boolean): AdminFence =>
-  typeof admin === 'boolean' ? (admin ? { sql: '1', params: [] } : noAdmin) : admin;
+const noAdmin: AdminSql = { sql: '0', params: [] };
+const adminFence = (admin: AdminFence | boolean): AdminSql => {
+  if (typeof admin === 'boolean') return admin ? { sql: '1', params: [] } : noAdmin;
+  if (admin === null) return noAdmin;
+  const binds = new Binds();
+  const sql = admin.ok(binds, 'platform');
+  if (/\ba\./.test(sql)) throw new Error('The admin fence cannot reference the actor row.');
+  return { sql, params: binds.params };
+};
 // Repeat the manager authorization predicate at the read or mutation itself.
-const managerSql = (admin: AdminFence) => `EXISTS (SELECT 1 FROM users u JOIN orgs o ON o.id = ?
+const managerSql = (admin: AdminSql) => `EXISTS (SELECT 1 FROM users u JOIN orgs o ON o.id = ?
  WHERE u.id = ? AND u.status = 'active' AND o.status = 'active' AND
  ((o.personal_user_id IS NULL AND (${admin.sql})) OR EXISTS (SELECT 1 FROM org_memberships m, json_each(m.roles) r
  WHERE m.org_id = o.id AND m.user_id = u.id AND m.revoked_at IS NULL AND r.value = 'org_admin'

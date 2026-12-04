@@ -3389,6 +3389,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanStaff.badges.sendInvite", "POST", "/api/v1/scan-staff/id1/badges/id2/invite", false,
+		"", `{"invitedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanStaff.Badges.SendInvite(ctx, "id1", "id2")
+		},
+	},
+	{
 		"scanStaff.resetPin", "POST", "/api/v1/scan-staff/id1/reset-pin", false,
 		"", `{"pin":"x"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

@@ -20,24 +20,45 @@ final class Hardware {
     /**
      * A vendor scanner service with a broadcast-intent output. {@code verified} means the action, extra and
      * package name are all confirmed in the vendor's published documentation; others stay off unless
-     * {@link ReaderConfig#unverifiedScanners()} is set.
+     * {@link ReaderConfig#unverifiedScanners()} is set. {@code manufacturers} (lowercase prefixes of
+     * {@code Build.MANUFACTURER}) detect an engine that is part of the firmware and has no package to find.
+     * {@code typeExtra} names the symbology extra and {@code bytesExtra} the raw-bytes extra, when the vendor sends
+     * them. {@code keycodes} are the vendor's scan-trigger keys, consumed while the engine is in use.
      */
-    record Vendor(String name, List<String> packages, String action, String extra, boolean verified) {}
+    record Vendor(String name, List<String> packages, String action, String extra, boolean verified,
+                  List<String> manufacturers, List<String> categories, String typeExtra, String bytesExtra,
+                  Set<Integer> keycodes) {
+        Vendor(String name, List<String> packages, String action, String extra, boolean verified) {
+            this(name, packages, action, extra, verified, List.of(), List.of(), null, null, Set.of());
+        }
+    }
 
     static final List<Vendor> VENDORS = List.of(
         // Zebra: the action is chosen in the DataWedge profile; the app creates one that uses this action.
         new Vendor("zebra", List.of("com.symbol.datawedge"), "im.plrs.passbook.reader.action.SCAN",
-            "com.symbol.datawedge.data_string", true),
-        new Vendor("sunmi", List.of("com.sunmi.scanner"), "com.sunmi.scanner.ACTION_DATA_CODE_RECEIVED", "data", true),
-        // Honeywell: the action is chosen by the app that claims the scanner (needs the DECODE permission);
-        // there is no fixed default, so this one cannot work without a claim.
+            "com.symbol.datawedge.data_string", true, List.of("zebra", "symbol"), List.of(),
+            "com.symbol.datawedge.label_type", null, Set.of(102, 103, 104)),
+        // Sunmi: the scanner service must be set to broadcast output; it sends `data` and `source_byte`.
+        new Vendor("sunmi", List.of("com.sunmi.scanner"), "com.sunmi.scanner.ACTION_DATA_CODE_RECEIVED", "data", true,
+            List.of("sunmi"), List.of(), null, "source_byte", Set.of()),
+        // Honeywell: the action is chosen by the app that claims the scanner (needs the DECODE permission); the
+        // claim in ScanEngineHandler names this one. Extra names are from the Data Collection Intent API as
+        // remembered, not confirmed on a device.
         new Vendor("honeywell", List.of("com.intermec.datacollectionservice", "com.honeywell.decode.service"),
-            "com.honeywell.sample.action.BARCODE_DATA", "data", false),
+            "im.plrs.passbook.reader.action.HONEYWELL_SCAN", "data", false, List.of("honeywell"), List.of(), "codeId",
+            "dataBytes", Set.of()),
         // Urovo and Newland: action and extra are documented; the service package names are not confirmed.
         new Vendor("urovo", List.of("com.ubx.scanner", "com.ubx.datawedge"), "android.intent.ACTION_DECODE_DATA",
-            "barcode_string", false),
+            "barcode_string", false, List.of("urovo"), List.of(), "barcode_type", "barcode",
+            Set.of(520, 521, 522, 523)),
         new Vendor("newland", List.of("com.nlscan.android.scan", "com.nlscan.scanservice"),
-            "nlscan.action.SCANNER_RESULT", "SCAN_BARCODE1", false));
+            "nlscan.action.SCANNER_RESULT", "SCAN_BARCODE1", false, List.of("newland"), List.of(), null, null,
+            Set.of()),
+        // Datalogic: found by manufacturer only (no package name is known); the decode wedge's intent output.
+        new Vendor("datalogic", List.of(), "com.datalogic.decodewedge.decode_action",
+            "com.datalogic.decode.intentwedge.barcode_string", false, List.of("datalogic"),
+            List.of("com.datalogic.decodewedge.decode_category"), "com.datalogic.decode.intentwedge.barcode_type",
+            null, Set.of()));
 
     record Entry(String kind, String id, String name, boolean builtIn, Boolean connected, String state,
                  String facing, String trigger, String reason) {}
@@ -86,22 +107,32 @@ final class Hardware {
     static Registration registration(String configuredAction, List<Vendor> vendors) {
         List<String> actions = new ArrayList<>();
         if (configuredAction != null && !configuredAction.isEmpty()) actions.add(configuredAction);
-        for (Vendor vendor : vendors) if (!actions.contains(vendor.action())) actions.add(vendor.action());
-        return new Registration(actions, List.of("android.intent.category.DEFAULT"));
+        List<String> categories = new ArrayList<>(List.of("android.intent.category.DEFAULT"));
+        for (Vendor vendor : vendors) {
+            if (!actions.contains(vendor.action())) actions.add(vendor.action());
+            for (String category : vendor.categories()) if (!categories.contains(category)) categories.add(category);
+        }
+        return new Registration(actions, categories);
     }
 
     /** Same bounds as keyboard input: 1 to 2048 characters, no control characters. */
     static boolean validBarcode(String value) {
-        return value != null && !value.isEmpty() && value.length() <= 2048 && value.chars().noneMatch(Character::isISOControl);
+        return value != null && !value.isEmpty() && value.length() <= 2048 && value.codePoints().noneMatch(c -> Character.isISOControl(c) || Character.getType(c) == Character.FORMAT
+            || c == 0x2028 || c == 0x2029 || c == 0xFFFD);
     }
 
     /** Vendors whose scanner service is installed. */
-    static List<Vendor> present(Set<String> installed) {
+    static List<Vendor> present(Set<String> installed) { return present(installed, "", true); }
+
+    /** Vendors whose service is installed or whose maker built this device; unverified ones only when allowed. */
+    static List<Vendor> present(Set<String> installed, String manufacturer, boolean allowUnverified) {
+        String maker = manufacturer == null ? "" : manufacturer.toLowerCase(Locale.ROOT);
         List<Vendor> out = new ArrayList<>();
         for (Vendor vendor : VENDORS) {
-            for (String pkg : vendor.packages()) {
-                if (installed.contains(pkg)) { out.add(vendor); break; }
-            }
+            if (!vendor.verified() && !allowUnverified) continue;
+            boolean found = vendor.manufacturers().stream().anyMatch(maker::startsWith);
+            for (String pkg : vendor.packages()) found |= installed.contains(pkg);
+            if (found) out.add(vendor);
         }
         return out;
     }

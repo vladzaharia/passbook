@@ -3,6 +3,7 @@ import type { ScanStaffSchema, UpdateScanStaffSchema } from '../../../shared/con
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { withBadgeState } from './badge-onboarding.ts';
 import { credentialKeyOf } from './key-credentials.ts';
 import { adminGrant } from './repo-admin-grant.ts';
 import { getStaffBase, type ScanStaffRow, type StaffBase, staffSlot } from './repo-staff.ts';
@@ -58,7 +59,13 @@ export async function listStaffByKey(
   const page = rows.slice(0, limit);
   const last = page.at(-1);
   return {
-    items: page.map(plain),
+    items: await withBadgeState(
+      ctx.env.DB,
+      orgId,
+      authority.mode,
+      page.map(plain),
+      ctx.clock.now(),
+    ),
     ...(rows.length > limit && last ? { hasMore: true, nextCursor: encodeStaffCursor(last) } : {}),
   };
 }

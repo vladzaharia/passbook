@@ -58,8 +58,8 @@ const summary = (view: WalletPassView) => ({
 });
 
 describe('resolveWalletView over every starter and baked template', () => {
-  it('covers all twenty-five packages', () => {
-    expect(bakedSlugs()).toHaveLength(25);
+  it('covers all twenty-four packages', () => {
+    expect(bakedSlugs()).toHaveLength(24);
   });
 
   it.each(bakedSlugs())('%s', async (slug) => {

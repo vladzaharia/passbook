@@ -280,7 +280,7 @@ register(
     response: OkSchema,
   },
   async (c) => {
-    const result = await revokeAllMySessions(serviceContext(c), currentUserId(c));
+    const result = await revokeAllMySessions(serviceContext(c), currentUserId(c), authAmr(c));
     clearSessionCookie(c);
     return c.json(result);
   },
@@ -300,6 +300,7 @@ register(
       serviceContext(c),
       currentUserId(c),
       c.req.valid('param').id,
+      authAmr(c),
     );
     if (c.req.valid('param').id === sessionId(c)) clearSessionCookie(c);
     return c.json(result);

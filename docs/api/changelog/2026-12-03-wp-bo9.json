@@ -1,0 +1,541 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/connections/{id}/setup 200.recipe|1: enum value \"zapier\" removed",
+      "class": "breaking",
+      "operationId": "connections.getConnectionsByIdSetup",
+      "op": "GET /api/v1/connections/{id}/setup",
+      "change": "200.recipe|1: enum value \"zapier\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/connections/{id}/zapier-key operation removed",
+      "class": "breaking",
+      "operationId": "connections.getConnectionsByIdZapierKey",
+      "op": "GET /api/v1/connections/{id}/zapier-key",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/connectors 200.items[].capabilities.read.objects: field removed",
+      "class": "breaking",
+      "operationId": "connectors.getConnectors",
+      "op": "GET /api/v1/connectors",
+      "change": "200.items[].capabilities.read.objects: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/connectors 200.items[].capabilities.read.window: field removed",
+      "class": "breaking",
+      "operationId": "connectors.getConnectors",
+      "op": "GET /api/v1/connectors",
+      "change": "200.items[].capabilities.read.window: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/connectors/{type} 200.capabilities.read.objects: field removed",
+      "class": "breaking",
+      "operationId": "connectors.getConnectorsByType",
+      "op": "GET /api/v1/connectors/{type}",
+      "change": "200.capabilities.read.objects: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/connectors/{type} 200.capabilities.read.window: field removed",
+      "class": "breaking",
+      "operationId": "connectors.getConnectorsByType",
+      "op": "GET /api/v1/connectors/{type}",
+      "change": "200.capabilities.read.window: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/connectors/webhook-push/recipes/{recipe}/setup 200.recipe|1: enum value \"zapier\" removed",
+      "class": "breaking",
+      "operationId": "connectors.getConnectorsWebhookPushRecipesByRecipeSetup",
+      "op": "GET /api/v1/connectors/webhook-push/recipes/{recipe}/setup",
+      "change": "200.recipe|1: enum value \"zapier\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.regionFaces: field removed",
+      "class": "breaking",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.regionFaces: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.regionRules: field removed",
+      "class": "breaking",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.regionRules: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.slots[].hideable: field removed",
+      "class": "breaking",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.slots[].hideable: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.slots[].label: field removed",
+      "class": "breaking",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.slots[].label: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.slots[].locked: field removed",
+      "class": "breaking",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.slots[].locked: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.slots[].order: field removed",
+      "class": "breaking",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.slots[].order: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/passes/bulk-print/{jobId} 200.parts[].fit: field removed",
+      "class": "breaking",
+      "operationId": "passes.getPassesBulkPrintByJobId",
+      "op": "GET /api/v1/passes/bulk-print/{jobId}",
+      "change": "200.parts[].fit: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/platform/idp/setup 200.items[].rows[].action: field removed",
+      "class": "breaking",
+      "operationId": "polaris-setup.getPlatformIdpSetup",
+      "op": "GET /api/v1/platform/idp/setup",
+      "change": "200.items[].rows[].action: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/platform/idp/setup 200.items[].rows[].name: field removed",
+      "class": "breaking",
+      "operationId": "polaris-setup.getPlatformIdpSetup",
+      "op": "GET /api/v1/platform/idp/setup",
+      "change": "200.items[].rows[].name: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/platform/idp/setup 200.items[].rows[].reason: field removed",
+      "class": "breaking",
+      "operationId": "polaris-setup.getPlatformIdpSetup",
+      "op": "GET /api/v1/platform/idp/setup",
+      "change": "200.items[].rows[].reason: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/platform/invitations 200.items[].name: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.getPlatformInvitations",
+      "op": "GET /api/v1/platform/invitations",
+      "change": "200.items[].name: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/platform/invitations 200.items[].org: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.getPlatformInvitations",
+      "op": "GET /api/v1/platform/invitations",
+      "change": "200.items[].org: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/platform/invitations 200.items[].support: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.getPlatformInvitations",
+      "op": "GET /api/v1/platform/invitations",
+      "change": "200.items[].support: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/session 200|1.ssoEnabled: field removed",
+      "class": "breaking",
+      "operationId": "session.getSession",
+      "op": "GET /api/v1/session",
+      "change": "200|1.ssoEnabled: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates 200.items[].family: field removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplates",
+      "op": "GET /api/v1/templates",
+      "change": "200.items[].family: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates 200.items[].variant: field removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplates",
+      "op": "GET /api/v1/templates",
+      "change": "200.items[].variant: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id} 200.family: field removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesById",
+      "op": "GET /api/v1/templates/{id}",
+      "change": "200.family: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/templates/{id} 200.variant: field removed",
+      "class": "breaking",
+      "operationId": "templates.getTemplatesById",
+      "op": "GET /api/v1/templates/{id}",
+      "change": "200.variant: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints 200.items[].disabledReason: field removed",
+      "class": "breaking",
+      "operationId": "webhooks.getWebhookEndpoints",
+      "op": "GET /api/v1/webhook-endpoints",
+      "change": "200.items[].disabledReason: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/{id} 200.disabledReason: field removed",
+      "class": "breaking",
+      "operationId": "webhooks.getWebhookEndpointsById",
+      "op": "GET /api/v1/webhook-endpoints/{id}",
+      "change": "200.disabledReason: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/webhook-endpoints/setup 200.recipe|1: enum value \"zapier\" removed",
+      "class": "breaking",
+      "operationId": "webhooks.getWebhookEndpointsSetup",
+      "op": "GET /api/v1/webhook-endpoints/setup",
+      "change": "200.recipe|1: enum value \"zapier\" removed",
+      "note": ""
+    },
+    {
+      "key": "GET /auth/sign-in/continue operation removed",
+      "class": "breaking",
+      "operationId": "auth.getAuthSignInContinue",
+      "op": "GET /auth/sign-in/continue",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /auth/step-up/done operation removed",
+      "class": "breaking",
+      "operationId": "auth.getAuthStepUpDone",
+      "op": "GET /auth/step-up/done",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/templates/{id} 200.family: field removed",
+      "class": "breaking",
+      "operationId": "templates.patchTemplatesById",
+      "op": "PATCH /api/v1/templates/{id}",
+      "change": "200.family: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/templates/{id} 200.variant: field removed",
+      "class": "breaking",
+      "operationId": "templates.patchTemplatesById",
+      "op": "PATCH /api/v1/templates/{id}",
+      "change": "200.variant: field removed",
+      "note": ""
+    },
+    {
+      "key": "PATCH /api/v1/webhook-endpoints/{id} 200.disabledReason: field removed",
+      "class": "breaking",
+      "operationId": "webhooks.patchWebhookEndpointsById",
+      "op": "PATCH /api/v1/webhook-endpoints/{id}",
+      "change": "200.disabledReason: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/orgs/{orgId}/print-designs/fit operation removed",
+      "class": "breaking",
+      "operationId": "print-designs.postOrgsByOrgIdPrintDesignsFit",
+      "op": "POST /api/v1/orgs/{orgId}/print-designs/fit",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations 201.name: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "201.name: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations 201.org: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "201.org: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations 201.support: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "201.support: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.name: input field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.name: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.org: input field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.org: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations body.support: input field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.support: input field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations/{id}/resend 201.name: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
+      "op": "POST /api/v1/platform/invitations/{id}/resend",
+      "change": "201.name: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations/{id}/resend 201.org: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
+      "op": "POST /api/v1/platform/invitations/{id}/resend",
+      "change": "201.org: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/invitations/{id}/resend 201.support: field removed",
+      "class": "breaking",
+      "operationId": "platform-invitations.postPlatformInvitationsByIdResend",
+      "op": "POST /api/v1/platform/invitations/{id}/resend",
+      "change": "201.support: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/platform/orgs/{id}/security-notice operation removed",
+      "class": "breaking",
+      "operationId": "orgs.postPlatformOrgsByIdSecurityNotice",
+      "op": "POST /api/v1/platform/orgs/{id}/security-notice",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/archive 200.family: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdArchive",
+      "op": "POST /api/v1/templates/{id}/archive",
+      "change": "200.family: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/archive 200.variant: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdArchive",
+      "op": "POST /api/v1/templates/{id}/archive",
+      "change": "200.variant: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/clone 201.family: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdClone",
+      "op": "POST /api/v1/templates/{id}/clone",
+      "change": "201.family: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/clone 201.variant: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdClone",
+      "op": "POST /api/v1/templates/{id}/clone",
+      "change": "201.variant: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/ops 200.template.family: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdOps",
+      "op": "POST /api/v1/templates/{id}/ops",
+      "change": "200.template.family: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/ops 200.template.variant: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdOps",
+      "op": "POST /api/v1/templates/{id}/ops",
+      "change": "200.template.variant: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/restore 200.family: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdRestore",
+      "op": "POST /api/v1/templates/{id}/restore",
+      "change": "200.family: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/restore 200.variant: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdRestore",
+      "op": "POST /api/v1/templates/{id}/restore",
+      "change": "200.variant: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/share 200.family: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdShare",
+      "op": "POST /api/v1/templates/{id}/share",
+      "change": "200.family: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/share 200.variant: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdShare",
+      "op": "POST /api/v1/templates/{id}/share",
+      "change": "200.variant: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use 201.family: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdUse",
+      "op": "POST /api/v1/templates/{id}/use",
+      "change": "201.family: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use 201.variant: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdUse",
+      "op": "POST /api/v1/templates/{id}/use",
+      "change": "201.variant: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use/check 200.template.family: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdUseCheck",
+      "op": "POST /api/v1/templates/{id}/use/check",
+      "change": "200.template.family: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/use/check 200.template.variant: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdUseCheck",
+      "op": "POST /api/v1/templates/{id}/use/check",
+      "change": "200.template.variant: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/versions 200.template.family: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdVersions",
+      "op": "POST /api/v1/templates/{id}/versions",
+      "change": "200.template.family: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/templates/{id}/versions 200.template.variant: field removed",
+      "class": "breaking",
+      "operationId": "templates.postTemplatesByIdVersions",
+      "op": "POST /api/v1/templates/{id}/versions",
+      "change": "200.template.variant: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/webhook-endpoints 201.endpoint.disabledReason: field removed",
+      "class": "breaking",
+      "operationId": "webhooks.postWebhookEndpoints",
+      "op": "POST /api/v1/webhook-endpoints",
+      "change": "201.endpoint.disabledReason: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /api/v1/webhook-endpoints/capture 201.endpoint.disabledReason: field removed",
+      "class": "breaking",
+      "operationId": "webhooks.postWebhookEndpointsCapture",
+      "op": "POST /api/v1/webhook-endpoints/capture",
+      "change": "201.endpoint.disabledReason: field removed",
+      "note": ""
+    },
+    {
+      "key": "POST /auth/sign-in operation removed",
+      "class": "breaking",
+      "operationId": "auth.postAuthSignIn",
+      "op": "POST /auth/sign-in",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/brand 200.template.family: field removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdBrand",
+      "op": "PUT /api/v1/templates/{id}/brand",
+      "change": "200.template.family: field removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/brand 200.template.variant: field removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdBrand",
+      "op": "PUT /api/v1/templates/{id}/brand",
+      "change": "200.template.variant: field removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/manifest 200.family: field removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdManifest",
+      "op": "PUT /api/v1/templates/{id}/manifest",
+      "change": "200.family: field removed",
+      "note": ""
+    },
+    {
+      "key": "PUT /api/v1/templates/{id}/manifest 200.variant: field removed",
+      "class": "breaking",
+      "operationId": "templates.putTemplatesByIdManifest",
+      "op": "PUT /api/v1/templates/{id}/manifest",
+      "change": "200.variant: field removed",
+      "note": ""
+    }
+  ]
+}

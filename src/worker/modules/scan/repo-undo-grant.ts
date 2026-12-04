@@ -1,6 +1,6 @@
 import { type Grant, grant } from '../../platform/authority.ts';
 import { type Check, rawCheck, rowIs } from '../../platform/authority-checks.ts';
-import { scanActorChecks, scanPrincipal } from './authority-checks.ts';
+import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from './authority-checks.ts';
 import { bumpRev } from './occupancy/repo.ts';
 import { RACE_SCAN_UNDO } from './race-tags.ts';
 import { ACCESS_GATE } from './repo-access.ts';
@@ -74,6 +74,7 @@ export function openUndoGrant(
       ...(approver?.redeem || approver?.override ? { staff: 'APPROVAL_GRANT_INVALID' } : {}),
     } as typeof UNDO_CODES,
     checks: [
+      ...scanCapabilityChecks(actor),
       ...scanActorChecks(actor, { now, event, templateId: target.templateId ?? undefined }),
       ...notQuarantined(target),
       currentHolder(target),

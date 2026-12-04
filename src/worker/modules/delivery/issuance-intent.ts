@@ -12,6 +12,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
+import type { BadgeNoticePayload } from './badge-notice-payload.ts';
 import type { PassEmailNotice } from './binding.ts';
 import {
   bindPass,
@@ -252,6 +253,8 @@ export async function enqueuePassEmail(
     auditEntry?: AuditEntry;
     /** A bulk run: the outbox row names it, so a retried step finds the mail already queued. */
     bulkRunId?: string;
+    /** A staff-badge notice on a Test pass: the mail is captured to the Test inbox, rendered from this. */
+    badgeNotice?: BadgeNoticePayload;
   },
 ): Promise<{ outboxId: string }> {
   const to = strictEmail(input.to);
@@ -307,6 +310,7 @@ export async function enqueuePassEmail(
       attach: input.attach,
       intent,
       ...(input.bulkRunId ? { runId: input.bulkRunId } : {}),
+      ...(input.badgeNotice ? { badgeNotice: input.badgeNotice } : {}),
     },
     now,
     rate: await emailRate(ctx, pass.mode, pass.orgId, to),
