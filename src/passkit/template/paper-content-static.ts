@@ -1,5 +1,9 @@
 import { PRINT_DESIGNS } from '../../generated/print-designs.ts';
-import { type PaperContent, type PaperContentInput, paperContent as content } from './paper-content.ts';
+import {
+  paperContent as content,
+  type PaperContent,
+  type PaperContentInput,
+} from './paper-content.ts';
 
 export type { PaperContent, PaperContentInput };
 

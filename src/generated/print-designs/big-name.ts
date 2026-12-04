@@ -2,7 +2,7 @@
 import type { PrintDesign } from '../../passkit/print/schema.ts';
 
 /** Found by text in a bundle: the design is in this chunk (`tools/check-bundle.ts`). */
-export const PRINT_DESIGN_MARKER = 'print-design:big-name';
+export const PRINT_DESIGN_MARKER = 'print-design-module:big-name';
 
 export const design: PrintDesign = {
   "id": "big-name",

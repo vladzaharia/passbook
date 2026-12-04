@@ -30,10 +30,7 @@ const isSignature = (d: PrintDesign) => d.offers !== undefined;
  * The designs the picker shows, in order: the blueprint's signature, the alternates it `offers`,
  * sibling signatures, then the rest by `rank` and id.
  */
-export function designsFor(
-  q: DesignQuery,
-  designs: readonly PrintDesign[],
-): PrintDesign[] {
+export function designsFor(q: DesignQuery, designs: readonly PrintDesign[]): PrintDesign[] {
   const has = new Set(q.has ?? []);
   const fits = designs.filter(
     (d) =>

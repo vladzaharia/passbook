@@ -16,9 +16,6 @@ export function remember(d: PrintDesign): void {
 export const peekDesign = (id: string | undefined): PrintDesign | undefined =>
   id === undefined ? undefined : loaded.get(id);
 
-/** Every design loaded so far, once each. */
-export const peekDesigns = (): PrintDesign[] => [...new Set(loaded.values())];
-
 const failed = new Set<string>();
 
 /** Loads the designs with their own modules, once each. `settled` is false until every one is in or has failed. */
@@ -60,9 +57,9 @@ export function useNeededDesigns(paper: Pick<PaperDesign, 'design' | 'size'> | u
     ? []
     : typeof paper.design === 'string'
       ? [paper.design]
-      : PRINT_DESIGN_INDEX.filter((e) => e.defaultFor.length > 0 && e.sizes.includes(paper.size)).map(
-          (e) => e.id,
-        );
+      : PRINT_DESIGN_INDEX.filter(
+          (e) => e.defaultFor.length > 0 && e.sizes.includes(paper.size),
+        ).map((e) => e.id);
   return useDesigns(ids);
 }
 

@@ -104,8 +104,8 @@ export const WB_TOOL_MARKER = 'wb-tool-';
 export const WB_SHELL_MARKER = 'wb-shell';
 /** The print engine's index (src/generated/print-designs.ts) carries this: no entry may load it. */
 export const PRINT_DESIGNS_MARKER = 'print-designs:registry';
-/** One design's module (src/generated/print-designs/<id>.ts) carries `print-design:<id>`: no entry or engine chunk may. */
-export const PRINT_DESIGN_MARKER = 'print-design:';
+/** One design's module (src/generated/print-designs/<id>.ts) carries `print-design-module:<id>`: no entry or engine chunk may. */
+export const PRINT_DESIGN_MARKER = 'print-design-module:';
 /** The chunks that carry the print engine and its index, together, in gzip bytes: what print mode loads before any design. */
 export const PRINT_ENGINE_BUDGET_BYTES = 60_000;
 /** Each design's chunk, in gzip bytes. */
@@ -139,7 +139,9 @@ export function printRegistryAssets(
       errors.push(`${url} carries a print design and the engine`);
   const designs: Record<string, number> = {};
   for (const url of js.filter((f) => !hits.includes(f))) {
-    const ids = new Set([...read(url).matchAll(/print-design:([a-z0-9-]+)/g)].map((m) => m[1]));
+    const ids = new Set(
+      [...read(url).matchAll(/print-design-module:([a-z0-9-]+)/g)].map((m) => m[1]),
+    );
     if (ids.size === 0) continue;
     const size = gzipSync(read(url)).length;
     const name = [...ids].join('+');

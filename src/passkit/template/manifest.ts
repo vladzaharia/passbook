@@ -1,7 +1,7 @@
 import { Validator } from '@cfworker/json-schema';
 import { schemaFor } from '../../shared/safe-pattern.ts';
-import type { PrintDesign } from '../print/schema.ts';
 import type { BehaviorRegistry } from '../behaviors/registry.ts';
+import type { PrintDesign } from '../print/schema.ts';
 import type {
   Binding,
   Condition,

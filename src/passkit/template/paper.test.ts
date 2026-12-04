@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { TemplateManifest } from '../types.ts';
 import { validateManifest } from './manifest.ts';
 import { DERIVED_PAPER, PAPER_SPECS, resolvePaper, withKind } from './paper.ts';
-import { paperManifestIssues } from './paper-static.ts';
 import { paperContent } from './paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from './paper-fixtures.ts';
 import { overlaps, paperBoxes } from './paper-geometry.ts';
+import { paperManifestIssues } from './paper-static.ts';
 
 const withPaper = (paper: unknown): TemplateManifest =>
   ({ ...EVENT_MANIFEST, paper }) as unknown as TemplateManifest;

@@ -41,8 +41,8 @@ import {
 } from '../../../ui/index.ts';
 import { useBrandMark } from '../../brand/api.ts';
 import { useLoadedUrls } from './assets.ts';
-import { useNeededDesigns } from './print-design-load.ts';
 import { paperSizeLabel } from './paper-size-label.ts';
+import { useNeededDesigns } from './print-design-load.ts';
 import { PrintSection } from './print-section.tsx';
 
 /** A code of the print code's shape, so the preview draws a real QR; never a real ticket's. */

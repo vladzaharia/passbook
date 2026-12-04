@@ -245,7 +245,7 @@ export function buildPrintDesignFiles(
       "import type { PrintDesign } from '../../passkit/print/schema.ts';",
       '',
       '/** Found by text in a bundle: the design is in this chunk (`tools/check-bundle.ts`). */',
-      `export const PRINT_DESIGN_MARKER = 'print-design:${d.id}';`,
+      `export const PRINT_DESIGN_MARKER = 'print-design-module:${d.id}';`,
       '',
       `export const design: PrintDesign = ${json(d)};`,
       '',

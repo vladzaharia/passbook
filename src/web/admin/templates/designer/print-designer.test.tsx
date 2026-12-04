@@ -1,13 +1,13 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { ALTERNATE, SIGNATURE } from '@/passkit/print/layout-fixtures.ts';
+import type { PrintDesign } from '@/passkit/print/schema.ts';
 import { json } from '@/web/lib/test-utils.tsx';
 import { renderTags } from '../../tags/test-fixtures.tsx';
-
-import { ALTERNATE, SIGNATURE } from '@/passkit/print/layout-fixtures.ts';
 import { addSwitchShows } from './print-add-rule.ts';
-import { peekDesign, remember } from './print-design-load.ts';
 import { PrintColours } from './print-colours.tsx';
+import { peekDesign, remember } from './print-design-load.ts';
 import { PrintDesignPicker } from './print-designs.tsx';
 import { nextEdit } from './print-fixed-row.tsx';
 import { printLook } from './print-look.ts';

@@ -14,8 +14,8 @@ import { useDesigner } from './context.tsx';
 import { DesignerLayout } from './layout.tsx';
 import { useOrgBrand } from './org-brand.ts';
 import { usePrintDesign } from './print-design-api.ts';
-import { blockIssues, PrintIssues, useIssueDesigns } from './print-issues.tsx';
 import { useDesign } from './print-design-load.ts';
+import { blockIssues, PrintIssues, useIssueDesigns } from './print-issues.tsx';
 import { layoutPrint } from './print-layout.ts';
 import { printLook } from './print-look.ts';
 import { usePrintTop } from './print-mode-top.tsx';
@@ -157,10 +157,7 @@ export function PrintMode({
   const issueDesigns = useIssueDesigns(doc.manifest as Dict);
   const worstFit = useMemo<readonly FitEvent[]>(() => {
     if (!designId) return [];
-    const r = layoutPrint(
-      { designId, size, look: stageLook, blocks: drawn, design: loaded },
-      true,
-    );
+    const r = layoutPrint({ designId, size, look: stageLook, blocks: drawn, design: loaded }, true);
     return r && !(r instanceof Error) ? r.fit : [];
   }, [designId, size, stageLook, drawn, loaded]);
   const flagged = useMemo<FitNote[]>(

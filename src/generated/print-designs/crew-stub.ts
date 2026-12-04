@@ -2,7 +2,7 @@
 import type { PrintDesign } from '../../passkit/print/schema.ts';
 
 /** Found by text in a bundle: the design is in this chunk (`tools/check-bundle.ts`). */
-export const PRINT_DESIGN_MARKER = 'print-design:crew-stub';
+export const PRINT_DESIGN_MARKER = 'print-design-module:crew-stub';
 
 export const design: PrintDesign = {
   "id": "crew-stub",

@@ -14,7 +14,11 @@ type Loaded = ReturnType<typeof useDesigns>;
 export const useIssueDesigns = (manifest: Dict): Loaded =>
   useNeededDesigns(manifest.paper ? resolvePaper(manifest.paper) : undefined);
 
-const issuesOf = (manifest: Dict, passJson: Dict | null | undefined, { designs, settled }: Loaded) =>
+const issuesOf = (
+  manifest: Dict,
+  passJson: Dict | null | undefined,
+  { designs, settled }: Loaded,
+) =>
   settled
     ? paperManifestIssues(manifest as unknown as TemplateManifest, {
         designs,
@@ -31,11 +35,8 @@ export const blockOf = (i: Found): string | undefined =>
     : undefined;
 
 /** The issues that name a block, for the outline to show on it. */
-export const blockIssues = (
-  manifest: Dict,
-  passJson: Dict | null | undefined,
-  loaded: Loaded,
-) => issuesOf(manifest, passJson, loaded).filter((i) => blockOf(i) !== undefined);
+export const blockIssues = (manifest: Dict, passJson: Dict | null | undefined, loaded: Loaded) =>
+  issuesOf(manifest, passJson, loaded).filter((i) => blockOf(i) !== undefined);
 
 /** Problems with the print block, from the same `paperManifestIssues` the server runs on save. */
 export function PrintIssues({

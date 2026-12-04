@@ -5,8 +5,8 @@ import { PRINT_STOCK_COPY as STOCK } from '@/shared/copy/print-stock.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import { FormField, Select, SwitchRow } from '../../../ui/index.ts';
 import { addSwitchShows } from './print-add-rule.ts';
-import { useDesign } from './print-design-load.ts';
 import { Choice } from './print-choice.tsx';
+import { useDesign } from './print-design-load.ts';
 
 type Dict = Record<string, unknown>;
 
