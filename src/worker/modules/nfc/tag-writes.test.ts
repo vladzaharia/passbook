@@ -153,6 +153,7 @@ describe('complete', () => {
     const start = await j(await writeOf(p.pass.id, ntag(uid)));
     const r = await done(p.pass.id, start.id, ntag(uid, { ndef: start.payload }), 'password');
     expect(r.status).toBeGreaterThanOrEqual(400);
+    expect((await j(r)).code).toBe('TAG_LOCK_FORBIDDEN');
   });
 });
 

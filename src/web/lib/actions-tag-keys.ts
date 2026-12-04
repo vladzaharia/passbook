@@ -2,6 +2,7 @@ import {
   Archive,
   ArrowRightLeft,
   ImagePlus,
+  Link2,
   type LucideIcon,
   ShieldAlert,
   ShieldCheck,
@@ -25,5 +26,6 @@ export const TAG_KEY_ACTIONS = {
   'tag_keyset.rekeyed': a('Tag keys replaced', ACTION_ICON.rotate, 'warning'),
   'nfc_tag.program_started': a('Tag setup started', ShieldCheck, 'info'),
   'nfc_tag.programmed': a('Tag set up', ShieldCheck, 'success'),
+  'tag.written': a('Tag written', Link2, 'success'),
   'nfc_tag.program_failed': a('Tag setup failed', ShieldAlert, 'warning'),
 };
