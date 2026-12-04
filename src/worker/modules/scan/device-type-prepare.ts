@@ -204,7 +204,10 @@ export async function prepareSwitch(
     storedKioskOk: storedKiosk.success,
     needs,
     changesNothing:
-      from === to && (wanted ?? undefined) === (same ?? undefined) && input.kiosk === undefined,
+      from === to &&
+      (wanted ?? undefined) === (same ?? undefined) &&
+      (input.kiosk === undefined ||
+        (to === 'kiosk' && JSON.stringify(kioskNext) === JSON.stringify(storedSettings.kiosk))),
     option,
     caps,
     refusal,
