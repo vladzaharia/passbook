@@ -127,7 +127,6 @@ export const CHANGE_COPY = {
   run: {
     title: 'Change run',
     step: 'Run',
-    locked: 'Already done.',
     running: (done: number, total: number) => `${formatCount(done)} of ${formatCount(total)}`,
     leave: 'You can leave this page.',
     stop: 'Stop',

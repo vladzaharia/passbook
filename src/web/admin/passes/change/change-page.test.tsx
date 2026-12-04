@@ -323,7 +323,9 @@ describe('Change wizard design language', () => {
     for (const band of ['Passes', 'Change', 'Holders'])
       expect(screen.getByRole('region', { name: band })).toBeInTheDocument();
     expect(screen.getByText('2 passes update.')).toBeInTheDocument();
-    expect(screen.getByText('You can undo it for 24 hours.')).toBeInTheDocument();
+    expect(
+      screen.getByText('You can undo it for 24 hours. Restores silently.'),
+    ).toBeInTheDocument();
   });
 
   it('leaves the undo line out when the change is a move to the latest design', async () => {
@@ -335,7 +337,9 @@ describe('Change wizard design language', () => {
     await user.click(await screen.findByRole('button', { name: /^Next$/ }));
     await screen.findByRole('button', { name: /^Change 2 passes$/ });
     expect(screen.getByText('2 passes move to the latest design.')).toBeInTheDocument();
-    expect(screen.queryByText('You can undo it for 24 hours.')).not.toBeInTheDocument();
+    expect(
+      screen.queryByText('You can undo it for 24 hours. Restores silently.'),
+    ).not.toBeInTheDocument();
   });
 
   it('reviews a void without a Holders band, in the danger tone, still undoable', async () => {
@@ -346,7 +350,9 @@ describe('Change wizard design language', () => {
     await screen.findByRole('button', { name: 'Void 2 passes' });
     expect(screen.queryByRole('region', { name: 'Holders' })).not.toBeInTheDocument();
     expect(screen.getByText('2 passes are voided.')).toBeInTheDocument();
-    expect(screen.getByText('You can undo it for 24 hours.')).toBeInTheDocument();
+    expect(
+      screen.getByText('You can undo it for 24 hours. Restores silently.'),
+    ).toBeInTheDocument();
   });
 });
 

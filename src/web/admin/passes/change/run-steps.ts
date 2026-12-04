@@ -45,7 +45,6 @@ export function runWizard(b: BroadcastDto, ended: boolean, soon: boolean): Wizar
         i === index ? (ended ? 'done' : 'current') : 'skip' in d && d.skip ? 'skipped' : 'done',
       ...(i === index ? {} : { locked: true }),
     })),
-    lockedReason: C.run.locked,
     mode: 'create',
     index,
     id: 'run',
