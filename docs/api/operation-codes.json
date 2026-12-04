@@ -9645,6 +9645,7 @@
     "SCANNER_UNAUTHENTICATED"
   ],
   "scan post /kiosk/heartbeat": [
+    "INVALID_API_KEY",
     "KIOSK_ONLY",
     "SCANNER_UNAUTHENTICATED"
   ],

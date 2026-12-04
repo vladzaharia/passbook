@@ -1,3 +1,4 @@
+import type { AppliedType } from '../../../shared/contracts/scan-device-type.ts';
 import type { ReportedScanDeviceCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { reportedCapabilities } from '../../../shared/scan-surfaces.ts';
@@ -17,6 +18,7 @@ import type { ScanActor } from './actor.ts';
 import { allowedSurfacesFor } from './allowed-surfaces.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import { deviceView } from './device-view.ts';
+import { recordApplied } from './device-type-applied.ts';
 import { scannerHasTemplates } from './repo-device.ts';
 import type { GuardReads } from './repo-guard.ts';
 import { SESSION_READ, scanReadAuthority } from './repo-read-authority.ts';
@@ -248,6 +250,7 @@ export async function reportScanDevice(
   context: ServiceContext,
   sourceActor: ScanActor,
   raw: ReportedScanDeviceCapabilities,
+  applied?: AppliedType,
 ) {
   const ctx = { ...context, env: snapshotCredentialEnv(context.env) };
   const actor = cloneObservedScanActor(sourceActor);
@@ -264,6 +267,7 @@ export async function reportScanDevice(
   if ([...raw.surfaces, raw.preferred].some((v) => v === 'customer' || v === 'desk'))
     ctx.log.info('scan.report.legacy_surface', { orgId: actor.orgId });
   const capabilities = reportedCapabilities(raw);
+  if (applied) await recordApplied(ctx, actor, applied);
   await commitReportedDevice(ctx, actor, observed, capabilities, bindScanningSession);
   return scanWorkspace(ctx, actor, scanSessionCountAuthority(actor));
 }
