@@ -133,6 +133,8 @@ export interface ManagedGroup {
   /** The role name, or the group key. */
   key: string;
   kind: 'role' | 'custom' | 'adopted';
+  /** Adopted groups only: org rules may feed it. Absent (an older binding) means not delegable. */
+  delegable?: boolean;
   name: string;
   friendlyName: string | null;
   members: number | null;

@@ -61,12 +61,13 @@ import {
   type MarkOutRequest,
   MarkOutResultSchema,
 } from '../inside/inside-types.ts';
-import { canReload, refuseSetupUrl, ScanApiError } from './errors.ts';
+import { canReload, problemError, refuseSetupUrl, ScanApiError } from './errors.ts';
 import { badgeCalls } from './scan-api-badge.ts';
 import { diagnosticsCalls } from './scan-api-diagnostics.ts';
 import { helpCalls } from './scan-api-help.ts';
 import { personCalls } from './scan-api-person.ts';
 import { pushCalls } from './scan-api-push.ts';
+import { askStepUp } from './scan-api-step-up.ts';
 import {
   type AdminScope,
   activityPath,
@@ -181,23 +182,14 @@ export function createScanApi(deps: ScanApiDeps) {
       if (call.sensitive) call.errorBody?.(data);
       const problem = problemOf(data);
       const wait = retryAfterMs(res);
-      if (problem)
-        throw new ScanApiError(
-          {
-            status: res.status,
-            code: problem.code,
-            ...(problem.title ? { title: problem.title } : {}),
-            ...(problem.detail ? { detail: problem.detail } : {}),
-            ...(problem.requestId ? { requestId: problem.requestId } : {}),
-            ...(problem.fields ? { fields: problem.fields } : {}),
-            ...(problem.reason ? { reason: problem.reason } : {}),
-          },
-          wait,
+      if (problem?.code === 'STEP_UP_REQUIRED')
+        askStepUp(
+          problem.signInUrl,
+          call,
+          () => request(method, path, schema, body, call),
+          deps.refreshConfig,
         );
-      throw new ScanApiError(
-        { status: res.status, code: res.status >= 500 ? 'server_error' : 'request_failed' },
-        wait,
-      );
+      throw problemError(res.status, problem, wait);
     }
     if (schema === null) return undefined as z.infer<S>;
     const parsed = schema.safeParse(data);

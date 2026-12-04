@@ -33,11 +33,17 @@ export async function composeRegistry(
         deleting: r.state === 'deleting',
       });
     // An adopted group counts only while the owner still lists it, under the id they listed.
-    else if (
-      r.kind === 'adopted' &&
-      settings.adopt.some((a) => a.key === r.key && a.id === r.groupId)
-    )
-      custom.push({ key: r.key, id: r.groupId, name: r.name, kind: 'adopted' });
+    else if (r.kind === 'adopted') {
+      const listed = settings.adopt.find((a) => a.key === r.key && a.id === r.groupId);
+      if (listed)
+        custom.push({
+          key: r.key,
+          id: r.groupId,
+          name: r.name,
+          kind: 'adopted',
+          delegable: listed.delegable,
+        });
+    }
   }
   return withRecorded(base, roles, custom);
 }

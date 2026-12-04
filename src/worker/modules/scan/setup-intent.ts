@@ -152,7 +152,7 @@ export async function applyScanSetup(
     ctx,
     {
       ...scope,
-      request: { method: request.method, path: request.path, body: intent },
+      request: { method: request.method, path: request.path, query: '', body: intent },
     },
     async () => {
       const { plan, facts } = await planSetupIntent(ctx, authority, intent);

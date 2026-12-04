@@ -32,8 +32,14 @@ export async function tagScanFixture(options: { enabled?: boolean } = {}) {
       settings: { roleWithoutSignIn: 'desk', ...(tags ? { tags } : {}), ...settings },
     });
   };
-  const door = (over: Over = {}) =>
-    kit.scanner({ templateIds: [tpl], ...over, settings: { roleWithoutSignIn: 'door' } });
+  const door = (over: Over & { tags?: object } = {}) => {
+    const { tags, ...rest } = over;
+    return kit.scanner({
+      templateIds: [tpl],
+      ...rest,
+      settings: { roleWithoutSignIn: 'door', ...(tags ? { tags } : {}) },
+    });
+  };
   /** A scanner with a signed-in Manager. */
   async function manager(over: Over & { tags?: object } = {}) {
     const staff = await kit.staff('manager');

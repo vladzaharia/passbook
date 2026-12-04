@@ -14,6 +14,8 @@ final class CapabilitiesHandler: BridgeHandler {
     /// Set by the view that owns the web view: posture geometry, and whether the page is on the trusted origin.
     var layout: () -> [String: Any] = { [:] }
     var pageIsTrusted: () -> Bool = { false }
+    /// `/scan` only: a trusted page elsewhere (admin) gets `ready` with the feature names and nothing else.
+    var pageIsScanner: () -> Bool = { false }
 
     init(hardware: ScannerHardware, state: BridgeState, emitter: BridgeEmitter) {
         self.hardware = hardware
@@ -29,6 +31,7 @@ final class CapabilitiesHandler: BridgeHandler {
 
     func refresh() {
         guard pageIsTrusted() else { return }
+        guard pageIsScanner() else { refreshFeaturesOnly(); return }
         var capabilities = hardware.capabilities
         capabilities["layout"] = layout()
         capabilities.merge(router?.capabilityFields() ?? [:]) { _, new in new }
@@ -47,5 +50,12 @@ final class CapabilitiesHandler: BridgeHandler {
             message["appVersion"] = capabilities["appVersion"] as? String ?? "1"
         }
         emitter.emit(message)
+    }
+
+    private func refreshFeaturesOnly() {
+        let features = router?.features ?? []
+        guard let data = try? JSONSerialization.data(withJSONObject: features),
+              state.handshake.outgoing(snapshot: data) == .ready else { return }
+        emitter.emit(["event": "ready", "features": features])
     }
 }

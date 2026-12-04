@@ -3,7 +3,7 @@ import { paperHash } from '../../worker/modules/prints/paper-hash.ts';
 import { bakedSlugs } from './baked-fixtures.ts';
 import { resolvePaper } from './paper.ts';
 import { blueprintPass, SCAN_CODE } from './paper-blueprint-fixtures.ts';
-import { paperContent } from './paper-content.ts';
+import { paperContent } from './paper-content-static.ts';
 
 /** Computed with the land/print-w2 implementation: a template with no design keys keeps its hash. */
 // One `slug hash` row each: a quoted `'slug': 'hash'` pair reads as a credential to the secrets scan.
