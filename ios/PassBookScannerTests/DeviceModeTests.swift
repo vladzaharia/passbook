@@ -77,7 +77,7 @@ final class DeviceModeProfileTests: XCTestCase {
                    "openSettings", "openWindow", "download", "print", "crashReportsAck", "deviceMode", "readerDiscover",
                    "readerPair", "readerForget", "readerMode", "readerArm", "readerCardDone", "readerApdu", "tagCommand",
                    "tagWrite", "assignDisplays", "displayPost", "lockTask", "unknownOp"]
-        let allowed: Set<String> = ["hello", "start", "stop", "result", "haptic", "scanAck", "crashReportsAck", "deviceMode",
+        let allowed: Set<String> = ["hello", "start", "stop", "result", "haptic", "scanAck", "revise", "dropped", "nfcRead", "tagRead", "tagCancel", "crashReportsAck", "deviceMode",
                                     "readerDiscover", "readerPair", "readerForget", "readerMode", "readerCardDone",
                                     "readerArm", "tagSession", "tagSessionEnd"]
         for type in DeviceType.allCases {
@@ -88,6 +88,17 @@ final class DeviceModeProfileTests: XCTestCase {
                 XCTAssertEqual(profile.allows(op: op, body: body), expected, "\(type) \(op)")
             }
         }
+    }
+
+    func testEveryScanOpThePagePassesUnderKioskAndScanSettleDoesNot() {
+        let kiosk = DeviceModeProfile.profile(for: .kiosk)
+        for op in ["start", "stop", "scanAck", "result", "revise", "dropped", "nfcRead", "tagRead", "tagCancel"] {
+            XCTAssertTrue(kiosk.allows(op: op, body: [:]), op)
+        }
+        XCTAssertFalse(kiosk.allows(op: "scanSettle", body: [:]))
+        XCTAssertEqual(DeviceModeProfile.lockedAllowedOps, ["hello", "start", "stop", "result", "haptic", "scanAck", "revise", "dropped",
+            "nfcRead", "tagRead", "tagCancel", "crashReportsAck", "deviceMode", "readerDiscover", "readerPair", "readerForget",
+            "readerMode", "readerCardDone", "readerArm:read", "tagSession:read", "tagSessionEnd"])
     }
 
     func testIntentsOnALockedProfile() {

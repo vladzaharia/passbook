@@ -37,7 +37,7 @@ struct DeviceModeProfile: Equatable {
 
     /// Kiosk, Customer screen and Monitor. An entry is `name` or `name:intent`; default deny.
     static let lockedAllowedOps: Set<String> = [
-        "hello", "start", "stop", "result", "haptic", "scanAck", "scanSettle", "crashReportsAck", "deviceMode",
+        "hello", "start", "stop", "result", "haptic", "scanAck", "revise", "dropped", "nfcRead", "tagRead", "tagCancel", "crashReportsAck", "deviceMode",
         "readerDiscover", "readerPair", "readerForget", "readerMode", "readerCardDone",
         "readerArm:read", "tagSession:read", "tagSessionEnd"
     ]
