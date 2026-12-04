@@ -231951,6 +231951,11 @@
                             "out"
                           ]
                         },
+                        "staffId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
                         "override": {
                           "type": "boolean"
                         },
@@ -232030,7 +232035,7 @@
                     "method": "camera",
                     "clientTs": 18,
                     "direction": "in",
-                    "override": false
+                    "staffId": "0193a1b2-7c00-7000-8000-000000000022"
                   }
                 ],
                 "roster": {

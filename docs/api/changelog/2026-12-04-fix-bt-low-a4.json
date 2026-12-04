@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/batch body.items[].staffId: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "body.items[].staffId: optional input field added",
+      "note": ""
+    }
+  ]
+}
