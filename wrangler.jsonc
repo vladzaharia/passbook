@@ -211,9 +211,9 @@
       "namespace_id": "1014",
       "simple": { "limit": 6000, "period": 60 }
     },
-    // Outbound webhooks: POSTs per destination host (key host:<name>), across every org, and per org across hosts (key org:<id>).
+    // Outbound webhooks: POSTs per destination site, its registrable domain (key host:<site>), across every org, and per org across hosts (key org:<id>).
     { "name": "RL_WEBHOOK_HOST", "namespace_id": "1015", "simple": { "limit": 600, "period": 60 } },
-    // Webhook sends per destination host and org (key host:<name>:<org>): one tenant's backlog cannot use the host's whole budget.
+    // Webhook sends per destination site and org (key host:<site>:<org>): one tenant's backlog cannot use the host's whole budget.
     {
       "name": "RL_WEBHOOK_HOST_ORG",
       "namespace_id": "1018",

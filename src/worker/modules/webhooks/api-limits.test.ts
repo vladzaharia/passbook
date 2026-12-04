@@ -46,6 +46,21 @@ describe('test sends', () => {
   });
 });
 
+describe('test sends and subdomains', () => {
+  it('charge one site key across orgs and subdomains, never the subdomain', async () => {
+    const o1 = await org();
+    const o2 = await org();
+    const a = await o1.create('https://a.example.com/a');
+    const b = await o2.create('https://b.example.com/b');
+    const host = fakeRateLimiter({ limit: 1 });
+    Object.assign(api.rig.kit.env, { RL_WEBHOOK_HOST: host });
+    expect((await api.call('POST', `${BASE}/${a}/test`, undefined, o1.admin)).status).toBe(200);
+    expect((await api.call('POST', `${BASE}/${b}/test`, undefined, o2.admin)).status).toBe(429);
+    expect(host.counts.get('host:example.com')).toBe(2);
+    expect(host.counts.has('host:a.example.com')).toBe(false);
+  });
+});
+
 describe('test sends and the org share', () => {
   it('spend the org share of the host before the global budget', async () => {
     const o = await org();
@@ -70,7 +85,7 @@ describe('test sends and the org outbound cap', () => {
     host.counts.set(`org:${o.orgId}`, 100);
     Object.assign(api.rig.kit.env, { RL_WEBHOOK_HOST: host });
     expect((await api.call('POST', `${BASE}/${a}/test`, undefined, o.admin)).status).toBe(429);
-    expect(host.counts.has('host:one.example.com')).toBe(false);
+    expect(host.counts.has('host:example.com')).toBe(false);
     expect(net.calls).toHaveLength(0);
   });
 });
