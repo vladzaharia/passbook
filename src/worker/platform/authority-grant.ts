@@ -209,7 +209,7 @@ export class Grant {
     requesterPassConds(this.#input, table, options, this);
     // With `raise` it is an upsert: its update half is checked as a change.
     if (options.raise)
-      this.#refuse(upsertColumnRefusal(table, this.purpose, { update: options.raise.update }));
+      assertUpsertColumns(table, this.purpose, { update: options.raise.update });
     return this.#write(
       'inserting children',
       keyMayWrite(table.toLowerCase()),
