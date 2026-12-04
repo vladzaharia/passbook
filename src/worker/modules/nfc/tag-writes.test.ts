@@ -93,7 +93,7 @@ describe('the tier table', () => {
     expect(await code(ntag(uidOf(), { locked: true }))).toBe('TAG_READ_ONLY');
     expect(await code(ntag(uidOf(), { capacity: 20 }))).toBe('TAG_TOO_SMALL');
     expect(await code(ntag(uidOf(), { type: 'type3' }))).toBe('TAG_UNSUPPORTED');
-    expect(await code(ntag(uidOf(), { incomplete: true }), 422)).toBe('TAG_UNREADABLE');
+    expect(await code(ntag(uidOf(), { incomplete: true }))).toBe('TAG_UNREADABLE');
   });
 });
 
