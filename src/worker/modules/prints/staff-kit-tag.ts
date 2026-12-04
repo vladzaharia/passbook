@@ -1,0 +1,118 @@
+import type { KitSize } from '../../../shared/contracts/scan-practice.ts';
+import { RULE_COPY } from '../../../shared/copy/scan-practice.ts';
+import type { RuleRow, RuleTone } from '../../../shared/staff-training/rule.ts';
+import { COLORS } from './pdf-kit.ts';
+import type { KitPage } from './staff-kit-model.ts';
+import { pt, typeStyle, VERDICT_COLORS, WHITE } from './staff-kit-tokens.ts';
+
+/** Tag height: 30 pt, 36 pt at the large size. */
+export const tagHeight = (size: KitSize): number => pt(size === 'large' ? 36 : 30);
+
+const UNIT = 32;
+
+function octagon(): [number, number][] {
+  const a = 9.4;
+  return [
+    [a, 2],
+    [UNIT - a, 2],
+    [UNIT - 2, a],
+    [UNIT - 2, UNIT - a],
+    [UNIT - a, UNIT - 2],
+    [a, UNIT - 2],
+    [2, UNIT - a],
+    [2, a],
+  ];
+}
+
+/**
+ * One verdict silhouette on a 32 unit grid scaled to `s` mm at (x, y): a solid green circle with a
+ * check, a hatched triangle with an exclamation, a solid red octagon with a cross, a dashed grey
+ * square with pause bars. Shape and texture carry the verdict when colour does not.
+ */
+export function verdictShape(
+  page: KitPage,
+  shape: RuleRow['shape'],
+  tone: RuleTone,
+  x: number,
+  y: number,
+  s: number,
+) {
+  const u = s / UNIT;
+  const pnt = (p: [number, number]): [number, number] => [x + p[0] * u, y + p[1] * u];
+  const L = (a: [number, number], b: [number, number], w: number, color = WHITE) => {
+    const [p, q] = [pnt(a), pnt(b)];
+    page.line(p[0], p[1], q[0], q[1], color, w * u);
+  };
+  const col = VERDICT_COLORS[tone];
+  if (shape === 'circle') {
+    const pts: [number, number][] = Array.from({ length: 32 }, (_, i) => {
+      const t = (i / 32) * Math.PI * 2;
+      return pnt([16 + 14 * Math.cos(t), 16 + 14 * Math.sin(t)]);
+    });
+    page.poly(pts, { fill: col });
+    L([9, 16.5], [14, 21], 3);
+    L([14, 21], [23, 11], 3);
+  } else if (shape === 'triangle') {
+    const pts = (
+      [
+        [16, 3],
+        [30, 28],
+        [2, 28],
+      ] as [number, number][]
+    ).map(pnt);
+    page.poly(pts, {
+      fill: WHITE,
+      hatch: { color: col, gap: pt(4), w: pt(0.75) },
+      stroke: col,
+      w: 2 * u,
+    });
+    L([16, 12], [16, 20], 2.6, COLORS.ink);
+    L([16, 24], [16, 24.6], 3, COLORS.ink);
+  } else if (shape === 'octagon') {
+    page.poly(octagon().map(pnt), { fill: col });
+    L([11, 11], [21, 21], 3);
+    L([21, 11], [11, 21], 3);
+  } else {
+    const [p] = [pnt([4, 4])];
+    page.rect(
+      { x: p[0], y: p[1], w: 24 * u, h: 24 * u },
+      { fill: WHITE, stroke: col, w: 2 * u, r: 4 * u, dash: [4 * u, 3 * u] },
+    );
+    L([13, 11], [13, 21], 3, col);
+    L([19, 11], [19, 21], 3, col);
+  }
+}
+
+/**
+ * The verdict tag (§4): a bordered white body, the silhouette on the left, the head and the action
+ * line beside it. Returns the height used, the unsure caption below the tag included.
+ */
+export function verdictTag(
+  page: KitPage,
+  rule: RuleRow,
+  x: number,
+  y: number,
+  w: number,
+  size: KitSize,
+): number {
+  const h = tagHeight(size);
+  const col = VERDICT_COLORS[rule.tone];
+  const copy = RULE_COPY[rule.id];
+  page.rect({ x, y, w, h }, { fill: WHITE, stroke: col, w: pt(1), r: pt(4) });
+  const s = pt(size === 'large' ? 28 : 24);
+  verdictShape(page, rule.shape, rule.tone, x + (h - s) / 2, y + (h - s) / 2, s);
+  const head = typeStyle('action', size);
+  const sub = typeStyle('caption', size);
+  const tx = x + h + pt(2);
+  const tw = w - h - pt(6);
+  const block = page.pen.lineHeight(head) + page.pen.lineHeight(sub);
+  const top = y + (h - block) / 2;
+  page.text(copy.heading, tx, top, head);
+  page.para(copy.action, tx, top + page.pen.lineHeight(head), tw, sub, 1);
+  let used = h;
+  if (copy.unsure) {
+    used += pt(2);
+    used += page.para(copy.unsure, x + pt(2), y + used, w - pt(4), sub, 1);
+  }
+  return used;
+}

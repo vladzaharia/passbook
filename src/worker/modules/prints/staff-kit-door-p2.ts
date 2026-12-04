@@ -1,0 +1,181 @@
+import type { TrainingModuleId } from '../../../shared/contracts/scan-practice.ts';
+import {
+  DECIDER_COPY,
+  GUEST_SENTENCES,
+  GUIDE_SITUATION_COPY,
+  KIT_COPY,
+} from '../../../shared/copy/scan-practice.ts';
+import { MODULE_COPY } from '../../../shared/copy/scan-practice-modules.ts';
+import { MODULE_BY_ID } from '../../../shared/staff-training/modules.ts';
+import type { RuleRow, RuleTone } from '../../../shared/staff-training/rule.ts';
+import {
+  DECIDER_IDS,
+  GUEST_SENTENCE_IDS,
+  GUIDE_SITUATION_ICONS,
+  GUIDE_SITUATION_IDS,
+} from '../../../shared/staff-training/situations.ts';
+import { COLORS, type TextStyle } from './pdf-kit.ts';
+import { KIT_PRINT_COPY } from './staff-kit-copy.ts';
+import type { DoorInput } from './staff-kit-door-p1.ts';
+import { contentBottom, footer, pageTitle, section } from './staff-kit-furniture.ts';
+import type { KitPage } from './staff-kit-model.ts';
+import { verdictShape } from './staff-kit-tag.ts';
+import { type Grid, pt, typeStyle } from './staff-kit-tokens.ts';
+
+const semi = (st: TextStyle): TextStyle => ({ ...st, font: 'semibold' });
+
+interface Situation {
+  title: string;
+  body: string;
+  icon: string;
+}
+
+/** Module rows first, then the core ones; one row per title, at most 12 (10 at the large size). */
+export function situationRows(
+  modules: readonly TrainingModuleId[],
+  size: DoorInput['meta']['size'],
+): Situation[] {
+  const rows: Situation[] = [];
+  for (const m of modules) {
+    const guide = MODULE_COPY[m].guide;
+    if (guide) rows.push({ ...guide, icon: MODULE_BY_ID[m].guideIcon });
+  }
+  for (const id of GUIDE_SITUATION_IDS)
+    rows.push({ ...GUIDE_SITUATION_COPY[id], icon: GUIDE_SITUATION_ICONS[id] });
+  const seen = new Set<string>();
+  const unique = rows.filter((r) => !seen.has(r.title) && seen.add(r.title));
+  return unique.slice(0, size === 'large' ? 10 : 12);
+}
+
+function situationBlock(
+  page: KitPage,
+  g: Grid,
+  rows: Situation[],
+  size: DoorInput['meta']['size'],
+  y0: number,
+  rowH: number,
+): number {
+  const body = typeStyle('body', size);
+  const ic = pt(size === 'large' ? 18 : 16);
+  const w = g.span(6);
+  rows.forEach((r, i) => {
+    const x = g.colX((i % 2) * 6);
+    const y = y0 + Math.floor(i / 2) * rowH;
+    page.icon(r.icon, x, y + pt(1), ic, COLORS.ink);
+    const tx = x + ic + pt(8);
+    page.text(page.pen.wrap(r.title, w - ic - pt(8), semi(body), 1)[0] ?? '', tx, y, semi(body));
+    page.para(r.body, tx, y + page.pen.lineHeight(body), w - ic - pt(8), body, 2);
+  });
+  return y0 + Math.ceil(rows.length / 2) * rowH;
+}
+
+const DECIDER_TONE: Record<
+  (typeof DECIDER_IDS)[number],
+  { tone: RuleTone; shape: RuleRow['shape'] }
+> = {
+  door: { tone: 'yellow', shape: 'triangle' },
+  desk: { tone: 'yellow', shape: 'triangle' },
+  manager: { tone: 'yellow', shape: 'triangle' },
+  red: { tone: 'red', shape: 'octagon' },
+  grey: { tone: 'grey', shape: 'rounded-square' },
+};
+const SENTENCE_TONE: Record<
+  (typeof GUEST_SENTENCE_IDS)[number],
+  { tone: RuleTone; shape: RuleRow['shape'] }
+> = {
+  red: DECIDER_TONE.red,
+  grey: DECIDER_TONE.grey,
+  waiting: DECIDER_TONE.manager,
+};
+
+function shapeList(
+  page: KitPage,
+  x: number,
+  w: number,
+  y0: number,
+  items: { text: string; tone: RuleTone; shape: RuleRow['shape'] }[],
+  size: DoorInput['meta']['size'],
+): number {
+  const body = typeStyle('body', size);
+  const s = pt(16);
+  let y = y0;
+  for (const it of items) {
+    verdictShape(page, it.shape, it.tone, x, y + pt(1), s);
+    const h = page.para(it.text, x + s + pt(8), y, w - s - pt(8), body, 2);
+    y += Math.max(h, s) + pt(6);
+  }
+  return y;
+}
+
+function bullets(page: KitPage, g: Grid, d: DoorInput, y0: number): number {
+  const body = typeStyle('body', d.meta.size);
+  let y = section(page, g, y0, KIT_COPY.houseRules, d.meta.size);
+  for (const t of d.setup.houseRules) {
+    page.text('•', g.x, y, body);
+    y += page.para(t, g.x + pt(10), y, g.w - pt(10), body, 2) + pt(2);
+  }
+  return y + pt(8);
+}
+
+/** Door guide page 2: situations, who decides, what to say, house rules and contacts. */
+export function doorPage2(page: KitPage, g: Grid, d: DoorInput, total: number): number {
+  const size = d.meta.size;
+  const body = typeStyle('body', size);
+  let y = pageTitle(page, g, d.meta, g.y, KIT_COPY.eyebrow);
+
+  const deciders = DECIDER_IDS.filter((id) => id !== 'desk' || d.setup.roles.includes('desk')).map(
+    (id) => ({
+      text: DECIDER_COPY[id],
+      ...DECIDER_TONE[id],
+    }),
+  );
+  const says = GUEST_SENTENCE_IDS.map((id) => ({
+    text: GUEST_SENTENCES[id],
+    ...SENTENCE_TONE[id],
+  }));
+  const half = { ...g, w: g.span(6) };
+  const right = { ...g, x: g.colX(6), w: g.span(6) };
+
+  // Measure everything below the situations on a scratch page so the rows get what is left.
+  const scratch = new (page.constructor as typeof KitPage)(page.pen, page.size);
+  const lowStart = 0;
+  let low = section(scratch, half, lowStart, KIT_PRINT_COPY.whoDecides, size);
+  const lowL = shapeList(scratch, g.x, g.span(6), low, deciders, size);
+  const lowR = shapeList(scratch, g.colX(6), g.span(6), low, says, size);
+  low = Math.max(lowL, lowR) + pt(10);
+  if (d.setup.houseRules.length > 0) low = bullets(scratch, g, d, low);
+  const contactsH =
+    d.setup.contacts.length > 0
+      ? pt(22) + Math.ceil(d.setup.contacts.length / 2) * page.pen.lineHeight(body)
+      : 0;
+  low += contactsH;
+
+  const sectionH = page.pen.lineHeight(typeStyle('eyebrow', size)) + pt(9);
+  let rows = situationRows(d.modules, size);
+  const avail = contentBottom(g) - y - sectionH - low - pt(12);
+  const minRow = page.pen.lineHeight(body) * 3 + pt(4);
+  const maxRow = Math.max(pt(34), minRow);
+  while (rows.length > 6 && Math.ceil(rows.length / 2) * minRow > avail) rows = rows.slice(0, -1);
+  const rowH = Math.min(maxRow, Math.max(minRow, avail / Math.ceil(rows.length / 2)));
+
+  y = section(page, g, y, KIT_COPY.situations, size);
+  y = situationBlock(page, g, rows, size, y, rowH) + pt(12);
+
+  const top = y;
+  const sy = section(page, half, top, KIT_PRINT_COPY.whoDecides, size);
+  section(page, right, top, KIT_PRINT_COPY.sayThis, size);
+  const yl = shapeList(page, g.x, g.span(6), sy, deciders, size);
+  const yr = shapeList(page, g.colX(6), g.span(6), sy, says, size);
+  y = Math.max(yl, yr) + pt(10);
+  if (d.setup.houseRules.length > 0) y = bullets(page, g, d, y);
+  if (d.setup.contacts.length > 0) {
+    y = section(page, g, y, KIT_COPY.contacts, size);
+    const lh = page.pen.lineHeight(body);
+    d.setup.contacts.forEach((c, i) => {
+      page.para(c, g.colX((i % 2) * 6), y + Math.floor(i / 2) * lh, g.span(6), body, 1);
+    });
+    y += Math.ceil(d.setup.contacts.length / 2) * lh;
+  }
+  footer(page, g, d.meta, 2, total);
+  return y;
+}
