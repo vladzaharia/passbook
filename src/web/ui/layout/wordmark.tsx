@@ -50,7 +50,6 @@ export function Wordmark({
   size = 'md',
   reload = false,
   surface,
-  label,
 }: {
   to?: string;
   hello?: boolean;
@@ -59,8 +58,6 @@ export function Wordmark({
   reload?: boolean;
   /** The surface this lockup sits on (CONSOLE, WORKBENCH, DEVELOPERS): a rule, then the name. */
   surface?: string;
-  /** The link's accessible name when it is not "PassBook". */
-  label?: string;
 }) {
   // Latched per instance, so a re-render mid-hello does not cut it short.
   const [play] = useState(() => hello && helloThisLoad && !shown);
@@ -91,11 +88,11 @@ export function Wordmark({
     </>
   );
   return reload ? (
-    <a href={to} className={className} aria-label={label}>
+    <a href={to} className={className} aria-label={surface ? `PassBook ${surface}` : undefined}>
       {body}
     </a>
   ) : (
-    <Link to={to} className={className} aria-label={label}>
+    <Link to={to} className={className} aria-label={surface ? `PassBook ${surface}` : undefined}>
       {body}
     </Link>
   );

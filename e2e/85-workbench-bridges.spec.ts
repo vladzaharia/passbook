@@ -184,7 +184,9 @@ test.describe('admin, Live', () => {
     await expect(chip).toBeVisible();
     for (const to of ['templates', 'messages', 'settings'])
       await page.locator('nav[aria-label="Admin"]').locator(`a[href$="/${to}"]`).first().click();
-    await expect(page.getByRole('link', { name: 'Workbench', exact: true }).first()).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'PassBook Workbench', exact: true }).first(),
+    ).toBeVisible();
     await expect(chip).toHaveCount(0);
   });
 });

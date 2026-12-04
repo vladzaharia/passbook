@@ -30,7 +30,7 @@ describe('WorkbenchShell', () => {
       'aria-keyshortcuts',
       'g l',
     );
-    expect(screen.getAllByRole('link', { name: 'Workbench' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('link', { name: 'PassBook Workbench' }).length).toBeGreaterThan(0);
     expect(
       screen.getByRole('combobox', { name: 'Switch context: dev-4f8c673e' }),
     ).toHaveTextContent('Sandbox · Test');
