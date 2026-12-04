@@ -19,11 +19,14 @@ export function useKeyDraft(first: Mode) {
   const [meta, setMeta] = useState('');
   const [file, setFile] = useState('');
   const [diversify, setDiversify] = useState(true);
+  const [confirmShared, setConfirmShared] = useState(false);
   return {
     mode,
     meta,
     file,
     diversify,
+    confirmShared,
+    setConfirmShared,
     setMode,
     setMeta,
     setFile,
@@ -111,8 +114,21 @@ export function KeyInputs({
             <CheckboxField
               label="Derive a key per tag from this file key"
               checked={draft.diversify}
-              onCheckedChange={(v) => draft.setDiversify(v === true)}
+              onCheckedChange={(v) => {
+                draft.setDiversify(v === true);
+                draft.setConfirmShared(false);
+              }}
             />
+          ) : null}
+          {diversifyChoice && !draft.diversify ? (
+            <>
+              <p className="text-sm text-fg-muted">{KEYSET_COPY.sharedWarning}</p>
+              <CheckboxField
+                label={KEYSET_COPY.sharedConfirm}
+                checked={draft.confirmShared}
+                onCheckedChange={(v) => draft.setConfirmShared(v === true)}
+              />
+            </>
           ) : null}
         </>
       ) : null}

@@ -1535,6 +1535,12 @@
     "fix": "Fetch the keyset and send the change again.",
     "retryable": false
   },
+  "KEYSET_SHARED_CONFIRM": {
+    "title": "Shared key needs confirmation",
+    "when": "You created a keyset with diversify false and no confirmShared.",
+    "fix": "Send confirmShared: true to accept one key for every tag, or set diversify to true.",
+    "retryable": false
+  },
   "KEYSET_KEY_INVALID": {
     "title": "Keyset key invalid",
     "when": "A key is not 32 hex digits.",

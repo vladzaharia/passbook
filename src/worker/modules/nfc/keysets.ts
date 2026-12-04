@@ -177,8 +177,6 @@ export async function createKeyset(
       file,
     ),
   };
-  if (!perTag && !input.diversify)
-    ctx.log.warn('tag.keyset.shared_key', { orgId: a.orgId, code: 'KEYSET_SHARED_KEY' });
   for (let attempt = 1; ; attempt++) {
     const g = createKeysetGrant(ctx, a, {
       id,
@@ -190,6 +188,8 @@ export async function createKeyset(
     });
     try {
       await commitKeyset(g, a);
+      if (!perTag && !input.diversify)
+        ctx.log.warn('tag.keyset.shared_key', { orgId: a.orgId, code: 'KEYSET_SHARED_KEY' });
       break;
     } catch (error) {
       const clash = error instanceof ConflictError && error.code === 'KEYSET_CHANGED';

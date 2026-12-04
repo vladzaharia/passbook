@@ -23,6 +23,8 @@ export async function listSparesFor(
   const candidate = await candidateById(ctx.env.DB, filter.orgId, passId);
   if (!candidate || candidate.pass.mode !== filter.mode) return { items: [], nextCursor: null };
   const types = new Map<string, Awaited<ReturnType<typeof getTagType>>>();
+  // The count is the same for every tag of a type: one query per type, not per tag.
+  const counts = new Map<string, number>();
   const items: Tag[] = [];
   let cursor = filter.cursor;
   for (let pages = 1; ; pages++) {
@@ -38,12 +40,14 @@ export async function listSparesFor(
       if (candidateTypeFit(candidate, type ? typeFacts(type) : null) !== 'ok') continue;
       if (tagFit(ctx, candidate, tag.assurance) !== 'ok') continue;
       if (type && type.scopes !== 'both' && type.scopes !== scope) continue;
-      if (
-        type &&
-        scope === 'pass' &&
-        (await passTypeCount(ctx.env.DB, passId, type.id, null, ctx.clock.now())) >= type.perPass
-      )
-        continue;
+      if (type && scope === 'pass') {
+        if (!counts.has(type.id))
+          counts.set(
+            type.id,
+            await passTypeCount(ctx.env.DB, passId, type.id, null, ctx.clock.now()),
+          );
+        if ((counts.get(type.id) ?? 0) >= type.perPass) continue;
+      }
       items.push(tag);
       if (items.length === filter.limit) return { items, nextCursor: tag.id };
     }
