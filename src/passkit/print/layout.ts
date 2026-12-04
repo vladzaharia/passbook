@@ -12,6 +12,7 @@ import { drawBack } from './layout-back.ts';
 import { drawBarcode } from './layout-barcode.ts';
 import { drawBuddy } from './layout-buddy.ts';
 import { drawChips } from './layout-chips.ts';
+import { textBoxes } from './layout-clear.ts';
 import { drawCode, drawTyped, groundTile } from './layout-code.ts';
 import { drawCredit } from './layout-credit.ts';
 import { applyEdits, editLabels } from './layout-edits.ts';
@@ -168,7 +169,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
     const frame = frameFor(input.design, input.size, face);
     if (!frame) continue;
     const placed = applyEdits(
-      placeSlots(frame, page, input.parts ?? new Map()).placed,
+      placeSlots(frame, page, input.parts ?? new Map(), mono ? 'mono' : 'colour').placed,
       input.edits,
     );
     const shown = placed.filter(
@@ -209,12 +210,18 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
     const slots: SlotOut[] = [];
     const items: SceneItem[] = [];
     const top: SceneItem[] = [];
+    const afters: NonNullable<Drawn['after']>[] = [];
     for (const p of ordered) {
       const drawn = drawSlot(ctx as FaceCtx, p);
       if (!drawn) continue;
+      if (drawn.after) afters.push(drawn.after);
       slots.push({ placed: p, drawn, blocks: drawn.blocks ?? [] });
       items.push(...drawn.items);
       if (drawn.top) top.push(...drawn.top);
+    }
+    if (afters.length) {
+      const texts = textBoxes([...items, ...top]);
+      for (const f of afters) f(texts);
     }
     // Nothing but the declared ground may sit under a code's tile: the watermark leaves it free.
     const tile = input.mode === 'test' ? groundTile(ctx as FaceCtx) : undefined;

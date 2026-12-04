@@ -150,7 +150,7 @@ function racing(between: () => Promise<void>): AppEnv {
 
 describe('BL7 M1: the link fence', () => {
   it('the grant refuses a tag bound after the pre-check, writing no link and no tag rows', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const t1 = await bindTag(passId);
     const env = racing(async () => {
       await bindTag(passId);
@@ -164,7 +164,7 @@ describe('BL7 M1: the link fence', () => {
   });
 
   it('the grant refuses a pass voided after the pre-check (L1)', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const env = racing(async () => {
       await setPass(b.kit, passId, "status = 'voided'", []);
     });
@@ -190,7 +190,7 @@ describe('BL7 M1: the link fence', () => {
   });
 
   it('refuses an empty accept list while tags exist, and a foreign binding id', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const t1 = await bindTag(passId);
     expect(await code(await link(passId, []))).toBe('BADGE_TAGS_CHANGED');
     const foreignPass = (await b.foreignPass()).id;
@@ -202,7 +202,7 @@ describe('BL7 M1: the link fence', () => {
   });
 
   it('takes a repeated id once', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const t1 = await bindTag(passId);
     const res = await link(passId, [t1, t1]);
     expect(res.status).toBe(201);
@@ -210,7 +210,7 @@ describe('BL7 M1: the link fence', () => {
   });
 
   it('a tag bound between unlink and re-link must be accepted again', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const t1 = await bindTag(passId);
     const first = (await (await link(passId, [t1])).json()) as { id: string };
     expect((await call('DELETE', `${staffId}/badges/${first.id}`, session())).status).toBe(200);
@@ -224,7 +224,7 @@ describe('BL7 M1: the link fence', () => {
 
 describe('BL7 M1: preview, visibility and notices', () => {
   it('preview needs org:manage in the staff member’s org', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const operator = (await makeUser(b.kit.fx)).id;
     await grantScanMembership(b.kit.fx, b.kit.org.id, operator, ['pass_operator']);
     const path = `${staffId}/badges/preview?passId=${passId}`;
@@ -249,7 +249,7 @@ describe('BL7 M1: preview, visibility and notices', () => {
   });
 
   it('a voided pass and a pass in the other mode are not found (L1)', async () => {
-    const voided = (await b.pass()).id;
+    const voided = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     await setPass(b.kit, voided, "status = 'voided'", []);
     expect(await code(await link(voided, []))).toBe('PASS_NOT_FOUND');
     const preview = await call('GET', `${staffId}/badges/preview?passId=${voided}`, session());

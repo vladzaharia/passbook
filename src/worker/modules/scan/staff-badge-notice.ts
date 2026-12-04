@@ -17,6 +17,8 @@ type NoticeInput = {
   kind: BadgeNoticeKind;
   staffName: string;
   passIds: readonly string[];
+  /** False sends the holders only. Default: org admins too. */
+  admins?: boolean;
 };
 
 /**
@@ -60,8 +62,10 @@ async function sendBadgeNotice(ctx: ServiceContext, input: NoticeInput): Promise
     const mail = badgeHolderEmail(base, input.kind, pass.templateName ?? 'pass', org.name);
     messages.push({ to: pass.holderEmail, ...mail });
   }
-  const admin = badgeAdminEmail(base, input.kind, input.staffName, org.name);
-  for (const to of await readOrgAdminEmails(db, input.orgId)) messages.push({ to, ...admin });
+  if (input.admins !== false) {
+    const admin = badgeAdminEmail(base, input.kind, input.staffName, org.name);
+    for (const to of await readOrgAdminEmails(db, input.orgId)) messages.push({ to, ...admin });
+  }
   const mailer = createEmailBindingMailer(ctx.env);
   let sent = 0;
   let failed = 0;
