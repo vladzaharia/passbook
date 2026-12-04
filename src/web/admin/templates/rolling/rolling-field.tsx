@@ -57,30 +57,29 @@ export function RollingField() {
       >
         {ROLLING_COPY.title}
       </h3>
-      <div className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-2 px-4 py-3">
+      <div className="flex min-h-14 items-center justify-between gap-3 px-4 py-3">
         <Label htmlFor={`${id}-switch`} className="text-fg-strong">
           {ROLLING_COPY.toggle}
         </Label>
-        {plan && !on ? (
-          <>
-            <Badge tone="accent">{`Included from ${plan.name}`}</Badge>
-            {orgId ? (
-              <Button variant="link" size="sm" asChild>
-                <Link to="/admin/o/$orgId/plan" params={{ orgId }}>
-                  {ROLLING_COPY.seePlans}
-                </Link>
-              </Button>
-            ) : null}
-          </>
-        ) : null}
         <Switch
           id={`${id}-switch`}
-          className="ms-auto"
           checked={on}
           disabled={on ? readOnly : !canTurnOn}
           onCheckedChange={(next) => set(next ? DEFAULT_INTERVAL : null)}
         />
       </div>
+      {plan && !on ? (
+        <div className="-mt-1 flex flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-3">
+          <Badge tone="accent">{`Included from ${plan.name}`}</Badge>
+          {orgId ? (
+            <Button variant="link" size="sm" asChild>
+              <Link to="/admin/o/$orgId/plan" params={{ orgId }}>
+                {ROLLING_COPY.seePlans}
+              </Link>
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
       {!scanCode && (entitled || on) ? (
         <div className="px-4 pb-4">
           <Callout tone="danger">{ROLLING_COPY.needsScanCode}</Callout>
