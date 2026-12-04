@@ -88,10 +88,30 @@ describe('Brands tab', () => {
     await user.click(within(dialog).getByRole('switch', { name: 'Set pass colours' }));
     expect(within(dialog).getByLabelText('Background')).toBeVisible();
     await user.click(within(dialog).getByRole('button', { name: /Next/ }));
-    await user.click(within(dialog).getByRole('radio', { name: 'Not now' }));
+    await user.click(within(dialog).getByRole('radio', { name: /^Not now/ }));
     await user.click(within(dialog).getByRole('button', { name: /Next/ }));
     expect(within(dialog).getByText('#4f46e5')).toBeVisible();
     expect(within(dialog).getByText('Passes using this brand take its look.')).toBeVisible();
     expect(within(dialog).queryByText('Its Apple ID starts setting up.')).toBeNull();
+  });
+  it('blocks Next on a Custom accent without a hex and keys through the tiles', async () => {
+    const user = userEvent.setup();
+    await open(listFixture([orgBrand()], { limit: 5 }), 'premium');
+    await user.click(await screen.findByRole('button', { name: 'New brand' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New brand' });
+    await user.type(within(dialog).getByLabelText(/Brand name/), 'Summit');
+    await user.click(within(dialog).getByRole('radio', { name: 'Indigo' }));
+    await user.click(within(dialog).getByRole('radio', { name: 'Custom' }));
+    await user.click(within(dialog).getByRole('button', { name: /Next/ }));
+    expect(within(dialog).getByRole('radiogroup', { name: 'Accent' })).toHaveAttribute(
+      'aria-invalid',
+      'true',
+    );
+    expect(within(dialog).getAllByText('Pick a colour.')).toHaveLength(1);
+    within(dialog).getByRole('radio', { name: 'Custom' }).focus();
+    await user.keyboard('{Home}');
+    expect(within(dialog).getByRole('radio', { name: 'Default' })).toBeChecked();
+    await user.keyboard('{End}');
+    expect(within(dialog).getByRole('radio', { name: 'Custom' })).toBeChecked();
   });
 });

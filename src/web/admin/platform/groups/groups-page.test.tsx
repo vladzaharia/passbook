@@ -148,7 +148,7 @@ describe('Groups page', () => {
     expect(within(dialog).getByRole('textbox', { name: /^Key/ })).toHaveValue('north_wing');
     expect(within(dialog).getByText('passbook_g_north_wing')).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
-    expect(await within(dialog).findByText('None')).toBeInTheDocument();
+    expect(await within(dialog).findByText(/No org rules/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
     expect(
       await within(dialog).findByRole('heading', { name: 'Check and create' }),
