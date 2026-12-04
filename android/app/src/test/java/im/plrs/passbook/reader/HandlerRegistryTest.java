@@ -96,7 +96,7 @@ public final class HandlerRegistryTest {
     }
 
     @Test public void featuresAreScanAckScanSettleNativeSignInDisplaysAndInsets() {
-        assertEquals(List.of("scanAck", "scanSettle", "nativeSignIn", "displays", "insets"), router.features());
+        assertEquals(List.of("scanAck", "scanSettle", "nativeSignIn", "shell", "displays", "insets"), router.features());
     }
 
     @Test public void helloTellsEveryHandlerBeforeReadyIsSent() {
@@ -111,7 +111,7 @@ public final class HandlerRegistryTest {
         JSONObject ready = page.last();
         assertEquals("ready", ready.optString("event"));
         assertEquals(2, ready.optInt("version"));
-        assertEquals("[\"scanAck\",\"scanSettle\",\"nativeSignIn\",\"displays\",\"insets\"]", ready.optJSONArray("features").toString());
+        assertEquals("[\"scanAck\",\"scanSettle\",\"nativeSignIn\",\"shell\",\"displays\",\"insets\"]", ready.optJSONArray("features").toString());
         assertFalse(ready.optBoolean("diagnostics"));
         assertFalse(ready.optBoolean("ecp"));
     }
@@ -128,7 +128,7 @@ public final class HandlerRegistryTest {
         ctx.config = new ReaderConfig("https://wallet.plrs.im/scan", List.of("pass.im.plrs.wallet"), "", "");
         assertEquals(List.of("scanAck", "scanSettle", "displays", "insets"), router.features());
         ctx.config = new ReaderConfig("https://passbook.mobile/scan", List.of("pass.im.plrs.wallet"), "", "");
-        assertEquals(List.of("scanAck", "scanSettle", "nativeSignIn", "displays", "insets"), router.features());
+        assertEquals(List.of("scanAck", "scanSettle", "nativeSignIn", "shell", "displays", "insets"), router.features());
     }
 
     @Test public void helloIsServedWhileTheActivityIsPaused() {
