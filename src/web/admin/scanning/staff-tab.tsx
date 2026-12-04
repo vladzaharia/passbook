@@ -8,20 +8,20 @@ import { useDebounced } from '@/web/lib/debounce.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
-import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
-  Badge,
   Button,
   DataTable,
   EmptyState,
   ErrorState,
   FilterBar,
   RowActions,
-  StatusPill,
 } from '@/web/ui/index.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
-import { RelTime, useNow } from '../../ui/rel-time.tsx';
+import { useNow } from '../../ui/rel-time.tsx';
+import { BADGE_ADMIN_COPY } from './badges/badge-copy.ts';
+import { BadgePanel } from './badges/badge-panel.tsx';
 import { StaffBanner } from './staff-banner.tsx';
+import { staffColumns } from './staff-columns.tsx';
 import {
   type ScanStaff,
   StaffPinDialog,
@@ -30,12 +30,7 @@ import {
 } from './staff-dialogs.tsx';
 import { StaffFormDialog } from './staff-form-dialog.tsx';
 import { pairPhoneAction, StaffPairPhone } from './staff-pair-phone.tsx';
-import {
-  type PinToolDialog,
-  StaffPinCell,
-  StaffPinToolDialog,
-  StaffTodayCell,
-} from './staff-pin-cells.tsx';
+import { type PinToolDialog, StaffPinToolDialog } from './staff-pin-cells.tsx';
 import { StaffPinOnlyNotice } from './staff-pin-only-notice.tsx';
 
 const StaffListSchema = z.object({
@@ -45,7 +40,6 @@ const StaffListSchema = z.object({
   nextCursor: z.string().nullish(),
 });
 const PAGE = 50;
-const ROLE_LABEL = { door: 'Door', desk: 'Desk', manager: 'Manager' } as const;
 type StaffDialog =
   | { type: 'create' }
   | { type: 'edit'; staff: ScanStaff }
@@ -55,7 +49,14 @@ type StaffDialog =
   | { type: 'pin'; name: string; pin: string }
   | PinToolDialog;
 
-export function StaffTab() {
+/** `badgeFor` is the person whose badge panel is open (`?staffId`); `onBadge` opens or closes it. */
+export function StaffTab({
+  badgeFor,
+  onBadge,
+}: {
+  badgeFor?: string | undefined;
+  onBadge: (staffId: string | undefined) => void;
+}) {
   const { orgId, membership } = useOrgScope();
   if (!orgId) return <OrgChooser inline />;
   // Changing organizations closes all dialogs, including any one-time PIN reveal.
@@ -66,6 +67,8 @@ export function StaffTab() {
       orgId={orgId}
       canManage={canManage}
       canTurnOnPinOnly={membership?.capabilities.includes('org:manage') ?? false}
+      badgeFor={badgeFor}
+      onBadge={onBadge}
     />
   );
 }
@@ -74,10 +77,15 @@ function OrganizationStaff({
   orgId,
   canManage,
   canTurnOnPinOnly,
+  badgeFor,
+  onBadge,
 }: {
   orgId: string;
   canManage: boolean;
+  /** `org:manage`: also links badges and issues setup codes. */
   canTurnOnPinOnly: boolean;
+  badgeFor: string | undefined;
+  onBadge: (staffId: string | undefined) => void;
 }) {
   const client = useQueryClient();
   const mode = useMode();
@@ -104,6 +112,7 @@ function OrganizationStaff({
     refetchInterval: 30_000,
   });
   const refresh = () => void client.invalidateQueries({ queryKey });
+  const openBadge = useCallback((person: ScanStaff) => onBadge(person.id), [onBadge]);
   // flexRender treats cell callbacks as components, so keep this one stable across
   // refetches and clock ticks rather than remounting an open action menu.
   const actionCell = useCallback(
@@ -121,6 +130,7 @@ function OrganizationStaff({
               onSelect: () => setDialog({ type: 'edit', staff: person }),
             },
             ...pairPhoneAction(person, () => setDialog({ type: 'pair', staff: person })),
+            { label: BADGE_ADMIN_COPY.column, icon: IdCard, onSelect: () => openBadge(person) },
             {
               label: 'Reset PIN',
               icon: RotateCw,
@@ -145,70 +155,13 @@ function OrganizationStaff({
         />
       );
     },
-    [canManage],
+    [canManage, openBadge],
   );
-  const columns: DataColumnDef<ScanStaff, never>[] = [
-    {
-      id: 'name',
-      header: 'Name',
-      meta: { grow: true },
-      cell: ({ row }) => (
-        <span className="inline-flex min-w-0 items-center gap-2 font-medium text-fg-strong">
-          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-md border border-border bg-surface-sunken text-fg-muted">
-            <IdCard aria-hidden className="size-4" />
-          </span>
-          <span className="truncate">{row.original.name}</span>
-        </span>
-      ),
-    },
-    {
-      id: 'role',
-      header: 'Role',
-      cell: ({ row }) => <Badge>{ROLE_LABEL[row.original.role]}</Badge>,
-    },
-    {
-      id: 'status',
-      header: 'Access',
-      cell: ({ row }) => (
-        <StatusPill status={row.original.disabledAt === null ? 'active' : 'disabled'} />
-      ),
-    },
-    {
-      id: 'pin',
-      header: 'PIN',
-      meta: { nowrap: true },
-      cell: ({ row }) => <StaffPinCell person={row.original} />,
-    },
-    {
-      id: 'today',
-      header: 'Successful today',
-      meta: { numeric: true },
-      cell: ({ row }) => <StaffTodayCell person={row.original} />,
-    },
-    {
-      id: 'lastScan',
-      header: 'Last scan',
-      meta: { hideBelow: 'md' },
-      cell: ({ row }) => {
-        const last = row.original.lastScan;
-        return last ? (
-          <span>
-            <RelTime at={last.at} now={now} /> · {last.scannerName}
-          </span>
-        ) : (
-          <span className="text-fg-muted">Never</span>
-        );
-      },
-    },
-    {
-      id: 'actions',
-      header: () => <span className="sr-only">Actions</span>,
-      cell: actionCell,
-    },
-  ];
+  const columns = staffColumns({ now, actionCell, onBadge: canManage ? openBadge : undefined });
   const rows =
     staff.data?.pages.flatMap((page) => page.items).filter((person) => person.orgId === orgId) ??
     [];
+  const badgePerson = canManage && badgeFor ? rows.find((p) => p.id === badgeFor) : undefined;
   // No staff yet: the empty state and its Add button stand alone, without a banner or a search.
   const bare = !staff.isPending && !staff.isError && rows.length === 0 && !q;
   return (
@@ -321,6 +274,15 @@ function OrganizationStaff({
       ) : null}
       {canManage && dialog?.type === 'pair' ? (
         <StaffPairPhone staff={dialog.staff} onClose={() => setDialog(undefined)} />
+      ) : null}
+      {badgePerson ? (
+        <BadgePanel
+          orgId={orgId}
+          staff={badgePerson}
+          canLink={canTurnOnPinOnly}
+          onClose={() => onBadge(undefined)}
+          onChanged={refresh}
+        />
       ) : null}
       {canManage && dialog?.type === 'pin' ? (
         <StaffPinDialog name={dialog.name} pin={dialog.pin} onClose={() => setDialog(undefined)} />
