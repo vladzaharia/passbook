@@ -113,6 +113,7 @@ export const SETUP_COPY = {
   blocked: 'Blocked',
   owner: 'Owner step',
   waiting: 'Runs after',
+  waitingOwner: 'Waiting for Polaris ID',
   applied: 'Set up applied.',
   stepUp: {
     preview: { label: 'Previewing set up', retry: 'Preview' },
